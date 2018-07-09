@@ -120,7 +120,7 @@ public class DataRowMappingConfiguration {
         m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
         final BitSet usedColumnIndices = createColumnBitSet(cellIndices);
         final ConsumptionPath[] consumptionPaths =
-            dataTypeMappingConfiguration.getAndValidateConsumptionPathsFor(dataTableSpec, usedColumnIndices);
+            dataTypeMappingConfiguration.getConsumptionPathsFor(dataTableSpec, usedColumnIndices);
         // Map the consumption paths
         final int mappingLength = cellIndices.length;
         m_consumptionPaths = new ConsumptionPath[mappingLength];

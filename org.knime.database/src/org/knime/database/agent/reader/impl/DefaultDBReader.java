@@ -29,6 +29,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
@@ -37,7 +38,7 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.datatype.mapping.ExternalDataTableSpec;
@@ -69,7 +70,7 @@ public class DefaultDBReader implements DBReader {
     @Override
     public <R> R readTable(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
-        throws CanceledExecutionException, SQLException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         exec.checkCanceled();
 
@@ -90,13 +91,14 @@ public class DefaultDBReader implements DBReader {
      * @param startRowIndex the initial row index
      * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from the database
      */
     protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration, final long startRowIndex)
-        throws CanceledExecutionException, SQLException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
-        rs.setFetchSize(m_attributeValues.get(DBConnectionManager.ATTRIBUTE_FETCH_SIZE));
+        rs.setFetchSize(m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_FETCH_SIZE));
         final ResultSetMetaData resultSetMetaData = rs.getMetaData();
         final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
         final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);

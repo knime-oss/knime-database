@@ -324,7 +324,8 @@ public class DefaultDBBinner implements DBBinner {
 
     @Override
     public Map<String, Pair<Double, Double>> getMaxMinMap(final ExecutionMonitor exec, final SQLQuery query,
-        final String[] includeCols) throws CanceledExecutionException, SQLException, IOException {
+        final String[] includeCols)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         final StringBuilder minMaxQuery = new StringBuilder();
         minMaxQuery.append("SELECT");
         for (int i = 0; i < includeCols.length; i++) {

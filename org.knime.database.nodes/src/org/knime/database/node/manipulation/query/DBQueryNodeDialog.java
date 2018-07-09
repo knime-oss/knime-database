@@ -73,6 +73,7 @@ import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -117,7 +118,7 @@ public class DBQueryNodeDialog extends NodeDialogPane {
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());

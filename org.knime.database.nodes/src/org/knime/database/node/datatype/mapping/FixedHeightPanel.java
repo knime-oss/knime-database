@@ -108,12 +108,6 @@ class FixedHeightPanel extends JPanel {
     }
 
     @Override
-    public Dimension getMaximumSize() {
-        final Dimension maximumSize = super.getMaximumSize();
-        return new Dimension(maximumSize.width, m_height);
-    }
-
-    @Override
     public Dimension getMinimumSize() {
         final Dimension minimumSize = super.getMinimumSize();
         return new Dimension(minimumSize.width, m_height);

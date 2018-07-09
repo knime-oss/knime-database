@@ -54,6 +54,7 @@ import java.sql.SQLType;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -76,10 +77,11 @@ public interface DBReader {
      * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return {@code R}, based on the exact ReaderFunction
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from database
      * @throws IOException if an I/O error occurs
      */
     <R> R readTable(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
         DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
-        throws CanceledExecutionException, SQLException, IOException;
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 }

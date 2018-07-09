@@ -149,7 +149,7 @@ public class DefaultParametrizedReader implements ParametrizedReader {
                 final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
                 final ProductionPath[] productionPaths =
-                    outputDataTypeMappingConfiguration.getAndValidateProductionPathsFor(externalDataTableSpec);
+                    outputDataTypeMappingConfiguration.getProductionPathsFor(externalDataTableSpec);
                 DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
                 outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
                 final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);

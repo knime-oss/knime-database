@@ -55,6 +55,7 @@ import java.sql.SQLType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
@@ -105,9 +106,11 @@ public interface DBMetadataReader {
      * @param query {@link SQLQuery} to retrieve the {@link DBDataObject} for
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException
      */
-    DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query) throws CanceledExecutionException, SQLException;
+    DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
      * @param exec {@link ExecutionContext} to provide progress
@@ -115,11 +118,12 @@ public interface DBMetadataReader {
      * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query,
         DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
-        throws CanceledExecutionException, SQLException;
+        throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
      * Generates a {@link DBDataObject} based on a schema and table name
@@ -129,9 +133,10 @@ public interface DBMetadataReader {
      * @param schemaName the schema name to base the object on.
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException on database metadata analysis failure
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, String schemaName, String tableName)
-        throws CanceledExecutionException, SQLException;
+        throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
 }

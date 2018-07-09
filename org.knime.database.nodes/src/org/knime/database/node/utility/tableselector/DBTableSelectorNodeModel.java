@@ -138,7 +138,7 @@ public class DBTableSelectorNodeModel extends DBNodeModel implements FlowVariabl
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
-        throws CanceledExecutionException, SQLException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery selectTableStatement = m_enableCustomQuery ? generateQuery(session)
             : session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
         final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement);
@@ -169,8 +169,7 @@ public class DBTableSelectorNodeModel extends DBNodeModel implements FlowVariabl
         if (enableCustomQuery) {
             final String query = settings.getString(CFG_SQL_STATEMENT);
             if (StringUtils.isBlank(query)) {
-                throw new InvalidSettingsException(
-                    "If Custom Query is enabled a query must be entered.");
+                throw new InvalidSettingsException("If Custom Query is enabled a query must be entered.");
             }
         }
     }

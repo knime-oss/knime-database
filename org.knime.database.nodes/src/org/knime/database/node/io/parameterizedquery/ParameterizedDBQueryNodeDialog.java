@@ -77,6 +77,7 @@ import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -134,13 +135,13 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
 
         // Input type mapping
         final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("input_type_mapping",
+            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("input_type_mapping",
                 DataTypeMappingDirection.KNIME_TO_EXTERNAL));
         m_inputTypeMappingComponent = inputTypeMappingComponent;
         addTypeMappingTab("Input Type Mapping", inputTypeMappingComponent);
         // Output type mapping
         final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         addTypeMappingTab("Output Type Mapping", outputTypeMappingComponent);
@@ -215,6 +216,7 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
             m_includeEmptyResultsModel.loadSettingsFrom(settings);
             m_retainAllColumnsModel.loadSettingsFrom(settings);
             m_failIfExceptionModel.loadSettingsFrom(settings);
+            m_inputTypeMappingComponent.setKnimeInputTableSpecification(inSpec);
             m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
             m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             try {

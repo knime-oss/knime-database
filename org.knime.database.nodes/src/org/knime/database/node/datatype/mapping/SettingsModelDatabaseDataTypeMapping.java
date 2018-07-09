@@ -52,12 +52,12 @@ import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.Objects;
 
-import org.knime.core.data.convert.map.ConsumerRegistry;
-import org.knime.core.data.convert.map.ProducerRegistry;
+import org.knime.core.data.convert.map.Destination;
 import org.knime.core.node.config.Config;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.database.datatype.mapping.DataTypeMappingRegistry;
 
 /**
  * Model for database data type mapping settings.
@@ -100,9 +100,11 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
         return new SettingsModelDatabaseDataTypeMapping(this);
     }
 
+    // D is present only for supporting the use of a type variable that refers to the real type across statements.
+    @SuppressWarnings("unchecked")
     @Override
-    protected ConsumerRegistry<SQLType, ?> getConsumerRegistry() {
-        return DBTypeMappingRegistry.getInstance().getConsumerRegistry();
+    protected <D extends Destination<SQLType>> DataTypeMappingRegistry<SQLType, ?, D> getDataTypeMappingRegistry() {
+        return (DataTypeMappingRegistry<SQLType, ?, D>)DBTypeMappingRegistry.getInstance();
     }
 
     @Override
@@ -110,11 +112,6 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
         return getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
             ? DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration()
             : DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration();
-    }
-
-    @Override
-    protected ProducerRegistry<SQLType, ?> getProducerRegistry() {
-        return DBTypeMappingRegistry.getInstance().getProducerRegistry();
     }
 
 }

@@ -23,6 +23,7 @@ import java.util.Arrays;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBColumn;
@@ -96,7 +97,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     @Override
     public Iterable<DBColumn> fetchColumns(final ExecutionMonitor executionMonitor)
-        throws SQLException, CanceledExecutionException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         DBDataObject dbDataObject = null;
         dbDataObject = m_metadataReader.getDBDataObject(executionMonitor, m_schemaName, m_tableName);
         m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());

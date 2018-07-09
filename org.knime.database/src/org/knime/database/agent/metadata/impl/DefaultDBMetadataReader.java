@@ -30,6 +30,7 @@ import java.util.Objects;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
@@ -55,7 +56,8 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     private final DBSQLDialect m_dialect;
 
     private static Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws SQLException {
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        throws InvalidSettingsException, SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
         final int columnCount = metaData.getColumnCount();
         final DBColumn[] dbCols = new DBColumn[columnCount];
@@ -90,7 +92,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
-        throws CanceledExecutionException, SQLException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         return getDBDataObject(exec, query,
             DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration());
     }
@@ -98,7 +100,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query,
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
-        throws CanceledExecutionException, SQLException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
         final SQLQuery forMetadataOnly = m_dialect.dataManipulation().forMetadataOnly(query);
         exec.checkCanceled();
@@ -136,7 +138,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schemaName, final String tableName)
-        throws CanceledExecutionException, SQLException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         return getDBDataObject(exec, m_dialect.dataManipulation().createSelectStatement(schemaName, tableName));
     }
 }

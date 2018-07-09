@@ -69,6 +69,7 @@ import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
@@ -172,7 +173,7 @@ public class DefaultDBSampling implements DBSampling {
 
     @Override
     public DBSamplingResult createQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
-        throws CanceledExecutionException, SQLException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         return parameters.isStratified() ? createStratifiedQuery(exec, parameters)
             : createNormalQuery(exec, parameters);
     }
@@ -184,11 +185,12 @@ public class DefaultDBSampling implements DBSampling {
      * @param parameters the {@link DBSamplingParameters} object
      * @return the {@link SQLQuery} with the new sampling query
      * @throws CanceledExecutionException if the user cancels the execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if a database throws exception
      * @throws IOException if there is a problem while reading from database
      */
     protected DBSamplingResult createNormalQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
-        throws CanceledExecutionException, SQLException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final long valueToLimit;
 
@@ -232,7 +234,7 @@ public class DefaultDBSampling implements DBSampling {
     }
 
     private int getTotalCountFromDatabase(final ExecutionMonitor exec, final DBSamplingParameters parameters)
-        throws CanceledExecutionException, SQLException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         final SQLQuery countQuery = new SQLQuery(m_dialect.dataManipulation().selectCount().getPart() + " FROM ("
             + parameters.getQuery() + ") " + m_dialect.getTempTableName());
 
@@ -289,11 +291,12 @@ public class DefaultDBSampling implements DBSampling {
      * @param parameters the {@link DBSamplingParameters} object
      * @return the {@link SQLQuery} with the new sampling query
      * @throws CanceledExecutionException if the user cancels the execution
-     * @throws SQLException if a database throws exception
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws IOException if there is a problem while reading from database
+     * @throws SQLException if a database throws exception
      */
     protected DBSamplingResult createStratifiedQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
-        throws SQLException, CanceledExecutionException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS,
             "Stratified sampling: calculating number of rows per class.");
@@ -394,7 +397,7 @@ public class DefaultDBSampling implements DBSampling {
 
     private int getStratifiedTotalCountFromDatabase(final ExecutionMonitor exec, final SQLQuery query,
         final String quatedClassName, final String tableName, final ReaderFunction<Integer> classCounterFunction)
-        throws CanceledExecutionException, SQLException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final StringBuilder builder =
             new StringBuilder(m_dialect.dataManipulation().selectColumns(tableName + "." + quatedClassName).getPart());

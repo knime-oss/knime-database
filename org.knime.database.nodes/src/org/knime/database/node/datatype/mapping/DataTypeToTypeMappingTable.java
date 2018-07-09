@@ -49,7 +49,6 @@
 package org.knime.database.node.datatype.mapping;
 
 import java.awt.Component;
-import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -67,7 +66,6 @@ import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
-import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
 
 import org.knime.core.node.util.SharedIcons;
@@ -84,6 +82,8 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
 
         private final TableCellRenderer m_defaultRenderer;
 
+        private int m_originalHorizontalAlignment = -1;
+
         IconHeaderRenderer(final JTableHeader tableHeader) {
             // This renderer is used if the default renderer cannot be replicated or is not a label.
             setHorizontalAlignment(SwingConstants.CENTER);
@@ -94,47 +94,51 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
         @Override
         public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean selected,
             final boolean hasFocus, final int row, final int column) {
-            super.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
-            if (m_defaultRenderer != null) {
-                m_defaultRenderer.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
+            final Component component;
+            if (value instanceof Icon) {
+                component =
+                    m_defaultRenderer.getTableCellRendererComponent(table, null, selected, hasFocus, row, column);
+                if (component instanceof JLabel) {
+                    final JLabel label = (JLabel)component;
+                    if (m_originalHorizontalAlignment == -1) {
+                        m_originalHorizontalAlignment = label.getHorizontalAlignment();
+                    }
+                    label.setHorizontalAlignment(SwingConstants.CENTER);
+                    label.setIcon((Icon)value);
+                    return component;
+                } else {
+                    return super.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
+                }
+            } else {
+                component =
+                    m_defaultRenderer.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
+                if (component instanceof JLabel && m_originalHorizontalAlignment != -1) {
+                    final JLabel label = (JLabel)component;
+                    label.setHorizontalAlignment(m_originalHorizontalAlignment);
+                    label.setIcon(null);
+                }
+                return component;
             }
-            return this;
         }
 
         @Override
         protected void setValue(final Object value) {
             setIcon((value instanceof Icon) ? (Icon)value : null);
         }
-
-        @Override
-        public void paint(final Graphics g) {
-            boolean painted = false;
-            if (m_defaultRenderer != null) {
-                final JLabel label = (JLabel)m_defaultRenderer;
-                final int originalHorizontalAlignment = label.getHorizontalAlignment();
-                final Icon originalIcon = label.getIcon();
-                final String originalText = label.getText();
-                try {
-                    label.setHorizontalAlignment(getHorizontalAlignment());
-                    label.setIcon(getIcon());
-                    label.setText(getText());
-                    label.setBounds(getBounds());
-                    label.paint(g);
-                    painted = true;
-                } finally {
-                    label.setHorizontalAlignment(originalHorizontalAlignment);
-                    label.setIcon(originalIcon);
-                    label.setText(originalText);
-                }
-            }
-            if (!painted) {
-                super.paint(g);
-            }
-        }
     }
 
     private class ComboBoxCellEditor extends DefaultCellEditor {
         private static final long serialVersionUID = -1162578859996718211L;
+
+        private boolean m_editable;
+
+        private boolean m_initializing;
+
+        private int m_preparedColumn = -1;
+
+        private int m_preparedRow = -1;
+
+        private List<Object> m_values;
 
         ComboBoxCellEditor() {
             super(new JComboBox<>());
@@ -143,15 +147,54 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
         @Override
         public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean selected,
             final int row, final int column) {
-            @SuppressWarnings("hiding")
-            final DataTypeMappingTableModel<X> dataModel = getTableModel();
-            final List<Object> values = dataModel.getValuesAt(row, column);
+            if (m_preparedColumn == -1) {
+                throw new IllegalStateException("Cell editor has not been prepared for (" + row + ", " + column + ").");
+            }
+            if (m_preparedColumn != column || m_preparedRow != row) {
+                throw new IllegalStateException("Cell editor has been prepared for (" + m_preparedRow + ", "
+                    + m_preparedColumn + "), not (" + row + ", " + column + ").");
+            }
             @SuppressWarnings("unchecked")
             final JComboBox<Object> combo = (JComboBox<Object>)getComponent();
-            combo.removeAllItems();
-            values.forEach(combo::addItem);
-            combo.setEditable(dataModel.isCustomValueAllowed(row, column));
+            m_initializing = true;
+            try {
+                combo.removeAllItems();
+                m_values.forEach(combo::addItem);
+                combo.setEditable(m_editable);
+            } finally {
+                m_initializing = false;
+            }
             return super.getTableCellEditorComponent(table, value, selected, row, column);
+        }
+
+        @Override
+        public boolean stopCellEditing() {
+            if (m_initializing) {
+                return false;
+            }
+            final boolean stopped = super.stopCellEditing();
+            if (stopped) {
+                m_editable = false;
+                m_preparedColumn = -1;
+                m_preparedRow = -1;
+                m_values = null;
+            }
+            return stopped;
+        }
+
+        /**
+         * Prepares this cell editor for editing the cell at the coordinates.
+         *
+         * @param row the row of the cell to be edited.
+         * @param column the column of the cell to be edited.
+         * @param values the possible known values of the cell to be edited.
+         * @param editable whether a custom value can be entered into the cell to be edited.
+         */
+        void prepare(final int row, final int column, final List<Object> values, final boolean editable) {
+            m_preparedRow = row;
+            m_preparedColumn = column;
+            m_values = Objects.requireNonNull(values, "values");
+            m_editable = editable;
         }
     }
 
@@ -192,12 +235,16 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
 
     private static final long serialVersionUID = 9034606399145281841L;
 
+    private static final int ADDITIONAL_ROW_HEIGHT = 4;
+
     private static final int COLUMN_WIDTH_ADD_AND_DELETE = 25;
 
     /**
      * The tabular data model of this table.
      */
     private DataTypeMappingTableModel<X> m_dataModel;
+
+    private ComboBoxCellEditor m_comboBoxCellEditor;
 
     /**
      * Constructs a {@link DataTypeToTypeMappingTable}.
@@ -208,32 +255,44 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
         super(dataModel);
         setRowSelectionAllowed(false);
         tableHeader.setReorderingAllowed(false);
-        @SuppressWarnings("hiding")
-        final TableColumnModel columnModel = getColumnModel();
-        TableCellEditor comboBoxCellEditor = null;
-        for (int columnCount = columnModel.getColumnCount(), i = 0; i < columnCount; i++) {
-            if (dataModel.getColumnClass(i) == Object.class) {
-                final TableColumn column = columnModel.getColumn(i);
-                if (comboBoxCellEditor == null) {
-                    comboBoxCellEditor = new ComboBoxCellEditor();
-                }
-                column.setCellEditor(comboBoxCellEditor);
-            }
-        }
+        setRowHeight(getRowHeight() + ADDITIONAL_ROW_HEIGHT);
         final int addAndDeleteRowColumnIndex = m_dataModel.getDeleteColumnIndex();
         if (addAndDeleteRowColumnIndex > -1) {
             final TableColumn column = columnModel.getColumn(addAndDeleteRowColumnIndex);
             column.setHeaderValue(SharedIcons.ADD_PLUS_FILLED.get());
-            column.setHeaderRenderer(new IconHeaderRenderer(tableHeader));
             column.setMaxWidth(COLUMN_WIDTH_ADD_AND_DELETE);
             column.setMinWidth(COLUMN_WIDTH_ADD_AND_DELETE);
             column.setPreferredWidth(COLUMN_WIDTH_ADD_AND_DELETE);
+            tableHeader.setDefaultRenderer(new IconHeaderRenderer(tableHeader));
             tableHeader.addMouseListener(new HeaderColumnMouseListener());
             addMouseListener(new TableCellMouseListener());
         }
     }
 
     @Override
+    public TableCellEditor getCellEditor(final int row, final int column) {
+        final Class<?> columnClass = getColumnClass(column);
+        if (columnClass == String.class) {
+            @SuppressWarnings("hiding")
+            final DataTypeMappingTableModel<X> dataModel = getTableModel();
+            final List<Object> values = dataModel.getValuesAt(row, column);
+            if (!values.isEmpty()) {
+                ComboBoxCellEditor comboBoxCellEditor = m_comboBoxCellEditor;
+                if (comboBoxCellEditor == null) {
+                    comboBoxCellEditor = new ComboBoxCellEditor();
+                    m_comboBoxCellEditor = comboBoxCellEditor;
+                }
+                comboBoxCellEditor.prepare(row, column, values, dataModel.isCustomValueAllowed(row, column));
+                return comboBoxCellEditor;
+            } else if (!dataModel.isCustomValueAllowed(row, column)) {
+                return null; // Not editable.
+            }
+        }
+        return super.getCellEditor(row, column);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
     public void setModel(@SuppressWarnings("hiding") final TableModel dataModel) {
         if (!(Objects.requireNonNull(dataModel, "dataModel") instanceof DataTypeMappingTableModel)) {
             throw new IllegalArgumentException(

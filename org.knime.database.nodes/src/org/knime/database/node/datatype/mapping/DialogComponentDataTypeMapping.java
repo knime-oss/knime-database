@@ -50,14 +50,21 @@ package org.knime.database.node.datatype.mapping;
 
 import java.awt.BorderLayout;
 import java.awt.Insets;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
@@ -75,12 +82,17 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private static final Border BORDER_INSETS = new EmptyBorder(new Insets(2, 6, 2, 6));
 
-    private static final int HEIGHT_TABLE_PANEL = 127;
+    private static final int HEIGHT_TABLE_PANEL = 147;
 
-    // TODO (AP-9742): Change ? to X.
-    private final NameToDataTypeMappingTable<?> m_nameToTypeMappingTable;
+    private Collection<X> m_externalInputColumnTypes;
 
-    private final DataTypeToTypeMappingTable<?> m_typeToTypeMappingTable;
+    private Collection<String> m_inputColumnNames;
+
+    private Collection<DataType> m_knimeInputColumnTypes;
+
+    private final NameToDataTypeMappingTable<X> m_nameToTypeMappingTable;
+
+    private final DataTypeToTypeMappingTable<X> m_typeToTypeMappingTable;
 
     private final SettingsModelDataTypeMapping<X> m_settingsModel;
 
@@ -88,34 +100,51 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
      * Constructs a {@link DialogComponentDataTypeMapping}.
      *
      * @param settingsModel the model of the dialog's settings.
+     * @param typeToTypeDataModel the tabular data model of the data-type-to-data-type mapping table.
+     * @param nameToTypeDataModel the tabular data model of the name-to-data-type mapping table.
      */
-    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel) {
+    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel,
+        final DataTypeToTypeMappingTableModel<X> typeToTypeDataModel,
+        final NameToDataTypeMappingTableModel<X> nameToTypeDataModel) {
+        this(settingsModel, new DataTypeToTypeMappingTable<>(typeToTypeDataModel),
+            new NameToDataTypeMappingTable<>(nameToTypeDataModel));
+    }
+
+    /**
+     * Constructs a {@link DialogComponentDataTypeMapping}.
+     *
+     * @param settingsModel the model of the dialog's settings.
+     * @param typeToTypeMappingTable the table for displaying and editing data-type-to-data-type mappings.
+     * @param nameToTypeMappingTable the table for displaying and editing name-to-data-type mappings.
+     */
+    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel,
+        final DataTypeToTypeMappingTable<X> typeToTypeMappingTable,
+        final NameToDataTypeMappingTable<X> nameToTypeMappingTable) {
         super(settingsModel);
         m_settingsModel = settingsModel;
-        final DataTypeMappingDirection mappingDirection = settingsModel.getDataTypeMappingDirection();
         final JPanel panel = getComponentPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
         panel.setBorder(BORDER_INSETS);
         // Type to type mapping table
-        // TODO (AP-9742): Limit the height. = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
-        final JPanel typeToTypeMappingPanel = new JPanel(new BorderLayout());
+        final JPanel typeToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
         typeToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by type"));
-        final DataTypeToTypeMappingTable<?> typeToTypeMappingTable =
-            new DataTypeToTypeMappingTable<>(new DataTypeToTypeMappingTableModel(mappingDirection));
         m_typeToTypeMappingTable = typeToTypeMappingTable;
-        typeToTypeMappingPanel.add(new JScrollPane(typeToTypeMappingTable), BorderLayout.CENTER);
+        final JScrollPane typeToTypeMappingScrollPane = new JScrollPane(typeToTypeMappingTable);
+        typeToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        typeToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        typeToTypeMappingPanel.add(typeToTypeMappingScrollPane, BorderLayout.CENTER);
         panel.add(typeToTypeMappingPanel);
         // Name to type mapping table
         final JPanel nameToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
         nameToTypeMappingPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Conversion by name"));
-        final NameToDataTypeMappingTable<?> nameToTypeMappingTable =
-            new NameToDataTypeMappingTable<>(new NameToDataTypeMappingTableModel(mappingDirection));
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by name"));
         m_nameToTypeMappingTable = nameToTypeMappingTable;
-        nameToTypeMappingPanel.add(new JScrollPane(nameToTypeMappingTable), BorderLayout.CENTER);
-        // TODO (AP-9742): Add the table again to the component.
-        //panel.add(nameToTypeMappingPanel);
+        final JScrollPane nameToTypeMappingScrollPane = new JScrollPane(nameToTypeMappingTable);
+        nameToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        nameToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        nameToTypeMappingPanel.add(nameToTypeMappingScrollPane, BorderLayout.CENTER);
+        panel.add(nameToTypeMappingPanel);
     }
 
     /**
@@ -127,37 +156,32 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         return m_settingsModel;
     }
 
-    @Override
-    protected void updateComponent() {
-        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
-        setEnabledComponents(settingsModel.isEnabled());
-        final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingConfiguration();
-        // TODO (AP-9742): The unsafe cast is to be removed after the type parameters get fixed.
-        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
-        final DataTypeMappingTableModel<X> typeToTypeDataModel =
-            (DataTypeMappingTableModel<X>)m_typeToTypeMappingTable.getTableModel();
-        typeToTypeDataModel.setRowsFrom(configuration);
-        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
-        final DataTypeMappingTableModel<X> nameToTypeDataModel =
-            (DataTypeMappingTableModel<X>)m_nameToTypeMappingTable.getTableModel();
-        nameToTypeDataModel.setRowsFrom(configuration);
+    /**
+     * Sets the KNIME input table's specification.
+     *
+     * @param tableSpecification the KNIME input table specification, or {@code null} if not available.
+     */
+    public void setKnimeInputTableSpecification(final DataTableSpec tableSpecification) {
+        if (tableSpecification == null) {
+            setInputColumnNames(null);
+            setKnimeInputColumnTypes(null);
+        } else {
+            final int columnCount = tableSpecification.getNumColumns();
+            final Collection<String> columnNames = new LinkedHashSet<>(columnCount);
+            final Collection<DataType> columnTypes = new HashSet<>(columnCount);
+            for (int i = 0; i < columnCount; i++) {
+                final DataColumnSpec columnSpecification = tableSpecification.getColumnSpec(i);
+                columnNames.add(columnSpecification.getName());
+                columnTypes.add(columnSpecification.getType());
+            }
+            setInputColumnNames(columnNames);
+            setKnimeInputColumnTypes(columnTypes);
+        }
     }
 
     @Override
-    protected void validateSettingsBeforeSave() throws InvalidSettingsException {
-        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
-        final DataTypeMappingConfiguration<X> configuration =
-            new DataTypeMappingConfiguration<>(settingsModel.getDataTypeMappingDirection());
-        // TODO (AP-9742): The unsafe cast is to be removed after the type parameters get fixed.
-        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
-        final DataTypeMappingTableModel<X> typeToTypeDataModel =
-            (DataTypeMappingTableModel<X>)m_typeToTypeMappingTable.getTableModel();
-        typeToTypeDataModel.addRowsTo(configuration);
-        @SuppressWarnings("unchecked") // Currently X can only be SQLType.
-        final DataTypeMappingTableModel<X> nameToTypeDataModel =
-            (DataTypeMappingTableModel<X>)m_nameToTypeMappingTable.getTableModel();
-        nameToTypeDataModel.addRowsTo(configuration);
-        settingsModel.setDataTypeMappingConfiguration(configuration);
+    public void setToolTipText(final String text) {
+        // No tool tip.
     }
 
     @Override
@@ -171,9 +195,93 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         m_typeToTypeMappingTable.setEnabled(enabled);
     }
 
+    /**
+     * Sets the external input table's column types.
+     *
+     * @param <T> the type of the argument collection.
+     * @param externalInputColumnTypes the collection of column types. May be {@code null}.
+     */
+    protected <T extends Collection<X>> void setExternalInputColumnTypes(final T externalInputColumnTypes) {
+        DataTypeMappingConfiguration.ensureMappingDirection(m_settingsModel.getDataTypeMappingDirection(),
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        m_externalInputColumnTypes = externalInputColumnTypes;
+    }
+
+    /**
+     * Sets the input table's column names.
+     *
+     * @param inputColumnNames the ordered collection of column names. May be {@code null}.
+     */
+    protected void setInputColumnNames(final Collection<String> inputColumnNames) {
+        m_inputColumnNames = inputColumnNames;
+    }
+
+    /**
+     * Sets the KNIME input table's column types.
+     *
+     * @param <T> the type of the argument collection.
+     * @param knimeInputColumnTypes the collection of column types. May be {@code null}.
+     */
+    protected <T extends Collection<DataType>> void setKnimeInputColumnTypes(final T knimeInputColumnTypes) {
+        DataTypeMappingConfiguration.ensureMappingDirection(m_settingsModel.getDataTypeMappingDirection(),
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        m_knimeInputColumnTypes = knimeInputColumnTypes;
+    }
+
+    /**
+     * Stops all table cell editors on this dialog component. If validation prevents stopping an editor then
+     * {@code false} is returned.
+     *
+     * @return {@code true} iff editing was stopped.
+     */
+    protected boolean stopTableCellEditing() {
+        boolean result = true;
+        final DataTypeToTypeMappingTable<X> typeToTypeMappingTable = m_typeToTypeMappingTable;
+        if (typeToTypeMappingTable.isEditing()) {
+            result &= typeToTypeMappingTable.getCellEditor().stopCellEditing();
+        }
+        final DataTypeToTypeMappingTable<X> nameToTypeMappingTable = m_nameToTypeMappingTable;
+        if (nameToTypeMappingTable.isEditing()) {
+            result &= nameToTypeMappingTable.getCellEditor().stopCellEditing();
+        }
+        return result;
+    }
+
     @Override
-    public void setToolTipText(final String text) {
-        // No tool tip.
+    protected void updateComponent() {
+        // After cancel a cell may still be edited; stop with the old models in place.
+        stopTableCellEditing();
+        // Update table models.
+        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
+        setEnabledComponents(settingsModel.isEnabled());
+        final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingConfiguration();
+        final DataTypeMappingTableModel<X> nameToTypeDataModel = m_nameToTypeMappingTable.getTableModel();
+        nameToTypeDataModel.setRowsFrom(configuration);
+        nameToTypeDataModel.setInputColumnNames(m_inputColumnNames);
+        final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
+        typeToTypeDataModel.setRowsFrom(configuration);
+        typeToTypeDataModel.setInputColumnNames(m_inputColumnNames);
+        if (m_settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            nameToTypeDataModel.setExternalInputColumnTypes(m_externalInputColumnTypes);
+            typeToTypeDataModel.setExternalInputColumnTypes(m_externalInputColumnTypes);
+        } else {
+            nameToTypeDataModel.setKnimeInputColumnTypes(m_knimeInputColumnTypes);
+            typeToTypeDataModel.setKnimeInputColumnTypes(m_knimeInputColumnTypes);
+        }
+
+    }
+
+    @Override
+    protected void validateSettingsBeforeSave() throws InvalidSettingsException {
+        stopTableCellEditing();
+        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
+        final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingRegistry()
+            .createMappingConfiguration(settingsModel.getDataTypeMappingDirection());
+        final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
+        typeToTypeDataModel.addRowsTo(configuration);
+        final DataTypeMappingTableModel<X> nameToTypeDataModel = m_nameToTypeMappingTable.getTableModel();
+        nameToTypeDataModel.addRowsTo(configuration);
+        settingsModel.setDataTypeMappingConfiguration(configuration);
     }
 
 }

@@ -232,7 +232,7 @@ final class DBPivotNodeModel extends DBNodeModel {
     }
 
     private SQLQuery createQuery(final DBSession session, final DBDataObject data, final ExecutionMonitor exec)
-        throws SQLException, CanceledExecutionException, IOException {
+        throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final SQLQuery sqlQuery = data.getQuery();
 
@@ -257,7 +257,8 @@ final class DBPivotNodeModel extends DBNodeModel {
     }
 
     private Map<DataColumnSpec, Set<Object>> getPivotElements(final DBSession session, final DBDataObject data,
-        final ExecutionMonitor exec) throws CanceledExecutionException, SQLException, IOException {
+        final ExecutionMonitor exec)
+        throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
         final SQLQuery sqlQuery = data.getQuery();
@@ -287,7 +288,7 @@ final class DBPivotNodeModel extends DBNodeModel {
 
     private Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
         final SQLQuery valueQuery, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
-        throws CanceledExecutionException, IOException, SQLException {
+        throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final ReaderFunction<Set<Object>> function = rowOutput -> {
             exec.checkCanceled();

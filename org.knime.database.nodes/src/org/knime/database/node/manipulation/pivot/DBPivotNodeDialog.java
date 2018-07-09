@@ -77,6 +77,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.DataValueColumnFilter;
 import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
@@ -163,7 +164,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<SQLType>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());

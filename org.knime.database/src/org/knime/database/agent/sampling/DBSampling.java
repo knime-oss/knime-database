@@ -53,6 +53,7 @@ import java.sql.SQLException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 
 /**
  * Database agent for database sampling node.
@@ -68,10 +69,11 @@ public interface DBSampling {
      * @param parameters the parameters for query generation
      * @return the {@link DBSamplingResult} object that holds the created sampling query and an optional warning message
      * @throws CanceledExecutionException if the user cancels the execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if a database throws exception
      * @throws IOException if there is a problem while reading from database
      */
     DBSamplingResult createQuery(ExecutionMonitor exec, DBSamplingParameters parameters)
-        throws CanceledExecutionException, SQLException, IOException;
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
 }

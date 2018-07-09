@@ -286,7 +286,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     }
 
     private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor,
-        final String sqlSelectStmt) throws CanceledExecutionException, SQLException, IOException {
+        final String sqlSelectStmt)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 

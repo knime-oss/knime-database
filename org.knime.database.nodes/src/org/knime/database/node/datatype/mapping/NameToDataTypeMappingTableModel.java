@@ -48,20 +48,26 @@
  */
 package org.knime.database.node.datatype.mapping;
 
-import java.sql.SQLType;
+import java.util.Collections;
 import java.util.List;
 
 import javax.swing.table.TableModel;
 
+import org.apache.commons.lang3.StringUtils;
+import org.knime.core.data.convert.ConverterFactory;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
+import org.knime.core.data.convert.map.CellValueConsumerFactory;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * {@link TableModel} implementation for tables that contain name-to-data-type mappings.
  *
+ * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class NameToDataTypeMappingTableModel extends DataTypeMappingTableModel<SQLType> {
+public abstract class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableModel<X> {
 
     /**
      * The name for columns that contain column name literals or patterns.
@@ -73,6 +79,12 @@ public class NameToDataTypeMappingTableModel extends DataTypeMappingTableModel<S
      * or not.
      */
     public static final String COLUMN_NAME_REGEX = "Regex";
+
+    /**
+     * An unmodifiable list that contains only the empty converter factory cell value.
+     */
+    public static final List<ConverterFactoryCellValue> VALUES_EMPTY_CONVERTER_FACTORY_ONLY =
+        Collections.singletonList(ConverterFactoryCellValue.EMPTY);
 
     private static final long serialVersionUID = 1200558125504727245L;
 
@@ -97,36 +109,36 @@ public class NameToDataTypeMappingTableModel extends DataTypeMappingTableModel<S
 
     @Override
     public boolean isCustomValueAllowed(final int rowIndex, final int columnIndex) {
-        return columnIndex == 0;
+        return columnIndex == 0 || columnIndex == 1;
     }
 
     @Override
-    void addRowsFrom(final DataTypeMappingConfiguration<SQLType> configuration) {
-        configuration.getNameRules().forEach(this::createRow);
+    void addRowsFrom(final DataTypeMappingConfiguration<X> configuration) {
+        configuration.getNameRules().forEach(this::addRow);
     }
 
     @Override
-    void addRule(final DataTypeMappingTableRowModel row, final DataTypeMappingConfiguration<SQLType> configuration) {
-        // TODO (AP-9742): Not clear yet how to add the name-based rules.
-    }
-
-    @Override
-    DataTypeMappingTableRowModel createRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
-        return new DataTypeMappingTableRowModel(new DataTypeMappingTableCellModel<String>(String.class) {
-            private static final long serialVersionUID = 0L;
-
-            @Override
-            List<String> getValues(final DataTypeMappingTableRowModel row) {
-                return VALUES_EMPTY_ONLY;
-            }
-        }, new DataTypeMappingTableCellModel<>(Boolean.class), new DataTypeMappingTableCellModel<String>(String.class) {
-            private static final long serialVersionUID = 0L;
-
-            @Override
-            List<String> getValues(final DataTypeMappingTableRowModel row) {
-                return VALUES_EMPTY_ONLY;
-            }
-        });
+    void addRule(final DataTypeMappingTableRowModel row, final DataTypeMappingConfiguration<X> configuration)
+        throws InvalidSettingsException {
+        final String columnName = (String)row.getValueAt(0);
+        if (StringUtils.isBlank(columnName)) {
+            throw new InvalidSettingsException(getColumnName(0) + " must not be empty.");
+        }
+        final ConverterFactoryCellValue cellValue = (ConverterFactoryCellValue)row.getValueAt(2);
+        if (cellValue == ConverterFactoryCellValue.EMPTY) {
+            throw new InvalidSettingsException(getColumnName(2) + " must not be empty.");
+        }
+        final ConverterFactory<Class<?>, ?> factory = cellValue.getFactory();
+        if (factory == null) {
+            throw new InvalidSettingsException(getColumnName(2) + " contains invalid value.");
+        }
+        if (geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            configuration.addRule(columnName, (Boolean)row.getValueAt(1), (JavaToDataCellConverterFactory<?>)factory);
+        } else {
+            @SuppressWarnings("unchecked") // The row must be populated accordingly.
+            final CellValueConsumerFactory<?, ?, X, ?> consumerFactory = (CellValueConsumerFactory<?, ?, X, ?>)factory;
+            configuration.addRule(columnName, (Boolean)row.getValueAt(1), consumerFactory);
+        }
     }
 
     /**

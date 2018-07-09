@@ -73,6 +73,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
@@ -160,7 +161,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<SQLType>(m_config.getInputTypeMapping());
+            new DialogComponentDatabaseDataTypeMapping(m_config.getInputTypeMapping());
         m_inputTypeMappingComponent = inputTypeMappingComponent;
         typeMappingBox.add(inputTypeMappingComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
@@ -196,6 +197,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.loadSettingsFrom(settings, specs);
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
+        m_inputTypeMappingComponent.setKnimeInputTableSpecification(tableSpec);
         m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
     }
 

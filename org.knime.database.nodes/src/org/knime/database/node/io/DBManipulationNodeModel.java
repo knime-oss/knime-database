@@ -204,7 +204,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         return m_config.getShowStatus().getBooleanValue();
     }
 
-    private DBDataObject createDbDataObject(final DBSession session) throws CanceledExecutionException, SQLException {
+    private DBDataObject createDbDataObject(final DBSession session)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
         final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
 

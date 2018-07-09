@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.io;
 
-import java.sql.SQLType;
-
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -174,7 +172,7 @@ public class DBManipulationConfig implements DBNodeConfig {
      *
      * @return a {@link SettingsModelDataTypeMapping} object.
      */
-    public SettingsModelDataTypeMapping<SQLType> getInputTypeMapping() {
+    public SettingsModelDatabaseDataTypeMapping getInputTypeMapping() {
         return m_inputTypeMappingModel;
     }
 

@@ -57,18 +57,18 @@ import java.util.Objects;
  * @author Noemi Balassa
  */
 public class ExternalDataColumnSpec<X> {
-    private final X m_dataType;
+    private final X m_type;
     private final String m_name;
 
     /**
      * Constructs an {@link ExternalDataColumnSpec}.
      *
      * @param name the name of the column.
-     * @param dataType the data type of the column.
+     * @param type the type of the column.
      */
-    public ExternalDataColumnSpec(final String name, final X dataType) {
+    public ExternalDataColumnSpec(final String name, final X type) {
         m_name = Objects.requireNonNull(name, "name");
-        m_dataType = Objects.requireNonNull(dataType, "dataType");
+        m_type = Objects.requireNonNull(type, "type");
     }
 
     /**
@@ -76,8 +76,8 @@ public class ExternalDataColumnSpec<X> {
      *
      * @return the data type of this column.
      */
-    public X getDataType() {
-        return m_dataType;
+    public X getType() {
+        return m_type;
     }
 
     /**
@@ -91,6 +91,6 @@ public class ExternalDataColumnSpec<X> {
 
     @Override
     public String toString() {
-        return m_name + " (" + m_dataType + ')';
+        return m_name + " (" + m_type + ')';
     }
 }

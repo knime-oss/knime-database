@@ -51,7 +51,9 @@ package org.knime.database.node.datatype.mapping;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -60,6 +62,7 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.SharedIcons;
 import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
@@ -107,10 +110,14 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         /**
          * Gets the possible values of this cell.
          *
-         * @param row the row this cell is in.
+         * @param table the table that contains this cell.
+         * @param row the row that contains this cell.
+         * @param rowIndex the row index of this cell at the time of the call.
+         * @param columnIndex the column index of this cell at the time of the call.
          * @return the list of possible values.
          */
-        List<T> getValues(final DataTypeMappingTableRowModel row) {
+        List<T> getValues(final DataTypeMappingTableModel<?> table, final DataTypeMappingTableRowModel row,
+            final int rowIndex, final int columnIndex) {
             throw new UnsupportedOperationException();
         }
 
@@ -157,12 +164,14 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         /**
          * Gets the possible values of the cell at the specified column index.
          *
+         * @param table the table that contains this row.
+         * @param rowIndex the row index of the cell whose possible values are to be queried.
          * @param columnIndex the column index of the cell whose possible values are to be queried.
          * @return the list of possible values of the cell in this row at the column index.
          */
         @SuppressWarnings("unchecked")
-        List<Object> getValuesAt(final int columnIndex) {
-            return (List<Object>)m_cells[columnIndex].getValues(this);
+        List<Object> getValuesAt(final DataTypeMappingTableModel<?> table, final int rowIndex, final int columnIndex) {
+            return (List<Object>)m_cells[columnIndex].getValues(table, this, rowIndex, columnIndex);
         }
 
         /**
@@ -185,6 +194,34 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * The name for columns that contain destination types to map to.
      */
     public static final String COLUMN_NAME_MAPPING = "Mapping";
+
+    /**
+     * A comparator of objects' {@linkplain Object#toString() string representations} that handles {@code null} values
+     * by moving them last.
+     */
+    public static final Comparator<Object> LIST_COMPARATOR = new Comparator<Object>() {
+        @Override
+        public int compare(final Object o1, final Object o2) {
+            if (o1 == o2) {
+                return 0;
+            }
+            if (o1 == null) {
+                return 1;
+            }
+            if (o2 == null) {
+                return -1;
+            }
+            final String s1 = o1.toString();
+            final String s2 = o2.toString();
+            if (s1.isEmpty()) {
+                return 1;
+            }
+            if (s2.isEmpty()) {
+                return 1;
+            }
+            return s1.compareTo(s2);
+        }
+    };
 
     /**
      * An unmodifiable list that contains only the empty value.
@@ -215,6 +252,12 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     private final String[] m_columnHeaderNames;
 
     private final int m_columnCount;
+
+    private Collection<X> m_externalInputColumnTypes;
+
+    private Collection<String> m_inputColumnNames;
+
+    private Collection<DataType> m_knimeInputColumnTypes;
 
     private final DataTypeMappingDirection m_mappingDirection;
 
@@ -278,8 +321,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     @Override
     public Class<?> getColumnClass(final int columnIndex) {
-        // TODO (AP-9742): Use something better than Object?
-        return columnIndex == m_deleteColumnIndex ? Icon.class : Object.class;
+        return columnIndex == m_deleteColumnIndex ? Icon.class : String.class;
     }
 
     @Override
@@ -319,7 +361,36 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @return the list of possible values at the specified cell.
      */
     public List<Object> getValuesAt(final int rowIndex, final int columnIndex) {
-        return m_rows.get(rowIndex).getValuesAt(columnIndex);
+        return m_rows.get(rowIndex).getValuesAt(this, rowIndex, columnIndex);
+    }
+
+    /**
+     * Gets all the values for the column at {@code columnIndex}, optionally except for the cell at {@code rowIndex}.
+     *
+     * @param rowIndex the row whose value is to be omitted from the result. Use {@code -1} to include every row.
+     * @param columnIndex the column whose values are to be queried.
+     * @return the values at the specified column.
+     */
+    public List<Object> getValuesOfColumnAt(final int rowIndex, final int columnIndex) {
+        final boolean everyRow = rowIndex == -1;
+        final List<DataTypeMappingTableRowModel> rows = m_rows;
+        final int size = rows.size();
+        if (!everyRow && rowIndex < 0 || rowIndex >= size) {
+            throw new IndexOutOfBoundsException("rowIndex is not within [-1," + size + "): " + rowIndex);
+        }
+        if (columnIndex < 0 || columnIndex >= m_columnCount) {
+            throw new IndexOutOfBoundsException("columnIndex is not within [0," + m_columnCount + "): " + columnIndex);
+        }
+        if (size == 0) {
+            return Collections.emptyList();
+        }
+        final List<Object> values = new ArrayList<>(size - (rowIndex > 0 && rowIndex < size ? 1 : 0));
+        for (int i = 0; i < size; i++) {
+            if (i != rowIndex) {
+                values.add(rows.get(i).getValueAt(columnIndex));
+            }
+        }
+        return values;
     }
 
     @Override
@@ -337,6 +408,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @param rowIndex the row of the cell.
      * @param columnIndex the column of the cell.
      * @return {@code true} iff it is allowed the enter a custom value into the cell.
+     * @see #getValuesAt(int, int)
      */
     public boolean isCustomValueAllowed(final int rowIndex, final int columnIndex) {
         return false;
@@ -414,6 +486,64 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      */
     int getDeleteColumnIndex() {
         return m_deleteColumnIndex;
+    }
+
+    /**
+     * Gets the external input table's column types.
+     *
+     * @return the collection of column types. May be {@code null}.
+     */
+    protected Collection<X> getExternalInputColumnTypes() {
+        return m_externalInputColumnTypes;
+    }
+
+    /**
+     * Gets the input table's column names.
+     *
+     * @return the ordered collection of column names. May be {@code null}.
+     */
+    protected Collection<String> getInputColumnNames() {
+        return m_inputColumnNames;
+    }
+
+    /**
+     * Gets the KNIME input table's column types.
+     *
+     * @return the collection of column types. May be {@code null}.
+     */
+    protected Collection<DataType> getKnimeInputColumnTypes() {
+        return m_knimeInputColumnTypes;
+    }
+
+    /**
+     * Sets the external input table's column types.
+     *
+     * @param externalInputColumnTypes the collection of column types. May be {@code null}.
+     */
+    void setExternalInputColumnTypes(final Collection<X> externalInputColumnTypes) {
+        DataTypeMappingConfiguration.ensureMappingDirection(m_mappingDirection,
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        m_externalInputColumnTypes = externalInputColumnTypes;
+    }
+
+    /**
+     * Sets the input table's column names.
+     *
+     * @param inputColumnNames the ordered collection of column names. May be {@code null}.
+     */
+    void setInputColumnNames(final Collection<String> inputColumnNames) {
+        m_inputColumnNames = inputColumnNames;
+    }
+
+    /**
+     * Sets the KNIME input table's column types.
+     *
+     * @param knimeInputColumnTypes the collection of column types. May be {@code null}.
+     */
+    void setKnimeInputColumnTypes(final Collection<DataType> knimeInputColumnTypes) {
+        DataTypeMappingConfiguration.ensureMappingDirection(m_mappingDirection,
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        m_knimeInputColumnTypes = knimeInputColumnTypes;
     }
 
 }

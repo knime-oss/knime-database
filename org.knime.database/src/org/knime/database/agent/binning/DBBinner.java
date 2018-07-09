@@ -82,10 +82,11 @@ public interface DBBinner {
      * @param includeCols the included columns
      * @return the map of maxs and mins from database for included columns
      * @throws CanceledExecutionException if the user cancels the execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from database
      * @throws IOException if an I/O error occurs
      */
     Map<String, Pair<Double, Double>> getMaxMinMap(ExecutionMonitor exec, SQLQuery query, String[] includeCols)
-        throws CanceledExecutionException, SQLException, IOException;
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
 }

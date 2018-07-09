@@ -52,6 +52,7 @@ import java.sql.SQLException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 
 /**
  * Interface for DBColumnContainer. A DBColumnContainer is a container for any DB Object that has columns.
@@ -72,11 +73,13 @@ public interface DBColumnContainer extends DBSchemaObject {
      * Fetch and get columns.
      *
      * @param executionMonitor
-     * @return an Iterable of @{DBColumn}
-     * @throws SQLException
+     * @return an {@link Iterable} of {@link DBColumn} objects
      * @throws CanceledExecutionException
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
+     * @throws SQLException
      */
-    Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
+    Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
      * @return if columns were already fetched before

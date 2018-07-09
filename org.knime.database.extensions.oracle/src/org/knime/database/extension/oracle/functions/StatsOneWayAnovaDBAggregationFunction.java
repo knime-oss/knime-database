@@ -64,7 +64,6 @@ import org.knime.database.function.aggregation.impl.functions.column.AbstractCol
  * STATS_ONE_WAY_ANOVA aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnFunctionSelectDBAggregationFunction {
 

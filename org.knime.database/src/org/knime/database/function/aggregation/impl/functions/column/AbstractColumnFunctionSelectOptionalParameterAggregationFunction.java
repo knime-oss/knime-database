@@ -66,7 +66,6 @@ import org.knime.database.function.aggregation.impl.functions.parameter.StringPa
  * entering a string parameter.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public abstract class AbstractColumnFunctionSelectOptionalParameterAggregationFunction
     extends AbstractColumnFunctionSelectDBAggregationFunction {

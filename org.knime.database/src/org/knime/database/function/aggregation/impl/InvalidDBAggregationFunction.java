@@ -56,7 +56,6 @@ import org.knime.database.function.aggregation.InvalidAggregationFunction;
  * Class that indicates an invalid db aggregation function.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public class InvalidDBAggregationFunction extends SimpleDBAggregationFunction implements InvalidAggregationFunction {
 

@@ -35,7 +35,6 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
  * concatenation separator.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public abstract class AbstractConcatDBAggregationFunction implements DBAggregationFunction {
 
@@ -70,14 +69,12 @@ public abstract class AbstractConcatDBAggregationFunction implements DBAggregati
 
     /**
      * @return the database aggregation function to use e.g. CONCAT
-     * @since 3.1
      */
     protected abstract String getFunction();
 
     /**
      * @param separator the value separator
      * @return the quoted separator
-     * @since 3.1
      */
     protected String quoteSeparator(final String separator) {
         return "'" + separator + "'";

@@ -58,7 +58,6 @@ import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
  * Implementation of {@link DBAggregationFunction} for database array aggregation.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 3.2
  */
 public final class ArrayAggDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "ARRAY_AGG";

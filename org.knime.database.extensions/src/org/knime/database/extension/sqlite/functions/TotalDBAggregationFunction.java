@@ -57,7 +57,6 @@ import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
  * Implementation of {@link DBAggregationFunction} for database sum.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 3.2
  */
 public final class TotalDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "TOTAL";

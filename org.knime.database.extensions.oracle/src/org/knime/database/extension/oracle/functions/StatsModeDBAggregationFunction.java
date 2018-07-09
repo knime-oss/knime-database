@@ -57,7 +57,6 @@ import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
  * STATS_MODE aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class StatsModeDBAggregationFunction extends SimpleDBAggregationFunction {
 

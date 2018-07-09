@@ -32,7 +32,6 @@ import org.knime.database.function.aggregation.impl.functions.concatenate.Concat
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public final class GroupConcatDBAggregationFunction extends AbstractConcatDBAggregationFunction {
     private final String m_name;

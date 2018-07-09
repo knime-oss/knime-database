@@ -59,7 +59,6 @@ import org.knime.database.function.aggregation.impl.functions.column.AbstractCol
  * This class adds support for the <tt>MIN_BY</tt> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class MinByDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 

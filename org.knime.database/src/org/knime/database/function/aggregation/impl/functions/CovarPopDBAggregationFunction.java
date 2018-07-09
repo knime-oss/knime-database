@@ -31,7 +31,6 @@ import org.knime.database.function.aggregation.impl.functions.column.AbstractCol
  * COmputes the co variance of two columns.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public class CovarPopDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 

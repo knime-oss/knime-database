@@ -55,7 +55,6 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
  * CORR_S aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class CorrSDBAggregationFunction extends CorrKDBAggregationFunction {
 

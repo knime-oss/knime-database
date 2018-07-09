@@ -54,7 +54,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
  * Class that saves the settings of the {@link StringParameterSettings}.
  *
  * @author Ole Ostergaard
- * @since 3.4
  */
 public class StringParameterSettings {
 

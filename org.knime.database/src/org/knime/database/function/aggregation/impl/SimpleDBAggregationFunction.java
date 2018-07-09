@@ -54,7 +54,6 @@ import org.knime.core.data.DataValue;
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public class SimpleDBAggregationFunction extends NoSettingsDBAggregationFunction {
 

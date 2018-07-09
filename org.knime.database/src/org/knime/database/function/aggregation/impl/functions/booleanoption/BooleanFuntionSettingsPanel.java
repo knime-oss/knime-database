@@ -57,7 +57,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
  * {@link JPanel} that allows the user to specify layout mapping settings.
  *
  * @author Tobias Koetter
- * @since 2.11
  */
 public class BooleanFuntionSettingsPanel extends JPanel {
 

@@ -58,7 +58,6 @@ import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
  * This class adds support for the <tt>COUNT_IF</tt> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class CountIfDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "COUNT_IF";

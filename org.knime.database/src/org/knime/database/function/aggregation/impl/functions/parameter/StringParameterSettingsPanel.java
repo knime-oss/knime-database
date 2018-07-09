@@ -60,7 +60,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
  * {@link JPanel} that allows the user to specify layout mapping settings.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public class StringParameterSettingsPanel extends JPanel {
 

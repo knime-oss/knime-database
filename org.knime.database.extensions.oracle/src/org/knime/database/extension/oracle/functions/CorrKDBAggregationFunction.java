@@ -63,7 +63,6 @@ import org.knime.database.function.aggregation.impl.functions.column.AbstractCol
  * CORR_K aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public class CorrKDBAggregationFunction extends AbstractColumnFunctionSelectDBAggregationFunction {
 

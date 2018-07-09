@@ -58,7 +58,6 @@ import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
  * This class adds support for the <tt>CHECKSUM</tt> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class ChecksumDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "CHECKSUM";

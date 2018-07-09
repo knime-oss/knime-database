@@ -63,7 +63,6 @@ import org.knime.database.function.aggregation.impl.functions.parameter.Abstract
  * STATS_T_TEST_ONE aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSelectFunctionDBAggregationFunction {
 

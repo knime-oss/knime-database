@@ -114,6 +114,10 @@
             <property name="format" value="[^\x00-\x7F]"/>
             <property name="message" value="non-ASCII character"/>
         </module>
+        <module name="RegexpSinglelineJava">
+            <property name="format" value="[\s\*]*@since\s*[0-3]\.[0-6][\s]*"/>
+            <property name="message" value="Minimal version of the Javadoc @since tag is 3.7"/>
+        </module>
         <module name="Regexp">
             <property name="format" value="/\*\*[\s\*]*\{@inheritDoc\s*\}[\s\*]*\*/"/>
             <property name="illegalPattern" value="true"/>

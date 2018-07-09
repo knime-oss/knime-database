@@ -56,7 +56,6 @@ import org.knime.database.dialect.DBSQLDialect;
  * Class that save the settings of the {@link CustomDBAggregationFuntionSettingsPanel}.
  *
  * @author Tobias Koetter
- * @since 2.11
  */
 public class CustomDBAggregationFuntionSettings {
 

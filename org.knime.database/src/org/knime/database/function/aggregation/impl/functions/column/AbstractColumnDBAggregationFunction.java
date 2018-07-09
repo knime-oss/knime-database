@@ -61,7 +61,6 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
  * Abstract class that allows the user to select a column from the input table.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public abstract class AbstractColumnDBAggregationFunction implements DBAggregationFunction {
 
@@ -102,7 +101,6 @@ public abstract class AbstractColumnDBAggregationFunction implements DBAggregati
      * This method allows to add extra statements to the SQL fragment after the column has been added.
      *
      * @return Additional String for the SQL fragment.
-     * @since 3.4
      */
     public String getExtraFragment() {
         return "";

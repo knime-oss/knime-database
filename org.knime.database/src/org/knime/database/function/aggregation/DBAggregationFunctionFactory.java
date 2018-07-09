@@ -52,7 +52,6 @@ package org.knime.database.function.aggregation;
  * Factory for creating {@link DBAggregationFunction}.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public interface DBAggregationFunctionFactory {
     /**

@@ -65,7 +65,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
  * {@link JPanel} that allows the user to specify layout mapping settings.
  *
  * @author Tobias Koetter
- * @since 2.11
  */
 public class CustomDBAggregationFuntionSettingsPanel extends JPanel {
 

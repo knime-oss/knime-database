@@ -59,7 +59,6 @@ import org.knime.database.function.aggregation.impl.functions.AbstractDistinctDB
  * This class adds support for the <tt>COUNT_BIG</tt> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com, Konstanz, Germany
- * @since 3.4
  */
 public class CountBigDistinctDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
 

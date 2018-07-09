@@ -57,7 +57,6 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public final class DBAggregationFunctionUtil {
 

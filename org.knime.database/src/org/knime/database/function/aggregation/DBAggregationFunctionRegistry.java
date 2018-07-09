@@ -31,7 +31,6 @@ public interface DBAggregationFunctionRegistry {
      *
      * @param dbType the database type to get compatible aggregation functions for.
      * @return the {@link DBAggregationFunctionSet} of all supported {@link DBAggregationFunction}s
-     * @since 2.11
      */
     DBAggregationFunctionSet getAggregationFunctions(DBType dbType);
 

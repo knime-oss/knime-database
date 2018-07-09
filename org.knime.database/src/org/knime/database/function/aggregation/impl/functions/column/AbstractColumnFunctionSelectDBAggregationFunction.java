@@ -64,7 +64,6 @@ import org.knime.database.function.aggregation.impl.functions.parameter.SelectFu
  * selecting another column. (Often used for statistics in databases such as Oracle.)
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public abstract class AbstractColumnFunctionSelectDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 

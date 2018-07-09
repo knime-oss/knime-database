@@ -55,7 +55,6 @@ import org.knime.database.function.aggregation.impl.functions.booleanoption.Abst
  * Abstract class that provides a dialog where the user can select if distinct should be used in the function.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public abstract class AbstractDistinctDBAggregationFunction extends AbstractBooleanDBAggregationFunction {
 
@@ -84,7 +83,6 @@ public abstract class AbstractDistinctDBAggregationFunction extends AbstractBool
 
     /**
      * @return the database function to use e.g. SUM
-     * @since 3.1
      */
     protected abstract String getFunction();
 

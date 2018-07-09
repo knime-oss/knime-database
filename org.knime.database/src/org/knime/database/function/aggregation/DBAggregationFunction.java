@@ -59,7 +59,6 @@ import org.knime.database.dialect.DBSQLDialect;
  * after each db switch.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public interface DBAggregationFunction extends AggregationFunction {
 
@@ -82,7 +81,6 @@ public interface DBAggregationFunction extends AggregationFunction {
      * @param subQuery the sub query to use e.g. CASE statement
      * @param dialect {@link DBSQLDialect} for delimiting the column name if necessary.
      * @return the SQL fragment to use in the SQL query e.g. SUM(colName)
-     * @since 3.1
      */
     String getSQLFragment4SubQuery(String tableName, String subQuery, DBSQLDialect dialect);
 

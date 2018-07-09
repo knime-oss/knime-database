@@ -62,7 +62,6 @@ import org.knime.database.model.DBMetadata;
  * Default DB metadata provider to provide DBMetadata.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
- * @since 3.4
  */
 public class DefaultDBMetadataProvider implements DBMetadataProvider {
 

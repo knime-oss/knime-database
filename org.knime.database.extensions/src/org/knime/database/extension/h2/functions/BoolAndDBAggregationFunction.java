@@ -57,7 +57,6 @@ import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
  * The <tt>BOOL_AND</tt> aggregation function.
  *
  * @author Thorsten Meinl, KNIME AG, Zurich, Switzerland
- * @since 3.2
  */
 public final class BoolAndDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "BOOL_AND";

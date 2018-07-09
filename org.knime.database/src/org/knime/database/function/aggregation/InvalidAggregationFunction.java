@@ -54,7 +54,6 @@ import org.knime.core.node.port.database.aggregation.AggregationFunction;
  * Interface that indicates an invalid aggregation function.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public interface InvalidAggregationFunction extends AggregationFunction {
 

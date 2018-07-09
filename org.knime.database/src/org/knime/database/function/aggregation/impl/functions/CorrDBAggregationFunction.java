@@ -58,7 +58,6 @@ import org.knime.database.function.aggregation.impl.functions.column.AbstractCol
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public final class CorrDBAggregationFunction extends AbstractColumnDBAggregationFunction {
 

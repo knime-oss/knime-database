@@ -63,7 +63,6 @@ import org.knime.database.function.aggregation.DBAggregationFunction;
  * that implements the {@link DBAggregationFunction} interface and handles the additional settings method.
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public abstract class NoSettingsDBAggregationFunction implements DBAggregationFunction {
 

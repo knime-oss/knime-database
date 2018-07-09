@@ -77,7 +77,6 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
  * This class adds support for the <tt>APPROX_PERCENTILE</tt> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public class ApproxPercentileDBAggregationFunction implements DBAggregationFunction {
 

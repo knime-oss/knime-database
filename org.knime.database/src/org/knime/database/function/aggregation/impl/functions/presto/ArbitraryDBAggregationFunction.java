@@ -57,7 +57,6 @@ import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
  * This class adds support for the <tt>ARBITRARY</tt> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
- * @since 3.4
  */
 public final class ArbitraryDBAggregationFunction extends SimpleDBAggregationFunction {
     private static final String ID = "ARBITRARY";

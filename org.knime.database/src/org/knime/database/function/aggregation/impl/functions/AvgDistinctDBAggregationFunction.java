@@ -57,7 +57,6 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 /**
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
- * @since 2.11
  */
 public final class AvgDistinctDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
 

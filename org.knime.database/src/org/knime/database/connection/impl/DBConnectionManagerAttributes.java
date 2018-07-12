@@ -184,9 +184,9 @@ public class DBConnectionManagerAttributes {
         ATTRIBUTE_JDBC_LOGGER_ENABLED =
             builder.setGroup(new AttributeGroup("knime.db.connection.logger", "JDBC logger")).add(
                 Accessibility.EDITABLE, "knime.db.connection.logger.enabled", false, "Enable",
-                "Enables or disables logger for JDBC operrations.");
+                "Enables or disables logger for JDBC operations.");
         ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS = builder.add(Accessibility.HIDDEN, "knime.db.connection.logger.log.errors",
-            false, "Log errors", "Enables or disables ERROR logging for JDBC operrations.");
+            false, "Log errors", "Enables or disables ERROR logging for JDBC operations.");
 
         // Statement cancellation
         ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED = builder

@@ -51,7 +51,7 @@ package org.knime.database.extension.h2.node.connector;
 import org.knime.database.node.connector.file.FileDBConnectorNodeModel;
 
 /**
- * A node model for the <em>H2 database connector</em> node.
+ * A node model for the <em>H2 connector node</em>.
  *
  * @author Viktor Buria
  */
@@ -59,7 +59,8 @@ public class H2ConnectorNodeModel extends FileDBConnectorNodeModel<H2ConnectorSe
 
     /**
      * Constructs a {@link H2ConnectorNodeModel} object.
-     * @param dbPath the file path to the db file to read from otherwise <code>null</code>
+     * 
+     * @param dbPath the file path to the db file to read from otherwise {@code null}
      */
     public H2ConnectorNodeModel(final String dbPath) {
         super(new H2ConnectorSettings(dbPath));

@@ -52,15 +52,12 @@ import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_I
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
 import static org.knime.database.node.util.SwingHelper.actionListener;
-import static org.knime.database.node.util.SwingHelper.selectFirstItem;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.util.List;
 import java.util.ListIterator;
 
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 
@@ -68,9 +65,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.util.StringHistory;
+import org.knime.core.node.util.StringHistoryPanel;
 import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.database.node.connector.DBConnectorUIHelper;
+import org.knime.database.node.util.HistoryPanelHelper;
 
 /**
  * A dialog panel to change {@linkplain DBConnectorSettings connection settings} for the <em>generic database connector
@@ -82,18 +80,23 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
 
     private static final long serialVersionUID = -3201985722005208948L;
 
-    /** Keeps the history of all database URLs. */
-    private static final StringHistory DATABASE_URLS =
-        StringHistory.getInstance(DBConnectorNodeDialog.class.getName() + "_urls");
+    private static final String TITLE = " Connection ";
 
-    private final JComboBox<String> m_dbUrl = new JComboBox<>();
+    /**
+     * An editable drop-down list for entering the database URLs.
+     */
+    private final StringHistoryPanel m_dbUrl;
 
     /**
      * Constructs a {@link ConnectionPanel} object.
+     *
+     * @param historyPrefix the prefix for the history record IDs
      */
-    public ConnectionPanel() {
-        super(" Connection ", DBConnectorUIHelper::getDBTypes, DBConnectorUIHelper::getDBDialects,
+    public ConnectionPanel(final String historyPrefix) {
+        super(TITLE, DBConnectorUIHelper::getDBTypes, DBConnectorUIHelper::getDBDialects,
             DBConnectorUIHelper::getDBDrivers);
+
+        m_dbUrl = new StringHistoryPanel(historyPrefix + "_url");
 
         addUrlToConnectionPanel();
 
@@ -117,7 +120,6 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
         gbc.insets = INSETS_FIELD;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         m_dbUrl.setPreferredSize(new Dimension(200, m_dbUrl.getPreferredSize().height));
-        m_dbUrl.setEditable(true);
         add(m_dbUrl, gbc);
     }
 
@@ -132,22 +134,21 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
         // Add URL templates in a reverse order to the URL history
         for (final ListIterator<String> iterator = urlTemplates.listIterator(urlTemplates.size()); iterator
             .hasPrevious();) {
-            DATABASE_URLS.add(iterator.previous());
+            m_dbUrl.setSelectedString(iterator.previous());
+            m_dbUrl.commitSelectedToHistory();
         }
-        m_dbUrl.setModel(new DefaultComboBoxModel<>(DATABASE_URLS.getHistory()));
-        selectFirstItem(m_dbUrl);
+        m_dbUrl.updateHistory();
     }
 
     //********************** Save / Load Settings **********************
 
     @Override
     public void saveSettingsTo(final DBConnectorSettings settings) throws InvalidSettingsException {
-        final String url = (String)m_dbUrl.getEditor().getItem();
-        if (StringUtils.isBlank(url)) {
+        final String url = StringUtils.trim(m_dbUrl.getSelectedString());
+        if (StringUtils.isEmpty(url)) {
             throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
         }
         settings.setDBUrl(url);
-        DATABASE_URLS.add(url);
 
         super.saveSettingsTo(settings);
     }
@@ -158,12 +159,7 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
         super.loadSettingsFrom(settings, specs);
 
         // DB URLs
-        final String url = settings.getDBUrl();
-        if (StringUtils.isNotBlank(url)) {
-            DATABASE_URLS.add(url);
-            m_dbUrl.setModel(new DefaultComboBoxModel<>(DATABASE_URLS.getHistory()));
-            m_dbUrl.setSelectedItem(url);
-        }
+        HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, settings.getDBUrl());
     }
 
 }

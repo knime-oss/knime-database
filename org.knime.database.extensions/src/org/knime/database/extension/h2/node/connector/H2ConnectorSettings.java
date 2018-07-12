@@ -74,7 +74,7 @@ import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.file.FileDBConnectorSettings;
 
 /**
- * DTO to exchange the settings between the H2 Database Connector's dialog and the model entities.
+ * Settings model for the <em>H2 connector node</em>.
  *
  * @author Viktor Buria
  */
@@ -95,7 +95,8 @@ public class H2ConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * Creates a {@link H2ConnectorSettings} object.
-     * @param dbPath the file path to the db file to read from otherwise <code>null</code>
+     * 
+     * @param dbPath the file path to the db file to read from otherwise {@code null}
      */
     public H2ConnectorSettings(final String dbPath) {
         super("h2-connection");
@@ -104,10 +105,8 @@ public class H2ConnectorSettings extends FileDBConnectorSettings {
 
         setDialect(DEFAULT_DIALECT_FACTORY.getId());
 
-        final DBDriverWrapper defaultDriver =
-                DBDriverRegistry.getInstance().getDrivers(DB_TYPE).stream().findFirst().orElse(null);
+        final DBDriverWrapper defaultDriver = DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE);
         setDriver(defaultDriver == null ? null : defaultDriver.getDriverDefinition().getId());
-
 
         setInMemoryDatabase(DEFAULT_IN_MEMORY_DATABASE_NAME);
 

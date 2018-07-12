@@ -146,7 +146,9 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         properties.setInitialSize(1);
         // Set the minIdle to 1 to ensure that the single connection that we create is alive as long as possible.
         properties.setMinIdle(1);
-        properties.setMaxActive(attributeValues.get(ATTRIBUTE_POOL_SIZE));
+        final int poolSize = attributeValues.get(ATTRIBUTE_POOL_SIZE);
+        properties.setMaxIdle(poolSize);
+        properties.setMaxActive(poolSize);
 
         // Validation query
         final String validationQuery = attributeValues.get(ATTRIBUTE_VALIDATION_QUERY);

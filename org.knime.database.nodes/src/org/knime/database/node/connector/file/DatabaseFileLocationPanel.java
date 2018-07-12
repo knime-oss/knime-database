@@ -72,6 +72,7 @@ import org.knime.core.node.util.FilesHistoryPanel.LocationValidation;
 import org.knime.core.node.util.StringHistoryPanel;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.server.ServerDBConnectorSettings;
+import org.knime.database.node.util.HistoryPanelHelper;
 
 /**
  * A panel for selecting a database file path or an in-memory database. The panel has a {@link GridBagLayout} and uses
@@ -85,7 +86,7 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
 
     private static final long serialVersionUID = 5107567313142629692L;
 
-    private final String m_title;
+    private static final String TITLE = " Location ";
 
     private final JRadioButton m_dbFileButton = new JRadioButton("Path:");
 
@@ -93,8 +94,9 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
 
     private final JRadioButton m_inMemoryButton = new JRadioButton("In-memory:");
 
-    private final StringHistoryPanel m_inMemoryDatabase =
-        new StringHistoryPanel(this.getClass().getName() + "_inMemoryDatabase");
+    private final StringHistoryPanel m_inMemoryDatabase;
+
+    private final String m_historyPrefix;
 
     /**
      * GridBag constraints object used for laying the panel out.
@@ -102,21 +104,16 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
     private final GridBagConstraints m_gbc = new GridBagConstraints();
 
     /**
-     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel} with the default title.
-     */
-    public DatabaseFileLocationPanel() {
-        this(" Location ");
-    }
-
-    /**
      * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}.
      *
-     * @param title the title of the database file {@linkplain DatabaseFileLocationPanel location panel}
+     * @param historyPrefix the prefix for the history record IDs
      */
-    public DatabaseFileLocationPanel(final String title) {
+    public DatabaseFileLocationPanel(final String historyPrefix) {
         super(new GridBagLayout());
 
-        m_title = title;
+        m_historyPrefix = historyPrefix;
+
+        m_inMemoryDatabase = new StringHistoryPanel(historyPrefix + "_inMemoryDatabase");
     }
 
     /**
@@ -125,9 +122,9 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
      * @param pathModel the corresponding flow variable model for the database path field.
      */
     public void initialize(final FlowVariableModel pathModel) {
-        m_dbFile = new FilesHistoryPanel(pathModel, this.getClass().getName() + "_path", LocationValidation.None, "");
+        m_dbFile = new FilesHistoryPanel(pathModel, m_historyPrefix + "_path", LocationValidation.None, "");
 
-        setupPanel(m_title);
+        setupPanel(TITLE);
 
         registerConnectionTabListeners();
     }
@@ -210,20 +207,20 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
      */
     public void saveSettingsTo(final S settings) throws InvalidSettingsException {
 
-        final String path = m_dbFile.getSelectedFile();
+        final String path = StringUtils.trim(m_dbFile.getSelectedFile());
 
-        final String inMemoryDatabase = m_inMemoryDatabase.getSelectedString();
+        final String inMemoryDatabase = StringUtils.trim(m_inMemoryDatabase.getSelectedString());
 
         final DBLocationType location;
         if (m_dbFileButton.isSelected()) {
 
-            if (StringUtils.isBlank(path)) {
+            if (StringUtils.isEmpty(path)) {
                 throw new InvalidSettingsException(DATABASE_PATH_IS_NOT_DEFINED);
             }
             location = DBLocationType.FILE;
         } else {
 
-            if (StringUtils.isBlank(inMemoryDatabase)) {
+            if (StringUtils.isEmpty(inMemoryDatabase)) {
                 throw new InvalidSettingsException(IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
             }
             location = DBLocationType.IN_MEMORY;
@@ -232,10 +229,8 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
         settings.setLocation(location);
 
         settings.setPath(path);
-        m_dbFile.addToHistory();
 
         settings.setInMemoryDatabase(inMemoryDatabase);
-        m_inMemoryDatabase.commitSelectedToHistory();
     }
 
     /**
@@ -246,15 +241,11 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
      * @throws NotConfigurableException if the dialog should not open because necessary information is missing
      */
     public void loadSettingsFrom(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
+
         switchDatabaseLocation(settings.getLocation());
 
-        final String path = settings.getPath();
-        m_dbFile.setSelectedFile(path);
-        m_dbFile.addToHistory();
+        HistoryPanelHelper.setFilePathToFilesHistoryPanel(m_dbFile, settings.getPath());
 
-        final String inMemoryDatabase = settings.getInMemoryDatabase();
-        m_inMemoryDatabase.setSelectedString(inMemoryDatabase);
-        m_inMemoryDatabase.commitSelectedToHistory();
-        m_inMemoryDatabase.updateHistory();
+        HistoryPanelHelper.setValueToStringHistoryPanel(m_inMemoryDatabase, settings.getInMemoryDatabase());
     }
 }

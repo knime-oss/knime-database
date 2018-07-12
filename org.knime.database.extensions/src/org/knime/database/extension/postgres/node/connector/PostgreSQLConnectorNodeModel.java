@@ -51,7 +51,7 @@ package org.knime.database.extension.postgres.node.connector;
 import org.knime.database.node.connector.server.ServerDBConnectorNodeModel;
 
 /**
- * A node model for the <em>PostreSQL database connector</em> node.
+ * A node model for the <em>PostreSQL connector node</em>.
  *
  * @author Viktor Buria
  */

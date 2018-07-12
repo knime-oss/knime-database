@@ -67,6 +67,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.StringHistoryPanel;
+import org.knime.database.node.util.HistoryPanelHelper;
 
 /**
  * A panel for selecting a hostname, port, and a database. The panel has a {@link GridBagLayout} and uses the protected
@@ -77,12 +78,15 @@ import org.knime.core.node.util.StringHistoryPanel;
  * @author Viktor Buria
  */
 public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> extends JPanel {
+
     private static final long serialVersionUID = 5107567313142629692L;
+
+    private static final String TITLE = " Location ";
 
     /**
      * An editable drop-down list for entering the host name.
      */
-    private final StringHistoryPanel m_hostname = new StringHistoryPanel(this.getClass().getName() + "_hostname");
+    private final StringHistoryPanel m_hostname;
 
     /**
      * A spinner for the database port. The default value will be taken from the settings.
@@ -92,8 +96,7 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
     /**
      * An editable drop-down list for entering the database name.
      */
-    private final StringHistoryPanel m_databaseName =
-        new StringHistoryPanel(this.getClass().getName() + "_databaseName");
+    private final StringHistoryPanel m_databaseName;
 
     /**
      * GridBag constraints object used for layouting the panel.
@@ -101,21 +104,17 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
     private final GridBagConstraints m_gbc = new GridBagConstraints();
 
     /**
-     * Creates a server-based database {@linkplain DatabaseServerLocationPanel location panel} with the default title.
-     */
-    public DatabaseServerLocationPanel() {
-        this(" Location ");
-    }
-
-    /**
      * Creates a server-based database {@linkplain DatabaseServerLocationPanel location panel}.
      *
-     * @param title the title of the database server {@linkplain DatabaseServerLocationPanel location panel}
+     * @param historyPrefix the prefix for the history record IDs
      */
-    public DatabaseServerLocationPanel(final String title) {
+    public DatabaseServerLocationPanel(final String historyPrefix) {
         super(new GridBagLayout());
 
-        setupPanel(title);
+        m_hostname = new StringHistoryPanel(historyPrefix + "_hostname");
+        m_databaseName = new StringHistoryPanel(historyPrefix + "_databaseName");
+
+        setupPanel();
     }
 
     /**
@@ -127,8 +126,8 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
         return m_gbc;
     }
 
-    private void setupPanel(final String title) {
-        setBorder(BorderFactory.createTitledBorder(title));
+    private void setupPanel() {
+        setBorder(BorderFactory.createTitledBorder(TITLE));
 
         m_gbc.gridx = 0;
         m_gbc.gridy = 0;
@@ -170,12 +169,11 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
      */
     public void saveSettingsTo(final S settings) throws InvalidSettingsException {
         // host
-        final String host = m_hostname.getSelectedString();
-        if (StringUtils.isBlank(host)) {
+        final String hostname = StringUtils.trim(m_hostname.getSelectedString());
+        if (StringUtils.isEmpty(hostname)) {
             throw new InvalidSettingsException(DATABASE_HOST_IS_NOT_DEFINED);
         }
-        settings.setHost(host);
-        m_hostname.commitSelectedToHistory();
+        settings.setHost(hostname);
 
         // port
         final int port = (Integer)m_port.getValue();
@@ -185,12 +183,11 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
         settings.setPort(port);
 
         // database name
-        final String database = m_databaseName.getSelectedString();
-        if (StringUtils.isBlank(database)) {
+        final String databaseName = StringUtils.trim(m_databaseName.getSelectedString());
+        if (StringUtils.isEmpty(databaseName)) {
             throw new InvalidSettingsException(DATABASE_NAME_IS_NOT_DEFINED);
         }
-        settings.setDatabaseName(database);
-        m_databaseName.commitSelectedToHistory();
+        settings.setDatabaseName(databaseName);
     }
 
     /**
@@ -201,14 +198,12 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
      * @throws NotConfigurableException if the dialog should not open because necessary information is missing
      */
     public void loadSettingsFrom(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
-        m_hostname.setSelectedString(settings.getHost());
-        m_hostname.commitSelectedToHistory();
-        m_hostname.updateHistory();
 
-        final int port = settings.getPort();
-        m_port.setValue(port);
-        m_databaseName.setSelectedString(settings.getDatabaseName());
-        m_databaseName.commitSelectedToHistory();
-        m_databaseName.updateHistory();
+        HistoryPanelHelper.setValueToStringHistoryPanel(m_hostname, settings.getHost());
+
+        m_port.setValue(settings.getPort());
+
+        HistoryPanelHelper.setValueToStringHistoryPanel(m_databaseName, settings.getDatabaseName());
     }
+
 }

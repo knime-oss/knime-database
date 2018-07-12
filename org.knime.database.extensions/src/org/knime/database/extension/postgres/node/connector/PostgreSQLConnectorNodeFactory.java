@@ -53,7 +53,7 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
 
 /**
- * A node factory for the <em>PostreSQL database connector node</em>.
+ * A node factory for the <em>PostreSQL connector node</em>.
  *
  * @author Viktor Buria
  */

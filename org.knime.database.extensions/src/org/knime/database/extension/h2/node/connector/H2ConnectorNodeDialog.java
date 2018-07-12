@@ -56,22 +56,24 @@ import org.knime.database.node.connector.file.DatabaseFileLocationPanel;
 import org.knime.database.node.connector.file.FileDBConnectorNodeDialog;
 
 /**
- * A node dialog for the <em>H2 database connector node</em>.
+ * A node dialog for the <em>H2 connector node</em>.
  *
  * @author Viktor Buria
  */
 public class H2ConnectorNodeDialog extends FileDBConnectorNodeDialog<H2ConnectorSettings> {
 
-    private static final DBTypeUI[] DB_TYPE_H2 = {new DBTypeUI(H2.DB_TYPE)};
+    private static final DBTypeUI[] DB_TYPE = {new DBTypeUI(H2.DB_TYPE)};
+
+    private static final String HISTORY_PREFIX = "h2_connector_node_";
 
     /**
      * Constructs a {@link H2ConnectorNodeDialog}.
      */
     public H2ConnectorNodeDialog() {
-        super(new H2ConnectorSettings(null),
-                new ConfigurationPanel<>(" Configuration ", () -> DB_TYPE_H2,
-                        DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-                new DatabaseFileLocationPanel<>());
+        super(
+            new H2ConnectorSettings(null), new ConfigurationPanel<>(" Configuration ", () -> DB_TYPE,
+                DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
+            new DatabaseFileLocationPanel<>(HISTORY_PREFIX));
     }
 
 }

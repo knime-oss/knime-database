@@ -57,7 +57,7 @@ import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.node.connector.server.ServerDBConnectorSettings;
 
 /**
- * DTO to exchange the settings between the PostgreSQL Database Connector's dialog and the model entities.
+ * Settings model for the <em>PostgreSQL connector node</em>.
  *
  * @author Viktor Buria
  */
@@ -65,13 +65,10 @@ public class PostgreSQLConnectorSettings extends ServerDBConnectorSettings {
 
     private static final DBType DB_TYPE = Postgres.DB_TYPE;
 
+    private static final int DEFAULT_PORT = 5432;
+
     private static final DBSQLDialectFactory DEFAULT_DIALECT_FACTORY =
         DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DB_TYPE);
-
-    private static final DBDriverWrapper DEFAULT_DRIVER =
-        DBDriverRegistry.getInstance().getDrivers(DB_TYPE).stream().findFirst().orElse(null);
-
-    private static final int DEFAULT_PORT = 5432;
 
     /**
      * Constructs a {@link PostgreSQLConnectorSettings} object.
@@ -83,7 +80,8 @@ public class PostgreSQLConnectorSettings extends ServerDBConnectorSettings {
 
         setDialect(DEFAULT_DIALECT_FACTORY.getId());
 
-        setDriver(DEFAULT_DRIVER == null ? null : DEFAULT_DRIVER.getDriverDefinition().getId());
+        final DBDriverWrapper defaultDriver = DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE);
+        setDriver(defaultDriver == null ? null : defaultDriver.getDriverDefinition().getId());
 
         setPort(DEFAULT_PORT);
     }

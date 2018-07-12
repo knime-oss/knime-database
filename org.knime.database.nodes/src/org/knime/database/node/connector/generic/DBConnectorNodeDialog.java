@@ -71,6 +71,8 @@ import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
  */
 class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSettings> {
 
+    private static final String HISTORY_PREFIX = "generic_database_connector_node_";
+
     private final SettingsModelAuthentication m_modelAuthentication = getSettings().getAuthenticationModel();
 
     private final DialogComponentAuthentication m_componentAuthentication =
@@ -81,7 +83,7 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
      * Constructs a {@link DBConnectorNodeDialog} object.
      */
     DBConnectorNodeDialog() {
-        super(new DBConnectorSettings(), new ConnectionPanel());
+        super(new DBConnectorSettings(), new ConnectionPanel(HISTORY_PREFIX));
 
         initializeConnectionSettingsPanel();
     }

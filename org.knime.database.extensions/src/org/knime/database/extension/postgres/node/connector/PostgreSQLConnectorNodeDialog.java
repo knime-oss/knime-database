@@ -62,7 +62,7 @@ import org.knime.database.node.connector.server.DatabaseServerLocationPanel;
  */
 public class PostgreSQLConnectorNodeDialog extends ServerDBConnectorNodeDialog<PostgreSQLConnectorSettings> {
 
-    private static final DBTypeUI[] DB_TYPE = {new DBTypeUI(Postgres.DB_TYPE)};
+    private static final DBTypeUI DB_TYPE = new DBTypeUI(Postgres.DB_TYPE);
 
     private static final String HISTORY_PREFIX = "postgresql_connector_node_";
 
@@ -70,8 +70,8 @@ public class PostgreSQLConnectorNodeDialog extends ServerDBConnectorNodeDialog<P
      * Constructs a {@link PostgreSQLConnectorNodeDialog}.
      */
     public PostgreSQLConnectorNodeDialog() {
-        super(
-            new PostgreSQLConnectorSettings(), new ConfigurationPanel<>(" Configuration ", () -> DB_TYPE,
+        super(new PostgreSQLConnectorSettings(),
+            new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
             new DatabaseServerLocationPanel<>(HISTORY_PREFIX));
     }

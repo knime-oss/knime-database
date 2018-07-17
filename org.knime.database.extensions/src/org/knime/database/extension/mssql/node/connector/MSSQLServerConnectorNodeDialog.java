@@ -62,7 +62,7 @@ import org.knime.database.node.connector.server.ServerDBConnectorNodeDialog;
  */
 public class MSSQLServerConnectorNodeDialog extends ServerDBConnectorNodeDialog<MSSQLServerConnectorSettings> {
 
-    private static final DBTypeUI[] DB_TYPE = {new DBTypeUI(MSSQLServer.DB_TYPE)};
+    private static final DBTypeUI DB_TYPE = new DBTypeUI(MSSQLServer.DB_TYPE);
 
     private static final String HISTORY_PREFIX = "ms_sql_server_connector_node_";
 
@@ -70,8 +70,8 @@ public class MSSQLServerConnectorNodeDialog extends ServerDBConnectorNodeDialog<
      * Constructs a {@link MSSQLServerConnectorNodeDialog}.
      */
     public MSSQLServerConnectorNodeDialog() {
-        super(
-            new MSSQLServerConnectorSettings(), new ConfigurationPanel<>(" Configuration ", () -> DB_TYPE,
+        super(new MSSQLServerConnectorSettings(),
+            new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
             new DatabaseServerLocationPanel<>(HISTORY_PREFIX));
     }

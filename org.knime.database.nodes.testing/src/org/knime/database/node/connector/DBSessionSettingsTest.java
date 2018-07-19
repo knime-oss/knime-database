@@ -50,7 +50,7 @@ public class DBSessionSettingsTest {
 
         final DBSessionSettings actualSessionSettings = new DBSessionSettings();
         actualSessionSettings.loadValidatedSettingsFrom(nodeSettings);
- 
+
         // then
         assertThat(actualSessionSettings.getDBType(), is(sessionSettings.getDBType()));
         assertThat(actualSessionSettings.getDialect(), is(sessionSettings.getDialect()));
@@ -58,7 +58,8 @@ public class DBSessionSettingsTest {
         assertThat(actualSessionSettings.getDBUrl(), is(sessionSettings.getDBUrl()));
         final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.ATTRIBUTES.getEditableAttributes();
         actualSessionSettings.transferAttributeValuesOut(attributes);
-        final Attribute<String> attribute = getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
+        final Attribute<String> attribute =
+            getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
         assertTrue(attribute.isDefaultValueDifferent());
         assertThat(attribute.getValue(), is(TEST_ATTRIBUTE_VALUE));
     }
@@ -120,18 +121,22 @@ public class DBSessionSettingsTest {
         sessionSettings.setDriver(TEST_DRIVER);
         sessionSettings.setDBUrl(TEST_JDBC_URL);
         final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.ATTRIBUTES.getEditableAttributes();
-        final Attribute<String> attribute = getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
+        final Attribute<String> attribute =
+            getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
         attribute.setValue(TEST_ATTRIBUTE_VALUE, Attribute.InvalidValueAction.THROW_EXCEPTION);
         assert attribute.isDefaultValueDifferent() : "Unexpected default value.";
         sessionSettings.transferAttributeValuesIn(attributes);
         return sessionSettings;
     }
 
-    private static <T extends Serializable> Attribute<T> getAttribute(final Attribute<T> attribute, final Collection<Attribute<?>> attributes) {
+    private static <T extends Serializable> Attribute<T> getAttribute(final Attribute<T> attribute,
+        final Collection<Attribute<?>> attributes) {
         final String attributeId = attribute.getId();
-        final Attribute<?> found = attributes.stream().filter(a -> attributeId.equals(a.getId())).findFirst().orElse(null);
+        final Attribute<?> found =
+            attributes.stream().filter(a -> attributeId.equals(a.getId())).findFirst().orElse(null);
         @SuppressWarnings("unchecked") // Checked at runtime before the cast.
-        final Attribute<T> result = found == null || attribute.getValueType() == found.getValueType() ? (Attribute<T>)found : null;
+        final Attribute<T> result =
+            found == null || attribute.getValueType() == found.getValueType() ? (Attribute<T>)found : null;
         return result;
     }
 

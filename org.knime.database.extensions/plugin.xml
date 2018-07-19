@@ -281,6 +281,11 @@
             deprecated="false"
             factory-class="org.knime.database.extension.mysql.node.connector.MySQLConnectorNodeFactory">
       </node>
+      <node
+            category-path="/labs/db/connector"
+            deprecated="false"
+            factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteConnectorNodeFactory">
+      </node>
    </extension>
 
    <!-- File Extensions -->
@@ -295,6 +300,15 @@
                  extension=".h2.db"/>
          <FileExtension
                  extension=".h2db"/>
+      </FileExtensionMapping>
+   </extension>
+   <extension
+           point="org.knime.workbench.repository.registeredFileExtensions">
+      <FileExtensionMapping
+              NodeFactory="org.knime.database.extension.sqlite.node.connector.SQLiteConnectorNodeFactory">
+         <FileExtension
+                 extension=".sqlite">
+         </FileExtension>
       </FileExtensionMapping>
    </extension>
 

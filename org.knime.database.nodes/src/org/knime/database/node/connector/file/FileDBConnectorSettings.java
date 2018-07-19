@@ -202,10 +202,11 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
 
         final ConfigRO config = settings.getConfig(m_configName);
 
-        final String location = config.getString(KEY_DB_LOCATION);
-        if (DBLocationType.findOrElseNone(location) == DBLocationType.NONE) {
+        final DBLocationType location = DBLocationType.findOrElseNone(config.getString(KEY_DB_LOCATION));
+        if (location == DBLocationType.NONE) {
             throw new InvalidSettingsException("Database location " + location + " cannot be found.");
         }
+
         config.getString(KEY_DB_PATH);
         config.getString(KEY_IN_MEMORY_DATABASE_NAME);
     }
@@ -215,11 +216,17 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
         super.loadValidatedSettingsFrom(settings);
 
         final ConfigRO config = settings.getConfig(m_configName);
+
         m_location = DBLocationType.findOrElseNone(config.getString(KEY_DB_LOCATION));
         m_path = config.getString(KEY_DB_PATH);
         m_inMemoryDatabase = config.getString(KEY_IN_MEMORY_DATABASE_NAME);
 
-        setDBUrl(createJdbcUrl());
+        final String jdbcUrl = createJdbcUrl();
+        if (jdbcUrl == null && m_location == DBLocationType.FILE) {
+            throw new InvalidSettingsException(
+                String.format("Can't create a database URL for the %s database path.", m_path));
+        }
+        setDBUrl(jdbcUrl);
     }
 
 }

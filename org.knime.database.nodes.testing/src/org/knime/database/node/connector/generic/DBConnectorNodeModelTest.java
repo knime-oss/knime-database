@@ -105,21 +105,6 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
     }
 
     @Test
-    public void canExecuteNode() throws Throwable {
-        // given
-        canConfigureNode();
-
-        // when
-        final PortObject[] actualPorts = executeNode(new PortObject[0]);
-
-        // then
-        assertThat(actualPorts, arrayWithSize(1));
-        final DBSessionPortObject dbPortObject = (DBSessionPortObject)actualPorts[0];
-        final DBSessionID sessionID = dbPortObject.getSessionID();
-        assertSessionIsPresent(sessionID);
-    }
-
-    @Test
     public void canRestoreNode() throws Throwable {
         // given
         canConfigureNode();
@@ -167,5 +152,4 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         // then
         assertSessionIsNotPresent(sessionID);
     }
-    
 }

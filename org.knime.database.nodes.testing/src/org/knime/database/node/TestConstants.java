@@ -18,6 +18,8 @@
 
 package org.knime.database.node;
 
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 import org.knime.database.session.DBSessionID;
 
 @SuppressWarnings("javadoc")
@@ -26,19 +28,16 @@ public final class TestConstants {
     /**
      * A database type for the <em>node model</em> tests.
      */
-    //TODO AP-9393: Replace the value of this constant by the database type's static ID constant.
-    public static final String TEST_DB_TYPE = "h2";
+    public static final String TEST_DB_TYPE = H2.DB_TYPE.getId();
 
     /**
      * A database dialect for the <em>node model</em> tests.
      */
-    //TODO AP-9393: Replace the value of this constant by the dialect's static ID constant.
-    public static final String TEST_DIALECT = "h2";
+    public static final String TEST_DIALECT = H2DBSQLDialect.ID;
 
     /**
      * A database driver for the <em>node model</em> tests.
      */
-    //TODO AP-9393: Replace the value of this constant by the driver's static ID constant.
     public static final String TEST_DRIVER = "H2";
 
     /**

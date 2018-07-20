@@ -12,6 +12,7 @@
             This node takes a database connection as input and allows selecting a table or view based on the 
             incoming database connection. The node outputs the incoming connection together with the query referencing
             the selected table or view which can be used in subsequent database nodes.
+            In addition, this node allows a customized SELECT statement to narrow the results window for the next node(s).
         </intro>
 
         <option name="Schema">
@@ -29,6 +30,25 @@
             To search for a particular table or view name enter the name or parts of the name into the search field and 
             click <i>Search</i>. The drop down box allows you to further narrow down the result by type e.g. schema 
             or table. To reset the search filter click <i>Reset</i>.
+        </option>
+        <option name="Custom Query">
+            Enable/Disable custom query for the selected table.
+        </option>
+        <option name="Flow Variable List">
+            The list contains the flow variables that
+            are currently available at the
+            node input. Double clicking
+            any of the entries will insert
+            the respective
+            identifier at
+            the current cursor position (replacing the selection, if
+             any).
+        </option>
+        <option name="SQL Statement">
+            Enter new database statement (Query).
+            This node supports a custom query, if selected to use on,
+            a new query needs to be entered here, it can any select statement,
+            and the placeholder <i>#table#</i> can be used to refer to the table selected above.
         </option>
     </fullDescription>
     <ports>

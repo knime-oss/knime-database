@@ -45,11 +45,17 @@
  *
  * History
  *   Sep 13, 2017 (Tobias): created
+ *   July 12, 2018 (Gal Rubinstein): Modified
  */
 package org.knime.database.node.utility.tableselector;
 
+import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
+
 import java.sql.SQLException;
 
+import org.apache.commons.lang3.StringUtils;
+import org.knime.base.util.flowvariable.FlowVariableProvider;
+import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -76,9 +82,28 @@ import org.knime.database.session.DBSession;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectorNodeModel extends DBNodeModel {
+public class DBTableSelectorNodeModel extends DBNodeModel implements FlowVariableProvider {
+
+    /**
+     * A node settings key for the custom SQL query.
+     */
+    public static final String CFG_SQL_STATEMENT = "sql_statement";
+
+    /**
+     * A node settings key for the output enabling custom query.
+     */
+    public static final String CFG_CUSTOM_QUERY_ENABLE = "custom_query";
+
+    /**
+     * Default SQL editor's text.
+     */
+    public static final String DEFAULT_SQL_STATEMENT = "SELECT * FROM " + TABLE_PLACEHOLDER;
 
     private final SettingsModelDBMetadata m_model = createModel();
+
+    private String m_query = DEFAULT_SQL_STATEMENT;
+
+    private boolean m_enableCustomQuery = false;
 
     /**
      * Creates settings model for a database schema and a table name.
@@ -114,8 +139,8 @@ public class DBTableSelectorNodeModel extends DBNodeModel {
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
         throws CanceledExecutionException, SQLException {
-        final SQLQuery selectTableStatement =
-            session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
+        final SQLQuery selectTableStatement = m_enableCustomQuery ? generateQuery(session)
+            : session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
         final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement);
         return data;
     }
@@ -131,15 +156,40 @@ public class DBTableSelectorNodeModel extends DBNodeModel {
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_model.saveSettingsTo(settings);
+        if (m_enableCustomQuery) {
+            settings.addString(CFG_SQL_STATEMENT, m_query);
+            settings.addBoolean(CFG_CUSTOM_QUERY_ENABLE, m_enableCustomQuery);
+        }
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_model.validateSettings(settings);
+        final boolean enableCustomQuery = settings.getBoolean(CFG_CUSTOM_QUERY_ENABLE, false);
+        if (enableCustomQuery) {
+            final String query = settings.getString(CFG_SQL_STATEMENT);
+            if (StringUtils.isBlank(query)) {
+                throw new InvalidSettingsException(
+                    "If Custom Query is enabled a query must be entered.");
+            }
+        }
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_model.loadSettingsFrom(settings);
+        m_enableCustomQuery = settings.getBoolean(CFG_CUSTOM_QUERY_ENABLE, false);
+        if (m_enableCustomQuery) {
+            m_query = settings.getString(CFG_SQL_STATEMENT);
+        }
+
     }
+
+    private SQLQuery generateQuery(final DBSession session) {
+        String query = m_query.trim().replaceAll(TABLE_PLACEHOLDER,
+            session.getDialect().createFullName(m_model.getSchema(), m_model.getTable()));
+        query = FlowVariableResolver.parse(query, this);
+        return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
+    }
+
 }

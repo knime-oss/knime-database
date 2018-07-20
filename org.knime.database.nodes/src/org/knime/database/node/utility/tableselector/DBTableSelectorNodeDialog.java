@@ -45,27 +45,164 @@
  *
  * History
  *   Sep 14, 2017 (Tobias): created
+ *   July 13, 2018 (Gal Rubinstein): Modified
  */
 package org.knime.database.node.utility.tableselector;
 
-import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
-import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.sql.SQLException;
+import java.util.Collection;
+
+import javax.swing.JCheckBox;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+
+import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.node.component.dbrowser.DBTableSelectorPanel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
+import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
+import org.knime.database.node.component.sqleditor.SQLTextEditor;
+import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
+import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
+import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * A node dialog for the <em>database table selector</em> node.
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectorNodeDialog extends DefaultNodeSettingsPane {
+public class DBTableSelectorNodeDialog extends NodeDialogPane {
+
+    private final FlowVariableFragment m_flowVariables;
+
+    private final SQLTextEditor m_sqlEditor;
+
+    private final AutoCompletionResolver m_completionResolver;
+
+    private final DBTableSelectorPanel m_tableSelectorPanel;
+
+    private final JCheckBox m_customQueryEnabled;
+
+    private final JPanel m_queryInputPanel;
+
+    private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
 
     /**
      * Constructs a {@link DBTableSelectorNodeDialog}.
      */
     public DBTableSelectorNodeDialog() {
-        final SettingsModelDBMetadata model = DBTableSelectorNodeModel.createModel();
-        final DBTableSelectorDialogComponent tableSelector = new DBTableSelectorDialogComponent(model, 0, true,
-            "DB Table Selector", "Select a table", "Database Metadata Browser");
-        addDialogComponent(tableSelector);
+
+        getPanel().setPreferredSize(new Dimension(850, 450));
+
+        m_tableSelectorPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
+            "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter());
+        final JPanel tableSelectorPanelExtPanel = new JPanel(new BorderLayout());
+        tableSelectorPanelExtPanel.setBorder(new EmptyBorder(5, 5, 10, 5));
+        tableSelectorPanelExtPanel.add(m_tableSelectorPanel, BorderLayout.CENTER);
+
+        m_customQueryEnabled = new JCheckBox("Custom Query");
+        final JPanel customQueryEnabledPanel = new JPanel(new BorderLayout());
+        customQueryEnabledPanel.add(m_customQueryEnabled, BorderLayout.WEST);
+        tableSelectorPanelExtPanel.add(customQueryEnabledPanel, BorderLayout.SOUTH);
+
+        m_sqlEditor = new SQLTextEditor(false, new Dimension(600, 300));
+        m_customQueryEnabled.addChangeListener(ev -> {
+            if (m_customQueryEnabled.isSelected()) {
+                if (StringUtils.isBlank(m_sqlEditor.getText())) {
+                    m_sqlEditor.setText(DBTableSelectorNodeModel.DEFAULT_SQL_STATEMENT);
+                }
+                showCustomQuery();
+            } else {
+                hideCustomQuery();
+            }
+            getPanel().updateUI();
+        });
+        m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
+        m_flowVariables = new FlowVariableFragment(m_sqlEditor::replaceSelection);
+        m_completionResolver.registerAutoCompletable(m_flowVariables);
+        m_queryInputPanel = new JPanel(new BorderLayout());
+        m_queryInputPanel.add(m_flowVariables.createPanel(new Dimension(200, 300)), BorderLayout.WEST);
+        m_queryInputPanel.add(m_sqlEditor.getEditorPanel(), BorderLayout.CENTER);
+        m_queryInputPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+
+        final JPanel mainPanel = new JPanel(new BorderLayout(0, 5));
+        mainPanel.add(tableSelectorPanelExtPanel, BorderLayout.NORTH);
+        mainPanel.add(m_queryInputPanel, BorderLayout.CENTER);
+
+        addTab("Settings", mainPanel);
     }
+
+    @Override
+    public boolean closeOnESC() {
+        return false;
+    }
+
+    @Override
+    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        m_model.setValues(m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable());
+        m_model.saveSettingsTo(settings);
+        settings.addString(DBTableSelectorNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
+        settings.addBoolean(DBTableSelectorNodeModel.CFG_CUSTOM_QUERY_ENABLE, m_customQueryEnabled.isSelected());
+    }
+
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+        final DBSessionPortObjectSpec portObjectSpec = (DBSessionPortObjectSpec)specs[0];
+        m_sqlEditor.setText(settings.getString(DBTableSelectorNodeModel.CFG_SQL_STATEMENT,
+            DBTableSelectorNodeModel.DEFAULT_SQL_STATEMENT));
+
+        final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
+        m_flowVariables.updateFlowVariables(flowVariables);
+
+        try {
+            m_model.loadSettingsFrom(settings);
+            m_tableSelectorPanel.setSchema(m_model.getSchema());
+            m_tableSelectorPanel.setTable(m_model.getTable());
+            m_tableSelectorPanel.updateUI();
+            if (portObjectSpec != null) {
+                final DBSession session = portObjectSpec.getDBSession();
+                final DBMetadataProvider metadataProvider = session.getAgent(DBMetadataProvider.class);
+                m_completionResolver.setDBSession(session);
+                m_completionResolver.refreshCommonCompletions();
+                m_tableSelectorPanel.updateMetadataProvider(metadataProvider);
+            } else {
+                m_completionResolver.setDBSession(null);
+                m_completionResolver.refreshToDefaultCompletions();
+                m_tableSelectorPanel.updateMetadataProvider(null);
+            }
+        } catch (SQLException | InvalidSettingsException e) {
+            throw new NotConfigurableException(e.getMessage());
+        }
+
+        m_tableSelectorPanel.updateUI();
+        m_completionResolver.installAutoCompletionIntoEditor();
+
+        final boolean enableCustomeQueryCB =
+            settings.getBoolean(DBTableSelectorNodeModel.CFG_CUSTOM_QUERY_ENABLE, false);
+        m_customQueryEnabled.setSelected(enableCustomeQueryCB);
+        if (!enableCustomeQueryCB) {
+            hideCustomQuery();
+        }
+    }
+
+    private void showCustomQuery() {
+        m_queryInputPanel.setVisible(true);
+    }
+
+    private void hideCustomQuery() {
+        m_queryInputPanel.setVisible(false);
+    }
+
 }

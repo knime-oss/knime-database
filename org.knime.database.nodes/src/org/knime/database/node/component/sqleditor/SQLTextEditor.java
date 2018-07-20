@@ -79,16 +79,34 @@ public class SQLTextEditor {
 
     private static final EmptyBorder EMPTY_BORDER = new EmptyBorder(5, 5, 5, 5);
 
+    private static final Dimension DEFAULT_PREFERRED_SIZE = new Dimension(750, 400);
+
     private final RSyntaxTextArea m_editor;
 
     private final JPanel m_editorPanel;
 
+
     /**
-     * Default constructor.
+     * Default constructor for {@link SQLTextEditor}.
+     * <p>
+     * Filter section is displayed.
+     * </p>
      */
     public SQLTextEditor() {
         m_editor = createEditor();
-        m_editorPanel = createEditorPanel(m_editor);
+        m_editorPanel = createEditorPanel(m_editor, true, DEFAULT_PREFERRED_SIZE);
+    }
+
+    /**
+     * Secondary constructor for {@linkplain SQLTextEditor} that allows
+     * showing/hiding of the filter section.
+     *
+     * @param showFilter if {@code true} filter section will be shown, {@code false} otherwise.
+     * @param preferredSize externally define the preferred size of this component
+     */
+    public SQLTextEditor(final boolean showFilter, final Dimension preferredSize) {
+        m_editor = createEditor();
+        m_editorPanel = createEditorPanel(m_editor, showFilter, preferredSize);
     }
 
     /**
@@ -137,7 +155,7 @@ public class SQLTextEditor {
         m_editor.requestFocus();
     }
 
-    private RSyntaxTextArea createEditor() {
+    private static RSyntaxTextArea createEditor() {
 
         final RSyntaxTextArea editor = new RSyntaxTextArea();
         editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
@@ -155,20 +173,22 @@ public class SQLTextEditor {
         return editor;
     }
 
-    private JPanel createEditorPanel(final RSyntaxTextArea editor) {
+    private JPanel createEditorPanel(final RSyntaxTextArea editor, final boolean showFilter,
+        final Dimension preferredSize) {
         final JPanel sqlEditorPanel = new JPanel(new BorderLayout());
         final JLabel editorLabel = new JLabel("SQL Statement");
         editorLabel.setBorder(EMPTY_BORDER);
         sqlEditorPanel.add(editorLabel, BorderLayout.NORTH);
 
         final RTextScrollPane editorScrollPane = new RTextScrollPane(editor);
-        editorScrollPane.setPreferredSize(new Dimension(750, 400));
+        editorScrollPane.setPreferredSize(preferredSize);
         editorScrollPane.setFoldIndicatorEnabled(true);
         sqlEditorPanel.add(editorScrollPane, BorderLayout.CENTER);
 
-        final SearchToolBarPanel searchPanel = new SearchToolBarPanel(editor);
-        sqlEditorPanel.add(searchPanel, BorderLayout.SOUTH);
-
+        if (showFilter) {
+            final SearchToolBarPanel searchPanel = new SearchToolBarPanel(editor);
+            sqlEditorPanel.add(searchPanel, BorderLayout.SOUTH);
+        }
         return sqlEditorPanel;
     }
 

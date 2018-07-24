@@ -57,14 +57,17 @@ import org.knime.core.data.convert.map.MappingException;
 import org.knime.core.data.convert.map.SimpleCellValueConsumerFactory;
 
 /**
+ * A simple, single-instance factory that produces a {@link DBCellValueConsumer}.
  *
+ * @param <T> the Java type the consumer accepts
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
- * @param <T> the Java type this consumer accepts
  */
 public class DBCellValueConsumerFactory<T>
     extends SimpleCellValueConsumerFactory<DBDestination, T, SQLType, DBParameter> {
 
     /**
+     * Constructs a {@link DBCellValueConsumerFactory}.
+     *
      * @param sourceType the source type class
      * @param destType the {@link SQLType} of the destination type
      * @param consumer the {@link DBCellValueConsumer} implementation

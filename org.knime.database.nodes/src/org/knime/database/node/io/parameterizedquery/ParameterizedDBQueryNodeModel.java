@@ -85,13 +85,13 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.parametrized.InputConfig;
 import org.knime.database.agent.reader.parametrized.OutputConfig;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * The node model for the parameterized database query node.

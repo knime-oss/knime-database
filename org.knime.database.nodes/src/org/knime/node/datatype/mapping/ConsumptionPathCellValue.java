@@ -46,7 +46,7 @@
  * History
  *   Jun 25, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -62,11 +62,11 @@ import org.knime.core.data.convert.map.ConsumptionPath;
  *
  * @author Noemi Balassa
  */
-class ConsumptionPathCellValue implements Serializable {
+public class ConsumptionPathCellValue implements Serializable {
     /**
      * The only empty {@link ConsumptionPathCellValue} instance.
      */
-    static final ConsumptionPathCellValue EMPTY = new ConsumptionPathCellValue();
+    public static final ConsumptionPathCellValue EMPTY = new ConsumptionPathCellValue();
 
     private static final long serialVersionUID = -7439411178306419964L;
 
@@ -79,7 +79,7 @@ class ConsumptionPathCellValue implements Serializable {
      *
      * @param consumptionPath the consumption path the cell value is constructed for.
      */
-    ConsumptionPathCellValue(final ConsumptionPath consumptionPath) {
+    public ConsumptionPathCellValue(final ConsumptionPath consumptionPath) {
         m_consumptionPath = Objects.requireNonNull(consumptionPath, "consumptionPath");
         final CellValueConsumerFactory<?, ?, ?, ?> consumerFactory = consumptionPath.m_consumerFactory;
         m_text = "\u2192 " + consumerFactory.getSourceType().getSimpleName() + " \u2192 "
@@ -91,7 +91,7 @@ class ConsumptionPathCellValue implements Serializable {
      *
      * @param text the text of the cell value.
      */
-    ConsumptionPathCellValue(final String text) {
+    public ConsumptionPathCellValue(final String text) {
         m_consumptionPath = null;
         m_text = DataTypeMappingTableModel.requireNonBlank(text, "text");
     }

@@ -55,9 +55,9 @@ import java.util.Objects;
 import org.knime.core.data.convert.map.Destination;
 import org.knime.core.node.config.Config;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
-import org.knime.database.datatype.mapping.DataTypeMappingRegistry;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingRegistry;
+import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
 /**
  * Model for database data type mapping settings.
@@ -65,6 +65,8 @@ import org.knime.database.datatype.mapping.DataTypeMappingRegistry;
  * @author Noemi Balassa
  */
 public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeMapping<SQLType> {
+
+    private static final String COLUMN_NAME_EXTERNAL_TYPE = "Database Type";
 
     /**
      * Constructs a {@link SettingsModelDatabaseDataTypeMapping}.
@@ -74,7 +76,7 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
      */
     public SettingsModelDatabaseDataTypeMapping(final String configName,
         final DataTypeMappingDirection mappingDirection) {
-        super(configName, mappingDirection);
+        super(configName, COLUMN_NAME_EXTERNAL_TYPE, mappingDirection);
     }
 
     private SettingsModelDatabaseDataTypeMapping(final SettingsModelDatabaseDataTypeMapping original) {
@@ -105,13 +107,6 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
     @Override
     protected <D extends Destination<SQLType>> DataTypeMappingRegistry<SQLType, ?, D> getDataTypeMappingRegistry() {
         return (DataTypeMappingRegistry<SQLType, ?, D>)DBTypeMappingRegistry.getInstance();
-    }
-
-    @Override
-    protected DataTypeMappingConfiguration<SQLType> getDefaultDataTypeMappingConfiguration() {
-        return getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
-            ? DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration()
-            : DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration();
     }
 
 }

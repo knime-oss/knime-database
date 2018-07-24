@@ -83,9 +83,9 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Default implementation of {@link DBSampling}.

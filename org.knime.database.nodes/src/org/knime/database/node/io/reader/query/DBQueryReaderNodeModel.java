@@ -61,11 +61,11 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * The node model for Database Query Reader node.

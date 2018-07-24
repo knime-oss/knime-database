@@ -40,9 +40,9 @@ import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBParameter;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.ExternalDataTableSpec;
 import org.knime.database.model.DBColumn;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.ExternalDataTableSpec;
 
 /**
  * This is the default implementation of the {@link DBReader} interface.

@@ -59,10 +59,10 @@ import java.util.Objects;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.Config;
 import org.knime.database.DBTableSpec;
-import org.knime.database.datatype.mapping.ExternalDataColumnSpec;
-import org.knime.database.datatype.mapping.ExternalDataTableSpec;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
+import org.knime.datatype.mapping.ExternalDataColumnSpec;
+import org.knime.datatype.mapping.ExternalDataTableSpec;
 
 /**
  *

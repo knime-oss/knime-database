@@ -52,15 +52,18 @@ import org.knime.core.data.convert.map.Destination;
 import org.knime.core.data.convert.map.Source;
 
 /**
+ * The parameters passed to database consumers and producers of KNIME cell values.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class DBParameter implements Destination.ConsumerParameters<DBDestination>, Source.ProducerParameters<DBSource> {
 
-    /** Index of the column to read from or write to */
     private final int m_columnIndex;
+
     /**
-     * @param columnIndex index of the column to read from or write to
+     * Constructs a {@link DBParameter}.
+     *
+     * @param columnIndex the index of the column to read from or write to
      */
     public DBParameter(final int columnIndex) {
         if (columnIndex <= 0) {
@@ -70,6 +73,8 @@ public class DBParameter implements Destination.ConsumerParameters<DBDestination
     }
 
     /**
+     * Gets the index of the column to read from or write to.
+     *
      * @return the columnIndex
      */
     public int getColumnIndex() {
@@ -77,8 +82,10 @@ public class DBParameter implements Destination.ConsumerParameters<DBDestination
     }
 
     /**
+     * Creates an array of {@link DBParameter} objects with column indices starting from 1.
+     *
      * @param parameterCount the number of parameters to create
-     * @return array with default parameters from 1 to noOfParameters
+     * @return array with default parameters from 1 to {@code parameterCount}
      */
     public static DBParameter[] createDefault(final int parameterCount) {
         if (parameterCount < 1) {

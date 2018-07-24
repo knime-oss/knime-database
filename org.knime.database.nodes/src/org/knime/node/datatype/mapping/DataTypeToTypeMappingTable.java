@@ -46,7 +46,7 @@
  * History
  *   Jun 01, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
 import java.awt.Component;
 import java.awt.Point;

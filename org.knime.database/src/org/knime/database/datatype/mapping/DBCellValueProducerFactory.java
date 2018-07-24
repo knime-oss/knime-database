@@ -56,13 +56,16 @@ import org.knime.core.data.convert.map.MappingException;
 import org.knime.core.data.convert.map.SimpleCellValueProducerFactory;
 
 /**
+ * A simple, single-instance factory that produces a {@link DBCellValueProducer}.
  *
+ * @param <T> the Java type the producer returns
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
- * @param <T> Type of Java value the producer returns
  */
 public class DBCellValueProducerFactory<T> extends SimpleCellValueProducerFactory<DBSource, SQLType, T, DBParameter> {
 
     /**
+     * Constructs a {@link DBCellValueProducerFactory}.
+     *
      * @param externalType identifier of the external type
      * @param destType target Java type
      * @param producer cell value producer function (e.g. as lambda)

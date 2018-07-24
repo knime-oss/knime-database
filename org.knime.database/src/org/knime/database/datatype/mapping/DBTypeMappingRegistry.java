@@ -84,6 +84,9 @@ import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingRegistry;
 
 /**
  * Database type mapping registry.
@@ -231,46 +234,16 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         return m_consumerRegistry;
     }
 
-    /**
-     * Gets the available KNIME to external type consumption paths for a KNIME type.
-     *
-     * @param knimeType the KNIME type to get the available consumption paths for.
-     * @return the available consumption paths.
-     */
-    public Collection<ConsumptionPath> getAvailableConsumptionPathsFor(final DataType knimeType) {
+    @Override
+    public Collection<ConsumptionPath> getConsumptionPathsFor(final DataType knimeType) {
         final List<ConsumptionPath> consumptionPaths = m_consumerRegistry.getAvailableConsumptionPaths(knimeType);
         final Set<ConsumptionPath> uniqueConsumptionPaths = new LinkedHashSet<>(consumptionPaths);
         return Collections.unmodifiableCollection(uniqueConsumptionPaths);
     }
 
-    /**
-     * Gets the available external to KNIME type production paths for an SQL type.
-     *
-     * @param externalType the SQL type to get the available production paths for.
-     * @return the available production paths.
-     */
-    public Collection<ProductionPath> getAvailableProductionPathsFor(final SQLType externalType) {
-        final List<ProductionPath> productionPaths = m_producerRegistry.getAvailableProductionPaths(externalType);
-        final Set<ProductionPath> uniqueProductionPaths = new LinkedHashSet<>(productionPaths);
-        return Collections.unmodifiableCollection(uniqueProductionPaths);
-    }
-
-    /**
-     * Gets the available external type mappings for unknown table columns.
-     *
-     * @return the available external type mappings.
-     */
-    public Collection<? extends ConverterFactory<Class<?>, SQLType>> getAvailableExternalMappings() {
+    @Override
+    public Collection<? extends ConverterFactory<Class<?>, SQLType>> getExternalMappings() {
         return m_consumerFactories;
-    }
-
-    /**
-     * Gets the available KNIME type mappings for unknown table columns.
-     *
-     * @return the available KNIME type mappings.
-     */
-    public Collection<? extends ConverterFactory<Class<?>, DataType>> getAvailableKnimeMappings() {
-        return m_converterFactories;
     }
 
     /**
@@ -304,20 +277,17 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         return m_extendedDefaultExternalToKnimeMappingConfiguration;
     }
 
-    /**
-     * Gets the available external types to map from.
-     *
-     * @return the source external types.
-     */
+    @Override
     public Collection<SQLType> getExternalSourceTypes() {
         return m_externalSourceTypes;
     }
 
-    /**
-     * Gets the available KNIME types to map from.
-     *
-     * @return the source KNIME types.
-     */
+    @Override
+    public Collection<? extends ConverterFactory<Class<?>, DataType>> getKnimeMappings() {
+        return m_converterFactories;
+    }
+
+    @Override
     public Collection<DataType> getKnimeSourceTypes() {
         // m_consumerRegistry.getAllSourceTypes() returns Collection<Class<?>>
         // Lazily initialize the collection of the production destination types
@@ -328,7 +298,7 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
                 knimeDestinationTypes = m_knimeDestinationTypes;
                 if (knimeDestinationTypes == null) {
                     final Set<DataType> uniqueKnimeDestinationTypes = new HashSet<>();
-                    m_externalSourceTypes.stream().map(this::getAvailableProductionPathsFor).flatMap(Collection::stream)
+                    m_externalSourceTypes.stream().map(this::getProductionPathsFor).flatMap(Collection::stream)
                         .map(productionPath -> productionPath.m_converterFactory)
                         .map(ConverterFactory::getDestinationType).forEach(uniqueKnimeDestinationTypes::add);
                     final List<DataType> destinationTypes = new ArrayList<>(uniqueKnimeDestinationTypes);
@@ -346,11 +316,14 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         return m_producerRegistry;
     }
 
-    /**
-     * Creates a {@link DataTypeMappingConfiguration} with the default mappings between database and KNIME types.
-     *
-     * @return a {@link DataTypeMappingConfiguration} object.
-     */
+    @Override
+    public Collection<ProductionPath> getProductionPathsFor(final SQLType externalType) {
+        final List<ProductionPath> productionPaths = m_producerRegistry.getAvailableProductionPaths(externalType);
+        final Set<ProductionPath> uniqueProductionPaths = new LinkedHashSet<>(productionPaths);
+        return Collections.unmodifiableCollection(uniqueProductionPaths);
+    }
+
+    @Override
     public DataTypeMappingConfiguration<SQLType> newDefaultExternalToKnimeMappingConfiguration() {
         final DataTypeMappingConfiguration<SQLType> configuration =
             createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
@@ -358,11 +331,7 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         return configuration;
     }
 
-    /**
-     * Creates a {@link DataTypeMappingConfiguration} with the default mappings between KNIME and database types.
-     *
-     * @return a {@link DataTypeMappingConfiguration} object.
-     */
+    @Override
     public DataTypeMappingConfiguration<SQLType> newDefaultKnimeToExternalMappingConfiguration() {
         final DataTypeMappingConfiguration<SQLType> configuration =
             createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);

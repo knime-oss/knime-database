@@ -63,5 +63,6 @@ Export-Package: org.knime.database,
  org.knime.database.session,
  org.knime.database.session.view,
  org.knime.database.session.impl,
- org.knime.database.util
+ org.knime.database.util,
+ org.knime.datatype.mapping
 Bundle-Activator: org.knime.database.DatabasePlugin

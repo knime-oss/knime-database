@@ -52,17 +52,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
+ * Represents an operation that reads from a database and produces a Java value.
  *
+ * @param <T> the Java type the producer returns
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
- * @param <T> the Java type this producer returns
  */
+@FunctionalInterface
 public interface DBCellValueProducer<T> {
-
-
     /**
+     * Reads a value from the database.
+     *
      * @param rs {@link ResultSet} to read from
      * @param columnIndex the index of the column to read starting with 1
-     * @return the object which might be <code>null</code>
+     * @return the object which might be {@code null}
      * @throws SQLException if an exception occurs
      */
     T readObject(ResultSet rs, int columnIndex) throws SQLException;

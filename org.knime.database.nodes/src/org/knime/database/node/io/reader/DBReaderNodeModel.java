@@ -76,13 +76,13 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * The {@code NodeModel} for the database reader node.

@@ -68,15 +68,14 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
-import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
-import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.executor.DBSQLExecutorToolFrame;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * The database query reader node dialog.
@@ -119,7 +118,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());

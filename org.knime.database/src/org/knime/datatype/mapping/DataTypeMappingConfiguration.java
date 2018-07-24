@@ -46,7 +46,7 @@
  * History
  *   Jun 12, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.datatype.mapping;
+package org.knime.datatype.mapping;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -369,7 +369,7 @@ public class DataTypeMappingConfiguration<X> {
         }
 
         /**
-         * Gets whether this rules is valid or not.
+         * Gets whether this rule is valid or not.
          *
          * @return {@code true} iff this rule is valid.
          */
@@ -377,23 +377,35 @@ public class DataTypeMappingConfiguration<X> {
             return m_valid;
         }
 
+        /**
+         * Gets whether this rule is applicable to a KNIME column specification or not.
+         *
+         * @param knimeColumnSpec the KNIME column specification to test.
+         * @return {@code true} iff this rule is applicable to the column specification.
+         */
         boolean isApplicableTo(final DataColumnSpec knimeColumnSpec) {
             return isApplicableTo(Objects.requireNonNull(knimeColumnSpec, "knimeColumnSpec").getName(),
                 knimeColumnSpec.getType(), null);
         }
 
+        /**
+         * Gets whether this rule is applicable to a external column specification or not.
+         *
+         * @param externalColumnSpec the external column specification to test.
+         * @return {@code true} iff this rule is applicable to the column specification.
+         */
         boolean isApplicableTo(final ExternalDataColumnSpec<X> externalColumnSpec) {
             return isApplicableTo(Objects.requireNonNull(externalColumnSpec, "externalColumnSpec").getName(),
                 externalColumnSpec.getType(), null);
         }
 
-        boolean isApplicableTo(final String columnName, final X externalType, final DataType knimeType) {
+        private boolean isApplicableTo(final String columnName, final X externalType, final DataType knimeType) {
             ensureExternalToKnime();
             return (m_columnName == null ? externalType == m_externalType : isApplicableToColumnName(columnName))
                 && (knimeType == null || knimeType == m_knimeType);
         }
 
-        boolean isApplicableTo(final String columnName, final DataType knimeType, final X externalType) {
+        private boolean isApplicableTo(final String columnName, final DataType knimeType, final X externalType) {
             ensureKnimeToExternal();
             return (m_columnName == null ? knimeType == m_knimeType : isApplicableToColumnName(columnName))
                 && (externalType == null || externalType == m_externalType);

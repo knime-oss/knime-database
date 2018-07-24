@@ -46,7 +46,7 @@
  * History
  *   May 25, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
 import java.awt.BorderLayout;
 import java.awt.Insets;
@@ -69,8 +69,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Dialog component for setting up data type mapping rules.
@@ -100,26 +100,8 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
      * Constructs a {@link DialogComponentDataTypeMapping}.
      *
      * @param settingsModel the model of the dialog's settings.
-     * @param typeToTypeDataModel the tabular data model of the data-type-to-data-type mapping table.
-     * @param nameToTypeDataModel the tabular data model of the name-to-data-type mapping table.
      */
-    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel,
-        final DataTypeToTypeMappingTableModel<X> typeToTypeDataModel,
-        final NameToDataTypeMappingTableModel<X> nameToTypeDataModel) {
-        this(settingsModel, new DataTypeToTypeMappingTable<>(typeToTypeDataModel),
-            new NameToDataTypeMappingTable<>(nameToTypeDataModel));
-    }
-
-    /**
-     * Constructs a {@link DialogComponentDataTypeMapping}.
-     *
-     * @param settingsModel the model of the dialog's settings.
-     * @param typeToTypeMappingTable the table for displaying and editing data-type-to-data-type mappings.
-     * @param nameToTypeMappingTable the table for displaying and editing name-to-data-type mappings.
-     */
-    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel,
-        final DataTypeToTypeMappingTable<X> typeToTypeMappingTable,
-        final NameToDataTypeMappingTable<X> nameToTypeMappingTable) {
+    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel) {
         super(settingsModel);
         m_settingsModel = settingsModel;
         final JPanel panel = getComponentPanel();
@@ -129,6 +111,8 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         final JPanel typeToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
         typeToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by type"));
+        final DataTypeToTypeMappingTable<X> typeToTypeMappingTable =
+            new DataTypeToTypeMappingTable<>(new DataTypeToTypeMappingTableModel<>(settingsModel));
         m_typeToTypeMappingTable = typeToTypeMappingTable;
         final JScrollPane typeToTypeMappingScrollPane = new JScrollPane(typeToTypeMappingTable);
         typeToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -139,6 +123,8 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         final JPanel nameToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
         nameToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by name"));
+        final NameToDataTypeMappingTable<X> nameToTypeMappingTable =
+            new NameToDataTypeMappingTable<>(new NameToDataTypeMappingTableModel<>(settingsModel));
         m_nameToTypeMappingTable = nameToTypeMappingTable;
         final JScrollPane nameToTypeMappingScrollPane = new JScrollPane(nameToTypeMappingTable);
         nameToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);

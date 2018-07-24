@@ -56,6 +56,7 @@ import java.util.Objects;
 import org.knime.core.data.convert.map.Destination;
 
 /**
+ * Database destination where to write cell values to.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
@@ -64,6 +65,8 @@ public class DBDestination implements Destination<SQLType>, AutoCloseable {
     private PreparedStatement m_ps;
 
     /**
+     * Constructs a {@link DBDestination}.
+     *
      * @param ps the {@link PreparedStatement} to write to the db
      */
     public DBDestination(final PreparedStatement ps) {
@@ -71,6 +74,8 @@ public class DBDestination implements Destination<SQLType>, AutoCloseable {
     }
 
     /**
+     * Gets the prepared statement to use.
+     *
      * @return the {@link PreparedStatement} to use
      */
     public PreparedStatement getPreparedStatment() {

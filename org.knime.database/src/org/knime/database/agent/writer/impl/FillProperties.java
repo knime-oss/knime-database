@@ -26,7 +26,7 @@ import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * This is a container for filling statements DBWriter.

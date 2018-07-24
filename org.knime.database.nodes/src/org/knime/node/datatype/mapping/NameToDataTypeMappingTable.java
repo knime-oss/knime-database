@@ -44,38 +44,36 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 13, 2018 (Noemi_Balassa): created
+ *   Jun 08, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import javax.swing.table.TableColumn;
 
 /**
- * Specification of an external data table.
+ * Table for displaying and editing name-to-data-type mappings.
  *
- * @param <X> the type whose instances describe the external type of the table's columns.
+ * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class ExternalDataTableSpec<X> {
-    private final List<ExternalDataColumnSpec<X>> m_columns;
+public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X> {
+    private static final long serialVersionUID = -1246222115312653637L;
+
+    private static final int COLUMN_WIDTH_REGEX = 45;
 
     /**
-     * Constructs an {@link ExternalDataTableSpec}.
+     * Constructs a {@link NameToDataTypeMappingTable}.
      *
-     * @param columns the specifications of the table's columns.
+     * @param dataModel the tabular data model of the table.
      */
-    public ExternalDataTableSpec(final List<ExternalDataColumnSpec<X>> columns) {
-        m_columns = Collections.unmodifiableList(Objects.requireNonNull(columns, "columns"));
-    }
-
-    /**
-     * Gets the specification of the columns of this table.
-     *
-     * @return the specification of the columns of this table.
-     */
-    public List<ExternalDataColumnSpec<X>> getColumns() {
-        return m_columns;
+    public NameToDataTypeMappingTable(@SuppressWarnings("hiding") final DataTypeMappingTableModel<X> dataModel) {
+        super(dataModel);
+        final int regexColumnIndex = ((NameToDataTypeMappingTableModel)getModel()).getRegexColumnIndex();
+        if (regexColumnIndex > -1) {
+            final TableColumn column = getColumnModel().getColumn(regexColumnIndex);
+            column.setMaxWidth(COLUMN_WIDTH_REGEX);
+            column.setMinWidth(COLUMN_WIDTH_REGEX);
+            column.setPreferredWidth(COLUMN_WIDTH_REGEX);
+        }
     }
 }

@@ -46,7 +46,7 @@
  * History
  *   May 25, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
 import java.util.List;
 import java.util.Objects;
@@ -72,9 +72,9 @@ import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
-import org.knime.database.datatype.mapping.DataTypeMappingRegistry;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingRegistry;
 
 /**
  * Model for data type mapping settings.
@@ -112,6 +112,8 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
 
     private final String m_configName;
 
+    private final String m_externalTypeColumnName;
+
     private final DataTypeMappingDirection m_mappingDirection;
 
     private DataTypeMappingConfiguration<X> m_dataTypeMappingConfiguration;
@@ -120,13 +122,19 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
      * Constructs a {@link SettingsModelDataTypeMapping}.
      *
      * @param configName the identifier of the model's {@link Config} in node settings objects.
+     * @param externalTypeColumnName the name of the column that contains the external types.
      * @param mappingDirection the direction of the data type mapping.
      */
-    protected SettingsModelDataTypeMapping(final String configName, final DataTypeMappingDirection mappingDirection) {
+    protected SettingsModelDataTypeMapping(final String configName, final String externalTypeColumnName,
+        final DataTypeMappingDirection mappingDirection) {
         if (StringUtils.isBlank(Objects.requireNonNull(configName, "configName"))) {
             throw new IllegalArgumentException("configName must not be blank.");
         }
         m_configName = configName;
+        if (StringUtils.isBlank(Objects.requireNonNull(externalTypeColumnName, "externalTypeColumnName"))) {
+            throw new IllegalArgumentException("externalTypeColumnName must not be blank.");
+        }
+        m_externalTypeColumnName = externalTypeColumnName;
         m_mappingDirection = Objects.requireNonNull(mappingDirection, "mappingDirection");
     }
 
@@ -137,17 +145,8 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
      */
     protected SettingsModelDataTypeMapping(final SettingsModelDataTypeMapping<X> original) {
         m_configName = original.m_configName;
+        m_externalTypeColumnName = original.m_externalTypeColumnName;
         m_mappingDirection = original.m_mappingDirection;
-    }
-
-    @Override
-    protected String getModelTypeID() {
-        return "SMID_dataTypeMapping";
-    }
-
-    @Override
-    protected String getConfigName() {
-        return m_configName;
     }
 
     /**
@@ -183,6 +182,11 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
         m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
     }
 
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + " ('" + m_configName + "')";
+    }
+
     /**
      * Converts an instance of the type whose instances describe the external data types into a string that can be
      * converted back by {@link #convertStringToExternalType(String)}.
@@ -200,12 +204,19 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
      */
     protected abstract X convertStringToExternalType(String string);
 
+    @Override
+    protected String getConfigName() {
+        return m_configName;
+    }
+
     /**
-     * Gets a configuration with the default data type mapping rules.
+     * Gets the name of the column that contains the external types.
      *
-     * @return a non-{@code null} {@link DataTypeMappingConfiguration} object.
+     * @return the name of the column that contains the external types.
      */
-    protected abstract DataTypeMappingConfiguration<X> getDefaultDataTypeMappingConfiguration();
+    protected String getExternalTypeColumnName() {
+        return m_externalTypeColumnName;
+    }
 
     /**
      * Gets the data type mapping registry for the external type.
@@ -214,6 +225,11 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
      * @return a non-{@code null} {@link DataTypeMappingRegistry} object.
      */
     protected abstract <D extends Destination<X>> DataTypeMappingRegistry<X, ?, D> getDataTypeMappingRegistry();
+
+    @Override
+    protected String getModelTypeID() {
+        return "SMID_dataTypeMapping";
+    }
 
     @Override
     protected void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
@@ -264,13 +280,19 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
     }
 
     @Override
-    public String toString() {
-        return getClass().getSimpleName() + " ('" + m_configName + "')";
-    }
-
-    @Override
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         // No extra validation for now.
+    }
+
+    /**
+     * Gets a configuration with the default data type mapping rules.
+     *
+     * @return a non-{@code null} {@link DataTypeMappingConfiguration} object.
+     */
+    private DataTypeMappingConfiguration<X> getDefaultDataTypeMappingConfiguration() {
+        return getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
+            ? getDataTypeMappingRegistry().newDefaultExternalToKnimeMappingConfiguration()
+            : getDataTypeMappingRegistry().newDefaultKnimeToExternalMappingConfiguration();
     }
 
     private <D extends Destination<X>> void loadNameRules(final ConfigRO settings,

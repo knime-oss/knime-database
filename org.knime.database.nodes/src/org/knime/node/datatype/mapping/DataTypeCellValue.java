@@ -44,64 +44,86 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Noemi_Balassa): created
+ *   Jun 25, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
-import org.knime.core.data.convert.map.ConsumerRegistry;
-import org.knime.core.data.convert.map.Destination;
-import org.knime.core.data.convert.map.ProducerRegistry;
-import org.knime.core.data.convert.map.Source;
+import java.io.Serializable;
+import java.util.Objects;
+
+import org.knime.core.data.DataType;
 
 /**
- * Abstract data type mapping registry.
+ * A cell value that represents a valid value only if it contains a KNIME data type.
  * <p>
- * Concrete subclasses are encouraged to follow this pattern:
+ * Invalid cell values represent either that nothing is chosen or values that are no longer valid.
  * </p>
  *
- * <pre>
- * public final class MyDataTypeMappingRegistry extends DataTypeMappingRegistry&lt;MyType, MySource, MyDestination&gt; {
- *     private static final MyDataTypeMappingRegistry INSTANCE = new MyDataTypeMappingRegistry();
- *
- *     public static MyDataTypeMappingRegistry getInstance() {
- *         return INSTANCE;
- *     }
- *
- *     private MyDataTypeMappingRegistry() {...}
- * }
- * </pre>
- *
- * @param <X> the type whose instances describe the external data types.
- * @param <S> the type that represents the external source.
- * @param <D> the type that represents the external destination.
  * @author Noemi Balassa
  */
-public abstract class DataTypeMappingRegistry<X, S extends Source<X>, D extends Destination<X>> {
+public class DataTypeCellValue implements Serializable {
     /**
-     * Creates a new, empty {@link DataTypeMappingConfiguration}.
-     *
-     * @param direction the direction of the data type mapping.
-     * @return a {@link DataTypeMappingConfiguration} object.
+     * The only empty {@link DataTypeCellValue} instance.
      */
-    public DataTypeMappingConfiguration<X> createMappingConfiguration(final DataTypeMappingDirection direction) {
-        return new DataTypeMappingConfiguration<>(this, direction);
+    public static final DataTypeCellValue EMPTY = new DataTypeCellValue();
+
+    private static final long serialVersionUID = -1998932860383464337L;
+
+    private final transient DataType m_dataType;
+
+    private final String m_text;
+
+    /**
+     * Constructs a {@link DataTypeCellValue}.
+     *
+     * @param dataType the data type the cell value is constructed for.
+     */
+    public DataTypeCellValue(final DataType dataType) {
+        m_dataType = Objects.requireNonNull(dataType, "dataType");
+        m_text = dataType.getName();
     }
 
-    // TODO (AP-9742): These getters have no fields to allow returning different values.
-    // The need for that will be determined by the extension point implementation.
-    // A parameter may also be needed for choosing the result.
+    /**
+     * Constructs an invalid {@link DataTypeCellValue}.
+     *
+     * @param text the text of the cell value.
+     */
+    DataTypeCellValue(final String text) {
+        m_dataType = null;
+        m_text = DataTypeMappingTableModel.requireNonBlank(text, "text");
+    }
+
+    private DataTypeCellValue() {
+        m_dataType = null;
+        m_text = "";
+    }
 
     /**
-     * Gets the consumer registry of the database destination type from the mapping framework.
+     * Gets the data type of this cell value.
      *
-     * @return a {@link ConsumerRegistry} object.
+     * @return the data type of this cell value, or {@code null} if this value is not valid.
      */
-    public abstract ConsumerRegistry<X, D> getConsumerRegistry();
+    public DataType getDataType() {
+        return m_dataType;
+    }
 
-    /**
-     * Gets the producer registry of the database source from the type mapping framework.
-     *
-     * @return a {@link ProducerRegistry} object.
-     */
-    public abstract ProducerRegistry<X, S> getProducerRegistry();
+    @Override
+    public boolean equals(final Object object) {
+        if (object == null || object.getClass() != getClass()) {
+            return false;
+        }
+        final DataTypeCellValue other = (DataTypeCellValue)object;
+        return m_dataType == null ? other.m_dataType == null && m_text.equals(other.m_text)
+            : m_dataType.equals(other.m_dataType);
+    }
+
+    @Override
+    public int hashCode() {
+        return (m_dataType == null ? m_text : m_dataType).hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return m_text;
+    }
 }

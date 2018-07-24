@@ -44,27 +44,78 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 09, 2018 (Noemi_Balassa): created
+ *   Jun 08, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
-import java.sql.SQLType;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.LayoutManager;
+
+import javax.swing.JPanel;
 
 /**
- * Dialog component for setting up data type mapping rules.
+ * {@link JPanel} whose maximum height is always its preferred height.
  *
  * @author Noemi Balassa
  */
-public class DialogComponentDatabaseDataTypeMapping extends DialogComponentDataTypeMapping<SQLType> {
+class FixedHeightPanel extends JPanel {
+    private static final long serialVersionUID = 883630555625076357L;
+
+    private final int m_height;
 
     /**
-     * Constructs a {@link DialogComponentDatabaseDataTypeMapping}.
+     * Constructs a {@link FixedHeightPanel} with a double buffer and {@link FlowLayout}.
      *
-     * @param settingsModel the model of the dialog's settings.
+     * @param height the height of the panel.
      */
-    public DialogComponentDatabaseDataTypeMapping(final SettingsModelDatabaseDataTypeMapping settingsModel) {
-        super(settingsModel, new DBDataTypeToTypeMappingTableModel(settingsModel.getDataTypeMappingDirection()),
-            new DBNameToDataTypeMappingTableModel(settingsModel.getDataTypeMappingDirection()));
+    FixedHeightPanel(final int height) {
+        m_height = height;
     }
 
+    /**
+     * Constructs a {@link FixedHeightPanel} with a double buffer and the specified layout.
+     *
+     * @param height the height of the panel.
+     * @param layout the {@link LayoutManager} to use.
+     */
+    FixedHeightPanel(final int height, final LayoutManager layout) {
+        super(layout);
+        m_height = height;
+    }
+
+    /**
+     * Constructs a {@link FixedHeightPanel} with {@link FlowLayout} and the specified buffering strategy.
+     *
+     * @param height the height of the panel.
+     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
+     */
+    FixedHeightPanel(final int height, final boolean isDoubleBuffered) {
+        super(isDoubleBuffered);
+        m_height = height;
+    }
+
+    /**
+     * Constructs a {@link FixedHeightPanel} with the specified layout and buffering strategy.
+     *
+     * @param height the height of the panel.
+     * @param layout the {@link LayoutManager} to use.
+     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
+     */
+    FixedHeightPanel(final int height, final LayoutManager layout, final boolean isDoubleBuffered) {
+        super(layout, isDoubleBuffered);
+        m_height = height;
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        final Dimension minimumSize = super.getMinimumSize();
+        return new Dimension(minimumSize.width, m_height);
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        final Dimension preferredSize = super.getPreferredSize();
+        return new Dimension(preferredSize.width, m_height);
+    }
 }

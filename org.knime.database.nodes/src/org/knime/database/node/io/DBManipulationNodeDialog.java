@@ -72,9 +72,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
-import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
-import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * Dialog class for database manipulation nodes.
@@ -161,7 +160,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent =
-            new DialogComponentDatabaseDataTypeMapping(m_config.getInputTypeMapping());
+            new DialogComponentDataTypeMapping<>(m_config.getInputTypeMapping());
         m_inputTypeMappingComponent = inputTypeMappingComponent;
         typeMappingBox.add(inputTypeMappingComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());

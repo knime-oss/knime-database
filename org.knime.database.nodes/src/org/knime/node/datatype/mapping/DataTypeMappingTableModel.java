@@ -46,7 +46,7 @@
  * History
  *   May 31, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -65,8 +65,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.SharedIcons;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * {@link TableModel} implementation for tables that contain data-type-to-data-type mappings.
@@ -199,7 +199,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * A comparator of objects' {@linkplain Object#toString() string representations} that handles {@code null} values
      * by moving them last.
      */
-    public static final Comparator<Object> LIST_COMPARATOR = new Comparator<Object>() {
+    static final Comparator<Object> LIST_COMPARATOR = new Comparator<Object>() {
         @Override
         public int compare(final Object o1, final Object o2) {
             if (o1 == o2) {
@@ -245,6 +245,22 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     private static final Icon ICON_DELETE_ROW = SharedIcons.DELETE_TRASH.get();
 
     /**
+     * Checks that {@code value} is not {@code null} or <em>blank</em>.
+     *
+     * @param value the value to check.
+     * @param name the name identifying {@code value} to construct messages with if an exception needs to be thrown.
+     * @return {@code value}.
+     * @throws IllegalArgumentException if {@code value} is <em>blank</em>.
+     * @throws NullPointerException if {@code value} is {@code null}.
+     */
+    static String requireNonBlank(final String value, final String name) {
+        if (StringUtils.isBlank(Objects.requireNonNull(value, name))) {
+            throw new IllegalArgumentException(name + " must not be blank.");
+        }
+        return value;
+    }
+
+    /**
      * The index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
      */
     private final int m_deleteColumnIndex;
@@ -259,34 +275,18 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     private Collection<DataType> m_knimeInputColumnTypes;
 
-    private final DataTypeMappingDirection m_mappingDirection;
-
     private final List<DataTypeMappingTableRowModel> m_rows = new ArrayList<>();
 
-    /**
-     * Checks that {@code value} is not {@code null} or <em>blank</em>.
-     *
-     * @param value the value to check.
-     * @param name the name identifying {@code value} to construct messages with if an exception needs to be thrown.
-     * @return {@code value}.
-     * @throws IllegalArgumentException if {@code value} is <em>blank</em>.
-     * @throws NullPointerException if {@code value} is {@code null}.
-     */
-    protected static String requireNonBlank(final String value, final String name) {
-        if (StringUtils.isBlank(Objects.requireNonNull(value, name))) {
-            throw new IllegalArgumentException(name + " must not be blank.");
-        }
-        return value;
-    }
+    private final SettingsModelDataTypeMapping<X> m_settingsModel;
 
     /**
      * Constructs a {@link DataTypeMappingTableModel}.
      *
-     * @param mappingDirection the direction of the data type mapping.
+     * @param settingsModel the model of the data type mapping settings.
      * @param columnNames the names of the columns before the last, <em>add/delete rows</em> column.
      */
-    public DataTypeMappingTableModel(final DataTypeMappingDirection mappingDirection, final String... columnNames) {
-        m_mappingDirection = Objects.requireNonNull(mappingDirection, "mappingDirection");
+    DataTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel, final String... columnNames) {
+        m_settingsModel = Objects.requireNonNull(settingsModel, "settingsModel");
         int columnCount = columnNames.length;
         for (int i = 0; i < columnCount; i++) {
             requireNonBlank(columnNames[i], "columnNames[" + i + ']');
@@ -340,7 +340,16 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @return the direction of the data type mapping.
      */
     public final DataTypeMappingDirection geDataTypeMappingDirection() {
-        return m_mappingDirection;
+        return m_settingsModel.getDataTypeMappingDirection();
+    }
+
+    /**
+     * Gets the data type mapping settings model associated with this component.
+     *
+     * @return a {@link SettingsModelDataTypeMapping} object.
+     */
+    public SettingsModelDataTypeMapping<X> getDataTypeMappingModel() {
+        return m_settingsModel;
     }
 
     @Override
@@ -493,7 +502,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      *
      * @return the collection of column types. May be {@code null}.
      */
-    protected Collection<X> getExternalInputColumnTypes() {
+    Collection<X> getExternalInputColumnTypes() {
         return m_externalInputColumnTypes;
     }
 
@@ -502,7 +511,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      *
      * @return the ordered collection of column names. May be {@code null}.
      */
-    protected Collection<String> getInputColumnNames() {
+    Collection<String> getInputColumnNames() {
         return m_inputColumnNames;
     }
 
@@ -511,7 +520,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      *
      * @return the collection of column types. May be {@code null}.
      */
-    protected Collection<DataType> getKnimeInputColumnTypes() {
+    Collection<DataType> getKnimeInputColumnTypes() {
         return m_knimeInputColumnTypes;
     }
 
@@ -521,7 +530,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @param externalInputColumnTypes the collection of column types. May be {@code null}.
      */
     void setExternalInputColumnTypes(final Collection<X> externalInputColumnTypes) {
-        DataTypeMappingConfiguration.ensureMappingDirection(m_mappingDirection,
+        DataTypeMappingConfiguration.ensureMappingDirection(geDataTypeMappingDirection(),
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         m_externalInputColumnTypes = externalInputColumnTypes;
     }
@@ -541,7 +550,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @param knimeInputColumnTypes the collection of column types. May be {@code null}.
      */
     void setKnimeInputColumnTypes(final Collection<DataType> knimeInputColumnTypes) {
-        DataTypeMappingConfiguration.ensureMappingDirection(m_mappingDirection,
+        DataTypeMappingConfiguration.ensureMappingDirection(geDataTypeMappingDirection(),
             DataTypeMappingDirection.KNIME_TO_EXTERNAL);
         m_knimeInputColumnTypes = knimeInputColumnTypes;
     }

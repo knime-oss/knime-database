@@ -44,11 +44,10 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 09, 2018 (Noemi_Balassa): created
+ *   Jun 07, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
-import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -57,20 +56,43 @@ import java.util.Objects;
 
 import javax.swing.table.TableModel;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.ConverterFactory;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
+import org.knime.core.data.convert.map.CellValueConsumerFactory;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * {@link TableModel} implementation for tables that contain name-to-data-type mappings.
  *
+ * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTableModel<SQLType> {
+public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableModel<X> {
 
-    private static final long serialVersionUID = 5265216920749966598L;
+    /**
+     * The name for columns that contain column name literals or patterns.
+     */
+    public static final String COLUMN_NAME_COLUMN_NAME = "Column Name";
+
+    /**
+     * The name for columns that contain check boxes for indicating whether another column contains a regular expression
+     * or not.
+     */
+    public static final String COLUMN_NAME_REGEX = "Regex";
+
+    /**
+     * An unmodifiable list that contains only the empty converter factory cell value.
+     */
+    public static final List<ConverterFactoryCellValue> VALUES_EMPTY_CONVERTER_FACTORY_ONLY =
+        Collections.singletonList(ConverterFactoryCellValue.EMPTY);
+
+    private static final long serialVersionUID = 1200558125504727245L;
+
+    private static final int COLUMN_INDEX_REGEX = 1;
 
     private static List<ConverterFactoryCellValue> createCellValues(
         final Collection<? extends ConverterFactory<Class<?>, ?>> factories,
@@ -80,6 +102,9 @@ public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTabl
         // Space is left for the empty or erroneous current value.
         final List<ConverterFactoryCellValue> values = new ArrayList<>(factories.size() + 1);
         boolean found = currentValue == ConverterFactoryCellValue.EMPTY;
+        if (found) {
+            values.add(currentValue);
+        }
         for (final ConverterFactory<Class<?>, ?> factory : factories) {
             final ConverterFactoryCellValue value = new ConverterFactoryCellValue(factory);
             if (Objects.equals(currentValue, value)) {
@@ -94,14 +119,80 @@ public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTabl
         return values;
     }
 
-    private static DataTypeMappingTableRowModel
-        createExternalToKnimeRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
+    /**
+     * Constructs a {@link NameToDataTypeMappingTableModel}.
+     *
+     * @param settingsModel the model of the data type mapping settings.
+     */
+    public NameToDataTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel) {
+        super(settingsModel, COLUMN_NAME_COLUMN_NAME, COLUMN_NAME_REGEX, COLUMN_NAME_MAPPING);
+    }
+
+    @Override
+    public Class<?> getColumnClass(final int columnIndex) {
+        if (COLUMN_INDEX_REGEX == columnIndex) {
+            return Boolean.class;
+        }
+        return super.getColumnClass(columnIndex);
+    }
+
+    @Override
+    public boolean isCustomValueAllowed(final int rowIndex, final int columnIndex) {
+        return columnIndex == 0 || columnIndex == 1;
+    }
+
+    @Override
+    void addRowsFrom(final DataTypeMappingConfiguration<X> configuration) {
+        configuration.getNameRules().forEach(this::addRow);
+    }
+
+    @Override
+    void addRule(final DataTypeMappingTableRowModel row, final DataTypeMappingConfiguration<X> configuration)
+        throws InvalidSettingsException {
+        final String columnName = (String)row.getValueAt(0);
+        if (StringUtils.isBlank(columnName)) {
+            throw new InvalidSettingsException(getColumnName(0) + " must not be empty.");
+        }
+        final ConverterFactoryCellValue cellValue = (ConverterFactoryCellValue)row.getValueAt(2);
+        if (cellValue == ConverterFactoryCellValue.EMPTY) {
+            throw new InvalidSettingsException(getColumnName(2) + " must not be empty.");
+        }
+        final ConverterFactory<Class<?>, ?> factory = cellValue.getFactory();
+        if (factory == null) {
+            throw new InvalidSettingsException(getColumnName(2) + " contains invalid value.");
+        }
+        if (geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            configuration.addRule(columnName, (Boolean)row.getValueAt(1), (JavaToDataCellConverterFactory<?>)factory);
+        } else {
+            @SuppressWarnings("unchecked") // The row must be populated accordingly.
+            final CellValueConsumerFactory<?, ?, X, ?> consumerFactory = (CellValueConsumerFactory<?, ?, X, ?>)factory;
+            configuration.addRule(columnName, (Boolean)row.getValueAt(1), consumerFactory);
+        }
+    }
+
+    @Override
+    DataTypeMappingTableRowModel createRow(final DataTypeMappingConfiguration<X>.Rule rule) {
+        return geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
+            ? createExternalToKnimeRow(rule) : createKnimeToExternalRow(rule);
+    }
+
+    /**
+     * Gets the index of the regular expression indicator column.
+     *
+     * @return a column index; {@code -1} if there is no regular expression indicator column in this table.
+     */
+    int getRegexColumnIndex() {
+        return COLUMN_INDEX_REGEX;
+    }
+
+    private DataTypeMappingTableRowModel createExternalToKnimeRow(final DataTypeMappingConfiguration<X>.Rule rule) {
+        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
         final DataTypeMappingTableRowModel row =
             new DataTypeMappingTableRowModel(new DataTypeMappingTableCellModel<String>(String.class) {
                 private static final long serialVersionUID = 0L;
 
                 @Override
-                List<String> getValues(final DataTypeMappingTableModel<?> table,
+                protected List<String> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
                     final Collection<String> columnNames = table.getInputColumnNames();
@@ -113,11 +204,11 @@ public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTabl
                     private static final long serialVersionUID = 0L;
 
                     @Override
-                    List<ConverterFactoryCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                    protected List<ConverterFactoryCellValue> getValues(final DataTypeMappingTableModel<?> table,
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                         final int columnIndex) {
                         final Collection<? extends ConverterFactory<Class<?>, ?>> factories =
-                            DBTypeMappingRegistry.getInstance().getAvailableKnimeMappings();
+                            settingsModel.getDataTypeMappingRegistry().getKnimeMappings();
                         return createCellValues(factories, getValue());
                     }
                 });
@@ -145,14 +236,14 @@ public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTabl
         return row;
     }
 
-    private static DataTypeMappingTableRowModel
-        createKnimeToExternalRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
+    private DataTypeMappingTableRowModel createKnimeToExternalRow(final DataTypeMappingConfiguration<X>.Rule rule) {
+        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
         final DataTypeMappingTableRowModel row =
             new DataTypeMappingTableRowModel(new DataTypeMappingTableCellModel<String>(String.class) {
                 private static final long serialVersionUID = 0L;
 
                 @Override
-                List<String> getValues(final DataTypeMappingTableModel<?> table,
+                protected List<String> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
                     final Collection<String> columnNames = table.getInputColumnNames();
@@ -164,11 +255,11 @@ public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTabl
                     private static final long serialVersionUID = 0L;
 
                     @Override
-                    List<ConverterFactoryCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                    protected List<ConverterFactoryCellValue> getValues(final DataTypeMappingTableModel<?> table,
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                         final int columnIndex) {
                         final Collection<? extends ConverterFactory<Class<?>, ?>> factories =
-                            DBTypeMappingRegistry.getInstance().getAvailableExternalMappings();
+                            settingsModel.getDataTypeMappingRegistry().getExternalMappings();
                         return createCellValues(factories, getValue());
                     }
                 });
@@ -178,15 +269,15 @@ public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTabl
         } else {
             row.setValueAt(rule.getColumnName(), 0);
             row.setValueAt(rule.isRegex(), 1);
-            final ConverterFactory<Class<?>, SQLType> factory = rule.getConsumerFactory();
+            final ConverterFactory<Class<?>, X> factory = rule.getConsumerFactory();
             if (factory == null) {
-                final SQLType externalType = rule.getExternalType();
+                final X externalType = rule.getExternalType();
                 if (externalType == null) {
                     row.setValueAt(ConverterFactoryCellValue.EMPTY, 2);
                 } else {
                     final Class<?> intermediateType = rule.getIntermediateType();
                     final String text = "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName())
-                        + " \u2192 " + externalType.getName();
+                        + " \u2192 " + settingsModel.convertExternalTypeToString(externalType);
                     row.setValueAt(new ConverterFactoryCellValue(text), 2);
                 }
             } else {
@@ -194,21 +285,6 @@ public class DBNameToDataTypeMappingTableModel extends NameToDataTypeMappingTabl
             }
         }
         return row;
-    }
-
-    /**
-     * Constructs a {@link DBNameToDataTypeMappingTableModel}.
-     *
-     * @param mappingDirection the direction of the data type mapping.
-     */
-    public DBNameToDataTypeMappingTableModel(final DataTypeMappingDirection mappingDirection) {
-        super(mappingDirection);
-    }
-
-    @Override
-    DataTypeMappingTableRowModel createRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
-        return geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
-            ? createExternalToKnimeRow(rule) : createKnimeToExternalRow(rule);
     }
 
 }

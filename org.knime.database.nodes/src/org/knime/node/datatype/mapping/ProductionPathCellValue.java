@@ -46,65 +46,68 @@
  * History
  *   Jun 25, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
 import java.io.Serializable;
 import java.util.Objects;
 
-import org.knime.core.data.DataType;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
+import org.knime.core.data.convert.map.ProductionPath;
 
 /**
- * A cell value that represents a valid value only if it contains a KNIME data type.
+ * A cell value that represents a valid value only if it contains a production path.
  * <p>
  * Invalid cell values represent either that nothing is chosen or values that are no longer valid.
  * </p>
  *
  * @author Noemi Balassa
  */
-class DataTypeCellValue implements Serializable {
+public class ProductionPathCellValue implements Serializable {
     /**
-     * The only empty {@link DataTypeCellValue} instance.
+     * The only empty {@link ProductionPathCellValue} instance.
      */
-    static final DataTypeCellValue EMPTY = new DataTypeCellValue();
+    public static final ProductionPathCellValue EMPTY = new ProductionPathCellValue();
 
-    private static final long serialVersionUID = -1998932860383464337L;
+    private static final long serialVersionUID = 3604557606649564065L;
 
-    private final transient DataType m_dataType;
+    private final transient ProductionPath m_productionPath;
 
     private final String m_text;
 
     /**
-     * Constructs a {@link DataTypeCellValue}.
+     * Constructs a {@link ProductionPathCellValue}.
      *
-     * @param dataType the data type the cell value is constructed for.
+     * @param productionPath the production path the cell value is constructed for.
      */
-    DataTypeCellValue(final DataType dataType) {
-        m_dataType = Objects.requireNonNull(dataType, "dataType");
-        m_text = dataType.getName();
+    public ProductionPathCellValue(final ProductionPath productionPath) {
+        m_productionPath = Objects.requireNonNull(productionPath, "productionPath");
+        final JavaToDataCellConverterFactory<?> converterFactory = productionPath.m_converterFactory;
+        m_text = "\u2192 " + converterFactory.getSourceType().getSimpleName() + " \u2192 "
+            + converterFactory.getDestinationType().getName();
     }
 
     /**
-     * Constructs an invalid {@link DataTypeCellValue}.
+     * Constructs an invalid {@link ProductionPathCellValue}.
      *
      * @param text the text of the cell value.
      */
-    DataTypeCellValue(final String text) {
-        m_dataType = null;
+    public ProductionPathCellValue(final String text) {
+        m_productionPath = null;
         m_text = DataTypeMappingTableModel.requireNonBlank(text, "text");
     }
 
-    private DataTypeCellValue() {
-        m_dataType = null;
+    private ProductionPathCellValue() {
+        m_productionPath = null;
         m_text = "";
     }
 
     /**
-     * Gets the data type of this cell value.
+     * Gets the production path of this cell value.
      *
-     * @return the data type of this cell value, or {@code null} if this value is not valid.
+     * @return the production path of this cell value, or {@code null} if this value is not valid.
      */
-    DataType getDataType() {
-        return m_dataType;
+    ProductionPath getProductionPath() {
+        return m_productionPath;
     }
 
     @Override
@@ -112,14 +115,14 @@ class DataTypeCellValue implements Serializable {
         if (object == null || object.getClass() != getClass()) {
             return false;
         }
-        final DataTypeCellValue other = (DataTypeCellValue)object;
-        return m_dataType == null ? other.m_dataType == null && m_text.equals(other.m_text)
-            : m_dataType.equals(other.m_dataType);
+        final ProductionPathCellValue other = (ProductionPathCellValue)object;
+        return m_productionPath == null ? other.m_productionPath == null && m_text.equals(other.m_text)
+            : m_productionPath.equals(other.m_productionPath);
     }
 
     @Override
     public int hashCode() {
-        return (m_dataType == null ? m_text : m_dataType).hashCode();
+        return (m_productionPath == null ? m_text : m_productionPath).hashCode();
     }
 
     @Override

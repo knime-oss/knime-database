@@ -51,9 +51,10 @@ package org.knime.database.datatype.mapping;
 import org.knime.core.data.convert.map.CellValueProducer;
 
 /**
+ * A cell value producer that fetches a Java value from a database source.
  *
+ * @param <T> the Java type the producer returns
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
- * @param <T> Java type to which the consumer should convert to.
  */
 public interface DBProducer<T> extends CellValueProducer<DBSource, T, DBParameter> {
 

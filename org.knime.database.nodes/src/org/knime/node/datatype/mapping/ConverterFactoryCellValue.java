@@ -44,70 +44,72 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 25, 2018 (Noemi_Balassa): created
+ *   Jul 12, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
 import java.io.Serializable;
 import java.util.Objects;
 
-import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
-import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.DataType;
+import org.knime.core.data.convert.ConverterFactory;
 
 /**
- * A cell value that represents a valid value only if it contains a production path.
+ * A cell value that represents a valid value only if it contains a converter factory.
  * <p>
  * Invalid cell values represent either that nothing is chosen or values that are no longer valid.
  * </p>
  *
- * @author Noemi Balassa
+ * @author Noemi_Balassa
  */
-class ProductionPathCellValue implements Serializable {
+public class ConverterFactoryCellValue implements Serializable {
+
     /**
-     * The only empty {@link ProductionPathCellValue} instance.
+     * The only empty {@link ConverterFactoryCellValue} instance.
      */
-    static final ProductionPathCellValue EMPTY = new ProductionPathCellValue();
+    public static final ConverterFactoryCellValue EMPTY = new ConverterFactoryCellValue();
 
-    private static final long serialVersionUID = 3604557606649564065L;
+    private static final long serialVersionUID = 585821903621498316L;
 
-    private final transient ProductionPath m_productionPath;
+    private final transient ConverterFactory<Class<?>, ?> m_factory;
 
     private final String m_text;
 
     /**
-     * Constructs a {@link ProductionPathCellValue}.
+     * Constructs a {@link ConverterFactoryCellValue}.
      *
-     * @param productionPath the production path the cell value is constructed for.
+     * @param factory the converter factory the cell value is constructed for.
      */
-    ProductionPathCellValue(final ProductionPath productionPath) {
-        m_productionPath = Objects.requireNonNull(productionPath, "productionPath");
-        final JavaToDataCellConverterFactory<?> converterFactory = productionPath.m_converterFactory;
-        m_text = "\u2192 " + converterFactory.getSourceType().getSimpleName() + " \u2192 "
-            + converterFactory.getDestinationType().getName();
+    public ConverterFactoryCellValue(final ConverterFactory<Class<?>, ?> factory) {
+        m_factory = Objects.requireNonNull(factory, "factory");
+        final Object destinationType = factory.getDestinationType();
+        final String destinationTypeName =
+            destinationType instanceof DataType ? ((DataType)destinationType).getName() : destinationType.toString();
+        m_text = "\u2192 " + factory.getSourceType().getSimpleName() + " \u2192 " + destinationTypeName;
     }
 
     /**
-     * Constructs an invalid {@link ProductionPathCellValue}.
+     * Constructs an invalid {@link ConverterFactoryCellValue}.
      *
      * @param text the text of the cell value.
      */
-    ProductionPathCellValue(final String text) {
-        m_productionPath = null;
+    public ConverterFactoryCellValue(final String text) {
+        m_factory = null;
         m_text = DataTypeMappingTableModel.requireNonBlank(text, "text");
     }
 
-    private ProductionPathCellValue() {
-        m_productionPath = null;
+    private ConverterFactoryCellValue() {
+        m_factory = null;
         m_text = "";
     }
 
     /**
-     * Gets the production path of this cell value.
+     * Gets the converter factory of this cell value.
      *
-     * @return the production path of this cell value, or {@code null} if this value is not valid.
+     * @return the converter factory of this cell value, or {@code null} if this value is not valid.
      */
-    ProductionPath getProductionPath() {
-        return m_productionPath;
+    ConverterFactory<Class<?>, ?> getFactory() {
+        return m_factory;
     }
 
     @Override
@@ -115,18 +117,19 @@ class ProductionPathCellValue implements Serializable {
         if (object == null || object.getClass() != getClass()) {
             return false;
         }
-        final ProductionPathCellValue other = (ProductionPathCellValue)object;
-        return m_productionPath == null ? other.m_productionPath == null && m_text.equals(other.m_text)
-            : m_productionPath.equals(other.m_productionPath);
+        final ConverterFactoryCellValue other = (ConverterFactoryCellValue)object;
+        return m_factory == null ? other.m_factory == null && m_text.equals(other.m_text)
+            : m_factory.equals(other.m_factory);
     }
 
     @Override
     public int hashCode() {
-        return (m_productionPath == null ? m_text : m_productionPath).hashCode();
+        return (m_factory == null ? m_text : m_factory).hashCode();
     }
 
     @Override
     public String toString() {
         return m_text;
     }
+
 }

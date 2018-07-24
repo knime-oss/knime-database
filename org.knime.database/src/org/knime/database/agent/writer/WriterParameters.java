@@ -55,7 +55,7 @@ import java.util.Objects;
 
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Main container for all information to write and manipulate data in a DB.

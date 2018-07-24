@@ -44,12 +44,10 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 09, 2018 (Noemi_Balassa): created
+ *   May 31, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.node.datatype.mapping;
 
-import java.sql.JDBCType;
-import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -63,39 +61,93 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.ProductionPath;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * {@link TableModel} implementation for tables that contain data-type-to-data-type mappings.
  *
+ * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTableModel<SQLType> {
+public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableModel<X> {
 
-    private static final long serialVersionUID = 7494180260866211376L;
+    private static final long serialVersionUID = -8158308888664271752L;
 
     /**
-     * The name for the column that contains external types.
+     * Constructs a {@link DataTypeToTypeMappingTableModel}.
+     *
+     * @param settingsModel the model of the data type mapping settings.
      */
-    public static final String COLUMN_NAME_EXTERNAL_TYPE = "Database Type";
+    public DataTypeToTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel) {
+        super(Objects.requireNonNull(settingsModel, "settingsModel"),
+            settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
+                ? settingsModel.getExternalTypeColumnName() : COLUMN_NAME_KNIME_TYPE,
+            COLUMN_NAME_MAPPING);
+    }
 
-    private static DataTypeMappingTableRowModel
-        createExternalToKnimeRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
+    @Override
+    void addRowsFrom(final DataTypeMappingConfiguration<X> configuration) {
+        configuration.getTypeRules().forEach(this::addRow);
+    }
+
+    @Override
+    void addRule(final DataTypeMappingTableRowModel row, final DataTypeMappingConfiguration<X> configuration)
+        throws InvalidSettingsException {
+        if (geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            final String externalTypeValue = (String)row.getValueAt(0);
+            if (StringUtils.isBlank(externalTypeValue)) {
+                throw new InvalidSettingsException(getColumnName(0) + " must not be empty.");
+            }
+            final ProductionPathCellValue cellValue = (ProductionPathCellValue)row.getValueAt(1);
+            if (cellValue == ProductionPathCellValue.EMPTY) {
+                throw new InvalidSettingsException(getColumnName(1) + " must not be empty.");
+            }
+            final ProductionPath productionPath = cellValue.getProductionPath();
+            if (productionPath == null) {
+                throw new InvalidSettingsException(getColumnName(1) + " contains invalid value.");
+            }
+            configuration.addRule(productionPath);
+        } else {
+            final DataTypeCellValue dataTypeValue = (DataTypeCellValue)row.getValueAt(0);
+            if (dataTypeValue == DataTypeCellValue.EMPTY) {
+                throw new InvalidSettingsException(getColumnName(0) + " must not be empty.");
+            }
+            final DataType knimeType = dataTypeValue.getDataType();
+            final ConsumptionPathCellValue cellValue = (ConsumptionPathCellValue)row.getValueAt(1);
+            if (cellValue == ConsumptionPathCellValue.EMPTY) {
+                throw new InvalidSettingsException(getColumnName(1) + " must not be empty.");
+            }
+            final ConsumptionPath consumptionPath = cellValue.getConsumptionPath();
+            if (consumptionPath == null) {
+                throw new InvalidSettingsException(getColumnName(1) + " contains invalid value.");
+            }
+            configuration.addRule(knimeType, consumptionPath);
+        }
+    }
+
+    @Override
+    DataTypeMappingTableRowModel createRow(final DataTypeMappingConfiguration<X>.Rule rule) {
+        return geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
+            ? createExternalToKnimeRow(rule) : createKnimeToExternalRow(rule);
+    }
+
+    private DataTypeMappingTableRowModel createExternalToKnimeRow(final DataTypeMappingConfiguration<X>.Rule rule) {
+        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
         final DataTypeMappingTableRowModel row =
             new DataTypeMappingTableRowModel(new DataTypeMappingTableCellModel<String>(String.class) {
                 private static final long serialVersionUID = 0L;
 
                 @Override
-                List<String> getValues(final DataTypeMappingTableModel<?> table,
+                protected List<String> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
                     final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
                     final Collection<Object> valuesAlreadyPresent =
                         columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
-                    final Collection<SQLType> sourceTypes =
-                        DBTypeMappingRegistry.getInstance().getExternalSourceTypes();
+                    final Collection<X> sourceTypes =
+                        settingsModel.getDataTypeMappingRegistry().getExternalSourceTypes();
                     // Space is left for the empty or erroneous current value.
                     final List<String> values = new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
                     final String currentValue = getValue();
@@ -103,8 +155,8 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
                     if (found) {
                         values.add("");
                     }
-                    for (final SQLType sourceType : sourceTypes) {
-                        final String value = sourceType.getName();
+                    for (final X sourceType : sourceTypes) {
+                        final String value = settingsModel.convertExternalTypeToString(sourceType);
                         if (!valuesAlreadyPresent.contains(value)) {
                             if (Objects.equals(currentValue, value)) {
                                 found = true;
@@ -125,16 +177,16 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
                 private static final long serialVersionUID = 0L;
 
                 @Override
-                List<ProductionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                protected List<ProductionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
                     final String sourceTypeName = (String)row.getValueAt(0);
                     if (StringUtils.isBlank(sourceTypeName)) {
                         return Collections.emptyList();
                     }
-                    final SQLType sourceType = JDBCType.valueOf(sourceTypeName);
+                    final X sourceType = settingsModel.convertStringToExternalType(sourceTypeName);
                     final Collection<ProductionPath> productionPaths =
-                        DBTypeMappingRegistry.getInstance().getAvailableProductionPathsFor(sourceType);
+                        settingsModel.getDataTypeMappingRegistry().getProductionPathsFor(sourceType);
                     // Space is left for the empty or erroneous current value.
                     final List<ProductionPathCellValue> values = new ArrayList<>(productionPaths.size() + 1);
                     final ProductionPathCellValue currentValue = getValue();
@@ -159,9 +211,9 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
         if (rule == null) {
             row.setValueAt(ProductionPathCellValue.EMPTY, 1);
         } else {
-            final SQLType externalType = rule.getExternalType();
+            final X externalType = rule.getExternalType();
             if (externalType != null) {
-                row.setValueAt(externalType.getName(), 0);
+                row.setValueAt(settingsModel.convertExternalTypeToString(externalType), 0);
             }
             final ProductionPath productionPath = rule.getProductionPath();
             if (productionPath == null) {
@@ -181,20 +233,21 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
         return row;
     }
 
-    private static DataTypeMappingTableRowModel
-        createKnimeToExternalRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
+    private DataTypeMappingTableRowModel createKnimeToExternalRow(final DataTypeMappingConfiguration<X>.Rule rule) {
+        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
         final DataTypeMappingTableRowModel row = new DataTypeMappingTableRowModel(
             new DataTypeMappingTableCellModel<DataTypeCellValue>(DataTypeCellValue.class) {
                 private static final long serialVersionUID = 0L;
 
                 @Override
-                List<DataTypeCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                protected List<DataTypeCellValue> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
                     final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
                     final Collection<Object> valuesAlreadyPresent =
                         columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
-                    final Collection<DataType> sourceTypes = DBTypeMappingRegistry.getInstance().getKnimeSourceTypes();
+                    final Collection<DataType> sourceTypes =
+                        settingsModel.getDataTypeMappingRegistry().getKnimeSourceTypes();
                     // Space is left for the empty or erroneous current value.
                     final List<DataTypeCellValue> values =
                         new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
@@ -225,7 +278,7 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
                 private static final long serialVersionUID = 0L;
 
                 @Override
-                List<ConsumptionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                protected List<ConsumptionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
                     final DataTypeCellValue sourceValue = (DataTypeCellValue)row.getValueAt(0);
@@ -243,7 +296,7 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
                         }
                     }
                     final Collection<ConsumptionPath> consumptionPaths =
-                        DBTypeMappingRegistry.getInstance().getAvailableConsumptionPathsFor(sourceType);
+                        settingsModel.getDataTypeMappingRegistry().getConsumptionPathsFor(sourceType);
                     // Space is left for the empty or erroneous current value.
                     final List<ConsumptionPathCellValue> values = new ArrayList<>(consumptionPaths.size() + 1);
                     boolean found = currentValue == ConsumptionPathCellValue.EMPTY;
@@ -272,13 +325,13 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
             row.setValueAt(knimeType == null ? DataTypeCellValue.EMPTY : new DataTypeCellValue(knimeType), 0);
             final ConsumptionPath consumptionPath = rule.getConsumptionPath();
             if (consumptionPath == null) {
-                final SQLType externalType = rule.getExternalType();
+                final X externalType = rule.getExternalType();
                 if (externalType == null) {
                     row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
                 } else {
                     final Class<?> intermediateType = rule.getIntermediateType();
                     final String text = "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName())
-                        + " \u2192 " + externalType.getName();
+                        + " \u2192 " + settingsModel.convertExternalTypeToString(externalType);
                     row.setValueAt(new ConsumptionPathCellValue(text), 1);
                 }
             } else {
@@ -286,21 +339,6 @@ public class DBDataTypeToTypeMappingTableModel extends DataTypeToTypeMappingTabl
             }
         }
         return row;
-    }
-
-    /**
-     * Constructs a {@link DBDataTypeToTypeMappingTableModel}.
-     *
-     * @param mappingDirection the direction of the data type mapping.
-     */
-    public DBDataTypeToTypeMappingTableModel(final DataTypeMappingDirection mappingDirection) {
-        super(mappingDirection, COLUMN_NAME_EXTERNAL_TYPE);
-    }
-
-    @Override
-    DataTypeMappingTableRowModel createRow(final DataTypeMappingConfiguration<SQLType>.Rule rule) {
-        return geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
-            ? createExternalToKnimeRow(rule) : createKnimeToExternalRow(rule);
     }
 
 }

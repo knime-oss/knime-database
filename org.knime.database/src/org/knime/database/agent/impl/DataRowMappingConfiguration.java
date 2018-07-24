@@ -58,7 +58,7 @@ import java.util.stream.IntStream;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The configuration of how the cells and cell data of a row are to mapped.

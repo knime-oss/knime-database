@@ -75,14 +75,13 @@ import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.DataValueColumnFilter;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
-import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
-import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * Dialog class for database pivot node.
@@ -164,7 +163,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
@@ -282,7 +281,8 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         m_outputTypeMappingComponent.saveSettingsTo(settings);
     }
 
-    private void validateSettings(final NodeSettingsWO settings) throws InvalidSettingsException {
+    private void validateSettings(@SuppressWarnings("unused") final NodeSettingsWO settings)
+        throws InvalidSettingsException {
         //check if the dialog contains invalid group columns
         final Set<String> invalidInclCols = m_groupCol.getInvalidIncludeColumns();
         if (invalidInclCols != null && !invalidInclCols.isEmpty()) {

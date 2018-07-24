@@ -57,10 +57,10 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.io.DBManipulationConfig;
 import org.knime.database.node.io.DBManipulationNodeModel;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model class for Database Update node.

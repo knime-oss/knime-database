@@ -46,7 +46,7 @@
  * History
  *   Jun 13, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.datatype.mapping;
+package org.knime.datatype.mapping;
 
 import java.util.Objects;
 

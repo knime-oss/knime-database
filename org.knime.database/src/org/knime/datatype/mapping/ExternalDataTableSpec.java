@@ -44,78 +44,38 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 08, 2018 (Noemi_Balassa): created
+ *   Jun 13, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
+package org.knime.datatype.mapping;
 
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.LayoutManager;
-
-import javax.swing.JPanel;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 /**
- * {@link JPanel} whose maximum height is always its preferred height.
+ * Specification of an external data table.
  *
+ * @param <X> the type whose instances describe the external type of the table's columns.
  * @author Noemi Balassa
  */
-class FixedHeightPanel extends JPanel {
-    private static final long serialVersionUID = 883630555625076357L;
-
-    private final int m_height;
+public class ExternalDataTableSpec<X> {
+    private final List<ExternalDataColumnSpec<X>> m_columns;
 
     /**
-     * Constructs a {@link FixedHeightPanel} with a double buffer and {@link FlowLayout}.
+     * Constructs an {@link ExternalDataTableSpec}.
      *
-     * @param height the height of the panel.
+     * @param columns the specifications of the table's columns.
      */
-    FixedHeightPanel(final int height) {
-        m_height = height;
+    public ExternalDataTableSpec(final List<ExternalDataColumnSpec<X>> columns) {
+        m_columns = Collections.unmodifiableList(Objects.requireNonNull(columns, "columns"));
     }
 
     /**
-     * Constructs a {@link FixedHeightPanel} with a double buffer and the specified layout.
+     * Gets the specification of the columns of this table.
      *
-     * @param height the height of the panel.
-     * @param layout the {@link LayoutManager} to use.
+     * @return the specification of the columns of this table.
      */
-    FixedHeightPanel(final int height, final LayoutManager layout) {
-        super(layout);
-        m_height = height;
-    }
-
-    /**
-     * Constructs a {@link FixedHeightPanel} with {@link FlowLayout} and the specified buffering strategy.
-     *
-     * @param height the height of the panel.
-     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
-     */
-    FixedHeightPanel(final int height, final boolean isDoubleBuffered) {
-        super(isDoubleBuffered);
-        m_height = height;
-    }
-
-    /**
-     * Constructs a {@link FixedHeightPanel} with the specified layout and buffering strategy.
-     *
-     * @param height the height of the panel.
-     * @param layout the {@link LayoutManager} to use.
-     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
-     */
-    FixedHeightPanel(final int height, final LayoutManager layout, final boolean isDoubleBuffered) {
-        super(layout, isDoubleBuffered);
-        m_height = height;
-    }
-
-    @Override
-    public Dimension getMinimumSize() {
-        final Dimension minimumSize = super.getMinimumSize();
-        return new Dimension(minimumSize.width, m_height);
-    }
-
-    @Override
-    public Dimension getPreferredSize() {
-        final Dimension preferredSize = super.getPreferredSize();
-        return new Dimension(preferredSize.width, m_height);
+    public List<ExternalDataColumnSpec<X>> getColumns() {
+        return m_columns;
     }
 }

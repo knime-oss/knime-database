@@ -52,7 +52,7 @@ import java.sql.SQLType;
 
 import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Container for all information to insert data in the DB.

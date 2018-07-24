@@ -94,12 +94,12 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.database.datatype.mapping.ExternalDataTableSpec;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.session.DBSession;
 import org.knime.database.util.DataRows;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.ExternalDataTableSpec;
 
 /**
  * Default implementation for the {@code ParametrizedReader} interface.

@@ -53,16 +53,19 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 /**
+ * Represents an operation that consumes a KNIME cell value and writes it to a database.
  *
+ * @param <T> the Java type the consumer accepts
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
- * @param <T> Type of Java value the consumer accepts
  */
+@FunctionalInterface
 public interface DBCellValueConsumer<T> {
-
     /**
+     * Writes a non-null value to a database.
+     *
      * @param ps {@link PreparedStatement} to write to db
      * @param columnIndex the column index to write to
-     * @param value the none <code>null</code> value to write
+     * @param value the none {@code null} value to write
      * @throws SQLException if an exception occurs
      * @throws IOException if an exception occurs e.g. when writing a CLOB or BLOB
      */

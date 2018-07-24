@@ -50,8 +50,8 @@ package org.knime.database;
 
 import java.sql.SQLType;
 
-import org.knime.database.datatype.mapping.ExternalDataTableSpec;
 import org.knime.database.model.DBColumn;
+import org.knime.datatype.mapping.ExternalDataTableSpec;
 
 /**
  * Represents a database table specification.

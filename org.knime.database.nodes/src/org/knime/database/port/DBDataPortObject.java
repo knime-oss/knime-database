@@ -83,9 +83,9 @@ import org.knime.database.DBDataObject;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database and a

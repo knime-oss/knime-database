@@ -54,10 +54,10 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
-import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * The {@code NodeDialog} for the database reader node.
@@ -70,7 +70,7 @@ public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
      * Default Constructor.
      */
     public DBReaderNodeDialog() {
-        addDialogComponent(new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping(
+        addDialogComponent(new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping(
             "output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
     }
 

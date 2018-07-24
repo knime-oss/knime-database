@@ -73,14 +73,13 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetadataProvider;
-import org.knime.database.datatype.mapping.DataTypeMappingDirection;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
-import org.knime.database.node.datatype.mapping.DialogComponentDataTypeMapping;
-import org.knime.database.node.datatype.mapping.DialogComponentDatabaseDataTypeMapping;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * The {@code NodeDialog} for the parameterized database query node.
@@ -134,14 +133,13 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
         addTab("DB Looper", mainPanel);
 
         // Input type mapping
-        final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent =
-            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("input_type_mapping",
-                DataTypeMappingDirection.KNIME_TO_EXTERNAL));
+        final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent = new DialogComponentDataTypeMapping<>(
+            new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL));
         m_inputTypeMappingComponent = inputTypeMappingComponent;
         addTypeMappingTab("Input Type Mapping", inputTypeMappingComponent);
         // Output type mapping
         final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDatabaseDataTypeMapping(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         addTypeMappingTab("Output Type Mapping", outputTypeMappingComponent);

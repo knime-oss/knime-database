@@ -44,36 +44,30 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 08, 2018 (Noemi_Balassa): created
+ *   Jun 12, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.datatype.mapping;
-
-import javax.swing.table.TableColumn;
+package org.knime.datatype.mapping;
 
 /**
- * Table for displaying and editing name-to-data-type mappings.
+ * The direction of data type mapping.
  *
- * @param <X> the type whose instances describe the external data types.
  * @author Noemi Balassa
  */
-public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X> {
-    private static final long serialVersionUID = -1246222115312653637L;
-
-    private static final int COLUMN_WIDTH_REGEX = 45;
-
-    /**
-     * Constructs a {@link NameToDataTypeMappingTable}.
-     *
-     * @param dataModel the tabular data model of the table.
-     */
-    public NameToDataTypeMappingTable(@SuppressWarnings("hiding") final DataTypeMappingTableModel<X> dataModel) {
-        super(dataModel);
-        final int regexColumnIndex = ((NameToDataTypeMappingTableModel)getModel()).getRegexColumnIndex();
-        if (regexColumnIndex > -1) {
-            final TableColumn column = getColumnModel().getColumn(regexColumnIndex);
-            column.setMaxWidth(COLUMN_WIDTH_REGEX);
-            column.setMinWidth(COLUMN_WIDTH_REGEX);
-            column.setPreferredWidth(COLUMN_WIDTH_REGEX);
-        }
-    }
+public enum DataTypeMappingDirection {
+        /**
+         * Mapping from a KNIME data type to an external data type.
+         * <p>
+         * In this scenario the initial value of the KNIME data type is converted to a Java value that is passed to a
+         * <em>consumer</em> of that type.
+         * </p>
+         */
+        KNIME_TO_EXTERNAL,
+        /**
+         * Mapping from an external data type to a KNIME data type.
+         * <p>
+         * In this scenario a <em>producer</em> is required to produce a Java value that gets converted to a value of
+         * the KNIME data type.
+         * </p>
+         */
+        EXTERNAL_TO_KNIME
 }

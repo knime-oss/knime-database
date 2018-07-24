@@ -58,6 +58,7 @@ import java.util.Objects;
 import org.knime.core.data.convert.map.Source;
 
 /**
+ * Database source where to read cell values from.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
@@ -66,14 +67,17 @@ public class DBSource implements Source<SQLType>, Closeable {
     private ResultSet m_rs;
 
     /**
-     * @param rs the {@link ResultSet} to read from the db
+     * Constructs a {@link DBSource}.
      *
+     * @param rs the {@link ResultSet} to read from the db
      */
     public DBSource(final ResultSet rs) {
         m_rs = Objects.requireNonNull(rs, "rs must not be null");
     }
 
     /**
+     * Gets the result set to use for reading.
+     *
      * @return the {@link ResultSet} to read from the db
      */
     public ResultSet getResultSet() {

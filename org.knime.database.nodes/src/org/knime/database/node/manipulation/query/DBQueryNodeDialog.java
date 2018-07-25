@@ -143,8 +143,6 @@ public class DBQueryNodeDialog extends NodeDialogPane {
         throws NotConfigurableException {
         final DBDataPortObjectSpec portObjectSpec = (DBDataPortObjectSpec)specs[0];
         try {
-            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
-
             m_sqlEditor.setText(
                 settings.getString(DBQueryNodeModel.CFG_SQL_STATEMENT, DBQueryNodeModel.DEFAULT_SQL_STATEMENT));
 
@@ -162,16 +160,21 @@ public class DBQueryNodeDialog extends NodeDialogPane {
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
 
+                m_outputTypeMappingComponent
+                    .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
             } else {
                 m_toolFrame.setMetadataProvider(null);
                 m_toolFrame.updateDBColumns(null);
 
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
+
+                m_outputTypeMappingComponent.setExternalSourceTableSpecification(null);
             }
 
             m_completionResolver.installAutoCompletionIntoEditor();
 
+            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
         } catch (SQLException e) {
             throw new NotConfigurableException(e.getMessage());
         }

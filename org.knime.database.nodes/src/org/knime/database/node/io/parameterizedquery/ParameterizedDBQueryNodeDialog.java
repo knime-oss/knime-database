@@ -214,9 +214,8 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
             m_includeEmptyResultsModel.loadSettingsFrom(settings);
             m_retainAllColumnsModel.loadSettingsFrom(settings);
             m_failIfExceptionModel.loadSettingsFrom(settings);
-            m_inputTypeMappingComponent.setKnimeInputTableSpecification(inSpec);
+            m_inputTypeMappingComponent.setKnimeSourceTableSpecification(inSpec);
             m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
-            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             try {
                 m_sqlEditor.setText(settings.getString(ParameterizedDBQueryNodeModel.CFG_SQL_STATEMENT,
                     ParameterizedDBQueryNodeModel.DEFAULT_SQL_STATEMENT));
@@ -236,16 +235,22 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
 
                     m_completionResolver.setDBSession(session);
                     m_completionResolver.refreshCommonCompletions();
+
+                    m_outputTypeMappingComponent
+                        .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
                 } else {
                     m_toolFrame.setMetadataProvider(null);
                     m_toolFrame.updateDBColumns(null);
 
                     m_completionResolver.setDBSession(null);
                     m_completionResolver.refreshToDefaultCompletions();
+
+                    m_outputTypeMappingComponent.setExternalSourceTableSpecification(null);
                 }
 
                 m_completionResolver.installAutoCompletionIntoEditor();
 
+                m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             } catch (SQLException e) {
                 throw new NotConfigurableException(e.getMessage());
             }

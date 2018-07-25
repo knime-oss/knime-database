@@ -75,6 +75,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.DataValueColumnFilter;
+import org.knime.database.DBTableSpec;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
@@ -244,6 +245,9 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         final DBSession session = dbSpec.getDBSession();
 
         try {
+            final DBTableSpec dbTableSpec = dbSpec.getData().getDBTableSpec();
+            m_outputTypeMappingComponent.setExternalSourceTableSpecification(
+                dbTableSpec == null ? null : dbTableSpec.toExternalDataTableSpec());
             m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             final DBAggregationFunctionProvider functionProvider =
                 new DBAggregationFunctionProvider(session.getAggregationFunctions());

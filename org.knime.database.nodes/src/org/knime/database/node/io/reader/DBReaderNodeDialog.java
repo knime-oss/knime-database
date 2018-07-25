@@ -50,10 +50,13 @@ package org.knime.database.node.io.reader;
 
 import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
 
+import java.sql.SQLType;
+
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.DBTableSpec;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -66,21 +69,31 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  */
 public class DBReaderNodeDialog extends DefaultNodeSettingsPane {
 
+    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
+
     /**
      * Default Constructor.
      */
     public DBReaderNodeDialog() {
-        addDialogComponent(new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping(
-            "output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
+        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        m_outputTypeMappingComponent = outputTypeMappingComponent;
+        addDialogComponent(outputTypeMappingComponent);
     }
 
     @Override
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-
         if (isClassNotEqual(specs[0], DBDataPortObjectSpec.class)) {
             throw new NotConfigurableException("Wrong input parameter.");
         }
+        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)specs[0];
+        final DBTableSpec tableSpec = sessionSpec.getData().getDBTableSpec();
+        m_outputTypeMappingComponent
+            .setExternalSourceTableSpecification(tableSpec == null ? null : tableSpec.toExternalDataTableSpec());
+        // The component has to be updated a second time to apply the table specification.
+        m_outputTypeMappingComponent.updateComponent();
     }
 
 }

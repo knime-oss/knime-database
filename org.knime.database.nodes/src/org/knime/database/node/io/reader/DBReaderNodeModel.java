@@ -115,17 +115,6 @@ public class DBReaderNodeModel extends DBNodeModel {
 
         final DBDataObject dbDataObject = sessionSpec.getData();
 
-        // FIXME (9742): Validate?
-        //final Optional<String> warningMessage = ....validateLoadedData(dbDataObject, dbTypeConverterRegistry);
-
-        //if (warningMessage.isPresent()) {
-        //    throw new InvalidSettingsException(warningMessage.get());
-        //}
-
-        //if (model.isEmpty()) {
-        //    model.loadData(dbDataObject, dbTypeConverterRegistry);
-        //}
-
         final DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbDataObject.getDBTableSpec());
         m_dataTableSpec = dataTableSpec;
         return new PortObjectSpec[]{dataTableSpec};

@@ -195,7 +195,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 protected List<String> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
-                    final Collection<String> columnNames = table.getInputColumnNames();
+                    final Collection<String> columnNames = table.getSourceColumnNames();
                     return columnNames == null || columnNames.isEmpty() ? Collections.emptyList()
                         : new ArrayList<>(columnNames);
                 }
@@ -246,7 +246,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 protected List<String> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
-                    final Collection<String> columnNames = table.getInputColumnNames();
+                    final Collection<String> columnNames = table.getSourceColumnNames();
                     return columnNames == null || columnNames.isEmpty() ? Collections.emptyList()
                         : new ArrayList<>(columnNames);
                 }

@@ -196,7 +196,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.loadSettingsFrom(settings, specs);
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
-        m_inputTypeMappingComponent.setKnimeInputTableSpecification(tableSpec);
+        m_inputTypeMappingComponent.setKnimeSourceTableSpecification(tableSpec);
         m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
     }
 

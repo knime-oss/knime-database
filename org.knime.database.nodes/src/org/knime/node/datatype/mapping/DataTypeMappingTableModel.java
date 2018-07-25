@@ -269,15 +269,15 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     private final int m_columnCount;
 
-    private Collection<X> m_externalInputColumnTypes;
+    private Collection<X> m_externalSourceColumnTypes;
 
-    private Collection<String> m_inputColumnNames;
-
-    private Collection<DataType> m_knimeInputColumnTypes;
+    private Collection<DataType> m_knimeSourceColumnTypes;
 
     private final List<DataTypeMappingTableRowModel> m_rows = new ArrayList<>();
 
     private final SettingsModelDataTypeMapping<X> m_settingsModel;
+
+    private Collection<String> m_sourceColumnNames;
 
     /**
      * Constructs a {@link DataTypeMappingTableModel}.
@@ -498,61 +498,61 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
-     * Gets the external input table's column types.
+     * Gets the external source table's column types.
      *
      * @return the collection of column types. May be {@code null}.
      */
-    Collection<X> getExternalInputColumnTypes() {
-        return m_externalInputColumnTypes;
+    Collection<X> getExternalSourceColumnTypes() {
+        return m_externalSourceColumnTypes;
     }
 
     /**
-     * Gets the input table's column names.
+     * Gets the KNIME source table's column types.
+     *
+     * @return the collection of column types. May be {@code null}.
+     */
+    Collection<DataType> getKnimeSourceColumnTypes() {
+        return m_knimeSourceColumnTypes;
+    }
+
+    /**
+     * Gets the source table's column names.
      *
      * @return the ordered collection of column names. May be {@code null}.
      */
-    Collection<String> getInputColumnNames() {
-        return m_inputColumnNames;
+    Collection<String> getSourceColumnNames() {
+        return m_sourceColumnNames;
     }
 
     /**
-     * Gets the KNIME input table's column types.
+     * Sets the external source table's column types.
      *
-     * @return the collection of column types. May be {@code null}.
+     * @param externalSourceColumnTypes the collection of column types. May be {@code null}.
      */
-    Collection<DataType> getKnimeInputColumnTypes() {
-        return m_knimeInputColumnTypes;
-    }
-
-    /**
-     * Sets the external input table's column types.
-     *
-     * @param externalInputColumnTypes the collection of column types. May be {@code null}.
-     */
-    void setExternalInputColumnTypes(final Collection<X> externalInputColumnTypes) {
+    void setExternalSourceColumnTypes(final Collection<X> externalSourceColumnTypes) {
         DataTypeMappingConfiguration.ensureMappingDirection(geDataTypeMappingDirection(),
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        m_externalInputColumnTypes = externalInputColumnTypes;
+        m_externalSourceColumnTypes = externalSourceColumnTypes;
     }
 
     /**
-     * Sets the input table's column names.
+     * Sets the KNIME source table's column types.
      *
-     * @param inputColumnNames the ordered collection of column names. May be {@code null}.
+     * @param knimeSourceColumnTypes the collection of column types. May be {@code null}.
      */
-    void setInputColumnNames(final Collection<String> inputColumnNames) {
-        m_inputColumnNames = inputColumnNames;
-    }
-
-    /**
-     * Sets the KNIME input table's column types.
-     *
-     * @param knimeInputColumnTypes the collection of column types. May be {@code null}.
-     */
-    void setKnimeInputColumnTypes(final Collection<DataType> knimeInputColumnTypes) {
+    void setKnimeSourceColumnTypes(final Collection<DataType> knimeSourceColumnTypes) {
         DataTypeMappingConfiguration.ensureMappingDirection(geDataTypeMappingDirection(),
             DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        m_knimeInputColumnTypes = knimeInputColumnTypes;
+        m_knimeSourceColumnTypes = knimeSourceColumnTypes;
+    }
+
+    /**
+     * Sets the source table's column names.
+     *
+     * @param sourceColumnNames the ordered collection of column names. May be {@code null}.
+     */
+    void setSourceColumnNames(final Collection<String> sourceColumnNames) {
+        m_sourceColumnNames = sourceColumnNames;
     }
 
 }

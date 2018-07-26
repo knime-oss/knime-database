@@ -53,6 +53,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import javax.swing.table.TableModel;
 
@@ -161,12 +163,20 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
         if (factory == null) {
             throw new InvalidSettingsException(getColumnName(2) + " contains invalid value.");
         }
+        final boolean regex = (Boolean)row.getValueAt(1);
+        if (regex) {
+            try {
+                Pattern.compile(columnName);
+            } catch (final PatternSyntaxException exception) {
+                throw new InvalidSettingsException(getColumnName(0) + ": " + exception.getMessage());
+            }
+        }
         if (geDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-            configuration.addRule(columnName, (Boolean)row.getValueAt(1), (JavaToDataCellConverterFactory<?>)factory);
+            configuration.addRule(columnName, regex, (JavaToDataCellConverterFactory<?>)factory);
         } else {
             @SuppressWarnings("unchecked") // The row must be populated accordingly.
             final CellValueConsumerFactory<?, ?, X, ?> consumerFactory = (CellValueConsumerFactory<?, ?, X, ?>)factory;
-            configuration.addRule(columnName, (Boolean)row.getValueAt(1), consumerFactory);
+            configuration.addRule(columnName, regex, consumerFactory);
         }
     }
 

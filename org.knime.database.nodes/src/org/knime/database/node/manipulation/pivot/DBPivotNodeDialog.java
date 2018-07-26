@@ -169,7 +169,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         m_outputTypeMappingComponent = outputTypeMappingComponent;
         typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
-        addTab("Converters", typeMappingBox);
+        addTab("Type Mapping", typeMappingBox);
     }
 
     private JPanel createGroupByColumnsPanel(final SettingsModelFilterString groupByCols) {
@@ -249,6 +249,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
             m_outputTypeMappingComponent.setExternalSourceTableSpecification(
                 dbTableSpec == null ? null : dbTableSpec.toExternalDataTableSpec());
             m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
+
             final DBAggregationFunctionProvider functionProvider =
                 new DBAggregationFunctionProvider(session.getAggregationFunctions());
 

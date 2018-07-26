@@ -447,6 +447,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     @Override
     public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
         m_rows.get(rowIndex).setValueAt(value, columnIndex);
+        fireTableRowsUpdated(rowIndex, rowIndex);
     }
 
     /**

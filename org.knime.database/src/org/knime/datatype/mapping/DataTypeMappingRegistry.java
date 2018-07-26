@@ -49,6 +49,7 @@
 package org.knime.datatype.mapping;
 
 import java.util.Collection;
+import java.util.Optional;
 
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.ConverterFactory;
@@ -93,7 +94,7 @@ public abstract class DataTypeMappingRegistry<X, S extends Source<X>, D extends 
         return new DataTypeMappingConfiguration<>(this, direction);
     }
 
-    // TODO (AP-9742): These getters have no fields to allow returning different values.
+    // TODO (AP-10101): These getters have no fields to allow returning different values.
     // The need for that will be determined by the extension point implementation.
     // A parameter may also be needed for choosing the result.
 
@@ -168,5 +169,51 @@ public abstract class DataTypeMappingRegistry<X, S extends Source<X>, D extends 
      * @return a {@link DataTypeMappingConfiguration} object.
      */
     public abstract DataTypeMappingConfiguration<X> newDefaultKnimeToExternalMappingConfiguration();
+
+    /**
+     * Finds a consumption path in a registry from a KNIME type to an external type.
+     *
+     * @param consumerRegistry the registry to find the consumption path in.
+     * @param knimeType the KNIME data type the found path is to consume.
+     * @param externalType the external type the found is to write.
+     * @return the found consumption path or {@linkplain Optional#empty() empty}.
+     */
+    protected Optional<ConsumptionPath> findPath(final ConsumerRegistry<X, ?> consumerRegistry,
+        final DataType knimeType, final X externalType) {
+        final Collection<ConsumptionPath> consumptionPaths = consumerRegistry.getAvailableConsumptionPaths(knimeType);
+        if (consumptionPaths.isEmpty()) {
+            return Optional.empty();
+        } else {
+            for (final ConsumptionPath consumptionPath : consumptionPaths) {
+                if (consumptionPath.m_consumerFactory.getDestinationType().equals(externalType)) {
+                    return Optional.of(consumptionPath);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Finds a production path in a registry from an external type to a KNIME type.
+     *
+     * @param producerRegistry the registry to find the production path in.
+     * @param externalType the external type the found is to read.
+     * @param knimeType the KNIME data type the found path is to produce.
+     * @return the found production path or {@linkplain Optional#empty() empty}.
+     */
+    protected Optional<ProductionPath> findPath(final ProducerRegistry<X, ?> producerRegistry,
+        final X externalType, final DataType knimeType) {
+        final Collection<ProductionPath> productionPaths = producerRegistry.getAvailableProductionPaths(externalType);
+        if (productionPaths.isEmpty()) {
+            return Optional.empty();
+        } else {
+            for (final ProductionPath productionPath : productionPaths) {
+                if (productionPath.m_converterFactory.getDestinationType().equals(knimeType)) {
+                    return Optional.of(productionPath);
+                }
+            }
+        }
+        return Optional.empty();
+    }
 
 }

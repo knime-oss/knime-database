@@ -173,6 +173,15 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     values.sort(LIST_COMPARATOR);
                     return values;
                 }
+
+                @Override
+                void setValue(final Object value, @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
+                    final boolean valueChanging = !Objects.equals(getValue(), value);
+                    super.setValue(value, row);
+                    if (valueChanging) {
+                        row.setValueAt(ProductionPathCellValue.EMPTY, 1);
+                    }
+                }
             }, new DataTypeMappingTableCellModel<ProductionPathCellValue>(ProductionPathCellValue.class) {
                 private static final long serialVersionUID = 0L;
 
@@ -273,6 +282,15 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     }
                     values.sort(LIST_COMPARATOR);
                     return values;
+                }
+
+                @Override
+                void setValue(final Object value, @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
+                    final boolean valueChanging = !Objects.equals(getValue(), value);
+                    super.setValue(value, row);
+                    if (valueChanging) {
+                        row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
+                    }
                 }
             }, new DataTypeMappingTableCellModel<ConsumptionPathCellValue>(ConsumptionPathCellValue.class) {
                 private static final long serialVersionUID = 0L;

@@ -54,6 +54,7 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -72,8 +73,6 @@ import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
@@ -81,6 +80,7 @@ import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.GroupByUIAggregationFunctionParameters;
@@ -92,6 +92,8 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database group by node.
@@ -111,6 +113,9 @@ final class DBGroupByNodeModel extends DBNodeModel {
     private final DBGroupByConfig m_config = new DBGroupByConfig();
 
     private List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use;
+
+    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
+        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     private NodeSettings m_settings = null;
 
@@ -236,7 +241,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
         DBDataObject dbDataObject;
 
         try {
-            dbDataObject = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query);
+            dbDataObject = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query,
+                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
         } catch (SQLException e) {
             if (!ignoreExceptions) {
                 throw new InvalidSettingsException("Error in automatically build sql statement: " + e.getMessage());
@@ -309,21 +315,19 @@ final class DBGroupByNodeModel extends DBNodeModel {
     }
 
     private DBDataObject createDBDataObject(final DBSession session, final DataTableSpec dataTableSpec,
-        final SQLQuery query) {
-
-        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
-        final DBColumn[] dbCols =
-            dataTableSpec.stream().map(c -> getDBColumn(c, typeConverterRegistry)).toArray(DBColumn[]::new);
-
+        final SQLQuery query) throws InvalidSettingsException {
+        final DataTypeMappingConfiguration<SQLType> mappingConfiguration =
+            m_outputTypeMappingModel.getDataTypeMappingConfiguration();
+        final ConsumptionPath[] consumptionPaths = mappingConfiguration.getConsumptionPathsFor(dataTableSpec);
+        final String[] columnNames = dataTableSpec.getColumnNames();
+        final int columnCount = columnNames.length;
+        assert columnCount == consumptionPaths.length;
+        final DBColumn[] dbCols = new DBColumn[columnCount];
+        for (int i = 0; i < columnCount; i++) {
+            final SQLType sqlType = (SQLType)consumptionPaths[i].m_consumerFactory.getDestinationType();
+            dbCols[i] = new DefaultDBColumn(columnNames[i], sqlType, sqlType.toString());
+        }
         return new DBDataObject(query, dataTableSpec, new DefaultDBTableSpec(dbCols));
-    }
-
-    private DefaultDBColumn getDBColumn(final DataColumnSpec columnSpec,
-        final DBTypeConverterRegistry typeConverterRegistry) {
-
-        final SQLType sqlType = typeConverterRegistry.getKnime2DBDefaultConverter(columnSpec.getType()).getSQLType();
-        final String columnName = columnSpec.getName();
-        return new DefaultDBColumn(columnName, sqlType, sqlType.toString());
     }
 
     @Override
@@ -332,17 +336,20 @@ final class DBGroupByNodeModel extends DBNodeModel {
             m_settings.copyTo(settings);
         } else {
             m_config.saveSettingsTo(settings);
+            m_outputTypeMappingModel.saveSettingsTo(settings);
         }
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
+        m_outputTypeMappingModel.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);
+        m_outputTypeMappingModel.loadSettingsFrom(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }

@@ -107,52 +107,6 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         return INSTANCE;
     }
 
-    private static void addConsumptionPath(final ConsumerRegistry<SQLType, DBDestination> consumerRegistry,
-        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths, final DataType knimeType,
-        final JDBCType jdbcType) {
-        selectPath(consumerRegistry, knimeType, jdbcType).ifPresent(
-            consumptionPath -> defaultConsumptionPaths.put(new Pair<>(knimeType, jdbcType), consumptionPath));
-    }
-
-    private static void addProductionPath(final ProducerRegistry<SQLType, DBSource> producerRegistry,
-        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths, final JDBCType jdbcType,
-        final DataType knimeType) {
-        selectPath(producerRegistry, jdbcType, knimeType)
-            .ifPresent(productionPath -> defaultProductionPaths.put(new Pair<>(jdbcType, knimeType), productionPath));
-    }
-
-    private static <X> Optional<ConsumptionPath> selectPath(final ConsumerRegistry<X, ?> consumerRegistry,
-        final DataType knimeType, final X externalType) {
-        final Collection<ConsumptionPath> consumptionPaths = consumerRegistry.getAvailableConsumptionPaths(knimeType);
-        if (consumptionPaths.isEmpty()) {
-            LOGGER.error("No consumption path is available for external type: " + knimeType);
-        } else {
-            for (final ConsumptionPath consumptionPath : consumptionPaths) {
-                if (consumptionPath.m_consumerFactory.getDestinationType().equals(externalType)) {
-                    return Optional.of(consumptionPath);
-                }
-            }
-        }
-        LOGGER.error("Default consumption path is not available: " + knimeType + " -> " + externalType);
-        return Optional.empty();
-    }
-
-    private static <X> Optional<ProductionPath> selectPath(final ProducerRegistry<X, ?> producerRegistry,
-        final X externalType, final DataType knimeType) {
-        final Collection<ProductionPath> productionPaths = producerRegistry.getAvailableProductionPaths(externalType);
-        if (productionPaths.isEmpty()) {
-            LOGGER.error("No production path is available for external type: " + externalType);
-        } else {
-            for (final ProductionPath productionPath : productionPaths) {
-                if (productionPath.m_converterFactory.getDestinationType().equals(knimeType)) {
-                    return Optional.of(productionPath);
-                }
-            }
-        }
-        LOGGER.error("Default production path is not available: " + externalType + " -> " + knimeType);
-        return Optional.empty();
-    }
-
     private final Collection<CellValueConsumerFactory<DBDestination, ?, SQLType, ?>> m_consumerFactories;
 
     private final ConsumerRegistry<SQLType, DBDestination> m_consumerRegistry;
@@ -224,7 +178,7 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         m_defaultProductionPaths.values().forEach(configuration::addRule);
         final DataType stringDataType = StringCell.TYPE;
         for (final SQLType sqlType : JDBCType.values()) {
-            selectPath(producerRegistry, sqlType, stringDataType).ifPresent(configuration::addRule);
+            findPath(producerRegistry, sqlType, stringDataType).ifPresent(configuration::addRule);
         }
         m_extendedDefaultExternalToKnimeMappingConfiguration = configuration;
     }
@@ -244,24 +198,6 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
     @Override
     public Collection<? extends ConverterFactory<Class<?>, SQLType>> getExternalMappings() {
         return m_consumerFactories;
-    }
-
-    /**
-     * Gets the default consumption paths.
-     *
-     * @return a collection of the default consumption paths.
-     */
-    public Map<Pair<DataType, SQLType>, ConsumptionPath> getDefaultConsumptionPaths() {
-        return m_defaultConsumptionPaths;
-    }
-
-    /**
-     * Gets the default production paths.
-     *
-     * @return a collection of the default production paths.
-     */
-    public Map<Pair<SQLType, DataType>, ProductionPath> getDefaultProductionPaths() {
-        return m_defaultProductionPaths;
     }
 
     /**
@@ -356,8 +292,31 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         for (final Pair<SQLType, DataType> mapping : mappings) {
             final SQLType externalType = mapping.getFirst();
             final DataType knimeType = mapping.getSecond();
-            selectPath(producerRegistry, externalType, knimeType).ifPresent(configuration::addRule);
+            findPath(producerRegistry, externalType, knimeType).ifPresent(configuration::addRule);
         }
         return configuration;
     }
+
+    private void addConsumptionPath(final ConsumerRegistry<SQLType, DBDestination> consumerRegistry,
+        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths, final DataType knimeType,
+        final JDBCType externalType) {
+        final Optional<ConsumptionPath> path = findPath(consumerRegistry, knimeType, externalType);
+        if (path.isPresent()) {
+            defaultConsumptionPaths.put(new Pair<>(knimeType, externalType), path.get());
+        } else {
+            LOGGER.error("Default consumption path is not available: " + knimeType + " -> " + externalType);
+        }
+    }
+
+    private void addProductionPath(final ProducerRegistry<SQLType, DBSource> producerRegistry,
+        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths, final JDBCType externalType,
+        final DataType knimeType) {
+        final Optional<ProductionPath> path = findPath(producerRegistry, externalType, knimeType);
+        if (path.isPresent()) {
+            defaultProductionPaths.put(new Pair<>(externalType, knimeType), path.get());
+        } else {
+            LOGGER.error("Default production path is not available: " + externalType + " -> " + knimeType);
+        }
+    }
+
 }

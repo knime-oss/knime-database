@@ -102,7 +102,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             // then
             final Map<Integer, List<String>> readedData =
                 readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-            // FIXME (AP-9742): The double parsing is only necessary with the new mapping framework.
+            // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
@@ -153,7 +153,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             // then
             final Map<Integer, List<String>> readedData =
                 readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-            // FIXME (AP-9742): The double parsing is only necessary with the new mapping framework.
+            // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
@@ -233,7 +233,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             // then
             final Map<Integer, List<String>> readedData =
                 readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
-            // FIXME (AP-9742): The double parsing is only necessary with the new mapping framework.
+            // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);

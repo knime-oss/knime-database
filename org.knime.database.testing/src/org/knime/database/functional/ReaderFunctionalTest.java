@@ -82,7 +82,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 sqlQuery, DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
             // then
-            // FIXME (AP-9742): The result is 1.0 only with the new mapping framework.
+            // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
             Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
 
@@ -115,7 +115,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 sqlQuery, DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
             // then
-            // FIXME (AP-9742): The result is 1.0 only with the new mapping framework.
+            // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
             Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
     }
@@ -147,7 +147,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 sqlQuery, DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
             // then
-            // FIXME (AP-9742): The result is 1.0 only with the new mapping framework.
+            // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
             Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
     }

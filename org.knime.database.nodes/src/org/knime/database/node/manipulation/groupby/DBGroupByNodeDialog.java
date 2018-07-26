@@ -49,9 +49,11 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.sql.SQLType;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -77,6 +79,8 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.DBTableSpec;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.ValueClassFilter;
@@ -84,6 +88,8 @@ import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggreg
 import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionPanel;
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionPanel;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * Dialog class for database group by node.
@@ -112,6 +118,8 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         new DBDataTypeAggregationFunctionPanel(DBGroupByConfig.CFG_TYPE_AGGREGATION_FUNCTIONS);
 
     private final JPanel m_descriptionTab = new JPanel(new GridBagLayout());
+
+    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
 
     /**
      * Constructor for class DBGroupByNodeDialog.
@@ -168,6 +176,17 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         super.addTab("Settings", topBottomPanel);
 
         super.addTab("Description", m_descriptionTab);
+
+        // Output type mapping
+        final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
+        typeMappingBox.add(Box.createHorizontalGlue());
+        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        m_outputTypeMappingComponent = outputTypeMappingComponent;
+        typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
+        typeMappingBox.add(Box.createHorizontalGlue());
+        addTab("Type Mapping", typeMappingBox);
     }
 
     private void calculateAndSetSizeForTabs() {
@@ -234,12 +253,16 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         if (specs == null || specs.length < 1 || specs[0] == null) {
             throw new NotConfigurableException("No input connection found.");
         }
-        final DBDataPortObjectSpec dbspec = (DBDataPortObjectSpec)specs[0];
-        final DataTableSpec spec = dbspec.getData().getKNIMETableSpec();
+        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)specs[0];
+        final DataTableSpec spec = dbSpec.getData().getKNIMETableSpec();
         try {
+            final DBTableSpec dbTableSpec = dbSpec.getData().getDBTableSpec();
+            m_outputTypeMappingComponent.setExternalSourceTableSpecification(
+                dbTableSpec == null ? null : dbTableSpec.toExternalDataTableSpec());
+            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
 
             final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(dbspec.getDBSession().getAggregationFunctions());
+                new DBAggregationFunctionProvider(dbSpec.getDBSession().getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
@@ -272,6 +295,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         m_patternPanel.saveSettingsTo(settings);
         m_typePanel.saveSettingsTo(settings);
         m_config.saveSettingsForDialog(settings);
+        m_outputTypeMappingComponent.saveSettingsTo(settings);
     }
 
     private void validateSettings(final NodeSettingsWO settings) throws InvalidSettingsException {

@@ -44,11 +44,7 @@
  */
 package org.knime.database.node.utility.injector;
 
-import java.sql.SQLException;
-
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -111,7 +107,7 @@ public class DBQueryInjectorNodeModel extends DBNodeModel {
         final DBSessionPortObject sessionSpec = (DBSessionPortObject)inData[0];
         final DBSession session = sessionSpec.getDBSession();
         // Attach the SQL query
-        final DBDataObject data = createDBDataObject(exec, session, sql);
+        final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, new SQLQuery(sql));
 
         return new PortObject[]{new DBDataPortObject(session.getID(), data)};
     }
@@ -138,13 +134,6 @@ public class DBQueryInjectorNodeModel extends DBNodeModel {
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_flowVariableName.loadSettingsFrom(settings);
-    }
-
-    private static DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final String queryString) throws CanceledExecutionException, SQLException {
-        final SQLQuery query = new SQLQuery(queryString);
-        final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query);
-        return data;
     }
 
 }

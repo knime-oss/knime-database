@@ -68,7 +68,7 @@ public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X>
      */
     public NameToDataTypeMappingTable(@SuppressWarnings("hiding") final DataTypeMappingTableModel<X> dataModel) {
         super(dataModel);
-        final int regexColumnIndex = ((NameToDataTypeMappingTableModel)getModel()).getRegexColumnIndex();
+        final int regexColumnIndex = ((NameToDataTypeMappingTableModel<X>)getTableModel()).getRegexColumnIndex();
         if (regexColumnIndex > -1) {
             final TableColumn column = getColumnModel().getColumn(regexColumnIndex);
             column.setMaxWidth(COLUMN_WIDTH_REGEX);

@@ -51,6 +51,7 @@ package org.knime.node.datatype.mapping;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -114,11 +115,30 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
             }
             values.add(value);
         }
+        values.sort(LIST_COMPARATOR);
         if (!found) {
             values.add(currentValue);
         }
-        values.sort(LIST_COMPARATOR);
         return values;
+    }
+
+    private static List<String> getFilteredSourceColumnNames(final DataTypeMappingTableModel<?> table,
+        final DataTypeMappingTableCellModel<String> cell, final int rowIndex, final int columnIndex) {
+        final Collection<String> columnNames = table.getSourceColumnNames();
+        if (columnNames == null || columnNames.isEmpty()) {
+            return Collections.emptyList();
+        }
+        final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
+        final Collection<Object> valuesAlreadyPresent =
+            columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
+        final List<String> values = new ArrayList<>(columnNames.size());
+        final String currentValue = cell.getValue();
+        for (final String columnName : columnNames) {
+            if (!valuesAlreadyPresent.contains(columnName) || Objects.equals(currentValue, columnName)) {
+                values.add(columnName);
+            }
+        }
+        return values.isEmpty() ? Collections.emptyList() : values;
     }
 
     /**
@@ -205,9 +225,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 protected List<String> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
-                    final Collection<String> columnNames = table.getSourceColumnNames();
-                    return columnNames == null || columnNames.isEmpty() ? Collections.emptyList()
-                        : new ArrayList<>(columnNames);
+                    return getFilteredSourceColumnNames(table, this, rowIndex, columnIndex);
                 }
             }, new DataTypeMappingTableCellModel<>(Boolean.class),
                 new DataTypeMappingTableCellModel<ConverterFactoryCellValue>(ConverterFactoryCellValue.class) {
@@ -256,9 +274,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 protected List<String> getValues(final DataTypeMappingTableModel<?> table,
                     @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                     final int columnIndex) {
-                    final Collection<String> columnNames = table.getSourceColumnNames();
-                    return columnNames == null || columnNames.isEmpty() ? Collections.emptyList()
-                        : new ArrayList<>(columnNames);
+                    return getFilteredSourceColumnNames(table, this, rowIndex, columnIndex);
                 }
             }, new DataTypeMappingTableCellModel<>(Boolean.class),
                 new DataTypeMappingTableCellModel<ConverterFactoryCellValue>(ConverterFactoryCellValue.class) {

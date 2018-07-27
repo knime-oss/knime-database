@@ -167,10 +167,10 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                             values.add(value);
                         }
                     }
+                    values.sort(LIST_COMPARATOR);
                     if (!found) {
                         values.add(currentValue);
                     }
-                    values.sort(LIST_COMPARATOR);
                     return values;
                 }
 
@@ -210,10 +210,10 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         }
                         values.add(value);
                     }
+                    values.sort(LIST_COMPARATOR);
                     if (!found) {
                         values.add(currentValue);
                     }
-                    values.sort(LIST_COMPARATOR);
                     return values;
                 }
             });
@@ -277,10 +277,10 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                             values.add(value);
                         }
                     }
+                    values.sort(LIST_COMPARATOR);
                     if (!found) {
                         values.add(currentValue);
                     }
-                    values.sort(LIST_COMPARATOR);
                     return values;
                 }
 
@@ -328,10 +328,10 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         }
                         values.add(value);
                     }
+                    values.sort(LIST_COMPARATOR);
                     if (!found) {
                         values.add(currentValue);
                     }
-                    values.sort(LIST_COMPARATOR);
                     return values;
                 }
             });

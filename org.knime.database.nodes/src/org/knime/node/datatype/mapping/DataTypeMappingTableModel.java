@@ -211,15 +211,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
             if (o2 == null) {
                 return -1;
             }
-            final String s1 = o1.toString();
-            final String s2 = o2.toString();
-            if (s1.isEmpty()) {
-                return 1;
-            }
-            if (s2.isEmpty()) {
-                return 1;
-            }
-            return s1.compareTo(s2);
+            return o1.toString().compareTo(o2.toString());
         }
     };
 

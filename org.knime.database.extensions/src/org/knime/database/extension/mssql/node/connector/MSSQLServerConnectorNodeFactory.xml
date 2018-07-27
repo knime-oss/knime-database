@@ -56,6 +56,8 @@
                 <p>
                     This tab allows you to explicitly define the JDBC driver properties.
                 </p>
+                For more information about the supported driver properties see the 
+                    <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties">Microsoft SQL Server documentation</a>.
             </option>
         </tab>
         <tab name="Advanced">

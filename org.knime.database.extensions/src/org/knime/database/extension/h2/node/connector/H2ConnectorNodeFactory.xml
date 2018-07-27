@@ -34,6 +34,8 @@
                 <p>
                     This tab allows you to explicitly define the JDBC driver properties.
                 </p>
+                For more information about the supported driver properties see the 
+                    <a href="http://www.h2database.com/html/tutorial.html#connecting_using_jdbc">H2 documentation</a>.
             </option>
         </tab>
         <tab name="Advanced">

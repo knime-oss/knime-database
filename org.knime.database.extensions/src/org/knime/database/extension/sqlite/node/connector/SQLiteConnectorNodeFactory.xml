@@ -34,6 +34,8 @@
                 <p>
                     This tab allows you to explicitly define the JDBC driver properties.
                 </p>
+                For more information about the supported driver properties see the 
+                    <a href="https://www.sqlite.org/docs.html">SQLite documentation</a>.
             </option>
         </tab>
         <tab name="Advanced">

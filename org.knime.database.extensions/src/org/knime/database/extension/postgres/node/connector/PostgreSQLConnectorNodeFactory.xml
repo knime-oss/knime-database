@@ -56,6 +56,8 @@
                 <p>
                     This tab allows you to explicitly define the JDBC driver properties.
                 </p>
+                For more information about the supported driver properties see the 
+                    <a href="https://jdbc.postgresql.org/documentation/head/connect.html">PostgreSQL documentation</a>.
             </option>
         </tab>
         <tab name="Advanced">

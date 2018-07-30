@@ -123,6 +123,11 @@
             deprecated="false"
             factory-class="org.knime.database.node.utility.extractor.DBQueryExtractorNodeFactory">
       </node>
+      <node
+            category-path="/labs/db/utility"
+            deprecated="false"
+            factory-class="org.knime.database.node.utility.injector.DBQueryInjectorNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

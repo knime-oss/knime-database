@@ -117,7 +117,12 @@
             category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.filter.row.DBRowFilterNodeFactory">
-       </node>
+      </node>
+      <node
+            category-path="/labs/db/utility"
+            deprecated="false"
+            factory-class="org.knime.database.node.utility.extractor.DBQueryExtractorNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

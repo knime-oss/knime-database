@@ -29,6 +29,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.ExecutionEnvironment;
+import org.knime.core.node.workflow.FlowObjectStack;
 
 /**
  *
@@ -91,6 +92,12 @@ public class NodeModelInvoker extends ObjectInvoker<NodeModel> {
 
     public String getWarningMessage() throws Throwable {
         return invokeMethod("getWarningMessage", NO_PARAMETER_TYPES, NO_PARAMETERS);
+    }
+
+    public void setFlowObjectStack(final FlowObjectStack incomingStack, final FlowObjectStack outgoingStack)
+        throws Throwable {
+        invokeMethod("setFlowObjectStack", new Class[]{FlowObjectStack.class, FlowObjectStack.class},
+            new Object[]{incomingStack, outgoingStack});
     }
 
     private <T> T[] requireNonNullElements(final T[] elements, final String methodName) {

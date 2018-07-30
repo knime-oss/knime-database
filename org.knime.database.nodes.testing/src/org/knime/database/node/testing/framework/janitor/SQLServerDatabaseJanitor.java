@@ -68,7 +68,7 @@ public class SQLServerDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = MSSQLServer.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "MSSQL Server driver";
+    private static final String DRIVER_NAME = "jTDS for Microsoft SQL Server";
 
     private static final String DEFAULT_SCHEMA = "dbo";
 

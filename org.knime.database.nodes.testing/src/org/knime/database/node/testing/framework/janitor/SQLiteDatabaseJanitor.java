@@ -78,7 +78,7 @@ public class SQLiteDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = SQLite.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "SQLite driver";
+    private static final String DRIVER_NAME = "SQLite";
 
     private static final String DEFAULT_SCHEMA = "";
 

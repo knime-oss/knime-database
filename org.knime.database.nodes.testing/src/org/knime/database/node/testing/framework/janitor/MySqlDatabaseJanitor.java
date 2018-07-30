@@ -46,7 +46,10 @@
  */
 package org.knime.database.node.testing.framework.janitor;
 
+import java.sql.Driver;
+
 import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.mysql.MySQL;
 
 /**
@@ -68,7 +71,7 @@ public class MySqlDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = MySQL.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "MySQL driver";
+    private static final String DRIVER_NAME = "MySQL 5";
 
     private static final String DEFAULT_SCHEMA = "";
 
@@ -76,8 +79,8 @@ public class MySqlDatabaseJanitor extends AbstractDatabaseJanitor {
      * Creates a new janitor for MySQL.
      */
     public MySqlDatabaseJanitor() {
-        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE,
-                DRIVER_NAME, DEFAULT_SCHEMA);
+        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE, DRIVER_NAME,
+            DEFAULT_SCHEMA);
     }
 
     @Override
@@ -99,4 +102,10 @@ public class MySqlDatabaseJanitor extends AbstractDatabaseJanitor {
     protected String getJdbcUrl(final String dbName) {
         return "jdbc:mysql://" + DB_HOST + ":" + DB_PORT + "/" + dbName;
     }
+
+    @Override
+    protected Driver getDriver() {
+        return DBDriverRegistry.getInstance().getDriver("MySQL 5").get().getDriver();
+    }
+
 }

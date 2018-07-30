@@ -78,7 +78,7 @@ public class PostgreSQLDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = Postgres.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "PostgreSQL driver";
+    private static final String DRIVER_NAME = "PostgreSQL";
 
     private static final String DEFAULT_SCHEMA = "public";
 

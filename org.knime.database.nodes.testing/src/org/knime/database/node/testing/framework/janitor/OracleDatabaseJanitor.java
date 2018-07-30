@@ -77,7 +77,7 @@ public class OracleDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = Oracle.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "ojdbc6 Oracle driver";
+    private static final String DRIVER_NAME = "Oracle";
 
     private static String tempUserName =
         "test_" + new SimpleDateFormat("yyMMddHHmmss").format(new Date()) + "_" + Integer.toHexString(RAND.nextInt());

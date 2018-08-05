@@ -156,6 +156,10 @@ public abstract class NodeModelTest<M extends NodeModel> {
     protected Map<String, FlowVariable> getAvailableFlowVariables() {
         return m_nodeModel.getAvailableFlowVariables();
     }
+    
+    protected M getNodeModel() {
+        return m_nodeModel;
+    }
 
     /*************************** private methods ***************************/
 

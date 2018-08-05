@@ -69,7 +69,10 @@ import org.knime.database.session.DBSession;
  */
 public class DBQueryInjectorNodeModel extends DBNodeModel {
 
-    private static final String CFG_FLOW_VAR = "flowVarName";
+    /**
+     * key for storing flow variable in use.
+     */
+    static final String CFG_FLOW_VAR = "flowVarName";
 
     /**
      * Constructor for the node model.

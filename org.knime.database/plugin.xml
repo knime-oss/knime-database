@@ -19,6 +19,10 @@
       <Agent
             dbTypes="default"
             factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.columnrename.DBColumnRename"/>
+      <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
             interface="org.knime.database.agent.rowfilter.DBRowFilter"/>
       <Agent
             dbTypes="default"

@@ -93,6 +93,11 @@
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.filter.column.DBColumnFilterNodeFactory">
       </node>
+       <node
+            category-path="/labs/db/query"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.columnrename.DBColumnRenameNodeFactory">
+      </node>
       <node
             category-path="/labs/db/query"
             deprecated="false"

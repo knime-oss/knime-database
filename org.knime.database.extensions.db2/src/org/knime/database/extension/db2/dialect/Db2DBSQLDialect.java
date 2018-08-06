@@ -234,8 +234,8 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
         final String fullSchemaObjectName = createFullName(schemaObject);
         return new SQLQuery[]{
-            new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + ") WITH NO DATA"),
-            new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + ')')};
+            new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + "\n) WITH NO DATA"),
+            new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + "\n)")};
     }
 
     @Override

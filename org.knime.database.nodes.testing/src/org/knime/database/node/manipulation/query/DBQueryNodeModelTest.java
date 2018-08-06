@@ -80,7 +80,7 @@ public class DBQueryNodeModelTest extends DBNodeModelTest<DBQueryNodeModel> {
         final DBDataPortObjectSpec dataPortSpec = DBDataPortObjectSpec.class.cast(portObjectSpec[0]);
 
         final String query = dataPortSpec.getData().getQuery().getQuery();
-        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE)"));
+        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE\n)"));
     }
 
     private void updateDialogSettings(final NodeSettings settings) {
@@ -101,7 +101,7 @@ public class DBQueryNodeModelTest extends DBNodeModelTest<DBQueryNodeModel> {
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
 
         final String query = dataPort.getData().getQuery().getQuery();
-        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE)"));
+        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE\n)"));
 
     }
 

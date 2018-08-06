@@ -236,7 +236,7 @@ public class DefaultDBSampling implements DBSampling {
     private int getTotalCountFromDatabase(final ExecutionMonitor exec, final DBSamplingParameters parameters)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         final SQLQuery countQuery = new SQLQuery(m_dialect.dataManipulation().selectCount().getPart() + " FROM ("
-            + parameters.getQuery() + ") " + m_dialect.getTempTableName());
+            + parameters.getQuery() + "\n) " + m_dialect.getTempTableName());
 
         final ReaderFunction<Integer> counterFunction = rowOutput -> {
             return rowOutput.hasNext() ? Integer.parseInt(rowOutput.next().getCell(0).toString()) : 0;
@@ -258,7 +258,7 @@ public class DefaultDBSampling implements DBSampling {
     protected SQLQuery getLimitQuery(final SQLQuery query, final long count) {
         final SQLPart selectPart = m_dialect.dataManipulation().selectAll();
         return new SQLQuery(
-            selectPart.getPart() + " FROM (" + query.getQuery() + ") " + getTempTableName() + " LIMIT " + count);
+            selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName() + " LIMIT " + count);
     }
 
     /**
@@ -372,7 +372,7 @@ public class DefaultDBSampling implements DBSampling {
 
                 final String valueEquation = (className == null) ? " is null" : "='" + className + "'";
 
-                final SQLQuery sql = new SQLQuery(m_dialect.dataManipulation().selectAll() + "FROM (" + query + ") "
+                final SQLQuery sql = new SQLQuery(m_dialect.dataManipulation().selectAll() + "FROM (" + query + "\n) "
                     + tableName + " WHERE " + tableName + "." + delimitedColumn + valueEquation);
 
                 final SQLQuery limitQuery =
@@ -402,7 +402,7 @@ public class DefaultDBSampling implements DBSampling {
         final StringBuilder builder =
             new StringBuilder(m_dialect.dataManipulation().selectColumns(tableName + "." + quatedClassName).getPart());
         builder.append(", " + m_dialect.dataManipulation().getCountFunction().getPart() + "FROM ");
-        builder.append("( " + query + " ) " + tableName + " ");
+        builder.append("( " + query + "\n ) " + tableName + " ");
         builder.append(m_dialect.dataManipulation().groupBy() + tableName + "." + quatedClassName);
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());

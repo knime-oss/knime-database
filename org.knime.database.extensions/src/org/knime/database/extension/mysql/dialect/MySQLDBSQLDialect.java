@@ -208,7 +208,7 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
         return new SQLQuery[]{
-            new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + ')')};
+            new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + "\n)")};
     }
 
 }

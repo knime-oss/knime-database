@@ -596,7 +596,7 @@ public class SQL92DBSQLDialect
             }
         }
         final String columnNames = Arrays.stream(columns).map(this::delimit).collect(Collectors.joining(", "));
-        return new SQLQuery("SELECT DISTINCT " + columnNames + " FROM (" + query.getQuery() + ") T");
+        return new SQLQuery("SELECT DISTINCT " + columnNames + " FROM (" + query.getQuery() + "\n) T");
     }
 
     /**
@@ -634,7 +634,7 @@ public class SQL92DBSQLDialect
             .filter(s -> !s.isEmpty()).collect(Collectors.joining(", "));
 
         final StringBuilder builder =
-            new StringBuilder("SELECT ").append(columns).append(" FROM (").append(query).append(')');
+            new StringBuilder("SELECT ").append(columns).append(" FROM (").append(query).append("\n)");
         asTable(builder, null, tableName);
         if (!groupByColumns.isEmpty()) {
             builder.append(" GROUP BY ");
@@ -698,10 +698,10 @@ public class SQL92DBSQLDialect
         final String rightTable = joinParameters.getRightTable();
 
         final StringBuilder queryBuilder =
-            new StringBuilder("FROM (" + joinParameters.getLeftQuery().getQuery() + ") " + leftTable);
+            new StringBuilder("FROM (" + joinParameters.getLeftQuery().getQuery() + "\n) " + leftTable);
 
         queryBuilder.append(" " + joinParameters.getJoinType().getSql() + " ("
-            + joinParameters.getRightQuery().getQuery() + ") " + rightTable);
+            + joinParameters.getRightQuery().getQuery() + "\n) " + rightTable);
 
         if (joinParameters.getLeftJoinOnColumns().length > 0) {
             final String joinPart = createJoinPart(joinParameters, leftTable, rightTable);
@@ -853,7 +853,7 @@ public class SQL92DBSQLDialect
             throw new UnsupportedOperationException("The table reference cannot be a derived table.");
         }
         return new SQLQuery(
-            "SELECT * FROM " + asTable('(' + sql.getQuery() + ')', getTempTableName()) + " WHERE 1 = 0");
+            "SELECT * FROM " + asTable('(' + sql.getQuery() + "\n)", getTempTableName()) + " WHERE 1 = 0");
     }
 
     /**
@@ -919,7 +919,7 @@ public class SQL92DBSQLDialect
         for (PivotColumnData pivotData : pivotColumnDatas) {
             innerStatement.append(" LEFT JOIN ");
             innerStatement.append("(SELECT ").append(columnsGroupBy).append(aggregationValueBuilder).append(" FROM (")
-                .append(query).append(')');
+                .append(query).append("\n)");
             asTable(innerStatement, null, "A").append(" WHERE ").append(pivotData.getWhereClauseCondition());
             if (columnsGroupByOperator.length() > 0) {
                 innerStatement.append(" GROUP BY ").append(columnsGroupByOperator);
@@ -977,7 +977,7 @@ public class SQL92DBSQLDialect
         if (noColumns) {
             asColumn(innerStatementBuilder.append("NULL"), "NULL");
         }
-        asTable(innerStatementBuilder.append(" FROM (").append(query).append(')'), null, "T");
+        asTable(innerStatementBuilder.append(" FROM (").append(query).append("\n)"), null, "T");
         if (noColumns) {
             innerStatementBuilder.append(" WHERE 1 = 0");
         }
@@ -1033,7 +1033,7 @@ public class SQL92DBSQLDialect
         if (noColumns) {
             asColumn(outerSelectStatement.append("NULL"), "NULL");
         }
-        asTable(outerSelectStatement.append(" FROM (").append(query).append(')'), null, "T");
+        asTable(outerSelectStatement.append(" FROM (").append(query).append("\n)"), null, "T");
         if (noColumns) {
             outerSelectStatement.append(" WHERE 1 = 0");
         }

@@ -117,7 +117,7 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
      * @return a new query string
      */
     private SQLQuery parseQuery(final String inputQuery) {
-        String query = m_query.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(inputQuery) + ")");
+        String query = m_query.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(inputQuery) + "\n)");
         query = FlowVariableResolver.parse(query, this);
         return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
     }

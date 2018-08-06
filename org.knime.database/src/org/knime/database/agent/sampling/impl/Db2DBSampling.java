@@ -70,17 +70,17 @@ public class Db2DBSampling extends DefaultDBSampling {
 
     @Override
     public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(query.getQuery() + "FETCH FIRST " + count + " ROWS ONLY");
+        return new SQLQuery(query.getQuery() + "\n FETCH FIRST " + count + " ROWS ONLY");
     }
 
     @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(query.getQuery() + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
+        return new SQLQuery(query.getQuery() + "\n ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
     }
 
     @Override
     public SQLQuery getRandomQueryWithSeed(final SQLQuery query, final long count, final long seed) {
-        return new SQLQuery(query.getQuery() + " ORDER BY rand(" + seed + ") FETCH FIRST " + count + " ROWS ONLY");
+        return new SQLQuery(query.getQuery() + "\n ORDER BY rand(" + seed + ") FETCH FIRST " + count + " ROWS ONLY");
     }
 
 }

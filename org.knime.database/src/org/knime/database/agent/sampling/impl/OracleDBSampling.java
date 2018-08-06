@@ -72,7 +72,7 @@ public class OracleDBSampling extends DefaultDBSampling {
     @Override
     public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
         final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + ") " + getTempTableName()
+        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
             + " WHERE rownum <= " + count);
     }
 

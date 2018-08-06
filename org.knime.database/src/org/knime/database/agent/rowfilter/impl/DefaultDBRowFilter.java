@@ -88,7 +88,7 @@ public class DefaultDBRowFilter implements DBRowFilter {
         final Condition conditionTree) throws Exception {
 
         final StringBuilder queryBuilder = new StringBuilder(m_dialect.dataManipulation().selectAll().getPart());
-        queryBuilder.append("FROM ( " + query.getQuery() + " ) " + m_dialect.getTempTableName() + " ");
+        queryBuilder.append("FROM ( " + query.getQuery() + "\n ) " + m_dialect.getTempTableName() + " ");
         queryBuilder.append("WHERE ");
 
         if (conditionTree.isGroup()) {

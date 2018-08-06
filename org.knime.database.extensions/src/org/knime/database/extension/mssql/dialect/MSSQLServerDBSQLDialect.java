@@ -195,7 +195,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
         return new SQLQuery[]{new SQLQuery("SELECT * INTO " + createFullName(schemaObject) + " FROM (" + sql.getQuery()
-            + ") AS " + getTempTableName())};
+            + "\n) AS " + getTempTableName())};
     }
 
     @Override

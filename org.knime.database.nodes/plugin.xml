@@ -71,7 +71,12 @@
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.sampling.DBSamplingNodeFactory">
+            factory-class="org.knime.database.node.manipulation.sampling.sampling.DBSamplingNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db/query"
+            deprecated="false"
+            factory-class="org.knime.database.node.manipulation.sampling.partition.DBPartitionNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"

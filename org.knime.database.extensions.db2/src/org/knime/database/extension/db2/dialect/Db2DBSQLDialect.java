@@ -109,6 +109,14 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
+     * Attribute that indicates the capability to use MINUS operation.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_MINUS_OPERATION
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MINUS_OPERATION;
+
+    /**
      * Attribute that contains the literal syntax for the {@code IF NOT EXISTS} condition for {@code CREATE TABLE}
      * statements. {@linkplain String#isEmpty() Empty} if the condition is not supported.
      *
@@ -125,6 +133,15 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
      */
     @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    /**
+     * Attribute that contains the keyword between the two queries in case of minus operation.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD
+     *
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD;
 
     /**
      * The {@link AttributeCollection} of this {@link DBSQLDialect}.
@@ -146,12 +163,16 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_MINUS_OPERATION =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS =
             builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS);
         ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "DECLARE GLOBAL TEMPORARY");
+        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "MINUS");
         ATTRIBUTES = builder.build();
     }
 
@@ -182,6 +203,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * Constructs an {@link Db2DBSQLDialect} object.
+     *
      * @param factory the factory that produces the instance.
      * @param dialectParameters the dialect-specific parameters controlling statement creation.
      */

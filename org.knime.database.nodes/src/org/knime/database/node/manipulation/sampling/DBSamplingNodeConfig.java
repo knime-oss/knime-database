@@ -96,7 +96,7 @@ public class DBSamplingNodeConfig implements DBNodeConfig {
         new SettingsModelString("seedingValue", DEFAULT_SEEDING_VALUE);
 
     /**
-     * Constructor for DBSamplingNodeConfig.
+     * Constructor for {@link DBSamplingNodeConfig}.
      */
     public DBSamplingNodeConfig() {
         m_relativeFraction.setEnabled(false);

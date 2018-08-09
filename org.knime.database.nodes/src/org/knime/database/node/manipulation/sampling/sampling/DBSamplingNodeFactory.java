@@ -43,11 +43,12 @@
  * -------------------------------------------------------------------
  *
  */
-package org.knime.database.node.manipulation.sampling;
+package org.knime.database.node.manipulation.sampling.sampling;
 
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.database.node.manipulation.sampling.DBSamplingNodeDialog;
 
 /**
  * Factory class for the database sampling node.

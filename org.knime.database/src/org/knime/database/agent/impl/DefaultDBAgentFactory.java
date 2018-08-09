@@ -36,6 +36,8 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadata;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
+import org.knime.database.agent.operation.DBSetOperation;
+import org.knime.database.agent.operation.impl.DefaultDBSetOperation;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.reader.parametrized.ParametrizedReader;
@@ -99,5 +101,6 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
                 ? new CaseSupportedDBBinner(session) : new DefaultDBBinner(session);
         });
         putCreator(DBColumnRename.class, parameters -> new DefaultDBColumnRename(parameters.getSession()));
+        putCreator(DBSetOperation.class, parameters -> new DefaultDBSetOperation(parameters.getSession()));
     }
 }

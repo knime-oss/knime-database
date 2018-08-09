@@ -85,7 +85,7 @@ import org.knime.database.session.DBSession;
  *
  * @author Mor Kalla
  */
-final class DBSamplingNodeDialog extends NodeDialogPane {
+public final class DBSamplingNodeDialog extends NodeDialogPane {
 
     private static final int IDX_TEXT_FIELD = 1;
 
@@ -111,7 +111,7 @@ final class DBSamplingNodeDialog extends NodeDialogPane {
      * Constructs a {@link DBSamplingNodeDialog}.
      */
     @SuppressWarnings("unchecked")
-    DBSamplingNodeDialog() {
+    public DBSamplingNodeDialog() {
         final JPanel samplingPanel = new JPanel(new GridBagLayout());
         final GridBagConstraints c = new GridBagConstraints();
 

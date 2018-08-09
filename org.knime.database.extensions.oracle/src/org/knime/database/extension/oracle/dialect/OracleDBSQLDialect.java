@@ -107,6 +107,14 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
+     * Attribute that indicates the capability to use MINUS operation.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_MINUS_OPERATION
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MINUS_OPERATION;
+
+    /**
      * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
      * table reference expressions.
      *
@@ -114,6 +122,15 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
      */
     @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
+
+    /**
+     * Attribute that contains the keyword between the two queries in case of minus operation.
+     *
+     * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD
+     *
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD;
 
     /**
      * The {@link AttributeCollection} of this {@link DBSQLDialect}.
@@ -135,10 +152,14 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_MINUS_OPERATION =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
         // Etc.
         builder.setGroup(null);
         ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD =
             builder.add(Accessibility.EDITABLE, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD, "");
+        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "MINUS");
         ATTRIBUTES = builder.build();
     }
 

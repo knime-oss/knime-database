@@ -70,17 +70,32 @@ public class Db2DBSampling extends DefaultDBSampling {
 
     @Override
     public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(query.getQuery() + "\n FETCH FIRST " + count + " ROWS ONLY");
+        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
+        return new SQLQuery(queryString + " FETCH FIRST " + count + " ROWS ONLY");
     }
 
     @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(query.getQuery() + "\n ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
+        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
+        return new SQLQuery(queryString + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
     }
 
     @Override
     public SQLQuery getRandomQueryWithSeed(final SQLQuery query, final long count, final long seed) {
-        return new SQLQuery(query.getQuery() + "\n ORDER BY rand(" + seed + ") FETCH FIRST " + count + " ROWS ONLY");
+        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
+        return new SQLQuery(queryString + " ORDER BY rand(" + seed + ") FETCH FIRST " + count + " ROWS ONLY");
+    }
+
+    private static String appendBracketsForLimitedQuery(final String query) {
+        return useBrackets(query) ? "(" + query + ")" : query;
+    }
+
+    private static boolean useBrackets(final String query) {
+        return isLimitedQuery(query);
+    }
+
+    private static boolean isLimitedQuery(final String query) {
+        return query.contains("FETCH FIRST");
     }
 
 }

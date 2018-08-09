@@ -23,6 +23,7 @@ import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
+import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.sampling.impl.SQLiteDBSampling;
@@ -56,5 +57,6 @@ public class SQLiteAgentFactory extends AbstractDBAgentFactory {
             return new DefaultDBMetadataProvider(
                 executionMonitor -> new SQLiteDBMetadata(session.getAgent(DBMetadataReader.class), executionMonitor));
         });
+        putCreator(DBSetOperation.class, parameters -> new SQLiteDBSetOperation(parameters.getSession()));
     }
 }

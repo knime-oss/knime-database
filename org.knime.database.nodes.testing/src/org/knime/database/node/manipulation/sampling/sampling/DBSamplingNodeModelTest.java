@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.node.manipulation.sampling;
+package org.knime.database.node.manipulation.sampling.sampling;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.junit.Assert.assertThat;
@@ -49,7 +49,7 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
 
     @Override
     protected NodeFactory<DBSamplingNodeModel> createNodeFactory() {
-        return new DBSamplingNodeFactory();
+       return new DBSamplingNodeFactory();
     }
 
     @Test

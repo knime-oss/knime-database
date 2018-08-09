@@ -149,6 +149,11 @@ public class SQL92DBSQLDialect
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_EXPRESSION_CASE;
 
     /**
+     * Attribute that indicates the capability to use MINUS operation.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MINUS_OPERATION;
+
+    /**
      * The {@linkplain AttributeGroup attribute group} {@linkplain AttributeGroup#getTitle() titled}
      * <i>Capabilities</i>.
      */
@@ -183,6 +188,11 @@ public class SQL92DBSQLDialect
     public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
 
     /**
+     * Attribute that contains the keyword between the two queries in case of minus operation.
+     */
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD;
+
+    /**
      * The {@link AttributeCollection} of this {@link DBSQLDialect}.
      *
      * @see Factory#getAttributes()
@@ -204,6 +214,9 @@ public class SQL92DBSQLDialect
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.capability.expression.case", false,
                 "CASE expressions", "Whether CASE expressions are allowed in generated statements.");
+        ATTRIBUTE_CAPABILITY_MINUS_OPERATION =
+            builder.add(Accessibility.HIDDEN, "knime.db.dialect.sql.capability.operation.minus", false,
+                "Minus operation", "Whether MINUS set operations are supported or not.");
 
         // Etc.
         builder.setGroup(null);
@@ -224,6 +237,9 @@ public class SQL92DBSQLDialect
                 // Could be non-null ({ GLOBAL | LOCAL } TEMPORARY) only if full support to SQL-92 is indicated.
                 "GLOBAL TEMPORARY", "CREATE \"temporary\" TABLE syntax",
                 "The keyword or keywords for creating temporary tables.");
+        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD =
+            builder.add(Accessibility.HIDDEN, "knime.db.dialect.sql.minus_operator.keyword", "",
+                "Minues operator keyword", "The keyword between two quries in case of minus operation");
         ATTRIBUTES = builder.build();
     }
 

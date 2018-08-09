@@ -43,43 +43,76 @@
  * -------------------------------------------------------------------
  *
  */
-package org.knime.database.node.manipulation.sampling;
+package org.knime.database.node.manipulation.sampling.partition;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
+import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.DBSamplingParameters;
 import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.node.DBDataNodeModel;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.manipulation.sampling.DBSamplingNodeConfig;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionID;
 
 /**
- * Node model class for database sampling node.
+ * Node model class for database partition node.
  *
  * @author Mor Kalla
  */
-final class DBSamplingNodeModel extends DBDataNodeModel {
+final class DBPartitionNodeModel extends DBNodeModel {
 
     private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
 
+    /**
+     * Constructs a DBPartitionNodeModel object.
+     */
+    protected DBPartitionNodeModel() {
+        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE, DBDataPortObject.TYPE});
+    }
+
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject dbDataObject)
-        throws InvalidSettingsException {
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+
+        final DBDataPortObjectSpec portObjectSpec = (DBDataPortObjectSpec)inSpecs[0];
+        final DBDataObject data = portObjectSpec.getData();
+
+        final DBSession session = portObjectSpec.getDBSession();
+
+        final boolean supportMinusOperation =
+                session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION);
+
+        if (!supportMinusOperation) {
+            throw new InvalidSettingsException("Partition is not supported by this database.");
+        }
+
         if (isStratifiedMethod()) {
-            final DataTableSpec tableSpec = dbDataObject.getKNIMETableSpec();
+            final DataTableSpec tableSpec = data.getKNIMETableSpec();
             if (!tableSpec.containsName(m_config.getClassColumnName().getStringValue())) {
                 throw new InvalidSettingsException("Please choose a suitable column for stratified sampling.");
             }
         }
-        return dbDataObject;
+
+        final DBSessionID sessionId = portObjectSpec.getSessionID();
+
+        return new PortObjectSpec[]{new DBDataPortObjectSpec(sessionId, data),
+            new DBDataPortObjectSpec(sessionId, data)};
     }
 
     private boolean isStratifiedMethod() {
@@ -87,8 +120,10 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
     }
 
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
+    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
+        final DBDataPortObject portObject = (DBDataPortObject)inObjects[0];
+        final DBDataObject data = portObject.getData();
+        final DBSession session = portObject.getDBSession();
 
         final boolean useRandomSampling =
             SamplingMethod.RANDOM == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
@@ -106,12 +141,23 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
             isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
-        final DBSamplingResult result = samplingAgent.createQuery(exec, parameters);
+        final DBSamplingResult samplingResult = samplingAgent.createQuery(exec, parameters);
 
-        result.getWarningMessage().ifPresent(this::setWarningMessage);
+        samplingResult.getWarningMessage().ifPresent(this::setWarningMessage);
 
         exec.setMessage("Retrieving result specification.");
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery());
+
+        final DBMetadataReader metadataReaderAgent = session.getAgent(DBMetadataReader.class);
+        final DBDataObject samplingData = metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery());
+
+        final SQLQuery otherPartition =
+            session.getAgent(DBSetOperation.class).createMinusQuery(data.getQuery(), samplingResult.getQuery());
+
+        final DBDataObject otherPartitionData = metadataReaderAgent.getDBDataObject(exec, otherPartition);
+
+        return new PortObject[]{new DBDataPortObject(session.getID(), samplingData),
+            new DBDataPortObject(session.getID(), otherPartitionData)};
+
     }
 
     @Override

@@ -101,6 +101,11 @@
       <node
             category-path="/labs/db/query"
             deprecated="false"
+            factory-class="org.knime.database.node.manipulation.columnrename.regex.DBColumnRenameRegexNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db/query"
+            deprecated="false"
             factory-class="org.knime.database.node.manipulation.binning.auto.DBAutoBinnerNodeFactory">
       </node>
       <node

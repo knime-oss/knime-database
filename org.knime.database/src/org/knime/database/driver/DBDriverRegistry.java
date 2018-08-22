@@ -140,7 +140,13 @@ public final class DBDriverRegistry {
                 try {
                     final DBDriverWrapper wrapper = createDriverWrapper(locator, configuration);
                     if (wrapper != null) {
-                        extensionDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                        final DBDriverWrapper old = extensionDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                        if (old != null) {
+                            LOGGER.info("Extension database driver replaced: " + old.toString());
+                        }
+                        LOGGER.debug("Registered new database driver for extension "
+                                + configuration.getDeclaringExtension().getNamespaceIdentifier()
+                                + ": " + wrapper.toString());
                     }
                 } catch (final Throwable throwable) {
                     LOGGER.error("Failed to load database driver (" + locator.getDriverId() + ") \""
@@ -176,7 +182,11 @@ public final class DBDriverRegistry {
             try {
                 final DBDriverWrapper wrapper = createDriverWrapper(locator, null);
                 if (wrapper != null) {
-                    userDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                    final DBDriverWrapper old = userDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                    if (old != null) {
+                        LOGGER.info("User database driver replaced: " + old.toString());
+                    }
+                    LOGGER.debug("Registered new database driver for user: " + wrapper.toString());
                 }
             } catch (Throwable throwable) {
                 LOGGER.error(

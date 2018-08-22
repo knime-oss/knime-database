@@ -3,6 +3,9 @@
 <fragment>
    <extension
          point="org.knime.testing.TestcaseCollector">
+      <TestcaseCollector
+            TestcaseCollector="org.knime.database.node.DatabaseNodesTestcaseCollector">
+      </TestcaseCollector>
    </extension>
    <extension
          point="org.knime.testing.TestrunJanitor">

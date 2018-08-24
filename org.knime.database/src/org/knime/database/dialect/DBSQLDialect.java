@@ -48,6 +48,7 @@
  */
 package org.knime.database.dialect;
 
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.groupby.GroupByParameters;
@@ -73,7 +74,7 @@ public interface DBSQLDialect {
          * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
          * @return the {@link SQLQuery} that creates a new table
          */
-        SQLQuery getCreateTableStatement(CreateTableParameters parameters);
+        SQLCommand getCreateTableStatement(CreateTableParameters parameters);
 
         /**
          * Creates a CREATE TABLE AS SELECT statement.
@@ -83,7 +84,7 @@ public interface DBSQLDialect {
          * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given SQL
          *         query
          */
-        SQLQuery[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
+        SQLCommand[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
 
         /**
          * Creates a DROP TABLE statement.
@@ -92,7 +93,7 @@ public interface DBSQLDialect {
          * @param cascade <code>true</code> if the cascade option should be used
          * @return the {@link SQLQuery} statement to drop the given table
          */
-        SQLQuery getDropTableStatement(DBSchemaObject schemaObject, boolean cascade);
+        SQLCommand getDropTableStatement(DBSchemaObject schemaObject, boolean cascade);
     }
 
     /**
@@ -108,7 +109,7 @@ public interface DBSQLDialect {
          * @param whereColumns where columns in delete statement
          * @return the delete statement
          */
-        SQLQuery createDeleteStatement(DBSchemaObject schemaObject, String... whereColumns);
+        SQLCommand createDeleteStatement(DBSchemaObject schemaObject, String... whereColumns);
 
         /**
          * Creates a SELECT DISTINCT statement.
@@ -186,7 +187,7 @@ public interface DBSQLDialect {
          * @param columnNames column names where to insert
          * @return the insert statement
          */
-        SQLQuery createInsertStatement(DBSchemaObject schemaObject, String... columnNames);
+        SQLCommand createInsertStatement(DBSchemaObject schemaObject, String... columnNames);
 
         /**
          * Creates a SQL statement for pivoting.
@@ -213,7 +214,7 @@ public interface DBSQLDialect {
          * @param whereColumns where columns in update statement
          * @return the update statement
          */
-        SQLQuery createUpdateStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
+        SQLCommand createUpdateStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
 
         /**
          * Creates a MERGE statement.
@@ -224,7 +225,7 @@ public interface DBSQLDialect {
          * @return array of {@link SQLQuery}, where if only one element inside the array it's a valid merge statement,
          *         if it's a second element there, it's an update and insert pair for default sql92
          */
-        SQLQuery[] createMergeStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
+        SQLCommand[] createMergeStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
 
         /**
          * Modifies the query so that it does not return any rows. This is usually used for just getting the result's

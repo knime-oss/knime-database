@@ -20,6 +20,7 @@ package org.knime.database.extension.mssql.dialect;
 
 import java.util.Objects;
 
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -215,13 +216,13 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return new SQLQuery[]{new SQLQuery("SELECT * INTO " + createFullName(schemaObject) + " FROM (" + sql.getQuery()
-            + "\n) AS " + getTempTableName())};
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLCommand[]{new SQLCommand("SELECT * INTO " + createFullName(schemaObject) + " FROM ("
+            + sql.getQuery() + "\n) AS " + getTempTableName())};
     }
 
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // MS SQL Server does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false);
     }

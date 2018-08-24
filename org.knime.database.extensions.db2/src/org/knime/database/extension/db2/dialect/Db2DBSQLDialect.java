@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -253,15 +254,15 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     }
 
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
         final String fullSchemaObjectName = createFullName(schemaObject);
-        return new SQLQuery[]{
-            new SQLQuery("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + "\n) WITH NO DATA"),
-            new SQLQuery("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + "\n)")};
+        return new SQLCommand[]{
+            new SQLCommand("CREATE TABLE " + fullSchemaObjectName + " AS (" + sql.getQuery() + "\n) WITH NO DATA"),
+            new SQLCommand("INSERT INTO " + fullSchemaObjectName + " (" + sql.getQuery() + "\n)")};
     }
 
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // Db2 does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false);
     }

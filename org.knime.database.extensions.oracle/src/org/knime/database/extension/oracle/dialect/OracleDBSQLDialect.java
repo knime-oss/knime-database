@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ArrayUtils;
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -199,13 +200,13 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return new SQLQuery[]{
-            new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + "\n)")};
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLCommand[]{
+            new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + "\n)")};
     }
 
     @Override
-    public SQLQuery[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
+    public SQLCommand[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
         final String[] whereColumns) {
 
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
@@ -223,17 +224,17 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
                 .append(") VALUES (")
                 .append(Arrays.stream(columns).map(column -> "t." + delimit(column)).collect(Collectors.joining(",")))
                 .append(")");
-        return new SQLQuery[]{new SQLQuery(query.toString())};
+        return new SQLCommand[]{new SQLCommand(query.toString())};
 
     }
 
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         final StringBuilder statement = new StringBuilder("DROP TABLE ").append(createFullName(schemaObject));
         if (cascade) {
             statement.append(" CASCADE CONSTRAINTS");
         }
-        return new SQLQuery(statement.toString());
+        return new SQLCommand(statement.toString());
     }
 
 }

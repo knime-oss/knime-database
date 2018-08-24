@@ -63,6 +63,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.util.Pair;
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
@@ -419,7 +420,7 @@ public class SQL92DBSQLDialect
     // DDL
 
     @Override
-    public SQLQuery getCreateTableStatement(final CreateTableParameters parameters) {
+    public SQLCommand getCreateTableStatement(final CreateTableParameters parameters) {
         final StringBuilder builder = new StringBuilder();
         appendTableDefinitionStart(builder, parameters);
         builder.append(" (");
@@ -432,11 +433,11 @@ public class SQL92DBSQLDialect
         if (!StringUtils.isBlank(parameters.getAdditionalSQLStatement())) {
             builder.append(" ").append(parameters.getAdditionalSQLStatement());
         }
-        return new SQLQuery(builder.toString());
+        return new SQLCommand(builder.toString());
     }
 
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
         // Not part of the standard.
         throw new UnsupportedOperationException("CREATE TABLE AS SELECT is not part of the SQL-92 syntax.");
     }
@@ -451,7 +452,7 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // Not supported at entry level.
         if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_DROP_TABLE)) {
             throw new UnsupportedOperationException("DROP TABLE is not part of the language.");
@@ -460,7 +461,7 @@ public class SQL92DBSQLDialect
         if (cascade) {
             statement.append(" CASCADE");
         }
-        return new SQLQuery(statement.toString());
+        return new SQLCommand(statement.toString());
     }
 
     /**
@@ -571,7 +572,7 @@ public class SQL92DBSQLDialect
      * </p>
      */
     @Override
-    public SQLQuery createDeleteStatement(final DBSchemaObject schemaObject, final String... whereColumns) {
+    public SQLCommand createDeleteStatement(final DBSchemaObject schemaObject, final String... whereColumns) {
         Objects.requireNonNull(schemaObject, "schemaObject");
         Objects.requireNonNull(whereColumns, "whereColumns");
         // Intermediate (and entry) level SQL says the table in the from clause must not
@@ -582,7 +583,7 @@ public class SQL92DBSQLDialect
         final String whereColumnString = Arrays.stream(whereColumns)
             .map(columnName -> delimit(columnName).concat(" = ?")).collect(Collectors.joining(" AND "));
         query.append(whereColumnString);
-        return new SQLQuery(query.toString());
+        return new SQLCommand(query.toString());
     }
 
     /**
@@ -756,13 +757,13 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery createInsertStatement(final DBSchemaObject schemaObject, final String... columnNames) {
+    public SQLCommand createInsertStatement(final DBSchemaObject schemaObject, final String... columnNames) {
         // Intermediate level limitations: A.1 55)
         // Entry level limitations: A.2 63)
         // If the data types match, then this implementation requires only entry level support.
         final String wildcards = Arrays.stream(columnNames).map(v -> "?").collect(Collectors.joining(",", "(", ")"));
         final String columnNameString = Arrays.stream(columnNames).map(this::delimit).collect(Collectors.joining(", "));
-        return new SQLQuery(
+        return new SQLCommand(
             "INSERT INTO " + createFullName(schemaObject) + " (" + columnNameString + ") VALUES " + wildcards);
     }
 
@@ -823,7 +824,7 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery createUpdateStatement(final DBSchemaObject schemaObject, final String[] setColumns,
+    public SQLCommand createUpdateStatement(final DBSchemaObject schemaObject, final String[] setColumns,
         final String[] whereColumns) {
         // Intermediate level limitations: A.1 57)
         // Entry level limitations: A.2 65)
@@ -835,14 +836,14 @@ public class SQL92DBSQLDialect
                 .collect(Collectors.joining(",")))
             .append(" WHERE ").append(Arrays.stream(whereColumns).map(column -> delimit(column) + " = ?")
                 .collect(Collectors.joining(" AND ")));
-        return new SQLQuery(query.toString());
+        return new SQLCommand(query.toString());
     }
 
     @Override
-    public SQLQuery[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
+    public SQLCommand[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
         final String[] whereColumns) {
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        return new SQLQuery[]{createUpdateStatement(schemaObject, setColumns, whereColumns),
+        return new SQLCommand[]{createUpdateStatement(schemaObject, setColumns, whereColumns),
             createInsertStatement(schemaObject, columns)};
     }
 

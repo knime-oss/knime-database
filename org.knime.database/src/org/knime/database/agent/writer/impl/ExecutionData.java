@@ -25,7 +25,7 @@ import java.util.Objects;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.SQLQuery;
+import org.knime.database.SQLCommand;
 import org.knime.database.attribute.AttributeValueRepository;
 
 /**
@@ -47,9 +47,9 @@ public class ExecutionData {
 
     private final boolean m_failOnError;
 
-    private final SQLQuery m_insertForMergeStatement;
+    private final SQLCommand m_insertForMergeStatement;
 
-    private final SQLQuery m_statement;
+    private final SQLCommand m_statement;
 
     /**
      * Constructs a {@link ExecutionData} object.
@@ -58,11 +58,11 @@ public class ExecutionData {
      * @param exec {@link ExecutionMonitor} object from the node
      * @param batchSize the size of the batch, 1 if it's a single mode
      * @param failOnError the fail on error option from the node
-     * @param statement the {@link SQLQuery} object
+     * @param statement the {@link SQLCommand} object
      * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
-        final boolean failOnError, final SQLQuery statement, final AttributeValueRepository attributeValues) {
+        final boolean failOnError, final SQLCommand statement, final AttributeValueRepository attributeValues) {
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
@@ -79,12 +79,12 @@ public class ExecutionData {
      * @param exec {@link ExecutionMonitor} object from the node
      * @param batchSize the size of the batch, 1 if it's a single mode
      * @param failOnError the fail on error option from the node
-     * @param statement the {@link SQLQuery} object
-     * @param insertForMergeStatement the {@link SQLQuery} object if manual merge is needed
+     * @param statement the {@link SQLCommand} object
+     * @param insertForMergeStatement the {@link SQLCommand} object if manual merge is needed
      * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
-        final boolean failOnError, final SQLQuery statement, final SQLQuery insertForMergeStatement,
+        final boolean failOnError, final SQLCommand statement, final SQLCommand insertForMergeStatement,
         final AttributeValueRepository attributeValues) {
         m_connection = connection;
         m_exec = exec;
@@ -107,9 +107,9 @@ public class ExecutionData {
     /**
      * Gets the statement.
      *
-     * @return the {@link SQLQuery} object
+     * @return the {@link SQLCommand} object
      */
-    public SQLQuery getStatement() {
+    public SQLCommand getStatement() {
         return m_statement;
     }
 
@@ -121,15 +121,15 @@ public class ExecutionData {
      */
     public PreparedStatement createPreparedStatementFromStatement() throws SQLException {
         LOGGER.debug("Create SQL statement as prepareStatement: " + getStatement());
-        return m_connection.prepareStatement(m_statement.getQuery());
+        return m_connection.prepareStatement(m_statement.getSQL());
     }
 
     /**
      * Gets the additional insert statement for merge operation.
      *
-     * @return the {@link SQLQuery} object
+     * @return the {@link SQLCommand} object
      */
-    public SQLQuery getInsertMergeStatement() {
+    public SQLCommand getInsertMergeStatement() {
         return m_insertForMergeStatement;
     }
 
@@ -141,7 +141,7 @@ public class ExecutionData {
      */
     public PreparedStatement createInsertPreparedStatementFromInsertForMergeStatement() throws SQLException {
         LOGGER.debug("Create SQL statement for merge insert as prepareStatement: " + getStatement());
-        return m_connection.prepareStatement(m_insertForMergeStatement.getQuery());
+        return m_connection.prepareStatement(m_insertForMergeStatement.getSQL());
     }
 
     /**

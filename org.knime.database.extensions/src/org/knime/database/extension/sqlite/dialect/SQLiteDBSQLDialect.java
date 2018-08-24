@@ -20,6 +20,7 @@ package org.knime.database.extension.sqlite.dialect;
 
 import java.util.Objects;
 
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -209,12 +210,13 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     @Override
-    public SQLQuery[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return new SQLQuery[]{new SQLQuery("CREATE TABLE " + createFullName(schemaObject) + " AS " + sql.getQuery())};
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return new SQLCommand[]{
+            new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS " + sql.getQuery())};
     }
 
     @Override
-    public SQLQuery getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // SQLite does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false);
     }

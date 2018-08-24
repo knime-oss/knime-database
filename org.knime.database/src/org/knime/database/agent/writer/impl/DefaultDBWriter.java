@@ -29,7 +29,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.SQLQuery;
+import org.knime.database.SQLCommand;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DeleteParameters;
@@ -158,7 +158,7 @@ public class DefaultDBWriter implements DBWriter {
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
                 columns, params.getDataTypeMappingConfiguration());
 
-            final SQLQuery insertStmt = m_dialect.dataManipulation().createInsertStatement(table, columns);
+            final SQLCommand insertStmt = m_dialect.dataManipulation().createInsertStatement(table, columns);
             final ExecutionData executionData =
                 new ExecutionData(connection, exec, batchSize, failOnError, insertStmt, m_attributeValues);
 
@@ -187,7 +187,7 @@ public class DefaultDBWriter implements DBWriter {
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
                 columns, params.getDataTypeMappingConfiguration());
 
-            final SQLQuery stmtUpdate =
+            final SQLCommand stmtUpdate =
                 m_dialect.dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
             final ExecutionData executionData =
                 new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, m_attributeValues);
@@ -219,7 +219,7 @@ public class DefaultDBWriter implements DBWriter {
 
             final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
 
-            final SQLQuery[] mergeQueries = dmlDialect.createMergeStatement(table, setColumns, whereColumns);
+            final SQLCommand[] mergeQueries = dmlDialect.createMergeStatement(table, setColumns, whereColumns);
 
             final boolean multiStepMerge = mergeQueries.length > 1;
 
@@ -250,7 +250,7 @@ public class DefaultDBWriter implements DBWriter {
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
                 whereColumns, params.getDataTypeMappingConfiguration());
 
-            final SQLQuery deleteStmt = m_dialect.dataManipulation().createDeleteStatement(table, whereColumns);
+            final SQLCommand deleteStmt = m_dialect.dataManipulation().createDeleteStatement(table, whereColumns);
             final ExecutionData executionData =
                 new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt, m_attributeValues);
 

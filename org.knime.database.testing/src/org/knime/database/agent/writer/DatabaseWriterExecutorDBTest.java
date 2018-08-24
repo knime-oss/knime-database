@@ -37,7 +37,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.SQLQuery;
+import org.knime.database.SQLCommand;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.agent.writer.impl.DefaultDMLStatusSender;
 import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
@@ -103,7 +103,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false,
-            new SQLQuery("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_attributeValues);
+            new SQLCommand("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_attributeValues);
 
         m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
 
@@ -133,7 +133,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
-            new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
+            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
         m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
 
@@ -168,7 +168,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
-            new SQLQuery("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
+            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
         m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
 

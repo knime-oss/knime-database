@@ -109,11 +109,11 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 Statement statement = connection.createStatement();
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {
-            final SQLQuery dropTableQuery =
+            final SQLCommand dropTableCommand =
                 m_dialect.dataDefinition().getDropTableStatement(parameters.getTable(), parameters.isCascade());
 
             if (parameters.isFailIfNotExists() || isTableExists(connection, parameters.getTable())) {
-                statement.execute(dropTableQuery.getQuery());
+                statement.execute(dropTableCommand.getSQL());
                 executionMonitor
                     .setMessage(String.format("Table %s has been successfully dropped.", parameters.getTable()));
             } else {
@@ -139,10 +139,10 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 return;
             }
 
-            final SQLQuery query = m_dialect.dataDefinition().getCreateTableStatement(parameters);
+            final SQLCommand command = m_dialect.dataDefinition().getCreateTableStatement(parameters);
             try (Statement statement = connection.createStatement()) {
-                LOGGER.debug("Executing SQL statement \"" + query.getQuery() + "\"");
-                statement.execute(query.getQuery());
+                LOGGER.debug("Executing SQL statement \"" + command.getSQL() + "\"");
+                statement.execute(command.getSQL());
             }
             autoRollback.commit();
         }
@@ -181,9 +181,9 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 Statement statement = connection.createStatement();
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {
-            final SQLQuery[] queries = m_dialect.dataDefinition().getCreateTableAsSelectStatement(table, sql);
-            for (SQLQuery query : queries) {
-                statement.execute(query.getQuery());
+            final SQLCommand[] commands = m_dialect.dataDefinition().getCreateTableAsSelectStatement(table, sql);
+            for (SQLCommand command : commands) {
+                statement.execute(command.getSQL());
             }
 
             autoRollback.commit();

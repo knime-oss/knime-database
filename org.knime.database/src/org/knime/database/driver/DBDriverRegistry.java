@@ -72,17 +72,24 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 
+import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
+import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.driver.DBDriverDefinition.Field;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.util.ArchivePaths;
 import org.knime.database.util.ExtensionPoints;
 import org.osgi.framework.Bundle;
+import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.wiring.BundleWiring;
+import org.osgi.service.prefs.BackingStoreException;
+import org.osgi.service.prefs.Preferences;
 
 /**
  * This singleton class contains information about available database drivers. The information will be loaded from -
@@ -94,6 +101,23 @@ public final class DBDriverRegistry {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverRegistry.class);
 
     private static final URL[] EMPTY_URL_ARRAY = new URL[0];
+
+    // FIXME: Eliminate the code duplication between this class and DatabaseDriverTableEditor.
+    /**Eclipse preference key for the driver entries.*/
+    private static final String PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS = "/drivers";
+    /**Eclipse preference key for the driver db type field.*/
+    public static final String PREFERENCE_KEY_DATABASE_TYPE = "database_type";
+    /**Eclipse preference key for the driver name field.*/
+    public static final String PREFERENCE_KEY_NAME = "name";
+    /**Eclipse preference key for the driver description field.*/
+    public static final String PREFERENCE_KEY_DESCRIPTION = "description";
+    /**Eclipse preference key for the driver class field.*/
+    public static final String PREFERENCE_KEY_DRIVER_CLASS = "driver_class";
+    /**Eclipse preference key for the driver url template field.*/
+    public static final String PREFERENCE_KEY_URL_TEMPLATE = "url_template";
+    /**Eclipse preference key for the driver version field.*/
+    public static final String PREFERENCE_KEY_VERSION = "version";
+
 
     /**
      * The name of the extension point that is used to read available database drivers.
@@ -132,7 +156,7 @@ public final class DBDriverRegistry {
         return new DBDriverRegistry(true);
     }
 
-    private Map<DBDriverDefinition, DBDriverWrapper> loadExtensionDrivers() {
+    private static Map<DBDriverDefinition, DBDriverWrapper> loadExtensionDrivers() {
         final Map<DBDriverDefinition, DBDriverWrapper> extensionDrivers =
             new HashMap<>(INITIAL_EXTENSION_DRIVER_MAP_CAPACITY);
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBDriverLocator.class,
@@ -157,6 +181,75 @@ public final class DBDriverRegistry {
         return extensionDrivers.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(extensionDrivers);
     }
 
+
+    private static Collection<DBDriverLocator> collectUserDriverLocators() {
+        Collection<DBDriverLocator> result = Collections.emptyList();
+        final String driverNodeQualifier = getDriversNodeQualifier();
+        final IEclipsePreferences driversNode = InstanceScope.INSTANCE.getNode(driverNodeQualifier);
+        if (driversNode != null) {
+            try {
+                final String[] childrenNames = driversNode.childrenNames();
+                if (childrenNames.length > 0) {
+                    result = new ArrayList<>(childrenNames.length);
+                }
+                for (final String driverNodeName : childrenNames) {
+                    final Preferences driverNode = driversNode.node(driverNodeName);
+                    final String dbTypeId = StringUtils.stripToEmpty(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""));
+                    final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
+                        : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
+                    final MutableDriverLocator locator = new MutableDriverLocator(driverNodeName, // ID
+                        driverNode.get(PREFERENCE_KEY_NAME, driverNodeName), // The ID if the name is missing.
+                        driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""), dbType,
+                        driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""), driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
+                        driverNode.get(PREFERENCE_KEY_VERSION, ""));
+                    try {
+                        if (driverNode.nodeExists("paths")) {
+                            final Preferences driverPathsNode = driverNode.node("paths");
+                            final String[] keys = driverPathsNode.keys();
+                            if (keys.length > 0) {
+                                final Map<Integer, String> paths = new TreeMap<>();
+                                for (final String key : keys) {
+                                    final Integer index;
+                                    try {
+                                        index = Integer.valueOf(key);
+                                    } catch (final NumberFormatException exception) {
+                                        LOGGER.error("Invalid driver path key.", exception);
+                                        continue;
+                                    }
+                                    final String path = driverPathsNode.get(key, "");
+                                    if (!path.isEmpty()) {
+                                        if (null != paths.putIfAbsent(index, path)) {
+                                            LOGGER.error("Multiple values for the same database driver path index."
+                                                + " The first value is retained.");
+                                        }
+                                    }
+                                }
+                                locator.setDriverPaths(paths.values());
+                            }
+                        }
+                    } catch (final BackingStoreException exception) {
+                        LOGGER.error("Database driver paths for driver \"" + driverNodeName + "\" could not be loaded.",
+                            exception);
+                    }
+                    result.add(locator);
+                }
+            } catch (final BackingStoreException exception) {
+                LOGGER.error(exception.getMessage(), exception);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @return the driver node qualifier in the eclipse preferences
+     */
+    public static String getDriversNodeQualifier() {
+        final Bundle bundle = FrameworkUtil.getBundle(DBDriverRegistry.class);
+        final String driverNodeQualifier = bundle.getSymbolicName().concat(
+            PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS);
+        return driverNodeQualifier;
+    }
+
     /**
      * Constructs a new {@link DBDriverRegistry}.
      *
@@ -165,6 +258,14 @@ public final class DBDriverRegistry {
      */
     private DBDriverRegistry(final boolean empty) {
         m_extensionDrivers = empty ? Collections.emptyMap() : loadExtensionDrivers();
+        registerUserDriver();
+    }
+
+    /**
+     *
+     */
+    public void registerUserDriver() {
+        register(collectUserDriverLocators());
     }
 
     /**
@@ -261,7 +362,7 @@ public final class DBDriverRegistry {
     }
 
     @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
-    private DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
+    private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
         final IConfigurationElement configuration)
         throws ClassNotFoundException, IllegalAccessException, InstantiationException, IOException {
         final Origin origin;
@@ -288,14 +389,14 @@ public final class DBDriverRegistry {
         return wrapper;
     }
 
-    private Driver createDriver(final String driverClassName, final ClassLoader classLoader)
+    private static Driver createDriver(final String driverClassName, final ClassLoader classLoader)
         throws ClassNotFoundException, IllegalAccessException, InstantiationException {
         @SuppressWarnings("unchecked")
         final Class<? extends Driver> driverClass = (Class<? extends Driver>)classLoader.loadClass(driverClassName);
         return driverClass.newInstance();
     }
 
-    private URL[] createURLs(final String[] origins) throws MalformedURLException {
+    private static URL[] createURLs(final String[] origins) throws MalformedURLException {
         if (origins == null || origins.length == 0) {
             return EMPTY_URL_ARRAY;
         }
@@ -332,13 +433,13 @@ public final class DBDriverRegistry {
         return urls;
     }
 
-    private URL[] createURLs(final String[] paths, final IConfigurationElement configuration) {
+    private static URL[] createURLs(final String[] paths, final IConfigurationElement configuration) {
         final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
         return paths == null || paths.length == 0 ? EMPTY_URL_ARRAY : Arrays.stream(paths)
             .map(path -> FileLocator.find(bundle, new org.eclipse.core.runtime.Path(path), null)).toArray(URL[]::new);
     }
 
-    private Optional<Map.Entry<DBDriverDefinition, DBDriverWrapper>>
+    private static Optional<Map.Entry<DBDriverDefinition, DBDriverWrapper>>
         getDriver(final Map<DBDriverDefinition, DBDriverWrapper> map, final String id) {
         return map.entrySet().stream().filter(entry -> id.equals(entry.getKey().getId())).findFirst();
     }

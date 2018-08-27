@@ -98,7 +98,6 @@ public final class DBTypeRegistry {
     private final Set<DBType> m_dbTypes;
 
     private DBTypeRegistry() {
-        LOGGER.debug("Register db types...");
         final Set<DBType> dbTypes = new HashSet<>();
         final Map<String, Pair<DBType, String>> idToTypeAndExtensionMapping = new HashMap<>();
         final Map<String, Optional<DBType>> idToDBTypeMapping = new HashMap<>();
@@ -139,7 +138,7 @@ public final class DBTypeRegistry {
                 }
                 return;
             }
-            LOGGER.debug("Register db type: " + dbType);
+            LOGGER.debug("Register database type: " + dbType);
             dbTypes.add(dbType);
             idToTypeAndExtensionMapping.put(id, new Pair<DBType, String>(dbType, extensionNamespace));
             idToDBTypeMapping.put(id, Optional.of(dbType));

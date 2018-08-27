@@ -48,6 +48,12 @@
  */
 package org.knime.database.ui.tableeditor;
 
+import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_DATABASE_TYPE;
+import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_DESCRIPTION;
+import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_DRIVER_CLASS;
+import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_URL_TEMPLATE;
+import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_VERSION;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
@@ -83,12 +89,11 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseDriverLoader;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
-import org.knime.database.DatabasePlugin;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.MutableDriverLocator;
 import org.knime.database.ui.DriverEditorDialog;
 import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
-
 /**
  *
  * @author Tamas_Pacsay
@@ -216,18 +221,6 @@ public class DatabaseDriverTableEditor extends TableEditor {
     }
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseDriverTableEditor.class);
-
-    private static final String PREFERENCE_KEY_DATABASE_TYPE = "database_type";
-
-    private static final String PREFERENCE_KEY_DESCRIPTION = "description";
-
-    private static final String PREFERENCE_KEY_DRIVER_CLASS = "driver_class";
-
-    private static final String PREFERENCE_KEY_URL_TEMPLATE = "url_template";
-
-    private static final String PREFERENCE_KEY_VERSION = "version";
-
-    private static final String PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS = "/drivers";
 
     /**
      * The width of the {@linkplain Column columns} in the table.
@@ -367,7 +360,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
         return tableControl;
     }
 
-    private void createHeader(final Table tableControl) {
+    private static void createHeader(final Table tableControl) {
         Arrays.stream(Column.values()).forEach(col -> {
             final TableColumn tc = new TableColumn(tableControl, SWT.LEFT);
             tc.setText(col.getTitle());
@@ -483,7 +476,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
             changed = true;
         }
         if (changed) {
-            DatabasePlugin.getInstance().registerDrivers();
+            DBDriverRegistry.getInstance().registerUserDriver();
         }
     }
 
@@ -505,7 +498,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
         super.selectionChanged();
     }
 
-    private void addDummyDefaultContent(final Table table) {
+    private static void addDummyDefaultContent(final Table table) {
         for (int i = 0; i < 5; i++) {
             final TableItem itemName = new TableItem(table, SWT.NONE);
             itemName.setText(new String[]{"Default " + Column.NAME.getTitle() + i,
@@ -513,12 +506,11 @@ public class DatabaseDriverTableEditor extends TableEditor {
         }
     }
 
-    private String getDriverNodeQualifierPrefix() {
+    private static String getDriverNodeQualifierPrefix() {
         return getDriversNodeQualifier() + '/';
     }
 
-    private String getDriversNodeQualifier() {
-        return DatabasePlugin.getInstance().getBundle().getSymbolicName()
-            .concat(PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS);
+    private static String getDriversNodeQualifier() {
+        return DBDriverRegistry.getDriversNodeQualifier();
     }
 }

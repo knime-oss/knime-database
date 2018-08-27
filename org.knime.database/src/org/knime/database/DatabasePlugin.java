@@ -62,15 +62,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Period;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Map;
-import java.util.TreeMap;
 
-import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.Plugin;
-import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.MappingFramework;
@@ -80,12 +73,8 @@ import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.driver.DBDriverLocator;
-import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.driver.MutableDriverLocator;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.prefs.BackingStoreException;
-import org.osgi.service.prefs.Preferences;
 
 /**
  * KNIME Database plug-in.
@@ -94,21 +83,6 @@ import org.osgi.service.prefs.Preferences;
  */
 public class DatabasePlugin extends Plugin {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePlugin.class);
-
-    // FIXME: Eliminate the code duplication between this class and DatabaseDriverTableEditor.
-    private static final String PREFERENCE_KEY_DATABASE_TYPE = "database_type";
-
-    private static final String PREFERENCE_KEY_DESCRIPTION = "description";
-
-    private static final String PREFERENCE_KEY_DRIVER_CLASS = "driver_class";
-
-    private static final String PREFERENCE_KEY_NAME = "name";
-
-    private static final String PREFERENCE_KEY_URL_TEMPLATE = "url_template";
-
-    private static final String PREFERENCE_KEY_VERSION = "version";
-
-    private static final String PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS = "/drivers";
 
     private static DatabasePlugin plugin;
 
@@ -369,16 +343,8 @@ public class DatabasePlugin extends Plugin {
         setInstance(this);
     }
 
-    /**
-     * Registers the drivers defined on the UI.
-     */
-    public void registerDrivers() {
-        DBDriverRegistry.getInstance().register(collectDriverLocators());
-    }
-
     @Override
     public void start(final BundleContext context) throws Exception {
-        registerDrivers();
         registerTypeMappings();
     }
 
@@ -394,66 +360,5 @@ public class DatabasePlugin extends Plugin {
         } finally {
             super.stop(context);
         }
-    }
-
-    private Collection<DBDriverLocator> collectDriverLocators() {
-        Collection<DBDriverLocator> result = Collections.emptyList();
-        final IEclipsePreferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
-        if (driversNode != null) {
-            try {
-                final String[] childrenNames = driversNode.childrenNames();
-                if (childrenNames.length > 0) {
-                    result = new ArrayList<>(childrenNames.length);
-                }
-                for (final String driverNodeName : childrenNames) {
-                    final Preferences driverNode = driversNode.node(driverNodeName);
-                    final String dbTypeId = StringUtils.stripToEmpty(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""));
-                    final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
-                        : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
-                    final MutableDriverLocator locator = new MutableDriverLocator(driverNodeName, // ID
-                        driverNode.get(PREFERENCE_KEY_NAME, driverNodeName), // The ID if the name is missing.
-                        driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""), dbType,
-                        driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""), driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
-                        driverNode.get(PREFERENCE_KEY_VERSION, ""));
-                    try {
-                        if (driverNode.nodeExists("paths")) {
-                            final Preferences driverPathsNode = driverNode.node("paths");
-                            final String[] keys = driverPathsNode.keys();
-                            if (keys.length > 0) {
-                                final Map<Integer, String> paths = new TreeMap<>();
-                                for (final String key : keys) {
-                                    final Integer index;
-                                    try {
-                                        index = Integer.valueOf(key);
-                                    } catch (final NumberFormatException exception) {
-                                        LOGGER.error("Invalid driver path key.", exception);
-                                        continue;
-                                    }
-                                    final String path = driverPathsNode.get(key, "");
-                                    if (!path.isEmpty()) {
-                                        if (null != paths.putIfAbsent(index, path)) {
-                                            LOGGER.error("Multiple values for the same database driver path index."
-                                                + " The first value is retained.");
-                                        }
-                                    }
-                                }
-                                locator.setDriverPaths(paths.values());
-                            }
-                        }
-                    } catch (final BackingStoreException exception) {
-                        LOGGER.error("Database driver paths for driver \"" + driverNodeName + "\" could not be loaded.",
-                            exception);
-                    }
-                    result.add(locator);
-                }
-            } catch (final BackingStoreException exception) {
-                LOGGER.error(exception.getMessage(), exception);
-            }
-        }
-        return result;
-    }
-
-    private String getDriversNodeQualifier() {
-        return getBundle().getSymbolicName().concat(PREFERENCE_NODE_QUALIFIER_SUFFIX_DATABASE_DRIVERS);
     }
 }

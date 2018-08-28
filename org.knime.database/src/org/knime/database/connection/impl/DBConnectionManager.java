@@ -76,6 +76,9 @@ import org.knime.database.util.closeable.AutoSetContextClassLoader;
  */
 public class DBConnectionManager extends DBConnectionManagerAttributes implements ConnectionProvider, AutoCloseable {
 
+    //This field would only be used in a later code example. (Also in a comment.)
+    //private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectionManager.class);
+
     private static final int MILLISECONDS_IN_SECOND = 1000;
 
     private static final int DEFAULT_VALIDATION_INTERVAL = 30 * MILLISECONDS_IN_SECOND;
@@ -117,8 +120,20 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
     private PoolProperties createPoolProperties(final VariableContext variableContext) {
         final AttributeValueRepository attributeValues = getAttributeValues();
         final PoolProperties properties = new PoolProperties();
-        properties
-            .setDbProperties(attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES).getDerivedProperties(variableContext));
+        final Properties jdbcProperties =
+            attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES).getDerivedProperties(variableContext);
+        // ------------------------------------------------------------------------------------------
+        // Logging is not enabled even on debug level to prevent sensitive data from being displayed!
+        // ------------------------------------------------------------------------------------------
+        // For developers: To log all the properties (including the defaults):
+        //try (StringWriter stringWriter = new StringWriter();
+        //        PrintWriter printWriter = new PrintWriter(stringWriter)) {
+        //    jdbcProperties.list(printWriter);
+        //    LOGGER.info("JDBC properties: " + stringWriter.toString());
+        //} catch (final IOException exception) {
+        //    LOGGER.error(exception.getMessage(), exception);
+        //}
+        properties.setDbProperties(jdbcProperties);
         properties.setDriverClassName(m_driverWrapper.getDriverDefinition().getDriverClass());
         properties.setUrl(m_connectionParameters.getJdbcUrl());
         properties.setUsername(m_connectionParameters.getUser());

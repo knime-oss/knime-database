@@ -63,9 +63,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
-import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.jface.dialogs.IDialogConstants;
@@ -88,12 +86,12 @@ import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.port.database.DatabaseDriverLoader;
 import org.knime.database.DBType;
-import org.knime.database.DBTypeRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.MutableDriverLocator;
 import org.knime.database.ui.DriverEditorDialog;
 import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
+
 /**
  *
  * @author Tamas_Pacsay
@@ -166,55 +164,19 @@ public class DatabaseDriverTableEditor extends TableEditor {
             final TableItem[] selection = getTable().getSelection();
             if (selection != null && selection.length == 1) {
                 final MutableDriverLocator driverLocator =
-                    m_driverLocators.computeIfAbsent(selection[0].getText(Column.NAME.ordinal()), driverName -> {
-                        final IEclipsePreferences driverNode =
-                            InstanceScope.INSTANCE.getNode(getDriverNodeQualifierPrefix().concat(driverName));
-                        final String dbTypeId =
-                            StringUtils.stripToEmpty(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""));
-                        final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
-                            : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
-                        final MutableDriverLocator locator = new MutableDriverLocator(driverName, driverName,
-                            driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""), dbType,
-                            driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""),
-                            driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
-                            driverNode.get(PREFERENCE_KEY_VERSION, ""));
-                        try {
-                            if (driverNode.nodeExists("paths")) {
-                                final Preferences driverPathsNode = driverNode.node("paths");
-                                final String[] keys = driverPathsNode.keys();
-                                if (keys.length > 0) {
-                                    final Map<Integer, String> paths = new TreeMap<>();
-                                    for (final String key : keys) {
-                                        final Integer index;
-                                        try {
-                                            index = Integer.valueOf(key);
-                                        } catch (final NumberFormatException exception) {
-                                            LOGGER.error("Invalid driver path key.", exception);
-                                            continue;
-                                        }
-                                        final String path = driverPathsNode.get(key, "");
-                                        if (!path.isEmpty()) {
-                                            if (null != paths.putIfAbsent(index, path)) {
-                                                LOGGER.error("Multiple values for the same database driver path index."
-                                                    + " The first value is retained.");
-                                            }
-                                        }
-                                    }
-                                    locator.setDriverPaths(paths.values());
-                                }
-                            }
-                        } catch (final BackingStoreException exception) {
-                            LOGGER.error("Database driver paths for driver \"" + driverName + "\" could not be loaded.",
-                                exception);
-                        }
-                        return locator;
+                    m_driverLocators.computeIfAbsent(selection[0].getText(Column.NAME.ordinal()), driverId -> {
+                        final Preferences driversNode =
+                            InstanceScope.INSTANCE.getNode(DBDriverRegistry.getDriversNodeQualifier());
+                        return DBDriverRegistry.loadDriverLocatorFromPreferences(driversNode.node(driverId));
                     });
-                final DriverEditorDialog driverEditorDialog =
-                    new DriverEditorDialog(Display.getDefault().getActiveShell(), driverLocator, null);
-                final int buttonPressed = driverEditorDialog.open();
-                if (buttonPressed == Window.OK) {
-                    selection[0].setText(Column.DBTYPE.ordinal(), driverLocator.getDBType().getId());
-                    selection[0].setText(Column.VERSION.ordinal(), driverLocator.getVersion());
+                if (driverLocator != null) {
+                    final DriverEditorDialog driverEditorDialog =
+                        new DriverEditorDialog(Display.getDefault().getActiveShell(), driverLocator, null);
+                    final int buttonPressed = driverEditorDialog.open();
+                    if (buttonPressed == Window.OK) {
+                        selection[0].setText(Column.DBTYPE.ordinal(), driverLocator.getDBType().getId());
+                        selection[0].setText(Column.VERSION.ordinal(), driverLocator.getVersion());
+                    }
                 }
             }
         }
@@ -404,15 +366,19 @@ public class DatabaseDriverTableEditor extends TableEditor {
         driverIds.clear();
         final Table table = super.getTable();
         if (table != null) {
-            final IEclipsePreferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+            final IEclipsePreferences driversNode =
+                InstanceScope.INSTANCE.getNode(DBDriverRegistry.getDriversNodeQualifier());
             try {
                 for (final String driverNodeName : driversNode.childrenNames()) {
                     final Preferences driverNode = driversNode.node(driverNodeName);
-                    // It would be an overkill creating the full objects here.
-                    // If needed, invalid elements could be filtered.
-                    new TableItem(table, SWT.NONE).setText(new String[]{driverNodeName,
-                        driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""), driverNode.get(PREFERENCE_KEY_VERSION, "")});
-                    driverIds.add(driverNodeName);
+                    if (driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, null) != null) {
+                        // It would be an overkill creating the full objects here.
+                        // If needed, invalid elements could be filtered.
+                        new TableItem(table, SWT.NONE)
+                            .setText(new String[]{driverNodeName, driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""),
+                                driverNode.get(PREFERENCE_KEY_VERSION, "")});
+                        driverIds.add(driverNodeName);
+                    }
                 }
             } catch (final BackingStoreException exception) {
                 // TODO: Pop-up?
@@ -434,7 +400,8 @@ public class DatabaseDriverTableEditor extends TableEditor {
     protected void doStore() {
         boolean changed = false;
         if (!m_removedDriverIds.isEmpty()) {
-            final IEclipsePreferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+            final IEclipsePreferences driversNode =
+                InstanceScope.INSTANCE.getNode(DBDriverRegistry.getDriversNodeQualifier());
             for (final Iterator<String> iterator = m_removedDriverIds.iterator(); iterator.hasNext();) {
                 try {
                     driversNode.node(iterator.next()).removeNode();
@@ -476,7 +443,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
             changed = true;
         }
         if (changed) {
-            DBDriverRegistry.getInstance().registerUserDriver();
+            DBDriverRegistry.getInstance().registerUserDrivers();
         }
     }
 
@@ -507,10 +474,6 @@ public class DatabaseDriverTableEditor extends TableEditor {
     }
 
     private static String getDriverNodeQualifierPrefix() {
-        return getDriversNodeQualifier() + '/';
-    }
-
-    private static String getDriversNodeQualifier() {
-        return DBDriverRegistry.getDriversNodeQualifier();
+        return DBDriverRegistry.getDriversNodeQualifier() + '/';
     }
 }

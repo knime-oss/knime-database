@@ -64,7 +64,7 @@ public final class DatabaseRegistry {
                 driverLocators.add(driverLocator);
                 LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator.toString());
             }
-            DBDriverRegistry.getInstance().register(driverLocators);
+            DBDriverRegistry.getInstance().registerUserDrivers(driverLocators);
         }
     }
 

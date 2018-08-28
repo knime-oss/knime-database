@@ -244,6 +244,30 @@ public class DerivableProperties implements Serializable {
     }
 
     /**
+     * Creates a {@link DerivableProperties} with all the properties of this instance and its defaults.
+     *
+     * @return a {@link DerivableProperties} object.
+     */
+    public DerivableProperties copy() {
+        final DerivableProperties result = new DerivableProperties();
+        copyTo(result);
+        return result;
+    }
+
+    /**
+     * Creates a {@link DerivableProperties} with all the properties of this instance and its defaults.
+     *
+     * @param defaults the default {@link DerivableProperties} object in which to search for keys that are not found in
+     *            the instance being created.
+     * @return a {@link DerivableProperties} object.
+     */
+    public DerivableProperties copy(final DerivableProperties defaults) {
+        final DerivableProperties result = new DerivableProperties(defaults);
+        copyTo(result);
+        return result;
+    }
+
+    /**
      * Returns a {@link Set} view of the mappings contained in this map. The set is backed by the map, so changes to the
      * map are reflected in the set, and vice-versa.
      *
@@ -378,6 +402,13 @@ public class DerivableProperties implements Serializable {
      */
     public void validate(final VariableContext variableContext, final boolean includingExternalResources) {
         getDerivedProperties(variableContext, includingExternalResources);
+    }
+
+    private void copyTo(final DerivableProperties derivableProperties) {
+        if (m_defaults != null) {
+            m_defaults.copyTo(derivableProperties);
+        }
+        derivableProperties.m_map.putAll(m_map);
     }
 
     private Properties getDerivedProperties(final VariableContext variableContext,

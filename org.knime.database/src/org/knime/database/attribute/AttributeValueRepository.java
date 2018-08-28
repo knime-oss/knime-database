@@ -55,7 +55,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 import java.util.stream.Collectors;
+
+import org.knime.database.util.DerivableProperties;
 
 /**
  * Storage for overridden {@link Attribute} values.
@@ -177,6 +180,23 @@ public class AttributeValueRepository implements Serializable {
         return new Builder();
     }
 
+    private static Serializable mergeValues(final Serializable oldValue, final Serializable newValue) {
+        if (newValue instanceof DerivableProperties) {
+            final DerivableProperties oldProperties;
+            if (oldValue instanceof DerivableProperties) {
+                oldProperties = (DerivableProperties)oldValue;
+            } else if (oldValue instanceof Properties) {
+                oldProperties = new DerivableProperties((Properties)oldValue);
+            } else {
+                oldProperties = null;
+            }
+            if (oldProperties != null) {
+                return ((DerivableProperties)newValue).copy(oldProperties);
+            }
+        }
+        return newValue;
+    }
+
     private final Map<String, Attribute<?>> m_attributes;
 
     private final Map<String, Serializable> m_values;
@@ -203,9 +223,10 @@ public class AttributeValueRepository implements Serializable {
             m_values = Collections.emptyMap();
             m_convertedValues = Collections.emptyMap();
         } else {
-            m_values = new HashMap<>(mappings.size() * EXPECTED_AVERAGE_MAPPING_SIZE);
+            final Map<String, Serializable> values = new HashMap<>(mappings.size() * EXPECTED_AVERAGE_MAPPING_SIZE);
+            m_values = values;
             for (final Map<String, ? extends Serializable> mapping : mappings) {
-                m_values.putAll(mapping);
+                mapping.forEach((key, value) -> values.merge(key, value, AttributeValueRepository::mergeValues));
             }
             m_convertedValues = new HashMap<>(0);
         }

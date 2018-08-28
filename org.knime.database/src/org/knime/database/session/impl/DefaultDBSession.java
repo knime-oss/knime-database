@@ -111,11 +111,15 @@ public class DefaultDBSession implements CloseableDBSession {
         Objects.requireNonNull(sessionInfo, "sessionInfo");
         m_sessionInfo = sessionInfo;
 
-        final DBDriverWrapper driverWrapper = Objects
-            .requireNonNull(DBDriverRegistry.getInstance().getDriver(m_sessionInfo.getDriverDefinition()), "driver");
+        final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
+        final DBDriverWrapper driverWrapper =
+            Objects.requireNonNull(driverRegistry.getDriver(m_sessionInfo.getDriverDefinition()), "driver");
 
         final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
             .withAttributeCollection(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());
+
+        driverRegistry.getAdditionalDriverAttributeValues(driverWrapper.getDriverDefinition().getId())
+            .ifPresent(attributeValueRepositoryBuilder::withMappings);
 
         m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameters(),
             attributeValueRepositoryBuilder.build(), driverWrapper, variableContext);

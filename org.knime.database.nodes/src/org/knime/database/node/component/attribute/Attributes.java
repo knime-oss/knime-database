@@ -57,7 +57,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.config.ConfigRO;
@@ -85,29 +84,18 @@ public final class Attributes {
     private static class TypeCodecDefinition<T extends Serializable> {
         private final ConfigROFunction<? extends T> m_loadMethod;
 
-        private final String m_prefix;
-
         private final TriConsumer<ConfigWO, String, ? super T> m_saveMethod;
 
         private final Class<T> m_type;
 
         private final String m_typeName;
 
-        TypeCodecDefinition(final String prefix, final Class<T> type,
-            final TriConsumer<ConfigWO, String, ? super T> saveMethod, final ConfigROFunction<? extends T> loadMethod) {
-            if (StringUtils.isBlank(Objects.requireNonNull(prefix, "prefix"))) {
-                throw new IllegalArgumentException(
-                    "prefix must not be " + (prefix.isEmpty() ? "empty." : "whitespace only."));
-            }
-            m_prefix = prefix;
+        TypeCodecDefinition(final Class<T> type, final TriConsumer<ConfigWO, String, ? super T> saveMethod,
+            final ConfigROFunction<? extends T> loadMethod) {
             m_type = Objects.requireNonNull(type, "type");
             m_typeName = type.getTypeName();
             m_saveMethod = Objects.requireNonNull(saveMethod, "saveMethod");
             m_loadMethod = Objects.requireNonNull(loadMethod, "loadMethod");
-        }
-
-        String getPrefix() {
-            return m_prefix;
         }
 
         T load(final ConfigRO config, final String key) throws InvalidSettingsException {
@@ -130,11 +118,11 @@ public final class Attributes {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(Attributes.class);
 
     private static final List<TypeCodecDefinition<?>> TYPE_CODECS =
-        Arrays.asList(new TypeCodecDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
-            new TypeCodecDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
-            new TypeCodecDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt),
-            new TypeCodecDefinition<>("p_", Properties.class, Attributes::addProperties, Attributes::getProperties),
-            new TypeCodecDefinition<>("dp_", DerivableProperties.class, Attributes::addDerivableProperties,
+        Arrays.asList(new TypeCodecDefinition<>(String.class, ConfigWO::addString, ConfigRO::getString),
+            new TypeCodecDefinition<>(Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
+            new TypeCodecDefinition<>(Integer.class, ConfigWO::addInt, ConfigRO::getInt),
+            new TypeCodecDefinition<>(Properties.class, Attributes::addProperties, Attributes::getProperties),
+            new TypeCodecDefinition<>(DerivableProperties.class, Attributes::addDerivableProperties,
                 Attributes::getDerivableProperties));
 
     /**
@@ -221,12 +209,6 @@ public final class Attributes {
                     final ConfigRO typedConfig = config.getConfig(key);
                     for (final String attributeId : typedConfig) {
                         attributeValues.put(attributeId, typeCodec.load(typedConfig, attributeId));
-                    }
-                } else {
-                    final String prefix = typeCodec.getPrefix();
-                    if (key.startsWith(prefix)) {
-                        final String attributeId = key.substring(prefix.length());
-                        attributeValues.put(attributeId, typeCodec.load(config, key));
                     }
                 }
             }

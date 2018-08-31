@@ -58,12 +58,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBType;
+import org.knime.database.VariableContext;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentFactoryParameters;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectFactoryParameters;
@@ -103,8 +105,9 @@ public class DefaultDBSession implements CloseableDBSession {
      * Constructs a {@link DefaultDBSession}.
      *
      * @param sessionInfo {@link DBSessionInformation}
+     * @param variableContext the provider of the currently available variables.
      */
-    DefaultDBSession(final DBSessionInformation sessionInfo) {
+    DefaultDBSession(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
         Objects.requireNonNull(sessionInfo, "sessionInfo");
         m_sessionInfo = sessionInfo;
 
@@ -115,7 +118,7 @@ public class DefaultDBSession implements CloseableDBSession {
             .withAttributeCollection(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());
 
         m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameters(),
-            attributeValueRepositoryBuilder.build(), driverWrapper);
+            attributeValueRepositoryBuilder.build(), driverWrapper, variableContext);
 
         final DBType dbType = sessionInfo.getDBType();
 
@@ -193,7 +196,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
     @Override
     public void validate() throws IllegalStateException {
-        final String validationQuery = m_attributeValues.get(DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY);
+        final String validationQuery = m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY);
         Throwable error = null;
         boolean valid = false;
         try (Connection connection = m_connectionManager.getConnection(null)) {

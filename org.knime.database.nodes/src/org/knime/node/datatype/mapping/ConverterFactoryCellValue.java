@@ -60,7 +60,7 @@ import org.knime.core.data.convert.ConverterFactory;
  * Invalid cell values represent either that nothing is chosen or values that are no longer valid.
  * </p>
  *
- * @author Noemi_Balassa
+ * @author Noemi Balassa
  */
 public class ConverterFactoryCellValue implements Serializable {
 

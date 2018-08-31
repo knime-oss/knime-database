@@ -72,12 +72,14 @@ import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.component.attribute.Attributes;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
+import org.knime.database.util.DerivableProperties;
 
 /**
  * Abstract class that all database connector node models should implement.
@@ -123,6 +125,8 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        Attributes.validate(getSettings().getAttributeValues(), getVariableContext(),
+            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
         return new PortObjectSpec[]{null};
     }
 
@@ -147,7 +151,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_settings.validateSettings(settings);
+        m_settings.validateSettings(settings, getVariableContext(), !DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
     @Override
@@ -167,7 +171,11 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
         m_sessionInfo = DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, getCredentialsProvider());
-        registerSession();
+        try {
+            registerSession();
+        } catch (final Exception exception) {
+            throw new IOException(exception.getMessage(), exception);
+        }
     }
 
     @Override
@@ -183,7 +191,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      *             settings.
      */
     private DBSessionInformation createSessionInfo() throws InvalidSettingsException {
-        m_settings.validate();
+        m_settings.validate(getVariableContext(), DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
 
         final DBSessionID sessionID = new DBSessionID();
         final String dbTypeId = StringUtils.stripToEmpty(m_settings.getDBType());
@@ -238,7 +246,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      */
     private DBSessionID registerSession() {
         Objects.requireNonNull(m_sessionInfo, "m_sessionInfo must not be null");
-        final DBSession session = DBSessionCache.getInstance().getOrCreate(m_sessionInfo);
+        final DBSession session = DBSessionCache.getInstance().getOrCreate(m_sessionInfo, getVariableContext());
         session.validate();
 
         return session.getID();

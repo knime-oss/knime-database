@@ -53,8 +53,14 @@ import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
+import org.knime.database.node.component.AbstractPropertiesTableModel;
+import org.knime.database.node.component.DerivablePropertiesTableModel;
+import org.knime.database.node.component.PropertiesTableModel;
 import org.knime.database.node.component.PropertiesTablePanel;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.Value;
 
 /**
  * Panel for displaying the {@link Properties} data of an {@link Attribute} and, if editable, for allowing the addition
@@ -65,69 +71,21 @@ import org.knime.database.node.component.PropertiesTablePanel;
 public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
     private static final long serialVersionUID = 2640051004116730787L;
 
-    private final Attribute<Properties> m_attribute;
-
-    /**
-     * Constructs a {@link PropertiesAttributeTablePanel}.
-     *
-     * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
-     */
-    public PropertiesAttributeTablePanel(final Attribute<Properties> attribute) {
-        m_attribute = Objects.requireNonNull(attribute, "attribute");
-        restoreAttributeData();
-    }
-
-    /**
-     * Constructs a {@link PropertiesAttributeTablePanel}.
-     *
-     * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
-     * @param layout the {@linkplain org.knime.database.node.component.PropertiesTablePanel.Layout layout} of the panel.
-     */
-    public PropertiesAttributeTablePanel(final Attribute<Properties> attribute, final Layout layout) {
-        super(layout);
-        m_attribute = Objects.requireNonNull(attribute, "attribute");
-        restoreAttributeData();
-    }
-
-    @Override
-    public boolean stopTableCellEditing() {
-        return super.stopTableCellEditing() && (!m_attribute.isEditable() || updateAttributeData());
-    }
-
-    /**
-     * Validates the property keys and values.
-     *
-     * @throws InvalidSettingsException if any of the keys or values has the wrong type or is blank.
-     */
-    void validateProperties() throws InvalidSettingsException {
-        final Properties properties;
-        try {
-            properties = getTableModel().getProperties();
-        } catch (IllegalStateException exception) {
-            throw new InvalidSettingsException(exception.getMessage(), exception);
-        }
-        for (Map.Entry<Object, Object> entry : properties.entrySet()) {
-            final Object keyObject = entry.getKey();
-            if (!(keyObject instanceof String)) {
-                throw new InvalidSettingsException(m_attribute.getLabel().concat(" must contain only string keys."));
-            }
-            final String key = (String)keyObject;
+    private static boolean arePropertiesValid(final DerivableProperties properties) {
+        for (Map.Entry<String, Value> entry : properties.entrySet()) {
+            final String key = entry.getKey();
             if (key.isEmpty()) {
-                throw new InvalidSettingsException(m_attribute.getLabel().concat(" must not contain any empty keys."));
+                return false;
             }
-            final Object valueObject = entry.getValue();
-            if (!(valueObject instanceof String)) {
-                throw new InvalidSettingsException(m_attribute.getLabel().concat(" must contain only string values."));
-            }
-            final String value = (String)valueObject;
-            if (value.isEmpty()) {
-                throw new InvalidSettingsException(
-                    m_attribute.getLabel().concat(" must not contain any empty values."));
+            final Value value = entry.getValue();
+            if (value.getType() == null || value.getValue().isEmpty()) {
+                return false;
             }
         }
+        return true;
     }
 
-    private boolean arePropertiesValid(final Properties properties) {
+    private static boolean arePropertiesValid(final Properties properties) {
         for (Map.Entry<Object, Object> entry : properties.entrySet()) {
             final Object keyObject = entry.getKey();
             if (!(keyObject instanceof String)) {
@@ -149,20 +107,164 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
         return true;
     }
 
+    private static AbstractPropertiesTableModel<?> createTableModel(final Attribute<?> attribute,
+        final VariableContext variableContext) {
+        final Class<?> valueType = attribute.getValueType();
+        if (Properties.class.isAssignableFrom(valueType)) {
+            return new PropertiesTableModel();
+        } else if (DerivableProperties.class.isAssignableFrom(valueType)) {
+            return new DerivablePropertiesTableModel(variableContext);
+        } else {
+            throw new IllegalArgumentException(
+                "attribute does not have a Properties value type: " + valueType.getTypeName());
+        }
+    }
+
+    private final Attribute<DerivableProperties> m_derivablePropertiesAttribute;
+
+    private final Attribute<Properties> m_propertiesAttribute;
+
+    /**
+     * Constructs a {@link PropertiesAttributeTablePanel}.
+     *
+     * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
+     * @param variableContext the provider of the currently available variables.
+     */
+    public PropertiesAttributeTablePanel(final Attribute<?> attribute, final VariableContext variableContext) {
+        this(attribute, Layout.COMPACT, variableContext);
+    }
+
+    /**
+     * Constructs a {@link PropertiesAttributeTablePanel}.
+     *
+     * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
+     * @param layout the {@linkplain org.knime.database.node.component.PropertiesTablePanel.Layout layout} of the panel.
+     * @param variableContext the provider of the currently available variables.
+     */
+    public PropertiesAttributeTablePanel(final Attribute<?> attribute, final Layout layout,
+        final VariableContext variableContext) {
+        super(createTableModel(Objects.requireNonNull(attribute, "attribute"), variableContext), layout);
+        final Class<?> valueType = attribute.getValueType();
+        if (Properties.class.isAssignableFrom(valueType)) {
+            m_derivablePropertiesAttribute = null;
+            @SuppressWarnings("unchecked") // Ensured by the value type.
+            final Attribute<Properties> propertiesAttribute = (Attribute<Properties>)attribute;
+            m_propertiesAttribute = propertiesAttribute;
+        } else {
+            @SuppressWarnings("unchecked") // Ensured by the value type.
+            final Attribute<DerivableProperties> propertiesAttribute = (Attribute<DerivableProperties>)attribute;
+            m_derivablePropertiesAttribute = propertiesAttribute;
+            m_propertiesAttribute = null;
+        }
+        restoreAttributeData();
+    }
+
+    @Override
+    public boolean stopTableCellEditing() {
+        return super.stopTableCellEditing() && (!getAttribute().isEditable() || updateAttributeData());
+    }
+
+    /**
+     * Validates the property keys and values.
+     *
+     * @throws InvalidSettingsException if any of the keys or values has the wrong type or is blank.
+     */
+    void validateProperties() throws InvalidSettingsException {
+        final AbstractPropertiesTableModel<?> tableModel = getTableModel();
+        if (tableModel.isDerivablePropertiesModel()) {
+            final DerivableProperties properties;
+            try {
+                properties = getTableModel().getDerivableProperties();
+            } catch (final IllegalStateException exception) {
+                throw new InvalidSettingsException(exception.getMessage(), exception);
+            }
+            for (Map.Entry<String, Value> entry : properties.entrySet()) {
+                final String key = entry.getKey();
+                if (key.isEmpty()) {
+                    throw new InvalidSettingsException(
+                        getAttribute().getLabel().concat(" must not contain any empty keys."));
+                }
+                final Value value = entry.getValue();
+                if (value.getType() == null) {
+                    throw new InvalidSettingsException(
+                        getAttribute().getLabel().concat(" must contain type for every value."));
+                }
+                if (value.getValue().isEmpty()) {
+                    throw new InvalidSettingsException(
+                        getAttribute().getLabel().concat(" must not contain any empty values."));
+                }
+            }
+        } else {
+            final Properties properties;
+            try {
+                properties = getTableModel().getProperties();
+            } catch (final IllegalStateException exception) {
+                throw new InvalidSettingsException(exception.getMessage(), exception);
+            }
+            for (Map.Entry<Object, Object> entry : properties.entrySet()) {
+                final Object keyObject = entry.getKey();
+                if (!(keyObject instanceof String)) {
+                    throw new InvalidSettingsException(
+                        getAttribute().getLabel().concat(" must contain only string keys."));
+                }
+                final String key = (String)keyObject;
+                if (key.isEmpty()) {
+                    throw new InvalidSettingsException(
+                        getAttribute().getLabel().concat(" must not contain any empty keys."));
+                }
+                final Object valueObject = entry.getValue();
+                if (!(valueObject instanceof String)) {
+                    throw new InvalidSettingsException(
+                        getAttribute().getLabel().concat(" must contain only string values."));
+                }
+                final String value = (String)valueObject;
+                if (value.isEmpty()) {
+                    throw new InvalidSettingsException(
+                        getAttribute().getLabel().concat(" must not contain any empty values."));
+                }
+            }
+        }
+    }
+
+    private Attribute<?> getAttribute() {
+        final Attribute<DerivableProperties> derivablePropertiesAttribute = m_derivablePropertiesAttribute;
+        return derivablePropertiesAttribute == null ? m_propertiesAttribute : derivablePropertiesAttribute;
+    }
+
     private void restoreAttributeData() {
-        getTableModel().setProperties(m_attribute.getValue());
+        final Attribute<DerivableProperties> derivablePropertiesAttribute = m_derivablePropertiesAttribute;
+        if (derivablePropertiesAttribute == null) {
+            getTableModel().setProperties(m_propertiesAttribute.getValue());
+        } else {
+            getTableModel().setProperties(derivablePropertiesAttribute.getValue());
+        }
     }
 
     private boolean updateAttributeData() {
-        final Properties properties;
-        try {
-            properties = getTableModel().getProperties();
-        } catch (IllegalStateException exception) {
-            return false;
-        }
-        final boolean valid = arePropertiesValid(properties);
-        if (valid) {
-            m_attribute.setValue(getTableModel().getProperties(), Attribute.InvalidValueAction.THROW_EXCEPTION);
+        final AbstractPropertiesTableModel<?> tableModel = getTableModel();
+        final boolean valid;
+        if (tableModel.isDerivablePropertiesModel()) {
+            final DerivableProperties properties;
+            try {
+                properties = getTableModel().getDerivableProperties();
+            } catch (final IllegalStateException exception) {
+                return false;
+            }
+            valid = arePropertiesValid(properties);
+            if (valid) {
+                m_derivablePropertiesAttribute.setValue(properties, Attribute.InvalidValueAction.THROW_EXCEPTION);
+            }
+        } else {
+            final Properties properties;
+            try {
+                properties = getTableModel().getProperties();
+            } catch (final IllegalStateException exception) {
+                return false;
+            }
+            valid = arePropertiesValid(properties);
+            if (valid) {
+                m_propertiesAttribute.setValue(properties, Attribute.InvalidValueAction.THROW_EXCEPTION);
+            }
         }
         return valid;
     }

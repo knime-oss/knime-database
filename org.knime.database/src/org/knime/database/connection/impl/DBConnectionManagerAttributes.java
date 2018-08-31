@@ -49,13 +49,13 @@
 package org.knime.database.connection.impl;
 
 import java.util.Objects;
-import java.util.Properties;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.util.DerivableProperties;
 
 /**
  * {@link Attribute} definitions for the {@link DBConnectionManager}.
@@ -65,12 +65,12 @@ import org.knime.database.attribute.AttributeValueRepository;
  *
  * @author Viktor Buria
  */
-public class DBConnectionManagerAttributes {
+public abstract class DBConnectionManagerAttributes {
 
     /**
      * Attribute that contains the JDBC properties.
      */
-    public static final Attribute<Properties> ATTRIBUTE_JDBC_PROPERTIES;
+    public static final Attribute<DerivableProperties> ATTRIBUTE_JDBC_PROPERTIES;
 
     /**
      * Attribute that defines the fetch size to be applied to data retrieval operations.
@@ -153,7 +153,7 @@ public class DBConnectionManagerAttributes {
         final AttributeCollection.Builder builder = AttributeCollection.builder();
         // No group
         ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.properties",
-            new Properties(), "JDBC Parameters", null);
+            new DerivableProperties(), "JDBC Parameters", null);
         ATTRIBUTE_FETCH_SIZE =
             builder.add(Accessibility.EDITABLE, "knime.db.connection.jdbc.fetch_size", DEFAULT_FETCH_SIZE, "Fetch size",
                 "Hint for the JDBC driver about the number of rows that should be fetched from the"

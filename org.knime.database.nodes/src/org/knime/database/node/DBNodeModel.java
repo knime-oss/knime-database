@@ -50,6 +50,8 @@ package org.knime.database.node;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Collection;
+import java.util.Map;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -58,6 +60,9 @@ import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortType;
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.ICredentials;
+import org.knime.database.VariableContext;
 
 /**
  * Abstract class that all db nodes shold extend.
@@ -65,6 +70,27 @@ import org.knime.core.node.port.PortType;
  * @author Tobias Koetter, KNIME
  */
 public abstract class DBNodeModel extends NodeModel {
+
+    private class NodeModelVariableContext implements VariableContext {
+
+        @Override
+        public ICredentials getCredentials(final String id) {
+            return getCredentialsProvider().get(id);
+        }
+
+        @Override
+        public Collection<String> getCredentialsIds() {
+            return getCredentialsProvider().listNames();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables() {
+            return getAvailableInputFlowVariables();
+        }
+
+    }
+
+    private final VariableContext m_variableContext = new NodeModelVariableContext();
 
     /**
      * Constructs a {@link DBNodeModel}.
@@ -75,6 +101,15 @@ public abstract class DBNodeModel extends NodeModel {
      */
     protected DBNodeModel(final PortType[] inPortTypes, final PortType[] outPortTypes) {
         super(inPortTypes, outPortTypes);
+    }
+
+    /**
+     * Gets a variable context for this node model.
+     *
+     * @return a {@link VariableContext} object.
+     */
+    protected VariableContext getVariableContext() {
+        return m_variableContext;
     }
 
     @Override

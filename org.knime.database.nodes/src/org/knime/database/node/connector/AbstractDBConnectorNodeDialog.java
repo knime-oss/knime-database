@@ -66,6 +66,9 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.ICredentials;
+import org.knime.database.VariableContext;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
@@ -86,6 +89,25 @@ import org.knime.database.node.connector.domain.DBTypeUI;
  * @author Viktor Buria
  */
 public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings> extends NodeDialogPane {
+
+    private class NodeDialogVariableContext implements VariableContext {
+
+        @Override
+        public ICredentials getCredentials(final String id) {
+            return getCredentialsProvider().get(id);
+        }
+
+        @Override
+        public Collection<String> getCredentialsIds() {
+            return getCredentialsProvider().listNames();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables() {
+            return getAvailableFlowVariables();
+        }
+
+    }
 
     private static final String TAB_CONNECTION_SETTINGS = "Connection Settings";
 
@@ -118,6 +140,8 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
     private final AttributeCollectionBinding<DBSQLDialectFactory> m_dialectAttributesBinding;
 
     private final AttributeCollectionBinding<DBDriverWrapper> m_driverAttributesBinding;
+
+    private final VariableContext m_variableContext = new NodeDialogVariableContext();
 
     /**
      * Constructs a {@link AbstractDBConnectorNodeDialog}.
@@ -166,6 +190,15 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         return m_settings;
     }
 
+    /**
+     * Gets a variable context for this node dialog.
+     *
+     * @return a {@link VariableContext} object.
+     */
+    protected VariableContext getVariableContext() {
+        return m_variableContext;
+    }
+
     //********************** Attribute Bindings **********************
 
     private Map<Class<?>, DBAgentFactory> getAgentFactories() {
@@ -206,14 +239,15 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
     //********************** JDBC Parameters Tab **********************
 
     private AttributeTablePanel createJdbcParametersPanel() {
-        return new AttributeTablePanel(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE, m_driverAttributesBinding);
+        return new AttributeTablePanel(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE, m_variableContext,
+            m_driverAttributesBinding);
     }
 
     //********************** Advanced Tab **********************
 
     private AttributeTablePanel createAdvancedPanel() {
-        return new AttributeTablePanel(PREDICATE_NOT_JDBC_PROPERTIES_ATTRIBUTE, m_agentAttributesBinding,
-            m_dialectAttributesBinding, m_driverAttributesBinding);
+        return new AttributeTablePanel(PREDICATE_NOT_JDBC_PROPERTIES_ATTRIBUTE, m_variableContext,
+            m_agentAttributesBinding, m_dialectAttributesBinding, m_driverAttributesBinding);
     }
 
     //********************** Save / Load Settings **********************

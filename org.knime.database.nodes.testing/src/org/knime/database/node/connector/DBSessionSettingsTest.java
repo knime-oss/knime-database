@@ -34,10 +34,38 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.util.DerivableProperties;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
     private static final String TEST_ATTRIBUTE_VALUE = "dummy";
+
+    private static DBSessionSettings createValidSessionSettings() {
+        final DBSessionSettings sessionSettings = new DBSessionSettings();
+        sessionSettings.setDBType(TEST_DB_TYPE);
+        sessionSettings.setDialect(TEST_DIALECT);
+        sessionSettings.setDriver(TEST_DRIVER);
+        sessionSettings.setDBUrl(TEST_JDBC_URL);
+        final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.ATTRIBUTES.getEditableAttributes();
+        final Attribute<String> attribute =
+            getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
+        attribute.setValue(TEST_ATTRIBUTE_VALUE, Attribute.InvalidValueAction.THROW_EXCEPTION);
+        assert attribute.isDefaultValueDifferent() : "Unexpected default value.";
+        sessionSettings.transferAttributeValuesIn(attributes);
+        return sessionSettings;
+    }
+
+    private static <T extends Serializable> Attribute<T> getAttribute(final Attribute<T> attribute,
+        final Collection<Attribute<?>> attributes) {
+        final String attributeId = attribute.getId();
+        final Attribute<?> found =
+            attributes.stream().filter(a -> attributeId.equals(a.getId())).findFirst().orElse(null);
+        @SuppressWarnings("unchecked") // Checked at runtime before the cast.
+        final Attribute<T> result =
+            found == null || attribute.getValueType() == found.getValueType() ? (Attribute<T>)found : null;
+        return result;
+    }
 
     @Test
     public void canSaveAndLoadSettings() throws InvalidSettingsException {
@@ -72,7 +100,8 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings);
+        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
     @Test(expected = InvalidSettingsException.class)
@@ -85,7 +114,8 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings);
+        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
     @Test(expected = InvalidSettingsException.class)
@@ -98,7 +128,8 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings);
+        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
     @Test(expected = InvalidSettingsException.class)
@@ -111,33 +142,8 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings);
-    }
-
-    private DBSessionSettings createValidSessionSettings() {
-        final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBType(TEST_DB_TYPE);
-        sessionSettings.setDialect(TEST_DIALECT);
-        sessionSettings.setDriver(TEST_DRIVER);
-        sessionSettings.setDBUrl(TEST_JDBC_URL);
-        final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.ATTRIBUTES.getEditableAttributes();
-        final Attribute<String> attribute =
-            getAttribute(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, attributes);
-        attribute.setValue(TEST_ATTRIBUTE_VALUE, Attribute.InvalidValueAction.THROW_EXCEPTION);
-        assert attribute.isDefaultValueDifferent() : "Unexpected default value.";
-        sessionSettings.transferAttributeValuesIn(attributes);
-        return sessionSettings;
-    }
-
-    private static <T extends Serializable> Attribute<T> getAttribute(final Attribute<T> attribute,
-        final Collection<Attribute<?>> attributes) {
-        final String attributeId = attribute.getId();
-        final Attribute<?> found =
-            attributes.stream().filter(a -> attributeId.equals(a.getId())).findFirst().orElse(null);
-        @SuppressWarnings("unchecked") // Checked at runtime before the cast.
-        final Attribute<T> result =
-            found == null || attribute.getValueType() == found.getValueType() ? (Attribute<T>)found : null;
-        return result;
+        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
 }

@@ -62,6 +62,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.Predicates;
 
 /**
@@ -226,6 +227,61 @@ public class AttributeCollection implements Serializable {
             final String label, final String description, final Predicate<Integer> validationPredicate) {
             return add(accessibility,
                 new ReadOnlyIntegerAttribute(m_group, id, defaultValue, label, description, validationPredicate));
+        }
+
+        /**
+         * Adds a read-only {@link DerivableProperties} attribute to this builder.
+         *
+         * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
+         *            built.
+         * @param id the unique ID of the {@link Attribute}.
+         * @param defaultValue the default value of the {@link Attribute}.
+         * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
+         * @return the read-only {@link Attribute}.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character.</li>
+         *             </ul>
+         * @throws NullPointerException if {@code accessibility}, {@code id}, or {@code defaultValue} is {@code null}.
+         */
+        public Attribute<DerivableProperties> add(final Accessibility accessibility, final String id,
+            final DerivableProperties defaultValue, final String label, final String description) {
+            return add(accessibility, new ReadOnlyDerivablePropertiesAttribute(m_group, id, defaultValue, label,
+                description, Predicates.alwaysTrue()));
+        }
+
+        /**
+         * Adds a read-only {@link DerivableProperties} attribute to this builder.
+         *
+         * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
+         *            built.
+         * @param id the unique ID of the {@link Attribute}.
+         * @param defaultValue the default value of the {@link Attribute}.
+         * @param label the label of the {@link Attribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link Attribute}. It must be valid HTML syntax that can be
+         *            inserted into {@code <body>} elements. Optional, may be {@code null}.
+         * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+         * @return the read-only {@link Attribute}.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character,</li>
+         *             <li>or {@code defaultValue} does not fulfill the requirements of
+         *             {@code validationPredicate}.</li>
+         *             </ul>
+         * @throws NullPointerException if {@code accessibility}, {@code id}, {@code defaultValue}, or
+         *             {@code validationPredicate} is {@code null}.
+         */
+        public Attribute<DerivableProperties> add(final Accessibility accessibility, final String id,
+            final DerivableProperties defaultValue, final String label, final String description,
+            final Predicate<DerivableProperties> validationPredicate) {
+            return add(accessibility, new ReadOnlyDerivablePropertiesAttribute(m_group, id, defaultValue, label,
+                description, validationPredicate));
         }
 
         /**

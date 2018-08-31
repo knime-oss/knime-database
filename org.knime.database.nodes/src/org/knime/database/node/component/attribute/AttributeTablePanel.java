@@ -79,10 +79,12 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.JTableHeader;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.node.component.PropertiesTablePanel.Layout;
+import org.knime.database.util.DerivableProperties;
 
 /**
  * Panel for displaying a varying number of tables that contain {@link Attribute} data.
@@ -110,7 +112,7 @@ public class AttributeTablePanel extends JPanel {
             try {
                 // Don't do anything if no longer current.
                 if (m_changeCount == m_changeCounter.get()) {
-                    final Component component = buildMainComponent();
+                    final Component component = buildMainComponent(m_variableContext);
                     // Change the panel contents on the EDT.
                     SwingUtilities.invokeLater(() -> {
                         // Skip if a newer model is being built already.
@@ -139,31 +141,34 @@ public class AttributeTablePanel extends JPanel {
                 panel = m_panel;
                 border = BORDER_TABLE_INSETS;
             }
-            final Map<Boolean, List<Attribute<?>>> partitionedAttributes = attributes.stream().collect(Collectors
-                .partitioningBy(attribute -> Properties.class.isAssignableFrom(attribute.getValueType())));
+            final Map<Boolean, List<Attribute<?>>> partitionedAttributes =
+                attributes.stream().collect(Collectors.partitioningBy(attribute -> {
+                    final Class<?> valueType = attribute.getValueType();
+                    return Properties.class.isAssignableFrom(valueType)
+                        || DerivableProperties.class.isAssignableFrom(valueType);
+                }));
             final Collection<Attribute<?>> nonPropertiesAttributes = partitionedAttributes.get(false);
             if (!nonPropertiesAttributes.isEmpty()) {
                 panel.add(buildTablePanel(nonPropertiesAttributes, border));
             }
+            final VariableContext variableContext = m_variableContext;
             for (final Attribute<?> attribute : partitionedAttributes.get(true)) {
-                @SuppressWarnings("unchecked") // Ensured by the partitioning predicate.
-                final Attribute<Properties> propertiesAttribute = (Attribute<Properties>)attribute;
-                panel.add(buildPropertiesTablePanel(propertiesAttribute, border));
+                panel.add(buildPropertiesTablePanel(attribute, border, variableContext));
             }
         }
 
-        private Component buildMainComponent() {
+        private Component buildMainComponent(final VariableContext variableContext) {
             final Collection<Attribute<?>> attributes = m_boundAttributes.values().stream().flatMap(Collection::stream)
                 .filter(m_attributePredicate).collect(Collectors.toSet());
             m_attributeTables.clear();
             m_propertiesTablePanels.clear();
             if (attributes.size() == 1) {
                 final Attribute<?> attribute = attributes.iterator().next();
-                if (Properties.class.isAssignableFrom(attribute.getValueType())) {
-                    @SuppressWarnings("unchecked") // Checked at runtime.
-                    final Attribute<Properties> propertiesAttribute = (Attribute<Properties>)attribute;
-                    final PropertiesAttributeTablePanel panel = new PropertiesAttributeTablePanel(propertiesAttribute,
-                        Layout.STANDALONE);
+                final Class<?> valueType = attribute.getValueType();
+                if (Properties.class.isAssignableFrom(valueType)
+                    || DerivableProperties.class.isAssignableFrom(valueType)) {
+                    final PropertiesAttributeTablePanel panel =
+                        new PropertiesAttributeTablePanel(attribute, Layout.STANDALONE, variableContext);
                     m_propertiesTablePanels.add(panel);
                     return panel;
                 }
@@ -171,8 +176,9 @@ public class AttributeTablePanel extends JPanel {
             return buildTablePanels(attributes);
         }
 
-        private Component buildPropertiesTablePanel(final Attribute<Properties> attribute, final Border border) {
-            final PropertiesAttributeTablePanel panel = new PropertiesAttributeTablePanel(attribute);
+        private Component buildPropertiesTablePanel(final Attribute<?> attribute, final Border border,
+            final VariableContext variableContext) {
+            final PropertiesAttributeTablePanel panel = new PropertiesAttributeTablePanel(attribute, variableContext);
             panel.setBorder(border);
             m_propertiesTablePanels.add(panel);
             return panel;
@@ -206,12 +212,13 @@ public class AttributeTablePanel extends JPanel {
             return panel;
         }
 
-        private Map<AttributeGroup, Collection<Attribute<?>>> groupAndSortAttributes(
-            final Collection<Attribute<?>> attributes) {
-            return attributes.stream().collect(Collectors.groupingBy(Attribute::getGroup, () -> new TreeMap<>(Comparator
-                .comparing(AttributeGroup::getTitle, Comparator.nullsLast(Comparator.naturalOrder()))), Collectors
-                    .mapping(Function.identity(), Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(
-                        Attribute::getLabel))))));
+        private Map<AttributeGroup, Collection<Attribute<?>>>
+            groupAndSortAttributes(final Collection<Attribute<?>> attributes) {
+            return attributes.stream().collect(Collectors.groupingBy(Attribute::getGroup,
+                () -> new TreeMap<>(
+                    Comparator.comparing(AttributeGroup::getTitle, Comparator.nullsLast(Comparator.naturalOrder()))),
+                Collectors.mapping(Function.identity(),
+                    Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(Attribute::getLabel))))));
         }
     }
 
@@ -237,18 +244,22 @@ public class AttributeTablePanel extends JPanel {
 
     private final Lock m_structureLock = new ReentrantLock();
 
+    private final VariableContext m_variableContext;
+
     /**
      * Constructs an {@link AttributeTablePanel}.
      *
      * @param attributePredicate the {@link Predicate} for filtering which bound {@link Attribute} objects' data to
      *            display on the panel.
+     * @param variableContext the provider of the currently available variables.
      * @param bindings the {@linkplain AttributeCollectionBinding bindings to the attribute collections} whose data to
      *            display on the panel.
      */
-    public AttributeTablePanel(final Predicate<Attribute<?>> attributePredicate,
+    public AttributeTablePanel(final Predicate<Attribute<?>> attributePredicate, final VariableContext variableContext,
         final AttributeCollectionBinding<?>... bindings) {
         super(new BorderLayout(), true);
         m_attributePredicate = Objects.requireNonNull(attributePredicate, "attributePredicate");
+        m_variableContext = Objects.requireNonNull(variableContext, "variableContext");
         final Map<AttributeCollectionBinding<?>, Collection<Attribute<?>>> boundAttributes = m_boundAttributes;
         for (final AttributeCollectionBinding<?> binding : bindings) {
             boundAttributes.put(binding, binding.getAttributes());
@@ -260,11 +271,12 @@ public class AttributeTablePanel extends JPanel {
     /**
      * Constructs an {@link AttributeTablePanel}.
      *
+     * @param variableContext the provider of the currently available variables.
      * @param bindings the {@linkplain AttributeCollectionBinding bindings to the attribute collections} whose data to
      *            display on the panel.
      */
-    public AttributeTablePanel(final AttributeCollectionBinding<?>... bindings) {
-        this(PREDICATE_ALL_ATTRIBUTES, bindings);
+    public AttributeTablePanel(final VariableContext variableContext, final AttributeCollectionBinding<?>... bindings) {
+        this(PREDICATE_ALL_ATTRIBUTES, variableContext, bindings);
     }
 
     private void markAsDirty() {

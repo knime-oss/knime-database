@@ -28,12 +28,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.ICredentials;
+import org.knime.database.VariableContext;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
@@ -53,6 +58,25 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
  */
 @SuppressWarnings("javadoc")
 public final class DBHelper {
+
+    public static final VariableContext EMPTY_VARIABLE_CONTEXT = new VariableContext() {
+
+        @Override
+        public ICredentials getCredentials(final String id) {
+            throw new IllegalArgumentException("No credentials. Requested ID: " + id);
+        }
+
+        @Override
+        public Collection<String> getCredentialsIds() {
+            return Collections.emptyList();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables() {
+            return Collections.emptyMap();
+        }
+
+    };
 
     private static final DBDriverWrapper DRIVER = DBDriverRegistry.getInstance().getDriver(TEST_DRIVER).get();
 
@@ -118,7 +142,7 @@ public final class DBHelper {
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT,
             sessionId, driverDefinition, connectionParameters, Collections.emptyMap());
 
-        DBSessionCache.getInstance().getOrCreate(sessionInfo);
+        DBSessionCache.getInstance().getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT);
     }
 
     /**
@@ -155,5 +179,6 @@ public final class DBHelper {
 
     private DBHelper() {
         throw new UnsupportedOperationException();
-    }    
+    }
+
 }

@@ -62,8 +62,12 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
+import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.Attribute.InvalidValueAction;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.Value;
+import org.knime.database.util.DerivableProperties.ValueType;
 import org.knime.database.util.TriConsumer;
 
 /**
@@ -129,7 +133,9 @@ public final class Attributes {
         Arrays.asList(new TypeCodecDefinition<>("s_", String.class, ConfigWO::addString, ConfigRO::getString),
             new TypeCodecDefinition<>("b_", Boolean.class, ConfigWO::addBoolean, ConfigRO::getBoolean),
             new TypeCodecDefinition<>("i_", Integer.class, ConfigWO::addInt, ConfigRO::getInt),
-            new TypeCodecDefinition<>("p_", Properties.class, Attributes::addProperties, Attributes::getProperties));
+            new TypeCodecDefinition<>("p_", Properties.class, Attributes::addProperties, Attributes::getProperties),
+            new TypeCodecDefinition<>("dp_", DerivableProperties.class, Attributes::addDerivableProperties,
+                Attributes::getDerivableProperties));
 
     /**
      * Extracts the non-default values of the argument {@linkplain Attribute attributes} into a map.
@@ -202,7 +208,7 @@ public final class Attributes {
      * @param attributeValues the holder of attribute values to load into.
      * @param config the read-only configuration to load from.
      * @throws NullPointerException if {@code attributeValues} or {@code config} is {@code null}.
-     * @throws InvalidSettingsException if value for a key is not available.
+     * @throws InvalidSettingsException if a value for a key is not available.
      */
     public static void loadAttributeValues(final Map<String, Serializable> attributeValues, final ConfigRO config)
         throws InvalidSettingsException {
@@ -227,6 +233,69 @@ public final class Attributes {
         }
     }
 
+    /**
+     * Validates raw attribute values without taking the definitions into account.
+     *
+     * @param attributeValues the holder of the attribute values to validate.
+     * @param variableContext the provider of the currently available variables.
+     * @param includingExternalResources whether to validate property values whose derivation requires external
+     *            resources.
+     * @throws InvalidSettingsException if a required value is not available.
+     * @see DerivableProperties#INCLUDING_EXTERNAL_RESOURCES
+     */
+    public static void validate(final Map<String, Serializable> attributeValues, final VariableContext variableContext,
+        final boolean includingExternalResources) throws InvalidSettingsException {
+        Objects.requireNonNull(attributeValues, "attributeValues");
+        Objects.requireNonNull(variableContext, "variableContext");
+        for (final Serializable value : attributeValues.values()) {
+            if (value instanceof DerivableProperties) {
+                try {
+                    ((DerivableProperties)value).validate(variableContext, includingExternalResources);
+                } catch (final IllegalStateException exception) {
+                    throw new InvalidSettingsException(exception.getMessage(), exception);
+                }
+            }
+        }
+    }
+
+    private static void addDerivableProperties(final ConfigWO config, final String key,
+        final DerivableProperties value) {
+        final ConfigWO propertiesConfig = config.addConfig(key);
+        final ConfigWO valueConfig = propertiesConfig.addConfig("values");
+        final ConfigWO typeConfig = propertiesConfig.addConfig("types");
+        for (final Map.Entry<String, Value> entry : value.entrySet()) {
+            final String propertyKey = entry.getKey();
+            final Value derivableValue = entry.getValue();
+            valueConfig.addString(propertyKey, derivableValue.getValue());
+            typeConfig.addString(propertyKey, derivableValue.getType().name());
+        }
+    }
+
+    private static DerivableProperties getDerivableProperties(final ConfigRO config, final String key)
+        throws InvalidSettingsException {
+        final ConfigRO propertiesConfig = config.getConfig(key);
+        final ConfigRO valueConfig = propertiesConfig.getConfig("values");
+        final ConfigRO typeConfig = propertiesConfig.getConfig("types");
+        final DerivableProperties properties = new DerivableProperties();
+        for (final String propertyKey : valueConfig.keySet()) {
+            final ValueType type;
+            if (typeConfig.containsKey(propertyKey)) {
+                final String typeString = typeConfig.getString(propertyKey);
+                ValueType typeValue;
+                try {
+                    typeValue = ValueType.valueOf(typeString);
+                } catch (final IllegalArgumentException exception) {
+                    typeValue = ValueType.LITERAL;
+                }
+                type = typeValue;
+            } else {
+                type = ValueType.LITERAL;
+            }
+            properties.setDerivableProperty(propertyKey, type, valueConfig.getString(propertyKey));
+        }
+        return properties;
+    }
+
     @SuppressWarnings({"rawtypes", "unchecked"}) // The Properties argument is know to be Map<String, String>.
     private static void addProperties(final ConfigWO config, final String key, final Properties value) {
         final ConfigWO propertiesConfig = config.addConfig(key);
@@ -249,16 +318,20 @@ public final class Attributes {
             final Object value = attributeValues.get(attributeId);
             boolean hasBeenSet = false;
             if (value != null || attributeValues.containsKey(attributeId)) {
-                if (value == null || attribute.getValueType().isInstance(value)) {
-                    attribute.setValue(attribute.getValueType().cast(value), InvalidValueAction.SET_DEFAULT);
+                final Class<T> valueType = attribute.getValueType();
+                if (value == null || valueType.isInstance(value)) {
+                    attribute.setValue(valueType.cast(value), InvalidValueAction.SET_DEFAULT);
                     hasBeenSet = true;
                 } else if (value instanceof String) {
                     attribute.setValueFromString((String)value, InvalidValueAction.SET_DEFAULT);
                     hasBeenSet = true;
+                } else if (valueType == DerivableProperties.class && value instanceof Properties) {
+                    attribute.setValue(valueType.cast(new DerivableProperties((Properties)value)),
+                        InvalidValueAction.SET_DEFAULT);
+                    hasBeenSet = true;
                 } else if (LOGGER.isDebugEnabled()) {
                     LOGGER.debug("Could not inject the value of attribute " + attribute.getId() + " of type "
-                        + attribute.getValueType().getTypeName() + ". Received value type: "
-                        + value.getClass().getTypeName());
+                        + valueType.getTypeName() + ". Received value type: " + value.getClass().getTypeName());
                 }
             }
             if (!hasBeenSet) {

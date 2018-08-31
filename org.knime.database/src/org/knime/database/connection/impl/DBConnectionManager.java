@@ -57,6 +57,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
@@ -97,24 +98,27 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
      * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
      *            values}.
      * @param driverWrapper the wrapper class that associates driver information with the driver class.
+     * @param variableContext the provider of the currently available variables.
      */
     public DBConnectionManager(final DBConnectionParameters connectionParameters,
-        final AttributeValueRepository attributeValues, final DBDriverWrapper driverWrapper) {
+        final AttributeValueRepository attributeValues, final DBDriverWrapper driverWrapper,
+        final VariableContext variableContext) {
         super(attributeValues);
         m_connectionParameters = Objects.requireNonNull(connectionParameters, "connectionParameters");
         m_driverWrapper = driverWrapper;
         try (AutoSetContextClassLoader setContextClassLoader =
             new AutoSetContextClassLoader(driverWrapper.getClassLoader())) {
-            final PoolProperties properties = createPoolProperties();
+            final PoolProperties properties = createPoolProperties(variableContext);
             m_dataSource = new DataSource(properties);
         }
         m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
     }
 
-    private PoolProperties createPoolProperties() {
+    private PoolProperties createPoolProperties(final VariableContext variableContext) {
         final AttributeValueRepository attributeValues = getAttributeValues();
         final PoolProperties properties = new PoolProperties();
-        properties.setDbProperties(attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES));
+        properties
+            .setDbProperties(attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES).getDerivedProperties(variableContext));
         properties.setDriverClassName(m_driverWrapper.getDriverDefinition().getDriverClass());
         properties.setUrl(m_connectionParameters.getJdbcUrl());
         properties.setUsername(m_connectionParameters.getUser());

@@ -231,15 +231,6 @@ public class AttributeTable extends JTable {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    protected void createDefaultRenderers() {
-        super.createDefaultRenderers();
-        defaultRenderersByColumnClass.put(Object.class, LAZY_ATTRIBUTE_RENDERER);
-        defaultRenderersByColumnClass.put(Boolean.class, LAZY_BOOLEAN_ATTRIBUTE_RENDERER);
-        defaultRenderersByColumnClass.put(Number.class, LAZY_NUMBER_ATTRIBUTE_RENDERER);
-    }
-
-    @Override
     public TableCellEditor getCellEditor(final int row, final int column) {
         return getDefaultEditor(m_dataModel.getCellClass(row, column));
     }
@@ -257,4 +248,14 @@ public class AttributeTable extends JTable {
         super.setModel(dataModel);
         m_dataModel = (AttributeTableModel)this.dataModel;
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected void createDefaultRenderers() {
+        super.createDefaultRenderers();
+        defaultRenderersByColumnClass.put(Object.class, LAZY_ATTRIBUTE_RENDERER);
+        defaultRenderersByColumnClass.put(Boolean.class, LAZY_BOOLEAN_ATTRIBUTE_RENDERER);
+        defaultRenderersByColumnClass.put(Number.class, LAZY_NUMBER_ATTRIBUTE_RENDERER);
+    }
+
 }

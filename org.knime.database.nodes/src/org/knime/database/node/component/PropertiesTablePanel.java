@@ -59,7 +59,6 @@ import java.util.Properties;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
 
 /**
  * Panel for displaying editable {@link Properties} data and allowing the addition and removal or rows.
@@ -100,27 +99,21 @@ public class PropertiesTablePanel extends PreferredHeightPanel {
 
     private final JButton m_removeButton = new JButton("Remove");
 
-    private final JTable m_table;
+    private final PropertiesTable m_table;
 
-    private final PropertiesTableModel m_tableModel;
-
-    /**
-     * Constructs a {@link PropertiesTablePanel}.
-     */
-    public PropertiesTablePanel() {
-        this(Layout.COMPACT);
-    }
+    private final AbstractPropertiesTableModel<?> m_tableModel;
 
     /**
      * Constructs a {@link PropertiesTablePanel}.
      *
+     * @param tableModel the model of the table within the panel.
      * @param layout the {@linkplain Layout layout} of the panel.
      */
-    public PropertiesTablePanel(final Layout layout) {
+    public PropertiesTablePanel(final AbstractPropertiesTableModel<?> tableModel, final Layout layout) {
         super(new BorderLayout(), true);
         m_layout = Objects.requireNonNull(layout, "layout");
-        m_tableModel = new PropertiesTableModel();
-        m_table = new JTable(m_tableModel);
+        m_tableModel = Objects.requireNonNull(tableModel, "tableModel");
+        m_table = new PropertiesTable(m_tableModel);
         final JPanel buttonPanel = new JPanel(new FlowLayout());
         m_addButton.addActionListener(actionListener(this::addRow));
         buttonPanel.add(m_addButton);
@@ -164,11 +157,11 @@ public class PropertiesTablePanel extends PreferredHeightPanel {
     }
 
     /**
-     * Gets the {@link PropertiesTableModel} of this {@link PropertiesTablePanel}.
+     * Gets the {@link AbstractPropertiesTableModel} of this {@link PropertiesTablePanel}.
      *
-     * @return the {@link PropertiesTableModel} instance of this {@link PropertiesTablePanel}.
+     * @return the {@link AbstractPropertiesTableModel} instance of this {@link PropertiesTablePanel}.
      */
-    protected PropertiesTableModel getTableModel() {
+    protected AbstractPropertiesTableModel<?> getTableModel() {
         return m_tableModel;
     }
 

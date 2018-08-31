@@ -55,6 +55,7 @@ import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.database.VariableContext;
 import org.knime.database.node.connector.DBSessionSettings;
 
 /**
@@ -210,8 +211,9 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.validateSettings(settings);
+    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
+        final boolean includingExternalResources) throws InvalidSettingsException {
+        super.validateSettings(settings, variableContext, includingExternalResources);
 
         m_authentication.validateSettings(settings);
 

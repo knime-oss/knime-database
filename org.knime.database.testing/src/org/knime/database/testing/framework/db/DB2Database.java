@@ -14,7 +14,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.Properties;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
@@ -28,6 +27,8 @@ import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DB2Validator;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 
 /**
  *
@@ -85,7 +86,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     public static class DB2DriverLocator extends AbstractDriverLocator {
 
-        public static final Attribute<Properties> ATTRIBUTE_JDBC_PROPERTIES;
+        public static final Attribute<DerivableProperties> ATTRIBUTE_JDBC_PROPERTIES;
 
         /**
          * Attribute that contains the query for validating that a connection is usable.
@@ -97,8 +98,8 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         static {
             final AttributeCollection.Builder builder =
                 AttributeCollection.builder(DBConnectionManager.getAttributes());
-            final Properties properties = new Properties();
-            properties.put("retrieveMessagesFromServerOnGetMessage", "true");
+            final DerivableProperties properties = new DerivableProperties();
+            properties.setDerivableProperty("retrieveMessagesFromServerOnGetMessage", ValueType.LITERAL, "true");
             ATTRIBUTE_JDBC_PROPERTIES =
                 builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES, properties);
             ATTRIBUTE_VALIDATION_QUERY =

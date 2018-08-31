@@ -21,13 +21,18 @@ package org.knime.database.testing.framework;
 import static java.lang.Boolean.TRUE;
 
 import java.io.Serializable;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.DBType;
+import org.knime.database.VariableContext;
 import org.knime.database.connection.DBConnectionParameters;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
@@ -44,6 +49,28 @@ import org.mockito.Mockito;
  * @author Viktor Buria
  */
 public final class DBSessionTestHelper {
+
+    /**
+     * Empty variable context implementation to be used in tests.
+     */
+    public static final VariableContext EMPTY_VARIABLE_CONTEXT = new VariableContext() {
+
+        @Override
+        public ICredentials getCredentials(final String id) {
+            throw new IllegalArgumentException("No credentials. Requested ID: " + id);
+        }
+
+        @Override
+        public Collection<String> getCredentialsIds() {
+            return Collections.emptyList();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables() {
+            return Collections.emptyMap();
+        }
+
+    };
 
     private static class TestDBSessionID extends DBSessionID {
         private final Map<String, ? extends Serializable> m_attributeValues;
@@ -74,8 +101,8 @@ public final class DBSessionTestHelper {
 
     private static final Map<String, Serializable> SESSION_ATTRIBUTES = new HashMap<>();
     static {
-        SESSION_ATTRIBUTES.put(DBConnectionManager.ATTRIBUTE_JDBC_LOGGER_ENABLED.getId(), TRUE);
-        SESSION_ATTRIBUTES.put(DBConnectionManager.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS.getId(), TRUE);
+        SESSION_ATTRIBUTES.put(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_ENABLED.getId(), TRUE);
+        SESSION_ATTRIBUTES.put(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS.getId(), TRUE);
     }
 
     private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
@@ -105,7 +132,8 @@ public final class DBSessionTestHelper {
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBSQLDialect.ID_DEFAULT,
             createSessionID(database, attributeValues), driverDefinition, connectionParameters, attributeValues);
 
-        final CloseableDBSession session = (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo));
+        final CloseableDBSession session =
+            (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT));
         Mockito.doNothing().when(session).close();
 
         return session;

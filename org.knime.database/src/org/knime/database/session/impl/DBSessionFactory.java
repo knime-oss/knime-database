@@ -48,6 +48,7 @@
  */
 package org.knime.database.session.impl;
 
+import org.knime.database.VariableContext;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionInformation;
 
@@ -66,11 +67,12 @@ public final class DBSessionFactory {
      * Creates a new {@link DBSession}.
      *
      * @param sessionInfo {@link DBSessionInformation}
+     * @param variableContext the provider of the currently available variables.
      * @return a {@link DBSession} object
      */
-    public static DBSession create(final DBSessionInformation sessionInfo) {
+    public static DBSession create(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
         //TODO: Improve later (transactions, other session types)
-        return new DefaultDBSession(sessionInfo);
+        return new DefaultDBSession(sessionInfo, variableContext);
     }
 
 }

@@ -53,6 +53,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.knime.core.node.NodeLogger;
+import org.knime.database.VariableContext;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
@@ -101,11 +102,12 @@ public final class DBSessionCache {
      * {@link DBSessionInformation}.
      *
      * @param sessionInfo {@link DBSessionInformation}
+     * @param variableContext the provider of the currently available variables.
      * @return the {@link DBSession} created from the provided {@link DBSessionInformation}
      */
-    public DBSession getOrCreate(final DBSessionInformation sessionInfo) {
+    public DBSession getOrCreate(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
         return get(sessionInfo.getID()).orElseGet(() -> {
-            final DBSession session = DBSessionFactory.create(sessionInfo);
+            final DBSession session = DBSessionFactory.create(sessionInfo, variableContext);
             m_cache.put(session.getID(), session);
             return session;
         });

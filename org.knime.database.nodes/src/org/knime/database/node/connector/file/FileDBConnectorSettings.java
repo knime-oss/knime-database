@@ -53,6 +53,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
+import org.knime.database.VariableContext;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.DBSessionSettings;
 
@@ -197,8 +198,9 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.validateSettings(settings);
+    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
+        final boolean includingExternalResources) throws InvalidSettingsException {
+        super.validateSettings(settings, variableContext, includingExternalResources);
 
         final ConfigRO config = settings.getConfig(m_configName);
 

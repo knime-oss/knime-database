@@ -1,0 +1,455 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   Aug 07, 2018 (Noemi_Balassa): created
+ */
+package org.knime.database.util;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Serializable;
+import java.io.Writer;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Properties;
+import java.util.Set;
+
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.ICredentials;
+import org.knime.core.util.ContextProperties;
+import org.knime.core.util.FileUtil;
+import org.knime.database.VariableContext;
+
+/**
+ * A set of properties that may have derivable values. The persistent set of properties must be acquired by deriving the
+ * values first.
+ *
+ * @author Noemi Balassa
+ */
+public class DerivableProperties implements Serializable {
+
+    /**
+     * A derivable property value.
+     *
+     * @author Noemi Balassa
+     */
+    public static final class Value implements Serializable {
+
+        private static final long serialVersionUID = -3061737023984539166L;
+
+        private final ValueType m_type;
+
+        private final String m_value;
+
+        Value(final ValueType type, final String value) {
+            m_type = Objects.requireNonNull(type, "type");
+            m_value = Objects.requireNonNull(value, "value");
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj instanceof Value) {
+                final Value other = (Value)obj;
+                return m_type.equals(other.m_type) && m_value.equals(other.m_value);
+            }
+            return false;
+        }
+
+        /**
+         * Gets the type of this property value.
+         *
+         * @return a {@link ValueType} constant.
+         */
+        public ValueType getType() {
+            return m_type;
+        }
+
+        /**
+         * Gets the raw property value.
+         *
+         * @return a non-{@code null} {@link String} value.
+         */
+        public String getValue() {
+            return m_value;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_type, m_value);
+        }
+
+        @Override
+        public String toString() {
+            return '"' + m_value + "\" (" + m_type + ')';
+        }
+
+    }
+
+    /**
+     * The type of a property value. Except for {@link #LITERAL}, the types mean the value is derived and requires
+     * resolution to obtain the a literal value.
+     *
+     * @author Noemi Balassa
+     */
+    public enum ValueType {
+
+            /**
+             * Represents the value of a workflow context related property.
+             */
+            CONTEXT_PROPERTY(true),
+
+            /**
+             * The login name from a credentials object.
+             */
+            CREDENTIALS_LOGIN(true),
+
+            /**
+             * The password from a credentials object.
+             */
+            CREDENTIALS_PASSWORD(true),
+
+            /**
+             * Represents the value of a workflow variable.
+             */
+            FLOW_VARIABLE(true),
+
+            /**
+             * The value represents itself.
+             */
+            LITERAL(false),
+
+            /**
+             * Represents a local, possibly 'knime', URL. If the URL is not local, the resolved value will be
+             * {@code ""}.
+             */
+            LOCAL_URL(false);
+
+        private final boolean m_restricted;
+
+        ValueType(final boolean restricted) {
+            m_restricted = restricted;
+        }
+
+        /**
+         * Gets whether the possible values of properties of this value type are restricted or any string input is
+         * allowed.
+         *
+         * @return {@code true} iff there is a limited set of available values for properties of this value type.
+         */
+        public boolean isRestricted() {
+            return m_restricted;
+        }
+
+    }
+
+    /**
+     * Named {@code boolean} constant that indicates to validate values whose derivation requires external resources.
+     */
+    public static final boolean INCLUDING_EXTERNAL_RESOURCES = true;
+
+    private static final long serialVersionUID = -9010348352904712117L;
+
+    private final DerivableProperties m_defaults;
+
+    private final Map<String, Value> m_map = new HashMap<>();
+
+    /**
+     * Constructs a {@link DerivableProperties}.
+     */
+    public DerivableProperties() {
+        this(null, null);
+    }
+
+    /**
+     * Constructs a {@link DerivableProperties}.
+     *
+     * @param defaults the default {@link DerivableProperties} object in which to search for keys that are not found in
+     *            the new instance.
+     */
+    public DerivableProperties(final DerivableProperties defaults) {
+        this(null, defaults);
+    }
+
+    /**
+     * Constructs a {@link DerivableProperties}.
+     *
+     * @param properties the set of properties having literal values to add.
+     */
+    public DerivableProperties(final Properties properties) {
+        this(properties, null);
+    }
+
+    /**
+     * Constructs a {@link DerivableProperties}.
+     *
+     * @param properties the set of properties having literal values to add.
+     * @param defaults the default {@link DerivableProperties} object in which to search for keys that are not found in
+     *            the new instance.
+     */
+    public DerivableProperties(final Properties properties, final DerivableProperties defaults) {
+        this.m_defaults = defaults;
+        if (properties != null) {
+            properties.stringPropertyNames().forEach(key -> m_map.put(Objects.requireNonNull(key),
+                new Value(ValueType.LITERAL, Objects.requireNonNull(properties.getProperty(key)))));
+        }
+    }
+
+    /**
+     * Returns a {@link Set} view of the mappings contained in this map. The set is backed by the map, so changes to the
+     * map are reflected in the set, and vice-versa.
+     *
+     * @return a set view of the mappings contained in this map.
+     */
+    public Set<Map.Entry<String, Value>> entrySet() {
+        return m_map.entrySet();
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        final DerivableProperties other = (DerivableProperties)obj;
+        return Objects.equals(m_defaults, other.m_defaults) && m_map.equals(other.m_map);
+    }
+
+    /**
+     * Gets the value type and raw value of the property with the specified key.
+     *
+     * @param key the property key to look for.
+     * @return a {@link Value} object, or {@code null} if the property is not found.
+     */
+    public Value getDerivableProperty(final String key) {
+        final Value derivablePropertyValue = m_map.get(key);
+        return derivablePropertyValue == null && m_defaults != null ? m_defaults.getDerivableProperty(key)
+            : derivablePropertyValue;
+    }
+
+    /**
+     * Gets a persistent set of the literal and derived properties from this set.
+     *
+     * @param variableContext the provider of the currently available variables.
+     * @return a {@link Properties} object.
+     * @throws NullPointerException if {@code variableContext} is {@code null}.
+     */
+    public Properties getDerivedProperties(final VariableContext variableContext) {
+        return getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(m_defaults, m_map);
+    }
+
+    /**
+     * Reads a derivable property list from a character stream.
+     *
+     * @param reader the input character stream.
+     * @throws IOException if an error occurred reading from the character stream.
+     * @see Properties#load(Reader)
+     */
+    public void load(final Reader reader) throws IOException {
+        final Properties properties = new Properties();
+        properties.load(reader);
+        for (final Map.Entry<Object, Object> entry : properties.entrySet()) {
+            final Object keyObject = entry.getKey();
+            if (!(keyObject instanceof String)) {
+                continue;
+            }
+            final Object valueObject = entry.getValue();
+            if (!(valueObject instanceof String)) {
+                continue;
+            }
+            final String key = (String)keyObject;
+            final int index = key.lastIndexOf('(');
+            if (index == -1) {
+                continue;
+            }
+            final int keyLength = key.length();
+            final int valueTypeIndex = index + 1;
+            if (valueTypeIndex == keyLength) {
+                continue;
+            }
+            final String valueTypeName = key.substring(valueTypeIndex, keyLength - 1);
+            final ValueType type;
+            try {
+                type = ValueType.valueOf(valueTypeName);
+            } catch (final IllegalArgumentException exception) {
+                continue;
+            }
+            m_map.put(key.substring(0, index), new Value(type, (String)valueObject));
+        }
+    }
+
+    /**
+     * Maps the key to the derivable value defined by the value type and raw value.
+     *
+     * @param key the key to be placed into this property list.
+     * @param type the derivable type corresponding to {@code key}.
+     * @param value the value corresponding to {@code key}.
+     * @return the previous value of the specified key in this property list, or {@code null} if it did not have one.
+     */
+    public Value setDerivableProperty(final String key, final ValueType type, final String value) {
+        return m_map.put(Objects.requireNonNull(key, "key"), new Value(type, value));
+    }
+
+    /**
+     * Gets the number of keys.
+     *
+     * @return the number of property keys.
+     */
+    public int size() {
+        return m_map.size();
+    }
+
+    /**
+     * Writes this derivable property list to a character stream.
+     *
+     * @param writer the output character stream.
+     * @throws IOException if an error occurred writing to the character stream.
+     * @see Properties#store(Writer, String)
+     */
+    public void store(final Writer writer) throws IOException {
+        final Properties properties = new Properties();
+        m_map.forEach((key, value) -> properties.setProperty(key + '(' + value.getType() + ')', value.getValue()));
+        properties.store(writer, null);
+    }
+
+    /**
+     * Validates the properties in this set.
+     *
+     * @param variableContext the provider of the currently available variables.
+     * @param includingExternalResources whether to validate values whose derivation requires external resources.
+     * @throws IllegalStateException if any of the tested values cannot be derived.
+     * @throws NullPointerException if {@code variableContext} is {@code null}.
+     * @see #INCLUDING_EXTERNAL_RESOURCES
+     */
+    public void validate(final VariableContext variableContext, final boolean includingExternalResources) {
+        getDerivedProperties(variableContext, includingExternalResources);
+    }
+
+    private Properties getDerivedProperties(final VariableContext variableContext,
+        final boolean includingExternalResources) {
+        Objects.requireNonNull(variableContext, "variableContext");
+        final DerivableProperties defaults = m_defaults;
+        final Properties properties = new Properties(
+            defaults == null ? null : defaults.getDerivedProperties(variableContext, includingExternalResources));
+        for (final Map.Entry<String, Value> entry : m_map.entrySet()) {
+            final Value propertyValue = entry.getValue();
+            final String rawValue = propertyValue.getValue();
+            final String value;
+            try {
+                final ValueType valueType = propertyValue.getType();
+                switch (valueType) {
+                    case CONTEXT_PROPERTY:
+                        value = ContextProperties.extractContextProperty(rawValue);
+                        if (value == null) {
+                            throw new IllegalStateException(
+                                "No value for context property is available: \"" + rawValue + '"');
+                        }
+                        break;
+                    case CREDENTIALS_LOGIN:
+                    case CREDENTIALS_PASSWORD:
+                        if (!includingExternalResources) {
+                            continue;
+                        }
+                        final ICredentials credentials = variableContext.getCredentials(rawValue);
+                        if (credentials == null) {
+                            throw new IllegalStateException("Credentials are not available: \"" + rawValue + '"');
+                        }
+                        if (valueType == ValueType.CREDENTIALS_LOGIN) {
+                            value = credentials.getLogin();
+                            if (value == null) {
+                                throw new IllegalStateException("Login name is not available: \"" + rawValue + '"');
+                            }
+                        } else {
+                            value = variableContext.getCredentials(rawValue).getPassword();
+                            if (value == null) {
+                                throw new IllegalStateException("Password is not available: \"" + rawValue + '"');
+                            }
+                        }
+                        break;
+                    case FLOW_VARIABLE:
+                        if (!includingExternalResources) {
+                            continue;
+                        }
+                        final FlowVariable flowVariable = variableContext.getInputFlowVariables().get(rawValue);
+                        if (flowVariable == null) {
+                            throw new IllegalStateException("Flow variable not found: \"" + rawValue + '"');
+                        }
+                        value = flowVariable.getValueAsString();
+                        break;
+                    case LITERAL:
+                        value = rawValue;
+                        break;
+                    case LOCAL_URL:
+                        final File file = FileUtil.getFileFromURL(new URL(rawValue));
+                        if (file == null) {
+                            throw new IllegalStateException("Invalid KNIME URL: \"" + rawValue + '"');
+                        }
+                        value = file.getPath();
+                        break;
+                    default:
+                        throw new IllegalStateException("Unhandled property value type: " + propertyValue.getType());
+                }
+            } catch (IllegalArgumentException | IOException exception) {
+                throw new IllegalStateException(exception.getMessage(), exception);
+            }
+            properties.setProperty(entry.getKey(), value);
+        }
+        return properties;
+    }
+
+}

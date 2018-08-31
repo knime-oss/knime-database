@@ -44,20 +44,16 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Mar 5, 2018 (Noemi_Balassa): created
+ *   Aug 09, 2018 (Noemi_Balassa): created
  */
 package org.knime.database.node.component;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Objects;
-import java.util.Properties;
-import java.util.stream.Collectors;
 
-import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
+
+import org.knime.database.util.DerivableProperties.Value;
 
 /**
  * {@link TableModel} implementation for tables that contain a dynamic amount of rows with editable property keys and
@@ -66,15 +62,20 @@ import javax.swing.table.TableModel;
  * @author Noemi Balassa
  * @author Viktor Buria
  */
-public class PropertiesTableModel extends AbstractTableModel {
-    private static class TableRowData implements Comparable<TableRowData> {
-        private String m_name;
+public class PropertiesTableModel extends AbstractPropertiesTableModel<PropertiesTableModel.TableRowData> {
+    /**
+     * Row data with an editable property key and value.
+     *
+     * @author Noemi Balassa
+     */
+    static class TableRowData implements AbstractPropertiesTableModel.TableRowData<TableRowData> {
+        private String m_key;
 
         private String m_value;
 
         /**
-         * Constructs a {@link TableRowData} object with an {@linkplain String#isEmpty() empty} {@linkplain #getName()
-         * name} and {@linkplain #getValue() value}.
+         * Constructs a {@link TableRowData} object with an {@linkplain String#isEmpty() empty} {@linkplain #getKey()
+         * key} and {@linkplain #getValue() value}.
          */
         TableRowData() {
             this("", "");
@@ -83,38 +84,49 @@ public class PropertiesTableModel extends AbstractTableModel {
         /**
          * Constructs a {@link TableRowData} object with the specified name and value.
          *
-         * @param name the name of the row.
+         * @param key the key value of the row.
          * @param value the value of the row.
          */
-        TableRowData(final String name, final String value) {
-            this.m_name = Objects.requireNonNull(name, "name");
+        TableRowData(final String key, final String value) {
+            this.m_key = Objects.requireNonNull(key, "key");
             this.m_value = Objects.requireNonNull(value, "value");
         }
 
-        public String getName() {
-            return m_name;
+        @Override
+        public Object getKey() {
+            final String key = m_key;
+            return key.isEmpty() ? EMPTY_CELL_DATA : key;
         }
 
-        public void setName(final String name) {
-            m_name = name;
+        @Override
+        public String getStringKey() {
+            return m_key;
         }
 
-        public String getValue() {
+        @Override
+        public String getStringValue() {
             return m_value;
         }
 
+        @Override
+        public Object getValue() {
+            final String value = m_value;
+            return value.isEmpty() ? EMPTY_CELL_DATA : value;
+        }
+
+        @Override
+        public void setKey(final String key) {
+            m_key = key;
+        }
+
+        @Override
         public void setValue(final String value) {
             m_value = value;
         }
 
         @Override
-        public int compareTo(final TableRowData otherData) {
-            return m_name.compareTo(otherData.getName());
-        }
-
-        @Override
         public int hashCode() {
-            return Objects.hash(m_name, m_value);
+            return Objects.hash(m_key, m_value);
         }
 
         @Override
@@ -122,212 +134,51 @@ public class PropertiesTableModel extends AbstractTableModel {
             if (this == obj) {
                 return true;
             }
-            if (obj == null) {
-                return false;
-            }
-            if (getClass() != obj.getClass()) {
+            if (obj == null || getClass() != obj.getClass()) {
                 return false;
             }
             final TableRowData other = (TableRowData)obj;
-            if (m_name == null) {
-                if (other.m_name != null) {
-                    return false;
-                }
-            } else if (!m_name.equals(other.m_name)) {
-                return false;
-            }
-            if (m_value == null) {
-                if (other.m_value != null) {
-                    return false;
-                }
-            } else if (!m_value.equals(other.m_value)) {
-                return false;
-            }
-            return true;
+            return Objects.equals(m_key, other.m_key) && Objects.equals(m_value, other.m_value);
         }
 
         @Override
         public String toString() {
-            return "TableRowData [m_name=" + m_name + ", m_value=" + m_value + "]";
+            return "TableRowData [m_key=" + m_key + ", m_value=" + m_value + "]";
         }
     }
 
     private static final long serialVersionUID = 8250685292520666528L;
 
-    private static final int INDEX_COLUMN_NAME = 0;
+    private static final String[] COLUMN_NAMES = {"Name", "Value"};
+
+    private static final int NO_TYPE_COLUMN = -1;
 
     private static final int INDEX_COLUMN_VALUE = 1;
 
-    private static final String[] COLUMN_NAMES = {"Name", "Value"};
-
-    private static final Class<?>[] COLUMN_TYPES = new Class[]{String.class, String.class};
-
-    private static final int COUNT_COLUMNS = COLUMN_NAMES.length;
-
-    private List<TableRowData> m_rows = new ArrayList<>();
-
     /**
-     * Adds an empty row to the end of the table.
+     * Constructs a {@link PropertiesTableModel}.
      */
-    public void appendEmptyRow() {
-        final int rowIndex = m_rows.size();
-        m_rows.add(new TableRowData());
-        fireTableRowsInserted(rowIndex, rowIndex);
+    public PropertiesTableModel() {
+        super(COLUMN_NAMES, NO_TYPE_COLUMN, INDEX_COLUMN_VALUE);
     }
 
     @Override
-    public Class<?> getColumnClass(final int column) {
-        return COLUMN_TYPES[column];
+    TableRowData createDerivableRow(final Entry<String, Value> entry) {
+        throw new UnsupportedOperationException("This table model does not support derivable properties.");
     }
 
     @Override
-    public int getColumnCount() {
-        return COUNT_COLUMNS;
+    TableRowData createEmptyRow() {
+        return new TableRowData();
     }
 
     @Override
-    public String getColumnName(final int column) {
-        return COLUMN_NAMES[column];
-    }
-
-    /**
-     * Gets the table data as a map.
-     *
-     * @return the table data as a map.
-     */
-    public Map<String, String> getMap() {
-        return m_rows.stream().collect(Collectors.toMap(TableRowData::getName, TableRowData::getValue, (oldValue,
-            newValue) -> {
-            throw new IllegalStateException("Multiple values are present for the same key.");
-        }));
-    }
-
-    /**
-     * Gets the table data as a {@link Properties} object.
-     *
-     * @return the table data as a {@link Properties} object.
-     */
-    public Properties getProperties() {
-        final Properties properties = new Properties();
-        for (final TableRowData row : m_rows) {
-            final String key = row.getName();
-            if (properties.setProperty(key, row.getValue()) != null) {
-                // The values are omitted to avoid leaking confidential information.
-                throw new IllegalStateException(String.format("Multiple values are present for key \"%s\".", key));
-            }
-        }
-        return properties;
-    }
-
-    /**
-     * Gets the index of last row.
-     *
-     * @return the last row's index.
-     */
-    public int getLastRowIndex() {
-        return m_rows.size() - 1;
+    TableRowData createRow(final Entry<String, String> entry) {
+        return new TableRowData(entry.getKey(), entry.getValue());
     }
 
     @Override
-    public int getRowCount() {
-        return m_rows.size();
-    }
-
-    @Override
-    public Object getValueAt(final int row, final int column) {
-        final TableRowData rowData = m_rows.get(row);
-        switch (column) {
-            case INDEX_COLUMN_NAME:
-                return rowData.getName();
-            case INDEX_COLUMN_VALUE:
-                return rowData.getValue();
-            default:
-                throw illegalColumnIndexArgumentException(column);
-        }
-    }
-
-    @Override
-    public boolean isCellEditable(final int row, final int column) {
-        return true;
-    }
-
-    /**
-     * Removes the specified rows.
-     *
-     * @param selectedRows the indices of the rows to remove.
-     */
-    public void removeRows(final int[] selectedRows) {
-        for (int i = selectedRows.length - 1; i >= 0; i--) {
-            m_rows.remove(selectedRows[i]);
-        }
-        fireTableDataChanged();
-    }
-
-    /**
-     * Sets the table data from a map.
-     *
-     * @param map the map that contains the data to set.
-     */
-    public void setMap(final Map<String, String> map) {
-        final List<TableRowData> rows = map.entrySet().stream().map(entry -> new TableRowData(entry.getKey(), entry
-            .getValue())).collect(Collectors.toList());
-        Collections.sort(rows);
-        m_rows = rows;
-    }
-
-    /**
-     * Sets the table data from a {@link Properties} object.
-     *
-     * @param properties the {@link Properties} object that contains the data to set.
-     */
-    public void setProperties(final Properties properties) {
-        Objects.requireNonNull(properties, "properties");
-        final List<TableRowData> rows = new ArrayList<>(properties.size());
-        for (final Map.Entry<Object, Object> entry : properties.entrySet()) {
-            final Object name = entry.getKey();
-            final Object value = entry.getValue();
-            if (name instanceof String && value instanceof String) {
-                rows.add(new TableRowData((String)name, (String)value));
-            } else {
-                throw new IllegalArgumentException("properties contains non-String key or value.");
-            }
-        }
-        Collections.sort(rows);
-        m_rows = rows;
-        fireTableDataChanged();
-    }
-
-    @Override
-    public void setValueAt(final Object value, final int row, final int column) {
-        Objects.requireNonNull(value, "value");
-        final TableRowData rowData = m_rows.get(row);
-        switch (column) {
-            case INDEX_COLUMN_NAME:
-                rowData.setName(processInputValue(value.toString()));
-                break;
-            case INDEX_COLUMN_VALUE:
-                rowData.setValue(processInputValue(value.toString()));
-                break;
-            default:
-                throw illegalColumnIndexArgumentException(column);
-        }
-    }
-
-    /**
-     * Processes a value before it is set as a property's name or value.
-     * <p>
-     * The default implementation {@linkplain String#trim() trims} the value.
-     * </p>
-     *
-     * @param value the {@linkplain String string} value to process.
-     * @return the processed value.
-     */
-    protected String processInputValue(final String value) {
-        return value.trim();
-    }
-
-    private IllegalArgumentException illegalColumnIndexArgumentException(final int column) {
-        final String message = String.format("Column index %s is out of range [0:%s)", column, getColumnCount());
-        return new IllegalArgumentException(message);
+    TableRowData createRow(final String key, final String value) {
+        return new TableRowData(key, value);
     }
 }

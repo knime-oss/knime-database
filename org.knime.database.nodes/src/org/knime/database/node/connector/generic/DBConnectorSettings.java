@@ -53,11 +53,11 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.database.VariableContext;
 import org.knime.database.node.connector.DBSessionSettings;
 
 /**
- * DTO to exchange the settings between the {@link DBConnectorNodeDialog} and the {@link DBConnectorNodeModel}
- * entities.
+ * DTO to exchange the settings between the {@link DBConnectorNodeDialog} and the {@link DBConnectorNodeModel} entities.
  *
  * @author Viktor Buria
  */
@@ -88,8 +88,9 @@ class DBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.validateSettings(settings);
+    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
+        final boolean includingExternalResources) throws InvalidSettingsException {
+        super.validateSettings(settings, variableContext, includingExternalResources);
         m_authentication.validateSettings(settings);
     }
 

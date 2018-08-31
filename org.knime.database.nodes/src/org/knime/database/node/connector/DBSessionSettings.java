@@ -63,18 +63,19 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
+import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.component.attribute.Attributes;
 
 /**
@@ -82,7 +83,7 @@ import org.knime.database.node.component.attribute.Attributes;
  *
  * @author Viktor Buria
  */
-public class DBSessionSettings implements DBNodeConfig {
+public class DBSessionSettings {
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -219,7 +220,11 @@ public class DBSessionSettings implements DBNodeConfig {
 
     //************************* Save, Validate & Load Settings *************************
 
-    @Override
+    /**
+     * Saves settings into the {@link NodeSettings}.
+     *
+     * @param settings the {@link NodeSettings} object
+     */
     public void saveSettingsTo(final NodeSettingsWO settings) {
         final ConfigWO sessionInfoConfig = settings.addConfig(CONFIG_SESSION_INFO);
         sessionInfoConfig.addString(KEY_DB_TYPE, m_dbType);
@@ -229,23 +234,32 @@ public class DBSessionSettings implements DBNodeConfig {
         Attributes.saveAttributeValues(m_attributeValues, sessionInfoConfig.addConfig(CONFIG_ATTRIBUTES));
     }
 
-    @Override
-    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
+    /**
+     * Validates settings before loading from the {@link NodeSettings}.
+     *
+     * @param settings the {@link NodeSettings} object
+     * @param variableContext the provider of the currently available variables.
+     * @param includingExternalResources whether to validate property values whose derivation requires external
+     *            resources.
+     * @throws InvalidSettingsException if the settings are invalid
+     */
+    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
+        final boolean includingExternalResources) throws InvalidSettingsException {
         final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBType(sessionInfoConfig.getString(KEY_DB_TYPE));
-        sessionSettings.setDialect(sessionInfoConfig.getString(KEY_DB_DIALECT));
-        sessionSettings.setDriver(sessionInfoConfig.getString(KEY_DB_DRIVER));
-        sessionSettings.setDBUrl(sessionInfoConfig.getString(KEY_DB_URL));
-        sessionSettings.validate();
+        sessionSettings.loadSettingsFrom(settings);
+        sessionSettings.validate(variableContext, includingExternalResources);
     }
 
     /**
      * Validates these database session settings.
      *
+     * @param variableContext the provider of the currently available variables.
+     * @param includingExternalResources whether to validate property values whose derivation requires external
+     *            resources.
      * @throws InvalidSettingsException if the database settings are invalid
      */
-    public void validate() throws InvalidSettingsException {
+    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
+        throws InvalidSettingsException {
         final String dbTypeId = StringUtils.stripToEmpty(m_dbType);
         final Optional<DBType> dbType =
             dbTypeId.isEmpty() ? Optional.empty() : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId);
@@ -267,10 +281,27 @@ public class DBSessionSettings implements DBNodeConfig {
         if (StringUtils.isBlank(m_dbUrl)) {
             throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
         }
+
+        Attributes.validate(m_attributeValues, variableContext, includingExternalResources);
     }
 
-    @Override
+    /**
+     * Loads validated settings from the {@link NodeSettings}.
+     *
+     * @param settings the {@link NodeSettings} object
+     * @throws InvalidSettingsException if the settings are invalid
+     */
     public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        loadSettingsFrom(settings);
+    }
+
+    /**
+     * Loads settings from a {@link NodeSettingsRO} object.
+     *
+     * @param settings the {@link NodeSettingsRO} object to load settings from.
+     * @throws InvalidSettingsException if any of the settings keys is not available or a setting is invalid.
+     */
+    protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
         m_dbType = sessionInfoConfig.getString(KEY_DB_TYPE);
         m_dialect = sessionInfoConfig.getString(KEY_DB_DIALECT);

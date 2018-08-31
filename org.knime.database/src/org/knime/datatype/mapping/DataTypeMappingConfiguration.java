@@ -79,9 +79,9 @@ import org.knime.core.node.InvalidSettingsException;
  */
 public class DataTypeMappingConfiguration<X> {
     /**
-     * A data type mapping rules.
+     * A data type mapping rule.
      *
-     * @author Noemi_Balassa
+     * @author Noemi Balassa
      */
     public class Rule {
         private final String m_columnName;

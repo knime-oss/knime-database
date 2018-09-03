@@ -65,6 +65,21 @@ import org.knime.database.driver.DBDriverDefinition;
 public interface DBSessionInformation extends DBTypeProvider {
 
     /**
+     * Message for when no information is available.
+     */
+    String HTML_NO_DATA = "<html><body><strong>No Session Information Available</strong></body></html>";
+
+    /**
+     * Gets the HTML representation of a {@link DBSessionInformation}.
+     *
+     * @param sessionInformation the session information whose HTML representation to get. May be {@code null}.
+     * @return the HTML representation of {@code sessionInformation}.
+     */
+    static String toHtmlString(final DBSessionInformation sessionInformation) {
+        return sessionInformation == null ? HTML_NO_DATA : sessionInformation.toHtmlString();
+    }
+
+    /**
      * Gets the unique ID of the {@link DBSession}.
      *
      * @return the unique ID of the {@link DBSession}.
@@ -100,9 +115,10 @@ public interface DBSessionInformation extends DBTypeProvider {
     Map<String, ? extends Serializable> getAttributeValues();
 
     /**
-     * Gets a HTML containing with session information.
-     * @return a HTML containing with session information.
+     * Gets a HTML containing the data of this session information.
+     *
+     * @return a HTML containing the data of this session information.
      */
-    String getInfoHtml();
+    String toHtmlString();
 
 }

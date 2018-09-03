@@ -53,7 +53,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionParameters;
@@ -61,7 +63,6 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.database.session.view.DefaultDBSessionInformationProvider;
 
 /**
  * The default implementation of {@link DBSessionInformation}.
@@ -69,6 +70,21 @@ import org.knime.database.session.view.DefaultDBSessionInformationProvider;
  * @author Tobias Koetter
  */
 public class DefaultDBSessionInformation implements DBSessionInformation {
+
+    private static final String NOT_AVAILABLE = "n/a";
+
+    private static <T> void appendHtmlSection(final StringBuilder sb, final String title, final T source,
+        final Function<T, String> stringFunction) {
+        appendHtmlSection(sb, title,
+            source == null ? null : Objects.requireNonNull(stringFunction, "stringFunction").apply(source));
+    }
+
+    // Simple key-value representation.
+    private static void appendHtmlSection(final StringBuilder sb, final String title, final String value) {
+        sb.append("<strong>").append(title).append(":</strong>&nbsp;&nbsp;");
+        sb.append("<code>").append(StringUtils.isNotBlank(value) ? value : NOT_AVAILABLE).append("</code>");
+        sb.append("<br/><br/>");
+    }
 
     private final DBType m_type;
 
@@ -151,9 +167,18 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     }
 
     @Override
-    public String getInfoHtml() {
-        return new DefaultDBSessionInformationProvider(this).getInfoHtml();
+    public String toHtmlString() {
+        final StringBuilder sb = new StringBuilder("<html><body>");
+        appendHtmlSection(sb, "Database Type", getDBType(), DBType::getName);
+        appendHtmlSection(sb, "Database URL", getConnectionParameters(), DBConnectionParameters::getJdbcUrl);
+        return sb.append("</body></html>").toString();
     }
 
+    @Override
+    public String toString() {
+        return "DefaultDBSessionInformation(id=" + m_id + ", dbType=" + m_type + ", driverDefinition="
+            + m_driverDefinition + ", connectionParameters=" + m_connectionParameters + ", dialectId=" + m_dialectId
+            + ", attributeValues=" + m_attributeValues + ')';
+    }
 
 }

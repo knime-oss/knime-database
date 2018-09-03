@@ -56,6 +56,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBType;
 import org.knime.database.VariableContext;
@@ -87,6 +88,8 @@ import org.knime.database.session.DBSessionReference;
  * @author Tobias Koetter
  */
 public class DefaultDBSession implements CloseableDBSession {
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBSession.class);
+
     private final Map<Class<?>, Object> m_agents = new ConcurrentHashMap<>();
 
     private final DBAggregationFunctionSet m_aggregationFunctions;
@@ -108,8 +111,7 @@ public class DefaultDBSession implements CloseableDBSession {
      * @param variableContext the provider of the currently available variables.
      */
     DefaultDBSession(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
-        Objects.requireNonNull(sessionInfo, "sessionInfo");
-        m_sessionInfo = sessionInfo;
+        m_sessionInfo = Objects.requireNonNull(sessionInfo, "sessionInfo");
 
         final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
         final DBDriverWrapper driverWrapper =
@@ -143,6 +145,8 @@ public class DefaultDBSession implements CloseableDBSession {
         m_attributeValues = attributeValueRepositoryBuilder.build();
 
         m_initialized = true;
+
+        LOGGER.debugWithFormat("Attributes of database session %s: %s", sessionInfo.getID(), m_attributeValues);
     }
 
     @Override

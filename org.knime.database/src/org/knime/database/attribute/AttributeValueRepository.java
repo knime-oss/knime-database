@@ -263,6 +263,11 @@ public class AttributeValueRepository implements Serializable {
         return convertedValue;
     }
 
+    @Override
+    public String toString() {
+        return "AttributeValueRepository(attributes=" + m_attributes + ", values=" + m_values + ')';
+    }
+
     @SuppressWarnings("unchecked") // It is checked.
     private <T extends Serializable> Attribute<? extends T> getKnownAttribute(final Attribute<T> attribute) {
         final Attribute<?> foundAttribute = m_attributes.get(attribute.getId());

@@ -118,6 +118,6 @@ public abstract class AbstractDBSessionPortObject {
      * @return {@link DBSessionInformationView}
      */
     protected DBSessionInformationView getDBSessionInfoView() {
-        return new DBSessionInformationView(getDBSession().getSessionInformation().getInfoHtml());
+        return new DBSessionInformationView(getDBSession().getSessionInformation().toHtmlString());
     }
 }

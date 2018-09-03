@@ -391,6 +391,11 @@ public class DerivableProperties implements Serializable {
         properties.store(writer, null);
     }
 
+    @Override
+    public String toString() {
+        return "DerivableProperties(map=" + m_map + ", defaults=" + m_defaults + ')';
+    }
+
     /**
      * Validates the properties in this set.
      *

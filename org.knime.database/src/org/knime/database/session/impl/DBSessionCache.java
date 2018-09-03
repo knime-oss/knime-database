@@ -107,6 +107,7 @@ public final class DBSessionCache {
      */
     public DBSession getOrCreate(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
         return get(sessionInfo.getID()).orElseGet(() -> {
+            LOGGER.debugWithFormat("New database session: %s", sessionInfo);
             final DBSession session = DBSessionFactory.create(sessionInfo, variableContext);
             m_cache.put(session.getID(), session);
             return session;

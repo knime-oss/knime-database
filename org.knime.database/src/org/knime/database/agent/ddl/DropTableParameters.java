@@ -53,8 +53,9 @@ import java.util.Objects;
 import org.knime.database.model.impl.DefaultDBTable;
 
 /**
+ * Input parameters for the DROP database table operation.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 public class DropTableParameters {
 
@@ -65,7 +66,7 @@ public class DropTableParameters {
     private final boolean m_failIfNotExists;
 
     /**
-     * Constructor
+     * Constructs a {@link DropTableParameters} object.
      *
      * @param table table to drop
      * @param cascade <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
@@ -75,12 +76,12 @@ public class DropTableParameters {
     }
 
     /**
-     * Constructor
+     * Constructs a {@link DropTableParameters} object with the {@code failIfNotExists} option.
      *
-     * @param table table to drop
-     * @param cascade <code>true</code> if the CASCADE option should be used to drop table, otherwise <code>false</code>
-     * @param failIfNotExists <code>true</code> if operation should FAIL when the required table does not exists,
-     *            otherwise <code>false</code>
+     * @param table the table definition to apply DROP operation
+     * @param cascade {@code true} if the CASCADE option should be used to drop table, otherwise {@code false}
+     * @param failIfNotExists {@code true} if operation should {@code FAIL} when the required table does not exists,
+     *            otherwise {@code false}
      */
     public DropTableParameters(final DefaultDBTable table, final boolean cascade, final boolean failIfNotExists) {
         Objects.requireNonNull(table);
@@ -90,22 +91,27 @@ public class DropTableParameters {
     }
 
     /**
-     * @return table to drop
+     * Gets the database table.
+     *
+     * @return the {@link DefaultDBTable} object
      */
     public DefaultDBTable getTable() {
         return m_table;
     }
 
     /**
-     * @return <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
+     * Gets {@code true} if the CASCADE option should be used to DROP table, otherwise {@code true}.
+     *
+     * @return a boolean flag for the <em>CASCADE</em> option
      */
     public boolean isCascade() {
         return m_cascade;
     }
 
     /**
-     * @return <code>true</code> if operation should FAIL when the required table does not exists, otherwise
-     *         <code>false</code>
+     * Gets {@code true} if operation should FAIL when the required table does not exists, otherwise {@code false}.
+     *
+     * @return a boolean flag for the <em>fail if not exists</em> option
      */
     public boolean isFailIfNotExists() {
         return m_failIfNotExists;

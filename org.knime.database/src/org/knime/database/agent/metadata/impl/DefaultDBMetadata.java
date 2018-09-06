@@ -71,7 +71,7 @@ public class DefaultDBMetadata implements DBMetadata {
     /**
      * Get the schemas data with table and views includes and set the database name
      *
-     * @return list of @{DBSchema}
+     * @return list of {@link DBSchema}
      * @throws SQLException
      * @throws CanceledExecutionException
      */
@@ -108,7 +108,7 @@ public class DefaultDBMetadata implements DBMetadata {
      *
      * @param schemaName
      * @param dbMetaData
-     * @return list of @{DBColumnContainer}
+     * @return list of {@link DBColumnContainer}
      * @throws SQLException
      * @throws CanceledExecutionException
      */
@@ -144,7 +144,7 @@ public class DefaultDBMetadata implements DBMetadata {
      *
      * @param catalogName
      * @param dbMetaData
-     * @return list of @{DBColumnContainer}
+     * @return list of {@link DBColumnContainer}
      * @throws SQLException
      * @throws CanceledExecutionException
      */

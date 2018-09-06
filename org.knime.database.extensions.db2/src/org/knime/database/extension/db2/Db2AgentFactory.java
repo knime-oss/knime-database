@@ -20,14 +20,17 @@ package org.knime.database.extension.db2;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.Db2DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.session.DBSession;
 
 /**
- * {@linkplain DBAgentFactory Agent factory} for the Db2 database.
+ * {@linkplain DBAgentFactory Agent factory} for the IMB Db2 database.
  *
  * @author Mor Kalla
  */
@@ -48,6 +51,11 @@ public class Db2AgentFactory extends AbstractDBAgentFactory {
     public Db2AgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new Db2DBSampling(parameters.getSession()));
+        putCreator(DBStructureManipulator.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
+                session.getDialect(), new Db2DBCreateTableTypeMapping());
+        });
     }
 
 }

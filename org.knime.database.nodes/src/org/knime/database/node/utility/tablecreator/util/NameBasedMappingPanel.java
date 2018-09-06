@@ -61,8 +61,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
-import org.knime.core.data.def.StringCell;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 
 /**
  * Panel used to map columns to SQL data types based on the name of the columns.
@@ -81,7 +80,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
     private SQLTypeCellEditor m_sqlTypeEditor;
 
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
 
     /**
      * Creates a new instance of NameBasedMappingPanel.
@@ -142,18 +141,19 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
     @Override
     protected RowElement createRowElement() {
-        final SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
+        final SQLType defaultType = m_dbCreateTableTypeMapping.getDefaultType();
+        final String defaultTypeString = m_dbCreateTableTypeMapping.getType(defaultType);
 
         return new NameBasedMappingElement(NameBasedMappingElement.DEFAULT_NAME_PATTERN,
-            NameBasedMappingElement.DEFAULT_IS_REGEX, sqlType.getName().toLowerCase(),
+            NameBasedMappingElement.DEFAULT_IS_REGEX, new SQLTypeUI(defaultType, defaultTypeString),
             NameBasedMappingElement.DEFAULT_NOT_NULL);
     }
 
     @Override
-    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
         final String dbType) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-        super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
+        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
+        super.onLoadAndSetDBCreateTableTypeMapping(dbCreateTableTypeMapping, dbType);
     }
 
     @Override
@@ -185,7 +185,8 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
         final Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
             final NameBasedMappingElement elem = (NameBasedMappingElement)getTableModel().getElement(i);
-            final String type = elem.getSqlType();
+            //TODO check this
+            final String type = elem.getSqlType().toString();
             List<Integer> indices = typeRowIdxMapping.get(type);
             if (indices == null) {
                 indices = new ArrayList<>();

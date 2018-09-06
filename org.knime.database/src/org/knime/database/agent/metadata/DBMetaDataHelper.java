@@ -92,10 +92,10 @@ public final class DBMetaDataHelper {
     /**
      * Adds new column into an existing data table specification.
      *
-     * @param spec the given @{link DataTableSpec}
+     * @param spec the given {@link DataTableSpec}
      * @param columnName the new column's name
      * @param type the new column's type
-     * @return the given @{link DataTableSpec} with the new column
+     * @return the given {@link DataTableSpec} with the new column
      */
     public static DataTableSpec addNewColumnToTableSpec(final DataTableSpec spec, final String columnName,
         final DataType type) {
@@ -111,9 +111,9 @@ public final class DBMetaDataHelper {
 
     /**
      * Creates an array of database columns from the provided metadata.
-     *
+     *`
      * @param metaData the {@link ResultSetMetaData} object
-     * @return array of @{link DBColumn}
+     * @return array of {@link DBColumn}
      * @throws SQLException if metadata is not available
      */
     public static DBColumn[] createDBTableSpec(final ResultSetMetaData metaData) throws SQLException {

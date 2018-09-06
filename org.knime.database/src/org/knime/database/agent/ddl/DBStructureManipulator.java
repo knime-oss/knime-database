@@ -58,7 +58,7 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 
 /**
- * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as creat or
+ * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as create or
  * drop table statements.
  *
  * @author Tobias Koetter, KNIME
@@ -66,29 +66,42 @@ import org.knime.database.model.impl.DefaultDBTable;
 public interface DBStructureManipulator {
 
     /**
+     * Gets the database create table type mapping.
+     *
+     * @return the {@link DBCreateTableTypeMapping} object
+     */
+    DBCreateTableTypeMapping getDBCreateTableTypeMapping();
+
+    /**
+     * Drops a database table.
+     *
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param parameters {@link DropTableParameters} that describes the table that should be deleted
      * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
+     * @throws SQLException if any SQL exception was thrown by database
      */
     void dropTable(ExecutionMonitor executionMonitor, DropTableParameters parameters)
         throws CanceledExecutionException, SQLException;
 
     /**
+     * Creates a database table.
+     *
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param parameters {@link CreateTableParameters} contains required information to create new DB table
      * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
+     * @throws SQLException if any SQL exception was thrown by database
      */
     void createTable(ExecutionMonitor executionMonitor, CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException;
 
     /**
+     * Creates a database table by means of the "AS SELECT" statement.
+     *
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
      * @param table the {@link DefaultDBTable} that describes the table that should be created
      * @param sql the {@link SQLQuery} that should be used to create the table
      * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
+     * @throws SQLException if any SQL exception was thrown by database
      */
     void createTableAsSelect(ExecutionMonitor executionMonitor, DefaultDBTable table, SQLQuery sql)
         throws CanceledExecutionException, SQLException;

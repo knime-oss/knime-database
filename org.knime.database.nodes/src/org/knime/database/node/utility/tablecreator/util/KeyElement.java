@@ -47,7 +47,6 @@
 package org.knime.database.node.utility.tablecreator.util;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -69,9 +68,6 @@ class KeyElement extends RowElement {
     /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "Key";
 
-    /** Default primary key value. */
-    static final boolean DEFAULT_PRIMARY_KEY_VALUE = false;
-
     /** The column index of the key name in the table. */
     static final int COLUMN_IDX_KEY_NAME = 0;
 
@@ -86,6 +82,9 @@ class KeyElement extends RowElement {
 
     /** The column classes. */
     static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{String.class, String.class, Boolean.class};
+
+    /** Default primary key value. */
+    private static final boolean DEFAULT_PRIMARY_KEY_VALUE = false;
 
     private static final String CFG_KEY_NAME = "keyName";
 
@@ -204,7 +203,7 @@ class KeyElement extends RowElement {
      * @param elements the ColumnElements to convert
      * @return a list of DBColumns converted from the given ColumnElements
      */
-    private Set<DBColumn> convertColumnElementsToDBColumns(final Set<ColumnElement> elements) {
+    private static Set<DBColumn> convertColumnElementsToDBColumns(final Set<ColumnElement> elements) {
         final Set<DBColumn> columns = new LinkedHashSet<>();
         for (ColumnElement elem : elements) {
             columns.add(elem.getDBColumn());
@@ -221,16 +220,10 @@ class KeyElement extends RowElement {
         final StringBuilder builder = new StringBuilder();
 
         final List<DBColumn> columns = new ArrayList<>(getColumns());
-        Collections.sort(columns, new Comparator<DBColumn>() {
-
-            @Override
-            public int compare(final DBColumn o1, final DBColumn o2) {
-                return o1.getName().compareTo(o2.getName());
-            }
-        });
+        columns.sort(Comparator.comparing(DBColumn::getName));
 
         for (DBColumn column : columns) {
-            builder.append(column.getName() + ", "); // remove ', ' at the end of the string
+            builder.append(column.getName()).append(", "); // remove ', ' at the end of the string
         }
         final String columnsString = builder.toString();
         return columnsString.substring(0, columnsString.length() - 2);

@@ -68,7 +68,7 @@ import javax.swing.event.PopupMenuListener;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.util.StringHistory;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 
 /**
  * Cell editor used the SQL data type in the table.
@@ -104,18 +104,11 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
     /**
      * Creates a new instance of SQLTypeCellEditor.
-     */
-    SQLTypeCellEditor() {
-        this(NO_RELATED_COLUMN);
-    }
-
-    /**
-     * Creates a new instance of SQLTypeCellEditor.
      *
      * @param relatedColumn the index of the related column
      */
     SQLTypeCellEditor(final int relatedColumn) {
-        this(new JComboBox<String>(), relatedColumn);
+        this(new JComboBox<>(), relatedColumn);
     }
 
     private SQLTypeCellEditor(final JComboBox<String> comboBox, final int relatedColumn) {
@@ -133,7 +126,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
                 final Object item = comboBox.getEditor().getItem();
                 final SQLTypeUI elem = new SQLTypeUI(item.toString().trim());
                 m_table.setValueAt(elem, m_row, m_col);
-                addElement(m_relatedKey.toString(), elem);
+                addElement(m_relatedKey, elem);
             }
         });
 
@@ -159,7 +152,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     @Override
     public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
         final int row, final int column) {
-        final ComboBoxModel<SQLTypeUI> comboBoxModel = getComboboxModelForRow(table, row, value);
+        final ComboBoxModel<SQLTypeUI> comboBoxModel = getComboBoxModelForRow(table, row, value);
         @SuppressWarnings("unchecked")
         final JComboBox<SQLTypeUI> comboBox = (JComboBox<SQLTypeUI>)getComponent();
         comboBox.setModel(comboBoxModel);
@@ -170,7 +163,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         return comboBox;
     }
 
-    private ComboBoxModel<SQLTypeUI> getComboboxModelForRow(final JTable table, final int row, final Object value) {
+    private ComboBoxModel<SQLTypeUI> getComboBoxModelForRow(final JTable table, final int row, final Object value) {
         if (m_relatedColumn == NO_RELATED_COLUMN) {
             return m_comboBoxModels.get(DEFAULT_MODEL_KEY);
         }
@@ -236,29 +229,6 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     }
 
     /**
-     * Return the selected item by default key.
-     *
-     * @return the selected item
-     */
-    String getSelectedItem() {
-        validateMethod();
-        return getSelectedItem(DEFAULT_MODEL_KEY);
-    }
-
-    /**
-     * Return the selected item by key.
-     *
-     * @param modelKey the key of the model
-     * @return the selected item by key, or {@code null} if it doesn't exist
-     */
-    String getSelectedItem(final String modelKey) {
-        if (m_comboBoxModels.get(modelKey) == null) {
-            return null;
-        }
-        return m_comboBoxModels.get(modelKey).getSelectedItem().toString();
-    }
-
-    /**
      * Returns the number of elements in the list retrieved using the given key.
      *
      * @param modelKey key used to retrieve the list
@@ -311,15 +281,13 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * Loads SQL data types from StringHistory.
      *
      * @param key identifier used to get the corresponding StringHistory
-     * @param dbTypeConverterRegistry the {@link DBTypeConverterRegistry} object
+     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} object
      */
-    void loadSettings(final String key, final DBTypeConverterRegistry dbTypeConverterRegistry) {
-
+    void loadSettings(final String key, final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
         m_dbIdentifier = key;
         m_comboBoxModels.clear();
         loadItemsFromStringHistoryToModel();
-        loadItemsToModel(dbTypeConverterRegistry);
-
+        loadItemsToModel(dbCreateTableTypeMapping);
     }
 
     private void loadItemsFromStringHistoryToModel() {
@@ -331,13 +299,14 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         }
     }
 
-    private void loadItemsToModel(final DBTypeConverterRegistry dbTypeConverterRegistry) {
+    private void loadItemsToModel(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
         if (m_relatedColumn == NO_RELATED_COLUMN) {
-            final List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(dbTypeConverterRegistry.getSqlTypes());
+            final List<SQLTypeUI> sqlTypesUI =
+                mapSQLTypeToSQLTypeUI(dbCreateTableTypeMapping, dbCreateTableTypeMapping.getAllTypes());
             createNewModelOrAddItemsToExisting(DEFAULT_MODEL_KEY, sqlTypesUI);
         } else {
-            for (Entry<DataType, List<SQLType>> entry : dbTypeConverterRegistry.getSqlTypesMap().entrySet()) {
-                final List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(entry.getValue());
+            for (Entry<DataType, List<SQLType>> entry : dbCreateTableTypeMapping.getTypesMap().entrySet()) {
+                final List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(dbCreateTableTypeMapping, entry.getValue());
                 final String dataKey = entry.getKey().toString();
                 createNewModelOrAddItemsToExisting(dataKey, sqlTypesUI);
             }
@@ -366,11 +335,14 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     /**
      * Maps the {@code SQLType}s to {@code SQLTypeUI}s.
      *
+     * @param dbCreateTableTypeMapping the JDBC type mapper for the create table operation
      * @param sqlTypes the given {@link SQLType}s
      * @return the {@link SQLTypeUI}s from the given {@link SQLType}s
      */
-    public List<SQLTypeUI> mapSQLTypeToSQLTypeUI(final List<SQLType> sqlTypes) {
-        return sqlTypes.stream().map(type -> new SQLTypeUI(type)).collect(Collectors.toList());
+    private static List<SQLTypeUI> mapSQLTypeToSQLTypeUI(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
+        final List<SQLType> sqlTypes) {
+        return sqlTypes.stream().map(type -> new SQLTypeUI(type, dbCreateTableTypeMapping.getType(type)))
+            .collect(Collectors.toList());
     }
 
     /**
@@ -457,7 +429,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         if (selectedIndex == -1) {
             comboBox.addItem(newValue);
             m_table.setValueAt(newValue, m_row, m_col);
-            addElement(m_relatedKey.toString(), newValue);
+            addElement(m_relatedKey, newValue);
         } else {
             comboBox.setSelectedIndex(selectedIndex);
         }

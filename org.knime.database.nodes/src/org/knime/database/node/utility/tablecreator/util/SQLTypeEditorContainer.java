@@ -50,7 +50,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 
 /**
  * Container for the SQL type editor.
@@ -89,12 +89,12 @@ public class SQLTypeEditorContainer {
     /**
      * A helper method to load settings of SQLTypeCellEditor from StringHistory.
      *
-     * @param dbTypeConverterRegistry {@link DBTypeConverterRegistry} object
+     * @param dbCreateTableTypeMapping {@link DBCreateTableTypeMapping} object
      * @param dbType the type of the database
      */
-    public void loadSettingsForSqlEditor(final DBTypeConverterRegistry dbTypeConverterRegistry, final String dbType) {
+    public void loadSettingsForSqlEditor(final DBCreateTableTypeMapping dbCreateTableTypeMapping, final String dbType) {
         for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
-            entry.getValue().loadSettings(entry.getKey() + "_" + dbType, dbTypeConverterRegistry);
+            entry.getValue().loadSettings(entry.getKey() + "_" + dbType, dbCreateTableTypeMapping);
         }
     }
 

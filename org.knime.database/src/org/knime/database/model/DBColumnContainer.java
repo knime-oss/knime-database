@@ -65,7 +65,7 @@ public interface DBColumnContainer extends DBSchemaObject {
      * Get the columns that have already fetched before or null.
      *
      * @param executionMonitor
-     * @return an Iterable of @{DBColumn}
+     * @return an Iterable of {@link DBColumn}
      */
     Iterable<DBColumn> getStoredColumns(ExecutionMonitor executionMonitor);
 

@@ -48,8 +48,6 @@ package org.knime.database.node.utility.tablecreator.util;
 
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
-
 /**
  * Table model for columns panel.
  *
@@ -83,16 +81,13 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
         final ColumnElement elem = (ColumnElement)getElement(rowIndex);
         switch (columnIndex) {
             case ColumnElement.COLUMN_IDX_COLUMN_NAME:
-                elem.setName(value.toString());
+                elem.setColumnName(value.toString());
                 break;
             case ColumnElement.COLUMN_IDX_COLUMN_TYPE:
-                final String val = value.toString();
-                if (!StringUtils.isBlank(val)) {
-                    elem.setType(val);
-                }
+                elem.setSqlType((SQLTypeUI) value);
                 break;
             case ColumnElement.COLUMN_IDX_NOT_NULL:
-                elem.setNotNull(((Boolean)value).booleanValue());
+                elem.setNotNull((Boolean) value);
                 break;
             default:
                 break;
@@ -101,10 +96,7 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
 
     @Override
     protected boolean isEditable(final int rowIndex, final int columnIndex) {
-        if (m_config.useDynamicSettings()) {
-            return false;
-        }
-        return true;
+        return !m_config.useDynamicSettings();
     }
 
     @Override
@@ -112,9 +104,9 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
         final ColumnElement elem = (ColumnElement)getElement(rowIndex);
         switch (columnIndex) {
             case ColumnElement.COLUMN_IDX_COLUMN_NAME:
-                return elem.getName();
+                return elem.getColumnName();
             case ColumnElement.COLUMN_IDX_COLUMN_TYPE:
-                return elem.getType();
+                return elem.getSqlType().toString();
             case ColumnElement.COLUMN_IDX_NOT_NULL:
                 return elem.isNotNull();
             default:

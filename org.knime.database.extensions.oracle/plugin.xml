@@ -17,6 +17,10 @@
             dbTypes="oracle"
             factory="org.knime.database.extension.oracle.OracleAgentFactory"
             interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="oracle"
+            factory="org.knime.database.extension.oracle.OracleAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
     </extension>
 
    <!-- ********************************** DB Aggregation Functions ********************************** -->

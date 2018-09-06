@@ -53,6 +53,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -68,7 +69,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 
@@ -146,7 +147,7 @@ public class DBTableCreatorConfiguration {
 
     private DataTableSpec m_tableSpec;
 
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
 
     private SQLTypeEditorContainer m_sqlTypeEditorContainer;
 
@@ -319,7 +320,7 @@ public class DBTableCreatorConfiguration {
     /**
      * Returns the DataTableSpec instance.
      *
-     * @return the {@link DataTableSpec} instance. Can be <code>null</code>
+     * @return the {@link DataTableSpec} instance. Can be {@code null}
      */
     public DataTableSpec getTableSpec() {
         return m_tableSpec;
@@ -360,12 +361,7 @@ public class DBTableCreatorConfiguration {
      * @return the list of RowElements retrieved from the map
      */
     public List<RowElement> getRowElements(final String cfgKey) {
-        List<RowElement> elems = m_tableMap.get(cfgKey);
-        if (elems == null) {
-            elems = new ArrayList<>();
-            m_tableMap.put(cfgKey, elems);
-        }
-        return elems;
+        return m_tableMap.computeIfAbsent(cfgKey, k -> new ArrayList<>());
     }
 
     /**
@@ -378,12 +374,12 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
-     * Sets {@code DBTypeConverterRegistry}.
+     * Sets {@code DBCreateTableTypeMapping}.
      *
-     * @param dbTypeConverterRegistry the {@link DBTypeConverterRegistry} object
+     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} object
      */
-    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
+    public void setDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
+        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
     }
 
     /**
@@ -393,11 +389,7 @@ public class DBTableCreatorConfiguration {
      * @return {@code true} if the given {@link DataTableSpec} is a new one, otherwise {@code false}
      */
     public boolean isNewTableSpec(final DataTableSpec spec) {
-        if ((spec == null) || (m_tableSpec != null && m_tableSpec.equalStructure(spec))) {
-            return false;
-        }
-
-        return true;
+        return (spec != null) && (m_tableSpec == null || !m_tableSpec.equalStructure(spec));
     }
 
     /**
@@ -451,7 +443,7 @@ public class DBTableCreatorConfiguration {
      * A helper method to load settings for all SettingsModel instances.
      *
      * @param settings NodeSettingsRO instance to load from
-     * @throws InvalidSettingsException
+     * @throws InvalidSettingsException if the settings are invalid
      */
     private void loadSettingsForSettingsModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableNameSettingsModel.loadSettingsFrom(settings);
@@ -505,7 +497,7 @@ public class DBTableCreatorConfiguration {
                     boolean isFound = false;
                     for (RowElement el : getRowElements(CFG_COLUMNS_SETTINGS)) {
                         final ColumnElement colElem = (ColumnElement)el;
-                        if (dbCol.getName().equalsIgnoreCase(colElem.getName())) {
+                        if (dbCol.getName().equalsIgnoreCase(colElem.getColumnName())) {
                             columns.add(colElem);
                             isFound = true;
                             break;
@@ -587,26 +579,26 @@ public class DBTableCreatorConfiguration {
             throw new IllegalArgumentException("spec cannot be null");
         }
 
-        final List<RowElement> colElems = getRowElements(CFG_COLUMNS_SETTINGS);
-        colElems.clear();
+        final List<RowElement> columnElements = getRowElements(CFG_COLUMNS_SETTINGS);
+        columnElements.clear();
 
-        final List<RowElement> nameBasedMappingElems = getRowElements(CFG_NAME_BASED_TYPE_MAPPING);
-        final List<RowElement> knimeBasedMappingElems = getRowElements(CFG_KNIME_BASED_TYPE_MAPPING);
+        final List<RowElement> nameBasedMappingElements = getRowElements(CFG_NAME_BASED_TYPE_MAPPING);
+        final List<RowElement> knimeBasedMappingElements = getRowElements(CFG_KNIME_BASED_TYPE_MAPPING);
         for (int colIdx = 0; colIdx < spec.getNumColumns(); colIdx++) {
             final DataColumnSpec colSpec = spec.getColumnSpec(colIdx);
             final String name = colSpec.getName();
             boolean isMatched = false;
-            String type = null;
+            SQLTypeUI sqlType = null;
             boolean notNull = false;
 
             if (useDynamicSettings()) {
-                for (final RowElement el : nameBasedMappingElems) {
+                for (final RowElement el : nameBasedMappingElements) {
                     final NameBasedMappingElement elem = (NameBasedMappingElement)el;
                     final Pattern pattern =
                         PatternUtil.compile(elem.getNamePattern(), elem.isRegex(), Pattern.CASE_INSENSITIVE);
                     final Matcher matcher = pattern.matcher(name);
                     if (matcher.matches()) {
-                        type = elem.getSqlType();
+                        sqlType = elem.getSqlType();
                         notNull = elem.isNotNull();
                         isMatched = true;
                         break;
@@ -614,12 +606,12 @@ public class DBTableCreatorConfiguration {
                 }
 
                 if (!isMatched) { // No match on name-based mapping, try to look at Knime-based mapping
-                    for (final RowElement el : knimeBasedMappingElems) {
+                    for (final RowElement el : knimeBasedMappingElements) {
                         final KNIMEBasedMappingElement elem = (KNIMEBasedMappingElement)el;
                         final DataType colType = colSpec.getType();
                         final DataType elementType = elem.getKnimeType();
-                        if (elementType.equals(colType) || elementType.isASuperTypeOf(colType)) {
-                            type = elem.getSqlType().toString();
+                        if (elementType.equals(colType)) {
+                            sqlType = elem.getSqlType();
                             notNull = elem.isNotNull();
                             isMatched = true;
                             break;
@@ -629,13 +621,13 @@ public class DBTableCreatorConfiguration {
             }
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                final SQLType sqlType =
-                    m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(colSpec.getType()).getSQLType();
-                type = sqlType.getName().toLowerCase();
+                final SQLType type = m_dbCreateTableTypeMapping.getDefaultSQLTypeFromKnimeType(colSpec.getType());
+                final String sqlTypeString = m_dbCreateTableTypeMapping.getType(type);
+                sqlType = new SQLTypeUI(type, sqlTypeString);
             }
 
-            final ColumnElement elem = new ColumnElement(name, type, notNull);
-            colElems.add(elem);
+            final ColumnElement elem = new ColumnElement(name, sqlType, notNull);
+            columnElements.add(elem);
         }
 
     }
@@ -644,8 +636,8 @@ public class DBTableCreatorConfiguration {
      * A helper method to update the keys with dynamic settings if available.
      */
     public void updateKeysWithDynamicSettings() {
-        final List<RowElement> keyElems = getRowElements(CFG_KEYS_SETTINGS);
-        keyElems.clear();
+        final List<RowElement> keyElements = getRowElements(CFG_KEYS_SETTINGS);
+        keyElements.clear();
         final List<RowElement> nameBasedKeyElems = getRowElements(CFG_NAME_BASED_KEYS);
         if (!nameBasedKeyElems.isEmpty()) {
             final List<RowElement> colElems = getRowElements(CFG_COLUMNS_SETTINGS);
@@ -658,7 +650,7 @@ public class DBTableCreatorConfiguration {
                     PatternUtil.compile(searchPattern, nameBasedKeyElem.isRegex(), Pattern.CASE_INSENSITIVE);
                 for (final RowElement re : colElems) {
                     final ColumnElement colElem = (ColumnElement)re;
-                    final Matcher m = pattern.matcher(colElem.getName());
+                    final Matcher m = pattern.matcher(colElem.getColumnName());
                     if (m.matches()) {
                         columns.add(colElem);
                     }
@@ -669,7 +661,50 @@ public class DBTableCreatorConfiguration {
                     final String keyName = nameBasedKeyElem.getKeyName();
                     final boolean primaryKey = nameBasedKeyElem.isPrimaryKey();
                     final KeyElement newElem = new KeyElement(keyName, columns, primaryKey);
-                    keyElems.add(newElem);
+                    keyElements.add(newElem);
+                }
+            }
+        }
+    }
+
+    /**
+     * Updates SQL types according to table creator mapping.
+     *
+     * @return the optional message that contains column type changes
+     */
+    public Optional<String> updateSQLTypes() {
+        final Map<String, String> changedColumns = new HashMap<>();
+
+        replaceColumns(changedColumns, m_tableMap.get(CFG_COLUMNS_SETTINGS));
+        replaceColumns(changedColumns, m_tableMap.get(CFG_NAME_BASED_TYPE_MAPPING));
+        replaceColumns(changedColumns, m_tableMap.get(CFG_KNIME_BASED_TYPE_MAPPING));
+
+        if (!changedColumns.isEmpty()) {
+
+            final StringBuilder message = new StringBuilder("Type changes: \n");
+            for (Entry<String, String> entry : changedColumns.entrySet()) {
+                message.append(entry.getKey() + " -> " + entry.getValue() + "\n");
+            }
+
+            return Optional.of(message.toString());
+
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    private void replaceColumns(final Map<String, String> changedColumns, final List<RowElement> elements) {
+        for (RowElement rowElement : elements) {
+            final SQLTypeHolderElement columnElement = (SQLTypeHolderElement)rowElement;
+            final SQLTypeUI sqlTypeUI = columnElement.getSqlType();
+            if (!sqlTypeUI.isManuallyAdded()) {
+                final SQLType type = sqlTypeUI.getSqlType().get();
+                final String oldType = sqlTypeUI.toString();
+                final String newType = m_dbCreateTableTypeMapping.getType(type);
+
+                if (!oldType.equals(newType)) {
+                    columnElement.setSqlType(new SQLTypeUI(type, newType));
+                    changedColumns.put(oldType, newType);
                 }
             }
         }

@@ -21,8 +21,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentString;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.utility.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
@@ -84,12 +84,12 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         m_dynamicTypePanel = createDynamicPanel();
         m_nameBasedKeysPanel = new NameBasedKeysPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_KEYS, m_config);
 
-        final JTabbedPane tabs = createTabbedPane(m_panel);
+        final JTabbedPane tabs = createTabbedPane();
         m_panel.add(tabs);
         super.addTab("Table Creator Settings", m_panel);
     }
 
-    private JTabbedPane createTabbedPane(final JPanel panel) {
+    private JTabbedPane createTabbedPane() {
         final JTabbedPane tabs = new JTabbedPane();
 
         tabs.add("Settings", createTableSettingsPanel());
@@ -220,7 +220,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         addTabIfNotExists(tabbedPane, m_nameBasedKeysPanel, m_nameBasedKeysPanel.getTitle());
     }
 
-    private void addTabIfNotExists(final JTabbedPane tabbedPane, final JPanel panel, final String tabTitle) {
+    private static void addTabIfNotExists(final JTabbedPane tabbedPane, final JPanel panel, final String tabTitle) {
         final int idx = tabbedPane.indexOfComponent(panel);
         if (idx < 0) {
             tabbedPane.add(tabTitle, panel);
@@ -232,7 +232,7 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
         removeTabIfExists(tabbedPane, m_nameBasedKeysPanel);
     }
 
-    private void removeTabIfExists(final JTabbedPane tabbedPane, final JPanel panel) {
+    private static void removeTabIfExists(final JTabbedPane tabbedPane, final JPanel panel) {
         final int idx;
         idx = tabbedPane.indexOfComponent(panel);
         if (idx > -1) {
@@ -255,26 +255,27 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        throwExceptionIfTehereIsNoDatabaseConnectionSpecification(specs[0]);
+        validateInputSpec(specs[0]);
 
         final DBSessionPortObjectSpec spec = (DBSessionPortObjectSpec)specs[0];
         final DBSession session = spec.getDBSession();
-        final DBTypeConverterRegistry typeConverterRegistry = DefaultDBTypeConverterRegistry.getInstance();
         final String dbType = session.getDBType().getId();
+        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
+        final DBCreateTableTypeMapping createTableTypeMapping = structureManipulator.getDBCreateTableTypeMapping();
 
-        m_config.setDBTypeConverterRegistry(typeConverterRegistry);
+        m_config.setDBCreateTableTypeMapping(structureManipulator.getDBCreateTableTypeMapping());
 
         m_config.loadSettingsForDialog(settings, specs);
+        m_config.updateSQLTypes();
         m_additionalSQLStatementPanel.onLoad();
-        m_columnsPanel.onLoadAndSetDBTypeConverterRegistry(typeConverterRegistry, dbType);
+        m_columnsPanel.onLoadAndSetDBCreateTableTypeMapping(createTableTypeMapping, dbType);
         m_keysPanel.onLoad();
-        m_nameBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(typeConverterRegistry, dbType);
-        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeConverterRegistry(typeConverterRegistry, dbType);
+        m_nameBasedMappingPanel.onLoadAndSetDBCreateTableTypeMapping(createTableTypeMapping, dbType);
+        m_knimeTypeBasedMappingPanel.onLoadAndSetDBCreateTableTypeMapping(createTableTypeMapping, dbType);
         m_nameBasedKeysPanel.onLoad();
     }
 
-    private void throwExceptionIfTehereIsNoDatabaseConnectionSpecification(final PortObjectSpec specs)
-        throws NotConfigurableException {
+    private static void validateInputSpec(final PortObjectSpec specs) throws NotConfigurableException {
         if (specs == null) {
             throw new NotConfigurableException(
                 "Cannot open database table creator without a valid database connection");

@@ -68,7 +68,7 @@ import javax.swing.table.TableModel;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.session.DBSession;
 
 /**
@@ -105,7 +105,7 @@ abstract class AbstractTablePanel extends JPanel {
     private final DBTableCreatorConfiguration m_config;
 
     /**
-     * Creates a new instance of AbstractTablePanel.
+     * Constructs a {@link AbstractTablePanel} object.
      *
      * @param key the key of the table panel
      * @param title the title of the table panel
@@ -140,19 +140,13 @@ abstract class AbstractTablePanel extends JPanel {
 
         final JPanel buttonsPanel = new JPanel(new FlowLayout());
         m_addButton = new JButton(StringUtils.defaultIfBlank(addButtonText, TEXT_ADD_BUTTON));
-        m_addButton.addActionListener((final ActionEvent e) -> {
-            onAdd();
-        });
+        m_addButton.addActionListener((final ActionEvent e) -> onAdd());
 
         m_removeButton = new JButton(StringUtils.defaultIfBlank(removeButtonText, TEXT_REMOVE_BUTTON));
-        m_removeButton.addActionListener((final ActionEvent e) -> {
-            onRemove();
-        });
+        m_removeButton.addActionListener((final ActionEvent e) -> onRemove());
 
         m_removeAllButton = new JButton(StringUtils.defaultIfBlank(removeAllButtonText, TEXT_REMOVE_ALL_BUTTON));
-        m_removeAllButton.addActionListener((final ActionEvent e) -> {
-            onRemoveAll();
-        });
+        m_removeAllButton.addActionListener((final ActionEvent e) -> onRemoveAll());
 
         buttonsPanel.add(m_addButton);
         buttonsPanel.add(m_removeButton);
@@ -368,7 +362,7 @@ abstract class AbstractTablePanel extends JPanel {
     /**
      * Enables or disables the add button.
      *
-     * @param isEnabled <code>true</code> if the add button should be enabled, otherwise <code>false</code>
+     * @param isEnabled {@code true} if the add button should be enabled, otherwise {@code false}
      */
     public void setEnabledAddButton(final boolean isEnabled) {
         m_addButton.setEnabled(isEnabled);
@@ -377,8 +371,7 @@ abstract class AbstractTablePanel extends JPanel {
     /**
      * Enables or disables the remove and removeAll button.
      *
-     * @param isEnabled <code>true</code> if the remove and removeAll button should be enabled, otherwise
-     *            <code>false</code>
+     * @param isEnabled {@code true} if the remove and removeAll button should be enabled, otherwise {@code false}
      */
     public void setEnabledRemoveButton(final boolean isEnabled) {
         m_removeButton.setEnabled(isEnabled);
@@ -490,15 +483,16 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Actions invoked during load with @{DBTypeConverterRegistry}.
+     * Actions invoked during load with {@link DBCreateTableTypeMapping}.
      *
-     * @param dbTypeConverterRegistry the {@link DBTypeConverterRegistry} instance
+     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} instance
      * @param dbType the name of the database type from {@link DBSession}
      *
      */
-    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+    //DBCreateTableTypeMapping
+    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
         final String dbType) {
-        getConfig().getSQLTypeEditorContainer().loadSettingsForSqlEditor(dbTypeConverterRegistry, dbType);
+        getConfig().getSQLTypeEditorContainer().loadSettingsForSqlEditor(dbCreateTableTypeMapping, dbType);
         onLoad();
     }
 
@@ -517,13 +511,12 @@ abstract class AbstractTablePanel extends JPanel {
      *
      * @param menu the pop up menu to attach the menu items
      */
-    private JPopupMenu addSelectAllToMenu(final JPopupMenu menu) {
+    private void addSelectAllToMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Select all");
         item.addActionListener(e -> {
             getTable().selectAll();
         });
         menu.add(item);
-        return menu;
     }
 
     /**

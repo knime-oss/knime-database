@@ -55,7 +55,7 @@ import org.knime.core.node.NodeSettingsWO;
  *
  * @author Mor Kalla
  */
-class NameBasedMappingElement extends RowElement {
+class NameBasedMappingElement extends SQLTypeHolderElement {
 
     /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "NameBasedMapping";
@@ -91,15 +91,11 @@ class NameBasedMappingElement extends RowElement {
 
     private static final String CFG_IS_REGEX = "isRegex";
 
-    private static final String CFG_SQL_TYPE = "sqlType";
-
     private static final String CFG_NOT_NULL = "notNull";
 
     private String m_namePattern;
 
     private boolean m_isRegex;
-
-    private String m_sqlType;
 
     private boolean m_isNotNull;
 
@@ -108,15 +104,14 @@ class NameBasedMappingElement extends RowElement {
      *
      * @param namePattern name pattern of the columns used to map
      * @param isRegex true if the name pattern is regex, otherwise false
-     * @param sqlType SQL data type to be mapped to
+     * @param sqlType {@link SQLTypeUI}object to be mapped to
      * @param notNull default not null value of the generated column
      */
-    NameBasedMappingElement(final String namePattern, final boolean isRegex, final String sqlType,
+    NameBasedMappingElement(final String namePattern, final boolean isRegex, final SQLTypeUI sqlType,
         final boolean notNull) {
-        super(DEFAULT_PREFIX);
+        super(DEFAULT_PREFIX, sqlType);
         m_namePattern = namePattern;
         m_isRegex = isRegex;
-        m_sqlType = sqlType;
         m_isNotNull = notNull;
     }
 
@@ -166,24 +161,6 @@ class NameBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns the SQL data type.
-     *
-     * @return the SQL data type
-     */
-    String getSqlType() {
-        return m_sqlType;
-    }
-
-    /**
-     * Sets the SQL data type.
-     *
-     * @param sqlType the SQL data type to set
-     */
-    void setSqlType(final String sqlType) {
-        m_sqlType = sqlType;
-    }
-
-    /**
      * Returns true if the generated column cannot be null, otherwise returns false.
      *
      * @return true if the generated column cannot be null, otherwise false
@@ -206,7 +183,7 @@ class NameBasedMappingElement extends RowElement {
         try {
             m_namePattern = settings.getString(CFG_NAME_PATTERN);
             m_isRegex = settings.getBoolean(CFG_IS_REGEX);
-            m_sqlType = settings.getString(CFG_SQL_TYPE);
+            loadSqlType(settings);
             m_isNotNull = settings.getBoolean(CFG_NOT_NULL);
         } catch (InvalidSettingsException ex) {
             // Do nothing if no settings are found
@@ -217,7 +194,7 @@ class NameBasedMappingElement extends RowElement {
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addString(CFG_NAME_PATTERN, getNamePattern());
         settings.addBoolean(CFG_IS_REGEX, isRegex());
-        settings.addString(CFG_SQL_TYPE, getSqlType());
+        saveSqlType(settings);
         settings.addBoolean(CFG_NOT_NULL, isNotNull());
     }
 }

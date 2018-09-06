@@ -39,7 +39,7 @@ public class DefaultDMLStatusSender {
     private final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
 
     /**
-     * Adds a @{DMLStatusListener} to listeners.
+     * Adds a {@link DMLStatusListener} to listeners.
      *
      * @param statusListener the {@link DMLStatusListener} object to add
      */
@@ -96,7 +96,7 @@ public class DefaultDMLStatusSender {
      * Iterates through the SQL exceptions and creates a stack.
      *
      * @param sqlException the {@link SQLException} from database
-     * @return stack of @{link SQLException}s
+     * @return stack of {@link SQLException}s
      */
     protected Stack<SQLException> makeExceptionStack(final SQLException sqlException) {
 
@@ -134,7 +134,7 @@ public class DefaultDMLStatusSender {
     }
 
     /**
-     * Creates @{DMLStatus} for the current row, based on SQL exceptions.
+     * Creates {@link DMLStatus} for the current row, based on SQL exceptions.
      *
      * @param row the current data row
      * @param sqlExceptions the SQL exception stack from the original SQL exception
@@ -171,7 +171,7 @@ public class DefaultDMLStatusSender {
     /**
      * Sends the statuses to listeners.
      *
-     * @param dmlStatuses the @{DMLStatus} array to send
+     * @param dmlStatuses the {@link DMLStatus} array to send
      */
     protected void sendStatusesToListeners(final DMLStatus[] dmlStatuses) {
         for (DMLStatusListener listener : m_dmlStatusListenerList) {

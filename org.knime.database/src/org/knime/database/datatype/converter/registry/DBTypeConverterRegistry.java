@@ -73,7 +73,7 @@ public interface DBTypeConverterRegistry {
      */
     void add(KNIME2DBTypeConverterFactory... factories);
 
-    /**
+    /**DBCreateTableTypeMapping
      * @param factories the {@link DB2KNIMETypeConverterFactory} to add to the registry
      */
     void add(DB2KNIMETypeConverterFactory... factories);

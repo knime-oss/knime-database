@@ -17,11 +17,11 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -43,19 +43,17 @@ import org.mockito.junit.MockitoRule;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings({"javadoc", "boxing"})
 public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
     private static final String CREATE_TABLE_SCRIPT =
-        "CREATE TABLE PUBLIC.TEST_TABLE (COL1 INTEGER NOT NULL, COL2 CHAR(25), " + "COL3 VARCHAR(25) NOT NULL, COL4 DATE, PRIMARY KEY (COL1))";
+        "CREATE TABLE PUBLIC.TEST_TABLE (COL1 INTEGER NOT NULL, COL2 CHAR(25), "
+            + "COL3 VARCHAR(25) NOT NULL, COL4 DATE, PRIMARY KEY (COL1))";
 
     @Rule
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
-
-    @Mock
-    private TransactionHandler m_transactionHandler;
 
     @Mock
     private ExecutionMonitor m_executionMonitor;
@@ -67,7 +65,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Before
     public void setUp() {
         final DBSQLDialectFactory dialectFactory = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(H2.DB_TYPE);
-        m_attributeValues = AttributeValueRepository.builder().withAttributeCollection(dialectFactory.getAttributes()).build();
+        m_attributeValues =
+            AttributeValueRepository.builder().withAttributeCollection(dialectFactory.getAttributes()).build();
         final DBSession session = Mockito.mock(DBSession.class);
         Mockito.when(session.getAttributeValues()).thenReturn(m_attributeValues);
         final DBSessionReference sessionReference = Mockito.mock(DBSessionReference.class);
@@ -76,7 +75,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-        return new DefaultDBStructureManipulator(m_attributeValues, connectionProvider, m_dialect);
+        return new DefaultDBStructureManipulator(m_attributeValues, connectionProvider, m_dialect,
+            new DefaultDBCreateTableTypeMapping());
     }
 
     @Test
@@ -85,7 +85,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-        final DBStructureManipulator structureManipulator = createStructureManipulator(getDatabase().connectionProvider());
+        final DBStructureManipulator structureManipulator =
+            createStructureManipulator(getDatabase().connectionProvider());
         final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DropTableParameters parameters = new DropTableParameters(table, false);
 
@@ -102,7 +103,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(getDatabase().connectionProvider());
+        final DefaultDBStructureManipulator structureManipulator =
+            createStructureManipulator(getDatabase().connectionProvider());
 
         final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
@@ -133,7 +135,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(getDatabase().connectionProvider());
+        final DefaultDBStructureManipulator structureManipulator =
+            createStructureManipulator(getDatabase().connectionProvider());
 
         final DefaultDBTable table = new DefaultDBTable("TEST_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
@@ -162,12 +165,14 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(getDatabase().connectionProvider());
+        final DefaultDBStructureManipulator structureManipulator =
+            createStructureManipulator(getDatabase().connectionProvider());
 
         final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBUniqueConstraint[] keys = new DBUniqueConstraint[0];
-        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withTemporary(true).build();
+        final CreateTableParameters tableParameters =
+            CreateTableParameters.builder(table, columns, keys).withTemporary(true).build();
 
         // when
         structureManipulator.createTable(m_executionMonitor, tableParameters);
@@ -182,12 +187,14 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(getDatabase().connectionProvider());
+        final DefaultDBStructureManipulator structureManipulator =
+            createStructureManipulator(getDatabase().connectionProvider());
 
         final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBUniqueConstraint[] keys = new DBUniqueConstraint[0];
-        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withIfNotExists(true).build();
+        final CreateTableParameters tableParameters =
+            CreateTableParameters.builder(table, columns, keys).withIfNotExists(true).build();
 
         // when
         structureManipulator.createTable(m_executionMonitor, tableParameters);
@@ -202,12 +209,14 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
-        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(getDatabase().connectionProvider());
+        final DefaultDBStructureManipulator structureManipulator =
+            createStructureManipulator(getDatabase().connectionProvider());
 
         final DefaultDBTable table = new DefaultDBTable("TEMP_TABLE", "PUBLIC");
         final DBColumn[] columns = new DBColumn[]{new DBColumn("user_name", "VARCHAR(250)", true)};
         final DBUniqueConstraint[] keys = new DBUniqueConstraint[0];
-        final CreateTableParameters tableParameters = CreateTableParameters.builder(table, columns, keys).withAdditionalSQLStatement("; SELECT 1").build();
+        final CreateTableParameters tableParameters =
+            CreateTableParameters.builder(table, columns, keys).withAdditionalSQLStatement("; SELECT 1").build();
 
         // when
         structureManipulator.createTable(m_executionMonitor, tableParameters);
@@ -222,7 +231,8 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
         setDatabase(H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
-        final DefaultDBStructureManipulator structureManipulator = createStructureManipulator(getDatabase().connectionProvider());
+        final DefaultDBStructureManipulator structureManipulator =
+            createStructureManipulator(getDatabase().connectionProvider());
 
         final DefaultDBTable table = new DefaultDBTable("CREATE_AS_SELECT_TABLE", "PUBLIC");
         final SQLQuery query = new SQLQuery("SELECT COL1, COL2 FROM PUBLIC.TEST_TABLE");

@@ -54,8 +54,6 @@ import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -160,12 +158,12 @@ public class KeysPanel extends AbstractTablePanel {
      * Returns true if columns are defined in Columns Tab, otherwise false. Show a message dialog if no column is
      * defined.
      *
-     * @param settings the column settings
-     * @return true if columns are defined in Columns Tab, otherwise false
+     * @return {@code true} if columns are defined in Columns Tab, otherwise {@code false}
      */
     private boolean isThereAnyColumns() {
-        final List<RowElement> colElems = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
-        if (colElems.isEmpty()) {
+        final List<RowElement> columnElements =
+            getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
+        if (columnElements.isEmpty()) {
             JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(getTable()),
                 String.format("No column is defined in '%s' tab.", ColumnsPanel.DEFAULT_TITLE), "Information",
                 JOptionPane.INFORMATION_MESSAGE);
@@ -227,9 +225,7 @@ public class KeysPanel extends AbstractTablePanel {
      */
     private void createSetAsPrimaryKeyMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Toggle primary key option");
-        item.addActionListener((final ActionEvent e) -> {
-            togglePrimaryKey(getTable().getSelectedRow());
-        });
+        item.addActionListener((final ActionEvent e) -> togglePrimaryKey(getTable().getSelectedRow()));
         menu.add(item);
     }
 
@@ -240,9 +236,7 @@ public class KeysPanel extends AbstractTablePanel {
      */
     private void createChangeKeyColumnsMenu(final JPopupMenu menu) {
         final JMenuItem item = new JMenuItem("Change key columns");
-        item.addActionListener((final ActionEvent e) -> {
-            openDialog(getTable().getSelectedRow());
-        });
+        item.addActionListener((final ActionEvent e) -> openDialog(getTable().getSelectedRow()));
         menu.add(item);
     }
 
@@ -317,17 +311,14 @@ public class KeysPanel extends AbstractTablePanel {
             final JPanel contentPanel = new JPanel(new BorderLayout());
             m_rowIdx = rowIdx;
             m_listModel = new DefaultListModel<>();
-            final List<RowElement> colElems =
+            final List<RowElement> columnElements =
                 new ArrayList<>(getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS));
-            Collections.sort(colElems, new Comparator<RowElement>() {
-                @Override
-                public int compare(final RowElement o1, final RowElement o2) {
-                    final ColumnElement col1 = (ColumnElement)o1;
-                    final ColumnElement col2 = (ColumnElement)o2;
-                    return col1.getName().compareTo(col2.getName());
-                }
+            columnElements.sort((o1, o2) -> {
+                final ColumnElement col1 = (ColumnElement)o1;
+                final ColumnElement col2 = (ColumnElement)o2;
+                return col1.getColumnName().compareTo(col2.getColumnName());
             });
-            for (RowElement elem : colElems) {
+            for (RowElement elem : columnElements) {
                 m_listModel.addElement(((ColumnElement)elem));
             }
 
@@ -337,7 +328,7 @@ public class KeysPanel extends AbstractTablePanel {
             m_list.setVisibleRowCount(visibleRowCount);
             m_list.setPreferredSize(new Dimension(DIALOG_DEFAULT_WIDTH, m_list.getPreferredSize().height));
 
-            int[] selectedIndices = null;
+            final int[] selectedIndices;
 
             // rowIdx is bigger than -1 which means that the dialog opens because
             // an existing key is selected, so select all columns that are
@@ -363,10 +354,10 @@ public class KeysPanel extends AbstractTablePanel {
             contentPanel.add(scrollPane, BorderLayout.CENTER);
 
             final JPanel buttonsPanel = new JPanel(new FlowLayout());
+
             final JButton okButton = new JButton("OK");
-            okButton.addActionListener((final ActionEvent e) -> {
-                onOK();
-            });
+            okButton.addActionListener((final ActionEvent e) -> onOK());
+
             final JButton cancelButton = new JButton("Cancel");
             cancelButton.addActionListener((final ActionEvent e) -> {
                 setVisible(false);

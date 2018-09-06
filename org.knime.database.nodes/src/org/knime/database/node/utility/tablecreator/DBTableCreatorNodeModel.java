@@ -1,6 +1,7 @@
 package org.knime.database.node.utility.tablecreator;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.database.DBNodeModel;
@@ -14,7 +15,6 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -51,7 +51,15 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("No valid database connection available.");
         }
 
-        m_config.setDBTypeConverterRegistry(DefaultDBTypeConverterRegistry.getInstance());
+        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)inSpecs[0];
+        final DBSession session = dbSpec.getDBSession();
+        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
+
+        m_config.setDBCreateTableTypeMapping(structureManipulator.getDBCreateTableTypeMapping());
+        final Optional<String> columnChangeMessage = m_config.updateSQLTypes();
+
+        columnChangeMessage.ifPresent(this::setWarningMessage);
+
         m_config.setTableSpec((DataTableSpec)inSpecs[1]);
         final boolean isColumnsEmpty = m_config.getColumns().isEmpty();
 
@@ -90,7 +98,7 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
 
         final DBColumn[] columns = m_config.getColumns().toArray(new DBColumn[0]);
         final List<DBUniqueConstraint> keys = m_config.getKeys();
-        final DBUniqueConstraint[] uniqueConstraints = keys.toArray(new DBUniqueConstraint[keys.size()]);
+        final DBUniqueConstraint[] uniqueConstraints = keys.toArray(new DBUniqueConstraint[0]);
 
         final DefaultDBTable tableName = new DefaultDBTable(m_config.getTableName(), m_config.getSchema());
 

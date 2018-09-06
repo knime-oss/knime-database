@@ -46,8 +46,10 @@
  */
 package org.knime.database.node.utility.tablecreator.util;
 
+import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Represents a UI element for {@code SQLType}.
@@ -56,9 +58,20 @@ import java.util.Objects;
  */
 public class SQLTypeUI implements Comparable<SQLTypeUI> {
 
+    private final SQLType m_sqlType;
+
     private final String m_type;
 
-    private final boolean m_manuallyAdded;
+    /**
+     * Creates new instance of SQLTypeUI with a given JDDBCType.
+     *
+     * @param sqlType the {@link JDBCType} object
+     * @param sqlTypeMapping {@link String} value from mapping based on {@code sqlType}
+     */
+    public SQLTypeUI(final SQLType sqlType, final String sqlTypeMapping) {
+        m_sqlType = Objects.requireNonNull(sqlType, "sqlType should not be null");
+        m_type = sqlTypeMapping;
+    }
 
     /**
      * Creates new instance of SQLTypeUI.
@@ -68,18 +81,7 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
     public SQLTypeUI(final String sqlType) {
         Objects.requireNonNull(sqlType, "sqlType should not be null");
         m_type = sqlType.toLowerCase();
-        m_manuallyAdded = true;
-    }
-
-    /**
-     * Creates new instance of SQLTypeUI.
-     *
-     * @param sqlType {@link SQLType} generated data from converters
-     */
-    public SQLTypeUI(final SQLType sqlType) {
-        Objects.requireNonNull(sqlType, "sqlType should not be null");
-        m_type = sqlType.getName().toLowerCase();
-        m_manuallyAdded = false;
+        m_sqlType = null;
     }
 
     /**
@@ -88,7 +90,16 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
      * @return {@code true} if manually added
      */
     public boolean isManuallyAdded() {
-        return m_manuallyAdded;
+        return m_sqlType == null;
+    }
+
+    /**
+     * Gets the SQLType.
+     *
+     * @return the {@link SQLType} object
+     */
+    public Optional<SQLType> getSqlType() {
+        return m_sqlType == null ? Optional.empty() : Optional.of(m_sqlType);
     }
 
     @Override
@@ -117,13 +128,10 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
         }
         final SQLTypeUI other = (SQLTypeUI)obj;
         if (m_type == null) {
-            if (other.m_type != null) {
-                return false;
-            }
-        } else if (!m_type.equals(other.m_type)) {
-            return false;
+            return other.m_type == null;
+        } else {
+            return m_type.equals(other.m_type);
         }
-        return true;
     }
 
     @Override

@@ -38,6 +38,10 @@
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
             interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="postgres"
+            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
       <!-- SQLite -->
       <Agent
             dbTypes="sqlite"
@@ -65,6 +69,10 @@
             dbTypes="mssqlserver"
             factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
             interface="org.knime.database.agent.sampling.DBSampling"/> 
+      <Agent
+            dbTypes="mssqlserver"
+            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
            
    </extension>
 

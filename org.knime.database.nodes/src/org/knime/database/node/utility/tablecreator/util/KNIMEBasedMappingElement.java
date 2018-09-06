@@ -46,10 +46,7 @@
  */
 package org.knime.database.node.utility.tablecreator.util;
 
-import java.sql.JDBCType;
-
 import org.knime.core.data.DataType;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -59,7 +56,7 @@ import org.knime.core.node.NodeSettingsWO;
  *
  * @author Mor Kalla
  */
-class KNIMEBasedMappingElement extends RowElement {
+class KNIMEBasedMappingElement extends SQLTypeHolderElement {
 
     /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "KnimeBasedMapping";
@@ -79,26 +76,14 @@ class KNIMEBasedMappingElement extends RowElement {
     /** The column classes. */
     static final Class<?>[] COLUMN_CLASSES = new Class<?>[]{DataType.class, SQLTypeUI.class, Boolean.class};
 
-    /** Default KNIME type. */
-    static final DataType DEFAULT_KNIME_TYPE = StringCell.TYPE;
-
-    /** Default SQL type. */
-    static final String DEFAULT_SQL_TYPE = "varchar (255)";
-
     /** Default not null value. */
-    static final boolean DEFAULT_NOT_NULL = true;
+    private static final boolean DEFAULT_NOT_NULL = true;
 
     private static final String CFG_KNIME_TYPE = "knimeType";
-
-    private static final String CFG_SQL_TYPE = "sqlType";
-
-    private static final String CFG_IS_MANUAL_SQL_TYPE = "isManual";
 
     private static final String CFG_NOT_NULL = "notNull";
 
     private DataType m_knimeType;
-
-    private SQLTypeUI m_sqlType;
 
     private boolean m_notNull;
 
@@ -120,9 +105,8 @@ class KNIMEBasedMappingElement extends RowElement {
      * @param notNull default not null value of the generated column
      */
     KNIMEBasedMappingElement(final DataType knimeType, final SQLTypeUI sqlType, final boolean notNull) {
-        super(DEFAULT_PREFIX);
+        super(DEFAULT_PREFIX, sqlType);
         m_knimeType = knimeType;
-        m_sqlType = sqlType;
         m_notNull = notNull;
     }
 
@@ -154,24 +138,6 @@ class KNIMEBasedMappingElement extends RowElement {
     }
 
     /**
-     * Returns the SQL data type.
-     *
-     * @return the sqlType
-     */
-    public SQLTypeUI getSqlType() {
-        return m_sqlType;
-    }
-
-    /**
-     * Sets the SQL data type.
-     *
-     * @param sqlType the sqlType to set
-     */
-    void setSqlType(final SQLTypeUI sqlType) {
-        m_sqlType = sqlType;
-    }
-
-    /**
      * Returns true if the generated column cannot be null, otherwise returns false.
      *
      * @return true if the generated column cannot be null, otherwise false
@@ -193,13 +159,7 @@ class KNIMEBasedMappingElement extends RowElement {
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
             m_knimeType = settings.getDataType(CFG_KNIME_TYPE);
-
-            final String sqlTypeString = settings.getString(CFG_SQL_TYPE);
-            final boolean manuallyAdded = settings.getBoolean(CFG_IS_MANUAL_SQL_TYPE);
-
-            m_sqlType = (manuallyAdded) ? new SQLTypeUI(sqlTypeString)
-                : new SQLTypeUI(JDBCType.valueOf(sqlTypeString.toUpperCase()));
-
+            loadSqlType(settings);
             m_notNull = settings.getBoolean(CFG_NOT_NULL);
         } catch (InvalidSettingsException ex) {
             // Do nothing if no setting is found
@@ -209,13 +169,7 @@ class KNIMEBasedMappingElement extends RowElement {
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
         settings.addDataType(CFG_KNIME_TYPE, getKnimeType());
-
-        final SQLTypeUI sqlTypeUI = getSqlType();
-        final boolean manuallyAdded = sqlTypeUI.isManuallyAdded();
-        final String sqlTypeString = sqlTypeUI.toString();
-
-        settings.addString(CFG_SQL_TYPE, sqlTypeString);
-        settings.addBoolean(CFG_IS_MANUAL_SQL_TYPE, manuallyAdded);
+        saveSqlType(settings);
         settings.addBoolean(CFG_NOT_NULL, isNotNull());
     }
 

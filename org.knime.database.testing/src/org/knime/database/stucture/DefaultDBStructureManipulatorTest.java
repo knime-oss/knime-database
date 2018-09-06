@@ -17,6 +17,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -34,7 +35,7 @@ import org.mockito.junit.MockitoRule;
 
 /**
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public class DefaultDBStructureManipulatorTest extends AbstractTest {
@@ -89,7 +90,8 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
         when(m_dialect.dataDefinition()).thenReturn(m_ddlDialect);
         when(m_dialect.dataManipulation()).thenReturn(m_dmlDialect);
         m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);
-        m_structureManipulator = new DefaultDBStructureManipulator(m_attributeValues, m_connectionProvider, m_dialect);
+        m_structureManipulator = new DefaultDBStructureManipulator(m_attributeValues, m_connectionProvider, m_dialect,
+            new DefaultDBCreateTableTypeMapping());
     }
 
     @Test(expected = CanceledExecutionException.class)

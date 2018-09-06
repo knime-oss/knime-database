@@ -65,7 +65,7 @@ import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
 import org.knime.core.data.DataType;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 
 /**
  * Panel used to map columns to SQL data types based on the KNIME data type of the columns.
@@ -84,7 +84,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
 
     private KNIMETypeCellEditor m_knimeTypeEditor;
 
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
 
     /**
      * Creates a new instance of KnimeBasedMappingPanel.
@@ -162,8 +162,9 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                 setEnabledAddButton(false);
             }
 
-            final SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(dataType).getSQLType();
-            return new KNIMEBasedMappingElement(dataType, new SQLTypeUI(sqlType));
+            final SQLType sqlType = m_dbCreateTableTypeMapping.getDefaultType();
+            return new KNIMEBasedMappingElement(dataType,
+                new SQLTypeUI(sqlType, m_dbCreateTableTypeMapping.getType(sqlType)));
         }
 
         return null;
@@ -173,7 +174,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     public void onLoad() {
         super.onLoad();
 
-        m_knimeTypeEditor.setKNIMETypes(m_dbTypeConverterRegistry.getKNIMETypeList(getConfig().getTableSpec()));
+        m_knimeTypeEditor.setKNIMETypes(m_dbCreateTableTypeMapping.getKNIMETypeList(getConfig().getTableSpec()));
         m_knimeTypeEditor.removeAllFromHash();
         for (RowElement elem : getTableModel().getElements()) {
             final DataType dt = ((KNIMEBasedMappingElement)elem).getKnimeType();
@@ -186,16 +187,16 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     }
 
     @Override
-    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
         final String dbType) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-        setTypeConverterUtilToTableModel(m_dbTypeConverterRegistry);
-        m_knimeTypeEditor.setKNIMETypes(m_dbTypeConverterRegistry.getKNIMETypeList(getConfig().getTableSpec()));
-        super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
+        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
+        setTypeConverterUtilToTableModel(m_dbCreateTableTypeMapping);
+        m_knimeTypeEditor.setKNIMETypes(m_dbCreateTableTypeMapping.getKNIMETypeList(getConfig().getTableSpec()));
+        super.onLoadAndSetDBCreateTableTypeMapping(dbCreateTableTypeMapping, dbType);
     }
 
-    private void setTypeConverterUtilToTableModel(final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        ((KNIMEBasedMappingPanelTableModel)getTableModel()).setDBTypeConverterRegistry(dbTypeConverterRegistry);
+    private void setTypeConverterUtilToTableModel(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
+        ((KNIMEBasedMappingPanelTableModel)getTableModel()).setDBCreateTableTypeMapping(dbCreateTableTypeMapping);
     }
 
     @Override

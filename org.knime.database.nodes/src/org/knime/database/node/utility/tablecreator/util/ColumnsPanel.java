@@ -65,9 +65,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
 
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.dialect.DBColumn;
 
 /**
@@ -88,7 +87,7 @@ public class ColumnsPanel extends AbstractTablePanel {
 
     private SQLTypeCellEditor m_sqlTypeEditor;
 
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
 
     /**
      * Creates a new instance of ColumnsPanel.
@@ -236,10 +235,11 @@ public class ColumnsPanel extends AbstractTablePanel {
     @Override
     protected RowElement createRowElement() {
 
-        final SQLType sqlType = m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(StringCell.TYPE).getSQLType();
+        final SQLType sqlType = m_dbCreateTableTypeMapping.getDefaultType();
+        final String sqlTypeString = m_dbCreateTableTypeMapping.getType(sqlType);
 
         return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_IDX_COLUMN_NAME),
-            sqlType.getName().toLowerCase());
+            new SQLTypeUI(sqlType, sqlTypeString));
     }
 
     @Override
@@ -253,10 +253,10 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     @Override
-    public void onLoadAndSetDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry,
+    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
         final String dbType) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
-        super.onLoadAndSetDBTypeConverterRegistry(dbTypeConverterRegistry, dbType);
+        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
+        super.onLoadAndSetDBCreateTableTypeMapping(dbCreateTableTypeMapping, dbType);
     }
 
     @Override
@@ -292,7 +292,7 @@ public class ColumnsPanel extends AbstractTablePanel {
         final Map<String, List<Integer>> typeRowIdxMapping = new TreeMap<>();
         for (int i = 0; i < getTableModel().getRowCount(); i++) {
             final ColumnElement elem = (ColumnElement)getTableModel().getElement(i);
-            final String type = elem.getType();
+            final String type = elem.getSqlType().toString();
             List<Integer> indexes = typeRowIdxMapping.get(type);
             if (indexes == null) {
                 indexes = new ArrayList<>();

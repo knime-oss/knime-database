@@ -46,10 +46,11 @@
  */
 package org.knime.database.node.utility.tablecreator.util;
 
+import java.sql.SQLType;
 import java.util.List;
 
 import org.knime.core.data.DataType;
-import org.knime.database.datatype.converter.registry.DBTypeConverterRegistry;
+import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 
 /**
  * Table model for KNIME based mapping panel.
@@ -60,7 +61,7 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
 
     private static final long serialVersionUID = -9162709744442352718L;
 
-    private DBTypeConverterRegistry m_dbTypeConverterRegistry;
+    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
 
     /**
      * Creates new instances for KNIMEBasedMappingPanelTableModel.
@@ -84,8 +85,8 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
             case KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE:
                 final DataType knimeType = (DataType)value;
                 elem.setKnimeType(knimeType);
-                final SQLTypeUI sqlTypeUI =
-                    new SQLTypeUI(m_dbTypeConverterRegistry.getKnime2DBDefaultConverter(knimeType).getSQLType());
+                final SQLType sqlType = m_dbCreateTableTypeMapping.getDefaultSQLTypeFromKnimeType(knimeType);
+                final SQLTypeUI sqlTypeUI = new SQLTypeUI(sqlType, m_dbCreateTableTypeMapping.getType(sqlType));
                 setValueAt(sqlTypeUI, rowIndex, KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                 break;
             case KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE:
@@ -107,10 +108,10 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
     /**
      * Sets the {@code DBTypeConverterRegistry} object.
      *
-     * @param dbTypeConverterRegistry the {@link DBTypeConverterRegistry} instance
+     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} instance
      */
-    public void setDBTypeConverterRegistry(final DBTypeConverterRegistry dbTypeConverterRegistry) {
-        m_dbTypeConverterRegistry = dbTypeConverterRegistry;
+    public void setDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
+        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
     }
 
     @Override

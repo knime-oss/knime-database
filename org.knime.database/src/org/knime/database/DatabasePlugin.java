@@ -216,7 +216,7 @@ public class DatabasePlugin extends Plugin {
                 });
         final DBCellValueProducerFactory<Double> doubleFloatProducer =
                 new DBCellValueProducerFactory<>(JDBCType.FLOAT, Double.class, (rs, columnIndex) -> {
-                    final double value = rs.getFloat(columnIndex);
+                    final double value = rs.getDouble(columnIndex);
                     return rs.wasNull() ? null : value;
                 });
         final DBCellValueProducerFactory<Double> doubleProducer =

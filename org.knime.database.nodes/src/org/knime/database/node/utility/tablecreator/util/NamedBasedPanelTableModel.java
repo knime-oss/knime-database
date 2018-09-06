@@ -80,13 +80,13 @@ public class NamedBasedPanelTableModel extends TableCreatorTableModel {
                 elem.setNamePattern(value.toString());
                 break;
             case NameBasedMappingElement.COLUMN_IDX_REGEX:
-                elem.setRegex(((Boolean)value).booleanValue());
+                elem.setRegex((Boolean) value);
                 break;
             case NameBasedMappingElement.COLUMN_IDX_SQL_TYPE:
-                elem.setSqlType(value.toString());
+                elem.setSqlType((SQLTypeUI)value);
                 break;
             case NameBasedMappingElement.COLUMN_IDX_NOT_NULL:
-                elem.setNotNull(((Boolean)value).booleanValue());
+                elem.setNotNull((Boolean) value);
                 break;
             default:
                 break;

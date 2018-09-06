@@ -117,7 +117,7 @@ public enum CompletionType {
     /**
      * Gets an image icon.
      *
-     * @return the icon of the @{link CollectionType}
+     * @return the icon of the {@link CompletionType}
      */
     public ImageIcon getIcon() {
         return m_icon;

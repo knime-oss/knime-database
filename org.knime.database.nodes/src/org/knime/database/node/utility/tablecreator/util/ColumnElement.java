@@ -56,7 +56,7 @@ import org.knime.database.dialect.DBColumn;
  *
  * @author Mor Kalla
  */
-class ColumnElement extends RowElement {
+class ColumnElement extends SQLTypeHolderElement {
 
     /** Default prefix of this element. */
     static final String DEFAULT_PREFIX = "Column";
@@ -81,32 +81,33 @@ class ColumnElement extends RowElement {
 
     private static final String CFG_COLUMN_NAME = "columnName";
 
-    private static final String CFG_COLUMN_TYPE = "columnType";
-
     private static final String CFG_COLUMN_NOT_NULL = "notNull";
 
-    private DBColumn m_column;
+    private String m_columnName;
+
+    private boolean m_notNull;
 
     /**
      * Creates a new instance of ColumnElement with default null value.
      *
      * @param name name of the column
-     * @param type SQL data type of the column
+     * @param sqlType SQL data type of the column
      */
-    ColumnElement(final String name, final String type) {
-        this(name, type, ColumnElement.DEFAULT_VALUES_NOT_NULL);
+    ColumnElement(final String name, final SQLTypeUI sqlType) {
+        this(name, sqlType, ColumnElement.DEFAULT_VALUES_NOT_NULL);
     }
 
     /**
      * Creates a new instance of ColumnElement.
      *
      * @param name name of the column
-     * @param type SQL data type of the column
+     * @param sqlType SQL data type of the column
      * @param notNull true if the column cannot be null, otherwise false
      */
-    ColumnElement(final String name, final String type, final boolean notNull) {
-        super(DEFAULT_PREFIX);
-        m_column = new DBColumn(name, type, notNull);
+    ColumnElement(final String name, final SQLTypeUI sqlType, final boolean notNull) {
+        super(DEFAULT_PREFIX, sqlType);
+        m_columnName = name;
+        m_notNull = notNull;
     }
 
     /**
@@ -123,8 +124,8 @@ class ColumnElement extends RowElement {
      *
      * @return the name
      */
-    String getName() {
-        return m_column.getName();
+    String getColumnName() {
+        return m_columnName;
     }
 
     /**
@@ -132,44 +133,26 @@ class ColumnElement extends RowElement {
      *
      * @param name the name to set
      */
-    void setName(final String name) {
-        m_column.setName(name);
+    void setColumnName(final String name) {
+        m_columnName = name;
     }
 
     /**
-     * Returns the SQL data type of the column.
+     * Returns true if the generated column cannot be null, otherwise returns false.
      *
-     * @return the SQL data type
+     * @return true if the generated column cannot be null, otherwise false
      */
-    String getType() {
-        return m_column.getType();
+    public boolean isNotNull() {
+        return m_notNull;
     }
 
     /**
-     * Sets the SQL data type of the column.
+     * Sets to true if the generated column cannot be null, otherwise sets to false.
      *
-     * @param type the SQL data type to set
-     */
-    void setType(final String type) {
-        m_column.setType(type);
-    }
-
-    /**
-     * Returns {@code true} if the column cannot be null, otherwise {@code false}.
-     *
-     * @return true if the column cannot be null, otherwise false
-     */
-    boolean isNotNull() {
-        return m_column.isNotNull();
-    }
-
-    /**
-     * Sets to {@code true} if the column cannot be null, otherwise {@code false}.
-     *
-     * @param notNull true if the column cannot be null, otherwise false
+     * @param notNull true if the generated column cannot be null, otherwise false
      */
     void setNotNull(final boolean notNull) {
-        m_column.setNotNull(notNull);
+        m_notNull = notNull;
     }
 
     /**
@@ -178,7 +161,7 @@ class ColumnElement extends RowElement {
      * @return the underlying {@link DBColumn} instance
      */
     DBColumn getDBColumn() {
-        return m_column;
+        return new DBColumn(m_columnName, getSqlType().toString(), m_notNull);
     }
 
     /**
@@ -188,36 +171,39 @@ class ColumnElement extends RowElement {
      * @return a new instance of {@link ColumnElement}
      */
     static ColumnElement createColumnElement(final DBColumn column) {
-        return new ColumnElement(column.getName(), column.getType(), column.isNotNull());
+        return new ColumnElement(column.getName(), new SQLTypeUI(column.getType()), column.isNotNull());
     }
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
-        settings.addString(CFG_COLUMN_NAME, getName());
-        settings.addString(CFG_COLUMN_TYPE, getType());
-        settings.addBoolean(CFG_COLUMN_NOT_NULL, isNotNull());
+        settings.addString(CFG_COLUMN_NAME, m_columnName);
+        saveSqlType(settings);
+        settings.addBoolean(CFG_COLUMN_NOT_NULL, m_notNull);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings) {
         try {
-            m_column = new DBColumn(settings.getString(CFG_COLUMN_NAME), settings.getString(CFG_COLUMN_TYPE),
-                settings.getBoolean(CFG_COLUMN_NOT_NULL));
+            m_columnName = settings.getString(CFG_COLUMN_NAME);
+            loadSqlType(settings);
+            m_notNull = settings.getBoolean(CFG_COLUMN_NOT_NULL);
         } catch (InvalidSettingsException ex) {
-            // Do nothing if no settings are found
+            // Do nothing if no setting is found
         }
+
     }
 
     @Override
     public String toString() {
-        return m_column.getName();
+        return m_columnName;
     }
 
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result + ((m_column == null) ? 0 : m_column.hashCode());
+        result = prime * result + ((m_columnName == null) ? 0 : m_columnName.hashCode());
+        result = prime * result + ((getSqlType() == null) ? 0 : getSqlType().hashCode());
         return result;
     }
 
@@ -229,18 +215,25 @@ class ColumnElement extends RowElement {
         if (obj == null) {
             return false;
         }
-        if (!(obj instanceof ColumnElement)) {
+        if (getClass() != obj.getClass()) {
             return false;
         }
         final ColumnElement other = (ColumnElement)obj;
-        if (m_column == null) {
-            if (other.m_column != null) {
+        if (m_columnName == null) {
+            if (other.m_columnName != null) {
                 return false;
             }
-        } else if (!m_column.equals(other.m_column)) {
+        } else if (!m_columnName.equals(other.m_columnName)) {
             return false;
         }
-        return true;
+        if (m_notNull != other.m_notNull) {
+            return false;
+        }
+        if (getSqlType() == null) {
+            return other.getSqlType() == null;
+        } else {
+            return getSqlType().equals(other.getSqlType());
+        }
     }
 
 }

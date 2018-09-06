@@ -78,6 +78,8 @@ import org.knime.database.session.DBSessionID;
  */
 final class DBPartitionNodeModel extends DBNodeModel {
 
+    private static final String WARNING_MESSAGE_OVERLAP = "Created partitions might overlap";
+
     private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
 
     /**
@@ -96,17 +98,24 @@ final class DBPartitionNodeModel extends DBNodeModel {
         final DBSession session = portObjectSpec.getDBSession();
 
         final boolean supportMinusOperation =
-                session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION);
+            session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION);
 
         if (!supportMinusOperation) {
             throw new InvalidSettingsException("Partition is not supported by this database.");
         }
 
-        if (isStratifiedMethod()) {
+        final SamplingMethod chosenSamplingMethod =
+            SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+
+        if (isStratifiedMethod(chosenSamplingMethod)) {
             final DataTableSpec tableSpec = data.getKNIMETableSpec();
             if (!tableSpec.containsName(m_config.getClassColumnName().getStringValue())) {
                 throw new InvalidSettingsException("Please choose a suitable column for stratified sampling.");
             }
+        }
+
+        if (mayOverlap(chosenSamplingMethod)) {
+            setWarningMessage(WARNING_MESSAGE_OVERLAP);
         }
 
         final DBSessionID sessionId = portObjectSpec.getSessionID();
@@ -115,8 +124,12 @@ final class DBPartitionNodeModel extends DBNodeModel {
             new DBDataPortObjectSpec(sessionId, data)};
     }
 
-    private boolean isStratifiedMethod() {
-        return SamplingMethod.STRATIFIED == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+    private static boolean isStratifiedMethod(final SamplingMethod chosenSamplingMethod) {
+        return SamplingMethod.STRATIFIED == chosenSamplingMethod;
+    }
+
+    private boolean mayOverlap(final SamplingMethod chosenSamplingMethod) {
+        return SamplingMethod.RANDOM == chosenSamplingMethod && !m_config.getUseSeed().getBooleanValue();
     }
 
     @Override
@@ -125,8 +138,10 @@ final class DBPartitionNodeModel extends DBNodeModel {
         final DBDataObject data = portObject.getData();
         final DBSession session = portObject.getDBSession();
 
-        final boolean useRandomSampling =
-            SamplingMethod.RANDOM == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+        final SamplingMethod chosenSamplingMethod =
+            SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+
+        final boolean useRandomSampling = SamplingMethod.RANDOM == chosenSamplingMethod;
 
         final CountMethod countMethod = CountMethod.getMethod(m_config.getCountMethod().getStringValue());
         final boolean absolute = CountMethod.ABSOLUTE.equals(countMethod);
@@ -138,12 +153,16 @@ final class DBPartitionNodeModel extends DBNodeModel {
 
         final DBSamplingParameters parameters = new DBSamplingParameters(data.getQuery(), absolute,
             m_config.getAbsoluteCount().getIntValue(), m_config.getRelativeFraction().getDoubleValue(),
-            isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
+            isStratifiedMethod(chosenSamplingMethod), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
         final DBSamplingResult samplingResult = samplingAgent.createQuery(exec, parameters);
 
         samplingResult.getWarningMessage().ifPresent(this::setWarningMessage);
+
+        if (mayOverlap(chosenSamplingMethod)) {
+            setWarningMessage(WARNING_MESSAGE_OVERLAP);
+        }
 
         exec.setMessage("Retrieving result specification.");
 

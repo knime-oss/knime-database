@@ -2,50 +2,80 @@
 <!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
 <knimeNode icon="db_parititon-icon.png" type="Manipulator">
     <name>DB Partitioning</name>
-    
+
     <shortDescription>
-        The input table is split into two partitions (i.e. row-wise), e.g. train and test data.
+        The input table is split into two partitions (i.e.
+        row-wise), e.g. train and test data.
     </shortDescription>
-    
-     <fullDescription>
+
+    <fullDescription>
         <intro>
-            This node split rows from a database table. The dialog enables you to specify the
-            number of rows to split and the splitting strategy. 
-            <p><b>
-                The created partitions might overlap depending on the database and the selected sampling option.
-            </b></p>
+            This node split rows from a database table. The dialog
+            enables you to specify the
+            number of rows to split and the
+            splitting strategy.
+            <p>
+                <b>
+                    The created partitions might overlap depending on the
+                    database and the selected sampling option.
+                </b>
+                KNIME is not storing the data of the first partition in
+                any way but is
+                executing the query that represents the first partition also
+                as part of the query to retrieve the second partition. If
+                the query that defines the first partition returns a
+                different result for each execution the two partitions might
+                overlap. This is most likely the case for random sampling
+                without a fixed seed.
+            </p>
         </intro>
         <option name="Absolute">
-            Specify the absolute number of rows in the sample. If there are less rows than specified here, all rows are
+            Specify the absolute number of rows in the
+            sample. If there are less rows than specified here, all rows
+            are
             used.
         </option>
         <option name="Relative">
-            The percentage of the number of rows in the database table to extract. Must be between 0 and 100, inclusively.
+            The percentage of the number of rows in the
+            database table to extract. Must be between 0 and 100,
+            inclusively.
         </option>
-        <option name="Take from top">This mode selects the top most rows of 
-            the table. Note that the order of the rows depends on the connected database. </option>
+        <option name="Take from top">This mode selects the top most rows of
+            the
+            table. Note that the order of the rows depends on the
+            connected
+            database.
+        </option>
         <option name="Draw randomly">
-            Sample rows in random order if the connected database supports random sampling. 
-            <b>Note that this method might be very slow for large database tables</b>.
+            Sample rows in random order if the connected database
+            supports random sampling.
+            <b>Note that this method might be very slow for large
+                database tables</b>
+            .
         </option>
         <option name="Stratified sampling">
-            Check this button if you want stratified sampling, i.e. the distribution of values in the selected 
-            column is (approximately) retained in the output table. 
+            Check this button if you want stratified
+            sampling, i.e. the distribution of values in the selected
+            column is (approximately) retained in the output table.
         </option>
         <option name="Random seed">
-            Check this option if you want to provide a seed number for random sampling.
+            Check this option if you want to provide a
+            seed number for random sampling.
         </option>
     </fullDescription>
-    
+
     <ports>
         <inPort index="0" name="DB Data">
-            Table in database to apply database sampling
+            Table in database to apply
+            database sampling
         </inPort>
         <outPort index="0" name="First partition (as defined in dialog)">
-            Table in the database with sampled rows
+            Table in the database with
+            sampled rows
         </outPort>
         <outPort index="1" name="Second partition (remaining rows)">
-            Table in the database with remaining rows
+            Table in the database with
+            remaining rows
         </outPort>
-    </ports>    
+    </ports>
 </knimeNode>

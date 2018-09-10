@@ -3,11 +3,7 @@ package org.knime.database.testing.framework.db;
 import static org.knime.database.driver.URLTemplate.NAME_SERVICE;
 import static org.knime.database.driver.URLTemplate.NAME_SID;
 import static org.knime.database.testing.framework.DBProperties.DATABASE;
-import static org.knime.database.testing.framework.DBProperties.HOST;
-import static org.knime.database.testing.framework.DBProperties.PASSWORD;
-import static org.knime.database.testing.framework.DBProperties.PORT;
 import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
-import static org.knime.database.testing.framework.DBProperties.USER;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -21,24 +17,33 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.oracle.dialect.OracleDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.OracleDBValidator;
 
 /**
+ * Oracle database wrapper class.
  *
  * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
-    private static final DBProperties PROPERTIES = new DBProperties(Oracle.DB_TYPE);
+    private static final DBType DB_TYPE = Oracle.DB_TYPE;
+
+    private static final String DEFAULT_DRIVER =
+        DBDriverRegistry.getInstance().getLatestDriver(Oracle.DB_TYPE).getDriverDefinition().getId();
 
     public static OracleBuilder builder() {
-        return new OracleBuilder();
+        return builder(OracleDBSQLDialect.ID, DEFAULT_DRIVER);
+    }
+
+    public static OracleBuilder builder(final String dialect, final String driver) {
+        return new OracleBuilder(dialect, driver);
     }
 
     private OracleDatabase(final DatabaseVO databaseVO) throws SQLException {
@@ -48,34 +53,30 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.execute(PROPERTIES.get(SCRIPT_RESET_DB));
+            statement.execute(DBProperties.get(SCRIPT_RESET_DB, getId()));
         }
     }
 
     public static final class OracleBuilder extends AbstractRemoteBuilder<OracleBuilder, OracleDatabase> {
 
-        private static final String DB_URL_PREFIX = "jdbc:oracle:thin:@";
+        private String m_sid;
 
-        private String m_sid = PROPERTIES.get(DATABASE);
+        private OracleBuilder(final String dialect, final String driver) {
+            super(DB_TYPE, dialect, driver);
 
-        @SuppressWarnings("boxing")
-        private OracleBuilder() {
-            super(Oracle.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD), PROPERTIES.get(HOST),
-                Integer.parseInt(PROPERTIES.get(PORT)));
+            withSID(DBProperties.get(DATABASE, getId()));
         }
 
         public OracleBuilder withSID(final String sid) {
-            Objects.requireNonNull(sid);
-            m_sid = sid;
+            m_sid = Objects.requireNonNull(sid, "sid");
             return this;
         }
 
         @Override
         public OracleDatabase build() throws SQLException {
-            final DBDriverWrapper driver = DRIVER_REGISTRY.getLatestDriver(getDbType());
-            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_sid;
+            final String url = "jdbc:oracle:thin:@" + getHost() + ":" + getPort() + "/" + m_sid;
             return new OracleDatabase(
-                new DatabaseVO(getDbType(), driver, url, getJdbcProperties(), getInitialScript()));
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript()));
         }
     }
 
@@ -102,7 +103,7 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
          */
         public OracleDriverLocator(final String[] driverFiles) {
             super(ATTRIBUTES);
-            m_driverFiles = driverFiles;
+            m_driverFiles = Objects.requireNonNull(driverFiles, "driverFiles");
         }
 
         @Override

@@ -27,8 +27,9 @@ import java.util.Comparator;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
+ * Provude support methods for a database integration testing.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public interface DBValidator {

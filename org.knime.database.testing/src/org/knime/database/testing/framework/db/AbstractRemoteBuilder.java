@@ -18,32 +18,34 @@
 
 package org.knime.database.testing.framework.db;
 
+import static org.knime.database.testing.framework.DBProperties.HOST;
+import static org.knime.database.testing.framework.DBProperties.PORT;
+
 import java.util.Objects;
 
 import org.knime.database.DBType;
+import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.RemoteDatabaseBuilder;
 
 @SuppressWarnings({"unchecked", "rawtypes"})
-abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends AbstractBuilder<B, D> implements RemoteDatabaseBuilder<B, D> {
+abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends AbstractBuilder<B, D>
+    implements RemoteDatabaseBuilder<B, D> {
 
     private String m_host;
 
     private int m_port;
 
     /**
-     * Constructor for class AbstractBuilder.
+     * Constructs an {@link AbstractRemoteBuilder} object.
      *
-     * @param dbType
-     * @param user
-     * @param password
-     * @param host
-     * @param port
+     * @param dbType the {@link DBType}
      */
-    AbstractRemoteBuilder(final DBType dbType, final String user, final String password, final String host, final int port) {
-        super(dbType, user, password);
-        m_host = host;
-        m_port = port;
+    AbstractRemoteBuilder(final DBType dbType, final String dialect, final String driver) {
+        super(dbType, dialect, driver);
+
+        withHost(DBProperties.get(HOST, getId()));
+        withPort(Integer.parseInt(DBProperties.get(PORT, getId())));
     }
 
     /**
@@ -62,8 +64,7 @@ abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends 
 
     @Override
     public B withHost(final String host) {
-        Objects.requireNonNull(host);
-        m_host = host;
+        m_host = Objects.requireNonNull(host, "host");
         return (B)this;
     }
 

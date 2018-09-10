@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.database.DBType;
@@ -42,7 +43,11 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         return databaseVO.getInitialUrl() == null ? databaseVO.getUrl() : databaseVO.getInitialUrl();
     }
 
+    private final Database.ID m_id;
+
     private final DBType m_dbType;
+
+    private final String m_dialect;
 
     private final DBDriverWrapper m_driver;
 
@@ -62,13 +67,13 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier)
         throws SQLException {
-        final DBDriverWrapper driver = databaseVO.getDriver();
-        final Properties jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
         m_dbType = databaseVO.getDbType();
-        m_driver = driver;
+        m_dialect = databaseVO.getDialect();
+        m_driver = databaseVO.getDriver();
+        m_id = Database.id(m_dbType, m_dialect, m_driver.getDriverDefinition().getId());
         m_url = databaseVO.getUrl();
-        m_jdbcProperties = jdbcProperties;
-        m_janitorConnection = createConnection(driver, getJanitorConnectionUrl(databaseVO), jdbcProperties);
+        m_jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
+        m_janitorConnection = createConnection(m_driver, getJanitorConnectionUrl(databaseVO), m_jdbcProperties);
         m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
         m_connectionParameters = new DBConnectionParameters(m_url, getUrl(), getPassword());
     }
@@ -76,8 +81,18 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
     protected abstract void cleanDatabase(Connection connection) throws SQLException;
 
     @Override
-    public DBType getDbType() {
+    public Database.ID getId() {
+        return m_id;
+    }
+
+    @Override
+    public DBType getType() {
         return m_dbType;
+    }
+
+    @Override
+    public String getDialect() {
+        return m_dialect;
     }
 
     @Override
@@ -133,6 +148,11 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         m_disposed = true;
     }
 
+    @Override
+    public String toString() {
+        return m_id.toString();
+    }
+
     private void checkDisposed() {
         if (m_disposed) {
             throw new IllegalStateException("Database has been disposed allready");
@@ -152,6 +172,8 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         private final DBType m_dbType;
 
+        private final String m_dialect;
+
         private final DBDriverWrapper m_driver;
 
         private final String m_url;
@@ -166,22 +188,28 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
          * Constructor for class DatabaseVO.
          *
          * @param dbType
+         * @param dialect
          * @param driver
          * @param url
          * @param jdbcProperties
          * @param initialScript
          */
-        public DatabaseVO(final DBType dbType, final DBDriverWrapper driver, final String url,
+        public DatabaseVO(final DBType dbType, final String dialect, final DBDriverWrapper driver, final String url,
             final Properties jdbcProperties, final String initialScript) {
-            m_dbType = dbType;
-            m_driver = driver;
-            m_url = url;
-            m_jdbcProperties = jdbcProperties;
+            m_dbType = Objects.requireNonNull(dbType, "dbType");
+            m_dialect = Objects.requireNonNull(dialect, "dialect");
+            m_driver = Objects.requireNonNull(driver, "driver");
+            m_url = Objects.requireNonNull(url, "url");
+            m_jdbcProperties = Objects.requireNonNull(jdbcProperties, "jdbcProperties");
             m_initialScript = initialScript;
         }
 
         public DBType getDbType() {
             return m_dbType;
+        }
+
+        public String getDialect() {
+            return m_dialect;
         }
 
         public DBDriverWrapper getDriver() {

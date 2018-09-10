@@ -28,17 +28,23 @@ import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 import org.knime.database.DBType;
 
-@SuppressWarnings("javadoc")
+/**
+ * Abstract class for any database integration test suite. Any defined test case would be executed against all available
+ * databases.
+ * 
+ * @author Viktor Buria
+ */
 @RunWith(Parameterized.class)
 public abstract class AbstractParametrizedDBTest extends AbstractTest {
 
     @Parameters(name = "{index}: {0}")
     public static Iterable<Object[]> data() throws SQLException {
-        return generateData(database -> database.getDbType().getName());
+        return generateData(database -> database.getId().toString());
     }
 
-    private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction) throws SQLException {
-        final Database<?>[] databases = DatabaseRegistry.getSupportedDatabases();
+    private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction)
+        throws SQLException {
+        final Database<?>[] databases = DatabaseRegistry.getAvailableDatabases();
         final Object[][] data = new Object[databases.length][2];
         for (int i = 0; i < databases.length; i++) {
             final Database<?> database = databases[i];
@@ -63,7 +69,7 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
      */
     public AbstractParametrizedDBTest(final String testsetName, final Database<?> database) {
         m_database = database;
-        m_type = database.getDbType();
+        m_type = database.getType();
         m_validator = m_database.getValidator();
     }
 

@@ -25,6 +25,11 @@ import org.junit.runner.Description;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeLogger.LEVEL;
 
+/**
+ * A basis for any test to add some extra logging capabilities.
+ * 
+ * @author Viktor Buria
+ */
 public abstract class AbstractTest {
 
     static {

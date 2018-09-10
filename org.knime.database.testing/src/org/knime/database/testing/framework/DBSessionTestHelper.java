@@ -33,7 +33,6 @@ import org.knime.database.DBType;
 import org.knime.database.VariableContext;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
-import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.session.CloseableDBSession;
@@ -120,7 +119,9 @@ public final class DBSessionTestHelper {
     public static CloseableDBSession createDBSession(final Database<?> database,
         final Map<String, ? extends Serializable> attributeValues) throws Exception {
 
-        final DBType dbType = database.getDbType();
+        final DBType dbType = database.getType();
+
+        final String dialect = database.getDialect();
 
         final DBDriverWrapper driver = database.getDriver();
 
@@ -129,7 +130,7 @@ public final class DBSessionTestHelper {
         final DBConnectionParameters connectionParameters =
             new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
 
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, DBSQLDialect.ID_DEFAULT,
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dialect,
             createSessionID(database, attributeValues), driverDefinition, connectionParameters, attributeValues);
 
         final CloseableDBSession session =
@@ -140,7 +141,7 @@ public final class DBSessionTestHelper {
     }
 
     private static String createSessionID(final Database<?> database) {
-        return database.getUrl() + database.getUser();
+        return database.getId() + database.getUrl() + database.getUser();
     }
 
     private static DBSessionID createSessionID(final Database<?> database,

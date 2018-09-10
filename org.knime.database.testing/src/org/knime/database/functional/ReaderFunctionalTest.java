@@ -64,8 +64,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithManuallyGivenSelect() throws Exception {
 
         // given
-        final Database<?> database = getDatabase();
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
@@ -83,14 +82,13 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
-            Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
+            Assert.assertThat(result, CoreMatchers.is(getType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
 
     }
 
     @Test
     public void canReadFromManuallyInsertedTableWithSELECTFromAPI() throws Exception {
-
         // given
         final Database<?> database = getDatabase();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
@@ -116,16 +114,14 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
-            Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
+            Assert.assertThat(result, CoreMatchers.is(database.getType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
     }
 
     @Test
     public void canReadFromManuallyInsertedTableWithUpperAndLowerCase() throws Exception {
-
         // given
-        final Database<?> database = getDatabase();
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
@@ -148,7 +144,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
-            Assert.assertThat(result, CoreMatchers.is(database.getDbType() == Oracle.DB_TYPE ? "1.0" : "1"));
+            Assert.assertThat(result, CoreMatchers.is(getType() == Oracle.DB_TYPE ? "1.0" : "1"));
         }
     }
 

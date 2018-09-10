@@ -30,8 +30,8 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
 
     @Test
     public void canCreateDatabaseConnection_withExecutionMonitor() throws Exception {
-        final Database<?> database = getDatabase();
         // given
+        final Database<?> database = getDatabase();
         final DBConnectionParameters connectionParameters =
             new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
         final AttributeValueRepository attributeValues =
@@ -47,8 +47,8 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
 
     @Test
     public void canCreateDatabaseConnection_withoutExecutionMonitor() throws Exception {
-        final Database<?> database = getDatabase();
         // given
+        final Database<?> database = getDatabase();
         final DBConnectionParameters connectionParameters =
             new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
         final AttributeValueRepository attributeValues =
@@ -64,8 +64,8 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
 
     @Test
     public void canReturnProxiedConnectionFromResultSet() throws Exception {
-        final Database<?> database = getDatabase();
         // given
+        final Database<?> database = getDatabase();
         final DBConnectionParameters connectionParameters =
             new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
         final AttributeValueRepository attributeValues =

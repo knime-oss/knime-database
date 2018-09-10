@@ -116,11 +116,10 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
 
     @Test
     public void shouldThrowNotFoundException_whenAskedForNonRegisteredInterface() throws Exception {
-        final Database<?> database = getDatabase();
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
             // expect
             m_expectedException.expect(DBComponentNotFoundException.class);
-            m_expectedException.expectMessage(is("No agent factory is registered for " + database.getDbType()
+            m_expectedException.expectMessage(is("No agent factory is registered for " + getType()
                 + " and interface org.knime.database.session.DBSessionTest$NotAnAgentInterface."));
             // when
             session.getAgent(NotAnAgentInterface.class);

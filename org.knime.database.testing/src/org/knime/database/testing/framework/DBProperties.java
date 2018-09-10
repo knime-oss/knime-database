@@ -19,20 +19,18 @@
 package org.knime.database.testing.framework;
 
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
 
 import org.knime.database.DBType;
-import org.knime.database.extension.db2.Db2;
-import org.knime.database.extension.h2.H2;
-import org.knime.database.extension.mssql.MSSQLServer;
-import org.knime.database.extension.mysql.MySQL;
-import org.knime.database.extension.oracle.Oracle;
-import org.knime.database.extension.postgres.Postgres;
-import org.knime.database.extension.sqlite.SQLite;
 
-public class DBProperties {
+/**
+ * Helper class to handle database properties.
+ * 
+ * @author Viktor Buria
+ */
+public final class DBProperties {
 
     public static final String ENABLE = "enable";
 
@@ -50,20 +48,9 @@ public class DBProperties {
 
     public static final String SCRIPT_RESET_DB = "script.reset_db";
 
+    public static final String IN_MEMORY_ONLY = "in_memory_only";
+
     private static final String PREFIX = "knime.database.";
-
-    static final String IN_MEMORY_ONLY = PREFIX + "in_memory_only";
-
-    private static final Map<DBType, String> DB_TYPE_TO_PREFIX = new HashMap<>();
-    static {
-        DB_TYPE_TO_PREFIX.put(H2.DB_TYPE, PREFIX + "h2.");
-        DB_TYPE_TO_PREFIX.put(SQLite.DB_TYPE, PREFIX + "sqlite.");
-        DB_TYPE_TO_PREFIX.put(MySQL.DB_TYPE, PREFIX + "mysql.");
-        DB_TYPE_TO_PREFIX.put(Postgres.DB_TYPE, PREFIX + "postgres.");
-        DB_TYPE_TO_PREFIX.put(MSSQLServer.DB_TYPE, PREFIX + "mssql_server.");
-        DB_TYPE_TO_PREFIX.put(Oracle.DB_TYPE, PREFIX + "oracle.");
-        DB_TYPE_TO_PREFIX.put(Db2.DB_TYPE, PREFIX + "db2.");
-    }
 
     private static final String PROPERTIES_FILE = "/databases.properties";
 
@@ -82,21 +69,52 @@ public class DBProperties {
         }
     }
 
-    private final DBType m_dbType;
-
-    public DBProperties(final DBType dbType) {
-        m_dbType = dbType;
+    /**
+     * Finds common database property.
+     * 
+     * @param key a name of the property to find
+     * @return the property value
+     */
+    public static String get(final String key) {
+        return get(key, PREFIX).orElseThrow(() -> new IllegalArgumentException("Cannot find value for the key " + key));
     }
 
-    public String get(final String key) {
-        return get(key, m_dbType);
+    /**
+     * Finds database property by database type only.
+     * 
+     * @param key a name of the property to find
+     * @param type the {@link DBType}
+     * @return the property value
+     */
+    public static String get(final String key, final DBType type) {
+        final String typeId = Objects.requireNonNull(type, "database type").getId();
+        return get(key, PREFIX + typeId + ".").orElseThrow(() -> new IllegalArgumentException(
+            "Cannot find value for the key '" + key + "' and the type '" + type.getId() + "'"));
     }
 
-    public static String get(final String key, final DBType dbType) {
-        final String prefix = DB_TYPE_TO_PREFIX.get(dbType);
-        final String propertyKey = prefix == null ? key : prefix + key;
+    /**
+     * Finds property by database type, dialect and driver. If could not find than try to find property by database type
+     * only.
+     * 
+     * @param key a name of the property to find
+     * @param id the {@link Database.ID}
+     * @return the property value
+     */
+    public static String get(final String key, final Database.ID id) {
+        final DBType type = Objects.requireNonNull(id, "database ID").getType();
+        return get(key, PREFIX + type.getId() + "." + id.getDialect() + "." + id.getDriver() + ".")
+            .orElseGet(() -> get(key, PREFIX + type.getId() + ".").orElseThrow(() -> new IllegalArgumentException(
+                "Cannot find value for the key '" + key + "' and the database '" + id + "'")));
+    }
+
+    private static Optional<String> get(final String key, final String prefix) {
+        final String propertyKey = prefix + key;
         final String systemProperty = System.getProperty(propertyKey, System.getenv().get(propertyKey));
-        return systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey);
+        return Optional.ofNullable(systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey));
+    }
+
+    private DBProperties() {
+        throw new UnsupportedOperationException();
     }
 
 }

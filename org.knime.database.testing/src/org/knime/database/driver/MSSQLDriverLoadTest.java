@@ -24,9 +24,6 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
 
-import java.util.List;
-
-import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.util.Version;
 import org.knime.database.extension.mssql.MSSQLServer;
@@ -38,11 +35,10 @@ public class MSSQLDriverLoadTest extends AbstractTest {
     @Test
     public void canLoadMSSQLDriver() {
         // when
-        final List<DBDriverWrapper> driverWrappers = DBDriverRegistry.getInstance().getDrivers(MSSQLServer.DB_TYPE);
+        final DBDriverWrapper driverWrapper =
+            DBDriverRegistry.getInstance().getDriver("jTDS for Microsoft SQL Server").get();
 
         // then
-        assertThat(driverWrappers, Matchers.hasSize(1));
-        final DBDriverWrapper driverWrapper = driverWrappers.get(0);
         assertThat(driverWrapper, notNullValue());
         assertThat(driverWrapper.getDriver(), notNullValue());
         final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();

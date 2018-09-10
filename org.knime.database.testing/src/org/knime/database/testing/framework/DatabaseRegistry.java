@@ -29,21 +29,33 @@ import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverLocator;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.db2.Db2;
+import org.knime.database.extension.db2.dialect.Db2DBSQLDialect;
 import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect;
 import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.oracle.dialect.OracleDBSQLDialect;
 import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect;
 import org.knime.database.extension.sqlite.SQLite;
+import org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect;
 import org.knime.database.testing.framework.db.DB2Database;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
-import org.knime.database.testing.framework.db.MySQL5Database;
+import org.knime.database.testing.framework.db.MySQLDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase.OracleDriverLocator;
 import org.knime.database.testing.framework.db.PostgreSQLDatabase;
 import org.knime.database.testing.framework.db.SQLiteDatabase;
 
+/**
+ * Helper class to handle databases for an integration testing needs.
+ * 
+ * @author Viktor Buria
+ */
 public final class DatabaseRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseRegistry.class);
@@ -68,40 +80,48 @@ public final class DatabaseRegistry {
         }
     }
 
-    private static Database<?>[] supportedDatabases;
+    private static Database<?>[] availableDatabases;
 
-    public static synchronized Database<?>[] getSupportedDatabases() throws SQLException {
-        if (supportedDatabases != null) {
-            return supportedDatabases;
+    /**
+     * Gets array of databases for an integration testing.
+     * 
+     * @return an array of {@link Database} objects.
+     * @throws SQLException
+     */
+    public static synchronized Database<?>[] getAvailableDatabases() throws SQLException {
+        if (availableDatabases != null) {
+            return availableDatabases;
         }
 
         final List<Database<?>> databases = new ArrayList<>();
         if (isEnabled(H2.DB_TYPE)) {
-            databases.add(H2Database.builder().build());
+            databases.add(H2Database.builder(H2DBSQLDialect.ID, "H2").build());
         }
         if (isEnabled(SQLite.DB_TYPE)) {
-            databases.add(SQLiteDatabase.builder().build());
+            databases.add(SQLiteDatabase.builder(SQLiteDBSQLDialect.ID, "SQLite").build());
         }
         if (!isInMemoryOnly()) {
             if (isEnabled(MySQL.DB_TYPE)) {
-                databases.add(MySQL5Database.builder().build());
+                databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, "MySQL 5").build());
+                databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, "MySQL 8").build());
             }
             if (isEnabled(Postgres.DB_TYPE)) {
-                databases.add(PostgreSQLDatabase.builder().build());
+                databases.add(PostgreSQLDatabase.builder(PostgreSQLDBSQLDialect.ID, "PostgreSQL").build());
             }
             if (isEnabled(Oracle.DB_TYPE)) {
-                databases.add(OracleDatabase.builder().build());
+                databases.add(OracleDatabase.builder(OracleDBSQLDialect.ID, "Oracle ojdbc7").build());
             }
             if (isEnabled(MSSQLServer.DB_TYPE)) {
-                databases.add(MSSQLServerDatabase.builder().build());
+                databases.add(
+                    MSSQLServerDatabase.builder(MSSQLServerDBSQLDialect.ID, "jTDS for Microsoft SQL Server").build());
             }
             if (isEnabled(Db2.DB_TYPE)) {
-                databases.add(DB2Database.builder().build());
+                databases.add(DB2Database.builder(Db2DBSQLDialect.ID, "IBM Db2").build());
             }
         }
-        supportedDatabases = databases.toArray(new Database<?>[0]);
+        availableDatabases = databases.toArray(new Database<?>[0]);
 
-        return supportedDatabases;
+        return availableDatabases;
     }
 
     private static Boolean isEnabled(final DBType dbType) {
@@ -109,7 +129,7 @@ public final class DatabaseRegistry {
     }
 
     private static Boolean isInMemoryOnly() {
-        return Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY, null));
+        return Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY));
     }
 
     private static String[] getDriverPaths(final DBType dbType) {

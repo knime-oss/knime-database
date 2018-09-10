@@ -462,6 +462,7 @@ public final class DBDriverRegistry {
     public DBDriverWrapper getLatestDriver(final DBType type) {
         final List<DBDriverWrapper> drivers = getSortedUniqueDrivers(type);
         if (drivers.isEmpty()) {
+            LOGGER.info("Could not find any driver for DBType: " + type);
             return null;
         }
         drivers.sort((first, second) -> second.getDriverDefinition().getVersion()

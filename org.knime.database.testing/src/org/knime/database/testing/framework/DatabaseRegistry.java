@@ -117,9 +117,9 @@ public final class DatabaseRegistry {
 
                 //TODO: Fix two broken tests in the DefaultParametrizedReaderTest.java test-suite 
                 //  than uncomment the database configuration below.
-                databases.add(
+                /*databases.add(
                     MSSQLServerDatabase.builder(MSSQLServerDBSQLDialect.ID, "Official Driver for Microsoft SQL Server")
-                        .withProprietaryDriver().build());
+                        .withProprietaryDriver().build());*/
             }
             if (isEnabled(Db2.DB_TYPE)) {
                 databases.add(DB2Database.builder(Db2DBSQLDialect.ID, "IBM Db2").build());

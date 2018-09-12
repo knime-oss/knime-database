@@ -23,6 +23,7 @@ import static org.knime.database.testing.framework.DBProperties.IN_MEMORY_ONLY;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
@@ -47,7 +48,6 @@ import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
 import org.knime.database.testing.framework.db.MySQLDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase;
-import org.knime.database.testing.framework.db.OracleDatabase.OracleDriverLocator;
 import org.knime.database.testing.framework.db.PostgreSQLDatabase;
 import org.knime.database.testing.framework.db.SQLiteDatabase;
 
@@ -60,21 +60,21 @@ public final class DatabaseRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseRegistry.class);
 
-    // Register IBM Db2 and Oracle drivers
+    // Register proprietary IBM Db2, Oracle and Microsoft SQL Server drivers.
     static {
         if (!isInMemoryOnly()) {
             final List<DBDriverLocator> driverLocators = new ArrayList<>();
             if (isEnabled(Oracle.DB_TYPE)) {
-                final String[] driverFiles = getDriverPaths(Oracle.DB_TYPE);
-                final DBDriverLocator driverLocator = new OracleDriverLocator(driverFiles);
-                driverLocators.add(driverLocator);
-                LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator.toString());
+                driverLocators.add(registerDriver(Oracle.DB_TYPE,
+                    (driverFiles) -> new OracleDatabase.OracleDriverLocator(driverFiles)));
             }
             if (isEnabled(Db2.DB_TYPE)) {
-                final String[] driverFiles = getDriverPaths(Db2.DB_TYPE);
-                final DBDriverLocator driverLocator = new DB2Database.DB2DriverLocator(driverFiles);
-                driverLocators.add(driverLocator);
-                LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator.toString());
+                driverLocators
+                    .add(registerDriver(Db2.DB_TYPE, (driverFiles) -> new DB2Database.DB2DriverLocator(driverFiles)));
+            }
+            if (isEnabled(MSSQLServer.DB_TYPE)) {
+                driverLocators.add(registerDriver(MSSQLServer.DB_TYPE,
+                    (driverFiles) -> new MSSQLServerDatabase.MSSQLServerOfficialDriverLocator(driverFiles)));
             }
             DBDriverRegistry.getInstance().registerUserDrivers(driverLocators);
         }
@@ -114,6 +114,12 @@ public final class DatabaseRegistry {
             if (isEnabled(MSSQLServer.DB_TYPE)) {
                 databases.add(
                     MSSQLServerDatabase.builder(MSSQLServerDBSQLDialect.ID, "jTDS for Microsoft SQL Server").build());
+
+                //TODO: Fix two broken tests in the DefaultParametrizedReaderTest.java test-suite 
+                //  than uncomment the database configuration below.
+                databases.add(
+                    MSSQLServerDatabase.builder(MSSQLServerDBSQLDialect.ID, "Official Driver for Microsoft SQL Server")
+                        .withProprietaryDriver().build());
             }
             if (isEnabled(Db2.DB_TYPE)) {
                 databases.add(DB2Database.builder(Db2DBSQLDialect.ID, "IBM Db2").build());
@@ -122,6 +128,14 @@ public final class DatabaseRegistry {
         availableDatabases = databases.toArray(new Database<?>[0]);
 
         return availableDatabases;
+    }
+
+    private static DBDriverLocator registerDriver(final DBType type,
+        final Function<String[], DBDriverLocator> driverLocatorFunction) {
+        final String[] driverFiles = getDriverPaths(type);
+        final DBDriverLocator driverLocator = driverLocatorFunction.apply(driverFiles);
+        LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator.toString());
+        return driverLocator;
     }
 
     private static Boolean isEnabled(final DBType dbType) {

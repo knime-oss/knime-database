@@ -1,15 +1,24 @@
 package org.knime.database.testing.framework.db;
 
+import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 import static org.knime.database.testing.framework.DBProperties.DATABASE;
 import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Arrays;
 import java.util.Objects;
 
 import org.knime.database.DBType;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.URLTemplate;
+import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
@@ -50,9 +59,9 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
     public static final class MSSQLServerBuilder
         extends AbstractRemoteBuilder<MSSQLServerBuilder, MSSQLServerDatabase> {
 
-        private static final String DB_URL_PREFIX = "jdbc:jtds:sqlserver://";
-
         private String m_database;
+
+        private boolean m_proprietary;
 
         private MSSQLServerBuilder(final String dialect, final String driver) {
             super(MSSQLServer.DB_TYPE, dialect, driver);
@@ -61,16 +70,92 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
         }
 
         public MSSQLServerBuilder withDatabase(final String database) {
-            Objects.requireNonNull(database);
-            m_database = database;
+            m_database = Objects.requireNonNull(database, "database");
+            return this;
+        }
+
+        public MSSQLServerBuilder withProprietaryDriver() {
+            m_proprietary = true;
             return this;
         }
 
         @Override
         public MSSQLServerDatabase build() throws SQLException {
-            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
+            final String location = getHost() + ":" + getPort();
+            final String url = m_proprietary ? "jdbc:sqlserver://" + location + ";databaseName=" + m_database
+                : "jdbc:jtds:sqlserver://" + location + "/" + m_database;
             return new MSSQLServerDatabase(
                 new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript()));
+        }
+
+    }
+
+    public static class MSSQLServerOfficialDriverLocator extends AbstractDriverLocator {
+
+        /**
+         * Attribute that contains the query for validating that a connection is usable.
+         */
+        public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
+
+        /**
+         * The {@link AttributeCollection} {@linkplain #getAttributes() of} Microsoft SQL Server drivers.
+         */
+        public static final AttributeCollection ATTRIBUTES;
+
+        static {
+            final AttributeCollection.Builder builder =
+                AttributeCollection.builder(DBConnectionManager.getAttributes());
+            ATTRIBUTE_VALIDATION_QUERY =
+                builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+            ATTRIBUTES = builder.build();
+        }
+
+        private final String[] m_driverFiles;
+
+        /**
+         * Constructor for {@link MSSQLServerOfficialDriverLocator}.
+         */
+        public MSSQLServerOfficialDriverLocator(final String[] driverFiles) {
+            super(ATTRIBUTES);
+            m_driverFiles = Objects.requireNonNull(driverFiles, "driverFiles");
+        }
+
+        @Override
+        public DBType getDBType() {
+            return MSSQLServer.DB_TYPE;
+        }
+
+        @Override
+        public String getDriverId() {
+            return "Official Driver for Microsoft SQL Server";
+        }
+
+        @Override
+        public String getDriverName() {
+            return "Official Driver for Microsoft SQL Server";
+        }
+
+        @Override
+        public String[] getDriverFiles() {
+            return m_driverFiles;
+        }
+
+        @Override
+        public String getDriverClassName() {
+            return "com.microsoft.sqlserver.jdbc.SQLServerDriver";
+        }
+
+        @Override
+        public URLTemplates getURLTemplates() {
+            return new URLTemplates(
+                new URLTemplate(NAME_DEFAULT, "jdbc:sqlserver://<server>:<port>;databaseName=<database_name>"));
+        }
+
+        @Override
+        public String toString() {
+            return "MSSQLServerOfficialDriverLocator [dbType=" + getDBType() + ", driverId=" + getDriverId()
+                + ", driverName=" + getDriverName() + ", driverFiles=" + Arrays.toString(getDriverFiles())
+                + ", driverClassName=" + getDriverClassName() + "]";
         }
 
     }

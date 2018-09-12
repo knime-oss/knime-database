@@ -8,8 +8,9 @@ node {
 
         // Default testing parameters
         def IN_MEMORY_ONLY = env."knime.database.in_memory_only" ?: 'false'
-        def ORACLE_ENABLE = env."knime.database.oracle.enable" ?: 'true'
         def DB2_ENABLE = env."knime.database.db2.enable" ?: 'true'
+        def ORACLE_ENABLE = env."knime.database.oracle.enable" ?: 'true'
+        def MS_SQL_SERVER_ENABLE = env."knime.database.mssqlserver.enable" ?: 'true'
 
         // Validation preset
         def VALIDATION_SKIP = "-Dcheckstyle.skip=true -Dmaven.javadoc.skip=true -Dspotbugs.skip=true"
@@ -60,8 +61,9 @@ node {
                 // by adding environment variables.
                 def testParams = [
                     "knime.database.in_memory_only=${IN_MEMORY_ONLY}",
+                    "knime.database.db2.enable=${DB2_ENABLE}",
                     "knime.database.oracle.enable=${ORACLE_ENABLE}",
-                    "knime.database.db2.enable=${DB2_ENABLE}"
+                    "knime.database.mssqlserver.enable=${MS_SQL_SERVER_ENABLE}"
                 ]
                 echo "Testing parameters: ${testParams}"
 

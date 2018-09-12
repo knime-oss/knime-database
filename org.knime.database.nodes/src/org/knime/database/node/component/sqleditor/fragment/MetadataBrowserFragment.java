@@ -246,4 +246,14 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
         }
     }
 
+    /**
+     * Updates the metadata browser UI.
+     */
+    public void updateMetadataBrowserUI() {
+        if (m_metadataBrowser != null) {
+            m_metadataBrowser.updateFetchTimeInformation();
+            m_metadataBrowser.updateTreeFilter(null);
+        }
+    }
+
 }

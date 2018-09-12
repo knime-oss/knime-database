@@ -164,6 +164,7 @@ public class DBTableSelectorPanel extends JPanel {
 
             m_metadataProviderUpdated = false;
         } else {
+            m_dialog.updateFetchTimeInformation();
             m_dialog.switchToTreeUI();
         }
 

@@ -255,7 +255,7 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
         return new DataTableSpec[]{m_outputConfig.getOutputDataSpec(), m_outputErrorSpec};
     }
 
-    private DataTableSpec createErrorDataTableSpec(final DataTableSpec inputDataSpec) {
+    private static DataTableSpec createErrorDataTableSpec(final DataTableSpec inputDataSpec) {
         final UniqueNameGenerator errorGenerator = new UniqueNameGenerator(inputDataSpec);
         final DataColumnSpec errorColSpec = errorGenerator.newColumn(DEF_ERROR_COL_NAME, StringCell.TYPE);
 

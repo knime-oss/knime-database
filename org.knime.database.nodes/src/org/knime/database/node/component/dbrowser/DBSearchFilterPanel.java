@@ -49,22 +49,22 @@
 package org.knime.database.node.component.dbrowser;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.util.regex.Pattern;
 
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import org.knime.core.node.util.SharedIcons;
 import org.knime.database.node.component.dbrowser.filter.search.DefaultSearchFilter;
-import org.knime.database.node.component.dbrowser.filter.search.SchemaSearchFilter;
-import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
-import org.knime.database.node.component.dbrowser.filter.search.TableSearchFilter;
 
 /**
  * The panel for the DB metadata search filter.
@@ -75,19 +75,7 @@ public class DBSearchFilterPanel extends JPanel {
 
     private static final long serialVersionUID = -6298721143049346668L;
 
-    private static final String[] FILTER_OPTION = {"All", "Schema", "Table", "View"};
-
-    private static final int ALL = 0;
-
-    private static final int SCHEMA = 1;
-
-    private static final int TABLE = 2;
-
-    private static final int VIEW = 3;
-
     private final JTextField m_keyword = new JTextField(10);
-
-    private final JComboBox<String> m_dropDownList = new JComboBox<>(FILTER_OPTION);
 
     /**
      * The constructor for the DB search filter panel.
@@ -107,48 +95,47 @@ public class DBSearchFilterPanel extends JPanel {
      */
     public DBSearchFilterPanel(final DBMetadataBrowser metadataBrowser, final String labelText) {
 
-        m_dropDownList.setSelectedIndex(0);
-        m_dropDownList.setToolTipText("Specify what to search");
-
         m_keyword.setToolTipText("Search using a keyword");
-        m_keyword.addActionListener(e -> doSearch(metadataBrowser));
+        m_keyword.addKeyListener(new KeyListener() {
 
-        final JButton searchButton = createSearchButton(metadataBrowser);
-        final JButton resetButton = createResetButton(metadataBrowser);
+            @Override
+            public void keyTyped(final KeyEvent e) {
+            }
 
-        final JLabel searchLabel = (labelText != null) ? new JLabel(labelText) : null;
-        final JPanel searchPanel = createSearchPanel(searchLabel, searchButton, resetButton);
+            @Override
+            public void keyReleased(final KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    doSearch(metadataBrowser);
+                }
+            }
+
+            @Override
+            public void keyPressed(final KeyEvent e) {
+            }
+        });
+
+        final JLabel searchLabel = (labelText != null && !labelText.isEmpty()) ? new JLabel(labelText) : null;
+
+        final JPanel searchPanel = createSearchPanel(metadataBrowser, searchLabel);
+
+        super.setBorder(new EmptyBorder(0, 5, 0, 5));
 
         setLayout(new BorderLayout());
         add(searchPanel, BorderLayout.NORTH);
 
     }
 
-    private JButton createResetButton(final DBMetadataBrowser metadataBrowser) {
-        final JButton resetButton = new JButton("Reset");
-        resetButton.setToolTipText("Reset search results");
-        resetButton.addActionListener(e -> doReset(metadataBrowser));
-        return resetButton;
-    }
-
-    private JButton createSearchButton(final DBMetadataBrowser metadataBrowser) {
-        final JButton searchButton = new JButton("Search");
-        searchButton.setToolTipText("Apply search");
-        searchButton.addActionListener(e -> doSearch(metadataBrowser));
-        return searchButton;
-    }
-
-    private JPanel createSearchPanel(final JLabel label, final JButton searchButton, final JButton resetButton) {
+    private JPanel createSearchPanel(final DBMetadataBrowser metadataBrowser, final JLabel label) {
 
         final JPanel panelForm = new JPanel(new GridBagLayout());
-        panelForm.setBorder(new EmptyBorder(5, 5, 5, 10));
+        panelForm.setBorder(new EmptyBorder(5, 0, 5, 0));
 
         final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(0, 3, 0, 3);
         gbc.gridx = -1;
         gbc.gridy = 0;
 
         if (label != null) {
+            gbc.insets = new Insets(0, 3, 0, 3);
             gbc.gridx++;
             panelForm.add(label, gbc);
         }
@@ -158,49 +145,23 @@ public class DBSearchFilterPanel extends JPanel {
         gbc.weightx = 1;
         panelForm.add(m_keyword, gbc);
 
-        //TODO: Filter by database object was disabled. The source code should be cleaned up letter.
-        //gbc.gridx++;
-        gbc.weightx = 0;
-        gbc.fill = GridBagConstraints.NONE;
-        //panelForm.add(m_dropDownList, gbc);
+        final JButton searchButton = new JButton(SharedIcons.SEARCH.get());
+        searchButton.setPreferredSize(new Dimension(22, 22));
+        searchButton.addActionListener(l -> doSearch(metadataBrowser));
+        searchButton.setToolTipText("Start search");
+        panelForm.add(searchButton);
 
-        gbc.gridx++;
-        panelForm.add(searchButton, gbc);
-
-        gbc.gridx++;
-        panelForm.add(resetButton);
         return panelForm;
-    }
-
-    private void doReset(final DBMetadataBrowser metadataBrowser) {
-        metadataBrowser.updateTreeFilter(null);
-        m_keyword.setText("");
     }
 
     private void doSearch(final DBMetadataBrowser metadataBrowser) {
         if (!m_keyword.getText().isEmpty()) {
-            SearchFilter filter = null;
             final Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-            switch (m_dropDownList.getSelectedIndex()) {
-                case ALL:
-                    filter = new DefaultSearchFilter(regex);
-                    break;
-                case SCHEMA:
-                    filter = new SchemaSearchFilter(regex);
-                    break;
-                case TABLE:
-                    filter = new TableSearchFilter(regex, TableSearchFilter.TABLE_ONLY);
-                    break;
-                case VIEW:
-                    filter = new TableSearchFilter(regex, TableSearchFilter.VIEW_ONLY);
-                    break;
-                default:
-                    break;
-            }
-            metadataBrowser.updateTreeFilter(filter);
+            metadataBrowser.updateTreeFilter(new DefaultSearchFilter(regex));
         } else {
-            doReset(metadataBrowser);
+            metadataBrowser.updateTreeFilter(null);
         }
     }
+
 }

@@ -232,6 +232,7 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
                     m_toolFrame.setSQLDialect(session.getDialect());
                     m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
                     m_toolFrame.updateDBColumns(dbSpec);
+                    m_toolFrame.updateMetadataBrowserUI();
 
                     m_completionResolver.setDBSession(session);
                     m_completionResolver.refreshCommonCompletions();

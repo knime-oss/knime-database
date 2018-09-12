@@ -49,10 +49,14 @@
 package org.knime.database.node.component.dbrowser;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -61,6 +65,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -68,6 +73,7 @@ import javax.swing.JTree;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.ToolTipManager;
+import javax.swing.border.EmptyBorder;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
@@ -76,6 +82,7 @@ import javax.swing.tree.TreeSelectionModel;
 import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.util.SharedIcons;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
@@ -99,6 +106,8 @@ import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
 public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrowser {
+
+    private static final String METADATA_IS_NOT_FETCHED_YET = "Metadata is not fetched yet.";
 
     private static final boolean ALLOWS_CHILDREN = false;
 
@@ -124,7 +133,9 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private final JScrollPane m_scrollPane = new JScrollPane();
 
-    private final JButton m_refresh = new JButton("Refresh");
+    private final JLabel m_fetchTimeLabel = new JLabel(METADATA_IS_NOT_FETCHED_YET);
+
+    private final JButton m_refreshButton = new JButton(SharedIcons.SYNC.get());
 
     private final SelectionFilter m_selectionFilter;
 
@@ -184,10 +195,12 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
         if (m_metadataProvider == null) {
             metadataNotAvailable();
+            updateFetchTimeInformation();
         } else {
             if (m_metadataProvider.getMetadata().isPresent()) {
                 m_scrollPane.setViewportView(m_tree);
                 updateTreeFilter(null);
+                updateFetchTimeInformation();
             } else {
                 m_infoMessage.setBackground(m_tree.getBackground());
                 m_scrollPane.setViewportView(m_infoMessage);
@@ -195,16 +208,24 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             }
         }
 
-        m_refresh.addActionListener(e -> refreshMetadata());
+        m_refreshButton.setPreferredSize(new Dimension(25, 25));
+        m_refreshButton.setToolTipText("Refresh metadata");
+        m_refreshButton.addActionListener(e -> refreshMetadata());
+
+        final JPanel refreshPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        refreshPanel.add(m_fetchTimeLabel);
+        refreshPanel.add(m_refreshButton);
+
+        super.setBorder(new EmptyBorder(0, 5, 0, 5));
 
         super.add(m_scrollPane, BorderLayout.CENTER);
-        super.add(m_refresh, BorderLayout.SOUTH);
+        super.add(refreshPanel, BorderLayout.SOUTH);
 
         super.setVisible(true);
     }
 
     private void metadataNotAvailable() {
-        m_refresh.setEnabled(false);
+        m_refreshButton.setEnabled(false);
 
         m_infoMessage.setText("Metadata is not available.\n\nPlease check the database connection configuration.");
         m_scrollPane.setViewportView(m_infoMessage);
@@ -256,7 +277,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
     }
 
-    private boolean isColumnFetchingNeeded(final DefaultMutableTreeNode node) {
+    private static boolean isColumnFetchingNeeded(final DefaultMutableTreeNode node) {
         return node.getChildCount() == 0 && node.getUserObject() instanceof DBColumnContainer;
     }
 
@@ -356,10 +377,13 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             m_tree.repaint();
 
             m_scrollPane.setViewportView(m_tree);
+        } else {
+            m_infoMessage.setText("Please load metadata by clicking the Refresh button.");
+            m_scrollPane.setViewportView(m_infoMessage);
         }
     }
 
-    private DBMetadata changeToFilteredMetadata(final DBMetadata metadata, final SearchFilter filter) {
+    private static DBMetadata changeToFilteredMetadata(final DBMetadata metadata, final SearchFilter filter) {
         final DBMetadata filteredMetadata = new FilteredDBMetadata(metadata, filter);
         if (filter instanceof TableSearchFilter) {
             return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(true));
@@ -402,7 +426,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         return parentNode;
     }
 
-    private void addColumnsToNode(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {
+    private static void addColumnsToNode(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {
         if (node == null) {
             return;
         }
@@ -428,7 +452,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             @Override
             protected Void doInBackgroundWithContext() {
                 try {
-                    m_refresh.setEnabled(false);
+                    m_refreshButton.setEnabled(false);
                     m_infoMessage
                         .setText("Fetching metadata...\n\nPlease note that this might take some time depending on "
                             + "the size of the database.");
@@ -447,10 +471,26 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
             @Override
             protected void doneWithContext() {
-                m_refresh.setEnabled(true);
+                m_refreshButton.setEnabled(true);
+                updateFetchTimeInformation();
+
             }
+
         };
         m_refreshWorker.execute();
+    }
+
+    @Override
+    public void updateFetchTimeInformation() {
+        if (m_metadataProvider != null && m_metadataProvider.getTimestamp().isPresent()) {
+            final Timestamp lastFetchTime = m_metadataProvider.getTimestamp().get();
+            m_fetchTimeLabel.setText(FetchTimeCalculator.getFetchTimeLabelText(lastFetchTime));
+            final SimpleDateFormat inputFormat = new SimpleDateFormat("HH:mm:ss dd-MM-yyyy");
+            m_fetchTimeLabel.setToolTipText("Metadata fetched at " + inputFormat.format(lastFetchTime).toString());
+        } else {
+            m_fetchTimeLabel.setText(METADATA_IS_NOT_FETCHED_YET);
+            m_fetchTimeLabel.setToolTipText("");
+        }
     }
 
     private void setTreeViewToDefault() {
@@ -573,11 +613,11 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         if (metadataProvider == null) {
             metadataNotAvailable();
         } else {
-            if (m_metadataProvider == null) {
+            if (m_metadataProvider == null || !m_metadataProvider.getMetadata().isPresent()) {
                 m_infoMessage.setText("Please load metadata by clicking the Refresh button.");
                 m_scrollPane.setViewportView(m_infoMessage);
             }
-            m_refresh.setEnabled(true);
+            m_refreshButton.setEnabled(true);
         }
         m_metadataProvider = metadataProvider;
     }
@@ -587,7 +627,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
      *
      * @return the JTextArea
      */
-    private JTextArea initializeInfoMessage() {
+    private static JTextArea initializeInfoMessage() {
         final JTextArea area = new JTextArea();
         area.setFont(new Font("Verdana", Font.ITALIC, 11));
         area.setOpaque(true);

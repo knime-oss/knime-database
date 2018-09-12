@@ -96,4 +96,9 @@ public interface DBMetadataBrowser {
      */
     void registerRefreshListener(Runnable refreshListener);
 
+    /**
+     * Updates fetch time label.
+     */
+    void updateFetchTimeInformation();
+
 }

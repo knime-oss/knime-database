@@ -155,6 +155,7 @@ public class DBQueryNodeDialog extends NodeDialogPane {
 
                 m_toolFrame.setSQLDialect(session.getDialect());
                 m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
+                m_toolFrame.updateMetadataBrowserUI();
                 m_toolFrame.updateDBColumns(dbSpec);
 
                 m_completionResolver.setDBSession(session);

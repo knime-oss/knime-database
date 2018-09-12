@@ -79,6 +79,8 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private static final boolean MODAL_WINDOW = true;
 
+    private static final String SEARCH_LABEL = "";
+
     private final DBMetadataTreeBrowserPanel m_panel;
 
     private DBObject m_selectedObject = null;
@@ -111,7 +113,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, dbmetadataProvider, selectionFilter,
             selectedElementFilter, selectedObject -> executeOkCommand());
 
-        final DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel);
+        final DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel, SEARCH_LABEL);
 
         add(searchFilterPanel, BorderLayout.NORTH);
         add(m_panel, BorderLayout.CENTER);
@@ -121,6 +123,13 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
         pack();
         setLocationRelativeTo(frame);
+    }
+
+    /**
+     * Updates fetch time label.
+     */
+    public void updateFetchTimeInformation() {
+        m_panel.updateFetchTimeInformation();
     }
 
     private JPanel createControlButtonPanel() {

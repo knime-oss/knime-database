@@ -168,4 +168,11 @@ public class QueryToolFrame extends AbstractToolFrame {
         m_flowVariables.updateFlowVariables(flowVariables);
     }
 
+    /**
+     * Updates the metadata browser UI.
+     */
+    public void updateMetadataBrowserUI() {
+        m_metadataBrowser.updateMetadataBrowserUI();
+    }
+
 }

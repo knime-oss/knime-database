@@ -45,7 +45,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     private final Database.ID m_id;
 
-    private final DBType m_dbType;
+    private final DBType m_type;
 
     private final String m_dialect;
 
@@ -67,10 +67,10 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier)
         throws SQLException {
-        m_dbType = databaseVO.getDbType();
+        m_type = databaseVO.getType();
         m_dialect = databaseVO.getDialect();
         m_driver = databaseVO.getDriver();
-        m_id = Database.id(m_dbType, m_dialect, m_driver.getDriverDefinition().getId());
+        m_id = Database.id(m_type, m_dialect, m_driver.getDriverDefinition().getId());
         m_url = databaseVO.getUrl();
         m_jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
         m_janitorConnection = createConnection(m_driver, getJanitorConnectionUrl(databaseVO), m_jdbcProperties);
@@ -87,7 +87,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     @Override
     public DBType getType() {
-        return m_dbType;
+        return m_type;
     }
 
     @Override
@@ -168,9 +168,14 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         m_openConnections.clear();
     }
 
+    /**
+     * Value Object for database parameters.
+     * 
+     * @author Viktor Buria
+     */
     protected static class DatabaseVO {
 
-        private final DBType m_dbType;
+        private final DBType m_type;
 
         private final String m_dialect;
 
@@ -180,32 +185,28 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         private final Properties m_jdbcProperties;
 
-        private final String m_initialScript;
-
         private String m_initialUrl;
 
         /**
          * Constructor for class DatabaseVO.
          *
-         * @param dbType
+         * @param type
          * @param dialect
          * @param driver
          * @param url
          * @param jdbcProperties
-         * @param initialScript
          */
-        public DatabaseVO(final DBType dbType, final String dialect, final DBDriverWrapper driver, final String url,
-            final Properties jdbcProperties, final String initialScript) {
-            m_dbType = Objects.requireNonNull(dbType, "dbType");
+        public DatabaseVO(final DBType type, final String dialect, final DBDriverWrapper driver, final String url,
+            final Properties jdbcProperties) {
+            m_type = Objects.requireNonNull(type, "database type");
             m_dialect = Objects.requireNonNull(dialect, "dialect");
             m_driver = Objects.requireNonNull(driver, "driver");
             m_url = Objects.requireNonNull(url, "url");
             m_jdbcProperties = Objects.requireNonNull(jdbcProperties, "jdbcProperties");
-            m_initialScript = initialScript;
         }
 
-        public DBType getDbType() {
-            return m_dbType;
+        public DBType getType() {
+            return m_type;
         }
 
         public String getDialect() {
@@ -224,10 +225,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
             return m_jdbcProperties;
         }
 
-        public String getInitialScript() {
-            return m_initialScript;
-        }
-
+        @Deprecated
         public DatabaseVO withInitialUrl(final String initialUrl) {
             m_initialUrl = initialUrl;
             return this;

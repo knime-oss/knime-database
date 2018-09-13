@@ -84,7 +84,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         public DB2Database build() throws SQLException {
             final String url = "jdbc:db2://" + getHost() + ":" + getPort() + "/" + m_database;
             return new DB2Database(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript()));
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
 
     }

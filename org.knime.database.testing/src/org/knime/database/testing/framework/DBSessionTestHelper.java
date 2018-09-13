@@ -119,7 +119,7 @@ public final class DBSessionTestHelper {
     public static CloseableDBSession createDBSession(final Database<?> database,
         final Map<String, ? extends Serializable> attributeValues) throws Exception {
 
-        final DBType dbType = database.getType();
+        final DBType type = database.getType();
 
         final String dialect = database.getDialect();
 
@@ -130,7 +130,7 @@ public final class DBSessionTestHelper {
         final DBConnectionParameters connectionParameters =
             new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
 
-        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(dbType, dialect,
+        final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(type, dialect,
             createSessionID(database, attributeValues), driverDefinition, connectionParameters, attributeValues);
 
         final CloseableDBSession session =

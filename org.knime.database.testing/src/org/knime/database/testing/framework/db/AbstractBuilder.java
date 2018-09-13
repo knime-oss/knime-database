@@ -39,7 +39,7 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
 
     private final Database.ID m_id;
 
-    private final DBType m_dbType;
+    private final DBType m_type;
 
     private final String m_dialect;
 
@@ -47,25 +47,23 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
 
     private final Properties m_jdbcProperties = new Properties();
 
-    private String m_initialScript;
-
     /**
      * Constructor for the {@link AbstractBuilder} class.
      *
-     * @param dbType the {@link DBType}
+     * @param type the {@link DBType}
      */
-    AbstractBuilder(final DBType dbType, final String dialect, final String driver) {
-        m_dbType = Objects.requireNonNull(dbType, "dbType");
+    AbstractBuilder(final DBType type, final String dialect, final String driver) {
+        m_type = Objects.requireNonNull(type, "database type");
         m_dialect = requireExistingDialect(dialect);
         m_driver = requireExistingDriver(driver);
-        m_id = Database.id(m_dbType, m_dialect, m_driver.getDriverDefinition().getId());
+        m_id = Database.id(m_type, m_dialect, m_driver.getDriverDefinition().getId());
 
         withUser(DBProperties.get(USER, getId()));
         withPassword(DBProperties.get(PASSWORD, getId()));
     }
 
     /**
-     * @return the database key
+     * @return the database identifier
      */
     protected Database.ID getId() {
         return m_id;
@@ -75,7 +73,7 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
      * @return the database type
      */
     protected DBType getType() {
-        return m_dbType;
+        return m_type;
     }
 
     /**
@@ -99,22 +97,15 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
         return m_jdbcProperties;
     }
 
-    /**
-     * @return the initial database script
-     */
-    protected String getInitialScript() {
-        return m_initialScript;
-    }
-
     @Override
     public B withUser(final String user) {
-        withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_USER, Objects.requireNonNull(user, "user"));
+        withJdbcProperty(Database.JDBC_PROPERTY_USER, Objects.requireNonNull(user, "user"));
         return (B)this;
     }
 
     @Override
     public B withPassword(final String password) {
-        withJdbcProperty(AbstractDatabase.JDBC_PROPERTY_PASSWORD, Objects.requireNonNull(password, "password"));
+        withJdbcProperty(Database.JDBC_PROPERTY_PASSWORD, Objects.requireNonNull(password, "password"));
         return (B)this;
     }
 
@@ -126,15 +117,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
         return (B)this;
     }
 
-    @Override
-    public B withInitialScript(final String script) {
-        Objects.requireNonNull(script);
-        m_initialScript = script;
-        return (B)this;
-    }
-
     private String requireExistingDialect(final String dialect) {
-        DBSQLDialectRegistry.getInstance().getFactory(m_dbType, dialect)
+        DBSQLDialectRegistry.getInstance().getFactory(m_type, dialect)
             .orElseThrow(() -> new IllegalArgumentException("Can't find a SQL dialect by ID " + dialect));
         return dialect;
     }

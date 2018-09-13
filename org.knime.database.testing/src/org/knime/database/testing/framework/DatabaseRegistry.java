@@ -65,89 +65,82 @@ public final class DatabaseRegistry {
         if (!isInMemoryOnly()) {
             final List<DBDriverLocator> driverLocators = new ArrayList<>();
             if (isEnabled(Oracle.DB_TYPE)) {
-                driverLocators.add(registerDriver(Oracle.DB_TYPE,
-                    (driverFiles) -> new OracleDatabase.OracleDriverLocator(driverFiles)));
+                driverLocators.add(registerDriver(Oracle.DB_TYPE, OracleDatabase.OracleDriverLocator::new));
             }
             if (isEnabled(Db2.DB_TYPE)) {
-                driverLocators
-                    .add(registerDriver(Db2.DB_TYPE, (driverFiles) -> new DB2Database.DB2DriverLocator(driverFiles)));
+                driverLocators.add(registerDriver(Db2.DB_TYPE, DB2Database.DB2DriverLocator::new));
             }
             if (isEnabled(MSSQLServer.DB_TYPE)) {
-                driverLocators.add(registerDriver(MSSQLServer.DB_TYPE,
-                    (driverFiles) -> new MSSQLServerDatabase.MSSQLServerOfficialDriverLocator(driverFiles)));
+                driverLocators.add(
+                    registerDriver(MSSQLServer.DB_TYPE, MSSQLServerDatabase.MSSQLServerOfficialDriverLocator::new));
             }
             DBDriverRegistry.getInstance().registerUserDrivers(driverLocators);
         }
     }
 
-    private static Database<?>[] availableDatabases;
-
     /**
-     * Gets array of databases for an integration testing.
-     * 
-     * @return an array of {@link Database} objects.
-     * @throws SQLException
+     * An array of databases for integration testing.
      */
-    public static synchronized Database<?>[] getAvailableDatabases() throws SQLException {
-        if (availableDatabases != null) {
-            return availableDatabases;
-        }
-
+    public static final Database<?>[] AVAILABLE_DATABASES;
+    static {
         final List<Database<?>> databases = new ArrayList<>();
-        if (isEnabled(H2.DB_TYPE)) {
-            databases.add(H2Database.builder(H2DBSQLDialect.ID, "H2").build());
-        }
-        if (isEnabled(SQLite.DB_TYPE)) {
-            databases.add(SQLiteDatabase.builder(SQLiteDBSQLDialect.ID, "SQLite").build());
-        }
-        if (!isInMemoryOnly()) {
-            if (isEnabled(MySQL.DB_TYPE)) {
-                databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, "MySQL 5").build());
-                databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, "MySQL 8").build());
-            }
-            if (isEnabled(Postgres.DB_TYPE)) {
-                databases.add(PostgreSQLDatabase.builder(PostgreSQLDBSQLDialect.ID, "PostgreSQL").build());
-            }
-            if (isEnabled(Oracle.DB_TYPE)) {
-                databases.add(OracleDatabase.builder(OracleDBSQLDialect.ID, "Oracle ojdbc7").build());
-            }
-            if (isEnabled(MSSQLServer.DB_TYPE)) {
-                databases.add(
-                    MSSQLServerDatabase.builder(MSSQLServerDBSQLDialect.ID, "jTDS for Microsoft SQL Server").build());
+        try {
 
-                //TODO: Fix two broken tests in the DefaultParametrizedReaderTest.java test-suite 
-                //  than uncomment the database configuration below.
-                /*databases.add(
+            if (isEnabled(H2.DB_TYPE)) {
+                databases.add(H2Database.builder(H2DBSQLDialect.ID, "H2").build());
+            }
+            if (isEnabled(SQLite.DB_TYPE)) {
+                databases.add(SQLiteDatabase.builder(SQLiteDBSQLDialect.ID, "SQLite").build());
+            }
+            if (!isInMemoryOnly()) {
+                if (isEnabled(MySQL.DB_TYPE)) {
+                    databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, "MySQL 5").build());
+                    databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, "MySQL 8").build());
+                }
+                if (isEnabled(Postgres.DB_TYPE)) {
+                    databases.add(PostgreSQLDatabase.builder(PostgreSQLDBSQLDialect.ID, "PostgreSQL").build());
+                }
+                if (isEnabled(Oracle.DB_TYPE)) {
+                    databases.add(OracleDatabase.builder(OracleDBSQLDialect.ID, "Oracle ojdbc7").build());
+                }
+                if (isEnabled(MSSQLServer.DB_TYPE)) {
+                    databases.add(MSSQLServerDatabase
+                        .builder(MSSQLServerDBSQLDialect.ID, "jTDS for Microsoft SQL Server").build());
+
+                    //TODO AP-10388:  Fix two broken tests in the DefaultParametrizedReaderTest.java test-suite 
+                    //  then uncomment the database configuration below.
+                    /*databases.add(
                     MSSQLServerDatabase.builder(MSSQLServerDBSQLDialect.ID, "Official Driver for Microsoft SQL Server")
                         .withProprietaryDriver().build());*/
+                }
+                if (isEnabled(Db2.DB_TYPE)) {
+                    databases.add(DB2Database.builder(Db2DBSQLDialect.ID, "IBM Db2").build());
+                }
             }
-            if (isEnabled(Db2.DB_TYPE)) {
-                databases.add(DB2Database.builder(Db2DBSQLDialect.ID, "IBM Db2").build());
-            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Cannot initialize available databases.", e);
         }
-        availableDatabases = databases.toArray(new Database<?>[0]);
-
-        return availableDatabases;
+        AVAILABLE_DATABASES = databases.toArray(new Database<?>[0]);
     }
 
     private static DBDriverLocator registerDriver(final DBType type,
         final Function<String[], DBDriverLocator> driverLocatorFunction) {
         final String[] driverFiles = getDriverPaths(type);
         final DBDriverLocator driverLocator = driverLocatorFunction.apply(driverFiles);
-        LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator.toString());
+        LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator);
         return driverLocator;
     }
 
-    private static Boolean isEnabled(final DBType dbType) {
-        return Boolean.valueOf(DBProperties.get(DBProperties.ENABLE, dbType));
+    private static Boolean isEnabled(final DBType type) {
+        return Boolean.valueOf(DBProperties.get(DBProperties.ENABLE, type));
     }
 
     private static Boolean isInMemoryOnly() {
         return Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY));
     }
 
-    private static String[] getDriverPaths(final DBType dbType) {
-        return new String[]{DBProperties.get(DBProperties.DRIVER_PATH, dbType)};
+    private static String[] getDriverPaths(final DBType type) {
+        return new String[]{DBProperties.get(DBProperties.DRIVER_PATH, type)};
     }
 
     private DatabaseRegistry() {

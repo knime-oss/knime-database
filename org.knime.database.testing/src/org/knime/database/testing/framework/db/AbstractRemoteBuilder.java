@@ -39,10 +39,10 @@ abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends 
     /**
      * Constructs an {@link AbstractRemoteBuilder} object.
      *
-     * @param dbType the {@link DBType}
+     * @param type the {@link DBType}
      */
-    AbstractRemoteBuilder(final DBType dbType, final String dialect, final String driver) {
-        super(dbType, dialect, driver);
+    AbstractRemoteBuilder(final DBType type, final String dialect, final String driver) {
+        super(type, dialect, driver);
 
         withHost(DBProperties.get(HOST, getId()));
         withPort(Integer.parseInt(DBProperties.get(PORT, getId())));

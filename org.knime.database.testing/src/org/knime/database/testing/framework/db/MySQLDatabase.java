@@ -73,7 +73,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
         public MySQLDatabase build() throws SQLException {
             final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
             return new MySQLDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript()));
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
 
     }

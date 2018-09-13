@@ -76,7 +76,7 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
         public OracleDatabase build() throws SQLException {
             final String url = "jdbc:oracle:thin:@" + getHost() + ":" + getPort() + "/" + m_sid;
             return new OracleDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript()));
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
     }
 

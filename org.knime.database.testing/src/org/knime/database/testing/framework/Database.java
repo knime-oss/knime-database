@@ -4,8 +4,6 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Objects;
 
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.knime.database.DBType;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.driver.DBDriverWrapper;
@@ -81,8 +79,6 @@ public interface Database<V extends DBValidator> {
 
         B withJdbcProperty(String key, String value);
 
-        B withInitialScript(String sql);
-
         D build() throws SQLException;
     }
 
@@ -123,13 +119,13 @@ public interface Database<V extends DBValidator> {
                 return false;
             }
             ID castOther = (ID)other;
-            return new EqualsBuilder().append(m_type, castOther.m_type).append(m_dialect, castOther.m_dialect)
-                .append(m_driver, castOther.m_driver).isEquals();
+            return Objects.equals(m_type, castOther.m_type) && Objects.equals(m_dialect, castOther.m_dialect)
+                && Objects.equals(m_driver, castOther.m_driver);
         }
 
         @Override
         public int hashCode() {
-            return new HashCodeBuilder().append(m_type).append(m_dialect).append(m_driver).toHashCode();
+            return Objects.hash(m_type, m_dialect, m_driver);
         }
 
         @Override

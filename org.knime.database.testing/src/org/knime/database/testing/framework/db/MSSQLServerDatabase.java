@@ -85,7 +85,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
             final String url = m_proprietary ? "jdbc:sqlserver://" + location + ";databaseName=" + m_database
                 : "jdbc:jtds:sqlserver://" + location + "/" + m_database;
             return new MSSQLServerDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript()));
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
 
     }
@@ -148,7 +148,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
         @Override
         public URLTemplates getURLTemplates() {
             return new URLTemplates(
-                new URLTemplate(NAME_DEFAULT, "jdbc:sqlserver://<server>:<port>;databaseName=<database_name>"));
+                new URLTemplate(NAME_DEFAULT, "jdbc:sqlserver://<server>:1433;databaseName=<database_name>"));
         }
 
         @Override

@@ -38,13 +38,12 @@ import org.knime.database.DBType;
 public abstract class AbstractParametrizedDBTest extends AbstractTest {
 
     @Parameters(name = "{index}: {0}")
-    public static Iterable<Object[]> data() throws SQLException {
+    public static Iterable<Object[]> data() {
         return generateData(database -> database.getId().toString());
     }
 
-    private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction)
-        throws SQLException {
-        final Database<?>[] databases = DatabaseRegistry.getAvailableDatabases();
+    private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction) {
+        final Database<?>[] databases = DatabaseRegistry.AVAILABLE_DATABASES;
         final Object[][] data = new Object[databases.length][2];
         for (int i = 0; i < databases.length; i++) {
             final Database<?> database = databases[i];

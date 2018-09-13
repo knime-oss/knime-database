@@ -22,6 +22,7 @@ import java.sql.SQLException;
 
 import org.junit.After;
 
+@Deprecated
 public class AbstractDBTest extends AbstractTest {
 
     private Database<?> m_database;

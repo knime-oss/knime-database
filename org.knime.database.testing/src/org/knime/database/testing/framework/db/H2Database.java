@@ -53,11 +53,8 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
         private static final String DB_URL_PREFIX = "jdbc:h2:mem:";
 
+        @Deprecated
         private static final String PROP_INIT_SQL = "INIT";
-
-        private static String escapeSpecialChars(final String absolutePath) {
-            return absolutePath.replace("\\", "/");
-        }
 
         private static String normalizeString(final String input) {
             return input == null ? null : input.replaceAll("\n", "").replaceAll(";", "\\\\;").trim();
@@ -90,15 +87,10 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
             withSchema(DBProperties.get(DATABASE, getId()));
         }
 
-        @Override
+        @Deprecated
         public H2Builder withInitialScript(final String script) {
             Objects.requireNonNull(script);
             return withProperty(PROP_INIT_SQL, script);
-        }
-
-        public H2Builder withInitialScriptFromFile(final String absolutePath) {
-            Objects.requireNonNull(absolutePath);
-            return withProperty(PROP_INIT_SQL, String.format("RUNSCRIPT FROM '%s';", escapeSpecialChars(absolutePath)));
         }
 
         public H2Builder withSchema(final String schema) {
@@ -106,10 +98,9 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
             return this;
         }
 
-        public H2Builder withProperty(final String key, final String value) {
-            Objects.requireNonNull(key);
-            Objects.requireNonNull(value);
-            m_properties.put(key, value);
+        @Deprecated
+        private H2Builder withProperty(final String key, final String value) {
+            m_properties.put(Objects.requireNonNull(key, "key"), Objects.requireNonNull(value, "value"));
             return this;
         }
 
@@ -121,7 +112,7 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
             final String initialUrl = createInitialUrl(m_schema, m_properties);
 
             return new H2Database(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript())
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties())
                     .withInitialUrl(initialUrl));
         }
 

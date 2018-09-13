@@ -68,7 +68,7 @@ public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidato
         public PostgreSQLDatabase build() throws SQLException {
             final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
             return new PostgreSQLDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties(), getInitialScript()));
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
 
     }

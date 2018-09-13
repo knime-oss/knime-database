@@ -40,7 +40,7 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement();
-                ResultSet rs = statement.executeQuery(DBProperties.get(DBProperties.SCRIPT_RESET_DB, getId()))) {
+                ResultSet rs = statement.executeQuery(DBProperties.get(DBProperties.SCRIPT_RESET_DB, getId()));) {
             while (rs.next()) {
                 statement.execute(rs.getString(1));
             }
@@ -49,7 +49,7 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     public static final class SQLiteBuilder extends AbstractBuilder<SQLiteBuilder, SQLiteDatabase> {
 
-        private static final String DB_URL_PREFIX = "jdbc:sqlite:file:%s?mode=memory&cache=shared";
+        private static final String DB_URL_PREFIX = "jdbc:sqlite:file:memdb1?mode=memory&cache=shared";
 
         private SQLiteBuilder(final String dialect, final String driver) {
             super(DB_TYPE, dialect, driver);
@@ -59,7 +59,7 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
         public SQLiteDatabase build() throws SQLException {
             final String databaseName = DBProperties.get(DBProperties.DATABASE, getId());
             return new SQLiteDatabase(new DatabaseVO(getType(), getDialect(), getDriver(), String.format(DB_URL_PREFIX, databaseName),
-                getJdbcProperties(), getInitialScript()));
+                getJdbcProperties()));
         }
 
     }

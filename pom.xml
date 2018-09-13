@@ -19,6 +19,7 @@
         <module>org.knime.database.extensions</module>
         <module>org.knime.database.extensions.oracle</module>
         <module>org.knime.database.extensions.db2</module>
+        <module>org.knime.database.node.workflow.migration</module>
         <module>org.knime.database.nodes</module>
         <module>org.knime.database.nodes.testing</module>
         <module>org.knime.database.ui</module>

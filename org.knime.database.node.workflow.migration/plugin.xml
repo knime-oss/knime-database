@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.popupMenus">
+      <objectContribution
+            adaptable="false"
+            id="org.knime.workbench.explorer.view"
+            objectClass="org.knime.workbench.explorer.view.ContentObject">
+         <action
+               class="org.knime.node.workflow.migration.action.MigrateWorkflowAction"
+               enablesFor="+"
+               icon="icons/new_knime16.png"
+               id="org.knime.workbench.explorer.view.action.migrate-workflow"
+               label="Migrate workflow...">
+         </action>
+      </objectContribution>
+   </extension>
+</plugin>

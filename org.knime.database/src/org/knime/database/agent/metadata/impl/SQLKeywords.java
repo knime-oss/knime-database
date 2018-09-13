@@ -49,42 +49,16 @@
 package org.knime.database.agent.metadata.impl;
 
 /**
+ * Utility class with predefined lists of database keywords and functions.
  *
  * @author Mor Kalla
  */
 public final class SQLKeywords {
 
-    private SQLKeywords() {
-
-    }
-
     /**
-     * Gets the SQL keywords based on the database's SQL standard.
-     *
-     * @param sqlStandardType the type of the SQL standard that the database supports
-     * @return list of SQL keywords based on SQL standard type
+     * Standard SQL reserved keywords.
      */
-    public static String[] getSQLKeywords(final String sqlStandardType) {
-        return SQL_KEYWORDS;
-    }
-
-    /**
-     * Gets the SQL functions based on the database's SQL standard.
-     *
-     * @param sqlStandardType the type of the SQL standard that the database supports
-     * @return list of SQL functions based on SQL standard type
-     */
-    public static String[] getFunctions(final String sqlStandardType) {
-        return SQL2003_FUNCTIONS;
-    }
-
-    public static final String[] TABLE_KEYWORDS = {"FROM", "UPDATE", "INTO", "TABLE", "VIEW", "JOIN"};
-
-    public static final String[] COLUMN_KEYWORDS = {"SELECT", "WHERE", "SET", "ON", "AND", "OR", "BY", "HAVING"};
-
-    public static final String[] DDL_KEYWORDS = {"CREATE", "ALTER", "DROP"};
-
-    public static final String[] SQL_KEYWORDS = {"ALL", "ALLOCATE", "ALTER", "AND", "ANY", "ARE", "ARRAY", "AS",
+    private static final String[] SQL_KEYWORDS = {"ALL", "ALLOCATE", "ALTER", "AND", "ANY", "ARE", "ARRAY", "AS",
         "ASENSITIVE", "ASYMMETRIC", "AT", "ATOMIC", "AUTHORIZATION", "BEGIN", "BETWEEN", "BINARY", "BOTH", "BY", "CALL",
         "CALLED", "CARDINALITY", "CASCADE", "CASCADED", "CASE", "CAST", "CEIL", "CEILING", "CHARACTER", "CHECK",
         "CLOSE", "COALESCE", "COLLATE", "COLLECT", "COLUMN", "COMMIT", "CONDITION", "CONNECT", "CONSTRAINT", "CONVERT",
@@ -112,7 +86,10 @@ public final class SQLKeywords {
 
     };
 
-    public static final String[] EXTENDED_RESERVED_KEYWORDS =
+    /**
+     * Extended SQL reserved keywords.
+     */
+    private static final String[] EXTENDED_RESERVED_KEYWORDS =
         {"ABSOLUTE", "ACTION", "ADD", "AFTER", "ALWAYS", "ASSERTION", "ASSIGNMENT", "ATTRIBUTE", "ATTRIBUTES", "BEFORE",
             "CASCADE", "CATALOG", "CHAIN", "CHARACTERISTICS", "CHARACTERS", "COLLATION", "COMMITTED", "CONNECTION",
             "CONSTRAINTS", "CONSTRUCTOR", "CONTAINS", "CONTINUE", "CURSOR_NAME", "DATA", "DEFAULTS", "DEFERRABLE",
@@ -127,17 +104,38 @@ public final class SQLKeywords {
             "STATEMENT", "STRUCTURE", "STYLE", "TEMPORARY", "TIES", "TRANSACTION", "TRANSFORM", "TRANSFORMS", "TYPE",
             "UNCOMMITTED", "UNDER", "UNNAMED", "USAGE", "WORK", "WRITE", "ZONE"};
 
-    public static final String[] SQL2003_FUNCTIONS = {"ABS", "AVG", "CHAR_LENGTH", "CHARACTER_LENGTH", "COUNT",
+    /**
+     * SQL 2003 standard reserved functions.
+     */
+    private static final String[] SQL2003_FUNCTIONS = {"ABS", "AVG", "CHAR_LENGTH", "CHARACTER_LENGTH", "COUNT",
         "CURRENT_DATE", "CURRENT_DEFAULT_TRANSFORM_GROUP", "CURRENT_PATH", "CURRENT_ROLE", "CURRENT_TIME",
         "CURRENT_TIMESTAMP", "CURRENT_TRANSFORM_GROUP_FOR_TYPE", "CURRENT_USER", "FLOOR", "LEADING", "LOWER", "MAX",
         "MIN", "OCTET_LENGTH", "PERCENT_RANK", "PERCENTILE_CONT", "PERCENTILE_DISC", "POWER", "REGR_AVGX", "REGR_AVGY",
         "REGR_COUNT", "REGR_INTERCEPT", "REGR_R2", "REGR_SLOPE", "REGR_SXX", "REGR_SXY", "REGR_SYY", "SQRT",
         "SUBSTRING", "SUM", "TRIM", "UESCAPE", "UPPER"};
 
-    public static final String[] SQL_EX_KEYWORDS = {"CHANGE", "MODIFY"};
+    /**
+     * Gets the SQL keywords based on the database's SQL standard.
+     *
+     * @param sqlStandardType the type of the SQL standard that the database supports
+     * @return list of SQL keywords based on SQL standard type
+     */
+    public static String[] getSQLKeywords(final String sqlStandardType) {
+        return SQL_KEYWORDS;
+    }
 
-    public static final String[] DEFAULT_TYPES =
-        {"BOOLEAN", "CHAR", "VARCHAR", "BINARY", "VARBINARY", "INT", "INTEGER", "SMALLINT", "BIGINT", "NUMBER",
-            "NUMERIC", "DECIMAL", "FLOAT", "DOUBLE", "DATE", "TIME", "TIMESTAMP", "CLOB", "BLOB"};
+    /**
+     * Gets the SQL functions based on the database's SQL standard.
+     *
+     * @param sqlStandardType the type of the SQL standard that the database supports
+     * @return list of SQL functions based on SQL standard type
+     */
+    public static String[] getFunctions(final String sqlStandardType) {
+        return SQL2003_FUNCTIONS;
+    }
+
+    private SQLKeywords() {
+        throw new UnsupportedOperationException();
+    }
 
 }

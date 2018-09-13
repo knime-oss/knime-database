@@ -40,7 +40,9 @@ import org.knime.database.testing.framework.Database;
  * @author Mor Kalla, KNIME.com
  */
 @SuppressWarnings("javadoc")
-public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
+public class DBMetadataProviderAgentTest extends AbstractParametrizedDBTest {
+
+    private static final ExecutionMonitor EXECUTION_MONITOR = new ExecutionMonitor();
 
     /**
      * Constructor for class DefaultMetadataProviderTest.
@@ -48,34 +50,38 @@ public class DefaultMetadataProviderTest extends AbstractParametrizedDBTest {
      * @param testsetName
      * @param database
      */
-    public DefaultMetadataProviderTest(final String testsetName, final Database<?> database) {
+    public DBMetadataProviderAgentTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
     @Test
-    @SuppressWarnings("boxing")
     public void canFetchMetadata() throws Exception {
 
+        // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-            final DBMetadataProvider metadataProvider = session.getAgent(DBMetadataProvider.class);
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = new DefaultDBTable("user", "");
             final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
             final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
             final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
             final CreateTableParameters tableParameters = CreateTableParameters
-                .builder(table, dbColumns, new DBUniqueConstraint[]{new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+                .builder(table, dbColumns,
+                    new DBUniqueConstraint[]{
+                        new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
                 .build();
 
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
-            structureManipulator.createTable(executionMonitor, tableParameters);
 
-            metadataProvider.refresh(executionMonitor);
+            structureManipulator.createTable(EXECUTION_MONITOR, tableParameters);
+
+            final DBMetadataProvider metadataProvider = session.getAgent(DBMetadataProvider.class);
+
+            // when
+            metadataProvider.refresh(EXECUTION_MONITOR);
             final DBMetadata metadata = metadataProvider.getMetadata().get();
 
+            // then
             Assert.assertNotNull(metadata);
             Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
         }

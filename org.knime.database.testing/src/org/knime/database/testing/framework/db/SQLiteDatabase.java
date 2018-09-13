@@ -1,5 +1,6 @@
 package org.knime.database.testing.framework.db;
 
+import static org.knime.database.testing.framework.DBProperties.DATABASE;
 import static org.knime.database.testing.framework.DBProperties.PASSWORD;
 import static org.knime.database.testing.framework.DBProperties.USER;
 
@@ -45,7 +46,9 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     public static final class SQLiteBuilder extends AbstractBuilder<SQLiteBuilder, SQLiteDatabase> {
 
-        private static final String DB_URL_PREFIX = "jdbc:sqlite:file:memdb1?mode=memory&cache=shared";
+        private static final String DATABASE_NAME = PROPERTIES.get(DATABASE);
+
+        private static final String DB_URL_PREFIX = "jdbc:sqlite:file:" + DATABASE_NAME + "?mode=memory&cache=shared";
 
         private SQLiteBuilder() {
             super(SQLite.DB_TYPE, PROPERTIES.get(USER), PROPERTIES.get(PASSWORD));

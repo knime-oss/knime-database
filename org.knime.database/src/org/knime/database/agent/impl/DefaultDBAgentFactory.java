@@ -69,7 +69,7 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBMetadataProvider.class, parameters -> {
             final DBSession session = parameters.getSession();
             return new DefaultDBMetadataProvider(
-                executionMonitor -> new DefaultDBMetadata(session.getAgent(DBMetadataReader.class), executionMonitor));
+                executionMonitor -> new DefaultDBMetadata(executionMonitor, session.getAgent(DBMetadataReader.class)));
         });
         putCreator(DBMetadataReader.class, parameters -> {
             final DBSession session = parameters.getSession();

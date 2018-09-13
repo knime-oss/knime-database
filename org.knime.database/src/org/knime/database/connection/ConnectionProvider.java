@@ -58,6 +58,7 @@ import org.knime.core.node.ExecutionMonitor;
  *
  * @author Viktor Buria
  */
+@FunctionalInterface
 public interface ConnectionProvider {
 
     /**

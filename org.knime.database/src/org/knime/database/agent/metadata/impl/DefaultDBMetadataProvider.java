@@ -74,7 +74,7 @@ public class DefaultDBMetadataProvider implements DBMetadataProvider {
     /**
      * Create a new DBMetadataProvider.
      *
-     * @param metadataCreator
+     * @param metadataCreator the database metadata extractor.
      */
     public DefaultDBMetadataProvider(final DBMetadataCreator metadataCreator) {
         Objects.requireNonNull(metadataCreator);

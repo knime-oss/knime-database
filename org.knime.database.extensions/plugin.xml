@@ -19,7 +19,7 @@
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
       <!-- factory supports multiple agents interfaces -->
       <Agent
             dbTypes="mysql"
@@ -46,7 +46,7 @@
       <Agent
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
       <Agent
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"

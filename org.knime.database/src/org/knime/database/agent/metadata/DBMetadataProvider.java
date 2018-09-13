@@ -27,6 +27,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.model.DBMetadata;
 
 /**
+ * Database metadata provider interface.
  *
  * @author Mor Kalla, KNIME.com
  */
@@ -43,11 +44,11 @@ public interface DBMetadataProvider {
     /**
      * Fetch the metadata from the database.
      *
-     * @param executionMonitor
+     * @param executionMonitor the {@link ExecutionMonitor}
      * @return the {@link DBMetadata}
      *
-     * @throws SQLException
-     * @throws CanceledExecutionException
+     * @throws SQLException if a database throw an exception
+     * @throws CanceledExecutionException if operation has been canceled
      */
     DBMetadata refresh(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
 
@@ -65,6 +66,14 @@ public interface DBMetadataProvider {
     @FunctionalInterface
     interface DBMetadataCreator {
 
+        /**
+         * Gets database metadata specification.
+         *
+         * @param executionMonitor the {@link ExecutionMonitor}
+         * @return the {@link DBMetadata}
+         * @throws SQLException if a database throw an exception
+         * @throws CanceledExecutionException if the user has canceled the operation
+         */
         DBMetadata getMetadata(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
 
     }

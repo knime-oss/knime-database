@@ -48,9 +48,9 @@
  */
 package org.knime.database.agent.metadata;
 
-import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -58,9 +58,11 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.model.DBSchema;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
+ * Database metadata reader interface.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -70,7 +72,7 @@ public interface DBMetadataReader {
      * Gets the SQL keywords from database.
      *
      * @return the array of SQL keywords
-     * @throws SQLException
+     * @throws SQLException on database error
      */
     String[] getSQLKeywords() throws SQLException;
 
@@ -83,60 +85,65 @@ public interface DBMetadataReader {
     String[] getFunctions() throws SQLException;
 
     /**
+     * Gets the underlying database name.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @return the {@link DatabaseMetaData}
+     * @return the underlying database name
      * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException
+     * @throws SQLException on database error
      */
-    DatabaseMetaData readDatabaseMetaData(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
-    ////TK_TODO: We shouldn't expose the DatabaseMetaData itself since it requires a connection that needs to stay open
-
-    //    /**
-    //     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-    //     * @param query the {@link SQLQuery} to retrieve the {@link ResultSetMetaData} for
-    //     * @return the {@link DatabaseMetaData}
-    //     * @throws CanceledExecutionException if the user has canceled the operation
-    //     * @throws SQLException
-    //     */
-    //    ResultSetMetaData readQueryMetaData(ExecutionMonitor exec, SQLQuery query)
-    //    throws CanceledExecutionException, SQLException;
+    String getDatabaseName(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
 
     /**
+     * Gets a list of schema from the underlying database.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @return a list of schema from the underlying database
+     * @throws CanceledExecutionException on client cancellation
+     * @throws SQLException on database error
+     */
+    List<DBSchema> getDBSchemas(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
+
+    /**
+     * Generates a {@link DBDataObject} based on input SQL query.
+     *
      * @param exec {@link ExecutionContext} to provide progress
      * @param query {@link SQLQuery} to retrieve the {@link DBDataObject} for
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
-     * @throws SQLException
+     * @throws SQLException on database error
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
+     * Generates a {@link DBDataObject} based on input SQL query and data type mapping configuration.
+     *
      * @param exec {@link ExecutionContext} to provide progress
      * @param query {@link SQLQuery} to retrieve the {@link DBDataObject} for
      * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
-     * @throws SQLException
+     * @throws SQLException on database error
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query,
         DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
-     * Generates a {@link DBDataObject} based on a schema and table name
+     * Generates a {@link DBDataObject} based on a schema and table name.
      *
      * @param exec {@link ExecutionContext} to provide progress
-     * @param tableName the name of the table to base the object on
-     * @param schemaName the schema name to base the object on.
+     * @param table the name of the table to base the object on
+     * @param schema the schema name to base the object on.
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException on database metadata analysis failure
      */
-    DBDataObject getDBDataObject(ExecutionMonitor exec, String schemaName, String tableName)
+    DBDataObject getDBDataObject(ExecutionMonitor exec, String schema, String table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
 }

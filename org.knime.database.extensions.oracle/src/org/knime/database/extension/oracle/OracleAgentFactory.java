@@ -22,9 +22,7 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
-import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.sampling.impl.OracleDBSampling;
@@ -53,10 +51,9 @@ public class OracleAgentFactory extends AbstractDBAgentFactory {
     public OracleAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new OracleDBSampling(parameters.getSession()));
-        putCreator(DBMetadataProvider.class, parameters -> {
+        putCreator(DBMetadataReader.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBMetadataProvider(
-                executionMonitor -> new OracleDBMetadata(session.getAgent(DBMetadataReader.class), executionMonitor));
+            return new OracleDBMetadataReader(session.getConnectionProvider(), session.getDialect());
         });
         putCreator(DBStructureManipulator.class, parameters -> {
             final DBSession session = parameters.getSession();

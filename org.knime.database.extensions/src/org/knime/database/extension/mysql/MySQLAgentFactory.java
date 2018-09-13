@@ -22,9 +22,7 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
-import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.sampling.impl.MySQLDBSampling;
@@ -54,12 +52,11 @@ public class MySQLAgentFactory extends AbstractDBAgentFactory {
     public MySQLAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new MySQLDBSampling(parameters.getSession()));
-        putCreator(DBMetadataProvider.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBMetadataProvider(
-                executionMonitor -> new MySQLDBMetadata(session.getAgent(DBMetadataReader.class), executionMonitor));
-        });
         putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSession()));
+        putCreator(DBMetadataReader.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new MySQLDBMetadataReader(session.getConnectionProvider(), session.getDialect());
+        });
     }
 
 }

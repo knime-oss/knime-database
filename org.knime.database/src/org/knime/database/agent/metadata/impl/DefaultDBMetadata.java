@@ -18,31 +18,21 @@
 
 package org.knime.database.agent.metadata.impl;
 
-import java.sql.DatabaseMetaData;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
-import org.knime.database.model.impl.DefaultDBSchema;
-import org.knime.database.model.impl.DefaultDBTable;
-import org.knime.database.model.impl.DefaultDBView;
 
 /**
+ * Default implementation of the {@link DBMetadata} interface.
  *
  * @author Mor Kalla, KNIME.com
  */
 public class DefaultDBMetadata implements DBMetadata {
-
-    private static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
-
-    private static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
 
     private final DBMetadataReader m_metadataReader;
 
@@ -50,131 +40,39 @@ public class DefaultDBMetadata implements DBMetadata {
 
     private final Iterable<DBSchema> m_schemas;
 
-    private String m_databaseName;
+    private final String m_databaseName;
 
     /**
      * Constructor for the DBMetadata. It fetches metadata information.
      *
-     * @param metadataReader
-     * @param executionMonitor
-     *
-     * @throws SQLException
-     * @throws CanceledExecutionException
+     * @param executionMonitor the {@link ExecutionMonitor}
+     * @param metadataReader the {@link DBMetadataReader}
+     * @throws SQLException if a database throw an exception
+     * @throws CanceledExecutionException if the user has canceled the operation
      */
-    public DefaultDBMetadata(final DBMetadataReader metadataReader, final ExecutionMonitor executionMonitor)
+    public DefaultDBMetadata(final ExecutionMonitor executionMonitor, final DBMetadataReader metadataReader)
         throws SQLException, CanceledExecutionException {
         m_metadataReader = metadataReader;
         m_executionMonitor = executionMonitor;
-        m_schemas = fetchSchemasAndSetDBName();
+
+        m_databaseName = m_metadataReader.getDatabaseName(executionMonitor);
+
+        m_schemas = fetchSchemas();
     }
 
     /**
-     * Get the schemas data with table and views includes and set the database name
+     * Get the schemas data with table and views includes.
      *
      * @return list of {@link DBSchema}
-     * @throws SQLException
-     * @throws CanceledExecutionException
+     * @throws SQLException if a database throw an exception
+     * @throws CanceledExecutionException if the user has canceled the operation
      */
-    protected List<DBSchema> fetchSchemasAndSetDBName() throws SQLException, CanceledExecutionException {
+    private List<DBSchema> fetchSchemas() throws SQLException, CanceledExecutionException {
         try {
-            final DatabaseMetaData dbMetaData = m_metadataReader.readDatabaseMetaData(m_executionMonitor);
-            m_databaseName = dbMetaData.getDatabaseProductName();
-            try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
-                final List<DBSchema> schemas = new ArrayList<>();
-                while (rsSchemas.next()) {
-                    final String schemaName = rsSchemas.getString("TABLE_SCHEM");
-                    final List<DBColumnContainer> columnContainers = getTablesAndViews(schemaName, dbMetaData);
-                    schemas.add(new DefaultDBSchema(schemaName, columnContainers));
-                }
-                if (schemas.isEmpty()) {
-                    try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
-                        while (rsCatalogs.next()) {
-                            final String catalogName = rsCatalogs.getString("TABLE_CAT");
-                            final List<DBColumnContainer> columnContainers =
-                                getTablesAndViewsFromCatalog(catalogName, dbMetaData);
-                            schemas.add(new DefaultDBSchema(catalogName, columnContainers));
-                        }
-                    }
-                }
-                return schemas;
-            }
+            return m_metadataReader.getDBSchemas(m_executionMonitor);
         } catch (SQLException ex) {
             throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage());
         }
-    }
-
-    /**
-     * get the tables and views from a specific schema
-     *
-     * @param schemaName
-     * @param dbMetaData
-     * @return list of {@link DBColumnContainer}
-     * @throws SQLException
-     * @throws CanceledExecutionException
-     */
-    protected List<DBColumnContainer> getTablesAndViews(final String schemaName, final DatabaseMetaData dbMetaData)
-        throws SQLException, CanceledExecutionException {
-        final List<DBColumnContainer> columnContainers = new ArrayList<>();
-
-        try (ResultSet rsTables = dbMetaData.getTables(null, schemaName, "%", DATABASE_TABLE_TYPE)) {
-            while (rsTables.next()) {
-                m_executionMonitor.checkCanceled();
-                final String tableName = rsTables.getString("TABLE_NAME");
-                final DefaultDBTable table = new DefaultDBTable(tableName, schemaName);
-                table.setMetadataReader(m_metadataReader);
-                columnContainers.add(table);
-            }
-        }
-
-        try (ResultSet rsViews = dbMetaData.getTables(null, schemaName, "%", DATABASE_VIEW_TYPE)) {
-            while (rsViews.next()) {
-                m_executionMonitor.checkCanceled();
-                final String viewName = rsViews.getString("TABLE_NAME");
-                final DefaultDBView view = new DefaultDBView(viewName, schemaName);
-                view.setMetadataReader(m_metadataReader);
-                columnContainers.add(view);
-            }
-        }
-
-        return columnContainers;
-    }
-
-    /**
-     * get the tables from a specific catalog
-     *
-     * @param catalogName
-     * @param dbMetaData
-     * @return list of {@link DBColumnContainer}
-     * @throws SQLException
-     * @throws CanceledExecutionException
-     */
-    protected List<DBColumnContainer> getTablesAndViewsFromCatalog(final String catalogName,
-        final DatabaseMetaData dbMetaData) throws SQLException, CanceledExecutionException {
-        final List<DBColumnContainer> columnContainers = new ArrayList<>();
-
-        try (ResultSet rsTables = dbMetaData.getTables(catalogName, null, "%", DATABASE_TABLE_TYPE)) {
-            while (rsTables.next()) {
-                m_executionMonitor.checkCanceled();
-                final String tableName = rsTables.getString("TABLE_NAME");
-                final DefaultDBTable table = new DefaultDBTable(tableName, catalogName);
-                table.setMetadataReader(m_metadataReader);
-                columnContainers.add(table);
-            }
-
-        }
-
-        try (ResultSet rsViews = dbMetaData.getTables(catalogName, null, "%", DATABASE_VIEW_TYPE)) {
-            while (rsViews.next()) {
-                m_executionMonitor.checkCanceled();
-                final String viewName = rsViews.getString("TABLE_NAME");
-                final DefaultDBView view = new DefaultDBView(viewName, catalogName);
-                view.setMetadataReader(m_metadataReader);
-                columnContainers.add(view);
-            }
-
-        }
-
-        return columnContainers;
     }
 
     @Override
@@ -183,21 +81,14 @@ public class DefaultDBMetadata implements DBMetadata {
 
     }
 
-    /**
-     * Set a database name.
-     *
-     * @param databaseName the name of database to set.
-     */
-    protected void setDatabaseName(final String databaseName) {
-        m_databaseName = databaseName;
-    }
-
     @Override
     public Iterable<DBSchema> getSchemas() {
         return m_schemas;
     }
 
     /**
+     * Gets metadata reader.
+     *
      * @return the {@link DBMetadataReader} object.
      */
     protected DBMetadataReader getMetadataReader() {
@@ -205,7 +96,9 @@ public class DefaultDBMetadata implements DBMetadata {
     }
 
     /**
-     * @return the {@linkplain ExecutionMonitor execution monitor}.
+     * Gets assigned execution monitor.
+     *
+     * @return the {@link ExecutionMonitor} object.
      */
     protected ExecutionMonitor getExecutionMonitor() {
         return m_executionMonitor;

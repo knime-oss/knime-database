@@ -1,0 +1,303 @@
+/* ------------------------------------------------------------------
+ * This source code, its documentation and all appendant files
+ * are protected by copyright law. All rights reserved.
+ *
+ * Copyright by KNIME.com, Zurich, Switzerland
+ *
+ * You may not modify, publish, transmit, transfer or sell, reproduce,
+ * create derivative works from, distribute, perform, display, or in
+ * any way exploit any of the content, in whole or in part, except as
+ * otherwise expressly permitted in writing by the copyright owner or
+ * as specified in the license file distributed with this product.
+ *
+ * If you have any questions please contact the copyright holder:
+ * website: www.knime.com
+ * email: contact@knime.com
+ * ---------------------------------------------------------------------
+ */
+
+package org.knime.database.agent.metadata;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.SQLType;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import org.hamcrest.Matchers;
+import org.junit.Assert;
+import org.junit.Rule;
+import org.junit.Test;
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.DBDataObject;
+import org.knime.database.DBTableSpec;
+import org.knime.database.DBType;
+import org.knime.database.SQLQuery;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.dialect.DBColumn;
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.sqlite.SQLite;
+import org.knime.database.model.DBSchema;
+import org.knime.database.model.DBTable;
+import org.knime.database.model.DBView;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.session.CloseableDBSession;
+import org.knime.database.session.DBSession;
+import org.knime.database.testing.framework.AbstractParametrizedDBTest;
+import org.knime.database.testing.framework.DBSessionTestHelper;
+import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.util.DBTestHelper;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoRule;
+
+/**
+ *
+ * @author Gal Rubinstein
+ */
+@SuppressWarnings({"javadoc"})
+public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
+
+    private static final ExecutionMonitor EXECUTION_MONITOR = new ExecutionMonitor();
+
+    public DBMetadataReaderAgentTest(final String testsetName, final Database<?> database) {
+        super(testsetName, database);
+    }
+
+    @Rule
+    public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+
+    @Test
+    public void canGetSQLKeywords() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // when
+            final String[] keywords = metadataReader.getSQLKeywords();
+
+            // then
+            Assert.assertThat(keywords, Matchers.notNullValue());
+            Assert.assertThat(keywords, Matchers.arrayWithSize(Matchers.greaterThan(0)));
+        }
+    }
+
+    @Test
+    public void canGetFunctions() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // when
+            final String[] functions = metadataReader.getFunctions();
+
+            // then
+            Assert.assertThat(functions, Matchers.notNullValue());
+            Assert.assertThat(functions, Matchers.arrayWithSize(Matchers.greaterThan(0)));
+        }
+    }
+
+    @Test
+    public void canReadDatabaseName() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final String expectedDbName;
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);) {
+                expectedDbName = connection.getMetaData().getDatabaseProductName();
+            }
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // when
+            final String dbName = metadataReader.getDatabaseName(EXECUTION_MONITOR);
+
+            // then
+            Assert.assertThat(dbName, Matchers.equalTo(expectedDbName));
+        }
+    }
+
+    @Test
+    public void canReadDatabaseSchemas() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // when
+            final List<DBSchema> dbSchemas = metadataReader.getDBSchemas(EXECUTION_MONITOR);
+
+            // then
+            Assert.assertThat(dbSchemas.size(), Matchers.greaterThan(0));
+
+            final String schemaName = expectedSchemaName();
+
+            Assert.assertTrue(dbSchemas.stream().filter(Objects::nonNull)
+                .anyMatch(schema -> schemaName.equals(schema.getName().toUpperCase())));
+        }
+    }
+
+    @Test
+    public void canGetTableAndViewFromDatabaseSchema() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            final DefaultDBTable table = createTable(session, "user1");
+
+            createView(session, "user_view1", table);
+
+            // when
+            final List<DBSchema> dbSchemas = metadataReader.getDBSchemas(EXECUTION_MONITOR);
+
+            // then
+            final String schemaName = expectedSchemaName();
+
+            final DBSchema dbSchema = dbSchemas.stream()
+                .filter(schema -> schemaName.equals(schema.getName().toUpperCase())).findAny().orElse(null);
+
+            Assert.assertThat(dbSchema, Matchers.notNullValue());
+
+            // has table "USER"
+            final List<DBTable> tables = new ArrayList<>();
+            dbSchema.getTables().forEach(t -> {
+                if ("USER1".equalsIgnoreCase(t.getName())) {
+                    tables.add(t);
+                }
+            });
+            Assert.assertThat(tables, Matchers.hasSize(1));
+
+            // has view "USER_VIEW"            
+            final List<DBView> views = new ArrayList<>();
+            dbSchema.getViews().forEach(v -> {
+                if ("USER_VIEW1".equalsIgnoreCase(v.getName())) {
+                    views.add(v);
+                }
+            });
+            Assert.assertThat(views, Matchers.hasSize(1));
+        }
+    }
+
+    @Test
+    public void canGetDBDataObjectBySchemaAndTable() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DefaultDBTable table = createTable(session, "user2");
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // when
+            final DBDataObject actual =
+                metadataReader.getDBDataObject(EXECUTION_MONITOR, table.getSchemaName(), table.getName());
+
+            // then
+            final DBTableSpec dbTableSpec = actual.getDBTableSpec();
+            Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+            Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
+        }
+    }
+
+    @Test
+    public void canGetDBDataObjectByQuery() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DefaultDBTable table = createTable(session, "user3");
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            final SQLQuery query =
+                session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
+
+            // when
+            final DBDataObject actual = metadataReader.getDBDataObject(EXECUTION_MONITOR, query);
+
+            // then
+            final DBTableSpec dbTableSpec = actual.getDBTableSpec();
+            Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+            Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
+        }
+    }
+
+    @Test
+    public void canGetDBDataObjectByQueryAndDataTypeMapping() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DefaultDBTable table = createTable(session, "user4");
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            final SQLQuery query =
+                session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
+
+            final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
+
+            // when
+            final DBDataObject actual =
+                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, dataTypeMappingConfiguration);
+
+            // then
+            final DBTableSpec dbTableSpec = actual.getDBTableSpec();
+            Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+            Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
+        }
+    }
+
+    private String expectedSchemaName() {
+        final DBType type = getType();
+        final String schemaName;
+        if (H2.DB_TYPE.equals(type) || Postgres.DB_TYPE.equals(type)) {
+            schemaName = "PUBLIC";
+
+        } else if (SQLite.DB_TYPE.equals(type)) {
+            schemaName = "DEFAULT";
+
+        } else if (MSSQLServer.DB_TYPE.equals(type)) {
+            schemaName = "DBO";
+        } else {
+            schemaName = "KNIME01";
+        }
+        return schemaName;
+    }
+
+    private static DefaultDBTable createTable(final DBSession session, final String tableName)
+        throws CanceledExecutionException, SQLException {
+
+        final DefaultDBTable table = new DefaultDBTable(tableName);
+
+        final DBColumn[] columns =
+            {new DBColumn("userid", "Integer", true), new DBColumn("username", "VARCHAR(20)", true)};
+
+        DBTestHelper.createTable(session, table, columns);
+
+        return table;
+    }
+
+    private static DefaultDBTable createView(final CloseableDBSession session, final String viewName,
+        final DefaultDBTable tableToClone) throws SQLException {
+
+        final DefaultDBTable view = new DefaultDBTable(viewName);
+        try (Connection conn = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
+                Statement stmt = conn.createStatement()) {
+
+            final SQLQuery query = session.getDialect().dataManipulation()
+                .createSelectStatement(tableToClone.getSchemaName(), tableToClone.getName());
+
+            stmt.execute(
+                String.format("create view %s as %s", session.getDialect().delimitTable(view), query.getQuery()));
+        }
+        return view;
+    }
+
+}

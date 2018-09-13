@@ -58,6 +58,8 @@ import java.util.Objects;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.config.Config;
+import org.knime.core.node.config.ConfigRO;
+import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBTableSpec;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
@@ -65,6 +67,7 @@ import org.knime.datatype.mapping.ExternalDataColumnSpec;
 import org.knime.datatype.mapping.ExternalDataTableSpec;
 
 /**
+ * Default implementation of the {@link DBTableSpec} interface.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -81,8 +84,9 @@ public class DefaultDBTableSpec implements DBTableSpec {
     private DBColumn[] m_columns;
 
     /**
-     * @param columns
+     * Constructs a {@link DefaultDBTableSpec} object.
      *
+     * @param columns the database column specification
      */
     public DefaultDBTableSpec(final DBColumn[] columns) {
         m_columns = Objects.requireNonNull(columns, "columns");
@@ -104,15 +108,17 @@ public class DefaultDBTableSpec implements DBTableSpec {
     }
 
     /**
-     * @param conf {@link Config} to read from
+     * Load state from an external configuration.
+     *
+     * @param config {@link Config} to read from
      * @return new {@link DBTableSpec} based on the input {@link Config}
      * @throws InvalidSettingsException if the {@link Config} is invalid
      */
-    public static DBTableSpec load(final Config conf) throws InvalidSettingsException {
-        final int length = conf.getChildCount();
+    public static DBTableSpec load(final ConfigRO config) throws InvalidSettingsException {
+        final int length = config.getChildCount();
         final DBColumn[] cols = new DBColumn[length];
         for (int i = 0; i < length; i++) {
-            final Config colConf = conf.getConfig(CFG_COL + i);
+            final Config colConf = config.getConfig(CFG_COL + i);
             cols[i] = new DefaultDBColumn(colConf.getString(CFG_NAME), JDBCType.valueOf(colConf.getString(CFG_TYPE)),
                 colConf.getString(CFG_TYPE_NAME));
         }
@@ -120,12 +126,14 @@ public class DefaultDBTableSpec implements DBTableSpec {
     }
 
     /**
-     * @param conf {@link Config} to write to
+     * Save current state to an external configuration.
+     *
+     * @param config {@link Config} to write to
      */
-    public void save(final Config conf) {
+    public void save(final ConfigWO config) {
         for (int i = 0, length = m_columns.length; i < length; i++) {
             final DBColumn col = m_columns[i];
-            final Config colConf = conf.addConfig(CFG_COL + i);
+            final Config colConf = config.addConfig(CFG_COL + i);
             colConf.addString(CFG_NAME, col.getName());
             colConf.addString(CFG_TYPE_NAME, col.getColumnTypeName());
             colConf.addString(CFG_TYPE, col.getColumnType().getName());

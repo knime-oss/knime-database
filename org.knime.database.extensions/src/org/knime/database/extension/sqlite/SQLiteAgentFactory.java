@@ -20,9 +20,7 @@ package org.knime.database.extension.sqlite;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
@@ -52,11 +50,10 @@ public class SQLiteAgentFactory extends AbstractDBAgentFactory {
     public SQLiteAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new SQLiteDBSampling(parameters.getSession()));
-        putCreator(DBMetadataProvider.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBMetadataProvider(
-                executionMonitor -> new SQLiteDBMetadata(session.getAgent(DBMetadataReader.class), executionMonitor));
-        });
         putCreator(DBSetOperation.class, parameters -> new SQLiteDBSetOperation(parameters.getSession()));
+        putCreator(DBMetadataReader.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new SQLiteDBMetadataReader(session.getConnectionProvider(), session.getDialect());
+        });
     }
 }

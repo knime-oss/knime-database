@@ -49,7 +49,7 @@
 package org.knime.database.model;
 
 /**
- * Interface for DBMetadata
+ * Interface to provide database metadata information.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */

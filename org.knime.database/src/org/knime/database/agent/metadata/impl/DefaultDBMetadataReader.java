@@ -25,6 +25,8 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import org.knime.core.data.DataTableSpec;
@@ -41,7 +43,12 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
+import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBColumn;
+import org.knime.database.model.impl.DefaultDBSchema;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.impl.DefaultDBView;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -50,6 +57,10 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author Mor Kalla
  */
 public class DefaultDBMetadataReader implements DBMetadataReader {
+
+    private static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
+
+    private static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
 
     private final ConnectionProvider m_connectionProvider;
 
@@ -74,7 +85,9 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     /**
-     * @param connectionProvider
+     * Constructs a {@link DefaultDBMetadataReader} object.
+     *
+     * @param connectionProvider the connection supplier
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
      */
     public DefaultDBMetadataReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
@@ -82,11 +95,62 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         m_dialect = Objects.requireNonNull(dialect, "dialect");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws SQLException if a database error occurs.
+     */
     @Override
-    public DatabaseMetaData readDatabaseMetaData(final ExecutionMonitor exec)
-        throws CanceledExecutionException, SQLException {
+    public String[] getSQLKeywords() throws SQLException {
+        try (Connection connection = m_connectionProvider.getConnection(null)) {
+            return connection.getMetaData().getSQLKeywords().split(",");
+        }
+    }
+
+    @Override
+    public String[] getFunctions() throws SQLException {
+        try (Connection connection = m_connectionProvider.getConnection(null)) {
+            final DatabaseMetaData metaData = connection.getMetaData();
+            return (metaData.getNumericFunctions() + metaData.getStringFunctions() + metaData.getSystemFunctions()
+                + metaData.getTimeDateFunctions()).split(",");
+
+        }
+    }
+
+    @Override
+    public String getDatabaseName(final ExecutionMonitor exec) throws SQLException, CanceledExecutionException {
         try (Connection connection = m_connectionProvider.getConnection(exec);) {
-            return connection.getMetaData();
+            final DatabaseMetaData dbMetaData = connection.getMetaData();
+            return dbMetaData.getDatabaseProductName();
+        } catch (SQLException e) {
+            throw new SQLException("unable to retrieve database name from meta data", e);
+        }
+    }
+
+    @Override
+    public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
+
+        try (Connection connection = m_connectionProvider.getConnection(exec)) {
+            final DatabaseMetaData dbMetaData = connection.getMetaData();
+            final List<DBSchema> schemas = new ArrayList<>();
+            try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
+                while (rsSchemas.next()) {
+                    final String schema = rsSchemas.getString("TABLE_SCHEM");
+                    final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, null, schema);
+                    schemas.add(new DefaultDBSchema(schema, columnContainers));
+                }
+            }
+            if (schemas.isEmpty()) {
+                try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
+                    while (rsCatalogs.next()) {
+                        final String catalog = rsCatalogs.getString("TABLE_CAT");
+                        final List<DBColumnContainer> columnContainers =
+                            getTablesAndViews(exec, connection, catalog, null);
+                        schemas.add(new DefaultDBSchema(catalog, columnContainers));
+                    }
+                }
+            }
+            return schemas;
         }
     }
 
@@ -114,31 +178,58 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws SQLException if a database error occurs.
-     */
     @Override
-    public String[] getSQLKeywords() throws SQLException {
-        try (Connection connection = m_connectionProvider.getConnection(null)) {
-            return connection.getMetaData().getSQLKeywords().split(",");
-        }
-    }
-
-    @Override
-    public String[] getFunctions() throws SQLException {
-        try (Connection connection = m_connectionProvider.getConnection(null)) {
-            final DatabaseMetaData metaData = connection.getMetaData();
-            return new StringBuilder(metaData.getNumericFunctions()).append(metaData.getStringFunctions())
-                .append(metaData.getSystemFunctions()).append(metaData.getTimeDateFunctions()).toString().split(",");
-
-        }
-    }
-
-    @Override
-    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schemaName, final String tableName)
+    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schema, final String table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        return getDBDataObject(exec, m_dialect.dataManipulation().createSelectStatement(schemaName, tableName));
+        return getDBDataObject(exec, m_dialect.dataManipulation().createSelectStatement(schema, table));
     }
+
+    /**
+     * Gets database connection provider.
+     *
+     * @return the {@link ConnectionProvider}
+     */
+    protected ConnectionProvider getConnectionProvider() {
+        return m_connectionProvider;
+    }
+
+    /**
+     * Gets the tables and views from the underlying database's catalog and schema.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param connection the database connection
+     * @param catalog the database catalog name
+     * @param schema the database schema name
+     * @return the tables and views from the underlying database's catalog
+     * @throws SQLException on database error
+     * @throws CanceledExecutionException on client cancellation
+     */
+    protected List<DBColumnContainer> getTablesAndViews(final ExecutionMonitor exec, final Connection connection,
+        final String catalog, final String schema) throws SQLException, CanceledExecutionException {
+        final List<DBColumnContainer> columnContainers = new ArrayList<>();
+        final DatabaseMetaData dbMetaData = connection.getMetaData();
+        final String schemaName = schema != null ? schema : catalog;
+        try (ResultSet rsTables = dbMetaData.getTables(catalog, schema, "%", DATABASE_TABLE_TYPE)) {
+            while (rsTables.next()) {
+                exec.checkCanceled();
+                final String tableName = rsTables.getString("TABLE_NAME");
+                final DefaultDBTable table = new DefaultDBTable(tableName, schemaName);
+                table.setMetadataReader(this);
+                columnContainers.add(table);
+            }
+        }
+
+        try (ResultSet rsViews = dbMetaData.getTables(catalog, schema, "%", DATABASE_VIEW_TYPE)) {
+            while (rsViews.next()) {
+                exec.checkCanceled();
+                final String viewName = rsViews.getString("TABLE_NAME");
+                final DefaultDBView view = new DefaultDBView(viewName, schemaName);
+                view.setMetadataReader(this);
+                columnContainers.add(view);
+            }
+        }
+
+        return columnContainers;
+    }
+
 }

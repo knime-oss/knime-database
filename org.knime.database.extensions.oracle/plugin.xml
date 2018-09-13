@@ -12,7 +12,7 @@
       <Agent
             dbTypes="oracle"
             factory="org.knime.database.extension.oracle.OracleAgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataProvider"/>
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
       <Agent
             dbTypes="oracle"
             factory="org.knime.database.extension.oracle.OracleAgentFactory"

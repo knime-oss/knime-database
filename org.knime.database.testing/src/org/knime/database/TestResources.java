@@ -41,6 +41,8 @@ public final class TestResources {
 
     public static final String DB_STATEMENT_GENERATION_CSV_PATH = CSV_DIR + "statement_generation/";
 
+    public static final String DB_ROW_FILTER_CSV_PATH = CSV_DIR + "agent/row_filter/";
+
     private static final String GENERAL = "general/";
 
     public static final String GENERAL_PATH = CSV_DIR + FUNCTIONAL + GENERAL;

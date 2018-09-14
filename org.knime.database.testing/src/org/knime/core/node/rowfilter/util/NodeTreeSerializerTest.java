@@ -1,4 +1,4 @@
-package org.knime.core.node.rowfilter;
+package org.knime.core.node.rowfilter.util;
 
 import java.io.IOException;
 

@@ -65,7 +65,7 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
 
     private final DBDataObject m_dataObject;
 
-    private final DBPanelPossibleValuesReader m_possibleValuesSupplier;
+    private final DBPanelPossibleValuesReader m_possibleValuesReader;
 
     /**
      * Constructs a {@link DBOperatorPanelParameters}.
@@ -76,7 +76,7 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
     public DBOperatorPanelParameters(final DBSession session, final DBDataObject dataObject) {
         m_session = session;
         m_dataObject = dataObject;
-        m_possibleValuesSupplier = new DBPanelPossibleValuesReader(m_session, dataObject.getQuery(), MAX_FETCH_SIZE);
+        m_possibleValuesReader = new DBPanelPossibleValuesReader(m_session, dataObject.getQuery(), MAX_FETCH_SIZE);
     }
 
     /**
@@ -103,7 +103,7 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
      * @return the {@link DBPanelPossibleValuesReader}
      */
     public DBPanelPossibleValuesReader getPossibleValuesReader() {
-        return m_possibleValuesSupplier;
+        return m_possibleValuesReader;
     }
 
 }

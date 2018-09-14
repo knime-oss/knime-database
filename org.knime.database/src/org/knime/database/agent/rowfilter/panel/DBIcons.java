@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 29, 2018 (Viktor_Buria): created
+ *   Aug 29, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.panel;
 
@@ -56,21 +56,20 @@ import javax.swing.ImageIcon;
 import org.knime.core.node.NodeLogger;
 
 /**
- * An enum providing icons for the use in DB Row Filter node dialogs.
+ * Icons for the fetching values from database button.
  *
  * @author Viktor Buria
  */
 public enum DBIcons {
 
-        /**
-         * Fetch
-         */
-        /** Fetch is not possible. **/
-        FETCH_NOT_POSSIBLE("icons/fetch_not_possible.png"),
+        /** Fetch values. **/
+        FETCH_VALUES("icons/fetch_values.png"),
         /** Cancel fetching values. **/
         FETCH_STOP("icons/fetch_stop.png"),
-        /** Fetch values. **/
-        FETCH_VALUES("icons/fetch_values.png");
+        /** Fetch is not possible. **/
+        FETCH_SUCCESSFUL("icons/fetch_successful.png"),
+        /** Fetch is not possible. **/
+        FETCH_NOT_POSSIBLE("icons/fetch_not_possible.png");
 
     private final NodeLogger m_logger = NodeLogger.getLogger(DBIcons.class);
 

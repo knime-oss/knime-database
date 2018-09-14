@@ -48,11 +48,8 @@
  */
 package org.knime.database.node.manipulation.filter.row;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-
 import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
@@ -93,26 +90,11 @@ final class DBFilterRowNodeDialog extends NodeDialogPane {
      * Constructs a new {@link DBFilterRowNodeDialog} object.
      */
     DBFilterRowNodeDialog() {
-        final JPanel rootPanel = new JPanel();
-        rootPanel.setLayout(new GridBagLayout());
 
-        final GridBagConstraints gbc = new GridBagConstraints();
+        final JPanel panel = m_rowFilter.getPanel();
+        panel.setBorder(new EmptyBorder(2, 2, 2, 2));
 
-        gbc.fill = GridBagConstraints.BOTH;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        gbc.insets = new Insets(2, 2, 2, 2);
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 1;
-        gbc.gridheight = 1;
-        gbc.weightx = 1;
-        gbc.weighty = 1;
-        rootPanel.add(m_rowFilter.getTreePanel(), gbc);
-
-        gbc.gridx++;
-        rootPanel.add(m_rowFilter.getEditorPanel(), gbc);
-
-        super.addTab("Conditions", rootPanel);
+        super.addTab("Conditions", panel);
     }
 
     @Override

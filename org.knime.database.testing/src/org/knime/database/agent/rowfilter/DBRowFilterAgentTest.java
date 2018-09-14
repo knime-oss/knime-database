@@ -63,12 +63,6 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
 @SuppressWarnings("javadoc")
 public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
 
-    /**
-     * Constructor for class DBRowFilterAgentTest.
-     *
-     * @param testsetName
-     * @param database
-     */
     public DBRowFilterAgentTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }

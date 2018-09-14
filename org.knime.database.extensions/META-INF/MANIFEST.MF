@@ -3,6 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: KNIME database extensions
 Bundle-SymbolicName: org.knime.database.extensions;singleton:=true
 Bundle-Version: 3.7.0.qualifier
+Bundle-Activator: org.knime.database.extension.DatabasePlugin
 Bundle-Vendor: KNIME GmbH, Konstanz, Germany
 Export-Package: org.knime.database.extension.h2,
  org.knime.database.extension.h2.dialect,
@@ -29,4 +30,7 @@ Require-Bundle: org.knime.database;bundle-version="[3.7.0,4.0.0)",
  org.knime.database.node.workflow.migration;bundle-version="[3.7.0,4.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
-Import-Package: org.apache.commons.lang3
+Import-Package: org.apache.commons.lang3,
+ org.knime.core.data.time.localdate,
+ org.knime.core.data.time.localdatetime,
+ org.knime.core.data.time.localtime

@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Jul 17, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.function;
 
@@ -53,7 +53,7 @@ import java.util.Objects;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 
 /**
- * Database operator function to operator the IS NULL operator.
+ * <em>IS NULL</em> function for the database operator.
  *
  * @author Viktor Buria
  */

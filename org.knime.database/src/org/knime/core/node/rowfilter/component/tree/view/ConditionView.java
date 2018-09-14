@@ -44,14 +44,12 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 11, 2018 (Viktor_Buria): created
+ *   Jul 11, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component.tree.view;
 
 import java.util.Arrays;
-import java.util.Optional;
 
-import org.knime.core.node.rowfilter.ValidationResult;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.model.Operation;
@@ -66,8 +64,6 @@ public class ConditionView extends AbstractView<Condition> {
 
     private static final String SPACER = " ";
 
-    private ValidationResult m_validationResult;
-
     /**
      * Constructs a {@link ConditionView}.
      *
@@ -75,24 +71,6 @@ public class ConditionView extends AbstractView<Condition> {
      */
     public ConditionView(final Condition condition) {
         super(condition);
-    }
-
-    /**
-     * Gets result of the operator validation process.
-     *
-     * @return the {@link ValidationResult}
-     */
-    public Optional<ValidationResult> getValidationResult() {
-        return Optional.ofNullable(m_validationResult);
-    }
-
-    /**
-     * Sets result of the operator validation process.
-     *
-     * @param validationResult the {@link ValidationResult}
-     */
-    public void setValidationResult(final ValidationResult validationResult) {
-        m_validationResult = validationResult;
     }
 
     @Override

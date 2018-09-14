@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 14, 2018 (Viktor_Buria): created
+ *   Aug 14, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component.model;
 
@@ -54,31 +54,25 @@ import org.knime.core.node.rowfilter.component.tree.TreePanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
 import org.knime.core.node.rowfilter.component.tree.view.GroupView;
 import org.knime.core.node.rowfilter.model.Group;
+import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 
 /**
  * Tree element wrapper class for the {@link Group} object.
  *
  * @author Viktor Buria
  */
-public class TreeGroup extends TreeElement<Group> {
-
-    private final GroupView m_group;
+public class TreeGroup extends TreeElement<Group, GroupView> {
 
     /**
      * Constructs a {@link TreeGroup}.
      *
      * @param treeNode the tree element
      * @param panelActions the available {@link TreePanel}'s actions
+     * @param operatorRegistry an instance for the {@link OperatorRegistry}
      */
-    public TreeGroup(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions) {
-        super(treeNode, panelActions);
-
-        m_group = ((GroupView)treeNode.getUserObject());
-    }
-
-    @Override
-    public Group get() {
-        return m_group.getValue();
+    public TreeGroup(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
+        final OperatorRegistry<?> operatorRegistry) {
+        super(treeNode, panelActions, operatorRegistry);
     }
 
     /**

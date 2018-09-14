@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 31, 2018 (Viktor_Buria): created
+ *   Aug 31, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.registry;
 
@@ -113,8 +113,8 @@ public final class OperatorValue<F> {
     /**
      * Builder for the {@link OperatorValue}.
      *
+     * @param <F> the type of operator function
      * @author Viktor Buria
-     * @param <F> the operator function type
      */
     public static final class Builder<F> {
         private final F m_function;

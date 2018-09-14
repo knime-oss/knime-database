@@ -44,23 +44,27 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 11, 2018 (Viktor_Buria): created
+ *   Jul 11, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component.tree.view;
 
 import java.util.Objects;
+import java.util.Optional;
 
+import org.knime.core.node.rowfilter.ValidationResult;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 
 /**
  * An abstract class for condition and group tree views.
  *
- * @author Viktor Buria
  * @param <E> the type of target element, i.e. group or condition.
+ * @author Viktor Buria
  */
 public abstract class AbstractView<E extends AbstractElement> {
 
     private final E m_value;
+
+    private ValidationResult m_validationResult;
 
     /**
      * Constructs {@link AbstractView}.
@@ -78,6 +82,24 @@ public abstract class AbstractView<E extends AbstractElement> {
      */
     public E getValue() {
         return m_value;
+    }
+
+    /**
+     * Gets the operator validation result.
+     *
+     * @return the {@link ValidationResult} object
+     */
+    public Optional<ValidationResult> getValidationResult() {
+        return Optional.ofNullable(m_validationResult);
+    }
+
+    /**
+     * Sets result of the operator validation process.
+     *
+     * @param validationResult the {@link ValidationResult} object
+     */
+    public void setValidationResult(final ValidationResult validationResult) {
+        m_validationResult = validationResult;
     }
 
 }

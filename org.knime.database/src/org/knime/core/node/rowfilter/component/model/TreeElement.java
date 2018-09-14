@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 14, 2018 (Viktor_Buria): created
+ *   Aug 14, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component.model;
 
@@ -53,12 +53,17 @@ import java.util.Objects;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.MutableTreeNode;
 
+import org.knime.core.node.rowfilter.ValidationResult;
 import org.knime.core.node.rowfilter.component.editor.EditorPanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
+import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
+import org.knime.core.node.rowfilter.component.tree.view.ConditionView;
+import org.knime.core.node.rowfilter.component.tree.view.GroupView;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.model.Group;
+import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 
 /**
  * Abstract class for the {@link TreePanel} tree elements.
@@ -66,24 +71,34 @@ import org.knime.core.node.rowfilter.model.Group;
  * Tree element is a "middleman" between the {@link TreePanel} and the {@link EditorPanel}.
  * </p>
  *
- * @author Viktor Buria
  * @param <E> a type of the tree element, i.e. {@link Group} or {@link Condition}
+ * @param <V> a type of the tree element view, i.e. {@link GroupView} or {@link ConditionView}
+ * @author Viktor Buria
  */
-public abstract class TreeElement<E extends AbstractElement> {
+public abstract class TreeElement<E extends AbstractElement, V extends AbstractView<E>> {
 
     private final DefaultMutableTreeNode m_treeNode;
 
+    private final V m_elementView;
+
     private final TreePanelActions m_panelActions;
 
+    private final OperatorRegistry<?> m_operatorRegistry;
+
     /**
-     * Constructs a {@link TreeElement}.
+     * Constructs a {@link TreeElement} object.
      *
      * @param treeNode the tree element, not {@code null}.
      * @param panelActions the available {@link TreePanel}'s actions, not {@code null}.
+     * @param operatorRegistry an instance for the {@link OperatorRegistry}, not {@code null}.
      */
-    public TreeElement(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions) {
+    @SuppressWarnings("unchecked")
+    public TreeElement(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
+        final OperatorRegistry<?> operatorRegistry) {
         m_treeNode = Objects.requireNonNull(treeNode, "treeNode");
+        m_elementView = Objects.requireNonNull((V)treeNode.getUserObject(), "elementView");
         m_panelActions = Objects.requireNonNull(panelActions, "panelActions");
+        m_operatorRegistry = Objects.requireNonNull(operatorRegistry, "operatorRegistry");
     }
 
     /**
@@ -91,7 +106,18 @@ public abstract class TreeElement<E extends AbstractElement> {
      *
      * @return the {@link Group} or {@link Condition}
      */
-    public abstract E get();
+    public E get() {
+        return m_elementView.getValue();
+    }
+
+    /**
+     * Gets the operator validation result.
+     *
+     * @return the {@link ValidationResult} object, can be {@code null}
+     */
+    public ValidationResult getValidationResult() {
+        return m_elementView.getValidationResult().orElse(null);
+    }
 
     /**
      * Gets the "is root or not" state of the wrapped element.
@@ -126,12 +152,30 @@ public abstract class TreeElement<E extends AbstractElement> {
     }
 
     /**
+     * Gets group or condition view object.
+     *
+     * @return the {@link ConditionView} or {@link GroupView} object
+     */
+    protected V getView() {
+        return m_elementView;
+    }
+
+    /**
      * Gets available actions for the {@link TreePanel}.
      *
      * @return the {@link TreePanelActions}
      */
     protected TreePanelActions getPanelActions() {
         return m_panelActions;
+    }
+
+    /**
+     * Gets an operator registry component.
+     *
+     * @return the {@link OperatorRegistry} object
+     */
+    protected OperatorRegistry<?> getOperatorRegistry() {
+        return m_operatorRegistry;
     }
 
 }

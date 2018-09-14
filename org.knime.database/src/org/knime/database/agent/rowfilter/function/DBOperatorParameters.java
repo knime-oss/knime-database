@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 18, 2018 (Viktor_Buria): created
+ *   Jul 18, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.function;
 

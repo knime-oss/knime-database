@@ -44,16 +44,17 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Jul 17, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.function;
 
 import java.util.Objects;
 
+import org.knime.core.data.DataType;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 
 /**
- * Database operator function to apply the BETWEEN operator.
+ * <em>BETWEEN</em> functions for the database operator.
  *
  * @author Viktor Buria
  */
@@ -68,8 +69,10 @@ public class DBOperatorFunctionBetween implements DBOperatorFunction {
         final String columnName = parameters.getDialect().delimit(columnSpec.getName());
 
         final Object[] values = parameters.getValues();
-        final String fromValue = toSqlString(values[0].toString(), columnSpec.getType());
-        final String toValue = toSqlString(values[1].toString(), columnSpec.getType());
+        final DataType type = columnSpec.getType();
+
+        final String fromValue = convertInputValue(values[0].toString(), type);
+        final String toValue = convertInputValue(values[1].toString(), type);
 
         return columnName + " BETWEEN " + fromValue + " AND " + toValue;
     }

@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 03, 2018 (Viktor_Buria): created
+ *   Sep 03, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.registry;
 
@@ -65,8 +65,8 @@ import org.knime.core.node.rowfilter.model.Operator;
 /**
  * Abstract implementation of the {@link OperatorFunction} interface.
  *
+ * @param <F> the {@link OperatorFunction} subclass to apply on the operator
  * @author Viktor Buria
- * @param <F> the {@link OperatorFunction} to apply on the operator
  */
 public class AbstractOperatorRegistry<F extends OperatorFunction<?, ?>> implements OperatorRegistry<F> {
 

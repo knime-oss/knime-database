@@ -44,27 +44,22 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Jul 17, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.function;
 
 import java.util.Objects;
 
 import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.core.node.rowfilter.model.Operator;
+import org.knime.database.agent.rowfilter.DBOperators;
 
 /**
- * Basic class for database unary operators.
+ * <em>EQUAL, GREATER and LESS</em> functions for database operators.
  *
  * @author Viktor Buria
  */
-public abstract class DBOperatorUnaryFunction implements DBOperatorFunction {
-
-    /**
-     * SQL representation of an Unary operator.
-     *
-     * @return operator as an SQL string.
-     */
-    protected abstract String getOperatorAsSql();
+public class DBOperatorUnaryFunction implements DBOperatorFunction {
 
     @Override
     public String apply(final DBOperatorParameters parameters) {
@@ -74,9 +69,34 @@ public abstract class DBOperatorUnaryFunction implements DBOperatorFunction {
 
         final String columnName = parameters.getDialect().delimit(columnSpec.getName());
 
-        final String value = toSqlString(parameters.getValues()[0].toString(), columnSpec.getType());
+        final String value = convertInputValue(parameters.getValues()[0].toString(), columnSpec.getType());
 
-        return columnName + getOperatorAsSql() + value;
+        return columnName + getOperatorAsSql(parameters.getOperator()) + value;
+    }
+
+    /**
+     * SQL representation of an unary operator.
+     *
+     * @param operator the {@link Operator}
+     * @return the operator as a SQL string.
+     */
+    protected String getOperatorAsSql(final Operator operator) {
+        if (DBOperators.EQUAL.equals(operator)) {
+            return " = ";
+        } else if (DBOperators.NOT_EQUAL.equals(operator)) {
+            return " <> ";
+        } else if (DBOperators.GREATER.equals(operator)) {
+            return " > ";
+        } else if (DBOperators.GREATER_OR_EQUAL.equals(operator)) {
+            return " >= ";
+        } else if (DBOperators.LESS.equals(operator)) {
+            return " < ";
+        } else if (DBOperators.LESS_OR_EQUAL.equals(operator)) {
+            return " <= ";
+        } else if (DBOperators.LIKE.equals(operator)) {
+            return " LIKE ";
+        }
+        throw new IllegalArgumentException("Operator " + operator + " is not supported.");
     }
 
 }

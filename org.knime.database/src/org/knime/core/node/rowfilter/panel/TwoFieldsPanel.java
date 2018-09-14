@@ -57,7 +57,7 @@ import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
 
 /**
- * Default panel for condition filters.
+ * Default panel with two fields for condition filters.
  *
  * @author Viktor Buria
  */
@@ -93,7 +93,9 @@ public class TwoFieldsPanel extends JPanel implements OperatorPanel {
 
     @Override
     public void init(final OperatorPanelParameters parameters) {
-        setValues(parameters.getValues());
+        final String[] values = parameters.getValues();
+        m_firstText.setText(values == null || values.length == 0 ? "" : values[0]);
+        m_firstText.setText(values == null || values.length < 2 ? "" : values[1]);
     }
 
     @Override
@@ -109,18 +111,6 @@ public class TwoFieldsPanel extends JPanel implements OperatorPanel {
     @Override
     public void setOnValuesChanged(final Consumer<String[]> consumer) {
         m_onChangedConsumer = consumer;
-    }
-
-    private void setValues(final String[] values) {
-        if (values == null || values.length == 0) {
-            m_firstText.setText("");
-            m_secondText.setText("");
-        } else {
-            m_firstText.setText(values[0]);
-            if (values.length > 1) {
-                m_secondText.setText(values[1]);
-            }
-        }
     }
 
 }

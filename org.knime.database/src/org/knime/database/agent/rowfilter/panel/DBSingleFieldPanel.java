@@ -48,7 +48,10 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.swing.JPanel;
 
@@ -63,24 +66,38 @@ import org.knime.core.node.rowfilter.OperatorPanelParameters;
  */
 public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
 
-    private static final int COMBO_BOX_WIDTH = 170;
-
     private static final long serialVersionUID = 8041980385538854023L;
 
-    private final DBPanelComboBox m_comboBox;
+    private static final int COMBO_BOX_WIDTH = 180;
+
+    private final DBComboBox m_comboBox;
+
+    private final FetchPossibleValuesButton m_fetchButton;
 
     private DBOperatorPanelParameters m_parameters;
+
+    private Consumer<String[]> m_onChangeConsumer;
 
     /**
      * Constructs a {@link DBSingleFieldPanel} object.
      */
     public DBSingleFieldPanel() {
-        final ExecutionMonitor exec = new ExecutionMonitor();
 
-        m_comboBox = new DBPanelComboBox(COMBO_BOX_WIDTH);
-        m_comboBox.setPossibleValuesSupplier(
-            () -> m_parameters.getPossibleValuesReader().fetchPossibleValues(exec, m_parameters.getColumnSpec()));
-        m_comboBox.addToPanel(this);
+        m_comboBox = new DBComboBox(COMBO_BOX_WIDTH);
+        m_comboBox.getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(final KeyEvent event) {
+                if (event.getKeyChar() == KeyEvent.VK_ENTER) {
+                    m_onChangeConsumer.accept(getValues());
+                }
+            }
+        });
+        add(m_comboBox);
+
+        m_fetchButton = new FetchPossibleValuesButton(() -> m_parameters.getPossibleValuesReader()
+            .fetchPossibleValues(new ExecutionMonitor(), m_parameters.getColumnSpec()));
+        m_fetchButton.addValuesConsumer(m_comboBox::fillComboBox);
+        add(m_fetchButton.getButton());
     }
 
     @Override
@@ -88,12 +105,16 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
         if (parameters instanceof DBOperatorPanelParameters) {
             m_parameters = (DBOperatorPanelParameters)parameters;
 
-            setValues(m_parameters.getValues());
+            m_fetchButton.reset();
 
-            final List<String> values =
+            final String[] values = m_parameters.getValues();
+
+            m_comboBox.setValue(values == null || values.length == 0 ? "" : values[0]);
+
+            final List<String> possibleValues =
                 m_parameters.getPossibleValuesReader().getFetchedValues(m_parameters.getColumnSpec());
 
-            m_comboBox.fillComboBox(values);
+            m_comboBox.fillComboBox(possibleValues);
         } else {
             throw new IllegalArgumentException(
                 "The panelConfig must be instace of the " + DBOperatorPanelParameters.class.getSimpleName());
@@ -110,8 +131,9 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
         return new String[]{m_comboBox.getValue()};
     }
 
-    private void setValues(final String[] values) {
-        m_comboBox.setValue(values == null || values.length == 0 ? "" : values[0]);
+    @Override
+    public void setOnValuesChanged(final Consumer<String[]> consumer) {
+        m_onChangeConsumer = consumer;
     }
 
 }

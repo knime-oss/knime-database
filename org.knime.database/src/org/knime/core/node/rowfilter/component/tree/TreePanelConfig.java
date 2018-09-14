@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 15, 2018 (Viktor_Buria): created
+ *   Aug 15, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component.tree;
 
@@ -171,7 +171,7 @@ public class TreePanelConfig {
     /**
      * Gets an operator registry.
      *
-     * @return the {@link OperatorRegistry}
+     * @return the {@link OperatorRegistry} object
      */
     public OperatorRegistry<?> getOperatorRegistry() {
         return m_operatorRegistry;

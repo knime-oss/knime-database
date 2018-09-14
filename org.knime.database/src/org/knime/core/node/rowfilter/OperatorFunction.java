@@ -53,9 +53,9 @@ import java.util.function.Function;
 /**
  * Function interface for an operator.
  *
- * @author Viktor Buria
  * @param <P> the type of the {@link OperatorParameters}
  * @param <R> the type of the result of the operator function
+ * @author Viktor Buria
  */
 @FunctionalInterface
 public interface OperatorFunction<P extends OperatorParameters, R> extends Function<P, R> {

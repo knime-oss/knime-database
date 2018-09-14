@@ -5,15 +5,20 @@ import static java.lang.Boolean.TRUE;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Time;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.TimeZone;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -102,6 +107,8 @@ public class DefaultDBValidator implements DBValidator {
         return m_metaData.getDatabaseProductName();
     }
 
+    private static final Calendar DEFAUL_CALENDAR = Calendar.getInstance(TimeZone.getDefault());
+
     @Override
     public Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter,
         final String... returnColumns) throws SQLException {
@@ -116,6 +123,71 @@ public class DefaultDBValidator implements DBValidator {
                 for (int i = 0; i < columns.length; i++) {
                     final String columnName = findColumn(dbColumns, columns[i]);
                     row[i] = convertToProperType(rs.getObject(columnName));
+                }
+                rows.add(row);
+            }
+            return rows;
+        });
+
+        if (rowSorter != null) {
+            result.sort(rowSorter);
+        }
+        return result.toArray(new Object[result.size()][]);
+    }
+
+    @Override
+    public final Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter,
+        final Column... columns) throws SQLException {
+
+        if (columns.length == 0) {
+            return executeQuery(query, rowSorter, new String[0]);
+        }
+
+        final List<Object[]> result = executeQuery(query, rs -> {
+
+            final List<String> dbColumns = getResultSetColumns(rs);
+
+            final List<Object[]> rows = new ArrayList<>();
+            while (rs.next()) {
+                final Object[] row = new Object[columns.length];
+                for (int i = 0; i < columns.length; i++) {
+
+                    final String columnName = findColumn(dbColumns, columns[i].getName());
+                    final Class<?> type = columns[i].getJavaType();
+
+                    if (type == String.class) {
+                        row[i] = rs.getString(columnName);
+
+                    } else if (type == Long.class) {
+                        row[i] = rs.getLong(columnName);
+
+                    } else if (type == Integer.class) {
+                        row[i] = rs.getInt(columnName);
+
+                    } else if (type == Short.class) {
+                        row[i] = rs.getShort(columnName);
+
+                    } else if (type == Byte.class) {
+                        row[i] = rs.getByte(columnName);
+
+                    } else if (type == Double.class) {
+                        row[i] = rs.getDouble(columnName);
+
+                    } else if (type == Float.class) {
+                        row[i] = rs.getFloat(columnName);
+
+                    } else if (type == Date.class) {
+                        row[i] = rs.getDate(columnName, DEFAUL_CALENDAR);
+
+                    } else if (type == Timestamp.class) {
+                        row[i] = rs.getTimestamp(columnName, DEFAUL_CALENDAR);
+
+                    } else if (type == Time.class) {
+                        row[i] = rs.getTime(columnName, DEFAUL_CALENDAR);
+
+                    } else {
+                        row[i] = rs.getObject(columnName);
+                    }
                 }
                 rows.add(row);
             }
@@ -161,19 +233,18 @@ public class DefaultDBValidator implements DBValidator {
     private Object convertToProperType(final Object value) {
         Object result = value;
         if (value instanceof Number) {
-            final Number number = Number.class.cast(value);
+            final Number number = (Number)value;
             if (Double.compare(number.doubleValue(), number.intValue()) == 0) {
-                result = Integer.valueOf(number.intValue());
+                result = number.intValue();
             } else if (Double.compare(number.doubleValue(), number.longValue()) == 0) {
-                result = Long.valueOf(number.longValue());
+                result = number.longValue();
             }
         }
         return result;
     }
 
     private String findColumn(final List<String> dbColumns, final String column) {
-        final String targetColumn = column.toLowerCase();
-        return dbColumns.stream().filter(dbColumn -> dbColumn.toLowerCase().contains(targetColumn)).findFirst()
+        return dbColumns.stream().filter(dbColumn -> dbColumn.equalsIgnoreCase(column)).findFirst()
             .orElseThrow(() -> new IllegalArgumentException(column));
     }
 

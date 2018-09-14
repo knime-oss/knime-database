@@ -44,20 +44,58 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Jun 13, 2018 (Mor Kalla): created
  */
-package org.knime.database.agent.rowfilter.function;
+package org.knime.core.node.rowfilter.panel;
+
+import javax.swing.JPanel;
+
+import org.knime.core.data.time.localdate.LocalDateCellFactory;
+import org.knime.core.node.rowfilter.OperatorPanel;
+import org.knime.core.node.rowfilter.OperatorPanelParameters;
+import org.knime.database.agent.rowfilter.panel.DBOperatorPanelParameters;
 
 /**
- * Database operator function to apply the GREATER THEN OR EQUAL TO operator.
+ * Default panel with one DateTime filed for condition filters.
  *
  * @author Viktor Buria
  */
-public class DBOperatorFunctionGreaterOrEqual extends DBOperatorUnaryFunction {
+public class SingleDateTimeFieldPanel extends JPanel implements OperatorPanel {
+
+    private static final long serialVersionUID = 9152466664831283145L;
+
+    private final DateTimeField m_field;
+
+    /**
+     * Constructs a {@link SingleDateTimeFieldPanel} object.
+     */
+    public SingleDateTimeFieldPanel() {
+        m_field = new DateTimeField(this, LocalDateCellFactory.TYPE);
+    }
 
     @Override
-    protected String getOperatorAsSql() {
-        return " >= ";
+    public void init(final OperatorPanelParameters parameters) {
+        if (parameters instanceof DBOperatorPanelParameters) {
+
+            m_field.setType(parameters.getColumnSpec().getType());
+
+            final String[] values = parameters.getValues();
+
+            m_field.setValue(values == null || values.length == 0 ? null : values[0]);
+        } else {
+            throw new IllegalArgumentException(
+                "The panelConfig must be instace of the " + DBOperatorPanelParameters.class.getSimpleName());
+        }
+    }
+
+    @Override
+    public JPanel getPanel() {
+        return this;
+    }
+
+    @Override
+    public String[] getValues() {
+        return new String[]{m_field.getValue()};
     }
 
 }

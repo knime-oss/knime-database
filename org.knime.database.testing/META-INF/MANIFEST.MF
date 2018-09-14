@@ -17,4 +17,5 @@ Require-Bundle: org.knime.testing;bundle-version="[3.0.0,4.0.0)",
   net.sf.opencsv;bundle-version="2.3.0"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Import-Package: org.knime.base.node.preproc.pmml.binner,
-  org.knime.database.agent.reader
+ org.knime.core.node.rowfilter.model,
+ org.knime.database.agent.reader

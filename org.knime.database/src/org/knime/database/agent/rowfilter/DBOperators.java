@@ -78,6 +78,11 @@ public final class DBOperators {
     public static final Operator NOT_EQUAL = new Operator("notEqual", "!=");
 
     /**
+     * The {@code like} operator.
+     */
+    public static final Operator LIKE = new Operator("like", "LIKE");
+
+    /**
      * The {@code greater} operator.
      */
     public static final Operator GREATER = new Operator("greater", ">");
@@ -101,6 +106,11 @@ public final class DBOperators {
      * The {@code between} operator.
      */
     public static final Operator BETWEEN = new Operator("between", "BETWEEN");
+
+    /**
+     * The {@code in} operator.
+     */
+    public static final Operator IN = new Operator("in", "IN");
 
     private DBOperators() {
         throw new UnsupportedOperationException();

@@ -46,16 +46,27 @@
  * History
  *   Sep 04, 2018 (Viktor Buria): created
  */
-package org.knime.core.node.rowfilter;
+package org.knime.core.node.rowfilter.util;
 
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.MutableTreeNode;
+import javax.swing.tree.TreeNode;
+
+import org.knime.core.node.rowfilter.OperatorParameters;
+import org.knime.core.node.rowfilter.OperatorValidation;
+import org.knime.core.node.rowfilter.ValidationResult;
+import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
+import org.knime.core.node.rowfilter.component.tree.view.GroupView;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 import org.knime.core.node.rowfilter.model.Condition;
+import org.knime.core.node.rowfilter.model.Group;
 import org.knime.core.node.rowfilter.model.Node;
 import org.knime.core.node.rowfilter.model.Operation;
 import org.knime.core.node.rowfilter.model.Operator;
@@ -67,7 +78,7 @@ import org.knime.core.node.rowfilter.registry.OperatorRegistry;
  *
  * @author Viktor Buria
  */
-public final class ValidationHelper {
+public final class NodeValidationHelper {
 
     /**
      * Error message when condition column specification is not defined.
@@ -77,7 +88,19 @@ public final class ValidationHelper {
     /**
      * Error message when condition operator is not defined.
      */
-    public static final String ERROR_OPERATOR_NOT_DEFINED = "Operator is not defined";
+    private static final String ERROR_OPERATOR_NOT_DEFINED = "Operator is not defined";
+
+    /**
+     * Error message when group do not have children.
+     */
+    private static final String ERROR_GROUP_DOES_NOT_HAVE_CHILDREN = "Group must contain at least two child elements";
+
+    /**
+     * Error message when children elements have error(s).
+     */
+    private static final String ERROR_CHILDREN_HAVE_ERRORS = "Children elements have error(s)";
+
+    private static final int MIN_CHILDREN_COUNT = 2;
 
     /**
      * Static factory method for a singular error result.
@@ -90,15 +113,49 @@ public final class ValidationHelper {
     }
 
     /**
+     * Validates a {@link TreeNode} object.
+     *
+     * @param treeNode the {@link TreeNode}
+     * @param operatorRegistry the {@link OperatorRegistry}
+     */
+    public static void validateTreeNode(final DefaultMutableTreeNode treeNode,
+        final OperatorRegistry<?> operatorRegistry) {
+
+        final Node node = NodeConverterHelper.convertToNode(Objects.requireNonNull(treeNode, "treeNode"));
+
+        final Map<AbstractElement, ValidationResult> resultMap = validateNode(node, operatorRegistry);
+
+        updateTreeNodeByValidationResults(treeNode, resultMap);
+    }
+
+    private static void updateTreeNodeByValidationResults(final DefaultMutableTreeNode treeNode,
+        final Map<AbstractElement, ValidationResult> resultMap) {
+
+        final AbstractView<?> nodeView = (AbstractView<?>)treeNode.getUserObject();
+
+        nodeView.setValidationResult(resultMap.get(nodeView.getValue()));
+
+        if (nodeView instanceof GroupView) {
+            @SuppressWarnings("unchecked")
+            final Enumeration<MutableTreeNode> children = treeNode.children();
+            while (children.hasMoreElements()) {
+                final DefaultMutableTreeNode next = (DefaultMutableTreeNode)children.nextElement();
+
+                updateTreeNodeByValidationResults(next, resultMap);
+            }
+        }
+    }
+
+    /**
      * Validates a {@link Node} object.
      *
      * @param node the {@link Node}
      * @param operatorRegistry the {@link OperatorRegistry}
-     * @return the mapping between a {@link Node} and a {@link ValidationResult}
+     * @return the mapping between a {@link Node} object and a {@link ValidationResult}
      */
-    public static Map<Condition, ValidationResult> validateNode(final Node node,
+    public static Map<AbstractElement, ValidationResult> validateNode(final Node node,
         final OperatorRegistry<?> operatorRegistry) {
-        final Map<Condition, ValidationResult> result = new LinkedHashMap<>();
+        final Map<AbstractElement, ValidationResult> result = new LinkedHashMap<>();
 
         validateNode(result, Objects.requireNonNull(node, "node"),
             Objects.requireNonNull(operatorRegistry, "operatorRegistry"));
@@ -106,28 +163,36 @@ public final class ValidationHelper {
         return result;
     }
 
-    private static void validateNode(final Map<Condition, ValidationResult> results, final Node node,
+    private static void validateNode(final Map<AbstractElement, ValidationResult> results, final Node node,
         final OperatorRegistry<?> operatorRegistry) {
 
         final AbstractElement value = node.getElement();
 
         if (value instanceof Condition) {
             final Condition condition = (Condition)value;
-
             results.put(condition, validateCondition(condition, operatorRegistry));
-        } else {
+
+        } else if (value instanceof Group) {
+            final Group group = (Group)value;
+            final ValidationResult groupResult = new ValidationResult();
+
+            final int childCount = node.getChildren().size();
+            if (childCount < MIN_CHILDREN_COUNT) {
+                groupResult.addError(ValidationResult.COMMON_ERROR_ID, ERROR_GROUP_DOES_NOT_HAVE_CHILDREN);
+            }
+
             node.getChildren().forEach(child -> validateNode(results, child, operatorRegistry));
+
+            if (node.getChildren().stream().anyMatch(child -> results.get(child.getElement()).hasErrors())) {
+                groupResult.addError(ValidationResult.COMMON_ERROR_ID, ERROR_CHILDREN_HAVE_ERRORS);
+            }
+            results.put(group, groupResult);
+        } else {
+            throw new IllegalArgumentException("Unknown type of the Node paiload " + value.getClass().getSimpleName());
         }
     }
 
-    /**
-     * Validates a {@link Condition} object.
-     *
-     * @param condition the {@link Condition}
-     * @param operatorRegistry the {@link OperatorRegistry}
-     * @return the {@link ValidationResult}
-     */
-    public static ValidationResult validateCondition(final Condition condition,
+    private static ValidationResult validateCondition(final Condition condition,
         final OperatorRegistry<?> operatorRegistry) {
         Objects.requireNonNull(condition, "condition");
         Objects.requireNonNull(operatorRegistry, "operatorRegistry");
@@ -157,7 +222,7 @@ public final class ValidationHelper {
         return new ValidationResult();
     }
 
-    private ValidationHelper() {
+    private NodeValidationHelper() {
         throw new UnsupportedOperationException();
     }
 

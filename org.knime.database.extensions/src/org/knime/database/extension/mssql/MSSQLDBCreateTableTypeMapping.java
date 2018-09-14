@@ -36,6 +36,7 @@ public class MSSQLDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMappi
     public MSSQLDBCreateTableTypeMapping() {
         addType(JDBCType.BOOLEAN, "bit");
         addType(JDBCType.DOUBLE, "double precision");
+        addType(JDBCType.TIMESTAMP, "datetime");
     }
 
 }

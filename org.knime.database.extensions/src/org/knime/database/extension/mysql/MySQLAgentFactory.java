@@ -20,6 +20,8 @@ package org.knime.database.extension.mysql;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
 import org.knime.database.agent.metadata.DBMetadataReader;
@@ -58,6 +60,11 @@ public class MySQLAgentFactory extends AbstractDBAgentFactory {
             final DBSession session = parameters.getSession();
             return new MySQLDBMetadataReader(session.getConnectionProvider(), session.getDialect());
         });
+        putCreator(DBStructureManipulator.class, parameters -> {
+            final DBSession session = parameters.getSession();
+            return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
+                session.getDialect(), new MySQLDBCreateTableTypeMapping());
+        });        
     }
 
 }

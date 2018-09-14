@@ -44,20 +44,35 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Jul 17, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.function;
 
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+import org.knime.core.node.rowfilter.model.ColumnSpec;
+
 /**
- * Database operator function to operator the LESS THEN operator.
+ * <em>IN</em> function for the database operator.
  *
  * @author Viktor Buria
  */
-public class DBOperatorFunctionLess extends DBOperatorUnaryFunction {
+public class DBOperatorFunctionIn implements DBOperatorFunction {
 
     @Override
-    protected String getOperatorAsSql() {
-        return " < ";
+    public String apply(final DBOperatorParameters parameters) {
+        Objects.requireNonNull(parameters, "parameters");
+
+        final ColumnSpec columnSpec = parameters.getColumnSpec();
+
+        final String columnName = parameters.getDialect().delimit(columnSpec.getName());
+
+        final String valuesAsString = Arrays.stream(parameters.getValues())
+            .map(value -> convertInputValue(value, columnSpec.getType())).collect(Collectors.joining(", "));
+
+        return columnName + " IN (" + valuesAsString + ")";
     }
 
 }

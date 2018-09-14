@@ -44,20 +44,41 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Oct 09, 2018 (viktor): created
  */
-package org.knime.database.agent.rowfilter.function;
+package org.knime.core.node.rowfilter.component.editor;
+
+import javax.swing.JLabel;
+
+import org.knime.core.node.rowfilter.ValidationResult;
 
 /**
- * Database operator function to apply the EQUAL operator.
+ * UI component to show a {@link ValidationResult} as a HTML formatted text.
  *
  * @author Viktor Buria
  */
-public class DBOperatorFunctionEqual extends DBOperatorUnaryFunction {
+public class ErrorLabel extends JLabel {
 
-    @Override
-    protected String getOperatorAsSql() {
-        return " = ";
+    /**
+     * Sets result of validation to show.
+     *
+     * @param validationResult the {@link ValidationResult} object
+     */
+    public void setErrors(final ValidationResult validationResult) {
+
+        final String text;
+        if (validationResult == null || !validationResult.hasErrors()) {
+            text = "";
+        } else {
+            final StringBuilder sb = new StringBuilder("<html><font color=red>");
+            validationResult.getErrors().forEach(error -> {
+                sb.append("- <i>").append(error.getError()).append("</i><br>");
+            });
+            sb.append("</font></html>");
+
+            text = sb.toString();
+        }
+        setText(text);
     }
 
 }

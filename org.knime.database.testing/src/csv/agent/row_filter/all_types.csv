@@ -1,0 +1,5 @@
+string:string,integer:int,long:long,double:double,date:date,date_time:datetime,time:time
+null,null,null,null,null,null,null
+Amber,1,1,1.5,2016-01-01,2016-01-01T09:15:30,05:15:30
+John,2,2,2.5,2017-02-02,2017-02-02T10:20:40,06:20:35
+Steve,3,3,3.5,2018-03-03,2018-03-03T11:25:50,07:25:40

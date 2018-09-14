@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 18, 2018 (Viktor_Buria): created
+ *   Jul 18, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.model;
 

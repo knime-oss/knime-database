@@ -44,35 +44,37 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 13, 2018 (Mor Kalla): created
+ *   Jun 13, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.panel;
 
 import java.awt.Dimension;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
 
 /**
- * UI component to display a combo box element followed by the "fetch" button.
+ * Fetching possible values button component.
  * <p>
- * Possible values could be uploaded to the combo box component by pressing the "fetch" button.
+ * Uploads possible values to registered consumers by by pressing the "fetch" button.
  * </p>
  *
  * @author Viktor Buria
  */
-public class DBPanelComboBox {
+public class FetchPossibleValuesButton {
 
     private static final Icon ICON_FETCH = DBIcons.FETCH_VALUES.get();
 
     private static final Icon ICON_CANCEL_FETCHING = DBIcons.FETCH_STOP.get();
+
+    private static final Icon ICON_FETCHING_SUCCESSFUL = DBIcons.FETCH_SUCCESSFUL.get();
 
     private static final Icon ICON_FETCHING_NOT_POSSIBLE = DBIcons.FETCH_NOT_POSSIBLE.get();
 
@@ -80,42 +82,37 @@ public class DBPanelComboBox {
 
     private static final int FETCH_BUTTON_HEIGHT = ICON_FETCH.getIconHeight() + 8;
 
-    private final JPanel m_panel;
-
-    private final JComboBox<String> m_comboBox;
-
     private final JButton m_fetchButton;
 
-    private Supplier<PossibleValues> m_possibleValuesSupplier;
+    private Supplier<PossibleValues> m_valuesSupplier;
+
+    private List<Consumer<List<String>>> m_valuesConsumers = new ArrayList<>();
 
     /**
-     * Constructs a {@link DBPanelComboBox} object.
+     * Constructs a {@link FetchPossibleValuesButton} object.
      *
-     * @param comboBoxWidth the combo box preferred width
+     * @param valuesSupplier the {@link Supplier} to retrieve possible values from a database.
      */
-    public DBPanelComboBox(final int comboBoxWidth) {
-        m_panel = new JPanel();
-        m_panel.setBorder(BorderFactory.createEmptyBorder());
-
-        m_comboBox = new JComboBox<>();
-        m_comboBox.setEditable(true);
-        m_comboBox.setPreferredSize(new Dimension(comboBoxWidth, m_comboBox.getPreferredSize().height));
-        m_panel.add(m_comboBox);
+    public FetchPossibleValuesButton(final Supplier<PossibleValues> valuesSupplier) {
+        m_valuesSupplier = Objects.requireNonNull(valuesSupplier);
 
         final ExecutionMonitor exec = new ExecutionMonitor();
 
         m_fetchButton = new JButton();
         m_fetchButton.setPreferredSize(new Dimension(FETCH_BUTTON_WIDTH, FETCH_BUTTON_HEIGHT));
+
         setReadyToFetch();
+
         m_fetchButton.addActionListener(e -> {
             if (m_fetchButton.getIcon() == ICON_CANCEL_FETCHING) {
                 exec.getProgressMonitor().setExecuteCanceled();
             } else {
                 exec.getProgressMonitor().reset();
+
                 setReadyToCancel();
 
                 final Thread worker = new Thread(() -> {
-                    final PossibleValues values = m_possibleValuesSupplier.get();
+                    final PossibleValues values = m_valuesSupplier.get();
 
                     if (values.hasError()) {
                         setErrorHappens(values.getErrorMessage());
@@ -124,14 +121,47 @@ public class DBPanelComboBox {
                         setReadyToFetch();
 
                     } else {
-                        values.getValues().ifPresent(v -> fillComboBox(v));
-                        setReadyToFetch();
+                        values.getValues().ifPresent(this::consumeValues);
+                        setFetchingSuccessful();
                     }
                 });
                 worker.start();
             }
         });
-        m_panel.add(m_fetchButton);
+    }
+
+    /**
+     * Gets fetching values button as {@link JButton} component.
+     *
+     * @return the {@link JButton} object
+     */
+    public JButton getButton() {
+        return m_fetchButton;
+    }
+
+    /**
+     * Resets state of the "fetch" button.
+     */
+    public void reset() {
+        setReadyToFetch();
+    }
+
+    /**
+     * Sets consumer function to accept possible values.
+     *
+     * @param valuesConsumer the {@link Consumer} for fetched values
+     */
+    public void addValuesConsumer(final Consumer<List<String>> valuesConsumer) {
+        m_valuesConsumers.add(valuesConsumer);
+    }
+
+    /**
+     * Consume fetched values by registered consumers.
+     *
+     * @param values the {@link List} of given values
+     */
+    private void consumeValues(final List<String> values) {
+        m_valuesConsumers.forEach(consumer -> consumer.accept(values));
     }
 
     private void setReadyToFetch() {
@@ -144,60 +174,14 @@ public class DBPanelComboBox {
         m_fetchButton.setToolTipText("Cancel fetching");
     }
 
+    private void setFetchingSuccessful() {
+        m_fetchButton.setIcon(ICON_FETCHING_SUCCESSFUL);
+        m_fetchButton.setToolTipText("Fetch successful");
+    }
+
     private void setErrorHappens(final String errorMessage) {
         m_fetchButton.setIcon(ICON_FETCHING_NOT_POSSIBLE);
         m_fetchButton.setToolTipText("Can't fetch: " + errorMessage);
-    }
-
-    /**
-     * Adds combo box component to the provided panel.
-     *
-     * @param panel the {@link JPanel}
-     */
-    public void addToPanel(final JPanel panel) {
-        panel.add(m_comboBox);
-        panel.add(m_fetchButton);
-    }
-
-    /**
-     * Gets combo box value.
-     *
-     * @return the current value
-     */
-    public String getValue() {
-        return m_comboBox.getEditor().getItem().toString();
-    }
-
-    /**
-     * Sets combo box value.
-     *
-     * @param value the new value
-     */
-    public void setValue(final String value) {
-        m_comboBox.getEditor().setItem(value == null ? "" : value);
-    }
-
-    /**
-     * Sets lambda function to get possible combo box values.
-     *
-     * @param possibleValuesSupplier the {@link Supplier}
-     */
-    public void setPossibleValuesSupplier(final Supplier<PossibleValues> possibleValuesSupplier) {
-        m_possibleValuesSupplier = possibleValuesSupplier;
-    }
-
-    /**
-     * Sets possible values to combo box.
-     *
-     * @param values the {@link List} of given values
-     */
-    public void fillComboBox(final List<String> values) {
-        final String currentValue = m_comboBox.getEditor().getItem().toString();
-
-        m_comboBox.removeAllItems();
-        values.forEach(m_comboBox::addItem);
-
-        m_comboBox.getEditor().setItem(currentValue);
     }
 
 }

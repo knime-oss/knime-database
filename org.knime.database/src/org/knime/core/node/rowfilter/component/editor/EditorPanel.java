@@ -71,6 +71,8 @@ public class EditorPanel extends JPanel {
 
     private final ConditionEditorPanel m_conditionPanel;
 
+    private final ErrorLabel m_errorLabel;
+
     private final EditorPanelConfig m_config;
 
     /**
@@ -81,14 +83,16 @@ public class EditorPanel extends JPanel {
     public EditorPanel(final EditorPanelConfig config) {
         m_config = config;
 
-        m_groupPanel = new GroupEditorPanel(m_config);
+        m_errorLabel = new ErrorLabel();
+
+        m_groupPanel = new GroupEditorPanel(m_config, m_errorLabel);
         m_groupPanel.setVisible(false);
 
-        m_conditionPanel = new ConditionEditorPanel(m_config);
+        m_conditionPanel = new ConditionEditorPanel(m_config, m_errorLabel);
         m_conditionPanel.setVisible(false);
 
         setLayout(new GridBagLayout());
-        setPreferredSize(new Dimension(380, 300));
+        setPreferredSize(new Dimension(400, 300));
 
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.BOTH;
@@ -102,6 +106,9 @@ public class EditorPanel extends JPanel {
 
         add(m_groupPanel, gbc);
         add(m_conditionPanel, gbc);
+
+        gbc.gridy++;
+        add(m_errorLabel, gbc);
     }
 
     /**
@@ -135,7 +142,10 @@ public class EditorPanel extends JPanel {
      */
     public void hidePanel() {
         m_groupPanel.setVisible(false);
+
         m_conditionPanel.setVisible(false);
+
+        m_errorLabel.setErrors(null);
     }
 
     /**

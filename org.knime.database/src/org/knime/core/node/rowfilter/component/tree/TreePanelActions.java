@@ -44,13 +44,15 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 14, 2018 (Viktor_Buria): created
+ *   Aug 14, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component.tree;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Objects;
 
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -59,14 +61,13 @@ import javax.swing.tree.MutableTreeNode;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 
-import org.knime.core.node.rowfilter.ValidationHelper;
-import org.knime.core.node.rowfilter.component.RowFilterElementFactory;
 import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
 import org.knime.core.node.rowfilter.component.tree.view.ConditionView;
 import org.knime.core.node.rowfilter.component.tree.view.GroupView;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.model.Group;
+import org.knime.core.node.rowfilter.util.NodeValidationHelper;
 
 /**
  * UI actions for the {@link TreePanel}.
@@ -75,19 +76,31 @@ import org.knime.core.node.rowfilter.model.Group;
  */
 public class TreePanelActions {
 
+    private final TreePanelConfig m_config;
+
     private final JTree m_tree;
 
-    private final RowFilterElementFactory m_elementFactory;
+    /**
+     * Creates {@link JTree} element wrapper for the chosen element.
+     *
+     * @param element the element to be wrapped.
+     * @return the wrapped element.
+     */
+    public static DefaultMutableTreeNode createTreeNode(final AbstractElement element) {
+        final boolean isGroup = element instanceof Group;
+        return new DefaultMutableTreeNode(
+            isGroup ? new GroupView((Group)element) : new ConditionView((Condition)element));
+    }
 
     /**
      * Constructs a {@link TreePanelActions}.
      *
+     * @param config the {@link TreePanelConfig} object
      * @param tree the {@linkplain JTree tree} structure
-     * @param elementFactory the factory to create tree elements
      */
-    public TreePanelActions(final JTree tree, final RowFilterElementFactory elementFactory) {
-        m_tree = tree;
-        m_elementFactory = elementFactory;
+    public TreePanelActions(final TreePanelConfig config, final JTree tree) {
+        m_config = Objects.requireNonNull(config, "config");
+        m_tree = Objects.requireNonNull(tree, "tree");
     }
 
     /**
@@ -96,14 +109,16 @@ public class TreePanelActions {
     public void addCondition() {
         final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
 
+        final DefaultMutableTreeNode newCondition = createNewConditionTreeNode();
+
         final DefaultMutableTreeNode root = (DefaultMutableTreeNode)model.getRoot();
         if (root == null) {
 
-            final DefaultMutableTreeNode newRoot = createNewConditionTreeNode();
-
-            model.setRoot(newRoot);
+            model.setRoot(newCondition);
 
             refreshTreeAndExpandRows();
+
+            selectTreeNode(newCondition);
 
             return;
         }
@@ -111,16 +126,13 @@ public class TreePanelActions {
         final AbstractView<?> rootView = (AbstractView<?>)root.getUserObject();
 
         if (rootView instanceof ConditionView) {
-            final DefaultMutableTreeNode newRoot = createTreeNode(m_elementFactory.createGroup());
+            final DefaultMutableTreeNode newRoot = createTreeNode(m_config.getElementFactory().createGroup());
 
             newRoot.add(root);
 
-            newRoot.add(createNewConditionTreeNode());
+            newRoot.add(newCondition);
 
             model.setRoot(newRoot);
-
-            refreshTreeAndExpandRows();
-            selectTreeElement(newRoot);
 
         } else if (rootView instanceof GroupView) {
             final DefaultMutableTreeNode selectedNode = (DefaultMutableTreeNode)m_tree.getLastSelectedPathComponent();
@@ -134,21 +146,23 @@ public class TreePanelActions {
             } else {
                 node = selectedNode;
             }
-            node.add(createNewConditionTreeNode());
-
-            refreshTreeAndExpandRows();
-            selectTreeElement(node);
+            node.add(newCondition);
         } else {
             throw new UnsupportedOperationException("Unknown type of view: " + rootView.getClass());
         }
 
+        validateTree();
+
+        refreshTreeAndExpandRows();
+
+        selectTreeNode(newCondition);
     }
 
     private DefaultMutableTreeNode createNewConditionTreeNode() {
-        final DefaultMutableTreeNode condition = createTreeNode(m_elementFactory.createCondition());
+        final DefaultMutableTreeNode condition = createTreeNode(m_config.getElementFactory().createCondition());
 
-        ((ConditionView)condition.getUserObject())
-            .setValidationResult(ValidationHelper.createSingleErrorResult(ValidationHelper.ERROR_COLUMN_NOT_DEFINED));
+        ((ConditionView)condition.getUserObject()).setValidationResult(
+            NodeValidationHelper.createSingleErrorResult(NodeValidationHelper.ERROR_COLUMN_NOT_DEFINED));
         return condition;
     }
 
@@ -160,7 +174,7 @@ public class TreePanelActions {
     public void addGroup(final DefaultMutableTreeNode node) {
         if (node != null) {
 
-            final DefaultMutableTreeNode newGroup = createTreeNode(m_elementFactory.createGroup());
+            final DefaultMutableTreeNode newGroup = createTreeNode(m_config.getElementFactory().createGroup());
 
             final DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
             newGroup.add(node);
@@ -172,8 +186,11 @@ public class TreePanelActions {
                 parent.add(newGroup);
             }
 
+            validateTree();
+
             refreshTreeAndExpandRows();
-            selectTreeElement(newGroup);
+
+            selectTreeNode(newGroup);
         }
     }
 
@@ -187,6 +204,7 @@ public class TreePanelActions {
 
             final DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
 
+            @SuppressWarnings("unchecked")
             final Enumeration<MutableTreeNode> children = node.children();
             final List<MutableTreeNode> list = new ArrayList<>();
             while (children.hasMoreElements()) {
@@ -196,6 +214,8 @@ public class TreePanelActions {
 
             final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
             model.removeNodeFromParent(node);
+
+            validateTree();
 
             refreshTreeAndExpandRows();
         }
@@ -214,6 +234,9 @@ public class TreePanelActions {
                 removeElementsRecursively(node);
             }
         }
+
+        validateTree();
+
         refreshTreeAndExpandRows();
     }
 
@@ -258,9 +281,20 @@ public class TreePanelActions {
         }
     }
 
-    private void selectTreeElement(final TreeNode element) {
-        if (element != null) {
-            m_tree.setSelectionPath(new TreePath(element));
+    private void selectTreeNode(final TreeNode node) {
+        if (node != null) {
+
+            // Build path for a node selection in the tree.
+            final List<TreeNode> path = new ArrayList<TreeNode>();
+            path.add(node);
+            TreeNode parent = node.getParent();
+            while (parent != null) {
+                path.add(parent);
+                parent = parent.getParent();
+            }
+            Collections.reverse(path);
+
+            m_tree.setSelectionPath(new TreePath(path.toArray(new Object[0])));
         }
     }
 
@@ -269,16 +303,12 @@ public class TreePanelActions {
         refreshTreeAndExpandRows();
     }
 
-    /**
-     * Creates {@link JTree} element wrapper for the chosen element.
-     *
-     * @param element the element to be wrapped.
-     * @return the wrapped element.
-     */
-    public static DefaultMutableTreeNode createTreeNode(final AbstractElement element) {
-        final boolean isGroup = element instanceof Group;
-        return new DefaultMutableTreeNode(
-            isGroup ? new GroupView((Group)element) : new ConditionView((Condition)element));
+    private void validateTree() {
+        final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
+
+        final DefaultMutableTreeNode root = (DefaultMutableTreeNode)model.getRoot();
+
+        NodeValidationHelper.validateTreeNode(root, m_config.getOperatorRegistry());
     }
 
 }

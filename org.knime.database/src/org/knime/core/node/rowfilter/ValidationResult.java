@@ -57,8 +57,8 @@ import java.util.Objects;
  *
  * @author Viktor Buria
  */
-public class ValidationResult {
 
+public class ValidationResult {
     /**
      * ID for error messages which are common for multiple operands or the operator under a test.
      */

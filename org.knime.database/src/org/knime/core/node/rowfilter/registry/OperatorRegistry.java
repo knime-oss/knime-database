@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 19, 2018 (Viktor_Buria): created
+ *   Jul 19, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.registry;
 
@@ -57,6 +57,9 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.time.localdate.LocalDateCellFactory;
+import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
+import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.node.rowfilter.OperatorFunction;
 import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorValidation;
@@ -65,8 +68,8 @@ import org.knime.core.node.rowfilter.model.Operator;
 /**
  * Registry interface for {@link Operator}s.
  *
+ * @param <F> the {@link OperatorFunction} subclass to apply on the operator
  * @author Viktor Buria
- * @param <F> the {@link OperatorFunction} to apply on the operator
  */
 public interface OperatorRegistry<F extends OperatorFunction<?, ?>> {
 
@@ -108,6 +111,18 @@ public interface OperatorRegistry<F extends OperatorFunction<?, ?>> {
      */
     default void addStringOperator(final Operator key, final OperatorValue<F> value) {
         addOperator(OperatorKey.key(StringCell.TYPE, key), value);
+    }
+
+    /**
+     * Adds a function for the operator and numeric {@link DataType}s.
+     *
+     * @param key the {@link Operator}
+     * @param value the operator's numeric {@link Function}
+     */
+    default void addDateTimeOperator(final Operator key, final OperatorValue<F> value) {
+        addOperator(OperatorKey.key(LocalDateCellFactory.TYPE, key), value);
+        addOperator(OperatorKey.key(LocalDateTimeCellFactory.TYPE, key), value);
+        addOperator(OperatorKey.key(LocalTimeCellFactory.TYPE, key), value);
     }
 
     /**

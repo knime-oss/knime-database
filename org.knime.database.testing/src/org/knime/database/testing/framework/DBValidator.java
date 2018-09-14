@@ -87,8 +87,24 @@ public interface DBValidator {
      *            empty array.
      * @return
      * @throws SQLException if database throw an exception
+     * 
+     * @deprecated please use the second verion of the executeQuery() method to avoid discrepency between vareous
+     *             database and returns type.
      */
+    @Deprecated
     Object[][] executeQuery(String query, Comparator<Object[]> rowSorter, String... columns) throws SQLException;
+
+    /**
+     * Executes SQL query and return data as {@code Object} two-dimensional array.
+     *
+     * @param query the SQL query to be executed
+     * @param rowSorter the {@link Comparator} function reorder the output data
+     * @param columns the SELECT column names and java type to convert. All available columns will be used to produce an
+     *            outcome in case of the empty array.
+     * @return
+     * @throws SQLException if database throw an exception
+     */
+    Object[][] executeQuery(String query, Comparator<Object[]> rowSorter, Column... columns) throws SQLException;
 
     /**
      * Executes SQL query and parse a result with the help of {@code ResultSetFunction}.
@@ -126,6 +142,48 @@ public interface DBValidator {
          * @throws SQLException if {@link ResultSet} has invalid data or data can not be retrieved.
          */
         R apply(ResultSet rs) throws SQLException;
+    }
+
+    /**
+     * Container for database column name and Java type for conversion.
+     * 
+     * @author Viktor Buria
+     */
+    class Column {
+
+        private final String m_name;
+
+        private final Class<?> m_javaType;
+
+        /**
+         * Constructs the {@link Column} object.
+         * 
+         * @param name the column name
+         * @param javaType the Java type for a data converter
+         */
+        public Column(final String name, final Class<?> javaType) {
+            m_name = name;
+            m_javaType = javaType;
+        }
+
+        /**
+         * Gets database column name.
+         * 
+         * @return the column name as {@link String}
+         */
+        public String getName() {
+            return m_name;
+        }
+
+        /**
+         * Gets Java type to convert data from the database column.
+         * 
+         * @return the {@link Class} of Java type for a column conversion
+         */
+        public Class<?> getJavaType() {
+            return m_javaType;
+        }
+
     }
 
 }

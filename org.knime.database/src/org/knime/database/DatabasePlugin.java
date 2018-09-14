@@ -71,23 +71,22 @@ import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorValidation;
+import org.knime.core.node.rowfilter.panel.SingleDateTimeFieldPanel;
+import org.knime.core.node.rowfilter.panel.TwoDateTimeFieldsPanel;
 import org.knime.core.node.rowfilter.registry.OperatorValue;
-import org.knime.core.node.rowfilter.validation.SingleOperandValidation;
-import org.knime.core.node.rowfilter.validation.TwoOperandsValidation;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionBetween;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionEqual;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionGreater;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionGreaterOrEqual;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIn;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNotNull;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNull;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionLess;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionLessOrEqual;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionNotEqual;
+import org.knime.database.agent.rowfilter.function.DBOperatorUnaryFunction;
 import org.knime.database.agent.rowfilter.panel.DBSingleFieldPanel;
 import org.knime.database.agent.rowfilter.panel.DBTwoFieldsPanel;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
+import org.knime.database.agent.rowfilter.validation.DBMultipleOperandsValidation;
+import org.knime.database.agent.rowfilter.validation.DBSingleOperandValidation;
+import org.knime.database.agent.rowfilter.validation.DBTwoOperandsValidation;
 import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
 import org.knime.database.datatype.mapping.DBDestination;
@@ -101,6 +100,7 @@ import org.osgi.service.prefs.BackingStoreException;
  * @author Noemi Balassa
  */
 public class DatabasePlugin extends Plugin {
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePlugin.class);
 
     private static DatabasePlugin plugin;
@@ -169,9 +169,9 @@ public class DatabasePlugin extends Plugin {
                 ps.setDate(colIdx, Date.valueOf(v));
             });
         final DBCellValueConsumerFactory<LocalTime> timeLocalTimeConsumer =
-                new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, colIdx, v) -> {
-                    ps.setTime(colIdx, Time.valueOf(v));
-                });
+            new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, colIdx, v) -> {
+                ps.setTime(colIdx, Time.valueOf(v));
+            });
         final DBCellValueConsumerFactory<LocalDateTime> timestampLocalDateTimeConsumer =
             new DBCellValueConsumerFactory<>(LocalDateTime.class, JDBCType.TIMESTAMP, (ps, colIdx, v) -> {
                 ps.setTimestamp(colIdx, Timestamp.valueOf(v));
@@ -181,13 +181,13 @@ public class DatabasePlugin extends Plugin {
                 ps.setString(colIdx, v.toString());
             });
         final DBCellValueConsumerFactory<Boolean> booleanConsumer =
-                new DBCellValueConsumerFactory<>(Boolean.class, JDBCType.BOOLEAN, (ps, colIdx, v) -> {
-                    ps.setBoolean(colIdx, v);
-                });
+            new DBCellValueConsumerFactory<>(Boolean.class, JDBCType.BOOLEAN, (ps, colIdx, v) -> {
+                ps.setBoolean(colIdx, v);
+            });
         final DBCellValueConsumerFactory<InputStream> binaryInputStreamConsumer =
-                new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BINARY, (ps, colIdx, v) -> {
-                    ps.setBinaryStream(colIdx, v);
-                });
+            new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BINARY, (ps, colIdx, v) -> {
+                ps.setBinaryStream(colIdx, v);
+            });
 
         final ConsumerRegistry<SQLType, DBDestination> mfd = MappingFramework.forDestinationType(DBDestination.class);
         mfd.unregisterAllConsumers().register(varcharStringConsumer).register(varcharObjectConsumer)
@@ -209,35 +209,35 @@ public class DatabasePlugin extends Plugin {
                 return clob == null ? null : clob.getSubString(1, (int)clob.length());
             });
         final DBCellValueProducerFactory<Integer> integerTinyintProducer =
-                new DBCellValueProducerFactory<>(JDBCType.TINYINT, Integer.class, (rs, columnIndex) -> {
-                    final int value = rs.getByte(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.TINYINT, Integer.class, (rs, columnIndex) -> {
+                final int value = rs.getByte(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         final DBCellValueProducerFactory<Integer> integerSmallintProducer =
-                new DBCellValueProducerFactory<>(JDBCType.SMALLINT, Integer.class, (rs, columnIndex) -> {
-                    final int value = rs.getShort(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.SMALLINT, Integer.class, (rs, columnIndex) -> {
+                final int value = rs.getShort(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         final DBCellValueProducerFactory<Double> doubleIntegerProducer =
-                new DBCellValueProducerFactory<>(JDBCType.INTEGER, Double.class, (rs, columnIndex) -> {
-                    final double value = rs.getDouble(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.INTEGER, Double.class, (rs, columnIndex) -> {
+                final double value = rs.getDouble(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         final DBCellValueProducerFactory<Integer> integerProducer =
             new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, columnIndex) -> {
                 final int value = rs.getInt(columnIndex);
                 return rs.wasNull() ? null : value;
             });
         final DBCellValueProducerFactory<Double> doubleRealProducer =
-                new DBCellValueProducerFactory<>(JDBCType.REAL, Double.class, (rs, columnIndex) -> {
-                    final double value = rs.getFloat(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.REAL, Double.class, (rs, columnIndex) -> {
+                final double value = rs.getFloat(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         final DBCellValueProducerFactory<Double> doubleFloatProducer =
-                new DBCellValueProducerFactory<>(JDBCType.FLOAT, Double.class, (rs, columnIndex) -> {
-                    final double value = rs.getDouble(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.FLOAT, Double.class, (rs, columnIndex) -> {
+                final double value = rs.getDouble(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         final DBCellValueProducerFactory<Double> doubleProducer =
             new DBCellValueProducerFactory<>(JDBCType.DOUBLE, Double.class, (rs, columnIndex) -> {
                 final double value = rs.getDouble(columnIndex);
@@ -300,30 +300,29 @@ public class DatabasePlugin extends Plugin {
                 return value == null ? null : Period.parse(value);
             });
         final DBCellValueProducerFactory<Boolean> booleanProducer =
-                new DBCellValueProducerFactory<>(JDBCType.BOOLEAN, Boolean.class, (rs, columnIndex) -> {
-                    final boolean value = rs.getBoolean(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.BOOLEAN, Boolean.class, (rs, columnIndex) -> {
+                final boolean value = rs.getBoolean(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         final DBCellValueProducerFactory<Boolean> booleanBitProducer =
-                new DBCellValueProducerFactory<>(JDBCType.BIT, Boolean.class, (rs, columnIndex) -> {
-                    final boolean value = rs.getBoolean(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.BIT, Boolean.class, (rs, columnIndex) -> {
+                final boolean value = rs.getBoolean(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         final DBCellValueProducerFactory<InputStream> inputStreamBinaryProducer =
-                new DBCellValueProducerFactory<>(JDBCType.BINARY, InputStream.class, (rs, columnIndex) -> {
-                    final InputStream value = rs.getBinaryStream(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+            new DBCellValueProducerFactory<>(JDBCType.BINARY, InputStream.class, (rs, columnIndex) -> {
+                final InputStream value = rs.getBinaryStream(columnIndex);
+                return rs.wasNull() ? null : value;
+            });
         // Register the specific producers
         final ProducerRegistry<SQLType, DBSource> producerRegistry = MappingFramework.forSourceType(DBSource.class);
         producerRegistry.unregisterAllProducers().register(stringVarcharProducer).register(clobProducer)
-            .register(integerTinyintProducer).register(integerSmallintProducer)
-            .register(doubleIntegerProducer).register(integerProducer)
-            .register(doubleRealProducer).register(doubleFloatProducer).register(doubleProducer)
-            .register(integerNumericProducer).register(longNumericProducer).register(doubleNumericProducer)
-            .register(doubleBigintProducer).register(longBigintProducer).register(doubleDecimalProducer)
-            .register(durationNumericProducer).register(localDateDateProducer).register(localDateTimeTimestampProducer)
-            .register(localTimeTimeProducer).register(periodVarcharProducer)
+            .register(integerTinyintProducer).register(integerSmallintProducer).register(doubleIntegerProducer)
+            .register(integerProducer).register(doubleRealProducer).register(doubleFloatProducer)
+            .register(doubleProducer).register(integerNumericProducer).register(longNumericProducer)
+            .register(doubleNumericProducer).register(doubleBigintProducer).register(longBigintProducer)
+            .register(doubleDecimalProducer).register(durationNumericProducer).register(localDateDateProducer)
+            .register(localDateTimeTimestampProducer).register(localTimeTimeProducer).register(periodVarcharProducer)
             .register(booleanProducer).register(booleanBitProducer).register(inputStreamBinaryProducer);
         // Register the generic object and string producers for all known SQL types
         for (final SQLType sqlType : JDBCType.values()) {
@@ -358,27 +357,36 @@ public class DatabasePlugin extends Plugin {
         // Functions
         final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getDefaultInstance();
 
-        final OperatorValidation oneOperandValidation = new SingleOperandValidation();
-        final OperatorValidation twoOperandValidation = new TwoOperandsValidation();
+        final OperatorValidation oneOperandValidation = new DBSingleOperandValidation();
+        final OperatorValidation twoOperandsValidation = new DBTwoOperandsValidation();
+        final OperatorValidation multipleOperandValidation = new DBMultipleOperandsValidation();
 
         final OperatorPanel oneFieldPanel = new DBSingleFieldPanel();
         final OperatorPanel twoFieldsPanel = new DBTwoFieldsPanel();
+        final OperatorPanel oneDateTimeFieldPanel = new SingleDateTimeFieldPanel();
+        final OperatorPanel twoDateTimeFieldPanel = new TwoDateTimeFieldsPanel();
+
+        final DBOperatorFunction unaryFunction = new DBOperatorUnaryFunction();
 
         // EQUAL
-        final DBOperatorFunctionEqual functionEqual = new DBOperatorFunctionEqual();
-        operatorRegistry.addNumericOperator(DBOperators.EQUAL, OperatorValue.<DBOperatorFunction> builder(functionEqual)
-            .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
-        operatorRegistry.addStringOperator(DBOperators.EQUAL, OperatorValue.<DBOperatorFunction> builder(functionEqual)
-            .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addNumericOperator(DBOperators.EQUAL,
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addStringOperator(DBOperators.EQUAL,
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.EQUAL, OperatorValue.builder(unaryFunction)
+            .withValidation(oneOperandValidation).withPanel(oneDateTimeFieldPanel).build());
 
         // NOT EQUAL
-        final DBOperatorFunctionNotEqual functionNotEqual = new DBOperatorFunctionNotEqual();
         operatorRegistry.addNumericOperator(DBOperators.NOT_EQUAL,
-            OperatorValue.<DBOperatorFunction> builder(functionNotEqual).withValidation(oneOperandValidation)
-                .withPanel(oneFieldPanel).build());
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
         operatorRegistry.addStringOperator(DBOperators.NOT_EQUAL,
-            OperatorValue.<DBOperatorFunction> builder(functionNotEqual).withValidation(oneOperandValidation)
-                .withPanel(oneFieldPanel).build());
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.NOT_EQUAL, OperatorValue.builder(unaryFunction)
+            .withValidation(oneOperandValidation).withPanel(oneDateTimeFieldPanel).build());
+
+        // LIKE
+        operatorRegistry.addStringOperator(DBOperators.LIKE,
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
 
         // IS NOT NULL
         operatorRegistry.addDefaultOperator(DBOperators.IS_NOT_NULL,
@@ -390,28 +398,43 @@ public class DatabasePlugin extends Plugin {
 
         // GREATER
         operatorRegistry.addNumericOperator(DBOperators.GREATER,
-            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionGreater())
-                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.GREATER, OperatorValue.builder(unaryFunction)
+            .withValidation(oneOperandValidation).withPanel(oneDateTimeFieldPanel).build());
 
         // GREATER OR EQUAL
         operatorRegistry.addNumericOperator(DBOperators.GREATER_OR_EQUAL,
-            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionGreaterOrEqual())
-                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.GREATER_OR_EQUAL, OperatorValue.builder(unaryFunction)
+            .withValidation(oneOperandValidation).withPanel(oneDateTimeFieldPanel).build());
 
         // LESS
         operatorRegistry.addNumericOperator(DBOperators.LESS,
-            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionLess())
-                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.LESS, OperatorValue.builder(unaryFunction)
+            .withValidation(oneOperandValidation).withPanel(oneDateTimeFieldPanel).build());
 
         // LESS OR EQUAL
         operatorRegistry.addNumericOperator(DBOperators.LESS_OR_EQUAL,
-            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionLessOrEqual())
-                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.LESS_OR_EQUAL, OperatorValue.builder(unaryFunction)
+            .withValidation(oneOperandValidation).withPanel(oneDateTimeFieldPanel).build());
 
         // BETWEEN
-        operatorRegistry.addNumericOperator(DBOperators.BETWEEN,
-            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionBetween())
-                .withValidation(twoOperandValidation).withPanel(twoFieldsPanel).build());
+        final DBOperatorFunction betweenFunction = new DBOperatorFunctionBetween();
+        operatorRegistry.addNumericOperator(DBOperators.BETWEEN, OperatorValue.builder(betweenFunction)
+            .withValidation(twoOperandsValidation).withPanel(twoFieldsPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN, OperatorValue.builder(betweenFunction)
+            .withValidation(twoOperandsValidation).withPanel(twoDateTimeFieldPanel).build());
+
+        // IN
+        final DBOperatorFunction inFunction = new DBOperatorFunctionIn();
+        operatorRegistry.addNumericOperator(DBOperators.IN, OperatorValue.builder(inFunction)
+            .withValidation(multipleOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addStringOperator(DBOperators.IN, OperatorValue.builder(inFunction)
+            .withValidation(multipleOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addDateTimeOperator(DBOperators.IN, OperatorValue.builder(inFunction)
+            .withValidation(multipleOperandValidation).withPanel(oneFieldPanel).build());
     }
 
     private static void setInstance(final DatabasePlugin instance) {

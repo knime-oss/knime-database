@@ -44,12 +44,25 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Jul 17, 2018 (Viktor Buria): created
  */
 package org.knime.database.agent.rowfilter.function;
 
+import static java.time.temporal.ChronoField.HOUR_OF_DAY;
+import static java.time.temporal.ChronoField.MINUTE_OF_HOUR;
+import static java.time.temporal.ChronoField.SECOND_OF_MINUTE;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.time.localdate.LocalDateCellFactory;
+import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
+import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.node.rowfilter.OperatorFunction;
 
 /**
@@ -60,17 +73,45 @@ import org.knime.core.node.rowfilter.OperatorFunction;
 public interface DBOperatorFunction extends OperatorFunction<DBOperatorParameters, String> {
 
     /**
-     * Wraps provided value to the single quotes if value is the {@link String} type.
-     *
-     * @param value the value
-     * @param dataType the {@link DataType} of value
-     * @return wrapped value
+     * Local date to SQL date formatter.
      */
-    default String toSqlString(final String value, final DataType dataType) {
-        String newValue = value;
-        if (StringCell.TYPE.equals(dataType)) {
-            newValue = "'" + value + "'";
+    DateTimeFormatter SQL_DATE = DateTimeFormatter.ISO_LOCAL_DATE;
+
+    /**
+     * Local time to SQL time formatter.
+     */
+    DateTimeFormatter SQL_TIME = new DateTimeFormatterBuilder().appendValue(HOUR_OF_DAY, 2).appendLiteral(':')
+        .appendValue(MINUTE_OF_HOUR, 2).appendLiteral(':').appendValue(SECOND_OF_MINUTE, 2).toFormatter();
+
+    /**
+     * Local date time to SQL date time formatter.
+     */
+    DateTimeFormatter SQL_DATE_TIME = new DateTimeFormatterBuilder().parseCaseInsensitive().append(SQL_DATE)
+        .appendLiteral(' ').append(SQL_TIME).toFormatter();
+
+    /**
+     * Converts input value according to the provided data type.
+     *
+     * @param inputValue the input value
+     * @param type the {@link DataType} of value
+     * @return the converted value
+     */
+    default String convertInputValue(final String inputValue, final DataType type) {
+        final String value;
+        if (LocalDateCellFactory.TYPE.equals(type)) {
+            value = "'" + LocalDate.parse(inputValue).format(SQL_DATE) + "'";
+
+        } else if (LocalDateTimeCellFactory.TYPE.equals(type)) {
+            value = "'" + LocalDateTime.parse(inputValue).format(SQL_DATE_TIME) + "'";
+
+        } else if (LocalTimeCellFactory.TYPE.equals(type)) {
+            value = "'" + LocalTime.parse(inputValue).format(SQL_TIME) + "'";
+
+        } else if (StringCell.TYPE.equals(type)) {
+            value = "'" + inputValue + "'";
+        } else {
+            value = inputValue;
         }
-        return newValue;
+        return value;
     }
 }

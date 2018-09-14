@@ -44,15 +44,12 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 11, 2018 (Viktor_Buria): created
+ *   Jul 11, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component;
 
-import java.util.Enumeration;
-
+import javax.swing.BoxLayout;
 import javax.swing.JPanel;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.MutableTreeNode;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
@@ -62,13 +59,10 @@ import org.knime.core.node.rowfilter.OperatorPanelParameters;
 import org.knime.core.node.rowfilter.component.editor.EditorPanel;
 import org.knime.core.node.rowfilter.component.editor.EditorPanelConfig;
 import org.knime.core.node.rowfilter.component.tree.TreePanel;
-import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
 import org.knime.core.node.rowfilter.component.tree.TreePanelConfig;
-import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
-import org.knime.core.node.rowfilter.component.tree.view.GroupView;
-import org.knime.core.node.rowfilter.model.Group;
 import org.knime.core.node.rowfilter.model.Node;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
+import org.knime.core.node.rowfilter.util.NodeConverterHelper;
 
 /**
  * The Row Filter component.
@@ -76,6 +70,8 @@ import org.knime.core.node.rowfilter.registry.OperatorRegistry;
  * @author Viktor Buria
  */
 public class RowFilterComponent {
+
+    private final JPanel m_mainPanel;
 
     private final TreePanel m_treePanel;
 
@@ -108,67 +104,25 @@ public class RowFilterComponent {
         m_treePanelConfig.setSelectGroupListener(m_editorPanel::showGroup);
         m_treePanelConfig.setSelectConditionListener(m_editorPanel::showCondition);
         m_treePanel = new TreePanel(m_treePanelConfig);
+
+        m_mainPanel = new JPanel();
+        m_mainPanel.setLayout(new BoxLayout(m_mainPanel, BoxLayout.X_AXIS));
+
+        m_mainPanel.add(m_treePanel);
+        m_mainPanel.add(m_editorPanel);
     }
 
     /**
-     * Gets a {@linkplain TreePanel tree panel}.
+     * Gets the row filter component panel.
      *
      * @return the {@link JPanel}
      */
-    public JPanel getTreePanel() {
-        return m_treePanel;
-    }
-
-    /**
-     * Gets a {@linkplain EditorPanel editor panel}.
-     *
-     * @return the {@link JPanel}
-     */
-    public JPanel getEditorPanel() {
-        return m_editorPanel;
+    public JPanel getPanel() {
+        return m_mainPanel;
     }
 
     private void setRoot(final Node root) {
-        m_treePanel.setRoot(createTreeNodeBy(root));
-    }
-
-    private static boolean isGroup(final DefaultMutableTreeNode node) {
-        return node != null && node.getUserObject() instanceof GroupView;
-    }
-
-    private static Node createNodeBy(final DefaultMutableTreeNode treeNode) {
-        if (treeNode == null) {
-            return null;
-        }
-
-        final Node node = new Node(((AbstractView<?>)treeNode.getUserObject()).getValue());
-
-        if (isGroup(treeNode)) {
-            final Enumeration<MutableTreeNode> children = treeNode.children();
-            while (children.hasMoreElements()) {
-                final DefaultMutableTreeNode next = (DefaultMutableTreeNode)children.nextElement();
-                node.addChild(createNodeBy(next));
-            }
-        }
-
-        return node;
-    }
-
-    private static DefaultMutableTreeNode createTreeNodeBy(final Node node) {
-        if (node == null) {
-            return null;
-        }
-
-        final DefaultMutableTreeNode treeNode = TreePanelActions.createTreeNode(node.getElement());
-
-        final boolean isGroup = node.getElement() instanceof Group;
-        if (isGroup) {
-            for (Node child : node.getChildren()) {
-                treeNode.add(createTreeNodeBy(child));
-            }
-        }
-
-        return treeNode;
+        m_treePanel.setRoot(NodeConverterHelper.convertToTreeNode(root));
     }
 
     /**
@@ -210,7 +164,7 @@ public class RowFilterComponent {
     }
 
     private Node getRoot() {
-        return createNodeBy(m_treePanel.getRoot());
+        return NodeConverterHelper.convertToNode(m_treePanel.getRoot());
     }
 
 }

@@ -96,6 +96,8 @@ public class ConditionEditorPanel extends JPanel {
 
     private final JPanel m_operandsPanel;
 
+    private final ErrorLabel m_errorLabel;
+
     private final EditorPanelConfig m_config;
 
     private TreeCondition m_condition;
@@ -108,9 +110,11 @@ public class ConditionEditorPanel extends JPanel {
      * Constructs a {@link ConditionEditorPanel} object.
      *
      * @param config the {@link EditorPanelConfig}
+     * @param errorLabel the {@link JLabel} component to show condition errors.
      */
-    public ConditionEditorPanel(final EditorPanelConfig config) {
-        m_config = config;
+    public ConditionEditorPanel(final EditorPanelConfig config, final ErrorLabel errorLabel) {
+        m_config = Objects.requireNonNull(config, "config");
+        m_errorLabel = Objects.requireNonNull(errorLabel, "errorLabel");
 
         setLayout(new GridBagLayout());
 
@@ -163,36 +167,13 @@ public class ConditionEditorPanel extends JPanel {
 
     private JPanel getLogicPanel() {
 
-        final JPanel logicPanel = new JPanel(new GridBagLayout());
-        final JPanel logicLabelPanel = new JPanel();
-        final JLabel logicLabel = new JLabel("Logic:");
-        logicLabel.setFont(new Font(logicLabel.getFont().getName(), Font.PLAIN, 15));
-        logicLabelPanel.add(logicLabel);
-
-        final GridBagConstraints c = new GridBagConstraints();
-
-        c.fill = GridBagConstraints.BOTH;
-        c.anchor = GridBagConstraints.NORTHWEST;
-        c.insets = new Insets(0, 0, 0, 0);
-        c.gridx = 0;
-        c.gridy = 0;
-        c.weightx = 0;
-        c.weighty = 1;
-        c.gridwidth = 1;
-
-        logicPanel.add(logicLabelPanel, c);
         final JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
+
         inputPanel.add(m_columnNameComboBox);
         inputPanel.add(m_operatorComboBox);
         inputPanel.add(m_operandsPanel);
 
-        c.gridx++;
-        c.insets = new Insets(2, 2, 2, 2);
-        c.gridwidth = 20;
-        c.weightx = 2;
-        logicPanel.add(inputPanel, c);
-
-        return logicPanel;
+        return inputPanel;
     }
 
     private void registerActions() {
@@ -205,7 +186,7 @@ public class ConditionEditorPanel extends JPanel {
 
                 fillOperatorComboBox();
 
-                m_condition.updateView();
+                updateConditionView();
             }
         });
 
@@ -217,9 +198,15 @@ public class ConditionEditorPanel extends JPanel {
 
                 fillOperatorPanel();
 
-                m_condition.updateView();
+                updateConditionView();
             }
         });
+    }
+
+    private void updateConditionView() {
+        m_condition.updateView();
+
+        m_errorLabel.setErrors(m_condition.getValidationResult());
     }
 
     /**
@@ -237,7 +224,6 @@ public class ConditionEditorPanel extends JPanel {
             fillOperatorComboBox();
 
             fillOperatorPanel();
-
         } finally {
             m_displaying = false;
         }
@@ -252,7 +238,7 @@ public class ConditionEditorPanel extends JPanel {
             final Operation operation = m_condition.get().getOperation();
             operation.setValues(m_operatorPanelValuesSupplier.get());
 
-            m_condition.updateView();
+            updateConditionView();
         }
     }
 
@@ -347,13 +333,16 @@ public class ConditionEditorPanel extends JPanel {
 
                 panel.setOnValuesChanged(values -> {
                     operation.setValues(values);
-                    m_condition.updateView();
+                    updateConditionView();
                 });
                 m_operandsPanel.add(panel.getPanel());
             });
             m_operandsPanel.revalidate();
             m_operandsPanel.repaint();
         }
+
+        // Save changes made by an operator panel if any.
+        saveChanges();
     }
 
 }

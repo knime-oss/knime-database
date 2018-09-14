@@ -55,18 +55,21 @@ import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 
-import org.knime.core.node.rowfilter.component.tree.view.ConditionView;
+import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
 
 /**
  * Tree cell renderer for condition tree.
  *
  * @author Mor Kalla
  */
-public class ConditionTreeCellRenderer extends DefaultTreeCellRenderer {
+public class TreeElementCellRenderer extends DefaultTreeCellRenderer {
 
     private static final long serialVersionUID = 2927287043246204928L;
 
-    private static final int DEFAULT_CELL_WIDTH = 300;
+    /*private static final int DEFAULT_CELL_WIDTH = 300;
+
+    final int height = getPreferredSize().height;
+    component.setPreferredSize(new Dimension(DEFAULT_CELL_WIDTH, height));*/
 
     private final Color m_defaultBorderSelectionColor;
 
@@ -75,9 +78,9 @@ public class ConditionTreeCellRenderer extends DefaultTreeCellRenderer {
     private final Color m_defaultTextSelectionColor;
 
     /**
-     * Constructs a {@link ConditionTreeCellRenderer} object.
+     * Constructs a {@link TreeElementCellRenderer} object.
      */
-    public ConditionTreeCellRenderer() {
+    public TreeElementCellRenderer() {
         m_defaultBorderSelectionColor = getBorderSelectionColor();
         m_defaultTextNonSelectionColor = getTextNonSelectionColor();
         m_defaultTextSelectionColor = getTextSelectionColor();
@@ -93,30 +96,28 @@ public class ConditionTreeCellRenderer extends DefaultTreeCellRenderer {
 
         setToolTipText(value.toString());
 
-        final Object view = ((DefaultMutableTreeNode)value).getUserObject();
-        if (view instanceof ConditionView) {
-            final ConditionView conditionView = (ConditionView)view;
+        final Object userObject = ((DefaultMutableTreeNode)value).getUserObject();
 
-            /*final int height = getPreferredSize().height;
-            component.setPreferredSize(new Dimension(DEFAULT_CELL_WIDTH, height));*/
+        if (userObject instanceof AbstractView<?>) {
+            final AbstractView<?> view = (AbstractView<?>)userObject;
 
-            conditionView.getValidationResult().ifPresent(result -> {
+            view.getValidationResult().ifPresent(result -> {
                 if (result.hasErrors()) {
                     setBorderSelectionColor(Color.RED);
                     setTextNonSelectionColor(Color.RED);
+                    setTextSelectionColor(Color.RED);
 
-                    final StringBuilder builder = new StringBuilder("<html><body>");
-                    builder.append("<b>Errors:</b><ul>");
+                    final StringBuilder tooltip = new StringBuilder("<html><body>");
+                    tooltip.append("<b>Errors:</b><ul>");
                     result.getErrors().forEach(error -> {
-                        builder.append("<li>").append(error.getError()).append("</li>");
+                        tooltip.append("<li>").append(error.getError()).append("</li>");
                     });
-                    builder.append("</ul>");
-                    builder.append("</body></html>");
-                    setToolTipText(builder.toString());
+                    tooltip.append("</ul>");
+                    tooltip.append("</body></html>");
+                    setToolTipText(tooltip.toString());
                 }
             });
         }
-
         return super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
     }
 

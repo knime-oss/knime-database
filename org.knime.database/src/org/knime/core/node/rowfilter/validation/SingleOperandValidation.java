@@ -48,15 +48,13 @@
  */
 package org.knime.core.node.rowfilter.validation;
 
-import java.util.function.Consumer;
-
 import org.knime.core.data.DataType;
 import org.knime.core.node.rowfilter.OperatorParameters;
 import org.knime.core.node.rowfilter.OperatorValidation;
 import org.knime.core.node.rowfilter.ValidationResult;
 
 /**
- * Operator validation function for a single value operator input.
+ * Operator validations for the single value operator input.
  *
  * @author Viktor Buria
  */
@@ -67,20 +65,12 @@ public class SingleOperandValidation implements OperatorValidation {
         final ValidationResult result = new ValidationResult();
 
         final String[] values = parameters.getValues();
-        if (values != null && values.length != 0) {
-
+        if (values == null || values.length != 1) {
+            result.addError(ValidationResult.COMMON_ERROR_ID, "Only one value is allowed");
+        } else {
             final DataType type = parameters.getColumnSpec().getType();
-            final String value = values[0];
 
-            final Consumer<String> errorConsumer = message -> result.addError(0, message);
-
-            OperandValidations.notEmptyValue(value).ifPresent(errorConsumer);
-
-            OperandValidations.canParseInteger(type, value).ifPresent(errorConsumer);
-
-            OperandValidations.canParseLong(type, value).ifPresent(errorConsumer);
-
-            OperandValidations.canParseDouble(type, value).ifPresent(errorConsumer);
+            checkValue(values[0], type, message -> result.addError(0, message));
         }
         return result;
     }

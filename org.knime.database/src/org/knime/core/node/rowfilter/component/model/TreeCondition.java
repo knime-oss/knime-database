@@ -44,31 +44,26 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 14, 2018 (Viktor_Buria): created
+ *   Aug 14, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component.model;
 
-import java.util.Objects;
-
 import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreeNode;
 
-import org.knime.core.node.rowfilter.ValidationHelper;
 import org.knime.core.node.rowfilter.component.tree.TreePanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
 import org.knime.core.node.rowfilter.component.tree.view.ConditionView;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
+import org.knime.core.node.rowfilter.util.NodeValidationHelper;
 
 /**
  * Tree element wrapper class for the {@link Condition} object.
  *
  * @author Viktor Buria
  */
-public class TreeCondition extends TreeElement<Condition> {
-
-    private final ConditionView m_condition;
-
-    private final OperatorRegistry<?> m_operatorRegistry;
+public class TreeCondition extends TreeElement<Condition, ConditionView> {
 
     /**
      * Constructs a {@link TreeCondition}.
@@ -79,23 +74,21 @@ public class TreeCondition extends TreeElement<Condition> {
      */
     public TreeCondition(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
         final OperatorRegistry<?> operatorRegistry) {
-        super(treeNode, panelActions);
-        m_condition = Objects
-            .requireNonNull((ConditionView)(Objects.requireNonNull(treeNode, "treeNode")).getUserObject(), "condition");
-        m_operatorRegistry = Objects.requireNonNull(operatorRegistry, "operatorRegistry");
-    }
-
-    @Override
-    public Condition get() {
-        return m_condition.getValue();
+        super(treeNode, panelActions, operatorRegistry);
     }
 
     @Override
     public void updateView() {
-        // Refresh validation state
-        m_condition.setValidationResult(ValidationHelper.validateCondition(m_condition.getValue(), m_operatorRegistry));
+        final DefaultMutableTreeNode root = (DefaultMutableTreeNode)getTreeNode().getRoot();
 
-        super.updateView();
+        NodeValidationHelper.validateTreeNode(root, getOperatorRegistry());
+
+        TreeNode node = getTreeNode();
+        do {
+            getPanelActions().updateElementView(node);
+
+            node = node.getParent();
+        } while (node != null);
     }
 
 }

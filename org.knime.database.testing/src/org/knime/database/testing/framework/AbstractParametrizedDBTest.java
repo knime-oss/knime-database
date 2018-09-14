@@ -27,6 +27,7 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 import org.knime.database.DBType;
+import org.knime.database.testing.framework.DBValidator.Column;
 
 /**
  * Abstract class for any database integration test suite. Any defined test case would be executed against all available
@@ -40,6 +41,17 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
     @Parameters(name = "{index}: {0}")
     public static Iterable<Object[]> data() {
         return generateData(database -> database.getId().toString());
+    }
+
+    /**
+     * Creates database column object for the {@link DBValidator} methods.
+     * 
+     * @param name a name of the database column
+     * @param javaType the Java type for conversion
+     * @return the new instance of the {@link DBValidator.Column}
+     */
+    protected static Column column(final String name, final Class<?> javaType) {
+        return new Column(name, javaType);
     }
 
     private static Iterable<Object[]> generateData(final Function<Database<?>, String> testsetNameFunction) {

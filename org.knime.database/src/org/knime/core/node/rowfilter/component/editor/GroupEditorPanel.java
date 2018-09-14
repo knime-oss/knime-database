@@ -80,14 +80,20 @@ public class GroupEditorPanel extends JPanel {
 
     private final ButtonGroup m_buttonGroup;
 
+    private final ErrorLabel m_errorLabel;
+
     private TreeGroup m_group;
 
     /**
      * Constructs a {@link GroupEditorPanel}.
      *
      * @param config the {@link EditorPanelConfig}
+     * @param errorLabel the {@link JLabel} component to show group errors.
      */
-    public GroupEditorPanel(final EditorPanelConfig config) {
+    public GroupEditorPanel(final EditorPanelConfig config, final ErrorLabel errorLabel) {
+        Objects.requireNonNull(config, "config");
+        m_errorLabel = Objects.requireNonNull(errorLabel, "errorLabel");
+
         setLayout(new GridBagLayout());
 
         final JLabel label = new JLabel("Edit condition group");
@@ -134,7 +140,7 @@ public class GroupEditorPanel extends JPanel {
             final JRadioButton button = new JRadioButton(groupType.getName());
             button.addActionListener(e -> {
                 m_group.get().setType(groupType);
-                m_group.updateView();
+                updateGroupView();
             });
             m_buttonGroup.add(button);
             radioButonPanel.add(button);
@@ -166,6 +172,14 @@ public class GroupEditorPanel extends JPanel {
                 break;
             }
         }
+
+        updateGroupView();
+    }
+
+    private void updateGroupView() {
+        m_group.updateView();
+
+        m_errorLabel.setErrors(m_group.getValidationResult());
     }
 
 }

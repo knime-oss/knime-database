@@ -44,7 +44,7 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 11, 2018 (Viktor_Buria): created
+ *   Jul 11, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter.component;
 
@@ -58,8 +58,6 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
-import org.knime.core.node.rowfilter.NodeTreeSerializer;
-import org.knime.core.node.rowfilter.ValidationHelper;
 import org.knime.core.node.rowfilter.ValidationResult;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.Condition;
@@ -67,6 +65,8 @@ import org.knime.core.node.rowfilter.model.Group;
 import org.knime.core.node.rowfilter.model.GroupType;
 import org.knime.core.node.rowfilter.model.Node;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
+import org.knime.core.node.rowfilter.util.NodeTreeSerializer;
+import org.knime.core.node.rowfilter.util.NodeValidationHelper;
 
 /**
  * Configuration object for the {@link RowFilterComponent}.
@@ -183,13 +183,17 @@ public class RowFilterConfig {
         try {
             final Node root = NodeTreeSerializer.loadNodeFromConfig(config);
 
-            final Map<Condition, ValidationResult> results = ValidationHelper.validateNode(root, operatorRegistry);
+            final Map<AbstractElement, ValidationResult> results =
+                NodeValidationHelper.validateNode(root, operatorRegistry);
 
             final StringBuilder builder = new StringBuilder();
-            results.forEach((condition, result) -> {
+            results.forEach((element, result) -> {
                 if (result.hasErrors()) {
-                    builder.append("Condition #").append(condition.getId()).append(":\n");
-
+                    if (element instanceof Condition) {
+                        builder.append("Condition #").append(element.getId()).append(":\n");
+                    } else {
+                        builder.append("Group #").append(element.getId()).append(":\n");
+                    }
                     result.getErrors().forEach(error -> builder.append("\t * ").append(error.getError()).append("\n"));
                 }
             });

@@ -44,11 +44,28 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 31, 2018 (Viktor_Buria): created
+ *   Aug 31, 2018 (Viktor Buria): created
  */
 package org.knime.core.node.rowfilter;
 
+import static org.knime.core.node.rowfilter.OperandValidations.canParseDate;
+import static org.knime.core.node.rowfilter.OperandValidations.canParseDateTime;
+import static org.knime.core.node.rowfilter.OperandValidations.canParseDouble;
+import static org.knime.core.node.rowfilter.OperandValidations.canParseInteger;
+import static org.knime.core.node.rowfilter.OperandValidations.canParseLong;
+import static org.knime.core.node.rowfilter.OperandValidations.canParseTime;
+import static org.knime.core.node.rowfilter.OperandValidations.notBlankValue;
+
+import java.util.function.Consumer;
 import java.util.function.Function;
+
+import org.knime.core.data.DataType;
+import org.knime.core.data.def.DoubleCell;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.LongCell;
+import org.knime.core.data.time.localdate.LocalDateCellFactory;
+import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
+import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 
 /**
  * Operation validation functional interface.
@@ -57,5 +74,42 @@ import java.util.function.Function;
  */
 @FunctionalInterface
 public interface OperatorValidation extends Function<OperatorParameters, ValidationResult> {
+
+    /**
+     * Validates the given value and reports error if any.
+     *
+     * @param value a value for the validation
+     * @param type the {@link DataType} of the given value
+     * @param errorConsumer the {@link Consumer} for erro messages
+     */
+    default void checkValue(final String value, final DataType type, final Consumer<String> errorConsumer) {
+
+        notBlankValue(value).ifPresent(errorConsumer);
+
+        if (IntCell.TYPE.equals(type)) {
+            canParseInteger(value).ifPresent(errorConsumer);
+        }
+
+        if (LongCell.TYPE.equals(type)) {
+            canParseLong(value).ifPresent(errorConsumer);
+        }
+
+        if (DoubleCell.TYPE.equals(type)) {
+            canParseDouble(value).ifPresent(errorConsumer);
+        }
+
+        if (LocalDateCellFactory.TYPE.equals(type)) {
+            canParseDate(value).ifPresent(errorConsumer);
+        }
+
+        if (LocalDateTimeCellFactory.TYPE.equals(type)) {
+            canParseDateTime(value).ifPresent(errorConsumer);
+        }
+
+        if (LocalTimeCellFactory.TYPE.equals(type)) {
+            canParseTime(value).ifPresent(errorConsumer);
+        }
+
+    }
 
 }

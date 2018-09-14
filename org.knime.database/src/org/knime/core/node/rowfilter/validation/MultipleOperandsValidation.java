@@ -44,20 +44,39 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Aug 31, 2018 (Viktor Buria): created
  */
-package org.knime.database.agent.rowfilter.function;
+package org.knime.core.node.rowfilter.validation;
+
+import org.knime.core.data.DataType;
+import org.knime.core.node.rowfilter.OperatorParameters;
+import org.knime.core.node.rowfilter.OperatorValidation;
+import org.knime.core.node.rowfilter.ValidationResult;
 
 /**
- * Database operator function to apply the NOT EQUAL operator.
+ * Operator validation function for two values operator input.
  *
  * @author Viktor Buria
  */
-public class DBOperatorFunctionNotEqual extends DBOperatorUnaryFunction {
+public class MultipleOperandsValidation implements OperatorValidation {
 
     @Override
-    protected String getOperatorAsSql() {
-        return " <> ";
+    public ValidationResult apply(final OperatorParameters parameters) {
+        final ValidationResult result = new ValidationResult();
+
+        final String[] values = parameters.getValues();
+        if (values == null || values.length == 0) {
+            result.addError(ValidationResult.COMMON_ERROR_ID, "At least one value is required");
+        } else {
+            final DataType type = parameters.getColumnSpec().getType();
+
+            for (int i = 0; i < values.length; i++) {
+                final int index = i; // lambda function can accept only a final variable
+
+                checkValue(values[index], type, message -> result.addError(index, message));
+            }
+        }
+        return result;
     }
 
 }

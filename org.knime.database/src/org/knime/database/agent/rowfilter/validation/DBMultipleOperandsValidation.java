@@ -44,20 +44,17 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Aug 31, 2018 (Viktor Buria): created
  */
-package org.knime.database.agent.rowfilter.function;
+package org.knime.database.agent.rowfilter.validation;
+
+import org.knime.core.node.rowfilter.validation.MultipleOperandsValidation;
 
 /**
- * Database operator function to apply the GREATER THEN operator.
+ * Operator validation function for multiple values operator input.
  *
  * @author Viktor Buria
  */
-public class DBOperatorFunctionGreater extends DBOperatorUnaryFunction {
-
-    @Override
-    protected String getOperatorAsSql() {
-        return " > ";
-    }
+public class DBMultipleOperandsValidation extends MultipleOperandsValidation {
 
 }

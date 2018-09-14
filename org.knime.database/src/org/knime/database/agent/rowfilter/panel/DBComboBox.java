@@ -44,20 +44,65 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 17, 2018 (Viktor_Buria): created
+ *   Jun 13, 2018 (Viktor Buria): created
  */
-package org.knime.database.agent.rowfilter.function;
+package org.knime.database.agent.rowfilter.panel;
+
+import java.awt.Dimension;
+import java.util.List;
+
+import javax.swing.JComboBox;
 
 /**
- * Database operator function to operator the LESS THEN OR EQUAL TO operator.
+ * Simple combo box component for database panels.
  *
  * @author Viktor Buria
  */
-public class DBOperatorFunctionLessOrEqual extends DBOperatorUnaryFunction {
+public class DBComboBox extends JComboBox<String> {
 
-    @Override
-    protected String getOperatorAsSql() {
-        return " <= ";
+    private static final long serialVersionUID = 544349292381687855L;
+
+    /**
+     * Constructs a {@link DBComboBox} object.
+     *
+     * @param comboBoxWidth the combo box preferred width
+     */
+    public DBComboBox(final int comboBoxWidth) {
+
+        setEditable(true);
+        setPreferredSize(new Dimension(comboBoxWidth, getPreferredSize().height));
+    }
+
+    /**
+     * Gets combo box value.
+     *
+     * @return the current value
+     */
+    public String getValue() {
+        return getEditor().getItem().toString();
+    }
+
+    /**
+     * Sets combo box value.
+     *
+     * @param value the new value
+     */
+    public void setValue(final String value) {
+        getEditor().setItem(value == null ? "" : value);
+    }
+
+    /**
+     * Sets values to combo box.
+     *
+     * @param values the {@link List} of given values
+     */
+    public void fillComboBox(final List<String> values) {
+        final String currentValue = getEditor().getItem().toString();
+
+        removeAllItems();
+        values.forEach(this::addItem);
+
+        getEditor().setItem(currentValue);
     }
 
 }

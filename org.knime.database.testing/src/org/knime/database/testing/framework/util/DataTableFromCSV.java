@@ -30,14 +30,14 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.MissingCell;
 import org.knime.core.data.def.BooleanCell;
-import org.knime.core.data.def.BooleanCell.BooleanCellFactory;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.DoubleCell;
-import org.knime.core.data.def.DoubleCell.DoubleCellFactory;
 import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.IntCell.IntCellFactory;
+import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
-import org.knime.core.data.def.StringCell.StringCellFactory;
+import org.knime.core.data.time.localdate.LocalDateCellFactory;
+import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
+import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 
@@ -47,7 +47,7 @@ import au.com.bytecode.opencsv.CSVReader;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({"javadoc"})
 public final class DataTableFromCSV {
 
     private final List<String> m_columnNameList;
@@ -87,14 +87,14 @@ public final class DataTableFromCSV {
             final List<DataRow> dataRowList = new ArrayList<>();
 
             String[] data;
-            Integer cnt = 0;
+            int cnt = 0;
             while ((data = reader.readNext()) != null) {
                 final DataCell[] dataCells = new DataCell[data.length];
                 for (int i = 0; i < data.length; i++) {
                     dataCells[i] =
                         "null".equals(data[i]) ? new MissingCell(null) : cellFactories[i].createCell(data[i]);
                 }
-                dataRowList.add(new DefaultRow(cnt.toString(), dataCells));
+                dataRowList.add(new DefaultRow(Integer.toString(cnt), dataCells));
                 cnt++;
             }
 
@@ -113,21 +113,37 @@ public final class DataTableFromCSV {
         DataType columnType = null;
 
         switch (columnTypeString) {
-            case "int":
-                columnType = IntCell.TYPE;
-                factoryType = new IntCellFactory();
-                break;
             case "string":
                 columnType = StringCell.TYPE;
-                factoryType = new StringCellFactory();
+                factoryType = new StringCell.StringCellFactory();
+                break;
+            case "int":
+                columnType = IntCell.TYPE;
+                factoryType = new IntCell.IntCellFactory();
+                break;
+            case "long":
+                columnType = LongCell.TYPE;
+                factoryType = new LongCell.LongCellFactory();
                 break;
             case "double":
                 columnType = DoubleCell.TYPE;
-                factoryType = new DoubleCellFactory();
+                factoryType = new DoubleCell.DoubleCellFactory();
+                break;
+            case "date":
+                columnType = LocalDateCellFactory.TYPE;
+                factoryType = new LocalDateCellFactory();
+                break;
+            case "datetime":
+                columnType = LocalDateTimeCellFactory.TYPE;
+                factoryType = new LocalDateTimeCellFactory();
+                break;
+            case "time":
+                columnType = LocalTimeCellFactory.TYPE;
+                factoryType = new LocalTimeCellFactory();
                 break;
             case "boolean":
                 columnType = BooleanCell.TYPE;
-                factoryType = new BooleanCellFactory();
+                factoryType = new BooleanCell.BooleanCellFactory();
                 break;
             default:
                 break;
@@ -150,15 +166,15 @@ public final class DataTableFromCSV {
     }
 
     public String[] getColumnNames() {
-        return m_columnNameList.stream().toArray(String[]::new);
+        return m_columnNameList.toArray(new String[0]);
     }
 
     public DataType[] getColumnTypes() {
-        return m_columnTypeList.stream().toArray(DataType[]::new);
+        return m_columnTypeList.toArray(new DataType[0]);
     }
 
     public FromSimpleString[] getCellFactories() {
-        return m_cellFactoryList.stream().toArray(FromSimpleString[]::new);
+        return m_cellFactoryList.toArray(new FromSimpleString[0]);
     }
 
     public InputData getInputDataForWriter() {

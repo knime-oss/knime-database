@@ -48,8 +48,6 @@
  */
 package org.knime.core.node.rowfilter.validation;
 
-import java.util.function.Consumer;
-
 import org.knime.core.data.DataType;
 import org.knime.core.node.rowfilter.OperatorParameters;
 import org.knime.core.node.rowfilter.OperatorValidation;
@@ -62,30 +60,21 @@ import org.knime.core.node.rowfilter.ValidationResult;
  */
 public class TwoOperandsValidation implements OperatorValidation {
 
-    private static void checkOperand(final DataType type, final String value, final Consumer<String> errorConsumer) {
-        OperandValidations.notEmptyValue(value).ifPresent(errorConsumer);
-
-        OperandValidations.canParseInteger(type, value).ifPresent(errorConsumer);
-
-        OperandValidations.canParseLong(type, value).ifPresent(errorConsumer);
-
-        OperandValidations.canParseDouble(type, value).ifPresent(errorConsumer);
-    }
-
     @Override
     public ValidationResult apply(final OperatorParameters parameters) {
         final ValidationResult result = new ValidationResult();
 
         final String[] values = parameters.getValues();
-        if (values != null && values.length != 0) {
-
+        if (values == null || values.length != 2) {
+            result.addError(ValidationResult.COMMON_ERROR_ID, "Only two values are allowed");
+        } else {
             final DataType type = parameters.getColumnSpec().getType();
 
             // First operand
-            checkOperand(type, values[0], message -> result.addError(0, message));
+            checkValue(values[0], type, message -> result.addError(0, message));
 
             // Second operand
-            checkOperand(type, values[1], message -> result.addError(1, message));
+            checkValue(values[1], type, message -> result.addError(1, message));
         }
         return result;
     }

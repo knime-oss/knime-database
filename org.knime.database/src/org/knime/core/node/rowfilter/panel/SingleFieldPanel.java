@@ -57,7 +57,7 @@ import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
 
 /**
- * Default panel for condition filters.
+ * Default panel with one filed for condition filters.
  *
  * @author Viktor Buria
  */
@@ -88,7 +88,8 @@ public class SingleFieldPanel extends JPanel implements OperatorPanel {
 
     @Override
     public void init(final OperatorPanelParameters parameters) {
-        setValues(parameters.getValues());
+        final String[] values = parameters.getValues();
+        m_text.setText(values == null ? "" : values[0]);
     }
 
     @Override
@@ -104,10 +105,6 @@ public class SingleFieldPanel extends JPanel implements OperatorPanel {
     @Override
     public void setOnValuesChanged(final Consumer<String[]> consumer) {
         m_onChangeConsumer = consumer;
-    }
-
-    private void setValues(final String[] values) {
-        m_text.setText(values == null ? "" : values[0]);
     }
 
 }

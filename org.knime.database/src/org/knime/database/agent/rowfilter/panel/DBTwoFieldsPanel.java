@@ -48,7 +48,10 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.swing.JPanel;
 
@@ -65,42 +68,45 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
 
     private static final long serialVersionUID = -3921896691680007464L;
 
-    private static final int COMBO_BOX_WIDTH = 120;
+    private static final int COMBO_BOX_WIDTH = 180;
 
-    private final DBPanelComboBox m_firstComboBox;
+    private final DBComboBox m_firstComboBox;
 
-    private final DBPanelComboBox m_secondComboBox;
+    private final DBComboBox m_secondComboBox;
+
+    private final FetchPossibleValuesButton m_fetchButton;
 
     private DBOperatorPanelParameters m_parameters;
+
+    private Consumer<String[]> m_onChangeConsumer;
 
     /**
      * Constructs a {@link DBTwoFieldsPanel} object.
      */
     public DBTwoFieldsPanel() {
-        final ExecutionMonitor exec = new ExecutionMonitor();
 
-        m_firstComboBox = new DBPanelComboBox(COMBO_BOX_WIDTH);
-        m_firstComboBox.addToPanel(this);
+        final KeyAdapter enterKeyAdapter = new KeyAdapter() {
+            @Override
+            public void keyReleased(final KeyEvent event) {
+                if (event.getKeyChar() == KeyEvent.VK_ENTER) {
+                    m_onChangeConsumer.accept(getValues());
+                }
+            }
+        };
 
-        m_secondComboBox = new DBPanelComboBox(COMBO_BOX_WIDTH);
-        m_secondComboBox.addToPanel(this);
+        m_firstComboBox = new DBComboBox(COMBO_BOX_WIDTH);
+        m_firstComboBox.getEditor().getEditorComponent().addKeyListener(enterKeyAdapter);
+        add(m_firstComboBox);
 
-        m_firstComboBox.setPossibleValuesSupplier(() -> {
-            final PossibleValues values =
-                m_parameters.getPossibleValuesReader().fetchPossibleValues(exec, m_parameters.getColumnSpec());
+        m_secondComboBox = new DBComboBox(COMBO_BOX_WIDTH);
+        m_secondComboBox.getEditor().getEditorComponent().addKeyListener(enterKeyAdapter);
+        add(m_secondComboBox);
 
-            values.getValues().ifPresent(m_secondComboBox::fillComboBox);
-
-            return values;
-        });
-        m_secondComboBox.setPossibleValuesSupplier(() -> {
-            final PossibleValues values =
-                m_parameters.getPossibleValuesReader().fetchPossibleValues(exec, m_parameters.getColumnSpec());
-
-            values.getValues().ifPresent(m_firstComboBox::fillComboBox);
-
-            return values;
-        });
+        m_fetchButton = new FetchPossibleValuesButton(() -> m_parameters.getPossibleValuesReader()
+            .fetchPossibleValues(new ExecutionMonitor(), m_parameters.getColumnSpec()));
+        m_fetchButton.addValuesConsumer(m_firstComboBox::fillComboBox);
+        m_fetchButton.addValuesConsumer(m_secondComboBox::fillComboBox);
+        add(m_fetchButton.getButton());
     }
 
     @Override
@@ -108,13 +114,18 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
         if (parameters instanceof DBOperatorPanelParameters) {
             m_parameters = (DBOperatorPanelParameters)parameters;
 
-            setValues(m_parameters.getValues());
+            m_fetchButton.reset();
 
-            final List<String> values =
+            final String[] values = m_parameters.getValues();
+
+            m_firstComboBox.setValue(values == null || values.length == 0 ? "" : values[0]);
+            m_secondComboBox.setValue(values == null || values.length < 2 ? "" : values[1]);
+
+            final List<String> possibleValues =
                 m_parameters.getPossibleValuesReader().getFetchedValues(m_parameters.getColumnSpec());
 
-            m_firstComboBox.fillComboBox(values);
-            m_secondComboBox.fillComboBox(values);
+            m_firstComboBox.fillComboBox(possibleValues);
+            m_secondComboBox.fillComboBox(possibleValues);
         } else {
             throw new IllegalArgumentException(
                 "The panelConfig must be instace of the " + DBOperatorPanelParameters.class.getSimpleName());
@@ -131,14 +142,9 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
         return new String[]{m_firstComboBox.getValue(), m_secondComboBox.getValue()};
     }
 
-    private void setValues(final String[] values) {
-        if (values == null) {
-            m_firstComboBox.setValue("");
-            m_secondComboBox.setValue("");
-        } else {
-            m_firstComboBox.setValue(values.length > 0 ? values[0] : "");
-            m_secondComboBox.setValue(values.length > 1 ? values[1] : "");
-        }
+    @Override
+    public void setOnValuesChanged(final Consumer<String[]> consumer) {
+        m_onChangeConsumer = consumer;
     }
 
 }

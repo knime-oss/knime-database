@@ -52,6 +52,7 @@ import java.awt.Color;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.Objects;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -66,7 +67,7 @@ import javax.swing.tree.TreeSelectionModel;
 
 import org.knime.core.node.rowfilter.component.model.TreeCondition;
 import org.knime.core.node.rowfilter.component.model.TreeGroup;
-import org.knime.core.node.rowfilter.component.renderer.ConditionTreeCellRenderer;
+import org.knime.core.node.rowfilter.component.renderer.TreeElementCellRenderer;
 import org.knime.core.node.rowfilter.component.tree.view.GroupView;
 
 /**
@@ -93,7 +94,7 @@ public class TreePanel extends JPanel {
     private final TreePanelConfig m_config;
 
     private TreeGroup asTreeGroup(final DefaultMutableTreeNode node) {
-        return new TreeGroup(node, m_panelActions);
+        return new TreeGroup(node, m_panelActions, m_config.getOperatorRegistry());
     }
 
     private TreeCondition asTreeCondition(final DefaultMutableTreeNode node) {
@@ -101,16 +102,16 @@ public class TreePanel extends JPanel {
     }
 
     /**
-     * Constructs a {@link TreePanel}.
+     * Constructs a {@link TreePanel} object.
      *
-     * @param config the {@link TreePanelConfig}
+     * @param config the {@link TreePanelConfig} object
      */
     public TreePanel(final TreePanelConfig config) {
-        m_config = config;
+        m_config = Objects.requireNonNull(config, "config");
 
         m_tree = new JTree(new DefaultTreeModel(null));
 
-        m_panelActions = new TreePanelActions(m_tree, m_config.getElementFactory());
+        m_panelActions = new TreePanelActions(config, m_tree);
 
         setLayout(new GridBagLayout());
 
@@ -130,10 +131,6 @@ public class TreePanel extends JPanel {
         gbc.weighty = 1;
         gbc.gridy++;
         add(getButtonsPanel(), gbc);
-
-        m_tree.addTreeSelectionListener(e -> {
-            m_config.getTreeChangedListener().ifPresent(Runnable::run);
-        });
     }
 
     /**
@@ -151,8 +148,13 @@ public class TreePanel extends JPanel {
      * @param root the root element
      */
     public void setRoot(final DefaultMutableTreeNode root) {
-        m_tree.setModel(new DefaultTreeModel(root));
-        m_panelActions.refreshTreeAndExpandRows();
+        if (root == null) {
+            // When the dialog is opened add first condition to the tree.
+            m_panelActions.addCondition();
+        } else {
+            m_tree.setModel(new DefaultTreeModel(root));
+            m_panelActions.refreshTreeAndExpandRows();
+        }
     }
 
     private JPanel getTreePanel() {
@@ -181,7 +183,7 @@ public class TreePanel extends JPanel {
         m_tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
         m_tree.setExpandsSelectedPaths(false);
         m_tree.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-        m_tree.setCellRenderer(new ConditionTreeCellRenderer());
+        m_tree.setCellRenderer(new TreeElementCellRenderer());
 
         m_tree.addTreeSelectionListener(e -> {
             m_config.getTreeChangedListener().ifPresent(Runnable::run);

@@ -44,11 +44,9 @@
  */
 package org.knime.database.ui.eclipse.preferences;
 
-import org.eclipse.jface.dialogs.IMessageProvider;
 import org.eclipse.jface.preference.FieldEditorPreferencePage;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
-import org.knime.core.node.port.database.DatabaseConnectionSettings;
 import org.knime.database.ui.DatabaseUIPlugin;
 import org.knime.database.ui.tableeditor.DatabaseDriverTableEditor;
 import org.knime.workbench.core.preferences.HeadlessPreferencesConstants;
@@ -67,8 +65,7 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
      */
     public DBPreferencePage() {
         super("Database preferences", null, GRID);
-        setDescription("Lets you load additional database drivers from Jar or Zip archives and set other database"
-            + " related preferences.");
+        setDescription("Lets you load additional database drivers from Jar or Zip archives.");
     }
 
     @Override
@@ -76,9 +73,6 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
         m_databaseDriverTableEditor = new DatabaseDriverTableEditor(HeadlessPreferencesConstants.P_DATABASE_DRIVERS,
             "List of database driver preferences:", getFieldEditorParent(), this);
         addField(m_databaseDriverTableEditor);
-        if (DatabaseConnectionSettings.getSystemPropertyDatabaseTimeout() >= 0) {
-            setMessage("Database timeout preference will override system property", IMessageProvider.WARNING);
-        }
     }
 
     /**

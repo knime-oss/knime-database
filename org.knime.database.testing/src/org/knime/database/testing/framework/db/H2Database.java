@@ -38,10 +38,6 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
         return new H2Builder(dialect, driver);
     }
 
-    private H2Database(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, DefaultDBValidator::new);
-    }
-
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
@@ -49,43 +45,24 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
         }
     }
 
-    public static final class H2Builder extends AbstractBuilder<H2Builder, H2Database> {
+    private H2Database(final DatabaseVO databaseVO) throws SQLException {
+        super(databaseVO, DefaultDBValidator::new);
+    }
 
-        private static final String DB_URL_PREFIX = "jdbc:h2:mem:";
+    public static final class H2Builder extends AbstractBuilder<H2Builder, H2Database> {
 
         @Deprecated
         private static final String PROP_INIT_SQL = "INIT";
 
+        @Deprecated
         private static String normalizeString(final String input) {
             return input == null ? null : input.replaceAll("\n", "").replaceAll(";", "\\\\;").trim();
         }
 
-        private static String createInitialUrl(final String name, final Map<String, String> properties) {
-            Objects.requireNonNull(name);
-            return DB_URL_PREFIX + name + createInitialUrlParameterString(properties);
-        }
-
-        private static String createInitialUrlParameterString(final Map<String, String> properties) {
-            Objects.requireNonNull(properties);
-            final StringBuilder paramsBuilder = new StringBuilder();
-            for (final Map.Entry<String, String> property : properties.entrySet()) {
-                if (property.getValue() != null) {
-                    paramsBuilder.append(';').append(property.getKey()).append('=')
-                        .append(normalizeString(property.getValue()));
-                }
-            }
-            return paramsBuilder.toString();
-        }
-
         private String m_schema;
 
+        @Deprecated
         private final Map<String, String> m_properties = new LinkedHashMap<>();
-
-        private H2Builder(final String dialect, final String driver) {
-            super(DB_TYPE, dialect, driver);
-
-            withSchema(DBProperties.get(DATABASE, getId()));
-        }
 
         @Deprecated
         public H2Builder withInitialScript(final String script) {
@@ -98,22 +75,47 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
             return this;
         }
 
+        @Override
+        public H2Database build() throws SQLException {
+            final String url = createUrl();
+            final String initialUrl = createInitialUrl();
+
+            return new H2Database(new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties())
+                .withInitialUrl(initialUrl));
+        }
+
+        private H2Builder(final String dialect, final String driver) {
+            super(DB_TYPE, dialect, driver);
+
+            withSchema(DBProperties.get(DATABASE, getId()));
+        }
+
         @Deprecated
         private H2Builder withProperty(final String key, final String value) {
             m_properties.put(Objects.requireNonNull(key, "key"), Objects.requireNonNull(value, "value"));
             return this;
         }
 
-        @Override
-        public H2Database build() throws SQLException {
+        private String createUrl() {
+            return "jdbc:h2:mem:" + m_schema;
+        }
 
-            final String url = DB_URL_PREFIX + m_schema;
+        @Deprecated
+        private String createInitialUrl() {
+            return createUrl() + createInitialUrlParameterString();
+        }
 
-            final String initialUrl = createInitialUrl(m_schema, m_properties);
-
-            return new H2Database(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties())
-                    .withInitialUrl(initialUrl));
+        @Deprecated
+        private String createInitialUrlParameterString() {
+            Objects.requireNonNull(m_properties);
+            final StringBuilder paramsBuilder = new StringBuilder();
+            for (final Map.Entry<String, String> property : m_properties.entrySet()) {
+                if (property.getValue() != null) {
+                    paramsBuilder.append(';').append(property.getKey()).append('=')
+                        .append(normalizeString(property.getValue()));
+                }
+            }
+            return paramsBuilder.toString();
         }
 
     }

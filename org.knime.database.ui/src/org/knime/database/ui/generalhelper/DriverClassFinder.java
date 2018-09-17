@@ -68,6 +68,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceLoader;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
@@ -89,9 +90,61 @@ import org.knime.database.util.ArchivePaths;
  * @author Tamas_Pacsay
  */
 public class DriverClassFinder implements IRunnableWithProgress {
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverClassFinder.class);
 
     private static final String CLASS_EXTENSION = ".class";
+
+    private static Class<?> loadClass(final URLClassLoader classLoader, final String name)
+        throws ClassNotFoundException {
+        return classLoader.loadClass(name.substring(0, name.indexOf(CLASS_EXTENSION)).replace('/', '.'));
+    }
+
+    private static URL[] toUrls(final List<Path> paths) throws IOException {
+        final int size = paths.size();
+        final URL[] urls = new URL[size];
+        for (int i = 0; i < size; i++) {
+            urls[i] = paths.get(i).toUri().toURL();
+        }
+        return urls;
+    }
+
+    private static URLClassLoader createClassLoader(final Map<Path, List<Path>> archives) throws IOException {
+        final List<Path> paths = archives.values().stream().flatMap(List::stream)
+            .collect(Collectors.toCollection(() -> new ArrayList<>(archives.size())));
+        return new URLClassLoader(toUrls(paths));
+    }
+
+    private static List<Path> getArchiveFilePaths(final Path origin) {
+        final List<Path> paths;
+        if (Files.isDirectory(origin, LinkOption.NOFOLLOW_LINKS)) {
+            paths = new ArrayList<>();
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(origin)) {
+                for (final Path path : stream) {
+                    if (Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+                        paths.add(path);
+                    }
+                }
+            } catch (final IOException exception) {
+                LOGGER.error(exception.getMessage(), exception);
+            }
+        } else {
+            if (!ArchivePaths.isJarOrZipFilePath(origin, LinkOption.NOFOLLOW_LINKS)) {
+                LOGGER.error("Unsupported file \"" + origin.toString() + "\". Only zip and jar files are allowed.");
+            }
+
+            paths = Collections.singletonList(origin);
+        }
+        return paths.isEmpty() ? Collections.emptyList() : paths;
+    }
+
+    private static String getDriverVersion(final Driver driver) {
+        try {
+            return new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0).toString();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
 
     private final List<String> m_origins;
 
@@ -123,7 +176,11 @@ public class DriverClassFinder implements IRunnableWithProgress {
         try {
             final SubMonitor subMonitor = SubMonitor.convert(progressMonitor, m_origins.size());
             try {
-                findDrivers(gatherArchivePaths(subMonitor), subMonitor);
+                final Map<Path, List<Path>> archivePaths = gatherArchivePaths(subMonitor);
+                findDriversWithServiceLoader(archivePaths, subMonitor);
+                if (m_driverClassVersions.isEmpty()) {
+                    findDrivers(archivePaths, subMonitor);
+                }
             } catch (IllegalArgumentException | IOException exception) {
                 LOGGER.error(exception.getMessage(), exception);
             } finally {
@@ -134,12 +191,6 @@ public class DriverClassFinder implements IRunnableWithProgress {
                 progressMonitor.done();
             }
         }
-    }
-
-    private URLClassLoader createClassLoader(final Map<Path, List<Path>> archives) throws IOException {
-        final List<Path> paths = archives.values().stream().flatMap(List::stream)
-            .collect(Collectors.toCollection(() -> new ArrayList<>(archives.size())));
-        return new URLClassLoader(toUrls(paths));
     }
 
     private Map<Path, List<Path>> gatherArchivePaths(final IProgressMonitor progressMonitor) {
@@ -171,33 +222,23 @@ public class DriverClassFinder implements IRunnableWithProgress {
         return archives;
     }
 
-    private List<Path> getArchiveFilePaths(final Path origin) {
-        final List<Path> paths;
-        if (Files.isDirectory(origin, LinkOption.NOFOLLOW_LINKS)) {
-            paths = new ArrayList<>();
-            try (DirectoryStream<Path> stream = Files.newDirectoryStream(origin)) {
-                for (final Path path : stream) {
-                    if (Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
-                        paths.add(path);
-                    }
+    private void findDriversWithServiceLoader(final Map<Path, List<Path>> archives,
+        final IProgressMonitor progressMonitor) throws IOException {
+        try (URLClassLoader classLoader = createClassLoader(archives)) {
+            final ServiceLoader<Driver> loader = ServiceLoader.load(Driver.class, classLoader);
+            final Map<String, String> driverClassVersions = m_driverClassVersions;
+            for (final Driver driver : loader) {
+                if (progressMonitor.isCanceled()) {
+                    break;
                 }
-            } catch (final IOException exception) {
-                LOGGER.error(exception.getMessage(), exception);
+                final String driverVersion = getDriverVersion(driver);
+                if (driverVersion != null) {
+                    final Class<? extends Driver> driverClass = driver.getClass();
+                    driverClassVersions.put(driverClass.getName(), driverVersion);
+                }
             }
-        } else {
-            if (!ArchivePaths.isJarOrZipFilePath(origin, LinkOption.NOFOLLOW_LINKS)) {
-                LOGGER.error("Unsupported file \"" + origin.toString() + "\". Only zip and jar files are allowed.");
-            }
-
-            paths = Collections.singletonList(origin);
         }
-        return paths.isEmpty() ? Collections.emptyList() : paths;
-    }
-
-    private <T extends Driver> String getDriverVersion(final Class<T> type)
-        throws IllegalAccessException, InstantiationException {
-        final T driver = type.newInstance();
-        return new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0).toString();
+        progressMonitor.worked(1);
     }
 
     /**
@@ -221,14 +262,19 @@ public class DriverClassFinder implements IRunnableWithProgress {
                                 final String name = entry.getName();
                                 if (name.endsWith(CLASS_EXTENSION)) {
                                     try {
-                                        final Class<?> type = classLoader.loadClass(
-                                            name.substring(0, name.indexOf(CLASS_EXTENSION)).replace('/', '.'));
+                                        final Class<?> type = loadClass(classLoader, name);
+
                                         if (Driver.class.isAssignableFrom(type)
                                             && (type.getModifiers() & Modifier.ABSTRACT) == 0) {
+
                                             @SuppressWarnings("unchecked") // Checked in the surrounding condition.
                                             final Class<? extends Driver> driverClass = (Class<? extends Driver>)type;
-                                            driverClassVersions.put(driverClass.getName(),
-                                                getDriverVersion(driverClass));
+                                            final String version = getDriverVersion(driverClass.newInstance());
+
+                                            if (version != null) {
+                                                driverClassVersions.put(driverClass.getName(), version);
+                                            }
+
                                         }
                                     } catch (ClassNotFoundException | IllegalAccessException | InstantiationException
                                             | NoClassDefFoundError ignored) {
@@ -244,12 +290,4 @@ public class DriverClassFinder implements IRunnableWithProgress {
         }
     }
 
-    private URL[] toUrls(final List<Path> paths) throws IOException {
-        final int size = paths.size();
-        final URL[] urls = new URL[size];
-        for (int i = 0; i < size; i++) {
-            urls[i] = paths.get(i).toUri().toURL();
-        }
-        return urls;
-    }
 }

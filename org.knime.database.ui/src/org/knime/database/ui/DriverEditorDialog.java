@@ -52,7 +52,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -79,7 +78,6 @@ import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.MessageBox;
 import org.eclipse.swt.widgets.Shell;
@@ -91,13 +89,13 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.driver.MutableDriverLocator;
 import org.knime.database.ui.generalhelper.DriverClassFinder;
-import org.knime.database.ui.guihelper.GuiHelper;
 
 /**
  *
  * @author Tamas_Pacsay
  */
 public class DriverEditorDialog extends TrayDialog {
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverEditorDialog.class);
 
     private static final Image DECORATOR_IMAGE_ERROR =
@@ -304,8 +302,7 @@ public class DriverEditorDialog extends TrayDialog {
         final MutableDriverLocator driverLocator = m_driverLocator;
         driverLocator.setDriverId(m_driverNameText.getText());
         driverLocator.setDriverName(m_driverNameText.getText());
-        final DBType dbType =
-            DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
+        final DBType dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
         driverLocator.setDBType(dbType);
         driverLocator.setDriverDescription(m_driverDescText.getText());
         driverLocator.setUrlTemplate(m_driverURLText.getText());
@@ -368,16 +365,6 @@ public class DriverEditorDialog extends TrayDialog {
         return response;
     }
 
-    private void createAdvancedTab(final TabFolder tabFolder) {
-        final TabItem tab = new TabItem(tabFolder, SWT.NONE);
-        tab.setText("Advanced");
-        tab.setToolTipText("KNIME specific parameters");
-        final Group knimePropsGroup = GuiHelper.createControlGroup(tabFolder, "", 4, -1, -1);
-        m_knimePropertiesEditor = new DatabasePropertiesEditor("KNIME properties", "KNIME specific properties",
-            knimePropsGroup, new Properties());
-        tab.setControl(knimePropsGroup);
-    }
-
     private void createDriverTab(final TabFolder tabFolder) {
         final Composite generalComposite = new Composite(tabFolder, SWT.NONE);
         final GridLayout gridLayout = new GridLayout(8, false);
@@ -387,16 +374,6 @@ public class DriverEditorDialog extends TrayDialog {
         generalTabItem.setText("Driver");
         generalTabItem.setToolTipText("General parameters");
         generalTabItem.setControl(generalComposite);
-    }
-
-    private void createJdbcPropertiesTab(final TabFolder tabFolder) {
-        final TabItem tab = new TabItem(tabFolder, SWT.NONE);
-        tab.setText("JDBC Parameters");
-        tab.setToolTipText("JDBC specific parameters");
-        final Group jdbcPropsGroup = GuiHelper.createControlGroup(tabFolder, "", 4, -1, -1);
-        m_jDbcPropertiesEditor =
-            new DatabasePropertiesEditor("KNIME properties", "KNIME specific properties", jdbcPropsGroup, null);
-        tab.setControl(jdbcPropsGroup);
     }
 
     private void createSettingsGroup(final Composite parent) {
@@ -480,7 +457,7 @@ public class DriverEditorDialog extends TrayDialog {
         createLibrariesGroup(parent);
     }
 
-    private void driverClassChanged(final ModifyEvent ignored) {
+    private void driverClassChanged(@SuppressWarnings("unused") final ModifyEvent ignored) {
         final String driverClassName = m_classCombo.getText();
         if (driverClassName != null && !driverClassName.isEmpty()) {
             final String version = m_classVersions.get(driverClassName);
@@ -548,4 +525,5 @@ public class DriverEditorDialog extends TrayDialog {
             LOGGER.error(e);
         }
     }
+
 }

@@ -25,6 +25,9 @@ import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.sampling.impl.SQLiteDBSampling;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
+import org.knime.database.agent.writer.impl.SQLiteDBWriter;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.session.DBSession;
@@ -55,5 +58,7 @@ public class SQLiteAgentFactory extends AbstractDBAgentFactory {
             final DBSession session = parameters.getSession();
             return new SQLiteDBMetadataReader(session.getConnectionProvider(), session.getDialect());
         });
+        putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);
+        putCreator(DBWriter.class, parameters -> new SQLiteDBWriter(parameters.getSession()));
     }
 }

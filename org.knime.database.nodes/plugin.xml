@@ -132,17 +132,21 @@
             category-path="/labs/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.filter.row.DBRowFilterNodeFactory">
-      </node>
-      <node
-            category-path="/labs/db/utility"
-            deprecated="false"
-            factory-class="org.knime.database.node.utility.extractor.DBQueryExtractorNodeFactory">
-      </node>
-      <node
+       </node>
+       <node category-path="/labs/db/utility"
+             deprecated="false"
+             factory-class="org.knime.database.node.utility.extractor.DBQueryExtractorNodeFactory">
+       </node>
+       <node
             category-path="/labs/db/utility"
             deprecated="false"
             factory-class="org.knime.database.node.utility.injector.DBQueryInjectorNodeFactory">
-      </node>
+       </node>
+       <node
+            category-path="/labs/db/utility"
+            deprecated="false"
+            factory-class="org.knime.database.node.connector.tablewriter.DBConnectionTableWriterNodeFactory">
+       </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

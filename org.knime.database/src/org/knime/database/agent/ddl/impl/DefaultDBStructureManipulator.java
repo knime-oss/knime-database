@@ -90,7 +90,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     private final DBCreateTableTypeMapping m_createTypeMapping;
 
     /**
-     * Constructor.
+     * Constructor for {@link DefaultDBStructureManipulator}.
      *
      * @param attributeValues the {@linkplain AttributeValueRepository attribute values} derived from the default and
      *            user settings.
@@ -218,4 +218,21 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         }
     }
 
+    @Override
+    public void renameTable(final ExecutionMonitor executionMonitor, final DefaultDBTable sourceTable,
+        final DefaultDBTable targetTable) throws CanceledExecutionException, SQLException {
+        executionMonitor.checkCanceled();
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                AutoRollback autoRollback = new AutoRollback(connection)) {
+
+            final SQLCommand command = m_dialect.dataManipulation().createRenameCommand(sourceTable.getSchemaName(),
+                sourceTable.getName(), targetTable.getName());
+            try (Statement statement = connection.createStatement()) {
+                LOGGER.debug("Executing SQL statement \"" + command.getSQL() + "\"");
+                statement.execute(command.getSQL());
+            }
+            autoRollback.commit();
+        }
+    }
 }

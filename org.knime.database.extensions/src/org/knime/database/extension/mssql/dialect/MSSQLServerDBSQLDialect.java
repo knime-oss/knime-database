@@ -227,4 +227,11 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         return super.getDropTableStatement(schemaObject, false);
     }
 
+    @Override
+    public SQLCommand createRenameCommand(final String schema, final String sourceTableName,
+        final String targetTableName) {
+        return new SQLCommand("exec sp_rename " + createFullName(schema, sourceTableName) + ",  "
+            + createFullName(null, targetTableName));
+    }
+
 }

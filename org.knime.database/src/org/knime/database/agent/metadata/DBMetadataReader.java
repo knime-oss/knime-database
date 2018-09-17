@@ -59,6 +59,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.model.DBSchema;
+import org.knime.database.model.DBTable;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -72,7 +73,8 @@ public interface DBMetadataReader {
      * Gets the SQL keywords from database.
      *
      * @return the array of SQL keywords
-     * @throws SQLException on database error
+     *
+     * @throws SQLException if the database throws an error
      */
     String[] getSQLKeywords() throws SQLException;
 
@@ -90,7 +92,7 @@ public interface DBMetadataReader {
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @return the underlying database name
      * @throws CanceledExecutionException if the user has canceled the operation
-     * @throws SQLException on database error
+     * @throws SQLException if the database throws an error
      */
     String getDatabaseName(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
 
@@ -112,7 +114,7 @@ public interface DBMetadataReader {
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
-     * @throws SQLException on database error
+     * @throws SQLException if the database throws an error
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
@@ -126,7 +128,7 @@ public interface DBMetadataReader {
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
-     * @throws SQLException on database error
+     * @throws SQLException if the database throws an error
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query,
         DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
@@ -145,5 +147,16 @@ public interface DBMetadataReader {
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, String schema, String table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
+
+    /**
+     * Utility to check to see if a table exist in the underlying database.
+     *
+     * @param exec {@link ExecutionContext} to provide progress
+     * @param table table to search for.
+     * @return {@code true} id table is found, {@code false} otherwise.
+     * @throws CanceledExecutionException if user cancels the execution
+     * @throws SQLException if the database throws an error
+     */
+    boolean isTableExist(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
 
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
+<knimeNode type="Sink" icon="./db_connection_writer.png">
+    <name>DB Connection Table Writer</name>
+    
+    <shortDescription>
+        Writes the input database table into a new database table.
+    </shortDescription>
+    
+    <fullDescription>
+        <intro>        
+        Writes the table from the input database connection into a new table
+        inside the database.
+        </intro>
+         <option name="Schema">
+            The optional database schema name.
+        </option>
+        <option name="Table">
+            The table name to append or create.
+        </option>
+        <option name="Select a table">
+            Click on the button to open the Database Metadata Browser which allows you to browse the database
+            metadata and to select a table. At first opening it fetches the metadata from the database and
+            caches it for subsequent use. Click the <i>Refresh</i> button to re-fetch the metadata from the database.
+        </option>
+        <option name="Override/Append/Fail existing table">
+            If the table exist choosing the override option will override it if the table doesn't exist, a new table will be created.
+            If the table exist choosing the append option will cause the new data to be added to existing data in the table,
+            if the table does not exist, a new table will be created.
+            If the table exists and fail option is selected execution of the node will fail, otherwise a new table will be created.
+        </option>
+    </fullDescription>
+    
+    <ports>
+        <inPort index="0" name="DB Data">
+            DB Data referencing the data and structure to write.
+        </inPort>
+        <outPort index="0" name="DB Connection">Database data connection with
+            a query for the generated table
+        </outPort>
+    </ports>
+</knimeNode>

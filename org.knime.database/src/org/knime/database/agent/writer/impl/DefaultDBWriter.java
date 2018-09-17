@@ -20,15 +20,19 @@ package org.knime.database.agent.writer.impl;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.sql.Statement;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.DBDataObject;
 import org.knime.database.SQLCommand;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.writer.DBWriter;
@@ -47,6 +51,8 @@ import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.util.closeable.AutoRollback;
+import org.knime.database.util.closeable.AutoSetAutoCommit;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -273,5 +279,23 @@ public class DefaultDBWriter implements DBWriter {
         statuses.forEach(sender::addStatusListener);
         return sender;
     }
+
+    @Override
+    public void insertAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
+        final DBDataObject source) throws CanceledExecutionException, SQLException {
+        final String columnsList = Arrays.stream(source.getDBTableSpec().getColumns())
+            .map(c -> m_dialect.delimit(c.getName())).collect(Collectors.joining(", "));
+        final String insert = String.format("INSERT INTO %s(%s) (%s)", m_dialect.createFullName(table), columnsList,
+            source.getQuery().getQuery());
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
+                Statement statement = connection.createStatement();
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                AutoRollback autoRollback = new AutoRollback(connection)) {
+            executionMonitor.checkCanceled();
+            statement.execute(insert);
+            autoRollback.commit();
+        }
+    }
+
 
 }

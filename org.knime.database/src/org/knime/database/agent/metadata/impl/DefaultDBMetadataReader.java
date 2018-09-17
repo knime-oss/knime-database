@@ -45,6 +45,7 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
+import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -230,6 +231,19 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
 
         return columnContainers;
+    }
+
+
+    @Override
+    public boolean isTableExist(final ExecutionMonitor exec, final DBTable table)
+        throws CanceledExecutionException, SQLException {
+        final SQLQuery ifExistsQuery = m_dialect.dataManipulation().getTableExistsStatement(table);
+        try (Connection con = m_connectionProvider.getConnection(exec); Statement statement = con.createStatement();
+                ResultSet executeQuery = statement.executeQuery(ifExistsQuery.getQuery())) {
+            return true;
+        } catch (SQLException e) {
+            return false;
+        }
     }
 
 }

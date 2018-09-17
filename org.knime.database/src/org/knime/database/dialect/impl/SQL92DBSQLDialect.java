@@ -892,6 +892,13 @@ public class SQL92DBSQLDialect
         return new SQLQuery("SELECT 0 FROM " + createFullName(schemaObject) + " WHERE 1 = 0");
     }
 
+    @Override
+    public SQLCommand createRenameCommand(final String schema, final String sourceTableName,
+        final String targetTableName) {
+        return new SQLCommand("ALTER TABLE " + createFullName(schema, sourceTableName) + " RENAME TO "
+            + createFullName(schema, targetTableName));
+    }
+
     /**
      * Gets the session-specific parameters for this dialect.
      *

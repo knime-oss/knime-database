@@ -207,6 +207,16 @@ public interface DBSQLDialect {
         SQLQuery createSelectStatement(String schema, String name);
 
         /**
+         * Create a rename statement.
+         *
+         * @param schema the optional schema of the object
+         * @param sourceTableName source table name
+         * @param targetTableName target table name
+         * @return the {@link SQLCommand} containing the rename (ALTER) statement.
+         */
+        SQLCommand createRenameCommand(String schema, String sourceTableName, String targetTableName);
+
+        /**
          * Creates an UPDATE statement.
          *
          * @param schemaObject the schema object for which to create the statement.

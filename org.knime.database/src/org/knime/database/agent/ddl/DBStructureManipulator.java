@@ -107,6 +107,18 @@ public interface DBStructureManipulator {
         throws CanceledExecutionException, SQLException;
 
     /**
+     * Rename a table.
+     *
+     * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
+     * @param sourceTable the source {@link DefaultDBTable} name.
+     * @param targetTable the target {@link DefaultDBTable} name.
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException if any SQL exception was thrown by database
+     */
+    void renameTable(ExecutionMonitor executionMonitor, DefaultDBTable sourceTable, DefaultDBTable targetTable)
+            throws CanceledExecutionException, SQLException;
+
+    /**
      * Executes SQL statements.
      *
      * @param executionMonitor the {@link ExecutionMonitor} to provide progress and cancellation

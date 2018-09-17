@@ -54,6 +54,7 @@ import java.util.concurrent.ExecutionException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.database.DBDataObject;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.model.impl.DefaultDBTable;
 
@@ -125,4 +126,16 @@ public interface DBWriter {
      */
     DMLResult delete(ExecutionMonitor exec, DefaultDBTable table, DeleteParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException;
+
+    /**
+     * Creates and executes and insert command as a select.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor} to provide progress and cancellation
+     * @param targetTable the table to insert into
+     * @param sourceDBData source object for query and columns to be used in the insert
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws SQLException on SQL failure
+     */
+    void insertAsSelect(ExecutionMonitor executionMonitor, DefaultDBTable targetTable, DBDataObject sourceDBData)
+        throws CanceledExecutionException, SQLException;
 }

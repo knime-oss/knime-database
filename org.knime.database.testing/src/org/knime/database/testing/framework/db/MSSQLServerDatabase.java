@@ -23,6 +23,7 @@ import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
+import org.knime.database.testing.framework.validator.MSSQLServerDBValidator;
 
 /**
  * Microsoft SQL Server database wrapper class.
@@ -46,7 +47,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
     }
 
     private MSSQLServerDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, DefaultDBValidator::new);
+        super(databaseVO, MSSQLServerDBValidator::new);
     }
 
     @Override

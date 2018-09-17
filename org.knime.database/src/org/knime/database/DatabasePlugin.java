@@ -69,6 +69,25 @@ import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.rowfilter.OperatorPanel;
+import org.knime.core.node.rowfilter.OperatorValidation;
+import org.knime.core.node.rowfilter.registry.OperatorValue;
+import org.knime.core.node.rowfilter.validation.SingleOperandValidation;
+import org.knime.core.node.rowfilter.validation.TwoOperandsValidation;
+import org.knime.database.agent.rowfilter.DBOperators;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionBetween;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionEqual;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionGreater;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionGreaterOrEqual;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNotNull;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNull;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionLess;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionLessOrEqual;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionNotEqual;
+import org.knime.database.agent.rowfilter.panel.DBSingleFieldPanel;
+import org.knime.database.agent.rowfilter.panel.DBTwoFieldsPanel;
+import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
 import org.knime.database.datatype.mapping.DBDestination;
@@ -332,6 +351,69 @@ public class DatabasePlugin extends Plugin {
         registerProducers();
     }
 
+    /**
+     * Registers the operators for database Row Filter component.
+     */
+    private static void registerRowFilterOperators() {
+        // Functions
+        final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getDefaultInstance();
+
+        final OperatorValidation oneOperandValidation = new SingleOperandValidation();
+        final OperatorValidation twoOperandValidation = new TwoOperandsValidation();
+
+        final OperatorPanel oneFieldPanel = new DBSingleFieldPanel();
+        final OperatorPanel twoFieldsPanel = new DBTwoFieldsPanel();
+
+        // EQUAL
+        final DBOperatorFunctionEqual functionEqual = new DBOperatorFunctionEqual();
+        operatorRegistry.addNumericOperator(DBOperators.EQUAL, OperatorValue.<DBOperatorFunction> builder(functionEqual)
+            .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+        operatorRegistry.addStringOperator(DBOperators.EQUAL, OperatorValue.<DBOperatorFunction> builder(functionEqual)
+            .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+
+        // NOT EQUAL
+        final DBOperatorFunctionNotEqual functionNotEqual = new DBOperatorFunctionNotEqual();
+        operatorRegistry.addNumericOperator(DBOperators.NOT_EQUAL,
+            OperatorValue.<DBOperatorFunction> builder(functionNotEqual).withValidation(oneOperandValidation)
+                .withPanel(oneFieldPanel).build());
+        operatorRegistry.addStringOperator(DBOperators.NOT_EQUAL,
+            OperatorValue.<DBOperatorFunction> builder(functionNotEqual).withValidation(oneOperandValidation)
+                .withPanel(oneFieldPanel).build());
+
+        // IS NOT NULL
+        operatorRegistry.addDefaultOperator(DBOperators.IS_NOT_NULL,
+            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionIsNotNull()).build());
+
+        // IS NULL
+        operatorRegistry.addDefaultOperator(DBOperators.IS_NULL,
+            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionIsNull()).build());
+
+        // GREATER
+        operatorRegistry.addNumericOperator(DBOperators.GREATER,
+            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionGreater())
+                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+
+        // GREATER OR EQUAL
+        operatorRegistry.addNumericOperator(DBOperators.GREATER_OR_EQUAL,
+            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionGreaterOrEqual())
+                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+
+        // LESS
+        operatorRegistry.addNumericOperator(DBOperators.LESS,
+            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionLess())
+                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+
+        // LESS OR EQUAL
+        operatorRegistry.addNumericOperator(DBOperators.LESS_OR_EQUAL,
+            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionLessOrEqual())
+                .withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+
+        // BETWEEN
+        operatorRegistry.addNumericOperator(DBOperators.BETWEEN,
+            OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionBetween())
+                .withValidation(twoOperandValidation).withPanel(twoFieldsPanel).build());
+    }
+
     private static void setInstance(final DatabasePlugin instance) {
         plugin = instance;
     }
@@ -346,6 +428,7 @@ public class DatabasePlugin extends Plugin {
     @Override
     public void start(final BundleContext context) throws Exception {
         registerTypeMappings();
+        registerRowFilterOperators();
     }
 
     @Override

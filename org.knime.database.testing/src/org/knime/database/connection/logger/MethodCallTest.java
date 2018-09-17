@@ -94,48 +94,48 @@ public class MethodCallTest {
         m_methodCall.addParameter(MethodCall.KEY_SQL, "some SQL string");
 
         //when
-        final Map<String, String> paramiters = m_methodCall.getAsStringParameters();
-        assertThat(paramiters.get(MethodCall.KEY_SQL), Matchers.is("<SQL>"));
+        final Map<String, String> parameters = m_methodCall.getAsStringParameters();
+        assertThat(parameters.get(MethodCall.KEY_SQL), Matchers.is("<SQL>"));
     }
 
     @Test
-    public void paramiterCanStoreNullValue() {
+    public void parameterCanStoreNullValue() {
         //given
         m_methodCall.addParameter("key1", null);
 
         //when
-        final Map<String, String> paramiters = m_methodCall.getAsStringParameters();
-        assertThat(paramiters.get("key1"), Matchers.nullValue());
+        final Map<String, String> parameters = m_methodCall.getAsStringParameters();
+        assertThat(parameters.get("key1"), Matchers.nullValue());
     }
 
     @Test
-    public void paramiterCanStoreIntArray() {
+    public void parameterCanStoreIntArray() {
         //given
         m_methodCall.addParameter("key1", new int[]{1, 2, 3});
 
         //when
-        final Map<String, String> paramiters = m_methodCall.getAsStringParameters();
-        assertThat(paramiters.get("key1"), Matchers.is("[1, 2, 3]"));
+        final Map<String, String> parameters = m_methodCall.getAsStringParameters();
+        assertThat(parameters.get("key1"), Matchers.is("[1, 2, 3]"));
     }
 
     @Test
-    public void paramiterCanStoreStringArray() {
+    public void parameterCanStoreStringArray() {
         //given
         m_methodCall.addParameter("key1", new String[]{"one", "two"});
 
         //when
-        final Map<String, String> paramiters = m_methodCall.getAsStringParameters();
-        assertThat(paramiters.get("key1"), Matchers.is("[one, two]"));
+        final Map<String, String> parameters = m_methodCall.getAsStringParameters();
+        assertThat(parameters.get("key1"), Matchers.is("[one, two]"));
     }
 
     @Test
-    public void paramiterCanStoreAnyObject() {
+    public void parameterCanStoreAnyObject() {
         //given
         m_methodCall.addParameter("key1", new BigDecimal(123));
 
         //when
-        final Map<String, String> paramiters = m_methodCall.getAsStringParameters();
-        assertThat(paramiters.get("key1"), Matchers.is("123"));
+        final Map<String, String> parameters = m_methodCall.getAsStringParameters();
+        assertThat(parameters.get("key1"), Matchers.is("123"));
     }
 
 }

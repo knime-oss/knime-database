@@ -51,4 +51,11 @@
     <suppress checks="Javadoc.*"
               files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/](?:DatabasePropertiesEditor|DriverEditorDialog|LayoutExample|TableMouseDownListener)\.java$"/>
 
+    <!-- Row Filter suppression for the "core" and the "base" packages -->
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]core[\\/]node[\\/]rowfilter[\\/].+(?:Panel)\.java$"/>
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]core[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]core[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
+    <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]base[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
+    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]base[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
+
 </suppressions>

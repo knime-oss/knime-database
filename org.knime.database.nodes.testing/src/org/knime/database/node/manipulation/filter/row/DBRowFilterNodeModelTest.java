@@ -59,6 +59,7 @@ public class DBRowFilterNodeModelTest extends DBNodeModelTest<DBRowFilterNodeMod
 
     private void connectToInputPort() throws Throwable {
         registerDBSession();
+
         createNodeWithInputPorts();
 
         DBHelper.execute("CREATE TABLE USER_TABLE (USER_ID INTEGER, USER_NAME varchar(20))");
@@ -110,29 +111,49 @@ public class DBRowFilterNodeModelTest extends DBNodeModelTest<DBRowFilterNodeMod
 
     private static void updateDialog(final NodeSettings settings) {
 
-        final ConfigWO conditions = settings.addConfig("conditions");
-        conditions.addInt("conditionGroupCount", 1);
-        conditions.addInt("conditionCount", 2);
+        settings.addString(DBRowFilterNodeModel.KEY_DB_TYPE, "h2");
 
-        final ConfigWO connection1 = conditions.addConfig("condition1");
-        connection1.addString("connectionOperator", "OR");
-        connection1.addBoolean("group", true);
+        final ConfigWO conditions = settings.addConfig(DBRowFilterNodeModel.CFG_CONDITIONS);
 
-        final ConfigWO condition1 = connection1.addConfig("condition1");
-        condition1.addString("fieldName", "USER_ID");
-        condition1.addBoolean("group", false);
-        condition1.addString("cell_class", "org.knime.core.data.def.IntCell");
-        condition1.addString("conditionFilter", "defaultEqual");
-        final ConfigWO condition1Model = condition1.addConfig("model");
-        condition1Model.addString("value", "1");
+        // Group
+        final ConfigWO group = conditions.addConfig("group_1");
+        group.addInt("id", 1);
 
-        final ConfigWO condition2 = connection1.addConfig("condition2");
-        condition2.addString("fieldName", "USER_NAME");
-        condition2.addBoolean("group", false);
-        condition2.addString("cell_class", "org.knime.core.data.def.StringCell");
-        condition2.addString("conditionFilter", "defaultEqual");
-        final ConfigWO condition2Model = condition2.addConfig("model");
-        condition2Model.addString("value", "c");
+        final ConfigWO groupType = group.addConfig("groupType");
+        groupType.addString("id", "or");
+        groupType.addString("name", "OR");
+
+        // Condition1 
+        final ConfigWO condition1 = group.addConfig("condition_1");
+        condition1.addInt("id", 1);
+
+        final ConfigWO columnSpec1 = condition1.addConfig("columnSpec");
+        columnSpec1.addString("name", "USER_ID");
+        columnSpec1.addDataType("dataType", IntCell.TYPE);
+
+        final ConfigWO operation1 = condition1.addConfig("operation");
+
+        final ConfigWO operator1 = operation1.addConfig("operator");
+        operator1.addString("id", "equal");
+        operator1.addString("name", "=");
+
+        operation1.addStringArray("values", new String[]{"1"});
+
+        // Condition2 
+        final ConfigWO condition2 = group.addConfig("condition_2");
+        condition2.addInt("id", 2);
+
+        final ConfigWO columnSpec2 = condition2.addConfig("columnSpec");
+        columnSpec2.addString("name", "USER_NAME");
+        columnSpec2.addDataType("dataType", StringCell.TYPE);
+
+        final ConfigWO operation2 = condition2.addConfig("operation");
+
+        final ConfigWO operator2 = operation2.addConfig("operator");
+        operator2.addString("id", "equal");
+        operator2.addString("name", "=");
+
+        operation2.addStringArray("values", new String[]{"c"});
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() {

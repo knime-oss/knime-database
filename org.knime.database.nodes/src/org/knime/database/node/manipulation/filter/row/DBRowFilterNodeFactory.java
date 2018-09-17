@@ -22,8 +22,7 @@ public final class DBRowFilterNodeFactory extends NodeFactory<DBRowFilterNodeMod
     }
 
     @Override
-    public NodeView<DBRowFilterNodeModel> createNodeView(final int viewIndex,
-        final DBRowFilterNodeModel nodeModel) {
+    public NodeView<DBRowFilterNodeModel> createNodeView(final int viewIndex, final DBRowFilterNodeModel nodeModel) {
         return null;
     }
 

@@ -48,10 +48,12 @@
  */
 package org.knime.database.agent.rowfilter;
 
-import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.core.node.rowfilter.model.Node;
+import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.rowfilter.filter.registry.ConditionFilterRegistry;
-import org.knime.database.agent.rowfilter.type.validator.TypeValidatorRegistry;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 
 /**
  * Database agent for database row filter node.
@@ -61,29 +63,24 @@ import org.knime.database.agent.rowfilter.type.validator.TypeValidatorRegistry;
 public interface DBRowFilter {
 
     /**
-     * Creates the filtered statement.
+     * Creates the filtered SQL query.
      *
-     * @param exec the {@link ExecutionMonitor} from the node
      * @param query the input {@link SQLQuery} object
-     * @param conditionTree the {@link Condition} object
+     * @param conditionTree the root {@link Node} of conditions tree structure
+     * @param operatorRegistry the {@link OperatorRegistry} for database operations
      * @return the {@link SQLQuery} object
-     * @throws Exception if something happens during query generation
+     * @throws InvalidSettingsException if operator's functions cann't be found or similar issue
      */
-    SQLQuery createFilteredQuery(ExecutionMonitor exec, SQLQuery query, Condition conditionTree) throws Exception;
+    SQLQuery createFilteredQuery(SQLQuery query, Node conditionTree,
+        OperatorRegistry<DBOperatorFunction> operatorRegistry) throws InvalidSettingsException;
 
     /**
-     * Gets the condition filter registry.
+     * Creates an SQL query to read possible values for the given column.
      *
-     * @return the {@link ConditionFilterRegistry} object
+     * @param query the initial query
+     * @param columnSpec the {@link ColumnSpec}
+     * @return the {@link SQLQuery}
      */
-    ConditionFilterRegistry getConditionFilterRegistry();
-
-
-    /**
-     * Gets the type validator registry.
-     *
-     * @return the {@link TypeValidatorRegistry} object
-     */
-    TypeValidatorRegistry getTypeValidatorRegistry();
+    SQLQuery createPossibleValuesQuery(SQLQuery query, ColumnSpec columnSpec);
 
 }

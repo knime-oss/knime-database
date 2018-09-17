@@ -48,29 +48,35 @@
  */
 package org.knime.database.agent.rowfilter.impl;
 
-import org.knime.core.node.ExecutionMonitor;
+import java.util.Iterator;
+import java.util.Optional;
+
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.rowfilter.model.AbstractElement;
+import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.core.node.rowfilter.model.Condition;
+import org.knime.core.node.rowfilter.model.Group;
+import org.knime.core.node.rowfilter.model.Node;
+import org.knime.core.node.rowfilter.model.Operation;
+import org.knime.core.node.rowfilter.model.Operator;
+import org.knime.core.node.rowfilter.registry.OperatorKey;
+import org.knime.core.node.rowfilter.registry.OperatorRegistry;
+import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.rowfilter.Condition;
-import org.knime.database.agent.rowfilter.ConditionElement;
-import org.knime.database.agent.rowfilter.ConditionGroup;
 import org.knime.database.agent.rowfilter.DBRowFilter;
-import org.knime.database.agent.rowfilter.filter.registry.ConditionFilterRegistry;
-import org.knime.database.agent.rowfilter.filter.registry.DatabaseConditionFilterRegistry;
-import org.knime.database.agent.rowfilter.type.validator.DatabaseTypeValidatorRegistry;
-import org.knime.database.agent.rowfilter.type.validator.TypeValidatorRegistry;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
+import org.knime.database.agent.rowfilter.function.DBOperatorParameters;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.DBSortItem;
+import org.knime.database.dialect.SortOrder;
 import org.knime.database.session.DBSession;
 
 /**
- * Implementation of {@link DefaultDBRowFilter}.
+ * Default implementation of {@link DefaultDBRowFilter}.
  *
- * @author Mor Kalla
+ * @author Viktor Buria
  */
 public class DefaultDBRowFilter implements DBRowFilter {
-
-    private final ConditionFilterRegistry m_conditionFilterRegistry = new DatabaseConditionFilterRegistry();
-
-    private final TypeValidatorRegistry m_typeValidatorRegistry = new DatabaseTypeValidatorRegistry();
 
     private final DBSQLDialect m_dialect;
 
@@ -84,71 +90,67 @@ public class DefaultDBRowFilter implements DBRowFilter {
     }
 
     @Override
-    public SQLQuery createFilteredQuery(final ExecutionMonitor exec, final SQLQuery query,
-        final Condition conditionTree) throws Exception {
+    public SQLQuery createFilteredQuery(final SQLQuery query, final Node conditionTree,
+        final OperatorRegistry<DBOperatorFunction> operationRegistry) throws InvalidSettingsException {
 
         final StringBuilder queryBuilder = new StringBuilder(m_dialect.dataManipulation().selectAll().getPart());
-        queryBuilder.append("FROM ( " + query.getQuery() + "\n ) " + m_dialect.getTempTableName() + " ");
-        queryBuilder.append("WHERE ");
+        queryBuilder.append("FROM ( " + query.getQuery() + " ) " + m_dialect.getTempTableName() + " \n");
+        queryBuilder.append("WHERE");
 
-        if (conditionTree.isGroup()) {
-            appendGroup((ConditionGroup)conditionTree, queryBuilder);
-        } else {
-            appendElement((ConditionElement)conditionTree, queryBuilder);
-        }
+        consumeNode(conditionTree, queryBuilder, operationRegistry);
 
         return new SQLQuery(queryBuilder.toString());
     }
 
-    private void appendGroup(final ConditionGroup group, final StringBuilder queryBuilder) {
-        queryBuilder.append("( ");
+    private void consumeNode(final Node node, final StringBuilder sb,
+        final OperatorRegistry<DBOperatorFunction> operatorRegistry) throws InvalidSettingsException {
+        final AbstractElement value = node.getElement();
 
-        boolean first = true;
+        if (value instanceof Condition) {
+            final Condition condition = (Condition)value;
 
-        for (Condition condition : group.getChildren()) {
+            final ColumnSpec columnSpec = condition.getColumnSpec();
 
-            if (first) {
-                first = false;
-            } else {
-                queryBuilder.append(group.getConnectionOperator().toString() + " ");
+            final Operation operation = condition.getOperation();
+
+            final Operator operator = operation.getOperator();
+
+            final OperatorKey key = OperatorKey.key(columnSpec.getType(), operator);
+            final Optional<DBOperatorFunction> function = operatorRegistry.findFunction(key);
+
+            sb.append(" ")
+                .append(function
+                    .orElseThrow(() -> new InvalidSettingsException("Cann't find operator function by Key " + key))
+                    .apply(new DBOperatorParameters(columnSpec, operator, operation.getValues(), m_dialect)));
+
+        } else if (value instanceof Group) {
+            final Group group = (Group)value;
+
+            sb.append(" (");
+
+            final Iterator<Node> iterator = node.getChildren().iterator();
+            while (iterator.hasNext()) {
+
+                consumeNode(iterator.next(), sb, operatorRegistry);
+
+                if (iterator.hasNext()) {
+                    sb.append(" ").append(group.getType().getName());
+                }
             }
-
-            if (condition.isGroup()) {
-                appendGroup((ConditionGroup)condition, queryBuilder);
-            } else {
-                appendElement((ConditionElement)condition, queryBuilder);
-            }
+            sb.append(" )");
         }
-
-        queryBuilder.append(") ");
-    }
-
-    private void appendElement(final ConditionElement element, final StringBuilder queryBuilder) {
-        queryBuilder.append(m_dialect.delimit(element.getFieldName()));
-        queryBuilder.append(" ");
-        queryBuilder.append(getFilledSQLPart(element));
-        queryBuilder.append(" ");
-    }
-
-    private static String getFilledSQLPart(final ConditionElement element) {
-
-        String sqlString = element.getSQLString();
-
-        for (Object o : element.getValues()) {
-            sqlString = sqlString.replaceFirst("\\?", o.toString());
-        }
-
-        return sqlString;
     }
 
     @Override
-    public ConditionFilterRegistry getConditionFilterRegistry() {
-        return m_conditionFilterRegistry;
-    }
+    public SQLQuery createPossibleValuesQuery(final SQLQuery inputQuery, final ColumnSpec columnSpec) {
+        final String columnName = columnSpec.getName();
 
-    @Override
-    public TypeValidatorRegistry getTypeValidatorRegistry() {
-        return m_typeValidatorRegistry;
+        final SQLQuery query = m_dialect.dataManipulation().createDistinctSelectFromQuery(inputQuery, columnName);
+
+        final SQLPart orderBy =
+            m_dialect.dataManipulation().orderBy(new DBSortItem[]{new DBSortItem(columnName, SortOrder.ASCENDING)});
+
+        return new SQLQuery(query.getQuery() + " " + orderBy.getPart());
     }
 
 }

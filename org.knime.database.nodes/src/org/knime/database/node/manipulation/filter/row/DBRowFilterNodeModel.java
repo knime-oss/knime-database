@@ -48,22 +48,23 @@
  */
 package org.knime.database.node.manipulation.filter.row;
 
-import java.util.Optional;
-
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.rowfilter.component.RowFilterConfig;
+import org.knime.core.node.rowfilter.model.GroupType;
+import org.knime.core.node.rowfilter.model.Node;
 import org.knime.database.DBDataObject;
+import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.rowfilter.Condition;
+import org.knime.database.agent.rowfilter.DBGroupTypes;
 import org.knime.database.agent.rowfilter.DBRowFilter;
-import org.knime.database.agent.rowfilter.filter.registry.DatabaseConditionFilterRegistry;
-import org.knime.database.agent.rowfilter.type.validator.DatabaseTypeValidatorRegistry;
+import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.node.DBDataNodeModel;
-import org.knime.database.node.manipulation.filter.row.condition.SettingsModelConditionFilter;
 import org.knime.database.session.DBSession;
 
 /**
@@ -74,26 +75,38 @@ import org.knime.database.session.DBSession;
 final class DBRowFilterNodeModel extends DBDataNodeModel {
 
     /**
-     * Config key for conditions.
+     * Configuration key for conditions.
      */
     static final String CFG_CONDITIONS = "conditions";
 
-    private final SettingsModelConditionFilter m_settings = new SettingsModelConditionFilter(CFG_CONDITIONS,
-        new DatabaseConditionFilterRegistry(), new DatabaseTypeValidatorRegistry());
+    /**
+     * Configuration key for database type.
+     */
+    static final String KEY_DB_TYPE = "dbType";
+
+    /**
+     * Available {@link GroupType}s for the database Row Filter.
+     */
+    static final GroupType[] GROUP_TYPES = new GroupType[]{DBGroupTypes.AND, DBGroupTypes.OR};
+
+    private final RowFilterConfig m_config = new RowFilterConfig(CFG_CONDITIONS, GROUP_TYPES);
+
+    private DBType m_dbType;
 
     @Override
     protected DBDataObject configure(final DBSession session, final DBDataObject data) throws InvalidSettingsException {
+        m_dbType = session.getDBType();
 
         final DBRowFilter rowFilterAgent = session.getAgent(DBRowFilter.class);
-        m_settings.updateRegistries(rowFilterAgent.getConditionFilterRegistry(),
-            rowFilterAgent.getTypeValidatorRegistry());
 
-        final Optional<Condition> condition = m_settings.getElementTree();
-        final ExecutionMonitor exec = new ExecutionMonitor();
-
-        if (condition.isPresent()) {
+        final Node root = m_config.getRoot();
+        if (root != null) {
             try {
-                final SQLQuery newQuery = rowFilterAgent.createFilteredQuery(exec, data.getQuery(), condition.get());
+                final ExecutionMonitor exec = new ExecutionMonitor();
+
+                final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(m_dbType);
+
+                final SQLQuery newQuery = rowFilterAgent.createFilteredQuery(data.getQuery(), root, operatorRegistry);
 
                 return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
 
@@ -111,13 +124,12 @@ final class DBRowFilterNodeModel extends DBDataNodeModel {
         throws Exception {
 
         final DBRowFilter rowFilterAgent = session.getAgent(DBRowFilter.class);
-        m_settings.updateRegistries(rowFilterAgent.getConditionFilterRegistry(),
-            rowFilterAgent.getTypeValidatorRegistry());
 
-        final Optional<Condition> condition = m_settings.getElementTree();
+        final Node root = m_config.getRoot();
+        if (root != null) {
+            final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(m_dbType);
 
-        if (condition.isPresent()) {
-            final SQLQuery newQuery = rowFilterAgent.createFilteredQuery(exec, data.getQuery(), condition.get());
+            final SQLQuery newQuery = rowFilterAgent.createFilteredQuery(data.getQuery(), root, operatorRegistry);
 
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
         } else {
@@ -128,17 +140,21 @@ final class DBRowFilterNodeModel extends DBDataNodeModel {
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_settings.saveSettingsTo(settings);
+        settings.addString(KEY_DB_TYPE, m_dbType.getId());
+        m_config.saveSettingsTo(settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_settings.validateSettings(settings);
+        final DBType dbType =
+            DBTypeRegistry.getInstance().getRegisteredDBType(settings.getString(KEY_DB_TYPE)).orElse(null);
+        m_config.validateSettings(settings, DBOperatorRegistry.getInstance(dbType));
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_settings.loadSettingsFrom(settings);
+        m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(settings.getString(KEY_DB_TYPE)).orElse(null);
+        m_config.loadValidatedSettingsFrom(settings);
     }
 
 }

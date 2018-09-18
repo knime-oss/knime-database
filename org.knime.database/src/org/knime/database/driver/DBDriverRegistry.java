@@ -290,25 +290,35 @@ public final class DBDriverRegistry {
         final Origin origin;
         final URLClassLoader classLoader;
         if (configuration != null) {
-            final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
-            classLoader = URLClassLoader.newInstance(createURLs(locator.getDriverFiles(), configuration),
-                bundle.adapt(BundleWiring.class).getClassLoader());
             origin = Origin.EXTENSION;
+            final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
+            final URL[] urls = createURLs(locator.getDriverFiles(), configuration);
+            if (urls == null || urls.length == 0) {
+                LOGGER.debug("No valid file urls found for extension driver ("
+                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".");
+            }
+            classLoader = URLClassLoader.newInstance(urls,
+                bundle.adapt(BundleWiring.class).getClassLoader());
         } else {
-            classLoader = URLClassLoader.newInstance(createURLs(locator.getDriverFiles()));
             origin = Origin.USER;
+            final URL[] urls = createURLs(locator.getDriverFiles());
+            if (urls == null || urls.length == 0) {
+                LOGGER.warn("No valid file urls found for user driver ("
+                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".");
+            }
+            classLoader = URLClassLoader.newInstance(urls);
         }
-        DBDriverWrapper wrapper = null;
         try {
-            wrapper = new DBDriverWrapper(locator, createDriver(locator.getDriverClassName(), classLoader), origin);
+            final Driver driver = createDriver(locator.getDriverClassName(), classLoader);
+            final DBDriverWrapper wrapper = new DBDriverWrapper(locator, driver, origin);
+            return wrapper;
         } catch (final Throwable throwable) {
-            LOGGER.error("Extension database driver wrapper creation error.", throwable);
-        }
-        if (wrapper == null) {
+            LOGGER.error("Database driver wrapper creation failed for driver ("
+                    + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".");
             // Something went wrong, the class loader is no longer needed.
             classLoader.close();
+            throw throwable;
         }
-        return wrapper;
     }
 
     private static Driver createDriver(final String driverClassName, final ClassLoader classLoader)
@@ -341,6 +351,8 @@ public final class DBDriverRegistry {
                     }
                 } else if (ArchivePaths.isJarOrZipFilePath(originPath, LinkOption.NOFOLLOW_LINKS)) {
                     paths.add(originPath);
+                } else {
+                    LOGGER.info("The following driver path is ignored: " + originPath);
                 }
             }
         }
@@ -350,7 +362,8 @@ public final class DBDriverRegistry {
         final int size = paths.size();
         final URL[] urls = new URL[size];
         for (int i = 0; i < size; i++) {
-            urls[i] = paths.get(i).toUri().toURL();
+            Path path = paths.get(i);
+            urls[i] = path.toUri().toURL();
         }
         return urls;
     }
@@ -372,20 +385,21 @@ public final class DBDriverRegistry {
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBDriverLocator.class,
             (locator, configuration) -> {
                 try {
-                    final DBDriverWrapper wrapper = createDriverWrapper(locator, configuration);
-                    if (wrapper != null) {
-                        final DBDriverWrapper old = extensionDrivers.put(wrapper.getDriverDefinition(), wrapper);
-                        if (old != null) {
-                            LOGGER.info("Extension database driver replaced: " + old.toString());
-                        }
-                        LOGGER.debug("Registered new database driver for extension "
+                    LOGGER.debug("Register new database driver for extension "
                             + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": "
-                            + wrapper.toString());
+                            + "(" + locator.getDriverId() + ") \"" + locator.getDriverName() + "\"");
+                    final DBDriverWrapper wrapper = createDriverWrapper(locator, configuration);
+                    final DBDriverWrapper old = extensionDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                    if (old != null) {
+                        LOGGER.info("Extension database driver replaced: " + old.toString());
                     }
+                    LOGGER.debug("Successfull registered database driver for extension "
+                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": "
+                        + wrapper.toString());
                 } catch (final Throwable throwable) {
                     LOGGER.error("Failed to load database driver (" + locator.getDriverId() + ") \""
                         + locator.getDriverName() + "\" from extension "
-                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + '.');
+                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + '.', throwable);
                 }
             });
         return extensionDrivers.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(extensionDrivers);
@@ -494,14 +508,14 @@ public final class DBDriverRegistry {
         final Map<DBDriverDefinition, DBDriverWrapper> userDrivers = new HashMap<>(locators.size());
         for (final DBDriverLocator locator : locators) {
             try {
+                LOGGER.debug("Register user database driver ("
+                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\"");
                 final DBDriverWrapper wrapper = createDriverWrapper(locator, null);
-                if (wrapper != null) {
-                    final DBDriverWrapper old = userDrivers.put(wrapper.getDriverDefinition(), wrapper);
-                    if (old != null) {
-                        LOGGER.info("User database driver replaced: " + old.toString());
-                    }
-                    LOGGER.debug("Registered new database driver for user: " + wrapper.toString());
+                final DBDriverWrapper old = userDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                if (old != null) {
+                    LOGGER.info("User database driver replaced: " + old.toString());
                 }
+                LOGGER.debug("Successfull registered user database driver: " + wrapper.toString());
             } catch (Throwable throwable) {
                 LOGGER.error(
                     "Failed to register driver (" + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".",

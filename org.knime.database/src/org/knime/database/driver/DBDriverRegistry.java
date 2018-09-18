@@ -362,7 +362,7 @@ public final class DBDriverRegistry {
         final int size = paths.size();
         final URL[] urls = new URL[size];
         for (int i = 0; i < size; i++) {
-            Path path = paths.get(i);
+            final Path path = paths.get(i);
             urls[i] = path.toUri().toURL();
         }
         return urls;

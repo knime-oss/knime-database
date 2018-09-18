@@ -51,7 +51,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
@@ -74,23 +73,6 @@ import org.knime.database.session.DBSession;
  */
 public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
 
-    private static final NodeLogger LOG = NodeLogger.getLogger(DBConnectionTableWriterNodeModel.class);
-
-    /**
-     * Configuration key for table override.
-     */
-    public static final String CFG_TABLE_OVERRIDE = "table_override";
-
-    /**
-     * Configuration key for table appending.
-     */
-    public static final String CFG_TABLE_APPEND = "table_append";
-
-    /**
-     * Configuration key for fail if table exist.
-     */
-    public static final String CFG_TABLE_EXIST_FAIL = "table_exist_fail";
-
     private final SettingsModelDBMetadata m_tableSelectModel = createSettingsModelDBMetadata();
 
     private final SettingsModelString m_tableExistCommand = createTableExistingOptionSetting();
@@ -102,7 +84,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
      */
     static SettingsModelString createTableExistingOptionSetting() {
         return new SettingsModelString("table_exist_command",
-            DBConnectorTableWriterExistingTableOption.OVERWITE.name());
+            DBConnectorTableWriterExistingTableOption.FAIL.name());
     }
 
     /**

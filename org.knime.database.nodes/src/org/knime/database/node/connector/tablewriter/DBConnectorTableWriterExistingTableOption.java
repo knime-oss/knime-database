@@ -103,7 +103,7 @@ public enum DBConnectorTableWriterExistingTableOption implements ButtonGroupEnum
 
     @Override
     public boolean isDefault() {
-        return OVERWITE.equals(this);
+        return FAIL.equals(this);
     }
 
     /**

@@ -49,6 +49,7 @@
 package org.knime.node.workflow.migration.action;
 
 import static java.util.Collections.singletonList;
+import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.hasOpenWorkflows;
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.lockWorkflow;
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.unlockWorkflow;
@@ -69,7 +70,6 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.IObjectActionDelegate;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartSite;
-import org.eclipse.ui.PlatformUI;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.workbench.explorer.filesystem.AbstractExplorerFileInfo;
@@ -89,7 +89,7 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
 
     private static void copyAsMigrated(final LocalExplorerFileStore fileStore) {
         try {
-            PlatformUI.getWorkbench().getProgressService().busyCursorWhile(new IRunnableWithProgress() {
+            getWorkbench().getProgressService().busyCursorWhile(new IRunnableWithProgress() {
                 @Override
                 public void run(final IProgressMonitor monitor) throws InvocationTargetException, InterruptedException {
                     try {
@@ -136,14 +136,15 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
                 showError("Can't Migrate",
                     "The workflow to be migrated is still opened in the editor and has to be closed.");
             } else {
-                copyAsMigrated(selectedFileStore);
+                try {
+                    getWorkbench().getProgressService().busyCursorWhile(new MigrateWorkflowRunnable(selectedFileStore));
+                } catch (final Exception e) {
+                    LOGGER.error(e);
+                }
             }
         } finally {
             unlockWorkflow(selectedFileStore);
         }
-        final WorkflowManager workflow = getWorkflow();
-        LOGGER.info(
-            workflow == null ? "No single or opened workflow is selected." : "Workflow: \"" + workflow.getName() + '"');
     }
 
     @Override

@@ -95,13 +95,13 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
                     try {
                         fileStore.copy(fileStore.getParent().getChild(fileStore.getName() + " (migrated)"), 0, monitor);
                     } catch (CoreException e) {
-                        LOGGER.error(e);
+                        LOGGER.error(e.getMessage(), e);
                     }
                     AfterRunCallback.callCallbackInDisplayThread(t -> fileStore.getParent().refresh(), null);
                 }
             });
         } catch (final Exception e) {
-            LOGGER.error(e);
+            LOGGER.error(e.getMessage(), e);
         }
     }
 
@@ -139,7 +139,7 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
                 try {
                     getWorkbench().getProgressService().busyCursorWhile(new MigrateWorkflowRunnable(selectedFileStore));
                 } catch (final Exception e) {
-                    LOGGER.error(e);
+                    LOGGER.error(e.getMessage(), e);
                 }
             }
         } finally {

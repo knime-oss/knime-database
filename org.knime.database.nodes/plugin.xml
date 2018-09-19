@@ -223,4 +223,12 @@
             classMapper="org.knime.database.node.DatabaseNodeFactoryClassMapper">
       </NodeFactoryClassMapper>
    </extension>
+   <extension point="org.knime.database.node.workflow.migration.NodeMigrationRule">
+      <Rule class="org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.utility.droptable.DBDropTableNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.utility.tablecreator.DBTableCreatorNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.io.writer.DBWriterNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.utility.tableselector.DBTableSelectorNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.io.reader.DBReaderNodeMigrationRule"/>
+   </extension>
 </plugin>

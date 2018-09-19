@@ -325,6 +325,12 @@
       </node>
    </extension>
 
+   <!-- Node Migration Rules -->
+
+   <extension point="org.knime.database.node.workflow.migration.NodeMigrationRule">
+      <Rule class="org.knime.database.extension.h2.node.connector.H2ConnectorNodeMigrationRule"/>
+   </extension>
+
    <!-- File Extensions -->
    
    <extension

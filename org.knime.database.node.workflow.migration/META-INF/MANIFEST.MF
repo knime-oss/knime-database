@@ -15,3 +15,5 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.106.0,4.0.0)",
   org.knime.workbench.ui;bundle-version="[3.0.0,4.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
+Export-Package: org.knime.node.workflow.migration,
+ org.knime.node.workflow.migration.model

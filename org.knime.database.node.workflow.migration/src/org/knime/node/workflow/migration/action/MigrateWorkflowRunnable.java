@@ -68,6 +68,7 @@ import org.knime.core.node.workflow.WorkflowContext;
 import org.knime.core.node.workflow.WorkflowLoadHelper;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.node.workflow.WorkflowPersistor.WorkflowLoadResult;
+import org.knime.core.node.workflow.WorkflowSaveHelper;
 import org.knime.core.util.LockFailedException;
 import org.knime.node.workflow.migration.WorkflowMigrationManager;
 import org.knime.workbench.explorer.filesystem.LocalExplorerFileStore;
@@ -113,6 +114,8 @@ class MigrateWorkflowRunnable implements IRunnableWithProgress {
                 LOGGER.info("Workflow: " + workflowManager.getName());
                 final WorkflowMigrationManager workflowMigrationManager = new WorkflowMigrationManager(workflowManager);
                 LOGGER.info("Nodes:\n" + workflowMigrationManager.listNodesAndConnections());
+                workflowMigrationManager.migrate();
+                workflowManager.save(workflowDirectory, new WorkflowSaveHelper(false, false), new ExecutionMonitor());
             } finally {
                 unlockWorkflow(migratedFileStore);
             }

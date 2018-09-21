@@ -57,6 +57,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -75,9 +76,6 @@ import org.knime.database.util.closeable.AutoSetContextClassLoader;
  * @author Viktor Buria
  */
 public class DBConnectionManager extends DBConnectionManagerAttributes implements ConnectionProvider, AutoCloseable {
-
-    //This field would only be used in a later code example. (Also in a comment.)
-    //private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectionManager.class);
 
     private static final int MILLISECONDS_IN_SECOND = 1000;
 
@@ -122,17 +120,6 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         final PoolProperties properties = new PoolProperties();
         final Properties jdbcProperties =
             attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES).getDerivedProperties(variableContext);
-        // ------------------------------------------------------------------------------------------
-        // Logging is not enabled even on debug level to prevent sensitive data from being displayed!
-        // ------------------------------------------------------------------------------------------
-        // For developers: To log all the properties (including the defaults):
-        //try (StringWriter stringWriter = new StringWriter();
-        //        PrintWriter printWriter = new PrintWriter(stringWriter)) {
-        //    jdbcProperties.list(printWriter);
-        //    LOGGER.info("JDBC properties: " + stringWriter.toString());
-        //} catch (final IOException exception) {
-        //    LOGGER.error(exception.getMessage(), exception);
-        //}
         properties.setDbProperties(jdbcProperties);
         properties.setDriverClassName(m_driverWrapper.getDriverDefinition().getDriverClass());
         properties.setUrl(m_connectionParameters.getJdbcUrl());

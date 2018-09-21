@@ -309,7 +309,13 @@ public class DerivableProperties implements Serializable {
      * @throws NullPointerException if {@code variableContext} is {@code null}.
      */
     public Properties getDerivedProperties(final VariableContext variableContext) {
-        return getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
+        final Properties hierarchicalProps = getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
+        //!!!be sure to use the flattened properties since the default property mechanism does not work when someone
+        //calls the map methods e.g. keys() or keySet() which is the case for some JDBC drivers like Impala!!!
+        final Set<String> propertyNames = hierarchicalProps.stringPropertyNames();
+        final Properties flatProps = new Properties();
+        propertyNames.stream().forEach(key -> flatProps.setProperty(key, hierarchicalProps.getProperty(key)));
+        return flatProps;
     }
 
     @Override

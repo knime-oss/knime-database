@@ -151,7 +151,7 @@ public class DBType {
 
     @Override
     public String toString() {
-        return "DBType [id=" + m_id + ", name=" + m_name + ", description=" + m_description + "]";
+        return "DBType(id=" + m_id + ", name=" + m_name + ", description=" + m_description + ")";
     }
 
 }

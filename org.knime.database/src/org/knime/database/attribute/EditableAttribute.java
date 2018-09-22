@@ -192,4 +192,12 @@ public class EditableAttribute<T extends Serializable> implements Attribute<T> {
             m_stringValue = value;
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return getId() + ":" + getValueAsString();
+    }
 }

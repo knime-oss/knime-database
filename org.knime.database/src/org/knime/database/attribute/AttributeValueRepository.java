@@ -265,7 +265,7 @@ public class AttributeValueRepository implements Serializable {
 
     @Override
     public String toString() {
-        return "AttributeValueRepository(attributes=" + m_attributes + ", values=" + m_values + ')';
+        return "AttributeValueRepository(attributes=" + m_attributes + ",\nnone default values=" + m_values + ')';
     }
 
     @SuppressWarnings("unchecked") // It is checked.

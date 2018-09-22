@@ -103,4 +103,13 @@ public class DBConnectionParameters {
         return m_password;
     }
 
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return "DBConnectionParameters=(user=" + m_user + ", pwd length="
+                + (m_password!=null? m_password.length():0) + ", jdbc url=" + m_jdbcUrl + ")";
+    }
 }

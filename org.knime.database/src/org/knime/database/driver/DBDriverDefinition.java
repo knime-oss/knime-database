@@ -293,7 +293,8 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
 
     @Override
     public String toString() {
-        return "[id=" + m_id + ", name=" + m_name + ", version=" + m_version + ", driverClass=" + m_driverClass
-            + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin + "]";
+        return "DBDriverDefinition(id=" + m_id + ", name=" + m_name + ", version=" + m_version + ", driverClass="
+                + m_driverClass + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin
+                + ")";
     }
 }

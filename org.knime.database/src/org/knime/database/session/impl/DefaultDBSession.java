@@ -146,7 +146,9 @@ public class DefaultDBSession implements CloseableDBSession {
 
         m_initialized = true;
 
-        LOGGER.debugWithFormat("Attributes of database session %s: %s", sessionInfo.getID(), m_attributeValues);
+        LOGGER.debugWithFormat("Database session information:%s", sessionInfo);
+        LOGGER.debugWithFormat("Attribute details of database session %s:\n%s", sessionInfo.getID(),
+            m_attributeValues);
     }
 
     @Override

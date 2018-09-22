@@ -633,5 +633,6 @@ public final class DBDriverRegistry {
 
     private void setAdditionalDriverAttributeValues(final Map<String, Map<String, Serializable>> attributeValues) {
         m_additionalDriverAttributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        LOGGER.debugWithFormat("Additional driver attribute values:%s", m_additionalDriverAttributeValues);
     }
 }

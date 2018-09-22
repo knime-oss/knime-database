@@ -140,4 +140,13 @@ public class DBAuthorizationParameters extends DBConnectionParameters {
         return m_credentialsProvider != null && m_authenticationType == AuthenticationType.CREDENTIALS;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String toString() {
+        return "DBAuthorizationParameters(authenticationType=" + m_authenticationType + ", credential=" + m_credential
+                + ", connection parameter=" + super.toString() + ")";
+    }
+
 }

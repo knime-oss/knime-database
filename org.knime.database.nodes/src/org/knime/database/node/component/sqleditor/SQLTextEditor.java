@@ -55,6 +55,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JSplitPane;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.EtchedBorder;
@@ -69,44 +70,59 @@ import org.fife.ui.rtextarea.RTextScrollPane;
 import org.fife.ui.rtextarea.SearchContext;
 import org.fife.ui.rtextarea.SearchEngine;
 import org.fife.ui.rtextarea.SearchResult;
+import org.knime.database.SQLQuery;
+import org.knime.database.node.component.sqleditor.fragment.preview.DBViewPreviewPanel;
+import org.knime.database.session.DBSession;
 
 /**
  * The SQL text editor with an integrated find &amp; replace tool bar.
  *
  * @author Viktor Buria
+ * @author Gal Rubinstein
  */
 public class SQLTextEditor {
 
     private static final EmptyBorder EMPTY_BORDER = new EmptyBorder(5, 5, 5, 5);
 
-    private static final Dimension DEFAULT_PREFERRED_SIZE = new Dimension(750, 400);
+    private static final Dimension DEFAULT_PREFERRED_SIZE = new Dimension(550, 400);
 
     private final RSyntaxTextArea m_editor;
 
     private final JPanel m_editorPanel;
 
+    private final PreviewPanelQueryResolver m_previewResolver;
+
+    private DBViewPreviewPanel m_previewFragmentPanel;
+
+    private JSplitPane m_editorAndPreviewSplitPane = null;
 
     /**
-     * Default constructor for {@link SQLTextEditor}.
-     * <p>
-     * Filter section is displayed.
-     * </p>
+     * Constructor for {@linkplain SQLTextEditor} that allows showing/hiding of the filter section.
+     *
+     * @param showFilter if {@code true} filter section will be shown, {@code false} otherwise.
+     * @param previewPanelQueryResolver if not {@code null} query preview will be shown and this resolver will be used,
+     *            if {@code null} no query preview will be shown.
      */
-    public SQLTextEditor() {
+    public SQLTextEditor(final boolean showFilter, final PreviewPanelQueryResolver previewPanelQueryResolver) {
         m_editor = createEditor();
-        m_editorPanel = createEditorPanel(m_editor, true, DEFAULT_PREFERRED_SIZE);
+        m_editorPanel =
+            createEditorPanel(m_editor, showFilter, previewPanelQueryResolver != null, DEFAULT_PREFERRED_SIZE);
+        m_previewResolver = previewPanelQueryResolver;
     }
 
     /**
-     * Secondary constructor for {@linkplain SQLTextEditor} that allows
-     * showing/hiding of the filter section.
+     * Constructor for {@linkplain SQLTextEditor} that allows showing/hiding of the filter section.
      *
      * @param showFilter if {@code true} filter section will be shown, {@code false} otherwise.
+     * @param previewPanelQueryResolver if not {@code null} query preview will be shown and this resolver will be used,
+     *            if {@code null} no query preview will be shown.
      * @param preferredSize externally define the preferred size of this component
      */
-    public SQLTextEditor(final boolean showFilter, final Dimension preferredSize) {
+    public SQLTextEditor(final boolean showFilter, final PreviewPanelQueryResolver previewPanelQueryResolver,
+        final Dimension preferredSize) {
         m_editor = createEditor();
-        m_editorPanel = createEditorPanel(m_editor, showFilter, preferredSize);
+        m_editorPanel = createEditorPanel(m_editor, showFilter, previewPanelQueryResolver != null, preferredSize);
+        m_previewResolver = previewPanelQueryResolver;
     }
 
     /**
@@ -146,6 +162,15 @@ public class SQLTextEditor {
     }
 
     /**
+     * Sets the session.
+     *
+     * @param session the session to set
+     */
+    public void setDBSession(final DBSession session) {
+        m_previewFragmentPanel.setDBSession(session);
+    }
+
+    /**
      * Replaces selected text by the provided one.
      *
      * @param text the replacement of selected text
@@ -153,6 +178,22 @@ public class SQLTextEditor {
     public void replaceSelection(final String text) {
         m_editor.replaceSelection(text);
         m_editor.requestFocus();
+    }
+
+    /**
+     * Proxy method to disable the evaluation button and add a tooltip message.
+     *
+     * @param message the tooltip message
+     */
+    public void disableEvaluation(final String message) {
+        m_previewFragmentPanel.disableEvaluation(message);
+    }
+
+    /**
+     * Proxy method to enable the evaluation button and reset its tooltip.
+     */
+    public void enableEvaluation() {
+        m_previewFragmentPanel.enableEvaluation();
     }
 
     private static RSyntaxTextArea createEditor() {
@@ -174,18 +215,39 @@ public class SQLTextEditor {
     }
 
     private JPanel createEditorPanel(final RSyntaxTextArea editor, final boolean showFilter,
-        final Dimension preferredSize) {
+        final boolean showPreviewPanel, final Dimension preferredSize) {
         final JPanel sqlEditorPanel = new JPanel(new BorderLayout());
         final JLabel editorLabel = new JLabel("SQL Statement");
         editorLabel.setBorder(EMPTY_BORDER);
-        sqlEditorPanel.add(editorLabel, BorderLayout.NORTH);
 
         final RTextScrollPane editorScrollPane = new RTextScrollPane(editor);
         editorScrollPane.setPreferredSize(preferredSize);
         editorScrollPane.setFoldIndicatorEnabled(true);
+        sqlEditorPanel.add(editorLabel, BorderLayout.NORTH);
         sqlEditorPanel.add(editorScrollPane, BorderLayout.CENTER);
 
-        if (showFilter) {
+        if (showPreviewPanel) {
+            m_previewFragmentPanel =
+                new DBViewPreviewPanel((session) -> m_previewResolver.parse(m_editor.getText(), session)) {
+
+                    private static final long serialVersionUID = 1L;
+
+                    @Override
+                    public void onPreviewShow() {
+                        if (m_editorAndPreviewSplitPane != null) {
+                            m_editorAndPreviewSplitPane.setResizeWeight(0.7);
+                            m_editorAndPreviewSplitPane.setDividerLocation(-1);
+                        }
+
+                    }
+
+                };
+            m_editorAndPreviewSplitPane =
+                new JSplitPane(JSplitPane.VERTICAL_SPLIT, sqlEditorPanel, m_previewFragmentPanel);
+            final JPanel splitPaneContainer = new JPanel(new BorderLayout());
+            splitPaneContainer.add(m_editorAndPreviewSplitPane);
+            return splitPaneContainer;
+        } else if (showFilter) {
             final SearchToolBarPanel searchPanel = new SearchToolBarPanel(editor);
             sqlEditorPanel.add(searchPanel, BorderLayout.SOUTH);
         }
@@ -225,7 +287,7 @@ public class SQLTextEditor {
             add(createSearchStatusPanel(m_statusLabel));
         }
 
-        private JPanel createSearchStatusPanel(final JLabel statusLabel) {
+        private static JPanel createSearchStatusPanel(final JLabel statusLabel) {
             final JPanel panel = new JPanel();
             panel.setLayout(new BorderLayout());
             panel.add(new JLabel(" "), BorderLayout.LINE_START);
@@ -288,6 +350,25 @@ public class SQLTextEditor {
         public String getSelectedText() {
             return m_textArea.getSelectedText();
         }
+
+    }
+
+    /**
+     * Interface to provide a resolver from the dialogue to the the {@link SQLTextEditor} to resolve the query for the
+     * query reviewer.
+     *
+     * @author Gal_Rubinstein
+     */
+    public interface PreviewPanelQueryResolver {
+
+        /**
+         * A parsing API returned from dialog to complete or edit the query to preview.
+         *
+         * @param editedQuery query from editor
+         * @param session the current active DB Session
+         * @return modified/complete a query for the preview panel
+         */
+        SQLQuery parse(String editedQuery, DBSession session);
 
     }
 

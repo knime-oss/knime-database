@@ -48,11 +48,14 @@
  */
 package org.knime.database.node.manipulation.query;
 
+import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
+
 import java.awt.BorderLayout;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Collection;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -60,6 +63,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 
+import org.knime.base.util.flowvariable.FlowVariableProvider;
+import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
@@ -68,6 +73,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
+import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
@@ -82,7 +88,7 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  *
  * @author Viktor Buria
  */
-public class DBQueryNodeDialog extends NodeDialogPane {
+public class DBQueryNodeDialog extends NodeDialogPane implements FlowVariableProvider {
 
     private final SQLTextEditor m_sqlEditor;
 
@@ -92,6 +98,8 @@ public class DBQueryNodeDialog extends NodeDialogPane {
 
     private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
 
+    private String m_inQuery = null;
+
     /**
      * Constructor for {@code DBQueryNodeDialog}.
      */
@@ -99,7 +107,13 @@ public class DBQueryNodeDialog extends NodeDialogPane {
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
-        m_sqlEditor = new SQLTextEditor();
+        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+            //code copied from model
+            String query =
+                editedQuery.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(m_inQuery) + ")");
+            query = FlowVariableResolver.parse(query, DBQueryNodeDialog.this);
+            return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
+        });
 
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 
@@ -143,6 +157,7 @@ public class DBQueryNodeDialog extends NodeDialogPane {
         throws NotConfigurableException {
         final DBDataPortObjectSpec portObjectSpec = (DBDataPortObjectSpec)specs[0];
         try {
+            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             m_sqlEditor.setText(
                 settings.getString(DBQueryNodeModel.CFG_SQL_STATEMENT, DBQueryNodeModel.DEFAULT_SQL_STATEMENT));
 
@@ -152,6 +167,8 @@ public class DBQueryNodeDialog extends NodeDialogPane {
             if (portObjectSpec != null) {
                 final DBSession session = portObjectSpec.getDBSession();
                 final DBTableSpec dbSpec = portObjectSpec.getData().getDBTableSpec();
+                m_inQuery = portObjectSpec.getData().getQuery().getQuery();
+                m_sqlEditor.setDBSession(session);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
                 m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
@@ -180,4 +197,32 @@ public class DBQueryNodeDialog extends NodeDialogPane {
             throw new NotConfigurableException(e.getMessage());
         }
     }
+
+    @Override
+    public String peekFlowVariableString(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getStringValue();
+        }
+        return null;
+    }
+
+    @Override
+    public double peekFlowVariableDouble(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getDoubleValue();
+        }
+        return 0;
+    }
+
+    @Override
+    public int peekFlowVariableInt(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getIntValue();
+        }
+        return 0;
+    }
+
 }

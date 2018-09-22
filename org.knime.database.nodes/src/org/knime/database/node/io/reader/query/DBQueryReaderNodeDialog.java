@@ -60,6 +60,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 
+import org.knime.base.util.flowvariable.FlowVariableProvider;
+import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
@@ -67,6 +69,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
+import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
@@ -82,7 +85,7 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  *
  * @author Gal Rubinstein
  */
-public class DBQueryReaderNodeDialog extends NodeDialogPane {
+public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVariableProvider {
 
     private final SQLTextEditor m_sqlEditor;
 
@@ -99,7 +102,10 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
-        m_sqlEditor = new SQLTextEditor();
+        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+            final String query = FlowVariableResolver.parse(editedQuery, DBQueryReaderNodeDialog.this);
+            return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
+        });
 
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 
@@ -155,14 +161,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
 
             m_toolFrame.updateFlowVariables(flowVariables);
 
-            if (portObjectSpec != null) {
-                updateUIToolVariablesFromSession(portObjectSpec.getDBSession());
-            } else {
-                m_toolFrame.setMetadataProvider(null);
-
-                m_completionResolver.setDBSession(null);
-                m_completionResolver.refreshToDefaultCompletions();
-            }
+            updateUIToolVariablesFromSession(portObjectSpec == null ? null : portObjectSpec.getDBSession());
 
             m_completionResolver.installAutoCompletionIntoEditor();
 
@@ -171,12 +170,45 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane {
         }
     }
 
-    private void updateUIToolVariablesFromSession(final DBSession session) throws SQLException {
-        m_toolFrame.setSQLDialect(session.getDialect());
-        m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
-        m_toolFrame.updateMetadataBrowserUI();
+    @Override
+    public String peekFlowVariableString(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getStringValue();
+        }
+        return null;
+    }
 
-        m_completionResolver.setDBSession(session);
+    @Override
+    public double peekFlowVariableDouble(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getDoubleValue();
+        }
+        return 0;
+    }
+
+    @Override
+    public int peekFlowVariableInt(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getIntValue();
+        }
+        return 0;
+    }
+
+    private void updateUIToolVariablesFromSession(final DBSession session) throws SQLException {
+        if (session == null) {
+            m_toolFrame.setSQLDialect(null);
+            m_toolFrame.setMetadataProvider(null);
+            m_completionResolver.setDBSession(null);
+            m_sqlEditor.setDBSession(null);
+        } else {
+            m_toolFrame.setSQLDialect(session.getDialect());
+            m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
+            m_completionResolver.setDBSession(session);
+            m_sqlEditor.setDBSession(session);
+        }
         m_completionResolver.refreshCommonCompletions();
     }
 

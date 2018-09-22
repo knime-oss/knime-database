@@ -98,7 +98,7 @@ public class DBSQLExecutorNodeDialog extends NodeDialogPane {
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
-        m_sqlEditor = new SQLTextEditor();
+        m_sqlEditor = new SQLTextEditor(true, null);
 
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 
@@ -147,14 +147,16 @@ public class DBSQLExecutorNodeDialog extends NodeDialogPane {
 
             if (sessionPortObjectSpec != null) {
                 updateUIToolVariablesFromSession(sessionPortObjectSpec);
+                m_sqlEditor.setDBSession(sessionPortObjectSpec.getDBSession());
             } else {
                 updateUIToolVariablesToNull();
             }
-
             m_completionResolver.installAutoCompletionIntoEditor();
+
         } catch (SQLException e) {
             throw new NotConfigurableException(e.getMessage(), e);
         }
+
     }
 
     private void loadValuesFromSettings(final NodeSettingsRO settings) {

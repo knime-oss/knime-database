@@ -53,11 +53,9 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.sql.SQLException;
 import java.util.Collection;
-import java.util.function.Consumer;
 
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
-import javax.swing.JSplitPane;
 import javax.swing.border.EmptyBorder;
 
 import org.apache.commons.lang3.StringUtils;
@@ -75,6 +73,7 @@ import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumn
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
+import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 
@@ -85,19 +84,21 @@ import org.knime.database.session.DBSession;
  */
 public class DBTableSelectorNodeDialog extends NodeDialogPane {
 
+    private final FlowVariableFragment m_flowVariables;
+
+    private final SQLTextEditor m_sqlEditor;
+
+    private final AutoCompletionResolver m_completionResolver;
+
     private final DBTableSelectorPanel m_tableSelectorPanel;
 
     private final JCheckBox m_customQueryEnabled;
 
-    private final SQLTextEditor m_sqlEditor;
-
-    private final DBTableSelectorToolFrame m_toolFrame;
-
-    private final AutoCompletionResolver m_completionResolver;
-
-    private final JSplitPane m_queryInputPanel;
+    private final JPanel m_queryInputPanel;
 
     private final SettingsModelDBMetadata m_model = DBTableSelectorNodeModel.createModel();
+
+    private final JPanel m_mainPanel;
 
     /**
      * Constructs a {@link DBTableSelectorNodeDialog}.
@@ -112,18 +113,12 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
         tableSelectorPanelExtPanel.setBorder(new EmptyBorder(5, 5, 10, 5));
         tableSelectorPanelExtPanel.add(m_tableSelectorPanel, BorderLayout.CENTER);
 
-        m_sqlEditor = new SQLTextEditor(false, new Dimension(400, 150));
-
-        m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
-
-        final Consumer<String> onSelection = m_sqlEditor::replaceSelection;
-        m_toolFrame = new DBTableSelectorToolFrame(onSelection, m_completionResolver);
-
         m_customQueryEnabled = new JCheckBox("Custom Query");
         final JPanel customQueryEnabledPanel = new JPanel(new BorderLayout());
         customQueryEnabledPanel.add(m_customQueryEnabled, BorderLayout.WEST);
         tableSelectorPanelExtPanel.add(customQueryEnabledPanel, BorderLayout.SOUTH);
 
+        m_sqlEditor = new SQLTextEditor(false, null, new Dimension(600, 300));
         m_customQueryEnabled.addChangeListener(ev -> {
             if (m_customQueryEnabled.isSelected()) {
                 if (StringUtils.isBlank(m_sqlEditor.getText())) {
@@ -135,17 +130,20 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
             }
             getPanel().updateUI();
         });
+        m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
+        m_flowVariables = new FlowVariableFragment(m_sqlEditor::replaceSelection);
+        m_completionResolver.registerAutoCompletable(m_flowVariables);
+        m_queryInputPanel = new JPanel(new BorderLayout());
+        m_queryInputPanel.add(m_flowVariables.createPanel(new Dimension(200, 300)), BorderLayout.WEST);
+        m_queryInputPanel.add(m_sqlEditor.getEditorPanel(), BorderLayout.CENTER);
+        m_queryInputPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+        m_queryInputPanel.setVisible(false);
 
-        m_queryInputPanel = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
-        m_queryInputPanel.setLeftComponent(m_toolFrame.getToolFramePanel());
-        m_queryInputPanel.setRightComponent(m_sqlEditor.getEditorPanel());
-        m_queryInputPanel.setBorder(new EmptyBorder(0, 5, 0, 5));
+        m_mainPanel = new JPanel(new BorderLayout(0, 5));
+        m_mainPanel.add(tableSelectorPanelExtPanel, BorderLayout.NORTH);
+        m_mainPanel.add(m_queryInputPanel, BorderLayout.CENTER);
 
-        final JPanel mainPanel = new JPanel(new BorderLayout(0, 5));
-        mainPanel.add(tableSelectorPanelExtPanel, BorderLayout.NORTH);
-        mainPanel.add(m_queryInputPanel, BorderLayout.CENTER);
-
-        addTab("Settings", mainPanel);
+        addTab("Settings", m_mainPanel);
     }
 
     @Override
@@ -169,7 +167,7 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
             DBTableSelectorNodeModel.DEFAULT_SQL_STATEMENT));
 
         final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
-        m_toolFrame.updateFlowVariables(flowVariables);
+        m_flowVariables.updateFlowVariables(flowVariables);
 
         try {
             m_model.loadSettingsFrom(settings);
@@ -178,9 +176,8 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
             m_tableSelectorPanel.updateUI();
             if (portObjectSpec != null) {
                 final DBSession session = portObjectSpec.getDBSession();
+                m_sqlEditor.setDBSession(session);
                 final DBMetadataProvider metadataProvider = session.getAgent(DBMetadataProvider.class);
-                m_toolFrame.setSQLDialect(session.getDialect());
-                m_toolFrame.setMetadataProvider(metadataProvider);
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
                 m_tableSelectorPanel.updateMetadataProvider(metadataProvider);
@@ -199,17 +196,21 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
         final boolean enableCustomeQueryCB =
             settings.getBoolean(DBTableSelectorNodeModel.CFG_CUSTOM_QUERY_ENABLE, false);
         m_customQueryEnabled.setSelected(enableCustomeQueryCB);
-        if (!enableCustomeQueryCB) {
-            hideCustomQuery();
+        if (enableCustomeQueryCB) {
+            showCustomQuery();
         }
     }
 
     private void showCustomQuery() {
         m_queryInputPanel.setVisible(true);
+        m_mainPanel.revalidate();
+        m_mainPanel.repaint();
     }
 
     private void hideCustomQuery() {
         m_queryInputPanel.setVisible(false);
+        m_mainPanel.revalidate();
+        m_mainPanel.repaint();
     }
 
 }

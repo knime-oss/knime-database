@@ -145,11 +145,9 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
     private final SettingsModelBoolean m_failIfExceptionModel = createFailIfExceptionModel();
 
-    private final SettingsModelDatabaseDataTypeMapping m_inputTypeMappingModel =
-        new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+    private final SettingsModelDatabaseDataTypeMapping m_inputTypeMappingModel = createInputSettingsDataTypeMapping();
 
-    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
-        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel = createOutputSettingsDataTypeMapping();
 
     private String m_sqlStatement = DEFAULT_SQL_STATEMENT;
 
@@ -168,6 +166,26 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
      */
     static SettingsModelBoolean createAppendInputColsModel() {
         return new SettingsModelBoolean("append_input_columns", DEFAULT_APPEND_INPUT_COLUMNS);
+    }
+
+    /**
+     * Create data type mapping for input settings.
+     *
+     * @return data type mapping for input settings.
+     */
+    static SettingsModelDatabaseDataTypeMapping createInputSettingsDataTypeMapping() {
+        return new SettingsModelDatabaseDataTypeMapping("input_type_mapping",
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+    }
+
+    /**
+     * Create data type mapping for output settings.
+     *
+     * @return data type mapping for output settings.
+     */
+    static SettingsModelDatabaseDataTypeMapping createOutputSettingsDataTypeMapping() {
+        return new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
     }
 
     /**

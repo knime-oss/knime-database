@@ -52,6 +52,7 @@ import java.awt.BorderLayout;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -61,24 +62,30 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 
+import org.knime.base.util.flowvariable.FlowVariableProvider;
+import org.knime.base.util.flowvariable.FlowVariableResolver;
+import org.knime.core.data.DataTable;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.DataAwareNodeDialogPane;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
+import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.database.DatabaseQueryConnectionSettings;
 import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.util.Pair;
 import org.knime.database.DBTableSpec;
+import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
@@ -86,7 +93,7 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  *
  * @author Viktor Buria
  */
-public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
+public class ParameterizedDBQueryNodeDialog extends DataAwareNodeDialogPane implements FlowVariableProvider {
 
     private final SQLTextEditor m_sqlEditor;
 
@@ -110,14 +117,28 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
 
     private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
 
+    private String m_inputQuery = null;
+
+    private DataTableSpec m_dataTableSpec = null; //for preview panel
+
     /**
      * Constructor for {@code ParameterizedDBQueryNodeDialog}.
      */
     public ParameterizedDBQueryNodeDialog() {
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
+        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+            final String quertyWithoutPlaceholder =
+                editedQuery.replaceAll(DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER, "(" + m_inputQuery + ")");
+            final String query =
+                FlowVariableResolver.parse(quertyWithoutPlaceholder, ParameterizedDBQueryNodeDialog.this);
 
-        m_sqlEditor = new SQLTextEditor();
+            final Pair<SQLQuery, List<String>> parsingResult =
+                new SQLStatementParser(ParameterizedDBQueryNodeDialog.this).parseSQLStatement(query,
+                    m_dataTableSpec, m_inputQuery);
+
+            return parsingResult.getFirst();
+        });
 
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 
@@ -133,16 +154,14 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
         addTab("DB Looper", mainPanel);
 
         // Input type mapping
-        final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent = new DialogComponentDataTypeMapping<>(
-            new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL));
-        m_inputTypeMappingComponent = inputTypeMappingComponent;
-        addTypeMappingTab("Input Type Mapping", inputTypeMappingComponent);
+        m_inputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<>(ParameterizedDBQueryNodeModel.createInputSettingsDataTypeMapping());
+        addTypeMappingTab("Input Type Mapping", m_inputTypeMappingComponent);
+
         // Output type mapping
-        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
-                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
-        m_outputTypeMappingComponent = outputTypeMappingComponent;
-        addTypeMappingTab("Output Type Mapping", outputTypeMappingComponent);
+        m_outputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<>(ParameterizedDBQueryNodeModel.createOutputSettingsDataTypeMapping());
+        addTypeMappingTab("Output Type Mapping", m_outputTypeMappingComponent);
     }
 
     private JPanel createOptionsPanel() {
@@ -202,25 +221,26 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-
-        final DataTableSpec inSpec = (DataTableSpec)specs[0];
-        if (inSpec.getNumColumns() < 1) {
+        m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
+        m_dataTableSpec = (DataTableSpec)specs[0];
+        if (m_dataTableSpec.getNumColumns() < 1) {
             throw new NotConfigurableException("No column spec available");
         }
 
         final DBDataPortObjectSpec portObjectSpec = (DBDataPortObjectSpec)specs[1];
         try {
+
             m_appendInputColsModel.loadSettingsFrom(settings);
             m_includeEmptyResultsModel.loadSettingsFrom(settings);
             m_retainAllColumnsModel.loadSettingsFrom(settings);
             m_failIfExceptionModel.loadSettingsFrom(settings);
-            m_inputTypeMappingComponent.setKnimeSourceTableSpecification(inSpec);
+            m_inputTypeMappingComponent.setKnimeSourceTableSpecification(m_dataTableSpec);
             m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
             try {
                 m_sqlEditor.setText(settings.getString(ParameterizedDBQueryNodeModel.CFG_SQL_STATEMENT,
                     ParameterizedDBQueryNodeModel.DEFAULT_SQL_STATEMENT));
 
-                m_toolFrame.updateDataColumns(inSpec);
+                m_toolFrame.updateDataColumns(m_dataTableSpec);
 
                 final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
                 m_toolFrame.updateFlowVariables(flowVariables);
@@ -228,7 +248,8 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
                 if (portObjectSpec != null) {
                     final DBSession session = portObjectSpec.getDBSession();
                     final DBTableSpec dbSpec = portObjectSpec.getData().getDBTableSpec();
-
+                    m_sqlEditor.setDBSession(session);
+                    m_inputQuery = portObjectSpec.getData().getQuery().getQuery();
                     m_toolFrame.setSQLDialect(session.getDialect());
                     m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
                     m_toolFrame.updateDBColumns(dbSpec);
@@ -264,5 +285,41 @@ public class ParameterizedDBQueryNodeDialog extends NodeDialogPane {
             m_inputTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
             m_outputTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
         }
+    }
+
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObject[] input)
+        throws NotConfigurableException {
+        final PortObjectSpec[] specs =
+            new PortObjectSpec[]{((DataTable)input[0]).getDataTableSpec(), ((DBDataPortObject)input[1]).getSpec()};
+        loadSettingsFrom(settings, specs);
+        m_sqlEditor.enableEvaluation();
+    }
+
+    @Override
+    public String peekFlowVariableString(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getStringValue();
+        }
+        return null;
+    }
+
+    @Override
+    public double peekFlowVariableDouble(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getDoubleValue();
+        }
+        return 0;
+    }
+
+    @Override
+    public int peekFlowVariableInt(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getIntValue();
+        }
+        return 0;
     }
 }

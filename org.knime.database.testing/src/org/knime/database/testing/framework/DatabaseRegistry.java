@@ -106,12 +106,9 @@ public final class DatabaseRegistry {
                 if (isEnabled(MSSQLServer.DB_TYPE)) {
                     databases.add(MSSQLServerDatabase
                         .builder(MSSQLServerDBSQLDialect.ID, "jTDS for Microsoft SQL Server").build());
-
-                    //TODO AP-10388:  Fix two broken tests in the DefaultParametrizedReaderTest.java test-suite 
-                    //  then uncomment the database configuration below.
-                    /*databases.add(
-                    MSSQLServerDatabase.builder(MSSQLServerDBSQLDialect.ID, "Official Driver for Microsoft SQL Server")
-                        .withProprietaryDriver().build());*/
+                    databases.add(MSSQLServerDatabase
+                        .builder(MSSQLServerDBSQLDialect.ID, "Official Driver for Microsoft SQL Server")
+                        .withProprietaryDriver().build());
                 }
                 if (isEnabled(Db2.DB_TYPE)) {
                     databases.add(DB2Database.builder(Db2DBSQLDialect.ID, "IBM Db2").build());

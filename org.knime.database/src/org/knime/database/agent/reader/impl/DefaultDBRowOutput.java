@@ -41,7 +41,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBRowOutput.class);
 
-    private boolean m_beforeNext;
+    private boolean m_beforeNext = false;
 
     private final DBColumn[] m_dbTableSpec;
 
@@ -125,7 +125,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
         } catch (SQLException e) {
             LOGGER.error("Exception checking for more rows from database: " + e.getMessage(), e);
             closeResultSet();
-            return false;
+            throw new IllegalStateException(e);
         }
     }
 

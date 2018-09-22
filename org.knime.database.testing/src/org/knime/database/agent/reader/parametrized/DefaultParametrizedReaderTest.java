@@ -36,8 +36,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.hamcrest.Description;
+import org.hamcrest.TypeSafeMatcher;
 import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
@@ -79,6 +83,9 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
     @Rule
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
+
+    @Rule
+    public ExpectedException m_expectedException = ExpectedException.none();
 
     private ParametrizedReader createParametrizedReader(final DBSession session) {
         return new DefaultParametrizedReader(session);
@@ -467,7 +474,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         }
     }
 
-    @Test(expected = SQLException.class)
+    @Test
     public void canFailOnError_whenReadFromTable() throws Exception {
 
         // Skip current test for the SQLite & MySQL databases due to lack of proper test-case.
@@ -475,6 +482,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         assumeThat(getType(), not(equalTo(MySQL.DB_TYPE)));
 
         // given
+        m_expectedException.expect(new SQLRootExceptionMatcher());
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ParametrizedReader reader = createParametrizedReader(session);
@@ -578,6 +586,23 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
             verifyNoMoreInteractions(dataOutput, errorOutput);
         }
+    }
+
+    private static class SQLRootExceptionMatcher extends TypeSafeMatcher<Exception> {
+
+        @Override
+        public void describeTo(final Description desc) {
+            desc.appendText("Exception thrown is not SQLException nor SQLExcption is not the root of exception");
+        }
+
+        @Override
+        protected boolean matchesSafely(final Exception exc) {
+            if (exc instanceof SQLException) {
+                return true;
+            }
+            return ExceptionUtils.getRootCause(exc) instanceof SQLException;
+        }
+
     }
 
 }

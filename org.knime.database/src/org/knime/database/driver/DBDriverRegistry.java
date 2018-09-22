@@ -69,6 +69,7 @@ import java.util.Map;
 import java.util.NavigableSet;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
@@ -154,10 +155,14 @@ public final class DBDriverRegistry {
 
     private static final String PREFERENCE_PATH_ADDITIONAL_ATTRIBUTES = "attributes/additional";
 
+    private static final String PREFERENCE_PATH_RESERVED_ATTRIBUTES = "attributes/reserved";
+
     private volatile Map<String, Map<String, Serializable>> m_additionalDriverAttributeValues = Collections.emptyMap();
 
     // FIXME: Add lazy behavior? The driver class lookup may take a while.
     private final Map<DBDriverDefinition, DBDriverWrapper> m_extensionDrivers;
+
+    private volatile Map<String, Map<String, Set<String>>> m_reservedDriverAttributeEntryKeys;
 
     private volatile Map<DBDriverDefinition, DBDriverWrapper> m_userDrivers = Collections.emptyMap();
 
@@ -252,6 +257,29 @@ public final class DBDriverRegistry {
                         Attributes.loadAttributeValues(driverNode.node(PREFERENCE_PATH_ADDITIONAL_ATTRIBUTES));
                     if (!attributeValues.isEmpty()) {
                         result.put(driverId, attributeValues);
+                    }
+                }
+            } catch (final BackingStoreException exception) {
+                LOGGER.error(exception.getMessage(), exception);
+            }
+        }
+        return result.isEmpty() ? Collections.emptyMap() : result;
+    }
+
+    private static Map<String, Map<String, Set<String>>> collectReservedDriverAttributeEntryKeys() {
+        final Map<String, Map<String, Set<String>>> result = new HashMap<>();
+        final Preferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+        if (driversNode != null) {
+            try {
+                for (final String driverId : driversNode.childrenNames()) {
+                    final Preferences driverNode = driversNode.node(driverId);
+                    if (!driverNode.nodeExists(PREFERENCE_PATH_RESERVED_ATTRIBUTES)) {
+                        continue;
+                    }
+                    final Map<String, Set<String>> attributeEntryKeys =
+                        Attributes.loadAttributeEntryKeys(driverNode.node(PREFERENCE_PATH_RESERVED_ATTRIBUTES));
+                    if (!attributeEntryKeys.isEmpty()) {
+                        result.put(driverId, attributeEntryKeys);
                     }
                 }
             } catch (final BackingStoreException exception) {
@@ -485,6 +513,17 @@ public final class DBDriverRegistry {
     }
 
     /**
+     * Gets the <em>reserved</em> attribute entry keys for the driver with the provided id.
+     *
+     * @param id the ID of the driver.
+     * @return the <em>reserved</em> attribute entry keys or an {@linkplain Map#isEmpty() empty} map.
+     */
+    public Map<String, Set<String>> getReservedDriverAttributeEntryKeys(final String id) {
+        final Map<String, Set<String>> attributeEntryKeys = m_reservedDriverAttributeEntryKeys.get(id);
+        return attributeEntryKeys == null ? Collections.emptyMap() : attributeEntryKeys;
+    }
+
+    /**
      * Registers the database drivers from the Eclipse preferences.
      * <p>
      * <strong>IMPORTANT!</strong> The earlier registered drivers are removed.
@@ -493,6 +532,7 @@ public final class DBDriverRegistry {
     public void registerUserDrivers() {
         registerUserDrivers(collectUserDriverLocators());
         setAdditionalDriverAttributeValues(collectAdditionalDriverAttributeValues());
+        setReservedDriverAttributeEntryKeys(collectReservedDriverAttributeEntryKeys());
     }
 
     /**
@@ -634,5 +674,9 @@ public final class DBDriverRegistry {
     private void setAdditionalDriverAttributeValues(final Map<String, Map<String, Serializable>> attributeValues) {
         m_additionalDriverAttributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
         LOGGER.debugWithFormat("Additional driver attribute values:%s", m_additionalDriverAttributeValues);
+    }
+
+    private void setReservedDriverAttributeEntryKeys(final Map<String, Map<String, Set<String>>> attributeEntryKeys) {
+        m_reservedDriverAttributeEntryKeys = Objects.requireNonNull(attributeEntryKeys, "attributeEntryKeys");
     }
 }

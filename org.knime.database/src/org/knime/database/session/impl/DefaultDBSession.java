@@ -48,11 +48,13 @@
  */
 package org.knime.database.session.impl;
 
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
@@ -64,6 +66,7 @@ import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentFactoryParameters;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.attribute.Attributes;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
@@ -117,10 +120,22 @@ public class DefaultDBSession implements CloseableDBSession {
         final DBDriverWrapper driverWrapper =
             Objects.requireNonNull(driverRegistry.getDriver(m_sessionInfo.getDriverDefinition()), "driver");
 
+        final Map<String, ? extends Serializable> attributeValues = sessionInfo.getAttributeValues();
         final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
-            .withAttributeCollection(driverWrapper.getAttributes()).withMappings(sessionInfo.getAttributeValues());
+            .withAttributeCollection(driverWrapper.getAttributes()).withMappings(attributeValues);
 
-        driverRegistry.getAdditionalDriverAttributeValues(driverWrapper.getDriverDefinition().getId())
+        final String driverId = driverWrapper.getDriverDefinition().getId();
+        final Map<String, Set<String>> reservedAttributeEntryKeys =
+            driverRegistry.getReservedDriverAttributeEntryKeys(driverId);
+        if (!reservedAttributeEntryKeys.isEmpty()) {
+            if (Attributes.isEntryKeyMatching(attributeValues, reservedAttributeEntryKeys)) {
+                LOGGER.errorWithFormat("Reserved attribute entry keys found: ",
+                    Attributes.getMatchingEntryKeys(attributeValues, reservedAttributeEntryKeys));
+                throw new IllegalStateException("An attribute value contains a reserved key.");
+            }
+        }
+
+        driverRegistry.getAdditionalDriverAttributeValues(driverId)
             .ifPresent(attributeValueRepositoryBuilder::withMappings);
 
         m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameters(),

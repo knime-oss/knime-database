@@ -50,6 +50,7 @@ package org.knime.database.node.component;
 
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.function.Function;
 
 import javax.swing.table.TableModel;
 
@@ -68,7 +69,7 @@ public class PropertiesTableModel extends AbstractPropertiesTableModel<Propertie
      *
      * @author Noemi Balassa
      */
-    static class TableRowData implements AbstractPropertiesTableModel.TableRowData<TableRowData> {
+    class TableRowData extends AbstractPropertiesTableModel<TableRowData>.TableRowData<TableRowData> {
         private String m_key;
 
         private String m_value;
@@ -90,12 +91,6 @@ public class PropertiesTableModel extends AbstractPropertiesTableModel<Propertie
         TableRowData(final String key, final String value) {
             this.m_key = Objects.requireNonNull(key, "key");
             this.m_value = Objects.requireNonNull(value, "value");
-        }
-
-        @Override
-        public Object getKey() {
-            final String key = m_key;
-            return key.isEmpty() ? EMPTY_CELL_DATA : key;
         }
 
         @Override
@@ -157,9 +152,12 @@ public class PropertiesTableModel extends AbstractPropertiesTableModel<Propertie
 
     /**
      * Constructs a {@link PropertiesTableModel}.
+     *
+     * @param keyErrorMessageFunction the function that results in an error message iff the key value argument is
+     *            erroneous.
      */
-    public PropertiesTableModel() {
-        super(COLUMN_NAMES, NO_TYPE_COLUMN, INDEX_COLUMN_VALUE);
+    public PropertiesTableModel(final Function<String, String> keyErrorMessageFunction) {
+        super(COLUMN_NAMES, NO_TYPE_COLUMN, INDEX_COLUMN_VALUE, keyErrorMessageFunction);
     }
 
     @Override

@@ -55,6 +55,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -74,6 +75,7 @@ import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.component.attribute.AttributeCollectionBinding;
 import org.knime.database.node.component.attribute.AttributeTablePanel;
@@ -216,6 +218,31 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         return driverUI == null ? null : driverUI.getDriver();
     }
 
+    //********************** Attribute Validation **********************
+
+    /**
+     * Gets an error message iff the second argument, a key from an associative value of an attribute identified by the
+     * first argument, is erroneous.
+     *
+     * @param attributeId the ID of the attribute that contains the key.
+     * @param key the key to be tested.
+     * @return an error message iff {@code key} in the attribute identified by {@code attributeId} is erroneous, e.g.
+     *         reserved.
+     */
+    protected String getAttributeEntryKeyErrorMessage(final String attributeId, final String key) {
+        final DBDriverWrapper driver = getSelectedDriver();
+        if (driver == null) {
+            return null;
+        }
+        final Set<String> reservedKeys = DBDriverRegistry.getInstance()
+            .getReservedDriverAttributeEntryKeys(driver.getDriverDefinition().getId()).get(attributeId);
+        if (reservedKeys == null || !reservedKeys.contains(key)) {
+            return null;
+        }
+        return "<html>Reserved key.<p>This key value has been reserved"
+            + " in the KNIME database preferences file.</p></html>";
+    }
+
     //********************** Connection Settings Tab **********************
 
     /**
@@ -239,15 +266,15 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
     //********************** JDBC Parameters Tab **********************
 
     private AttributeTablePanel createJdbcParametersPanel() {
-        return new AttributeTablePanel(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE, m_variableContext,
-            m_driverAttributesBinding);
+        return new AttributeTablePanel(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE, this::getAttributeEntryKeyErrorMessage,
+            m_variableContext, m_driverAttributesBinding);
     }
 
     //********************** Advanced Tab **********************
 
     private AttributeTablePanel createAdvancedPanel() {
-        return new AttributeTablePanel(PREDICATE_NOT_JDBC_PROPERTIES_ATTRIBUTE, m_variableContext,
-            m_agentAttributesBinding, m_dialectAttributesBinding, m_driverAttributesBinding);
+        return new AttributeTablePanel(PREDICATE_NOT_JDBC_PROPERTIES_ATTRIBUTE, this::getAttributeEntryKeyErrorMessage,
+            m_variableContext, m_agentAttributesBinding, m_dialectAttributesBinding, m_driverAttributesBinding);
     }
 
     //********************** Save / Load Settings **********************

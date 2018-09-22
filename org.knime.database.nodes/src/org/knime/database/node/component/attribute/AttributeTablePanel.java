@@ -64,6 +64,7 @@ import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -167,8 +168,8 @@ public class AttributeTablePanel extends JPanel {
                 final Class<?> valueType = attribute.getValueType();
                 if (Properties.class.isAssignableFrom(valueType)
                     || DerivableProperties.class.isAssignableFrom(valueType)) {
-                    final PropertiesAttributeTablePanel panel =
-                        new PropertiesAttributeTablePanel(attribute, Layout.STANDALONE, variableContext);
+                    final PropertiesAttributeTablePanel panel = new PropertiesAttributeTablePanel(attribute,
+                        Layout.STANDALONE, getKeyErrorMessageFunction(attribute), variableContext);
                     m_propertiesTablePanels.add(panel);
                     return panel;
                 }
@@ -178,7 +179,8 @@ public class AttributeTablePanel extends JPanel {
 
         private Component buildPropertiesTablePanel(final Attribute<?> attribute, final Border border,
             final VariableContext variableContext) {
-            final PropertiesAttributeTablePanel panel = new PropertiesAttributeTablePanel(attribute, variableContext);
+            final PropertiesAttributeTablePanel panel =
+                new PropertiesAttributeTablePanel(attribute, getKeyErrorMessageFunction(attribute), variableContext);
             panel.setBorder(border);
             m_propertiesTablePanels.add(panel);
             return panel;
@@ -232,6 +234,8 @@ public class AttributeTablePanel extends JPanel {
 
     private static final Predicate<Attribute<?>> PREDICATE_ALL_ATTRIBUTES = attribute -> true;
 
+    private final BiFunction<String, String, String> m_attributeEntryKeyErrorMessageFunction;
+
     private final Predicate<Attribute<?>> m_attributePredicate;
 
     private final Collection<AttributeTable> m_attributeTables = new ArrayList<>();
@@ -251,14 +255,20 @@ public class AttributeTablePanel extends JPanel {
      *
      * @param attributePredicate the {@link Predicate} for filtering which bound {@link Attribute} objects' data to
      *            display on the panel.
+     * @param attributeEntryKeyErrorMessageFunction the function that results in an error message iff the second
+     *            argument, a key from an associative value of an attribute identified by the first argument, is
+     *            erroneous.
      * @param variableContext the provider of the currently available variables.
      * @param bindings the {@linkplain AttributeCollectionBinding bindings to the attribute collections} whose data to
      *            display on the panel.
      */
-    public AttributeTablePanel(final Predicate<Attribute<?>> attributePredicate, final VariableContext variableContext,
-        final AttributeCollectionBinding<?>... bindings) {
+    public AttributeTablePanel(final Predicate<Attribute<?>> attributePredicate,
+        final BiFunction<String, String, String> attributeEntryKeyErrorMessageFunction,
+        final VariableContext variableContext, final AttributeCollectionBinding<?>... bindings) {
         super(new BorderLayout(), true);
         m_attributePredicate = Objects.requireNonNull(attributePredicate, "attributePredicate");
+        m_attributeEntryKeyErrorMessageFunction =
+            Objects.requireNonNull(attributeEntryKeyErrorMessageFunction, "attributeEntryKeyErrorMessageFunction");
         m_variableContext = Objects.requireNonNull(variableContext, "variableContext");
         final Map<AttributeCollectionBinding<?>, Collection<Attribute<?>>> boundAttributes = m_boundAttributes;
         for (final AttributeCollectionBinding<?> binding : bindings) {
@@ -271,12 +281,16 @@ public class AttributeTablePanel extends JPanel {
     /**
      * Constructs an {@link AttributeTablePanel}.
      *
+     * @param attributeEntryKeyErrorMessageFunction the function that results in an error message iff the second
+     *            argument, a key from an associative value of an attribute identified by the first argument, is
+     *            erroneous.
      * @param variableContext the provider of the currently available variables.
      * @param bindings the {@linkplain AttributeCollectionBinding bindings to the attribute collections} whose data to
      *            display on the panel.
      */
-    public AttributeTablePanel(final VariableContext variableContext, final AttributeCollectionBinding<?>... bindings) {
-        this(PREDICATE_ALL_ATTRIBUTES, variableContext, bindings);
+    public AttributeTablePanel(final BiFunction<String, String, String> attributeEntryKeyErrorMessageFunction,
+        final VariableContext variableContext, final AttributeCollectionBinding<?>... bindings) {
+        this(PREDICATE_ALL_ATTRIBUTES, attributeEntryKeyErrorMessageFunction, variableContext, bindings);
     }
 
     private void markAsDirty() {
@@ -332,5 +346,10 @@ public class AttributeTablePanel extends JPanel {
         } finally {
             m_structureLock.unlock();
         }
+    }
+
+    private Function<String, String> getKeyErrorMessageFunction(final Attribute<?> attribute) {
+        final String attributeId = Objects.requireNonNull(attribute, "attribute").getId();
+        return key -> m_attributeEntryKeyErrorMessageFunction.apply(attributeId, key);
     }
 }

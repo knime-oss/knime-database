@@ -55,6 +55,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 
 import javax.swing.Icon;
 import javax.swing.table.TableModel;
@@ -81,7 +82,7 @@ public class DerivablePropertiesTableModel
      *
      * @author Noemi Balassa
      */
-    class TableRowData implements AbstractPropertiesTableModel.TableRowData<TableRowData> {
+    class TableRowData extends AbstractPropertiesTableModel<TableRowData>.TableRowData<TableRowData> {
 
         private String m_key;
 
@@ -108,12 +109,6 @@ public class DerivablePropertiesTableModel
             this.m_key = Objects.requireNonNull(key, "key");
             this.m_valueType = Objects.requireNonNull(valueType, "valueType");
             this.m_value = Objects.requireNonNull(value, "value");
-        }
-
-        @Override
-        public Object getKey() {
-            final String key = m_key;
-            return key.isEmpty() ? EMPTY_CELL_DATA : key;
         }
 
         @Override
@@ -311,10 +306,13 @@ public class DerivablePropertiesTableModel
     /**
      * Constructs a {@link DerivablePropertiesTableModel}.
      *
+     * @param keyErrorMessageFunction the function that results in an error message iff the key value argument is
+     *            erroneous.
      * @param variableContext the provider of the currently available variables.
      */
-    public DerivablePropertiesTableModel(final VariableContext variableContext) {
-        super(COLUMN_NAMES, INDEX_COLUMN_TYPE, INDEX_COLUMN_VALUE);
+    public DerivablePropertiesTableModel(final Function<String, String> keyErrorMessageFunction,
+        final VariableContext variableContext) {
+        super(COLUMN_NAMES, INDEX_COLUMN_TYPE, INDEX_COLUMN_VALUE, keyErrorMessageFunction);
         m_variableContext = Objects.requireNonNull(variableContext, "variableContext");
     }
 

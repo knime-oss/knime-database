@@ -51,6 +51,7 @@ package org.knime.database.node.component.attribute;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.function.Function;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.VariableContext;
@@ -108,12 +109,12 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
     }
 
     private static AbstractPropertiesTableModel<?> createTableModel(final Attribute<?> attribute,
-        final VariableContext variableContext) {
+        final Function<String, String> keyErrorMessageFunction, final VariableContext variableContext) {
         final Class<?> valueType = attribute.getValueType();
         if (Properties.class.isAssignableFrom(valueType)) {
-            return new PropertiesTableModel();
+            return new PropertiesTableModel(keyErrorMessageFunction);
         } else if (DerivableProperties.class.isAssignableFrom(valueType)) {
-            return new DerivablePropertiesTableModel(variableContext);
+            return new DerivablePropertiesTableModel(keyErrorMessageFunction, variableContext);
         } else {
             throw new IllegalArgumentException(
                 "attribute does not have a Properties value type: " + valueType.getTypeName());
@@ -128,10 +129,13 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
      * Constructs a {@link PropertiesAttributeTablePanel}.
      *
      * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
+     * @param keyErrorMessageFunction the function that results in an error message iff the argument, a key from an
+     *            associative attribute value, is erroneous.
      * @param variableContext the provider of the currently available variables.
      */
-    public PropertiesAttributeTablePanel(final Attribute<?> attribute, final VariableContext variableContext) {
-        this(attribute, Layout.COMPACT, variableContext);
+    public PropertiesAttributeTablePanel(final Attribute<?> attribute,
+        final Function<String, String> keyErrorMessageFunction, final VariableContext variableContext) {
+        this(attribute, Layout.COMPACT, keyErrorMessageFunction, variableContext);
     }
 
     /**
@@ -139,11 +143,15 @@ public class PropertiesAttributeTablePanel extends PropertiesTablePanel {
      *
      * @param attribute the {@link Attribute} object whose {@link Properties} data to display in the panel.
      * @param layout the {@linkplain org.knime.database.node.component.PropertiesTablePanel.Layout layout} of the panel.
+     * @param keyErrorMessageFunction the function that results in an error message iff the argument, a key from an
+     *            associative attribute value, is erroneous.
      * @param variableContext the provider of the currently available variables.
      */
     public PropertiesAttributeTablePanel(final Attribute<?> attribute, final Layout layout,
-        final VariableContext variableContext) {
-        super(createTableModel(Objects.requireNonNull(attribute, "attribute"), variableContext), layout);
+        final Function<String, String> keyErrorMessageFunction, final VariableContext variableContext) {
+        super(
+            createTableModel(Objects.requireNonNull(attribute, "attribute"), keyErrorMessageFunction, variableContext),
+            layout);
         final Class<?> valueType = attribute.getValueType();
         if (Properties.class.isAssignableFrom(valueType)) {
             m_derivablePropertiesAttribute = null;

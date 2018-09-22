@@ -80,7 +80,6 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.util.SharedIcons;
 import org.knime.core.util.Pair;
 import org.knime.database.node.component.AbstractPropertiesTableModel.CellData;
-import org.knime.database.node.component.AbstractPropertiesTableModel.TableRowData;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.ValueType;
 
@@ -109,7 +108,7 @@ class PropertiesTable extends JTable {
         public Component getTableCellEditorComponent(final JTable table, final Object value, final boolean isSelected,
             final int row, final int column) {
             final PropertiesTable propertiesTable = (PropertiesTable)table;
-            final TableRowData<?> rowData = propertiesTable.m_dataModel.getRow(row);
+            final AbstractPropertiesTableModel<?>.TableRowData<?> rowData = propertiesTable.m_dataModel.getRow(row);
             final List<Object> values = rowData.getValues().orElseThrow(() -> new IllegalStateException(
                 "No values are available for restricted derivable property value type: " + rowData.getValueType()));
             @SuppressWarnings("unchecked")

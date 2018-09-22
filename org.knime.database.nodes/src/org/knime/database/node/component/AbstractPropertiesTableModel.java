@@ -55,6 +55,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import javax.swing.Icon;
@@ -70,7 +71,7 @@ import org.knime.database.util.DerivableProperties.ValueType;
  * @param <R> the type of the rows within the table.
  * @author Noemi Balassa
  */
-public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesTableModel.TableRowData<R>>
+public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesTableModel<R>.TableRowData<R>>
     extends AbstractTableModel {
 
     /**
@@ -215,9 +216,9 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
      * @param <T> the {@code TableRowData} subclass.
      * @author Noemi Balassa
      */
-    public interface TableRowData<T extends TableRowData<T>> extends Comparable<T> {
+    public abstract class TableRowData<T extends TableRowData<T>> implements Comparable<T> {
         @Override
-        default int compareTo(final T o) {
+        public int compareTo(final T o) {
             return getStringKey().compareTo(o.getStringKey());
         }
 
@@ -226,28 +227,35 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
          *
          * @return a {@link String} or {@link CellData} object.
          */
-        Object getKey();
+        public Object getKey() {
+            final String key = getStringKey();
+            if (key.isEmpty()) {
+                return EMPTY_CELL_DATA;
+            }
+            final String errorMessage = m_keyErrorMessageFunction.apply(key);
+            return errorMessage == null ? key : new CellData(key, null, true, errorMessage);
+        }
 
         /**
          * Gets the property key value of this row.
          *
          * @return a {@link String} value.
          */
-        String getStringKey();
+        public abstract String getStringKey();
 
         /**
          * Gets the property value of this row.
          *
          * @return a {@link String} value.
          */
-        String getStringValue();
+        public abstract String getStringValue();
 
         /**
          * Gets the property value of this row.
          *
          * @return a {@link String} or {@link CellData} object.
          */
-        Object getValue();
+        public abstract Object getValue();
 
         /**
          * Gets the available values if restricting them is necessary.
@@ -255,7 +263,7 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
          * @return a list with the available values, an empty list if no value is available, or an
          *         {@linkplain Optional#empty() empty} {@link Optional} object if the values are not to be restricted.
          */
-        default Optional<List<Object>> getValues() {
+        public Optional<List<Object>> getValues() {
             return Optional.empty();
         }
 
@@ -264,7 +272,7 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
          *
          * @return a {@link ValueType}.
          */
-        default ValueType getValueType() {
+        public ValueType getValueType() {
             return ValueType.LITERAL;
         }
 
@@ -273,21 +281,21 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
          *
          * @param key {@link String} value to set.
          */
-        void setKey(String key);
+        public abstract void setKey(String key);
 
         /**
          * Sets the property value of this row.
          *
          * @param value the {@link String} value to set.
          */
-        void setValue(String value);
+        public abstract void setValue(String value);
 
         /**
          * Sets the type of the property value.
          *
          * @param valueType the {@link ValueType} to set.
          */
-        default void setValueType(final ValueType valueType) {
+        public void setValueType(final ValueType valueType) {
             throw new UnsupportedOperationException();
         }
     }
@@ -307,6 +315,8 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
 
     private final String[] m_columnNames;
 
+    private final Function<String, String> m_keyErrorMessageFunction;
+
     private final int m_typeColumnIndex;
 
     private final int m_valueColumnIndex;
@@ -321,8 +331,11 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
      * @param columnNames the names of the table columns.
      * @param typeColumnIndex the index of the type column or {@code -1} if there is no type column in the table.
      * @param valueColumnIndex the index of the value column.
+     * @param keyErrorMessageFunction the function that results in an error message iff the key value argument is
+     *            erroneous.
      */
-    AbstractPropertiesTableModel(final String[] columnNames, final int typeColumnIndex, final int valueColumnIndex) {
+    AbstractPropertiesTableModel(final String[] columnNames, final int typeColumnIndex, final int valueColumnIndex,
+        final Function<String, String> keyErrorMessageFunction) {
         final int columnCount = Objects.requireNonNull(columnNames, "columnNames").length;
         if (columnCount < 2) {
             throw new IllegalArgumentException("columnNames must contain at least two elements.");
@@ -348,6 +361,7 @@ public abstract class AbstractPropertiesTableModel<R extends AbstractPropertiesT
         }
         m_typeColumnIndex = typeColumnIndex;
         m_valueColumnIndex = valueColumnIndex;
+        m_keyErrorMessageFunction = Objects.requireNonNull(keyErrorMessageFunction, "keyErrorMessageFunction");
     }
 
     /**

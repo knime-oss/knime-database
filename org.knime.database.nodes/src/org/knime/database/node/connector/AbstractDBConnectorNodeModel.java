@@ -72,7 +72,6 @@ import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.component.attribute.Attributes;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
@@ -125,8 +124,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        Attributes.validate(getSettings().getAttributeValues(), getVariableContext(),
-            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        getSettings().validate(getVariableContext(), DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
         return new PortObjectSpec[]{null};
     }
 

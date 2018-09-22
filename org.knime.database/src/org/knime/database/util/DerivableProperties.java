@@ -244,6 +244,16 @@ public class DerivableProperties implements Serializable {
     }
 
     /**
+     * Returns {@code true} if this map contains a mapping for the specified key.
+     *
+     * @param key the key whose presence is to be tested.
+     * @return {@code true} if this map contains a mapping for {@code key}.
+     */
+    public boolean containsKey(final String key) {
+        return m_map.containsKey(key) || m_defaults != null && m_defaults.containsKey(key);
+    }
+
+    /**
      * Creates a {@link DerivableProperties} with all the properties of this instance and its defaults.
      *
      * @return a {@link DerivableProperties} object.

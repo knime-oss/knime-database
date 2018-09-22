@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.component.attribute;
 
+import static org.knime.database.attribute.Attributes.getMatchingEntryKeys;
+
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collection;
@@ -56,6 +58,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.Set;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
@@ -203,15 +206,17 @@ public final class Attributes {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(config, "config");
         attributeValues.clear();
-        for (final String key : config) {
+        keyLoop: for (final String key : config) {
             for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
                 if (typeCodec.getTypeName().equals(key)) {
                     final ConfigRO typedConfig = config.getConfig(key);
                     for (final String attributeId : typedConfig) {
                         attributeValues.put(attributeId, typeCodec.load(typedConfig, attributeId));
                     }
+                    continue keyLoop;
                 }
             }
+            LOGGER.warnWithFormat("No type codec found for loading attribute value type from configuration: %s", key);
         }
     }
 
@@ -219,16 +224,28 @@ public final class Attributes {
      * Validates raw attribute values without taking the definitions into account.
      *
      * @param attributeValues the holder of the attribute values to validate.
+     * @param reservedAttributeEntryKeys the mapping of attribute identifiers to reserved entry key sets.
      * @param variableContext the provider of the currently available variables.
      * @param includingExternalResources whether to validate property values whose derivation requires external
      *            resources.
      * @throws InvalidSettingsException if a required value is not available.
      * @see DerivableProperties#INCLUDING_EXTERNAL_RESOURCES
      */
-    public static void validate(final Map<String, Serializable> attributeValues, final VariableContext variableContext,
+    public static void validate(final Map<String, Serializable> attributeValues,
+        final Map<String, Set<String>> reservedAttributeEntryKeys, final VariableContext variableContext,
         final boolean includingExternalResources) throws InvalidSettingsException {
         Objects.requireNonNull(attributeValues, "attributeValues");
+        Objects.requireNonNull(reservedAttributeEntryKeys, "reservedAttributeEntryKeys");
         Objects.requireNonNull(variableContext, "variableContext");
+        final Map<String, Set<String>> matchingEntryKeys =
+            getMatchingEntryKeys(attributeValues, reservedAttributeEntryKeys);
+        if (!matchingEntryKeys.isEmpty()) {
+            final StringBuilder messageBuilder = new StringBuilder("Attributes contain reserved entry keys:");
+            for (final Map.Entry<String, Set<String>> entry : matchingEntryKeys.entrySet()) {
+                messageBuilder.append('\n').append(entry.getKey()).append(": ").append(entry.getValue());
+            }
+            throw new InvalidSettingsException(messageBuilder.toString());
+        }
         for (final Serializable value : attributeValues.values()) {
             if (value instanceof DerivableProperties) {
                 try {

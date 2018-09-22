@@ -50,10 +50,14 @@ package org.knime.database.attribute;
 
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.BiPredicate;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.util.DerivableProperties;
@@ -67,26 +71,49 @@ import org.osgi.service.prefs.Preferences;
  * @author Noemi Balassa
  */
 public final class Attributes {
-    @FunctionalInterface
-    private interface PreferencesLoader<T> {
-        T apply(Preferences preferences, String key) throws BackingStoreException;
+    private static class EntryKeyMatcherDefinition<T extends Serializable> {
+        private final BiPredicate<T, String> m_predicate;
+
+        private final Class<T> m_type;
+
+        EntryKeyMatcherDefinition(final Class<T> type, final BiPredicate<T, String> predicate) {
+            m_type = Objects.requireNonNull(type, "type");
+            m_predicate = Objects.requireNonNull(predicate, "predicate");
+        }
+
+        Class<T> getType() {
+            return m_type;
+        }
+
+        BiPredicate<T, String> getPredicate() {
+            return m_predicate;
+        }
+
+        <V extends Serializable> boolean test(final V value, final String key) {
+            return m_predicate.test(m_type.cast(value), key);
+        }
     }
 
-    // Definition of the decoding (load) method for a Java type stored in preferences.
-    private static class TypeDecoderDefinition<T extends Serializable> {
-        private final PreferencesLoader<? extends T> m_loadMethod;
+    private static class KeySetLoaderDefinition<T extends Serializable> extends LoaderDefinition<T, Set<String>> {
+        KeySetLoaderDefinition(final Class<T> type, final PreferencesLoader<Set<String>> loadMethod) {
+            super(type, loadMethod);
+        }
+    }
+
+    private abstract static class LoaderDefinition<T extends Serializable, R> {
+        private final PreferencesLoader<? extends R> m_loadMethod;
 
         private final Class<T> m_type;
 
         private final String m_typeName;
 
-        TypeDecoderDefinition(final Class<T> type, final PreferencesLoader<? extends T> loadMethod) {
+        LoaderDefinition(final Class<T> type, final PreferencesLoader<? extends R> loadMethod) {
             m_type = Objects.requireNonNull(type, "type");
             m_typeName = type.getTypeName();
             m_loadMethod = Objects.requireNonNull(loadMethod, "loadMethod");
         }
 
-        T load(final Preferences preferences, final String key) throws BackingStoreException {
+        R load(final Preferences preferences, final String key) throws BackingStoreException {
             return m_loadMethod.apply(preferences, key);
         }
 
@@ -99,17 +126,140 @@ public final class Attributes {
         }
     }
 
+    @FunctionalInterface
+    private interface PreferencesLoader<T> {
+        T apply(Preferences preferences, String key) throws BackingStoreException;
+    }
+
+    // Definition of the decoding (load) method for a Java type stored in preferences.
+    private static class TypeDecoderDefinition<T extends Serializable> extends LoaderDefinition<T, T> {
+        TypeDecoderDefinition(final Class<T> type, final PreferencesLoader<? extends T> loadMethod) {
+            super(type, loadMethod);
+        }
+    }
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(Attributes.class);
+
+    private static final List<EntryKeyMatcherDefinition<?>> ENTRY_KEY_MATCHERS =
+        Arrays.asList(new EntryKeyMatcherDefinition<>(DerivableProperties.class, DerivableProperties::containsKey));
+
+    private static final List<KeySetLoaderDefinition<?>> KEY_SET_LOADERS =
+        Arrays.asList(new KeySetLoaderDefinition<>(DerivableProperties.class, Attributes::getEnabledEntryKeys),
+            new KeySetLoaderDefinition<Serializable>(Serializable.class, Attributes::getEnabledEntryKeys) {
+                @Override
+                String getTypeName() {
+                    return "*";
+                }
+            });
 
     private static final List<TypeDecoderDefinition<?>> TYPE_DECODERS =
         Arrays.asList(new TypeDecoderDefinition<>(DerivableProperties.class, Attributes::getDerivableProperties));
+
+    /**
+     * Gets whether any of the attribute values in the first argument contain an entry key that matches a key from the
+     * set associated with the same attribute ID in the second argument.
+     *
+     * @param attributeValues the attribute value mappings to be tested.
+     * @param attributeEntryKeys the mapping of attribute identifiers to key sets.
+     * @return {@code true} iff both arguments have values associated with the same identifier, and the value in
+     *         {@code attributeValues} contains a key that is an element of the set from {@code attributeEntryKeys}.
+     */
+    public static boolean isEntryKeyMatching(final Map<String, ? extends Serializable> attributeValues,
+        final Map<String, Set<String>> attributeEntryKeys) {
+        entryLoop: for (final Map.Entry<String, ? extends Serializable> attributeValueEntry : attributeValues
+            .entrySet()) {
+            final Set<String> keys = attributeEntryKeys.get(attributeValueEntry.getKey());
+            if (keys != null && !keys.isEmpty()) {
+                final Serializable value = attributeValueEntry.getValue();
+                for (final EntryKeyMatcherDefinition<?> entryKeyMatcher : ENTRY_KEY_MATCHERS) {
+                    if (entryKeyMatcher.getType().isInstance(value)) {
+                        for (final String key : keys) {
+                            if (entryKeyMatcher.test(value, key)) {
+                                return true;
+                            }
+                        }
+                        continue entryLoop;
+                    }
+                }
+                if (LOGGER.isDebugEnabled()) {
+                    LOGGER.debugWithFormat("No entry key matcher found for attribute value type: %s",
+                        value.getClass().getTypeName());
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Gets a mapping of attribute IDs from the first argument associated with entry keys that match keys from the set
+     * associated with the same attribute ID in the second argument.
+     *
+     * @param attributeValues the attribute value mappings.
+     * @param attributeEntryKeys the mapping of attribute identifiers to key sets.
+     * @return a mapping of attribute IDs to entry key strings.
+     */
+    public static Map<String, Set<String>> getMatchingEntryKeys(
+        final Map<String, ? extends Serializable> attributeValues, final Map<String, Set<String>> attributeEntryKeys) {
+        final Map<String, Set<String>> result = new HashMap<>();
+        entryLoop: for (final Map.Entry<String, ? extends Serializable> attributeValueEntry : attributeValues
+            .entrySet()) {
+            final String attributeId = attributeValueEntry.getKey();
+            final Set<String> keys = attributeEntryKeys.get(attributeId);
+            if (keys != null && !keys.isEmpty()) {
+                final Serializable value = attributeValueEntry.getValue();
+                for (final EntryKeyMatcherDefinition<?> entryKeyMatcher : ENTRY_KEY_MATCHERS) {
+                    if (entryKeyMatcher.getType().isInstance(value)) {
+                        for (final String key : keys) {
+                            if (entryKeyMatcher.test(value, key)) {
+                                result.computeIfAbsent(attributeId, id -> new HashSet<>()).add(key);
+                            }
+                        }
+                        continue entryLoop;
+                    }
+                }
+                if (LOGGER.isDebugEnabled()) {
+                    LOGGER.debugWithFormat("No entry key matcher found for attribute value type: %s",
+                        value.getClass().getTypeName());
+                }
+            }
+        }
+        return result.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(result);
+    }
+
+    /**
+     * Loads a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to key sets from an Eclipse preferences
+     * object.
+     *
+     * @param preferences the Eclipse preferences to load from.
+     * @return a mutable mapping of attribute identifiers to immutable key sets.
+     * @throws NullPointerException if {@code preferences} is {@code null}.
+     * @throws BackingStoreException if a backing store failure or communication error occurs.
+     */
+    public static Map<String, Set<String>> loadAttributeEntryKeys(final Preferences preferences)
+        throws BackingStoreException {
+        Objects.requireNonNull(preferences, "preferences");
+        final Map<String, Set<String>> attributeEntryKeys = new HashMap<>();
+        keyLoop: for (final String key : preferences.childrenNames()) {
+            for (final KeySetLoaderDefinition<?> keySetLoader : KEY_SET_LOADERS) {
+                if (keySetLoader.getTypeName().equals(key)) {
+                    final Preferences typedPreferences = preferences.node(key);
+                    for (final String attributeId : typedPreferences.childrenNames()) {
+                        attributeEntryKeys.put(attributeId, keySetLoader.load(typedPreferences, attributeId));
+                    }
+                    continue keyLoop;
+                }
+            }
+            LOGGER.warnWithFormat("No entry key set loader found for attribute value type in preferences: %s", key);
+        }
+        return attributeEntryKeys;
+    }
 
     /**
      * Loads a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to values from an Eclipse preferences
      * object.
      *
      * @param preferences the Eclipse preferences to load from.
-     * @return a mapping from attribute identifiers to values.
+     * @return a mutable mapping of attribute identifiers to values.
      * @throws NullPointerException if {@code preferences} is {@code null}.
      * @throws BackingStoreException if a backing store failure or communication error occurs.
      */
@@ -117,15 +267,17 @@ public final class Attributes {
         throws BackingStoreException {
         Objects.requireNonNull(preferences, "preferences");
         final Map<String, Serializable> attributeValues = new HashMap<>();
-        for (final String key : preferences.childrenNames()) {
+        keyLoop: for (final String key : preferences.childrenNames()) {
             for (final TypeDecoderDefinition<?> typeDecoder : TYPE_DECODERS) {
                 if (typeDecoder.getTypeName().equals(key)) {
                     final Preferences typedPreferences = preferences.node(key);
                     for (final String attributeId : typedPreferences.childrenNames()) {
                         attributeValues.put(attributeId, typeDecoder.load(typedPreferences, attributeId));
                     }
+                    continue keyLoop;
                 }
             }
+            LOGGER.warnWithFormat("No type decoder found for loading attribute value type from preferences: %s", key);
         }
         return attributeValues;
     }
@@ -148,6 +300,22 @@ public final class Attributes {
             properties.setDerivableProperty(propertyKey, type, value);
         }
         return properties;
+    }
+
+    private static Set<String> getEnabledEntryKeys(final Preferences preferences, final String setKey)
+        throws BackingStoreException {
+        final Preferences setPreferences = preferences.node(setKey);
+        final String[] keys = setPreferences.keys();
+        if (keys.length == 0) {
+            return Collections.emptySet();
+        }
+        final Set<String> enabledKeys = new HashSet<>();
+        for (final String key : keys) {
+            if (setPreferences.getBoolean(key, false)) {
+                enabledKeys.add(key);
+            }
+        }
+        return enabledKeys.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(enabledKeys);
     }
 
     private Attributes() {

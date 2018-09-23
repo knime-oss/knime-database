@@ -91,4 +91,9 @@ public class MySQLConnectorSettings extends ServerDBConnectorSettings {
         return "jdbc:mysql://" + getHost() + ":" + getPort() + "/" + getDatabaseName();
     }
 
+    @Override
+    protected String getDatabaseTypeId() {
+        return DB_TYPE.getId();
+    }
+
 }

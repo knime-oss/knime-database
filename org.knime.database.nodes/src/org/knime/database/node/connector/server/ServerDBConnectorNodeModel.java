@@ -51,6 +51,7 @@ package org.knime.database.node.connector.server;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.EMPTY_DRIVER_LIST;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
@@ -94,6 +95,10 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final int port = getSettings().getPort();
+        if (getSettings().getDriver() == null) {
+            getSettings().logEmptyDriverMessage();
+            throw new InvalidSettingsException(EMPTY_DRIVER_LIST);
+        }
         if (StringUtils.isBlank(getSettings().getHost())) {
             throw new InvalidSettingsException(DATABASE_HOST_IS_NOT_DEFINED);
         }

@@ -107,4 +107,9 @@ public class MSSQLServerConnectorSettings extends ServerDBConnectorSettings {
         return driver != null && driver.getDriver().getClass().getName().startsWith("com.microsoft.sqlserver.");
     }
 
+    @Override
+    protected String getDatabaseTypeId() {
+        return DB_TYPE.getId();
+    }
+
 }

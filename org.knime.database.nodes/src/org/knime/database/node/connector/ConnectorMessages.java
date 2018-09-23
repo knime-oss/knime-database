@@ -121,6 +121,12 @@ public final class ConnectorMessages {
     public static final String IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED = "Please enter a valid in-memory database path.";
 
     /**
+     * Message when there is no available driver.
+     */
+    public static final String EMPTY_DRIVER_LIST =
+        "Please register a compatible driver via the KNIME preference page. (For details see log file)";
+
+    /**
      * Message when a database in the in-memory mode.
      */
     public static final String DATABASE_IN_THE_IN_MEMORY_MODE =

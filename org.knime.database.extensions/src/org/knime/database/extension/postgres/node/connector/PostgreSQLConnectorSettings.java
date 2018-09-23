@@ -91,4 +91,9 @@ public class PostgreSQLConnectorSettings extends ServerDBConnectorSettings {
         return "jdbc:postgresql://" + getHost() + ":" + getPort() + "/" + getDatabaseName();
     }
 
+    @Override
+    protected String getDatabaseTypeId() {
+        return DB_TYPE.getId();
+    }
+
 }

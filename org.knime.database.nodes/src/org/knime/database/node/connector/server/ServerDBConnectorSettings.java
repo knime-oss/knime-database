@@ -49,6 +49,7 @@
 package org.knime.database.node.connector.server;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.ConfigRO;
@@ -68,6 +69,8 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
      * A configuration name for the Authentication component settings.
      */
     private static final String CONFIG_AUTHENTICATION = "authentication";
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(ServerDBConnectorSettings.class);
 
     private static final String KEY_DB_HOST = "host";
 
@@ -89,12 +92,37 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
     private String m_databaseName;
 
     /**
+     * Gets the logger.
+     *
+     * @return the {@link NodeLogger}
+     */
+    protected static NodeLogger getLogger() {
+        return LOGGER;
+    }
+
+    /**
      * Creates JDBC URL for a database session {@linkplain DBSessionSettings settings}.
      *
      * @return the {@link String } representation of generated JDBC URL. That URL will be used to established connection
      *         to a database.
      */
     protected abstract String createJdbcUrl();
+
+    /**
+     * Gets the database type name.
+     *
+     * @return the database type name
+     */
+    protected abstract String getDatabaseTypeId();
+
+    /**
+     * Logs warning into the log file.
+     */
+    protected void logEmptyDriverMessage() {
+        LOGGER.warn("To register the driver go to File->Preferences. In the preferences go to KNIME->Database (Labs) "
+            + "and register a new driver for the database type " + getDatabaseTypeId()
+            + " by clicking on the Add button.");
+    }
 
     /**
      * Constructs a {@link ServerDBConnectorSettings} object.

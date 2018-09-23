@@ -67,6 +67,7 @@ public class EditableAttribute<T extends Serializable> implements Attribute<T> {
     private boolean m_defaultValueDifferent;
 
     private String m_stringValue;
+
     private T m_value;
 
     /**
@@ -193,9 +194,6 @@ public class EditableAttribute<T extends Serializable> implements Attribute<T> {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return getId() + ":" + getValueAsString();

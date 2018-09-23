@@ -254,9 +254,6 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
         return validate(value) && m_validationPredicate.test(value);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String toString() {
         return getId() + ":" + getValueAsString();

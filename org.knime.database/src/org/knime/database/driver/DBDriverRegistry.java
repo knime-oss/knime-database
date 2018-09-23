@@ -678,7 +678,6 @@ public final class DBDriverRegistry {
 
     private void setReservedDriverAttributeEntryKeys(final Map<String, Map<String, Set<String>>> attributeEntryKeys) {
         m_reservedDriverAttributeEntryKeys = Objects.requireNonNull(attributeEntryKeys, "attributeEntryKeys");
-        m_reservedDriverAttributeEntryKeys.toString();
         LOGGER.debugWithFormat("Reserved driver attributes:%s", m_reservedDriverAttributeEntryKeys);
     }
 }

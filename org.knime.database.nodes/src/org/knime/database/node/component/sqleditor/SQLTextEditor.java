@@ -167,7 +167,9 @@ public class SQLTextEditor {
      * @param session the session to set
      */
     public void setDBSession(final DBSession session) {
-        m_previewFragmentPanel.setDBSession(session);
+        if (m_previewFragmentPanel != null) {
+            m_previewFragmentPanel.setDBSession(session);
+        }
     }
 
     /**
@@ -186,14 +188,18 @@ public class SQLTextEditor {
      * @param message the tooltip message
      */
     public void disableEvaluation(final String message) {
-        m_previewFragmentPanel.disableEvaluation(message);
+        if (m_previewFragmentPanel != null) {
+            m_previewFragmentPanel.disableEvaluation(message);
+        }
     }
 
     /**
      * Proxy method to enable the evaluation button and reset its tooltip.
      */
     public void enableEvaluation() {
-        m_previewFragmentPanel.enableEvaluation();
+        if (m_previewFragmentPanel != null) {
+            m_previewFragmentPanel.enableEvaluation();
+        }
     }
 
     private static RSyntaxTextArea createEditor() {

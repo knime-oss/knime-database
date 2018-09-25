@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.base.node.io.database.DBNodeModel;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
@@ -19,6 +18,7 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -112,23 +112,18 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
     }
 
     @Override
-    protected void saveSettingsTo(final NodeSettingsWO settings) {
+    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_config.saveSettingsForModel(settings);
     }
 
     @Override
-    protected void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadSettingsForModel(settings);
     }
 
     @Override
-    protected void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
-    }
-
-    @Override
-    protected void reset() {
-        // nothing to reset
     }
 
     private void pushFlowVariables(final String schema, final String tableName) {

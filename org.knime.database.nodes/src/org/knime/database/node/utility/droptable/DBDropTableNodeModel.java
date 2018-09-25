@@ -51,7 +51,6 @@ package org.knime.database.node.utility.droptable;
 import java.sql.SQLException;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.knime.base.node.io.database.DBNodeModel;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -62,6 +61,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.util.PortSpecHelper;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -120,22 +120,17 @@ public class DBDropTableNodeModel extends DBNodeModel {
     }
 
     @Override
-    protected void saveSettingsTo(final NodeSettingsWO settings) {
+    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_config.saveSettingsTo(settings);
     }
 
     @Override
-    protected void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
     }
 
     @Override
-    protected void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);
-    }
-
-    @Override
-    protected void reset() {
-        // nothing to reset
     }
 }

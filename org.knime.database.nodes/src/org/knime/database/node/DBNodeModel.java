@@ -65,7 +65,7 @@ import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.VariableContext;
 
 /**
- * Abstract class that all db nodes shold extend.
+ * Abstract class that all db nodes should extend.
  *
  * @author Tobias Koetter, KNIME
  */

@@ -16,13 +16,11 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.mysql.agent.metadata;
+package org.knime.database.extension.sqlite.agent;
 
 import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
@@ -35,35 +33,27 @@ import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
- * MySQL database metadata reader.
+ * SQLite database metadata reader.
  * 
  * @author Viktor Buria
  */
-public class MySQLDBMetadataReader extends DefaultDBMetadataReader {
+public class SQLiteDBMetadataReader extends DefaultDBMetadataReader {
 
     /**
-     * Constructs a {@link MySQLDBMetadataReader} object.
+     * Constructs a {@link SQLiteDBMetadataReader} object.
      * 
      * @param connectionProvider the connection supplier
-     * @param dialect the {@link DBSQLDialect} to use for statement creation
+     * @param dialect the {@link DBSQLDialect} to use for statement creation.
      */
-    public MySQLDBMetadataReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
+    public SQLiteDBMetadataReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
         super(connectionProvider, dialect);
     }
 
     @Override
     public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
-            final DatabaseMetaData dbMetaData = connection.getMetaData();
-            final List<DBSchema> schemas = new ArrayList<>();
-            try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
-                while (rsCatalogs.next()) {
-                    final String catalog = rsCatalogs.getString("TABLE_CAT");
-                    final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, catalog, null);
-                    schemas.add(new DefaultDBSchema(catalog, columnContainers));
-                }
-            }
-            return schemas;
+            final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, null, null);
+            return Arrays.asList(new DefaultDBSchema("default", columnContainers));
         }
     }
 

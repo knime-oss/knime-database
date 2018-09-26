@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.sqlite.agent.operation;
+package org.knime.database.extension.sqlite.agent;
 
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.operation.DBSetOperation;

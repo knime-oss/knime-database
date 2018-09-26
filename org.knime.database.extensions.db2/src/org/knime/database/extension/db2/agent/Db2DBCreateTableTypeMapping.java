@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.postgres.agent.ddl;
+package org.knime.database.extension.db2.agent;
 
 import java.sql.JDBCType;
 
@@ -24,17 +24,17 @@ import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 
 /**
- * PostgreSQL implementation of the {@link DBCreateTableTypeMapping} interface.
+ * IMB Db2 implementation of the {@link DBCreateTableTypeMapping} interface.
  *
  * @author Mor Kalla
  */
-public class PostgresDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class Db2DBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
 
     /**
-     * Constructs a {@link PostgresDBCreateTableTypeMapping}.
+     * Constructs a {@link Db2DBCreateTableTypeMapping}.
      */
-    public PostgresDBCreateTableTypeMapping() {
-        addType(JDBCType.DOUBLE, "double precision");
+    public Db2DBCreateTableTypeMapping() {
+        addType(JDBCType.BOOLEAN, "smallint");
     }
 
 }

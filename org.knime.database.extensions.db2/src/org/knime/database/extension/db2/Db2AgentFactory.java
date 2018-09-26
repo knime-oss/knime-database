@@ -26,8 +26,8 @@ import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.extension.db2.agent.ddl.Db2DBCreateTableTypeMapping;
-import org.knime.database.extension.db2.agent.sampling.Db2DBSampling;
+import org.knime.database.extension.db2.agent.Db2DBCreateTableTypeMapping;
+import org.knime.database.extension.db2.agent.Db2DBSampling;
 import org.knime.database.session.DBSession;
 
 /**

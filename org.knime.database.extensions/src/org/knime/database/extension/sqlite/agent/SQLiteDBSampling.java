@@ -44,61 +44,37 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 30, 2018 (Gal_Rubinstein): created
+ *   May 29, 2018 (mor_kalla): created
  */
-package org.knime.database.extension.sqlite.agent.writer;
+package org.knime.database.extension.sqlite.agent;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
-
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.DBDataObject;
-import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.agent.writer.impl.DefaultDBWriter;
-import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.SQLPart;
+import org.knime.database.SQLQuery;
+import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.session.DBSession;
-import org.knime.database.util.closeable.AutoRollback;
-import org.knime.database.util.closeable.AutoSetAutoCommit;
 
 /**
- * SQLite specific {@link DBWriter}.
+ * SQLite specific implementation of {@link DBSampling}.
  *
- * @author Gal Rubinstein
+ * @author Mor Kalla
  */
-public class SQLiteDBWriter extends DefaultDBWriter {
-
-    private final ConnectionProvider m_connectionProvider;
-
-    private final DBSQLDialect m_dialect;
+public class SQLiteDBSampling extends DefaultDBSampling {
 
     /**
-     * Constructor for {@link SQLiteDBWriter}.
+     * Constructs a SQLiteDBSampling object.
      *
-     * @param session Current session.
+     * @param session the {@link DBSession} object
      */
-    public SQLiteDBWriter(final DBSession session) {
-        super(session.getConnectionProvider(), session.getAttributeValues(), session.getDialect());
-        m_dialect = session.getDialect();
-        m_connectionProvider = session.getConnectionProvider();
+    public SQLiteDBSampling(final DBSession session) {
+        super(session);
     }
 
     @Override
-    public void insertAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
-        final DBDataObject source) throws CanceledExecutionException, SQLException {
-        final String insert =
-            String.format("INSERT INTO %s %s", m_dialect.createFullName(table), source.getQuery().getQuery());
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
-                Statement statement = connection.createStatement();
-                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                AutoRollback autoRollback = new AutoRollback(connection)) {
-            executionMonitor.checkCanceled();
-            statement.execute(insert);
-            autoRollback.commit();
-        }
+    public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
+        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
+        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
+            + " ORDER BY RANDOM() LIMIT " + count);
     }
 
 }

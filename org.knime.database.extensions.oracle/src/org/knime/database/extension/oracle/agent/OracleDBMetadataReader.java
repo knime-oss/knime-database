@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle.agent.metadata;
+package org.knime.database.extension.oracle.agent;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;

@@ -46,40 +46,38 @@
  * History
  *   May 29, 2018 (mor_kalla): created
  */
-package org.knime.database.extension.oracle.agent.sampling;
+package org.knime.database.extension.mssql.agent;
 
-import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.session.DBSession;
 
 /**
- * Oracle specific implementation of {@link DBSampling}.
+ * MSSQL specific implementation of {@link DBSampling}.
  *
  * @author Mor Kalla
  */
-public class OracleDBSampling extends DefaultDBSampling {
+public class MSSQLServerDBSampling extends DefaultDBSampling {
 
     /**
-     * Constructs a OracleDBSampling object.
+     * Constructs a MSSQLServerDBSampling object.
      *
      * @param session the {@link DBSession} object
      */
-    public OracleDBSampling(final DBSession session) {
+    public MSSQLServerDBSampling(final DBSession session) {
         super(session);
     }
 
     @Override
-    public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
-            + " WHERE rownum <= " + count);
+    protected SQLQuery getLimitQuery(final SQLQuery query, final long count) {
+        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) " + getTempTableName());
     }
 
     @Override
-    public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        return getLimitQuery(new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count);
+    protected SQLQuery getRandomQuery(final SQLQuery query, final long count) {
+        return new SQLQuery(
+            "SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) " + getTempTableName() + " ORDER BY NEWID()");
     }
 
 }

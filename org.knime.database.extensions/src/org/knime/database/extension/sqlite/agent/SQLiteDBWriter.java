@@ -44,59 +44,61 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   May 29, 2018 (mor_kalla): created
+ *   Jul 30, 2018 (Gal_Rubinstein): created
  */
-package org.knime.database.extension.db2.agent.sampling;
+package org.knime.database.extension.sqlite.agent;
 
-import org.knime.database.SQLQuery;
-import org.knime.database.agent.sampling.DBSampling;
-import org.knime.database.agent.sampling.impl.DefaultDBSampling;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.DBDataObject;
+import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
+import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.DBSession;
+import org.knime.database.util.closeable.AutoRollback;
+import org.knime.database.util.closeable.AutoSetAutoCommit;
 
 /**
- * Db2 specific implementation of {@link DBSampling}.
+ * SQLite specific {@link DBWriter}.
  *
- * @author Mor Kalla
+ * @author Gal Rubinstein
  */
-public class Db2DBSampling extends DefaultDBSampling {
+public class SQLiteDBWriter extends DefaultDBWriter {
+
+    private final ConnectionProvider m_connectionProvider;
+
+    private final DBSQLDialect m_dialect;
 
     /**
-     * Constructs a {@link Db2DBSampling} object.
+     * Constructor for {@link SQLiteDBWriter}.
      *
-     * @param session the {@link DBSession} object
+     * @param session Current session.
      */
-    public Db2DBSampling(final DBSession session) {
-        super(session);
+    public SQLiteDBWriter(final DBSession session) {
+        super(session.getConnectionProvider(), session.getAttributeValues(), session.getDialect());
+        m_dialect = session.getDialect();
+        m_connectionProvider = session.getConnectionProvider();
     }
 
     @Override
-    public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
-        return new SQLQuery(queryString + " FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    @Override
-    public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
-        return new SQLQuery(queryString + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    @Override
-    public SQLQuery getRandomQueryWithSeed(final SQLQuery query, final long count, final long seed) {
-        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
-        return new SQLQuery(queryString + " ORDER BY rand(" + seed + ") FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    private static String appendBracketsForLimitedQuery(final String query) {
-        return useBrackets(query) ? "(" + query + ")" : query;
-    }
-
-    private static boolean useBrackets(final String query) {
-        return isLimitedQuery(query);
-    }
-
-    private static boolean isLimitedQuery(final String query) {
-        return query.contains("FETCH FIRST");
+    public void insertAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
+        final DBDataObject source) throws CanceledExecutionException, SQLException {
+        final String insert =
+            String.format("INSERT INTO %s %s", m_dialect.createFullName(table), source.getQuery().getQuery());
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
+                Statement statement = connection.createStatement();
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                AutoRollback autoRollback = new AutoRollback(connection)) {
+            executionMonitor.checkCanceled();
+            statement.execute(insert);
+            autoRollback.commit();
+        }
     }
 
 }

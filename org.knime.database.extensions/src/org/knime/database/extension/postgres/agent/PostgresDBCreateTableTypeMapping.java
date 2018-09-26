@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle.agent.ddl;
+package org.knime.database.extension.postgres.agent;
 
 import java.sql.JDBCType;
 
@@ -24,20 +24,17 @@ import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 
 /**
- * Oracle implementation of the {@link DBCreateTableTypeMapping} interface.
+ * PostgreSQL implementation of the {@link DBCreateTableTypeMapping} interface.
  *
  * @author Mor Kalla
  */
-public class OracleDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class PostgresDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
 
     /**
-     * Constructs a {@link OracleDBCreateTableTypeMapping}.
+     * Constructs a {@link PostgresDBCreateTableTypeMapping}.
      */
-    public OracleDBCreateTableTypeMapping() {
-        addType(JDBCType.BOOLEAN, "number(1)");
+    public PostgresDBCreateTableTypeMapping() {
         addType(JDBCType.DOUBLE, "double precision");
-        addType(JDBCType.TIME, "timestamp");
-        addType(JDBCType.NUMERIC, "number(18)");
     }
 
 }

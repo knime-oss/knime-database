@@ -46,7 +46,7 @@
  * History
  *   May 29, 2018 (mor_kalla): created
  */
-package org.knime.database.extension.mysql.agent.sampling;
+package org.knime.database.extension.h2.agent;
 
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
@@ -55,33 +55,26 @@ import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.session.DBSession;
 
 /**
- * MySQL specific implementation of {@link DBSampling}.
+ * H2 specific implementation of {@link DBSampling}.
  *
  * @author Mor Kalla
  */
-public class MySQLDBSampling extends DefaultDBSampling {
+public class H2DBSampling extends DefaultDBSampling {
 
     /**
-     * Constructs a MySQLDBSampling object.
+     * Constructs a H2DBSampling object.
      *
      * @param session the {@link DBSession} object
      */
-    public MySQLDBSampling(final DBSession session) {
+    public H2DBSampling(final DBSession session) {
         super(session);
     }
 
     @Override
-    public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
+    protected SQLQuery getRandomQuery(final SQLQuery query, final long count) {
         final SQLPart selectPart = getDialect().dataManipulation().selectAll();
         return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
-            + " ORDER BY RAND() LIMIT " + count);
-    }
-
-    @Override
-    public SQLQuery getRandomQueryWithSeed(final SQLQuery query, final long count, final long seed) {
-        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
-            + " ORDER BY RAND(" + seed + ") LIMIT " + count);
+            + " ORDER BY RANDOM() LIMIT " + count);
     }
 
 }

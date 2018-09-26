@@ -25,9 +25,10 @@ import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.agent.sampling.impl.MySQLDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.mysql.agent.metadata.MySQLDBMetadataReader;
+import org.knime.database.extension.mysql.agent.sampling.MySQLDBSampling;
 import org.knime.database.session.DBSession;
 
 /**

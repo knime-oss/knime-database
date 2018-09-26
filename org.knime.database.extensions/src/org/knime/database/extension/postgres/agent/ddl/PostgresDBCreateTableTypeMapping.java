@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.postgres;
+package org.knime.database.extension.postgres.agent.ddl;
 
 import java.sql.JDBCType;
 

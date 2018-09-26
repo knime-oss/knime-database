@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.mysql;
+package org.knime.database.extension.mysql.agent.metadata;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;

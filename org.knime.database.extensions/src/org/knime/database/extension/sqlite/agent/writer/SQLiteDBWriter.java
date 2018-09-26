@@ -46,7 +46,7 @@
  * History
  *   Jul 30, 2018 (Gal_Rubinstein): created
  */
-package org.knime.database.agent.writer.impl;
+package org.knime.database.extension.sqlite.agent.writer;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -56,6 +56,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;

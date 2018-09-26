@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle;
+package org.knime.database.extension.db2.agent.ddl;
 
 import java.sql.JDBCType;
 
@@ -24,20 +24,17 @@ import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 
 /**
- * Oracle implementation of the {@link DBCreateTableTypeMapping} interface.
+ * IMB Db2 implementation of the {@link DBCreateTableTypeMapping} interface.
  *
  * @author Mor Kalla
  */
-public class OracleDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class Db2DBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
 
     /**
-     * Constructs a {@link OracleDBCreateTableTypeMapping}.
+     * Constructs a {@link Db2DBCreateTableTypeMapping}.
      */
-    public OracleDBCreateTableTypeMapping() {
-        addType(JDBCType.BOOLEAN, "number(1)");
-        addType(JDBCType.DOUBLE, "double precision");
-        addType(JDBCType.TIME, "timestamp");
-        addType(JDBCType.NUMERIC, "number(18)");
+    public Db2DBCreateTableTypeMapping() {
+        addType(JDBCType.BOOLEAN, "smallint");
     }
 
 }

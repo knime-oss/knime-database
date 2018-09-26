@@ -65,6 +65,7 @@ Export-Package: org.knime.core.node.rowfilter,
  org.knime.database.session,
  org.knime.database.session.impl,
  org.knime.database.util,
+ org.knime.database.util.closeable,
  org.knime.datatype.mapping
 Require-Bundle: org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)",
  org.knime.base;bundle-version="[3.6.0,4.0.0)",

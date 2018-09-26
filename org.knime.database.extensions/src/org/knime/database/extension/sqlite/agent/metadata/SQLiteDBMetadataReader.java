@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.sqlite;
+package org.knime.database.extension.sqlite.agent.metadata;
 
 import java.sql.Connection;
 import java.sql.SQLException;

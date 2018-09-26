@@ -46,11 +46,12 @@
  * History
  *   May 29, 2018 (mor_kalla): created
  */
-package org.knime.database.agent.sampling.impl;
+package org.knime.database.extension.sqlite.agent.sampling;
 
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.session.DBSession;
 
 /**

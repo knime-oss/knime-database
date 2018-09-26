@@ -24,9 +24,9 @@ import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.agent.sampling.impl.MSSQLServerDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.mssql.agent.sampling.MSSQLServerDBSampling;
 import org.knime.database.session.DBSession;
 
 /**

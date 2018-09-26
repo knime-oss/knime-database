@@ -25,9 +25,11 @@ import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.agent.sampling.impl.OracleDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.oracle.agent.ddl.OracleDBCreateTableTypeMapping;
+import org.knime.database.extension.oracle.agent.metadata.OracleDBMetadataReader;
+import org.knime.database.extension.oracle.agent.sampling.OracleDBSampling;
 import org.knime.database.session.DBSession;
 
 /**

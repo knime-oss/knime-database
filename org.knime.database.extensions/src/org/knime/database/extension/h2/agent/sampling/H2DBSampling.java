@@ -46,56 +46,35 @@
  * History
  *   May 29, 2018 (mor_kalla): created
  */
-package org.knime.database.agent.sampling.impl;
+package org.knime.database.extension.h2.agent.sampling;
 
+import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.session.DBSession;
 
 /**
- * Db2 specific implementation of {@link DBSampling}.
+ * H2 specific implementation of {@link DBSampling}.
  *
  * @author Mor Kalla
  */
-public class Db2DBSampling extends DefaultDBSampling {
+public class H2DBSampling extends DefaultDBSampling {
 
     /**
-     * Constructs a {@link Db2DBSampling} object.
+     * Constructs a H2DBSampling object.
      *
      * @param session the {@link DBSession} object
      */
-    public Db2DBSampling(final DBSession session) {
+    public H2DBSampling(final DBSession session) {
         super(session);
     }
 
     @Override
-    public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
-        return new SQLQuery(queryString + " FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    @Override
-    public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
-        return new SQLQuery(queryString + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    @Override
-    public SQLQuery getRandomQueryWithSeed(final SQLQuery query, final long count, final long seed) {
-        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
-        return new SQLQuery(queryString + " ORDER BY rand(" + seed + ") FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    private static String appendBracketsForLimitedQuery(final String query) {
-        return useBrackets(query) ? "(" + query + ")" : query;
-    }
-
-    private static boolean useBrackets(final String query) {
-        return isLimitedQuery(query);
-    }
-
-    private static boolean isLimitedQuery(final String query) {
-        return query.contains("FETCH FIRST");
+    protected SQLQuery getRandomQuery(final SQLQuery query, final long count) {
+        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
+        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
+            + " ORDER BY RANDOM() LIMIT " + count);
     }
 
 }

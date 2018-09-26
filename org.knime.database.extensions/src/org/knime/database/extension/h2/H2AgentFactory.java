@@ -54,9 +54,9 @@ import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.agent.sampling.impl.H2DBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.h2.agent.sampling.H2DBSampling;
 
 /**
  * {@linkplain DBAgentFactory Agent factory} for the H2 database.

@@ -24,12 +24,14 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.agent.sampling.impl.SQLiteDBSampling;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
-import org.knime.database.agent.writer.impl.SQLiteDBWriter;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.sqlite.agent.metadata.SQLiteDBMetadataReader;
+import org.knime.database.extension.sqlite.agent.operation.SQLiteDBSetOperation;
+import org.knime.database.extension.sqlite.agent.sampling.SQLiteDBSampling;
+import org.knime.database.extension.sqlite.agent.writer.SQLiteDBWriter;
 import org.knime.database.session.DBSession;
 
 /**

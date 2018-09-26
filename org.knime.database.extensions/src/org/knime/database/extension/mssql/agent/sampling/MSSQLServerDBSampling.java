@@ -46,34 +46,38 @@
  * History
  *   May 29, 2018 (mor_kalla): created
  */
-package org.knime.database.agent.sampling.impl;
+package org.knime.database.extension.mssql.agent.sampling;
 
-import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.session.DBSession;
 
 /**
- * Postgres specific implementation of {@link DBSampling}.
+ * MSSQL specific implementation of {@link DBSampling}.
  *
  * @author Mor Kalla
  */
-public class PostgresDBSampling extends DefaultDBSampling {
+public class MSSQLServerDBSampling extends DefaultDBSampling {
 
     /**
-     * Constructs a PostgresDBSampling object.
+     * Constructs a MSSQLServerDBSampling object.
      *
      * @param session the {@link DBSession} object
      */
-    public PostgresDBSampling(final DBSession session) {
+    public MSSQLServerDBSampling(final DBSession session) {
         super(session);
     }
 
     @Override
-    public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
-            + " ORDER BY RANDOM() LIMIT " + count);
+    protected SQLQuery getLimitQuery(final SQLQuery query, final long count) {
+        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) " + getTempTableName());
+    }
+
+    @Override
+    protected SQLQuery getRandomQuery(final SQLQuery query, final long count) {
+        return new SQLQuery(
+            "SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) " + getTempTableName() + " ORDER BY NEWID()");
     }
 
 }

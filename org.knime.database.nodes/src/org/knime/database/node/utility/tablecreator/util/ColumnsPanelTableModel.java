@@ -48,6 +48,9 @@ package org.knime.database.node.utility.tablecreator.util;
 
 import java.util.List;
 
+import org.knime.core.data.DataColumnSpecCreator;
+import org.knime.core.data.DataType;
+
 /**
  * Table model for columns panel.
  *
@@ -84,10 +87,10 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
                 elem.setColumnName(value.toString());
                 break;
             case ColumnElement.COLUMN_IDX_COLUMN_TYPE:
-                elem.setSqlType((SQLTypeUI) value);
+                elem.setSqlType((SQLTypeUI)value);
                 break;
             case ColumnElement.COLUMN_IDX_NOT_NULL:
-                elem.setNotNull((Boolean) value);
+                elem.setNotNull((Boolean)value);
                 break;
             default:
                 break;
@@ -104,7 +107,13 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
         final ColumnElement elem = (ColumnElement)getElement(rowIndex);
         switch (columnIndex) {
             case ColumnElement.COLUMN_IDX_COLUMN_NAME:
-                return elem.getColumnName();
+                final String name = elem.getColumnName();
+                final DataType type = elem.getType();
+                if (m_config.useDynamicSettings() && type != null) {
+                    return new DataColumnSpecCreator(name, type).createSpec();
+                } else {
+                    return name;
+                }
             case ColumnElement.COLUMN_IDX_COLUMN_TYPE:
                 return elem.getSqlType().toString();
             case ColumnElement.COLUMN_IDX_NOT_NULL:

@@ -129,6 +129,7 @@ public class ColumnsPanel extends AbstractTablePanel {
 
         // Adapts column "Column Name"
         columnModel.getColumn(ColumnElement.COLUMN_IDX_COLUMN_NAME).setCellEditor(new NameCellEditor());
+        columnModel.getColumn(ColumnElement.COLUMN_IDX_COLUMN_NAME).setCellRenderer(new ColumnNameCellRenderer());
 
         // Adapts column "Not Null"
         columnModel.getColumn(ColumnElement.COLUMN_IDX_NOT_NULL).setMinWidth(NOT_NULL_SIZE);

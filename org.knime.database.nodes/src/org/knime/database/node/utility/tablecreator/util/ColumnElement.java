@@ -46,6 +46,7 @@
  */
 package org.knime.database.node.utility.tablecreator.util;
 
+import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -87,6 +88,8 @@ class ColumnElement extends SQLTypeHolderElement {
 
     private boolean m_notNull;
 
+    private DataType m_type;
+
     /**
      * Creates a new instance of ColumnElement with default null value.
      *
@@ -105,9 +108,23 @@ class ColumnElement extends SQLTypeHolderElement {
      * @param notNull true if the column cannot be null, otherwise false
      */
     ColumnElement(final String name, final SQLTypeUI sqlType, final boolean notNull) {
+        this(name, null, sqlType, notNull);
+    }
+
+    /**
+     * Creates a new instance of ColumnElement with an Icon. This should be used only while use dynamic settings option
+     * is enabled.
+     *
+     * @param name name of the column
+     * @param type the type for the column used only while dynamic settings
+     * @param sqlType SQL data type of the column
+     * @param notNull true if the column cannot be null, otherwise false
+     */
+    ColumnElement(final String name, final DataType type, final SQLTypeUI sqlType, final boolean notNull) {
         super(DEFAULT_PREFIX, sqlType);
         m_columnName = name;
         m_notNull = notNull;
+        m_type = type;
     }
 
     /**
@@ -162,6 +179,15 @@ class ColumnElement extends SQLTypeHolderElement {
      */
     DBColumn getDBColumn() {
         return new DBColumn(m_columnName, getSqlType().toString(), m_notNull);
+    }
+
+    /**
+     * Gets the type for the column name from dynamic settings.
+     *
+     * @return the icon the icon for the type
+     */
+    public DataType getType() {
+        return m_type;
     }
 
     /**

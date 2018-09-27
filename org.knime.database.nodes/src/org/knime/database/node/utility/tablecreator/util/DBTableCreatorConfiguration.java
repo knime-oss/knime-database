@@ -626,7 +626,7 @@ public class DBTableCreatorConfiguration {
                 sqlType = new SQLTypeUI(type, sqlTypeString);
             }
 
-            final ColumnElement elem = new ColumnElement(name, sqlType, notNull);
+            final ColumnElement elem = new ColumnElement(name, colSpec.getType(), sqlType, notNull);
             columnElements.add(elem);
         }
 

@@ -83,7 +83,7 @@ public class ProductionPathCellValue implements Serializable {
         m_productionPath = Objects.requireNonNull(productionPath, "productionPath");
         final JavaToDataCellConverterFactory<?> converterFactory = productionPath.m_converterFactory;
         m_text = "\u2192 " + converterFactory.getSourceType().getSimpleName() + " \u2192 "
-            + converterFactory.getDestinationType().getName();
+            + converterFactory.getDestinationType().toString();
     }
 
     /**

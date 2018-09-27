@@ -80,7 +80,7 @@ public class DataTypeCellValue implements Serializable {
      */
     public DataTypeCellValue(final DataType dataType) {
         m_dataType = Objects.requireNonNull(dataType, "dataType");
-        m_text = dataType.getName();
+        m_text = dataType.toString();
     }
 
     /**

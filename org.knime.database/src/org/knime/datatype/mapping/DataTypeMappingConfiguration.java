@@ -267,7 +267,7 @@ public class DataTypeMappingConfiguration<X> {
          * @param knimeType the object that represents the KNIME type to map to.
          */
         Rule(final X externalType, final Class<?> intermediateType, final DataType knimeType) {
-            ensureKnimeToExternal();
+            ensureExternalToKnime();
             m_externalType = Objects.requireNonNull(externalType, "externalType");
             m_intermediateType = Objects.requireNonNull(intermediateType, "intermediateType");
             m_knimeType = Objects.requireNonNull(knimeType, "knimeType");
@@ -401,14 +401,14 @@ public class DataTypeMappingConfiguration<X> {
 
         private boolean isApplicableTo(final String columnName, final X externalType, final DataType knimeType) {
             ensureExternalToKnime();
-            return (m_columnName == null ? externalType == m_externalType : isApplicableToColumnName(columnName))
+            return (m_columnName == null ? externalType.equals(m_externalType) : isApplicableToColumnName(columnName))
                 && (knimeType == null || knimeType == m_knimeType);
         }
 
         private boolean isApplicableTo(final String columnName, final DataType knimeType, final X externalType) {
             ensureKnimeToExternal();
             return (m_columnName == null ? knimeType == m_knimeType : isApplicableToColumnName(columnName))
-                && (externalType == null || externalType == m_externalType);
+                && (externalType == null || externalType.equals(m_externalType));
         }
 
         private boolean isApplicableToColumnName(final String columnName) {

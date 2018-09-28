@@ -50,9 +50,11 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.sql.SQLType;
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -63,6 +65,7 @@ import javax.swing.JTabbedPane;
 
 import org.knime.base.data.aggregation.dialogutil.column.AggregationColumnPanel;
 import org.knime.base.node.preproc.groupby.ColumnNamePolicy;
+import org.knime.base.node.preproc.pivot.Pivot2NodeModel.ColNameOption;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataValue;
 import org.knime.core.node.InvalidSettingsException;
@@ -79,6 +82,7 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
+import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -218,9 +222,19 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         c.gridy = 0;
         c.anchor = GridBagConstraints.FIRST_LINE_START;
         c.fill = GridBagConstraints.NONE;
-        final DialogComponentStringSelection colNamePolicy = new DialogComponentStringSelection(
-            m_config.getColumnNamePolicy(), "Column naming:", ColumnNamePolicy.getPolicyLabels());
+
+        final DialogComponentStringSelection colNamePolicy =
+            new DialogComponentStringSelection(m_config.getColumnNamePolicy(), "Column name:",
+                Arrays.stream(ColNameOption.values())
+                    .map(val -> val.toString())
+                    .collect(Collectors.toList())
+            );
         panel.add(colNamePolicy.getComponentPanel(), c);
+
+        c.gridx++;
+        final DialogComponentStringSelection aggregationNamePolicy = new DialogComponentStringSelection(
+            m_config.getAggregationNamePolicy(), "Aggregation name:", ColumnNamePolicy.getPolicyLabels());
+        panel.add(aggregationNamePolicy.getComponentPanel(), c);
         return panel;
     }
 
@@ -298,11 +312,33 @@ final class DBPivotNodeDialog extends NodeDialogPane {
             throw new InvalidSettingsException(invalidInclPivotCols.size() + " invalid pivot columns found.");
         }
 
-        final ColumnNamePolicy columnNamePolicy =
-            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
+        final ColumnNamePolicy aggregationNamePolicy =
+            ColumnNamePolicy.getPolicy4Label(m_config.getAggregationNamePolicy().getStringValue());
+        if (aggregationNamePolicy == null) {
+            throw new InvalidSettingsException("Invalid aggregation name policy");
+        }
+
+        final ColNameOption columnNamePolicy = ColNameOption.getEnum(m_config.getColumnNamePolicy().getStringValue());
         if (columnNamePolicy == null) {
             throw new InvalidSettingsException("Invalid column name policy");
         }
+
         m_aggregationPanel.validate();
+
+        if (aggregationNamePolicy == ColumnNamePolicy.KEEP_ORIGINAL_NAME && hasAggregationColumnDuplication()) {
+            throw new InvalidSettingsException("The \'" + ColumnNamePolicy.KEEP_ORIGINAL_NAME.getLabel()
+                + "\' aggregation naming option solely supports the selection of a distinct aggregation columns.");
+        }
+
+        if (columnNamePolicy == ColNameOption.PIV_ONLY && m_aggregationPanel.getNumberOfRows() > 1) {
+            throw new InvalidSettingsException("The \'" + ColNameOption.PIV_ONLY.toString()
+                + "\' column naming option solely supports the selection of a single aggregation method.");
+        }
+    }
+
+    private boolean hasAggregationColumnDuplication() {
+        final List<DBColumnAggregationFunctionRow> functions = m_aggregationPanel.getSelectedFunctions();
+        final long distinctColumnSize = functions.stream().map(c -> c.getColumnSpec().getName()).distinct().count();
+        return functions.size() != distinctColumnSize;
     }
 }

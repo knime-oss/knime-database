@@ -176,6 +176,24 @@ public class DBColumnAggregationFunctionPanel extends AbstractDBAggregationPanel
     }
 
     /**
+     * Gets the number of selected aggregation functions.
+     *
+     * @return the number of selected aggregation functions
+     */
+    public int getNumberOfRows() {
+        return getTableModel().getRows().size();
+    }
+
+    /**
+     * Gets the selected aggregation functions.
+     *
+     * @return the selected aggregation functions
+     */
+    public List<DBColumnAggregationFunctionRow> getSelectedFunctions() {
+        return getTableModel().getRows();
+    }
+
+    /**
      * Synchronizes the available aggregation column list and the selected columns.
      *
      * @param excludeColNames the name of all columns that should be excluded from the aggregation panel

@@ -57,6 +57,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.knime.base.node.preproc.pivot.Pivot2NodeModel.ColNameOption;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataRow;
@@ -145,6 +146,19 @@ final class DBPivotNodeModel extends DBNodeModel {
         final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
         final DBSession session = dbSpec.getDBSession();
 
+        updateAggregationFunctions2Use(tableSpec, session);
+
+        DBDataPortObjectSpec resultSpec;
+        try {
+            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor());
+        } catch (CanceledExecutionException e) {
+            resultSpec = null;
+        }
+        return new PortObjectSpec[]{resultSpec};
+    }
+
+    private void updateAggregationFunctions2Use(final DataTableSpec tableSpec, final DBSession session)
+        throws InvalidSettingsException {
         final DBAggregationFunctionProvider functionProvider =
             new DBAggregationFunctionProvider(session.getAggregationFunctions());
 
@@ -178,17 +192,10 @@ final class DBPivotNodeModel extends DBNodeModel {
         }
 
         errorHandling(invalidColAggrs);
-
-        DBDataPortObjectSpec resultSpec;
-        try {
-            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor());
-        } catch (CanceledExecutionException e) {
-            resultSpec = null;
-        }
-        return new PortObjectSpec[]{resultSpec};
     }
 
-    private void validateAggregationFunction(final AggregationFunction function) throws InvalidSettingsException {
+    private static void validateAggregationFunction(final AggregationFunction function)
+        throws InvalidSettingsException {
         if (function instanceof InvalidAggregationFunction) {
             throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
         }
@@ -241,16 +248,17 @@ final class DBPivotNodeModel extends DBNodeModel {
         final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
 
-        final ColumnNamePolicy columnNamePolicy =
-            ColumnNamePolicy.getPolicy4Label(m_config.getColumnNamePolicy().getStringValue());
-        final PivotParameters pivotParameters =
-            new PivotParameters(sqlQuery, groupByColumns, pivotElements, aggregationValues, (columnName, function,
-                pivotValues) -> createColumnName(columnName, function, pivotValues, columnNamePolicy));
+        final ColNameOption columnNamePolicy = ColNameOption.getEnum(m_config.getColumnNamePolicy().getStringValue());
+        final ColumnNamePolicy aggregationNamePolicy =
+            ColumnNamePolicy.getPolicy4Label(m_config.getAggregationNamePolicy().getStringValue());
+        final PivotParameters pivotParameters = new PivotParameters(sqlQuery, groupByColumns, pivotElements,
+            aggregationValues, (columnName, function, pivotValues) -> createColumnName(columnName, function,
+                pivotValues, aggregationNamePolicy, columnNamePolicy));
 
         return session.getDialect().dataManipulation().createPivotStatement(pivotParameters);
     }
 
-    private void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
+    private static void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
         throws CanceledExecutionException {
         exec.setProgress(progress, message);
         exec.checkCanceled();
@@ -286,7 +294,7 @@ final class DBPivotNodeModel extends DBNodeModel {
         return pivotElements;
     }
 
-    private Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
+    private static Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
         final SQLQuery valueQuery, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
@@ -342,20 +350,28 @@ final class DBPivotNodeModel extends DBNodeModel {
         settings.copyTo(m_settings);
     }
 
-    private String createColumnName(final String columnName, final DBAggregationFunction function,
-        final List<Object> pivotValues, final ColumnNamePolicy columnNamePolicy) {
+    private static String createColumnName(final String columnName, final DBAggregationFunction function,
+        final List<Object> pivotValues, final ColumnNamePolicy aggregationNamePolicy,
+        final ColNameOption columnNamePolicy) {
         final String values = pivotValues.stream().map(value -> value == null ? "?" : value).map(Object::toString)
             .collect(Collectors.joining("_"));
+        final String aggregationName = getAggregationName(columnName, function, aggregationNamePolicy);
+
+        return columnNamePolicy.apply(values, aggregationName);
+    }
+
+    private static String getAggregationName(final String columnName, final DBAggregationFunction function,
+        final ColumnNamePolicy aggregationNamePolicy) {
         final String method = function.getColumnName();
-        switch (columnNamePolicy) {
+        switch (aggregationNamePolicy) {
             case KEEP_ORIGINAL_NAME:
-                return values + "+" + columnName;
+                return columnName;
             case AGGREGATION_METHOD_COLUMN_NAME:
-                return values + "+" + method + "(" + columnName + ")";
+                return method + "(" + columnName + ")";
             case COLUMN_NAME_AGGREGATION_METHOD:
-                return values + "+" + columnName + " (" + method + ")";
+                return columnName + " (" + method + ")";
             default:
-                throw new IllegalStateException("Unhandled column naming policy: " + columnNamePolicy);
+                throw new IllegalStateException("Unhandled aggregation naming policy: " + aggregationNamePolicy);
         }
     }
 }

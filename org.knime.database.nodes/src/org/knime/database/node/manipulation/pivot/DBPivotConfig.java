@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.manipulation.pivot;
 
+import org.knime.base.node.preproc.pivot.Pivot2NodeModel.ColNameOption;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -68,8 +69,11 @@ public class DBPivotConfig implements DBNodeConfig {
 
     private final SettingsModelFilterString m_pivotCols = new SettingsModelFilterString("pivotColumns");
 
+    private final SettingsModelString m_aggregationNamePolicy =
+        new SettingsModelString("aggregationNamePolicy", ColumnNamePolicy.getDefault().getLabel());
+
     private final SettingsModelString m_columnNamePolicy =
-        new SettingsModelString("columnNamePolicy", ColumnNamePolicy.getDefault().getLabel());
+        new SettingsModelString("columnNamePolicy", ColNameOption.PIV_FIRST_AGG_LAST.toString());
 
     /**
      * @return the groupByCols
@@ -83,6 +87,13 @@ public class DBPivotConfig implements DBNodeConfig {
      */
     public SettingsModelFilterString getPivotCols() {
         return m_pivotCols;
+    }
+
+    /**
+     * @return the aggregationNamePolicy
+     */
+    public SettingsModelString getAggregationNamePolicy() {
+        return m_aggregationNamePolicy;
     }
 
     /**
@@ -107,6 +118,7 @@ public class DBPivotConfig implements DBNodeConfig {
      */
     public void loadValidatedSettingsForDialog(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_columnNamePolicy.loadSettingsFrom(settings);
+        m_aggregationNamePolicy.loadSettingsFrom(settings);
     }
 
     @Override
@@ -123,6 +135,7 @@ public class DBPivotConfig implements DBNodeConfig {
      */
     public void saveSettingsForDialog(final NodeSettingsWO settings) {
         m_columnNamePolicy.saveSettingsTo(settings);
+        m_aggregationNamePolicy.saveSettingsTo(settings);
     }
 
     @Override
@@ -130,13 +143,22 @@ public class DBPivotConfig implements DBNodeConfig {
         m_groupByCols.validateSettings(settings);
         m_pivotCols.validateSettings(settings);
 
-        final SettingsModelString cloneSettings =
+        final SettingsModelString cloneColumnNamePolicy =
             (SettingsModelString)m_columnNamePolicy.createCloneWithValidatedValue(settings);
 
-        final String label = (cloneSettings).getStringValue();
-        if (ColumnNamePolicy.getPolicy4Label(label) == null) {
+        String label = cloneColumnNamePolicy.getStringValue();
+        if (ColNameOption.getEnum(label) == null) {
             throw new InvalidSettingsException("Invalid column name policy");
         }
+
+        final SettingsModelString cloneaggregationNamePolicy =
+            (SettingsModelString)m_aggregationNamePolicy.createCloneWithValidatedValue(settings);
+
+        label = cloneaggregationNamePolicy.getStringValue();
+        if (ColumnNamePolicy.getPolicy4Label(label) == null) {
+            throw new InvalidSettingsException("Invalid aggregation name policy");
+        }
+
     }
 
 }

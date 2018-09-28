@@ -21,23 +21,26 @@ package org.knime.database.functional;
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeThat;
 
 import java.sql.ResultSet;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.Test;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -81,7 +84,6 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
-    @SuppressWarnings("boxing")
     @Test
     public void canCreateTableWithPrimaryKey() throws Exception {
         // given
@@ -108,14 +110,16 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
             // then
             Assert.assertThat(getValidator().hasTable(tableWithPK), is(TRUE));
 
-            final Map<DBType, String> expectPKNames = new HashMap<>();
-            expectPKNames.put(MySQL.DB_TYPE, "primary");
-
             getValidator().verifyMetadata(metadata -> {
                 try (ResultSet rs = metadata.getPrimaryKeys(null, null, tableWithPK)) {
                     assertThat(rs.next(), is(TRUE));
-                    assertThat(rs.getString(DBValidator.PK_NAME).toLowerCase(),
-                        is(expectPKNames.getOrDefault(getType(), "pk01")));
+                    final String pkey = rs.getString(DBValidator.PK_NAME).toLowerCase();
+                    if (MSAccess.DB_TYPE.equals(getType())) {
+                        assertTrue("PK_NAME " + pkey + " is invalid",
+                            "pk01".equals(pkey) || pkey.startsWith("sys_pk_"));
+                    } else {
+                        assertThat(pkey, equalTo(MySQL.DB_TYPE.equals(getType()) ? "primary" : "pk01"));
+                    }
                     assertThat(rs.getString(DBValidator.TABLE_NAME).toLowerCase(), is(tableWithPK));
                     assertThat(rs.getString(DBValidator.COLUMN_NAME).toLowerCase(), is("userid"));
                     assertThat(rs.next(), is(FALSE));
@@ -127,6 +131,9 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
     @Test
     public void canCreateTemporaryTable() throws Exception {
+        //As of version 4.0.4, UCanAccess does not support temporary table
+        assumeThat(getType(), not(equalTo(MSAccess.DB_TYPE)));
+
         // given
         final String tempTable = "temp_table";
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
@@ -190,6 +197,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
+            final DBSQLDialect dialect = session.getDialect();
+
             final String oldUserTable = "old_user_table";
             final String newUserTable = "new_user_table";
 
@@ -210,12 +219,12 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final DefaultDBTable newTable = new DefaultDBTable(newUserTable, "");
 
-            final String queryString =
-                MySQL.DB_TYPE.equals(getType()) ? "SELECT `userid`, `username` FROM `" + oldUserTable + "`"
-                    : "SELECT \"userid\", \"username\" FROM \"" + oldUserTable + "\"";
+            final String queryString = "SELECT " + dialect.delimit("userid") + ", " + dialect.delimit("username")
+                + " FROM " + dialect.delimit(oldUserTable);
 
             final SQLQuery query = new SQLQuery(queryString);
 
+            // when
             structureManipulator.createTableAsSelect(executionMonitor, newTable, query);
 
             // then

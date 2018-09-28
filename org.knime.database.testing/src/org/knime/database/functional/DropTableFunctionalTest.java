@@ -73,7 +73,8 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     }
 
     private CreateTableParameters createTableParameters(final DefaultDBTable table) {
-        final DBColumn[] dbColumns = new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
+        final DBColumn[] dbColumns =
+            new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
         return CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
     }

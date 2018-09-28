@@ -53,6 +53,7 @@ import static org.knime.database.node.connector.ConnectorMessages.IN_MEMORY_DATA
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
 
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -98,6 +99,8 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
 
     private final String m_historyPrefix;
 
+    private final boolean m_enableInMemory;
+
     /**
      * GridBag constraints object used for laying the panel out.
      */
@@ -107,13 +110,27 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
      * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}.
      *
      * @param historyPrefix the prefix for the history record IDs
+     * @param enableInMemory enable or disable the in memory database functionalities
      */
-    public DatabaseFileLocationPanel(final String historyPrefix) {
+    public DatabaseFileLocationPanel(final String historyPrefix, final boolean enableInMemory) {
         super(new GridBagLayout());
+
+        m_enableInMemory = enableInMemory;
 
         m_historyPrefix = historyPrefix;
 
-        m_inMemoryDatabase = new StringHistoryPanel(historyPrefix + "_inMemoryDatabase");
+        m_inMemoryDatabase = enableInMemory ? new StringHistoryPanel(historyPrefix + "_inMemoryDatabase") : null;
+
+    }
+
+    /**
+     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}. this constructor enables in memory
+     * database selection.
+     *
+     * @param historyPrefix the prefix for the history record IDs
+     */
+    public DatabaseFileLocationPanel(final String historyPrefix) {
+        this(historyPrefix, true);
     }
 
     /**
@@ -125,8 +142,9 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
         m_dbFile = new FilesHistoryPanel(pathModel, m_historyPrefix + "_path", LocationValidation.None, "");
 
         setupPanel(TITLE);
-
-        registerConnectionTabListeners();
+        if (m_enableInMemory) {
+            registerConnectionTabListeners();
+        }
     }
 
     /**
@@ -141,42 +159,47 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
     private void setupPanel(final String title) {
         setBorder(BorderFactory.createTitledBorder(title));
 
-        final ButtonGroup bg = new ButtonGroup();
-        bg.add(m_inMemoryButton);
-        bg.add(m_dbFileButton);
-
-        m_gbc.anchor = GridBagConstraints.LINE_START;
-        // line: Database File
-        m_gbc.gridy = 0;
-        m_gbc.gridx = 0;
-        m_gbc.gridwidth = 1;
-        m_gbc.ipadx = 0;
-        m_gbc.weightx = 0;
-        m_gbc.insets = INSETS_LABEL;
-        m_gbc.fill = GridBagConstraints.NONE;
-        add(m_dbFileButton, m_gbc);
-        m_gbc.gridx = 1;
-        m_gbc.gridwidth = 1;
-        m_gbc.weightx = 1;
-        m_gbc.insets = INSETS_FIELD;
-        m_gbc.fill = GridBagConstraints.HORIZONTAL;
-        add(m_dbFile, m_gbc);
-        // line: In-memory database name
-        m_gbc.gridy++;
-        m_gbc.gridx = 0;
-        m_gbc.gridwidth = 1;
-        m_gbc.ipadx = 0;
-        m_gbc.weightx = 0;
-        m_gbc.insets = INSETS_LABEL;
-        m_gbc.fill = GridBagConstraints.NONE;
-        add(m_inMemoryButton, m_gbc);
-        m_gbc.gridx = 1;
-        m_gbc.gridwidth = 1;
-        m_gbc.weightx = 1;
-        m_gbc.insets = new Insets(INSETS_FIELD.top, INSETS_FIELD.left + 5, INSETS_FIELD.bottom, INSETS_FIELD.right + 5);
-        m_gbc.fill = GridBagConstraints.HORIZONTAL;
-        m_inMemoryDatabase.setPreferredSize(m_dbFile.getPreferredSize());
-        add(m_inMemoryDatabase, m_gbc);
+        if (m_enableInMemory) {
+            final ButtonGroup bg = new ButtonGroup();
+            bg.add(m_inMemoryButton);
+            bg.add(m_dbFileButton);
+            m_gbc.anchor = GridBagConstraints.LINE_START;
+            // line: Database File
+            m_gbc.gridy = 0;
+            m_gbc.gridx = 0;
+            m_gbc.gridwidth = 1;
+            m_gbc.ipadx = 0;
+            m_gbc.weightx = 0;
+            m_gbc.insets = INSETS_LABEL;
+            m_gbc.fill = GridBagConstraints.NONE;
+            add(m_dbFileButton, m_gbc);
+            m_gbc.gridx = 1;
+            m_gbc.gridwidth = 1;
+            m_gbc.weightx = 1;
+            m_gbc.insets = INSETS_FIELD;
+            m_gbc.fill = GridBagConstraints.HORIZONTAL;
+            add(m_dbFile, m_gbc);
+            // line: In-memory database name
+            m_gbc.gridy++;
+            m_gbc.gridx = 0;
+            m_gbc.gridwidth = 1;
+            m_gbc.ipadx = 0;
+            m_gbc.weightx = 0;
+            m_gbc.insets = INSETS_LABEL;
+            m_gbc.fill = GridBagConstraints.NONE;
+            add(m_inMemoryButton, m_gbc);
+            m_gbc.gridx = 1;
+            m_gbc.gridwidth = 1;
+            m_gbc.weightx = 1;
+            m_gbc.insets =
+                new Insets(INSETS_FIELD.top, INSETS_FIELD.left + 5, INSETS_FIELD.bottom, INSETS_FIELD.right + 5);
+            m_gbc.fill = GridBagConstraints.HORIZONTAL;
+            m_inMemoryDatabase.setPreferredSize(m_dbFile.getPreferredSize());
+            add(m_inMemoryDatabase, m_gbc);
+        } else {
+            setLayout(new FlowLayout());
+            add(m_dbFile);
+        }
     }
 
     //********************** Action Listeners **********************
@@ -192,9 +215,10 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
 
         m_dbFileButton.setSelected(useFile);
         m_dbFile.setEnabled(useFile);
-
-        m_inMemoryButton.setSelected(!useFile);
-        m_inMemoryDatabase.setEnabled(!useFile);
+        if (m_enableInMemory) {
+            m_inMemoryButton.setSelected(!useFile);
+            m_inMemoryDatabase.setEnabled(!useFile);
+        }
     }
 
     //********************** Save / Load Settings **********************
@@ -209,28 +233,32 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
 
         final String path = StringUtils.trim(m_dbFile.getSelectedFile());
 
-        final String inMemoryDatabase = StringUtils.trim(m_inMemoryDatabase.getSelectedString());
+        final String inMemoryDatabase =
+            m_enableInMemory ? StringUtils.trim(m_inMemoryDatabase.getSelectedString()) : null;
 
         final DBLocationType location;
-        if (m_dbFileButton.isSelected()) {
+        if (!m_enableInMemory || m_dbFileButton.isSelected()) {
 
             if (StringUtils.isEmpty(path)) {
                 throw new InvalidSettingsException(DATABASE_PATH_IS_NOT_DEFINED);
             }
             location = DBLocationType.FILE;
-        } else {
+        } else if (m_enableInMemory && m_inMemoryButton.isSelected()) {
 
             if (StringUtils.isEmpty(inMemoryDatabase)) {
                 throw new InvalidSettingsException(IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
             }
             location = DBLocationType.IN_MEMORY;
+        } else {
+            location = DBLocationType.FILE;
         }
 
         settings.setLocation(location);
 
         settings.setPath(path);
-
-        settings.setInMemoryDatabase(inMemoryDatabase);
+        if (m_enableInMemory) {
+            settings.setInMemoryDatabase(inMemoryDatabase);
+        }
     }
 
     /**
@@ -245,7 +273,8 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
         switchDatabaseLocation(settings.getLocation());
 
         HistoryPanelHelper.setFilePathToFilesHistoryPanel(m_dbFile, settings.getPath());
-
-        HistoryPanelHelper.setValueToStringHistoryPanel(m_inMemoryDatabase, settings.getInMemoryDatabase());
+        if (m_enableInMemory) {
+            HistoryPanelHelper.setValueToStringHistoryPanel(m_inMemoryDatabase, settings.getInMemoryDatabase());
+        }
     }
 }

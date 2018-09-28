@@ -33,6 +33,8 @@ import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.db2.dialect.Db2DBSQLDialect;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
+import org.knime.database.extension.msaccess.MSAccess;
+import org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.extension.mysql.MySQL;
@@ -45,6 +47,7 @@ import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect;
 import org.knime.database.testing.framework.db.DB2Database;
 import org.knime.database.testing.framework.db.H2Database;
+import org.knime.database.testing.framework.db.MSAccessDatabase;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
 import org.knime.database.testing.framework.db.MySQLDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase;
@@ -91,6 +94,9 @@ public final class DatabaseRegistry {
             }
             if (isEnabled(SQLite.DB_TYPE)) {
                 databases.add(SQLiteDatabase.builder(SQLiteDBSQLDialect.ID, "SQLite").build());
+            }
+            if (isEnabled(MSAccess.DB_TYPE)) {
+                databases.add(MSAccessDatabase.builder(MSAccessDBSQLDialect.ID, "msaccess").build());
             }
             if (!isInMemoryOnly()) {
                 if (isEnabled(MySQL.DB_TYPE)) {

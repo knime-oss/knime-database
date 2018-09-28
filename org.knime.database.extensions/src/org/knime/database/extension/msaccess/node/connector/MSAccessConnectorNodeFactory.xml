@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode icon="access_connector.png" type="Source"
+    xmlns="http://knime.org/node/v2.10"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10">
+    <name>Microsoft Access Connector</name>
+    <shortDescription>Create a database connection to Microsoft Access.</shortDescription>
+    <fullDescription>
+        <intro>
+            This node creates a connection to a Microsoft Access database file via
+            its JDBC driver. You need to provide the path to the
+            database file.
+            No username and password are required for MS-Access databases.
+            <br />
+        </intro>
+        <tab name="Connection settings">
+            <option name="Database Dialect">
+                Choose the registered database dialect here.
+            </option>
+            <option name="Driver Name">
+                Choose the registered database driver here.
+                Additional drivers can be registered via KNIME's preference 
+                page "KNIME -> Databases (Labs)".
+            </option>
+            <option name="File">
+                The path to the MSAccess database file.
+            </option>
+            
+        </tab>
+        <tab name="JDBC Parameters">
+            <option name="">
+                <p>
+                    This tab allows you to explicitly define the JDBC driver properties.
+                </p>
+                <p><i>
+                When dealing with large databases it is necessary to set the JDBC "memory" property to "false".
+                </i></p>                
+                For more information about the supported driver properties see the 
+                    <a href="http://ucanaccess.sourceforge.net/site.html">UCanAccess JDBC driver documentation</a>.
+            </option>
+        </tab>
+        <tab name="Advanced">
+            <option name="">
+                <p>
+                    This tab allows you to explicitly define the KNIME's Database Framework
+                    properties.
+                </p>
+            </option>
+        </tab>
+    </fullDescription>
+    <ports>
+        <outPort index="0" name="Database Connection">Database Connection</outPort>
+    </ports>
+</knimeNode>

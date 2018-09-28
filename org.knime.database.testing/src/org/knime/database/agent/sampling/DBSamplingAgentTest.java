@@ -29,10 +29,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DBWriterTestHelper;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -69,7 +69,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
 
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, true, 3, 5, false, null, false, 0, false);
@@ -105,7 +105,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, true, 30, 5, false, null, false, 0, false);
 
@@ -140,7 +140,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, false, 3, 22, false, null, false, 0, false);
 
@@ -175,7 +175,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, true, 5, 5, false, null, false, 0, true);
 
@@ -206,7 +206,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, false, 5, 22, false, null, true, 123456, true);
 
@@ -237,7 +237,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, false, 5, 22, false, null, true, 123456, true);
 
@@ -264,7 +264,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, false, 5, 35, true, "username", false, 0);
 
@@ -285,8 +285,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private static String getBaseQuery(final DBType type) {
-        return type == MySQL.DB_TYPE ? "SELECT * FROM `users`" : "SELECT * FROM \"users\"";
+    private static String getBaseQuery(final DBSQLDialect dialect) {
+        return "SELECT * FROM " + dialect.delimit("users");
     }
 
     @Test
@@ -303,7 +303,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
 
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, true, 100, 5, false, null, false, 0, false);
@@ -333,7 +333,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
 
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, false, 100, 0, false, null, false, 0, false);
@@ -366,7 +366,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
 
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, true, 100, 0, true, "username", false, 0, false);
@@ -399,7 +399,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
 
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, true, 0, 0, true, "username", false, 0, false);
@@ -432,7 +432,7 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDialect()));
 
             final DBSamplingParameters parameters =
                 new DBSamplingParameters(query, false, 0, 50, true, "username", false, 0, false);

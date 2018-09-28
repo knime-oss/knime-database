@@ -40,6 +40,8 @@ import org.knime.database.testing.framework.AbstractTest;
 
 @SuppressWarnings("javadoc")
 public class DBTypeRegistryTest extends AbstractTest {
+    
+    
     @Rule
     public ExpectedException m_expectedException = ExpectedException.none();
 
@@ -48,10 +50,10 @@ public class DBTypeRegistryTest extends AbstractTest {
         // when
         final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
         // then
-        assertThat(dbTypes, hasSize(8));
+        assertThat(dbTypes, hasSize(9));
         final Set<String> dbTypeIds = dbTypes.stream().map(DBType::getId).collect(Collectors.toSet());
-        assertThat(dbTypeIds,
-            containsInAnyOrder("default", "h2", "mssqlserver", "mysql", "postgres", "sqlite", "db2", "oracle"));
+        assertThat(dbTypeIds, containsInAnyOrder("default", "h2", "mssqlserver", "mysql", "postgres", "sqlite", "db2",
+            "oracle", "msaccess"));
     }
 
     @Test
@@ -109,7 +111,8 @@ public class DBTypeRegistryTest extends AbstractTest {
     @Test
     public void shouldThrowException_whenAskedForUnregisteredWithRegisteredId() {
         m_expectedException.expect(IllegalArgumentException.class);
-        m_expectedException.expectMessage(is("id has already been registered. Use getRegisteredDBType to acquire the corresponding DBType object: postgres"));
+        m_expectedException.expectMessage(is(
+            "id has already been registered. Use getRegisteredDBType to acquire the corresponding DBType object: postgres"));
         // when
         DBTypeRegistry.getInstance().getUnregisteredDBType("postgres");
     }

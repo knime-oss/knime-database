@@ -6,6 +6,7 @@
 
    <extension point="org.knime.database.DatabaseType">
       <DatabaseType id="h2" name="H2"/>
+      <DatabaseType id="msaccess" name="Microsoft Access"/>
       <DatabaseType id="mssqlserver" name="Microsoft SQL Server"/>
       <DatabaseType id="mysql" name="MySQL"/>
       <DatabaseType id="postgres" name="PostgreSQL"/>
@@ -77,7 +78,19 @@
             dbTypes="mssqlserver"
             factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
             interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
-           
+      <!-- MS Access -->
+      <Agent
+            dbTypes="msaccess"
+            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
+            interface="org.knime.database.agent.binning.DBBinner"/>
+      <Agent
+            dbTypes="msaccess"
+            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="msaccess"
+            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/> 
    </extension>
 
    <!-- Dialects -->
@@ -88,6 +101,7 @@
       <SQLDialect dbTypes="mysql" factory="org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="postgres" factory="org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="sqlite" factory="org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="msaccess" factory="org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect$Factory"/>
    </extension>
 
    <!-- Drivers  -->
@@ -101,6 +115,8 @@
       <Driver locator="org.knime.database.extension.mysql.driver.MySQL5DriverLocator"/>
       <!-- MySQL 8 -->
       <Driver locator="org.knime.database.extension.mysql.driver.MySQL8DriverLocator"/>
+      <!-- MS Access -->
+      <Driver locator="org.knime.database.extension.msaccess.MSAccessDriverLocator"/>
       <!-- Postgres -->
       <Driver locator="org.knime.database.extension.postgres.PostgresDriverLocator"/>
       <!-- MSSQL Server -->
@@ -300,6 +316,11 @@
       <node
             category-path="/labs/db/connector"
             deprecated="false"
+            factory-class="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeFactory">
+      </node>
+      <node
+            category-path="/labs/db/connector"
+            deprecated="false"
             factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteConnectorNodeFactory">
       </node>
    </extension>
@@ -327,5 +348,14 @@
          </FileExtension>
       </FileExtensionMapping>
    </extension>
-
+   <extension
+           point="org.knime.workbench.repository.registeredFileExtensions">
+      <FileExtensionMapping
+              NodeFactory="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeFactory">
+         <FileExtension
+                 extension=".mdb"/>
+         <FileExtension 
+                 extension=".accdb"/>
+      </FileExtensionMapping>
+   </extension>
 </plugin>

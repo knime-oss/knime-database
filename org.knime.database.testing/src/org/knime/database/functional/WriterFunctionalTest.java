@@ -4,7 +4,9 @@ import static org.knime.database.TestResources.DB_WRITER_NO_CAT_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
+import java.sql.JDBCType;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -20,10 +22,14 @@ import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.LongCell;
+import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
@@ -41,7 +47,9 @@ import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
@@ -53,6 +61,7 @@ import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  *
@@ -101,13 +110,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             final Map<Integer, List<String>> readedData =
-                readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
             // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
+            if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())
+                    || MSAccess.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
                 Assert.assertThat(userNameColumnData,
@@ -152,13 +162,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             final Map<Integer, List<String>> readedData =
-                readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
             // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
+            if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())
+                || MSAccess.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
                 Assert.assertThat(userNameColumnData,
@@ -232,7 +243,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             final Map<Integer, List<String>> readedData =
-                readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
             // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
@@ -272,7 +283,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                 readedData = readData(session, executionMonitor,
                     "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
             } else {
-                readedData = readData(session, executionMonitor, "SELECT \"userid\", \"username\" FROM \"user1\"");
+                readedData = readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
             }
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
@@ -329,7 +340,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         };
 
         return dbReader.readTable(function, executionMonitor, sqlQuery,
-            DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
+            createOutputDataTypeMappingConfiguration(DBTypeMappingRegistry.getInstance()));
     }
 
     private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
@@ -341,6 +352,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final DefaultRowInput rowInput = new DefaultRowInput(dataTableSpec, dataRowList);
 
         return new ExecuteParameters(rowInput);
+    }
+
+    private static String createSelectColumnsQuery(final DBSQLDialect dialect) {
+        return String.format("SELECT %s, %s FROM %s", dialect.delimit("userid"), dialect.delimit("username"),
+            dialect.delimit("user1"));
     }
 
     private static class ExecuteParameters {
@@ -363,6 +379,16 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return m_rowInput;
         }
 
+    }
+
+    private DataTypeMappingConfiguration<SQLType>
+        createOutputDataTypeMappingConfiguration(final DBTypeMappingRegistry typeMappingRegistry) {
+        //AP-10372: it seams that UCanAccess crates a SMALLINT column instead of an INTEGER one
+        return MSAccess.DB_TYPE.equals(getType())
+            ? DBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
+                new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
+                new Pair<>(JDBCType.SMALLINT, IntCell.TYPE))
+            : typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
     }
 
 }

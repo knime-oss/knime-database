@@ -88,7 +88,7 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Steve"));
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
@@ -120,7 +120,7 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "John"));
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -153,7 +153,7 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
             Assert.assertThat(actualRowNumbers, Matchers.is(2));
         }
     }
@@ -186,9 +186,16 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
             Assert.assertThat(actualRowNumbers, Matchers.is(3));
         }
     }
 
+    private static String createUsernameColumn(final CloseableDBSession session) {
+        return session.getDialect().delimit("username");
+    }
+
+    private static String createUsernameWhere(final CloseableDBSession session, final String username) {
+        return String.format("WHERE %s = '%s'", createUsernameColumn(session), username);
+    }
 }

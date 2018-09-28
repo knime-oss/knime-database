@@ -67,8 +67,12 @@ import org.knime.database.session.DBSession;
  * Implementation of {@link DBBinner} for databases which support 'CASE'.
  *
  * @author Mor Kalla
+ * @author Gal Rubinstein
  */
 public class CaseSupportedDBBinner extends DefaultDBBinner {
+
+
+    private final boolean m_useASOnCase;
 
     /**
      * Constructs a {@link CaseSupportedDBBinner} object.
@@ -77,6 +81,18 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
      */
     public CaseSupportedDBBinner(final DBSession session) {
         super(session);
+        m_useASOnCase = false;
+    }
+
+    /**
+     * Constructs a {@link CaseSupportedDBBinner} object.
+     *
+     * @param session the {@link DBSession} object.
+     * @param useASOnCase us <code>AS</code> keyword to alias the <code>CASE</code> statements.
+     */
+    public CaseSupportedDBBinner(final DBSession session, final boolean useASOnCase) {
+        super(session);
+        m_useASOnCase = useASOnCase;
     }
 
     @Override
@@ -127,7 +143,7 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
 
             appendCases(caseQuery, boundaries, boundariesOpen, naming, delimitedSelectedColumn);
 
-            caseQuery.append(" END) ");
+            caseQuery.append(m_useASOnCase ? " END) AS " : " END) ");
             caseQuery.append(append ? dialect.delimit(appendColumn) : delimitedSelectedColumn);
 
             counter++;

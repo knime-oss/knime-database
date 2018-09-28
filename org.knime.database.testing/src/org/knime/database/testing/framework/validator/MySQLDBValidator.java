@@ -42,8 +42,7 @@ public class MySQLDBValidator extends DefaultDBValidator {
     @Override
     public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
 
-        final String mySQLWhereClause = whereClause.replace("\"", "`");
-        final String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), mySQLWhereClause);
+        final String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), whereClause);
 
         try (Statement stmt = getConnection().createStatement(); ResultSet rs = stmt.executeQuery(query)) {
             int count = 0;

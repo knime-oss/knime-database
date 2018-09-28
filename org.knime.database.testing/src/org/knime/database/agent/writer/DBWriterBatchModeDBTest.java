@@ -98,7 +98,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='Steve'");
+            actualRowNumbers = getValidator().queryRowNumbers("users",
+                String.format("WHERE %s='Steve'", createUsernameColumn(session)));
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
@@ -129,9 +130,9 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(3));
-
-            actualRowNumbers =
-                getValidator().queryRowNumbers("users", "WHERE \"username\"='John' or \"username\"='Tiffany'");
+            final String usernameColumn = createUsernameColumn(session);
+            actualRowNumbers = getValidator().queryRowNumbers("users",
+                String.format("WHERE %s='John' or %s='Tiffany'", usernameColumn, usernameColumn));
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -163,7 +164,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(4));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\"='John'");
+            actualRowNumbers =
+                getValidator().queryRowNumbers("users", String.format(createUsernameWhere(session, "John")));
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -237,13 +239,13 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
             Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'William'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "William"));
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Emma'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Emma"));
             Assert.assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -276,10 +278,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
             Assert.assertThat(actualRowNumbers, Matchers.is(2));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Tiffany'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Tiffany"));
             Assert.assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
@@ -312,7 +314,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
             Assert.assertThat(actualRowNumbers, Matchers.is(3));
         }
     }
@@ -345,9 +347,17 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
             Assert.assertThat(actualRowNumbers, Matchers.is(6));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
             Assert.assertThat(actualRowNumbers, Matchers.is(2));
         }
+    }
+
+    private static String createUsernameColumn(final CloseableDBSession session) {
+        return session.getDialect().delimit("username");
+    }
+
+    private static String createUsernameWhere(final CloseableDBSession session, final String username) {
+        return String.format("WHERE %s = '%s'", createUsernameColumn(session), username);
     }
 
 }

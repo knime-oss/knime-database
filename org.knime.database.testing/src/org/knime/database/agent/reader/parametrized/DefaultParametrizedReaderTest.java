@@ -30,6 +30,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
+import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Collections;
@@ -45,11 +46,13 @@ import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
+import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
@@ -57,6 +60,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
@@ -152,7 +156,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             // when
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration(), query);
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry), query);
 
             // then
             final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
@@ -191,7 +195,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             // when
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration(), query);
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry), query);
 
             // then
             final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
@@ -231,7 +235,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             // when
             final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration(), query);
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry), query);
 
             // then
             final DataTableSpec dataTableSpec = outputConfig.getOutputDataSpec();
@@ -270,7 +274,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -325,7 +329,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -381,7 +385,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -439,7 +443,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -480,6 +484,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // Skip current test for the SQLite & MySQL databases due to lack of proper test-case.
         assumeThat(getType(), not(equalTo(SQLite.DB_TYPE)));
         assumeThat(getType(), not(equalTo(MySQL.DB_TYPE)));
+        assumeThat(getType(), not(equalTo(MSAccess.DB_TYPE)));
 
         // given
         m_expectedException.expect(new SQLRootExceptionMatcher());
@@ -507,7 +512,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -532,6 +537,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         assumeThat(getType(), not(equalTo(SQLite.DB_TYPE)));
         assumeThat(getType(), not(equalTo(MySQL.DB_TYPE)));
         assumeThat(getType(), not(equalTo(Postgres.DB_TYPE)));
+        assumeThat(getType(), not(equalTo(MSAccess.DB_TYPE)));
 
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
@@ -558,7 +564,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
-                typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
+                createOutputDataTypeMappingConfiguration(typeMappingRegistry);
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -603,6 +609,16 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             return ExceptionUtils.getRootCause(exc) instanceof SQLException;
         }
 
+    }
+
+    private DataTypeMappingConfiguration<SQLType>
+        createOutputDataTypeMappingConfiguration(final DBTypeMappingRegistry typeMappingRegistry) {
+        //AP-10372: it seams that UCanAccess crates a SMALLINT column instead of an INTEGER one
+        return MSAccess.DB_TYPE.equals(getType())
+            ? DBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
+                new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
+                new Pair<>(JDBCType.SMALLINT, IntCell.TYPE))
+            : typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
     }
 
 }

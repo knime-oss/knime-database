@@ -18,6 +18,10 @@
 
 package org.knime.database.agent.metadata;
 
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.not;
+import static org.junit.Assume.assumeThat;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLType;
@@ -39,6 +43,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
@@ -145,15 +150,13 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    public void canGetTableAndViewFromDatabaseSchema() throws Exception {
+    public void canGetTablesFromDatabaseSchema() throws Exception {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
-            final DefaultDBTable table = createTable(session, "user1");
-
-            createView(session, "user_view1", table);
+            createTable(session, "user0");
 
             // when
             final List<DBSchema> dbSchemas = metadataReader.getDBSchemas(EXECUTION_MONITOR);
@@ -169,11 +172,36 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             // has table "USER"
             final List<DBTable> tables = new ArrayList<>();
             dbSchema.getTables().forEach(t -> {
-                if ("USER1".equalsIgnoreCase(t.getName())) {
+                if ("USER0".equalsIgnoreCase(t.getName())) {
                     tables.add(t);
                 }
             });
             Assert.assertThat(tables, Matchers.hasSize(1));
+        }
+    }
+
+    @Test
+    public void canGetViewsFromDatabaseSchema() throws Exception {
+        //As of version 4.0.4, UCanAccess does not support views
+        assumeThat(getType(), not(equalTo(MSAccess.DB_TYPE)));
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            createView(session, "user_view1", createTable(session, "user1"));
+
+            // when
+            final List<DBSchema> dbSchemas = metadataReader.getDBSchemas(EXECUTION_MONITOR);
+
+            // then
+            final String schemaName = expectedSchemaName();
+
+            final DBSchema dbSchema = dbSchemas.stream()
+                .filter(schema -> schemaName.equals(schema.getName().toUpperCase())).findAny().orElse(null);
+
+            Assert.assertThat(dbSchema, Matchers.notNullValue());
 
             // has view "USER_VIEW"            
             final List<DBView> views = new ArrayList<>();
@@ -257,7 +285,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     private String expectedSchemaName() {
         final DBType type = getType();
         final String schemaName;
-        if (H2.DB_TYPE.equals(type) || Postgres.DB_TYPE.equals(type)) {
+        if (H2.DB_TYPE.equals(type) || Postgres.DB_TYPE.equals(type) || MSAccess.DB_TYPE.equals(type)) {
             schemaName = "PUBLIC";
 
         } else if (SQLite.DB_TYPE.equals(type)) {

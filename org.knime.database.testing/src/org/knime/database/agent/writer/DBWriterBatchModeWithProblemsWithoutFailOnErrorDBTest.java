@@ -34,6 +34,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
@@ -105,7 +106,8 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
 
             if (Postgres.DB_TYPE.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
-            } else if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())) {
+            } else if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())
+                || MSAccess.DB_TYPE.equals(getType())) {
                 Assert.assertThat(actualRowNumbers, Matchers.is(4));
             } else {
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
@@ -214,7 +216,8 @@ public class DBWriterBatchModeWithProblemsWithoutFailOnErrorDBTest extends Abstr
                 int actualRowNumbers = getValidator().queryRowNumbers("users", "");
                 Assert.assertThat(actualRowNumbers, Matchers.is(5));
 
-                actualRowNumbers = getValidator().queryRowNumbers("users", "WHERE \"username\" = 'Sarah'");
+                actualRowNumbers = getValidator().queryRowNumbers("users",
+                    "WHERE " + session.getDialect().delimit("username") + " = 'Sarah'");
                 Assert.assertThat(actualRowNumbers, Matchers.is(1));
                 throw e;
             }

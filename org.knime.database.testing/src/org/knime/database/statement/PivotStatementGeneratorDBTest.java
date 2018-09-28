@@ -143,7 +143,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
                 final int columnCount = metadata.getColumnCount();
 
                 assertThat(columnCount, CoreMatchers.is(7));
-                assertThat(metadata.getColumnLabel(3), CoreMatchers.is("WED+AVG(incomeamount)"));
+                assertThat(metadata.getColumnLabel(3), Matchers.equalToIgnoringCase("WED+AVG(incomeamount)"));
             }
         }
     }

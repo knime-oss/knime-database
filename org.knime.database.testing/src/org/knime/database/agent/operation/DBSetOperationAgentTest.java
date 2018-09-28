@@ -35,7 +35,6 @@ import org.junit.rules.ExpectedException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.DBSamplingParameters;
@@ -99,7 +98,7 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
 
-            final SQLQuery query = new SQLQuery(getBaseQuery(session.getDBType()));
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + session.getDialect().delimit("users2"));
 
             final SQLQuery samplingQuery = getSamplingQuery(session, query, executionMonitor, 3);
 
@@ -136,8 +135,8 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
 
-            final SQLQuery query =
-                getSamplingQuery(session, new SQLQuery(getBaseQuery(session.getDBType())), executionMonitor, 9);
+            final SQLQuery query = getSamplingQuery(session,
+                new SQLQuery("SELECT * FROM " + session.getDialect().delimit("users2")), executionMonitor, 9);
 
             final SQLQuery samplingQuery = getSamplingQuery(session, query, executionMonitor, 3);
 
@@ -157,10 +156,6 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
             Assert.assertThat(results[2][1], Matchers.is(6));
             Assert.assertThat(results[5][0], Matchers.is("Tiffany"));
         }
-    }
-
-    private static String getBaseQuery(final DBType type) {
-        return type == MySQL.DB_TYPE ? "SELECT * FROM `users2`" : "SELECT * FROM \"users2\"";
     }
 
     private static SQLQuery getSamplingQuery(final CloseableDBSession session, final SQLQuery query,

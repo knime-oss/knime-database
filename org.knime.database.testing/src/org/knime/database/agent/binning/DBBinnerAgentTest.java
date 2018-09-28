@@ -415,8 +415,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         final DBSession session) {
         DBType dbType = session.getDBType();
         if (!dbType.equals(Oracle.DB_TYPE)) {
-            return "SELECT " + delimitedGroupBy + ", COUNT(*) AS \"CNT\" FROM " + delimitedTable + "  GROUP BY "
-                + delimitedGroupBy;
+            return String.format("SELECT %s, COUNT(*) AS %s FROM %s GROUP BY %s", 
+                delimitedGroupBy, session.getDialect().delimit("CNT"), delimitedTable, delimitedGroupBy);
         }
         return "SELECT " + delimitedGroupBy + ", COUNT(*) FROM " + delimitedTable + "  GROUP BY " + delimitedGroupBy;
     }

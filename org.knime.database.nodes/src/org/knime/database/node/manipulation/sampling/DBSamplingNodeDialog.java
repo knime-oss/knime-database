@@ -103,7 +103,6 @@ public final class DBSamplingNodeDialog extends NodeDialogPane {
 
     private DialogComponentString m_seedValueComp;
 
-    private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
 
     private boolean m_supportsRandomSeed;
 
@@ -115,13 +114,14 @@ public final class DBSamplingNodeDialog extends NodeDialogPane {
         final JPanel samplingPanel = new JPanel(new GridBagLayout());
         final GridBagConstraints c = new GridBagConstraints();
 
-        final SettingsModelString countMethod = m_config.getCountMethod();
-        final SettingsModelString samplingMethod = m_config.getSamplingMethod();
-        final SettingsModelIntegerBounded absoluteCount = m_config.getAbsoluteCount();
-        final SettingsModelDoubleBounded relativeFraction = m_config.getRelativeFraction();
-        final SettingsModelString classColumnName = m_config.getClassColumnName();
-        final SettingsModelBoolean useSeed = m_config.getUseSeed();
-        final SettingsModelString seedValue = m_config.getSeedValue();
+        final DBSamplingNodeConfig config = new DBSamplingNodeConfig();
+        final SettingsModelString countMethod = config.getCountMethod();
+        final SettingsModelString samplingMethod = config.getSamplingMethod();
+        final SettingsModelIntegerBounded absoluteCount = config.getAbsoluteCount();
+        final SettingsModelDoubleBounded relativeFraction = config.getRelativeFraction();
+        final SettingsModelString classColumnName = config.getClassColumnName();
+        final SettingsModelBoolean useSeed = config.getUseSeed();
+        final SettingsModelString seedValue = config.getSeedValue();
 
         m_countComp = new DialogComponentButtonGroup(countMethod, null, true, CountMethod.values());
 
@@ -223,22 +223,24 @@ public final class DBSamplingNodeDialog extends NodeDialogPane {
         m_relativeComp.loadSettingsFrom(settings, dataSpec);
         m_samplingComp.loadSettingsFrom(settings, dataSpec);
         m_columnComp.loadSettingsFrom(settings, dataSpec);
+        m_useSeedComp.loadSettingsFrom(settings, dataSpec);
+        m_seedValueComp.loadSettingsFrom(settings, dataSpec);
 
         final DBSession session = dataPortObject.getDBSession();
-
+        final SettingsModelString samplingModel = (SettingsModelString)m_samplingComp.getModel();
         final boolean supportsRandom = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM);
         if (!supportsRandom) {
             m_samplingComp.setToolTipText("Connected database does not support random sampling");
-            m_config.getSamplingMethod().setStringValue(SamplingMethod.FIRST.getActionCommand());
+            samplingModel.setStringValue(SamplingMethod.FIRST.getActionCommand());
         } else {
             m_samplingComp.setToolTipText(null);
         }
-        m_config.getSamplingMethod().setEnabled(supportsRandom);
+        samplingModel.setEnabled(supportsRandom);
 
         m_supportsRandomSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED);
 
-        final SettingsModelBoolean useSeed = m_config.getUseSeed();
-        final SettingsModelString seedValue = m_config.getSeedValue();
+        final SettingsModelBoolean useSeed = (SettingsModelBoolean)m_useSeedComp.getModel();
+        final SettingsModelString seedValue = (SettingsModelString)m_seedValueComp.getModel();
 
         if (!m_supportsRandomSeed) {
             m_useSeedComp.setToolTipText("Connected database does not support random seed sampling");
@@ -249,7 +251,7 @@ public final class DBSamplingNodeDialog extends NodeDialogPane {
             m_seedValueComp.setToolTipText(null);
         }
 
-        final SamplingMethod selectedMethod = SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+        final SamplingMethod selectedMethod = SamplingMethod.getMethod(samplingModel.getStringValue());
 
         useSeed.setEnabled(m_supportsRandomSeed && isRandom(selectedMethod));
         seedValue.setEnabled(m_supportsRandomSeed && useSeed.getBooleanValue());

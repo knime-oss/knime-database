@@ -34,6 +34,7 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DBWriterTestHelper;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.extension.db2.Db2;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -185,14 +186,14 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
 
-            final int actualRowNumbers = getValidator().queryRowNumbers(samplingQuery.getQuery().toString());
+            final int actualRowNumbers = getValidator().queryRowNumbers(samplingQuery.getQuery());
             Assert.assertThat(actualRowNumbers, Matchers.is(5));
         }
     }
 
     @Test
     public void canSampling_withAbsoluteCount_andRandomSeed() throws Exception {
-        Assume.assumeTrue(getType() == MySQL.DB_TYPE || getType() == Db2.DB_TYPE);
+        Assume.assumeTrue(supportRandomSeeed());
 
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
@@ -216,16 +217,19 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
 
-            final int actualRowNumbers = getValidator().queryRowNumbers(samplingQuery.getQuery().toString());
-            Assert.assertThat(actualRowNumbers, Matchers.is(2));
+            final Object[][] result1 = getValidator().executeQuery(samplingQuery.getQuery(), null, "username");
+            Assert.assertThat(result1, Matchers.arrayWithSize(2));
+
+            final Object[][] result2 = getValidator().executeQuery(samplingQuery.getQuery(), null, "username");
+            Assert.assertThat(result2, Matchers.equalTo(result1));
         }
     }
 
     @Test
     public void failSampling_withAbsoluteCount_andRandomSeed() throws Exception {
-        // given
-        Assume.assumeFalse(getType() == MySQL.DB_TYPE || getType() == Db2.DB_TYPE);
+        Assume.assumeFalse(supportRandomSeeed());
 
+        // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
@@ -453,6 +457,10 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
             Assert.assertThat(results[3][1], Matchers.is(6));
 
         }
+    }
+
+    private boolean supportRandomSeeed() {
+        return getType() == MSAccess.DB_TYPE || getType() == MySQL.DB_TYPE || getType() == Db2.DB_TYPE;
     }
 
     private static Comparator<Object[]> getComparator() {

@@ -63,7 +63,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
@@ -84,7 +84,7 @@ public class DBTableSelectorPanel extends JPanel {
 
     private final JButton m_showButton;
 
-    private DBMetadataProvider m_dbMetadataProvider;
+    private DBMetadataReader m_dbMetadataReader;
 
     private final ExecutionMonitor m_executionMonitor;
 
@@ -95,14 +95,14 @@ public class DBTableSelectorPanel extends JPanel {
     /**
      * Constructor for the table selector panel
      *
-     * @param dbMetadataProvider the metadata provider
+     * @param metadataReader the metadata reader
      * @param borderLabel the label for this panel
      * @param buttonText text for dialog opening button
      * @param dialogTitle the title for dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      */
-    public DBTableSelectorPanel(final DBMetadataProvider dbMetadataProvider, final String borderLabel,
+    public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
         final SelectedColumnContainerFilter selectedElementFilter) {
 
@@ -110,7 +110,7 @@ public class DBTableSelectorPanel extends JPanel {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
 
-        m_dbMetadataProvider = dbMetadataProvider;
+        m_dbMetadataReader = metadataReader;
         m_executionMonitor = new ExecutionMonitor();
 
         m_tableField = new JTextField(25);
@@ -152,8 +152,8 @@ public class DBTableSelectorPanel extends JPanel {
         selectedElementFilter.setSchema(m_schemaField.getText());
         selectedElementFilter.setTable(m_tableField.getText());
 
-        if (m_dialog == null || m_metadataProviderUpdated || !m_dbMetadataProvider.getMetadata().isPresent()) {
-            m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataProvider, dialogTitle,
+        if (m_dialog == null || m_metadataProviderUpdated || !m_dbMetadataReader.getMetadata().isPresent()) {
+            m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataReader, dialogTitle,
                 selectionFilter, selectedElementFilter, m_executionMonitor);
             m_dialog.addWindowListener(new WindowAdapter() {
                 @Override
@@ -220,13 +220,13 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     /**
-     * Update the metadata provider
+     * Update the metadata reader
      *
-     * @param dbMetadataProvider
+     * @param dbMetadataReader
      */
-    public void updateMetadataProvider(final DBMetadataProvider dbMetadataProvider) {
-        m_dbMetadataProvider = dbMetadataProvider;
-        if (m_dbMetadataProvider == null) {
+    public void updateMetadataReader(final DBMetadataReader dbMetadataReader) {
+        m_dbMetadataReader = dbMetadataReader;
+        if (m_dbMetadataReader == null) {
             disableShowButton();
         } else {
             enableShowButton();

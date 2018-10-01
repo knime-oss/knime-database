@@ -174,7 +174,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
                 new DBBinnerParameters(query, new String[]{"userid"}, new String[]{"username"}, inSpec, pmmlPortObject);
 
             //when
-            final SQLQuery binnerQuery = binnerAgent.createBinnerStatement(params);
+            final SQLQuery binnerQuery = binnerAgent.createBinnerQuery(params);
 
             //then
             final Object[][] results =
@@ -218,7 +218,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
                 new DBBinnerParameters(query, new String[]{"userid"}, new String[]{"username"}, inSpec, pmmlPortObject);
 
             //when
-            final SQLQuery binnerQuery = binnerAgent.createBinnerStatement(params);
+            final SQLQuery binnerQuery = binnerAgent.createBinnerQuery(params);
 
             //then
 
@@ -282,7 +282,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             }
 
             //when
-            final SQLQuery binnerQuery = binnerAgent.createBinnerStatement(params);
+            final SQLQuery binnerQuery = binnerAgent.createBinnerQuery(params);
 
             //then
 
@@ -348,7 +348,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             }
 
             //when
-            final SQLQuery binnerQuery = binnerAgent.createBinnerStatement(params);
+            final SQLQuery binnerQuery = binnerAgent.createBinnerQuery(params);
 
             //then
 
@@ -402,7 +402,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
                 new DBBinnerParameters(query, new String[]{"userid"}, new String[]{"username"}, inSpec, pmmlPortObject);
 
             //when
-            final SQLQuery binnerQuery = binnerAgent.createBinnerStatement(params);
+            final SQLQuery binnerQuery = binnerAgent.createBinnerQuery(params);
             final Object[][] queryResults =
                 getValidator().executeQuery(binnerQuery.toString(), null, "username", "userid", "userid_binned");
 

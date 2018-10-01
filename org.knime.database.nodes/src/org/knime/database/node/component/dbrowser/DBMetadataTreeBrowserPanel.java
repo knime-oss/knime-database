@@ -84,7 +84,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.util.SharedIcons;
 import org.knime.core.util.SwingWorkerWithContext;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
@@ -127,7 +127,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private final DefaultMutableTreeNode m_root = new DefaultMutableTreeNode(createDBObject("ROOT"));
 
-    private DBMetadataProvider m_metadataProvider;
+    private DBMetadataReader m_metadataReader;
 
     private final JTextArea m_infoMessage = initializeInfoMessage();
 
@@ -175,29 +175,29 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
      * Constructor for the metadata tree browser.
      *
      * @param executionMonitor the execution monitor
-     * @param metadataProvider the metadata provider, could be null
+     * @param metadataReader the metadata reader, could be null
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param selectionHandler the consumer function to handle a selected database object
      */
-    public DBMetadataTreeBrowserPanel(final ExecutionMonitor executionMonitor,
-        final DBMetadataProvider metadataProvider, final SelectionFilter selectionFilter,
-        final SelectedElementFilter selectedElementFilter, final Consumer<DBObject> selectionHandler) {
+    public DBMetadataTreeBrowserPanel(final ExecutionMonitor executionMonitor, final DBMetadataReader metadataReader,
+        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
+        final Consumer<DBObject> selectionHandler) {
 
         super(new BorderLayout());
         m_executionMonitor = Objects.requireNonNull(executionMonitor, "executionMonitor");
         m_selectionFilter = Objects.requireNonNull(selectionFilter, "selectionFilter");
         m_selectedElementFilter = Objects.requireNonNull(selectedElementFilter, "selectedElementFilter");
         m_selectionHandler = Objects.requireNonNull(selectionHandler, "selectionHandler");
-        m_metadataProvider = metadataProvider;
+        m_metadataReader = metadataReader;
 
         m_tree = createTree();
 
-        if (m_metadataProvider == null) {
+        if (m_metadataReader == null) {
             metadataNotAvailable();
             updateFetchTimeInformation();
         } else {
-            if (m_metadataProvider.getMetadata().isPresent()) {
+            if (m_metadataReader.getMetadata().isPresent()) {
                 m_scrollPane.setViewportView(m_tree);
                 updateTreeFilter(null);
                 updateFetchTimeInformation();
@@ -338,7 +338,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     @Override
     public final void updateTreeFilter(final SearchFilter filter) {
-        if (m_metadataProvider == null) {
+        if (m_metadataReader == null) {
             metadataNotAvailable();
             return;
         }
@@ -349,7 +349,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         m_dataTypeMapping.putAll(DefaultDBTypeConverterRegistry.getInstance().getSQLTypesMapWithDefaultDataTypes());
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
-        final Optional<DBMetadata> dbmetadata = m_metadataProvider.getMetadata();
+        final Optional<DBMetadata> dbmetadata = m_metadataReader.getMetadata();
         if (dbmetadata.isPresent()) {
             DBMetadata metadata = dbmetadata.get();
             if (filter != null) {
@@ -442,7 +442,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     @Override
     public void refreshMetadata() {
-        if (m_metadataProvider == null) {
+        if (m_metadataReader == null) {
             metadataNotAvailable();
             return;
         }
@@ -457,7 +457,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                         .setText("Fetching metadata...\n\nPlease note that this might take some time depending on "
                             + "the size of the database.");
                     m_scrollPane.setViewportView(m_infoMessage);
-                    m_metadataProvider.refresh(m_executionMonitor);
+                    m_metadataReader.refreshMetadata(m_executionMonitor);
                     if (m_refreshListener != null) {
                         m_refreshListener.run();
                     }
@@ -482,8 +482,9 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     @Override
     public void updateFetchTimeInformation() {
-        if (m_metadataProvider != null && m_metadataProvider.getTimestamp().isPresent()) {
-            final Timestamp lastFetchTime = m_metadataProvider.getTimestamp().get();
+        if (m_metadataReader != null && m_metadataReader.getMetadata().isPresent()) {
+            final DBMetadata metadata = m_metadataReader.getMetadata().get();
+            final Timestamp lastFetchTime = metadata.getTimestamp();
             m_fetchTimeLabel.setText(FetchTimeCalculator.getFetchTimeLabelText(lastFetchTime));
             final SimpleDateFormat inputFormat = new SimpleDateFormat("HH:mm:ss dd-MM-yyyy");
             m_fetchTimeLabel.setToolTipText("Metadata fetched at " + inputFormat.format(lastFetchTime).toString());
@@ -604,22 +605,22 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     @Override
-    public DBMetadataProvider getMetadataProvider() {
-        return m_metadataProvider;
+    public DBMetadataReader getMetadataReader() {
+        return m_metadataReader;
     }
 
     @Override
-    public void setMetadataProvider(final DBMetadataProvider metadataProvider) {
-        if (metadataProvider == null) {
+    public void setMetadataReader(final DBMetadataReader metadataReader) {
+        if (metadataReader == null) {
             metadataNotAvailable();
         } else {
-            if (m_metadataProvider == null || !m_metadataProvider.getMetadata().isPresent()) {
+            if (m_metadataReader == null || !m_metadataReader.getMetadata().isPresent()) {
                 m_infoMessage.setText("Please load metadata by clicking the Refresh button.");
                 m_scrollPane.setViewportView(m_infoMessage);
             }
             m_refreshButton.setEnabled(true);
         }
-        m_metadataProvider = metadataProvider;
+        m_metadataReader = metadataReader;
     }
 
     /**

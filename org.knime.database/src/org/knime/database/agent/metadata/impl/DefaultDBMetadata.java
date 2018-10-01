@@ -19,6 +19,7 @@
 package org.knime.database.agent.metadata.impl;
 
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
@@ -42,6 +43,8 @@ public class DefaultDBMetadata implements DBMetadata {
 
     private final String m_databaseName;
 
+    private final Timestamp m_timestamp = new Timestamp(System.currentTimeMillis());
+
     /**
      * Constructor for the DBMetadata. It fetches metadata information.
      *
@@ -58,6 +61,11 @@ public class DefaultDBMetadata implements DBMetadata {
         m_databaseName = m_metadataReader.getDatabaseName(executionMonitor);
 
         m_schemas = fetchSchemas();
+    }
+
+    @Override
+    public Timestamp getTimestamp() {
+        return m_timestamp;
     }
 
     /**

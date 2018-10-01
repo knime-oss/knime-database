@@ -126,7 +126,7 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
         exec.setMessage("Execute query...");
         final String query = FlowVariableResolver.parse(m_query, this);
 
-        final BufferedDataTable table = session.getAgent(DBReader.class).readTable(function, exec, new SQLQuery(query),
+        final BufferedDataTable table = session.getAgent(DBReader.class).read(function, exec, new SQLQuery(query),
             m_outputTypeMappingModel.getDataTypeMappingConfiguration());
 
         return new PortObject[]{table};

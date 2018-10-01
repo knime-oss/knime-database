@@ -46,7 +46,7 @@
  * History
  *   Mar 22, 2018 (Viktor_Buria): created
  */
-package org.knime.database.agent.reader.parametrized;
+package org.knime.database.agent.reader;
 
 import java.util.Objects;
 
@@ -56,7 +56,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.model.DBColumn;
 
 /**
- * An output data configuration for the {@code ParametrizedReader}.
+ * An output data configuration for the {@code ParameterizedReader}.
  *
  * @author Viktor Buria
  */

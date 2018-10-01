@@ -147,7 +147,7 @@ public final class DBAutoBinnerNodeModel extends AbstractDBBinnerNodeModel {
                 setWarningMessage("No binning columns selected. Return input query.");
             }
             final Map<String, Pair<Double, Double>> maxAndMin = includeCols.length == 0 ? new HashMap<>()
-                : session.getAgent(DBBinner.class).getMaxMinMap(exec, data.getQuery(), includeCols);
+                : session.getAgent(DBBinner.class).createBinnerMaxMinMap(exec, data.getQuery(), includeCols);
 
             final PMMLPreprocDiscretize pMMLPrepocDiscretize =
                 AutoBinnerUtility.createPMMLPrepocDiscretize(m_settings, exec, maxAndMin, includeCols);

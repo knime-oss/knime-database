@@ -79,7 +79,7 @@ public interface DBJoiner {
      * @return the column mappings
      * @throws InvalidSettingsException if an error occur while duplicate column handling
      */
-    Pair<Map<String, String>, Map<String, String>> createOutputColumnMappings(DataTableSpec leftSpec,
+    Pair<Map<String, String>, Map<String, String>> createJoinResultOutputColumnMappings(DataTableSpec leftSpec,
         DataTableSpec rightSpec, DBJoinerColumnMappingParameters parameters) throws InvalidSettingsException;
 
 }

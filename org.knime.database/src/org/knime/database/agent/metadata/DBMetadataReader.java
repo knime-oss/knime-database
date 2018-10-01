@@ -51,6 +51,7 @@ package org.knime.database.agent.metadata;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.List;
+import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -58,6 +59,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -158,5 +160,25 @@ public interface DBMetadataReader {
      * @throws SQLException if the database throws an error
      */
     boolean isTableExist(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
+
+    /**
+     * Get the metadata.
+     *
+     * @return the {@link DBMetadata} if already fetched from the database.
+     * @see #refreshMetadata(ExecutionMonitor)
+     */
+    Optional<DBMetadata> getMetadata();
+
+    /**
+     * Fetch the metadata from the database.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor}
+     * @return the {@link DBMetadata}
+     *
+     * @throws SQLException if a database throw an exception
+     * @throws CanceledExecutionException if operation has been canceled
+     */
+    DBMetadata refreshMetadata(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
+
 
 }

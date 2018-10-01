@@ -59,7 +59,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
@@ -93,13 +93,13 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * Constructor for the metadata tree browser dialog.
      *
      * @param frame the parent frame
-     * @param dbmetadataProvider the metadata provider
+     * @param metadataReader the metadata reader
      * @param label the label for the dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param executionMonitor from the node
      */
-    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataProvider dbmetadataProvider,
+    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataReader metadataReader,
         final String label, final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
         final ExecutionMonitor executionMonitor) {
         super(frame, MODAL_WINDOW);
@@ -110,7 +110,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         m_executionMonitor = executionMonitor;
 
-        m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, dbmetadataProvider, selectionFilter,
+        m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, metadataReader, selectionFilter,
             selectedElementFilter, selectedObject -> executeOkCommand());
 
         final DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel, SEARCH_LABEL);

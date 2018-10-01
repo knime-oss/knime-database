@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.component.dbrowser.filter.search;
 
+import java.sql.Timestamp;
 import java.util.Objects;
 
 import org.knime.database.model.DBColumnContainer;
@@ -66,6 +67,8 @@ public class FilteredDBMetadata implements DBMetadata {
     private final SearchFilter m_searchFilter;
 
     private final Iterable<DBSchema> m_schemas;
+
+    private final Timestamp m_timestamp = new Timestamp(System.currentTimeMillis());
 
     /**
      * Constructor for the filtered DBMetadata.
@@ -87,6 +90,11 @@ public class FilteredDBMetadata implements DBMetadata {
     @Override
     public Iterable<DBSchema> getSchemas() {
         return m_schemas;
+    }
+
+    @Override
+    public Timestamp getTimestamp() {
+        return m_timestamp;
     }
 
     private Iterable<DBSchema> fetchSchemas() {

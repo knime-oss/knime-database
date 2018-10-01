@@ -310,7 +310,7 @@ final class DBPivotNodeModel extends DBNodeModel {
             return values;
         };
 
-        return dbReader.readTable(function, exec, valueQuery, dataTypeMappingConfiguration);
+        return dbReader.read(function, exec, valueQuery, dataTypeMappingConfiguration);
     }
 
     private List<Pair<String, DBAggregationFunction>> getAggregationValues(final ExecutionMonitor exec)

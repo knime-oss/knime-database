@@ -48,7 +48,7 @@
  */
 package org.knime.database.node.component.dbrowser;
 
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
 
 /**
@@ -59,18 +59,18 @@ import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
 public interface DBMetadataBrowser {
 
     /**
-     * Gets the {@code DBMetadataProvider}.
+     * Gets the {@code DBMetadataReader}.
      *
-     * @return the instance of {@link DBMetadataProvider}
+     * @return the instance of {@link DBMetadataReader}
      */
-    DBMetadataProvider getMetadataProvider();
+    DBMetadataReader getMetadataReader();
 
     /**
-     * Sets the {@code DBMetadataProvider}.
+     * Sets the {@code DBMetadataReader}.
      *
-     * @param metadataProvider the instance of {@link DBMetadataProvider}
+     * @param metadataReader the instance of {@link DBMetadataReader}
      */
-    void setMetadataProvider(DBMetadataProvider metadataProvider);
+    void setMetadataReader(DBMetadataReader metadataReader);
 
     /**
      * Clears previously selected element.

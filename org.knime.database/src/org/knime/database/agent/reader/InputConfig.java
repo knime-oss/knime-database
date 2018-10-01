@@ -46,7 +46,7 @@
  * History
  *   Mar 22, 2018 (Viktor_Buria): created
  */
-package org.knime.database.agent.reader.parametrized;
+package org.knime.database.agent.reader;
 
 import java.util.Collections;
 import java.util.List;
@@ -54,7 +54,7 @@ import java.util.List;
 import org.knime.core.data.DataTableSpec;
 
 /**
- * An input data configuration for the {@code ParametrizedReader}.
+ * An input data configuration for the {@code ParameterizedReader}.
  *
  * @author Viktor Buria
  */

@@ -107,7 +107,7 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
             isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
-        final DBSamplingResult result = samplingAgent.createQuery(exec, parameters);
+        final DBSamplingResult result = samplingAgent.createSamplingQuery(exec, parameters);
 
         result.getWarningMessage().ifPresent(this::setWarningMessage);
 

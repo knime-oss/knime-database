@@ -73,7 +73,7 @@ public interface DBSampling {
      * @throws SQLException if a database throws exception
      * @throws IOException if there is a problem while reading from database
      */
-    DBSamplingResult createQuery(ExecutionMonitor exec, DBSamplingParameters parameters)
+    DBSamplingResult createSamplingQuery(ExecutionMonitor exec, DBSamplingParameters parameters)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
 }

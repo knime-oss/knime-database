@@ -39,7 +39,7 @@ import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
  * Oracle database metadata reader.
- * 
+ *
  * @author Viktor Buria
  */
 public class OracleDBMetadataReader extends DefaultDBMetadataReader {
@@ -49,7 +49,7 @@ public class OracleDBMetadataReader extends DefaultDBMetadataReader {
 
     /**
      * Constructs an {@link OracleDBMetadataReader} object.
-     * 
+     *
      * @param connectionProvider the connection supplier
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
      */

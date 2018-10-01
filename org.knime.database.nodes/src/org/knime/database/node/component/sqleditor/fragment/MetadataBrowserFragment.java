@@ -63,7 +63,7 @@ import org.fife.ui.autocomplete.Completion;
 import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.ShorthandCompletion;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBMetadata;
@@ -119,12 +119,12 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
     }
 
     /**
-     * Sets the {@link DBMetadataProvider} object.
+     * Sets the {@link DBMetadataReader} object.
      *
-     * @param metadataProvider the latest instance of {@link DBMetadataProvider}
+     * @param metadataReader the latest instance of {@link DBMetadataReader}
      */
-    public void setMetadataProvider(final DBMetadataProvider metadataProvider) {
-        m_metadataBrowser.setMetadataProvider(metadataProvider);
+    public void setMetadataReader(final DBMetadataReader metadataReader) {
+        m_metadataBrowser.setMetadataReader(metadataReader);
     }
 
     @Override
@@ -173,10 +173,10 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
         final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.SCHEMA, k -> new HashSet<>());
 
-        final DBMetadataProvider metadataProvider = m_metadataBrowser.getMetadataProvider();
+        final DBMetadataReader metadataReader = m_metadataBrowser.getMetadataReader();
 
-        if (metadataProvider.getMetadata().isPresent()) {
-            final DBMetadata metadata = metadataProvider.getMetadata().get();
+        if (metadataReader.getMetadata().isPresent()) {
+            final DBMetadata metadata = metadataReader.getMetadata().get();
 
             for (DBSchema schema : metadata.getSchemas()) {
 

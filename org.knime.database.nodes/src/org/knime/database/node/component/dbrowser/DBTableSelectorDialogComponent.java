@@ -58,7 +58,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -139,10 +139,10 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         if (spec instanceof DBSessionPortObjectSpec) {
             final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
             final DBSession session = dbSpec.getDBSession();
-            final DBMetadataProvider metadataProvider = session.getAgent(DBMetadataProvider.class);
-            updateMetadataProviderAndTypeConverterUtil(metadataProvider);
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+            m_panel.updateMetadataReader(metadataReader);
         } else {
-            updateMetadataProviderAndTypeConverterUtil(null);
+            m_panel.updateMetadataReader(null);
         }
 
         final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
@@ -165,7 +165,6 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
 
     }
 
-
     @Override
     protected void setEnabledComponents(final boolean enabled) {
         m_panel.setEnabled(enabled);
@@ -176,15 +175,6 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
     public void setToolTipText(final String text) {
         m_panel.setToolTipText(text);
 
-    }
-
-    /**
-     * Update metadata provider
-     *
-     * @param dbMetadata the metadata provider to be updated
-     */
-    public void updateMetadataProviderAndTypeConverterUtil(final DBMetadataProvider dbMetadata) {
-        m_panel.updateMetadataProvider(dbMetadata);
     }
 
 }

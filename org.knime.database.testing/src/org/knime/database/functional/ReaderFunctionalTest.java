@@ -85,7 +85,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
 
             // when
-            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
+            final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
                 sqlQuery, createOutputDataTypeMappingConfiguration());
 
             // then
@@ -117,7 +117,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "users");
 
             // when
-            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
+            final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
                 sqlQuery, createOutputDataTypeMappingConfiguration());
 
             // then
@@ -147,7 +147,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final SQLQuery sqlQuery = session.getDialect().dataManipulation().createSelectStatement(null, "USers");
 
             // when
-            final String result = session.getAgent(DBReader.class).readTable(this::readTheFirstValue, executionMonitor,
+            final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
                 sqlQuery, createOutputDataTypeMappingConfiguration());
 
             // then

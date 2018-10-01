@@ -149,7 +149,7 @@ public final class DBPanelPossibleValuesReader {
 
         PossibleValues result;
         try {
-            result = dbReader.readTable(readerFunction, exec, possibleValuesQuery,
+            result = dbReader.read(readerFunction, exec, possibleValuesQuery,
                 DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration());
 
         } catch (CanceledExecutionException e) {

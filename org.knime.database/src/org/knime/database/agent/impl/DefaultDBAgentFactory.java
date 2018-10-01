@@ -32,17 +32,12 @@ import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DefaultDBJoiner;
-import org.knime.database.agent.metadata.DBMetadataProvider;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.metadata.impl.DefaultDBMetadata;
-import org.knime.database.agent.metadata.impl.DefaultDBMetadataProvider;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.agent.operation.impl.DefaultDBSetOperation;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
-import org.knime.database.agent.reader.parametrized.ParametrizedReader;
-import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
 import org.knime.database.agent.rowfilter.DBRowFilter;
 import org.knime.database.agent.rowfilter.impl.DefaultDBRowFilter;
 import org.knime.database.agent.sampling.DBSampling;
@@ -66,19 +61,14 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
      */
     public DefaultDBAgentFactory() {
         putCreator(DBJoiner.class, parameters -> new DefaultDBJoiner(parameters.getSession()));
-        putCreator(DBMetadataProvider.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBMetadataProvider(
-                executionMonitor -> new DefaultDBMetadata(executionMonitor, session.getAgent(DBMetadataReader.class)));
-        });
         putCreator(DBMetadataReader.class, parameters -> {
             final DBSession session = parameters.getSession();
             return new DefaultDBMetadataReader(session.getConnectionProvider(), session.getDialect());
         });
-        putCreator(ParametrizedReader.class, parameters -> new DefaultParametrizedReader(parameters.getSession()));
         putCreator(DBReader.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBReader(session.getConnectionProvider(), session.getAttributeValues());
+            return new DefaultDBReader(session.getConnectionProvider(), session.getAttributeValues(),
+                session.getDialect());
         });
         putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSession()));
         putAttributes(DBSampling.class, DefaultDBSampling.ATTRIBUTES);

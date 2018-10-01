@@ -34,14 +34,14 @@ import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
  * SQLite database metadata reader.
- * 
+ *
  * @author Viktor Buria
  */
 public class SQLiteDBMetadataReader extends DefaultDBMetadataReader {
 
     /**
      * Constructs a {@link SQLiteDBMetadataReader} object.
-     * 
+     *
      * @param connectionProvider the connection supplier
      * @param dialect the {@link DBSQLDialect} to use for statement creation.
      */

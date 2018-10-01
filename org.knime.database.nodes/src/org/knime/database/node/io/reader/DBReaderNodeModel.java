@@ -168,7 +168,7 @@ public class DBReaderNodeModel extends DBNodeModel {
                 final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
                     m_outputTypeMappingModel.getDataTypeMappingConfiguration();
 
-                session.getAgent(DBReader.class).readTable(function, exec, dbDataPortObject.getData().getQuery(),
+                session.getAgent(DBReader.class).read(function, exec, dbDataPortObject.getData().getQuery(),
                     dataTypeMappingConfiguration);
 
                 rowOutput.close();

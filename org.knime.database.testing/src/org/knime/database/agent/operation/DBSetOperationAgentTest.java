@@ -166,7 +166,7 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
         final DBSamplingParameters parameters =
             new DBSamplingParameters(query, true, absoluteValue, 5, false, null, false, 0, false);
 
-        final DBSamplingResult samplingResult = samplingAgent.createQuery(executionMonitor, parameters);
+        final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters);
 
         final SQLQuery samplingQuery = samplingResult.getQuery();
         return samplingQuery;

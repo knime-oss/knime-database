@@ -172,7 +172,7 @@ public class DefaultDBSampling implements DBSampling {
     }
 
     @Override
-    public DBSamplingResult createQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
+    public DBSamplingResult createSamplingQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         return parameters.isStratified() ? createStratifiedQuery(exec, parameters)
             : createNormalQuery(exec, parameters);
@@ -243,7 +243,7 @@ public class DefaultDBSampling implements DBSampling {
         };
 
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getTypeMappingConfiguration();
-        final int totalCount = m_session.getAgent(DBReader.class).readTable(counterFunction, exec, countQuery,
+        final int totalCount = m_session.getAgent(DBReader.class).read(counterFunction, exec, countQuery,
             dataTypeMappingConfiguration);
         return totalCount;
     }
@@ -408,7 +408,7 @@ public class DefaultDBSampling implements DBSampling {
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getTypeMappingConfiguration();
-        return m_session.getAgent(DBReader.class).readTable(classCounterFunction, exec, classNamesAndCountQuery,
+        return m_session.getAgent(DBReader.class).read(classCounterFunction, exec, classNamesAndCountQuery,
             dataTypeMappingConfiguration);
     }
 

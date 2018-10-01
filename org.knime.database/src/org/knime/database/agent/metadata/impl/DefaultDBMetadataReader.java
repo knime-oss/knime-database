@@ -28,6 +28,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
@@ -44,6 +45,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBColumn;
@@ -67,6 +69,8 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     private final DBSQLDialect m_dialect;
 
+    private DBMetadata m_metadata;
+
     private static Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws InvalidSettingsException, SQLException {
@@ -89,11 +93,12 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
      * Constructs a {@link DefaultDBMetadataReader} object.
      *
      * @param connectionProvider the connection supplier
-     * @param dialect the {@link DBSQLDialect} to use for statement creation.
+     * @param dialect the {@link DBSQLDialect} to use for statement creation
      */
     public DefaultDBMetadataReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
         m_connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
         m_dialect = Objects.requireNonNull(dialect, "dialect");
+        m_metadata = null;
     }
 
     /**
@@ -233,17 +238,34 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         return columnContainers;
     }
 
-
     @Override
     public boolean isTableExist(final ExecutionMonitor exec, final DBTable table)
         throws CanceledExecutionException, SQLException {
         final SQLQuery ifExistsQuery = m_dialect.dataManipulation().getTableExistsStatement(table);
-        try (Connection con = m_connectionProvider.getConnection(exec); Statement statement = con.createStatement();
+        try (Connection con = m_connectionProvider.getConnection(exec);
+                Statement statement = con.createStatement();
                 ResultSet executeQuery = statement.executeQuery(ifExistsQuery.getQuery())) {
             return true;
         } catch (SQLException e) {
             return false;
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws CanceledExecutionException
+     */
+    @Override
+    public DBMetadata refreshMetadata(final ExecutionMonitor executionMonitor)
+        throws SQLException, CanceledExecutionException {
+        m_metadata = new DefaultDBMetadata(executionMonitor, this);
+        return m_metadata;
+    }
+
+    @Override
+    public Optional<DBMetadata> getMetadata() {
+        return Optional.ofNullable(m_metadata);
     }
 
 }

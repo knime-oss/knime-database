@@ -72,7 +72,7 @@ public interface DBBinner {
      * @return the {@link SQLQuery} object.
      * @throws InvalidSettingsException if settings are invalid
      */
-    SQLQuery createBinnerStatement(DBBinnerParameters parameters) throws InvalidSettingsException;
+    SQLQuery createBinnerQuery(DBBinnerParameters parameters) throws InvalidSettingsException;
 
     /**
      * Gets the Max and Min map for included columns.
@@ -86,7 +86,7 @@ public interface DBBinner {
      * @throws SQLException if something happens while reading from database
      * @throws IOException if an I/O error occurs
      */
-    Map<String, Pair<Double, Double>> getMaxMinMap(ExecutionMonitor exec, SQLQuery query, String[] includeCols)
+    Map<String, Pair<Double, Double>> createBinnerMaxMinMap(ExecutionMonitor exec, SQLQuery query, String[] includeCols)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
 }

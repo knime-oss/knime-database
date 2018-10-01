@@ -16,6 +16,7 @@ import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
@@ -42,6 +43,9 @@ public class DBReaderDBTest extends AbstractDBTest {
     @Mock
     private DBConnectionManager m_dbConnectionManager;
 
+    @Mock
+    private DBSQLDialect m_dialect;
+
     @Before
     public void setUp() throws SQLException {
         MockitoAnnotations.initMocks(this);
@@ -62,8 +66,10 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         Mockito.when(m_dbConnectionManager.getConnection(m_executionMonitor)).thenReturn(getDatabase().connect());
 
+        Mockito.when(m_dbConnectionManager.getConnection(m_executionMonitor)).thenReturn(getDatabase().connect());
+
         Mockito.when(m_session.getAgent(DBReader.class))
-            .thenReturn(new DefaultDBReader(m_dbConnectionManager, attributeValues));
+            .thenReturn(new DefaultDBReader(m_dbConnectionManager, attributeValues, m_dialect));
 
         final DBReader dbReader = m_session.getAgent(DBReader.class);
         final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
@@ -84,7 +90,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         };
 
         // when
-        final List<String> dataRowList = dbReader.readTable(function, m_executionMonitor, sqlQuery,
+        final List<String> dataRowList = dbReader.read(function, m_executionMonitor, sqlQuery,
             DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
         // then

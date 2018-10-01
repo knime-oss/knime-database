@@ -274,7 +274,7 @@ public class DBDataPortObject extends DBSessionPortObject {
             // FIXME (AP-10101): Would the user configuration be better?
             final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
                 DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
-            return reader.readTable(function, new ExecutionMonitor(), getData().getQuery(),
+            return reader.read(function, new ExecutionMonitor(), getData().getQuery(),
                 dataTypeMappingConfiguration);
 
         } catch (Throwable t) {

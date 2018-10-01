@@ -66,7 +66,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.dbrowser.DBTableSelectorPanel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
@@ -177,14 +177,14 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
             if (portObjectSpec != null) {
                 final DBSession session = portObjectSpec.getDBSession();
                 m_sqlEditor.setDBSession(session);
-                final DBMetadataProvider metadataProvider = session.getAgent(DBMetadataProvider.class);
+                final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
-                m_tableSelectorPanel.updateMetadataProvider(metadataProvider);
+                m_tableSelectorPanel.updateMetadataReader(metadataReader);
             } else {
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
-                m_tableSelectorPanel.updateMetadataProvider(null);
+                m_tableSelectorPanel.updateMetadataReader(null);
             }
         } catch (SQLException | InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());

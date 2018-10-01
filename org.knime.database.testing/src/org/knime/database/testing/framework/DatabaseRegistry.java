@@ -56,7 +56,7 @@ import org.knime.database.testing.framework.db.SQLiteDatabase;
 
 /**
  * Helper class to handle databases for an integration testing needs.
- * 
+ *
  * @author Viktor Buria
  */
 public final class DatabaseRegistry {
@@ -120,7 +120,7 @@ public final class DatabaseRegistry {
                     databases.add(DB2Database.builder(Db2DBSQLDialect.ID, "IBM Db2").build());
                 }
             }
-        } catch (SQLException e) {
+        } catch (final SQLException e) {
             throw new RuntimeException("Cannot initialize available databases.", e);
         }
         AVAILABLE_DATABASES = databases.toArray(new Database<?>[0]);

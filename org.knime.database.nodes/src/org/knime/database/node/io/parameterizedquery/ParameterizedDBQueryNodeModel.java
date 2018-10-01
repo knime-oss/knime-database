@@ -82,9 +82,9 @@ import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.util.Pair;
 import org.knime.core.util.UniqueNameGenerator;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.reader.parametrized.InputConfig;
-import org.knime.database.agent.reader.parametrized.OutputConfig;
-import org.knime.database.agent.reader.parametrized.ParametrizedReader;
+import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.InputConfig;
+import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBDataPortObject;
@@ -257,11 +257,11 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
             final SQLQuery query = parsingResult.getFirst();
 
-            final ParametrizedReader reader = session.getAgent(ParametrizedReader.class);
+            final DBReader reader = session.getAgent(DBReader.class);
 
             try {
-                m_outputConfig = reader.createDataOutputConfig(inputConfig, inputDataTypeMappingConfiguration,
-                    outputDataTypeMappingConfiguration, query);
+                m_outputConfig = reader.createOutputConfig(inputConfig,
+                    inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
             } catch (SQLException e) {
                 throw new InvalidSettingsException(
                     "Cannot retrieve an output data specification. Error: " + e.getMessage(), e);
@@ -333,7 +333,7 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
                 final RowOutput errorOutput = (RowOutput)outputPorts[1]; // errors output port
 
-                final ParametrizedReader reader = session.getAgent(ParametrizedReader.class);
+                final DBReader reader = session.getAgent(DBReader.class);
 
                 final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
                     m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
@@ -343,7 +343,7 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
                     m_inputTypeMappingModel.getDataTypeMappingConfiguration();
 
                 exec.setMessage("Execute query...");
-                reader.readData(exec, inputConfig, inputDataTypeMappingConfiguration, dataInput, m_outputConfig,
+                reader.read(exec, inputConfig, inputDataTypeMappingConfiguration, dataInput, m_outputConfig,
                     dataOutput, errorOutput);
 
                 // close output ports

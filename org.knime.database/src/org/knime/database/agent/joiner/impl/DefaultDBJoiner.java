@@ -147,8 +147,8 @@ public class DefaultDBJoiner implements DBJoiner {
     }
 
     @Override
-    public Pair<Map<String, String>, Map<String, String>> createOutputColumnMappings(final DataTableSpec leftSpec,
-        final DataTableSpec rightSpec, final DBJoinerColumnMappingParameters parameters)
+    public Pair<Map<String, String>, Map<String, String>> createJoinResultOutputColumnMappings(
+        final DataTableSpec leftSpec, final DataTableSpec rightSpec, final DBJoinerColumnMappingParameters parameters)
         throws InvalidSettingsException {
 
         final Map<String, String> leftMap = new LinkedHashMap<>();
@@ -159,9 +159,9 @@ public class DefaultDBJoiner implements DBJoiner {
         return new Pair<>(leftMap, rightMap);
     }
 
-    private static void addColumns(final TableIdentifier tableIdentifier,
-        final Map<String, String> leftMap, final Map<String, String> rightMap,
-        final DBJoinerColumnMappingParameters parameters) throws InvalidSettingsException {
+    private static void addColumns(final TableIdentifier tableIdentifier, final Map<String, String> leftMap,
+        final Map<String, String> rightMap, final DBJoinerColumnMappingParameters parameters)
+        throws InvalidSettingsException {
 
         final List<String> columnsToFilter = parameters.getFilterColumns(tableIdentifier);
         final String[] selectedColumns = parameters.getColumns(tableIdentifier);

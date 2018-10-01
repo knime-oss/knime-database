@@ -135,7 +135,7 @@ public class DefaultDBBinner implements DBBinner {
     }
 
     @Override
-    public SQLQuery createBinnerStatement(final DBBinnerParameters parameters) throws InvalidSettingsException {
+    public SQLQuery createBinnerQuery(final DBBinnerParameters parameters) throws InvalidSettingsException {
 
         final SQLQuery query = parameters.getQuery();
         final String[] binnedCols = parameters.getBinnedCols();
@@ -324,7 +324,7 @@ public class DefaultDBBinner implements DBBinner {
     }
 
     @Override
-    public Map<String, Pair<Double, Double>> getMaxMinMap(final ExecutionMonitor exec, final SQLQuery query,
+    public Map<String, Pair<Double, Double>> createBinnerMaxMinMap(final ExecutionMonitor exec, final SQLQuery query,
         final String[] includeCols)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         final StringBuilder minMaxQuery = new StringBuilder();
@@ -370,7 +370,7 @@ public class DefaultDBBinner implements DBBinner {
             .newExternalToKnimeMappingConfiguration(new Pair<>(JDBCType.INTEGER, DoubleCell.TYPE),
                 new Pair<>(JDBCType.DOUBLE, DoubleCell.TYPE), new Pair<>(JDBCType.NUMERIC, DoubleCell.TYPE),
                 new Pair<>(JDBCType.BIGINT, DoubleCell.TYPE), new Pair<>(JDBCType.DECIMAL, DoubleCell.TYPE));
-        return m_session.getAgent(DBReader.class).readTable(readerFunction, exec, new SQLQuery(minMaxQuery.toString()),
+        return m_session.getAgent(DBReader.class).read(readerFunction, exec, new SQLQuery(minMaxQuery.toString()),
             dataTypeMappingConfiguration);
     }
 

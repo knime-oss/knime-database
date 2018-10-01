@@ -96,7 +96,7 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
     }
 
     @Override
-    public SQLQuery createBinnerStatement(final DBBinnerParameters parameters) throws InvalidSettingsException {
+    public SQLQuery createBinnerQuery(final DBBinnerParameters parameters) throws InvalidSettingsException {
 
         final SQLQuery query = parameters.getQuery();
         final String[] binnedCols = parameters.getBinnedCols();

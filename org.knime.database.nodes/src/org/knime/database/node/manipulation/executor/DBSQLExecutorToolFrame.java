@@ -57,7 +57,7 @@ import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 
 import org.knime.core.node.workflow.FlowVariable;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.component.sqleditor.AbstractToolFrame;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
@@ -123,12 +123,12 @@ public class DBSQLExecutorToolFrame extends AbstractToolFrame {
     }
 
     /**
-     * Sets the {@code DBMetadataProvider} object.
+     * Sets the {@code DBMetadataReader} object.
      *
-     * @param metadataProvider the latest {@link DBMetadataProvider}
+     * @param metadataReader the latest {@link DBMetadataReader}
      */
-    public void setMetadataProvider(final DBMetadataProvider metadataProvider) {
-        m_metadataBrowser.setMetadataProvider(metadataProvider);
+    public void setMetadataReader(final DBMetadataReader metadataReader) {
+        m_metadataBrowser.setMetadataReader(metadataReader);
     }
 
     /**

@@ -74,7 +74,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
@@ -171,7 +171,7 @@ public class DBQueryNodeDialog extends NodeDialogPane implements FlowVariablePro
                 m_sqlEditor.setDBSession(session);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
-                m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
+                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
                 m_toolFrame.updateMetadataBrowserUI();
                 m_toolFrame.updateDBColumns(dbSpec);
 
@@ -181,7 +181,7 @@ public class DBQueryNodeDialog extends NodeDialogPane implements FlowVariablePro
                 m_outputTypeMappingComponent
                     .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
             } else {
-                m_toolFrame.setMetadataProvider(null);
+                m_toolFrame.setMetadataReader(null);
                 m_toolFrame.updateDBColumns(null);
 
                 m_completionResolver.setDBSession(null);

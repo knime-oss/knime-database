@@ -156,7 +156,7 @@ final class DBPartitionNodeModel extends DBNodeModel {
             isStratifiedMethod(chosenSamplingMethod), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
-        final DBSamplingResult samplingResult = samplingAgent.createQuery(exec, parameters);
+        final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(exec, parameters);
 
         samplingResult.getWarningMessage().ifPresent(this::setWarningMessage);
 

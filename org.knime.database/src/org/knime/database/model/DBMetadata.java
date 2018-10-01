@@ -48,6 +48,8 @@
  */
 package org.knime.database.model;
 
+import java.sql.Timestamp;
+
 /**
  * Interface to provide database metadata information.
  *
@@ -68,5 +70,12 @@ public interface DBMetadata {
      * @return an Iterable of DBSchema
      */
     Iterable<DBSchema> getSchemas();
+
+    /**
+     * The timestamp when the metadata is last refreshed.
+     *
+     * @return the timestamp
+     */
+    Timestamp getTimestamp();
 
 }

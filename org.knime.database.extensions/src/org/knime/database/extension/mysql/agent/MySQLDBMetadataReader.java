@@ -36,14 +36,14 @@ import org.knime.database.model.impl.DefaultDBSchema;
 
 /**
  * MySQL database metadata reader.
- * 
+ *
  * @author Viktor Buria
  */
 public class MySQLDBMetadataReader extends DefaultDBMetadataReader {
 
     /**
      * Constructs a {@link MySQLDBMetadataReader} object.
-     * 
+     *
      * @param connectionProvider the connection supplier
      * @param dialect the {@link DBSQLDialect} to use for statement creation
      */

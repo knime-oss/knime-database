@@ -70,7 +70,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
@@ -200,12 +200,12 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     private void updateUIToolVariablesFromSession(final DBSession session) throws SQLException {
         if (session == null) {
             m_toolFrame.setSQLDialect(null);
-            m_toolFrame.setMetadataProvider(null);
+            m_toolFrame.setMetadataReader(null);
             m_completionResolver.setDBSession(null);
             m_sqlEditor.setDBSession(null);
         } else {
             m_toolFrame.setSQLDialect(session.getDialect());
-            m_toolFrame.setMetadataProvider(session.getAgent(DBMetadataProvider.class));
+            m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
             m_completionResolver.setDBSession(session);
             m_sqlEditor.setDBSession(session);
         }

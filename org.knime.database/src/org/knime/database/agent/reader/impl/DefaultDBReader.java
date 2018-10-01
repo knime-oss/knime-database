@@ -19,28 +19,54 @@ package org.knime.database.agent.reader.impl;
 
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
+import org.knime.core.data.DataCell;
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
+import org.knime.core.data.RowKey;
+import org.knime.core.data.append.AppendedColumnRow;
+import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.def.DefaultRow;
+import org.knime.core.data.def.JoinedRow;
+import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
+import org.knime.core.node.streamable.RowInput;
+import org.knime.core.node.streamable.RowOutput;
+import org.knime.core.util.UniqueNameGenerator;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.InputConfig;
+import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
+import org.knime.database.util.DataRows;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.ExternalDataTableSpec;
 
@@ -51,24 +77,30 @@ import org.knime.datatype.mapping.ExternalDataTableSpec;
  */
 public class DefaultDBReader implements DBReader {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBReader.class);
+
     private final AttributeValueRepository m_attributeValues;
 
     private final ConnectionProvider m_connectionProvider;
+
+    private final DBSQLDialect m_dialect;
 
     /**
      * Constructs default implementation of {@code DBReader} interface.
      *
      * @param connectionProvider the provider of database connections
      * @param attributeValues the attribute repository
+     * @param dialect the {@link DBSQLDialect} object
      */
-    public DefaultDBReader(final ConnectionProvider connectionProvider,
-        final AttributeValueRepository attributeValues) {
+    public DefaultDBReader(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
+        final DBSQLDialect dialect) {
         m_connectionProvider = connectionProvider;
         m_attributeValues = attributeValues;
+        m_dialect = dialect;
     }
 
     @Override
-    public <R> R readTable(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
+    public <R> R read(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
@@ -110,6 +142,201 @@ public class DefaultDBReader implements DBReader {
         final DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbColSpec, rs, productionPaths,
             dataTypeMappingParameters, startRowIndex);
         return dbRowoutput;
+    }
+
+    @Override
+    public OutputConfig createOutputConfig(final InputConfig inputConfig,
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
+        final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, final SQLQuery query)
+        throws InvalidSettingsException, SQLException {
+        final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
+        try (Connection connection = m_connectionProvider.getConnection(null);
+                PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
+            final DataRowMappingConfiguration inputDataRowMappingConfiguration =
+                createDataRowMappingConfiguration(inputConfig, inputDataTypeMappingConfiguration);
+            // Fill the "?" parameters with NULL values
+            int index = 1;
+            for (final ConsumptionPath consumptionPath : inputDataRowMappingConfiguration.getConsumptionPaths()) {
+                statement.setNull(index++,
+                    ((SQLType)consumptionPath.m_consumerFactory.getDestinationType()).getVendorTypeNumber());
+            }
+            try (ResultSet rs = statement.executeQuery()) {
+                final ResultSetMetaData metaData = rs.getMetaData();
+                final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(metaData);
+                final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
+                final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
+                final ProductionPath[] productionPaths =
+                    outputDataTypeMappingConfiguration.getProductionPathsFor(externalDataTableSpec);
+                DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
+                outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
+                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
+                return new OutputConfig(query, outputDataSpec, dbColumns, productionPaths);
+            }
+        }
+    }
+
+    private static DataTableSpec appendInputColumns(final InputConfig inputConfig, final DataTableSpec outputDataSpec) {
+        DataTableSpec result = outputDataSpec;
+        if (inputConfig.isAppendInputColumns()) {
+            // Create out DataTableSpec for input table
+            final DataTableSpec newInSpec;
+            if (inputConfig.isRetainAllColumns()) {
+                newInSpec = inputConfig.getInputDataSpec();
+            } else {
+                // Every input column is added only once, even if they will be used multiple times as parameters.
+                // The input columns are listed in the order they are first encountered in the mapping.
+                final Set<String> uniqueColumnNames = new LinkedHashSet<>();
+                inputConfig.getDataColumns().forEach(uniqueColumnNames::add);
+                final DataColumnSpec[] inColSpecs = new DataColumnSpec[uniqueColumnNames.size()];
+                int i = 0;
+                final DataTableSpec dataTableSpec = inputConfig.getInputDataSpec();
+                for (final String columnName : uniqueColumnNames) {
+                    inColSpecs[i++] = dataTableSpec.getColumnSpec(columnName);
+                }
+                newInSpec = new DataTableSpec(inColSpecs);
+            }
+
+            // Create DataTableSpec for database columns, rename if necessary
+            final UniqueNameGenerator generator = new UniqueNameGenerator(newInSpec);
+            final DataColumnSpec[] dbColSpecs = new DataColumnSpec[outputDataSpec.getNumColumns()];
+            for (int i = 0; i < dbColSpecs.length; i++) {
+                final DataColumnSpec colSpec = outputDataSpec.getColumnSpec(i);
+                dbColSpecs[i] = generator.newColumn(colSpec.getName(), colSpec.getType());
+            }
+
+            final DataTableSpec dbColumnSpec = new DataTableSpec(dbColSpecs);
+
+            result = new DataTableSpec(newInSpec, dbColumnSpec);
+        }
+
+        return result;
+    }
+
+    @Override
+    public void read(final ExecutionMonitor exec, final InputConfig inputConfig,
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration, final RowInput dataInput,
+        final OutputConfig outputConfig, final RowOutput dataOutput, final RowOutput errorOutput) throws Exception {
+        final DataRowMappingConfiguration inputDataRowMappingConfiguration =
+            createDataRowMappingConfiguration(inputConfig, inputDataTypeMappingConfiguration);
+        // Consumption (input) paths and cell mapping
+        final int[] inputCellIndices = inputDataRowMappingConfiguration.getCellIndices();
+        final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
+        final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
+        final DBParameter[] inputDataTypeMappingParameters = DBParameter.createDefault(consumptionPaths.length);
+        // Production (output) paths
+        final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
+        final DBParameter[] outputDataTypeMappingParameters = DBParameter.createDefault(productionPaths.length);
+        try (Connection connection = m_connectionProvider.getConnection(exec);
+                DBDestination destination =
+                    new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
+            long startRowIndex = 0;
+            long dataCounter = 1;
+            DataRow inputRow;
+            while ((inputRow = dataInput.poll()) != null) {
+                showProgress(exec, dataCounter, startRowIndex);
+                exec.checkCanceled();
+                try {
+                    // Prepare statement for execution by filling in the parameters
+                    MappingFramework.map(DataRows.transform(inputRow, inputCellIndices), destination, consumptionPaths,
+                        inputDataTypeMappingParameters);
+                    try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
+                        exec.checkCanceled();
+                        rs.setFetchSize(m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_FETCH_SIZE));
+                        try (DBRowOutput inputRowResult =
+                            new DefaultDBRowOutput(outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(), rs,
+                                productionPaths, outputDataTypeMappingParameters, startRowIndex)) {
+                            startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
+                                DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
+                        } catch (IOException e) {
+                            LOGGER.warn("A DBRowOutput object cannot be closed.", e);
+                        }
+                    }
+                    dataCounter++;
+                } catch (final Exception exception) {
+                    LOGGER.debug("Exception: " + exception.getMessage());
+                    if (!inputConfig.isFailIfException()) {
+                        final AppendedColumnRow appendedRow =
+                            new AppendedColumnRow(inputRow, new StringCell(exception.getMessage()));
+                        errorOutput.push(appendedRow);
+                    } else {
+                        throw exception;
+                    }
+                }
+            }
+        }
+    }
+
+    private static void showProgress(final ExecutionMonitor exec, final long dataCounter, final long startRowId) {
+        if (startRowId > 0) {
+            exec.setProgress(1.0 * dataCounter / startRowId, "Row #" + dataCounter + " of " + startRowId);
+        } else {
+            exec.setProgress("Writing Row #" + dataCounter);
+        }
+    }
+
+    private static DataRowMappingConfiguration createDataRowMappingConfiguration(final InputConfig inputConfig,
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration) throws InvalidSettingsException {
+        final List<String> columnNames = inputConfig.getDataColumns();
+        return new DataRowMappingConfiguration(inputConfig.getInputDataSpec(),
+            columnNames.toArray(new String[columnNames.size()]), inputDataTypeMappingConfiguration);
+    }
+
+    private static long readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig,
+        final DataRow inputRow, final DBRowOutput inputRowResult, final DataRow destinationInputRow,
+        final RowOutput dataOutput) throws CanceledExecutionException {
+        exec.setMessage("Reading rows from database...");
+        try {
+            /* Iterate over the result of the database query and put it into the output table*/
+            boolean hasDataRow = false;
+            while (inputRowResult.hasNext()) {
+                hasDataRow = true;
+                final DataRow dataRow = inputRowResult.next();
+
+                if (inputConfig.isAppendInputColumns()) {
+                    final DataRow inRow;
+                    if (inputConfig.isRetainAllColumns()) {
+                        inRow = new DefaultRow(dataRow.getKey(), inputRow);
+                    } else {
+                        inRow = new DefaultRow(dataRow.getKey(), destinationInputRow);
+                    }
+
+                    final JoinedRow joinedRow = new JoinedRow(inRow, dataRow);
+
+                    dataOutput.push(joinedRow);
+                } else {
+                    dataOutput.push(dataRow);
+                }
+
+                exec.setMessage(inputRowResult.getRowIndex() + " row(s) have been read from the database.");
+            }
+
+            long rowIndex = inputRowResult.getRowIndex();
+
+            /* Append columns using MissingCell if no result is returned */
+            if (!hasDataRow && inputConfig.isAppendInputColumns() && inputConfig.isIncludeEmptyResults()) {
+                final DataCell[] cells = new DataCell[inputRowResult.getDBTableSpec().length];
+                Arrays.fill(cells, DataType.getMissingCell());
+                final RowKey rowKey = RowKey.createRowKey(inputRowResult.getRowIndex());
+
+                final DataRow inRow;
+                if (inputConfig.isRetainAllColumns()) {
+                    inRow = new DefaultRow(rowKey, inputRow);
+                } else {
+                    inRow = new DefaultRow(rowKey, destinationInputRow);
+                }
+
+                final DataRow emptyDbRows = new DefaultRow(rowKey, cells);
+                final JoinedRow joinedRow = new JoinedRow(inRow, emptyDbRows);
+
+                dataOutput.push(joinedRow);
+                rowIndex = rowIndex + 1;
+            }
+
+            return rowIndex;
+
+        } catch (InterruptedException e) {
+            throw new CanceledExecutionException();
+        }
     }
 
 }

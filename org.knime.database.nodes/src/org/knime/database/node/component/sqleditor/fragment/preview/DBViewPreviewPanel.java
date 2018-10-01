@@ -349,7 +349,7 @@ public abstract class DBViewPreviewPanel extends JPanel {
             final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
                 DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
             final DataTable readTable =
-                reader.readTable(function, new ExecutionMonitor(), query, dataTypeMappingConfiguration);
+                reader.read(function, new ExecutionMonitor(), query, dataTypeMappingConfiguration);
             res.m_results = readTable;
         } catch (SQLException e) {
             res.m_query = query.getQuery();

@@ -27,6 +27,8 @@ import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -40,13 +42,17 @@ import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
+import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.DBView;
@@ -203,7 +209,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             Assert.assertThat(dbSchema, Matchers.notNullValue());
 
-            // has view "USER_VIEW"            
+            // has view "USER_VIEW"
             final List<DBView> views = new ArrayList<>();
             dbSchema.getViews().forEach(v -> {
                 if ("USER_VIEW1".equalsIgnoreCase(v.getName())) {
@@ -326,6 +332,40 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
                 String.format("create view %s as %s", session.getDialect().delimitTable(view), query.getQuery()));
         }
         return view;
+    }
+
+    @Test
+    public void canFetchMetadata() throws Exception {
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            final DefaultDBTable table = new DefaultDBTable("user", "");
+            final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+            final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
+            final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
+
+            final CreateTableParameters tableParameters = CreateTableParameters
+                .builder(table, dbColumns,
+                    new DBUniqueConstraint[]{
+                        new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
+                .build();
+
+            final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
+
+            structureManipulator.createTable(EXECUTION_MONITOR, tableParameters);
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // when
+            metadataReader.refreshMetadata(EXECUTION_MONITOR);
+            final DBMetadata metadata = metadataReader.getMetadata().get();
+
+            // then
+            Assert.assertNotNull(metadata);
+            Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
+        }
+
     }
 
 }

@@ -53,8 +53,11 @@ import java.sql.SQLException;
 import java.sql.SQLType;
 
 import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.streamable.RowInput;
+import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -64,8 +67,6 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author Tobias Koetter, KNIME
  */
 public interface DBReader {
-
-    //constructor with DBConnection, KNIMEProperties
 
     /**
      * Reads the table from database.
@@ -81,7 +82,40 @@ public interface DBReader {
      * @throws SQLException if something happens while reading from database
      * @throws IOException if an I/O error occurs
      */
-    <R> R readTable(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
+    <R> R read(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
         DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
+
+    /**
+     * Creates an instance of {@code OutputConfig}.
+     *
+     * @param inputConfig the input parameters object for the {@link DBReader}
+     * @param inputDataTypeMappingConfiguration the configuration that contains the input data type mapping rules
+     * @param outputDataTypeMappingConfiguration the configuration that contains the output data type mapping rules
+     * @param query the SQL query to execute
+     * @return the {@link OutputConfig} object to define output
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
+     * @throws SQLException if database is not available or SQL query can't be executed
+     */
+    OutputConfig createOutputConfig(InputConfig inputConfig,
+        DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
+        DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, SQLQuery query)
+        throws InvalidSettingsException, SQLException;
+
+    /**
+     * Reads data in loop for each input row from the <em>dataInput</em>.
+     *
+     * @param exec the current {@link ExecutionContext}
+     * @param inputConfig the input parameters object for the {@link DBReader}
+     * @param inputDataTypeMappingConfiguration the configuration that contains the input data type mapping rules
+     * @param dataInput the input data for a parameterized SQL statement
+     * @param outputConfig the output parameters object for the {@link DBReader}
+     * @param dataOutput the data container for an output result
+     * @param errorOutput the data container for errors
+     * @throws Exception if the operation is canceled or an error occurs
+     */
+    void read(ExecutionMonitor exec, InputConfig inputConfig,
+        DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration, RowInput dataInput,
+        OutputConfig outputConfig, RowOutput dataOutput, RowOutput errorOutput) throws Exception;
+
 }

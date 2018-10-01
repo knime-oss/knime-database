@@ -107,7 +107,7 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
         final String[] allColumns = dataTableSpec.getColumnNames();
         final String[] additionalCols = getNotIncludedColumns(includeCols, allColumns);
 
-        final SQLQuery newQuery = binnerAgent.createBinnerStatement(
+        final SQLQuery newQuery = binnerAgent.createBinnerQuery(
             new DBBinnerParameters(data.getQuery(), includeCols, additionalCols, dataTableSpec, pmmlPortObject));
 
         try {

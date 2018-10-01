@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.agent.reader.parametrized;
+package org.knime.database.agent.reader;
 
 import static org.hamcrest.Matchers.any;
 import static org.hamcrest.Matchers.equalTo;
@@ -54,7 +54,7 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.reader.parametrized.impl.DefaultParametrizedReader;
+import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBColumn;
@@ -79,9 +79,9 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 @SuppressWarnings({"javadoc"})
-public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
+public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
 
-    public DefaultParametrizedReaderTest(final String testsetName, final Database<?> database) {
+    public DefaultDBReaderTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
@@ -91,11 +91,11 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
     @Rule
     public ExpectedException m_expectedException = ExpectedException.none();
 
-    private ParametrizedReader createParametrizedReader(final DBSession session) {
-        return new DefaultParametrizedReader(session);
+    private static DBReader createParametrizedReader(final DBSession session) {
+        return new DefaultDBReader(session.getConnectionProvider(), session.getAttributeValues(), session.getDialect());
     }
 
-    private SQLQuery createQueryForTest(final DBSession session) {
+    private static SQLQuery createQueryForTest(final DBSession session) {
         final DBSQLDialect dialect = session.getDialect();
 
         final String as = session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD);
@@ -104,7 +104,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             + " tmp WHERE tmp." + dialect.delimit("name") + " = ?");
     }
 
-    private void createDBTableAndData(final DBSession session)
+    private static void createDBTableAndData(final DBSession session)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, ExecutionException {
         // create table
         final DefaultDBTable table = new DefaultDBTable("EMPLOYEE");
@@ -120,7 +120,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         DBTestHelper.insertData(session, table, tableBuilder.getRowInput(), new String[]{"name", "age"});
     }
 
-    private DataTableBuilder prepareInputDataBuilder() {
+    private static DataTableBuilder prepareInputDataBuilder() {
         final DataTableBuilder inputDataBuilder = new DataTableBuilder();
         inputDataBuilder.withColumn("input_name", StringCell.TYPE);
         inputDataBuilder.withColumn("input_age", IntCell.TYPE);
@@ -133,7 +133,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -154,7 +154,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
                 createOutputDataTypeMappingConfiguration(typeMappingRegistry), query);
 
@@ -172,7 +172,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -193,7 +193,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
                 createOutputDataTypeMappingConfiguration(typeMappingRegistry), query);
 
@@ -212,7 +212,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -233,7 +233,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration(),
                 createOutputDataTypeMappingConfiguration(typeMappingRegistry), query);
 
@@ -254,7 +254,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -280,14 +280,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+            reader.read(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
                 outputConfig, dataOutput, errorOutput);
 
             // then
@@ -309,7 +309,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -335,14 +335,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+            reader.read(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
                 outputConfig, dataOutput, errorOutput);
 
             // then
@@ -365,7 +365,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -391,14 +391,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+            reader.read(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
                 outputConfig, dataOutput, errorOutput);
 
             // then
@@ -422,7 +422,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -449,14 +449,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+            reader.read(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
                 outputConfig, dataOutput, errorOutput);
 
             // then
@@ -490,7 +490,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         m_expectedException.expect(new SQLRootExceptionMatcher());
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -518,14 +518,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+            reader.read(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
                 outputConfig, dataOutput, errorOutput);
         }
     }
@@ -542,7 +542,7 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ParametrizedReader reader = createParametrizedReader(session);
+            final DBReader reader = createParametrizedReader(session);
 
             createDBTableAndData(session);
 
@@ -571,14 +571,14 @@ public class DefaultParametrizedReaderTest extends AbstractParametrizedDBTest {
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
 
-            final OutputConfig outputConfig = reader.createDataOutputConfig(inputConfig,
+            final OutputConfig outputConfig = reader.createOutputConfig(inputConfig,
                 inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
             final RowOutput errorOutput = Mockito.mock(RowOutput.class);
 
             // when
-            reader.readData(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
+            reader.read(DBTestHelper.EXECUTION_MONITOR, inputConfig, inputDataTypeMappingConfiguration, dataInput,
                 outputConfig, dataOutput, errorOutput);
 
             // then

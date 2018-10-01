@@ -117,7 +117,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final List<String> userNameColumnData = readedData.get(1);
 
             if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())
-                    || MSAccess.DB_TYPE.equals(getType())) {
+                || MSAccess.DB_TYPE.equals(getType())) {
 
                 Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
                 Assert.assertThat(userNameColumnData,
@@ -339,7 +339,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return readDataMap;
         };
 
-        return dbReader.readTable(function, executionMonitor, sqlQuery,
+        return dbReader.read(function, executionMonitor, sqlQuery,
             createOutputDataTypeMappingConfiguration(DBTypeMappingRegistry.getInstance()));
     }
 

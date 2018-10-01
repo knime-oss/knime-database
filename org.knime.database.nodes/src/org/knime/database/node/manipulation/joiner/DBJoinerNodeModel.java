@@ -165,7 +165,7 @@ final class DBJoinerNodeModel extends DBNodeModel {
         final DBJoiner joinerAgent = session.getAgent(DBJoiner.class);
 
         final Pair<Map<String, String>, Map<String, String>> columnMappings =
-            joinerAgent.createOutputColumnMappings(leftSpec, rightSpec, columnMappingParameters);
+            joinerAgent.createJoinResultOutputColumnMappings(leftSpec, rightSpec, columnMappingParameters);
 
         validateMapping(columnMappings);
 

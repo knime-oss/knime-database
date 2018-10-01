@@ -64,7 +64,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.metadata.DBMetadataProvider;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.dbrowser.DBTableSelectorPanel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
@@ -172,10 +172,10 @@ final class DBConnectionTableWriterDialogPanel extends NodeDialogPane {
         if (m_spec instanceof DBSessionPortObjectSpec) {
             final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)m_spec;
             final DBSession session = dbSpec.getDBSession();
-            final DBMetadataProvider metadataProvider = session.getAgent(DBMetadataProvider.class);
-            m_tableSelectPanel.updateMetadataProvider(metadataProvider);
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+            m_tableSelectPanel.updateMetadataReader(metadataReader);
         } else {
-            m_tableSelectPanel.updateMetadataProvider(null);
+            m_tableSelectPanel.updateMetadataReader(null);
         }
         m_tableSelectPanel.setSchema(m_tableSelectModel.getSchema());
         m_tableSelectPanel.setTable(m_tableSelectModel.getTable());

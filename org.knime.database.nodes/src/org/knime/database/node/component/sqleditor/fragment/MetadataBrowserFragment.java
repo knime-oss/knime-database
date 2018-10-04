@@ -69,6 +69,7 @@ import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
+import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.DBView;
 import org.knime.database.node.component.dbrowser.DBMetadataBrowser;
@@ -156,15 +157,23 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
     private void onDatabaseObjectSelection(final DBObject selected) {
         if (selected != null) {
-            String name = selected.getName();
-            if (m_dialect != null) {
-                name = m_dialect.delimit(name);
-            }
-
+            final String name = getNameToInsert(selected);
             m_metadataBrowser.clearSelection();
-
             getOnValueSelection().accept(name);
         }
+    }
+
+    private String getNameToInsert(final DBObject selected) {
+        if (m_dialect == null) {
+            return selected.getName();
+        }
+
+        if (selected instanceof DBSchemaObject) {
+            return m_dialect.createFullName((DBSchemaObject)selected);
+        } else {
+            return m_dialect.delimit(selected.getName());
+        }
+
     }
 
     @Override
@@ -204,7 +213,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
         for (DBTable table : tables) {
             final String tableName = table.getName();
-            final String replacement = m_dialect.delimit(tableName);
+            final String replacement = m_dialect.createFullName(table);
             final ShorthandCompletion completion =
                 new ShorthandCompletion(completionProvider, tableName, replacement, "( " + schemaName + " )");
             completion.setIcon(CompletionType.TABLE.getIcon());
@@ -221,7 +230,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
         for (DBView view : views) {
             final String viewName = view.getName();
-            final String replacement = m_dialect.delimit(viewName);
+            final String replacement = m_dialect.createFullName(view);
             final ShorthandCompletion completion =
                 new ShorthandCompletion(completionProvider, viewName, replacement, "( " + schemaName + " )");
             completion.setIcon(CompletionType.VIEW.getIcon());

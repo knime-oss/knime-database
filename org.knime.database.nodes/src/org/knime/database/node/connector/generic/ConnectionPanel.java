@@ -134,10 +134,8 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
         // Add URL templates in a reverse order to the URL history
         for (final ListIterator<String> iterator = urlTemplates.listIterator(urlTemplates.size()); iterator
             .hasPrevious();) {
-            m_dbUrl.setSelectedString(iterator.previous());
-            m_dbUrl.commitSelectedToHistory();
+            HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, iterator.previous());
         }
-        m_dbUrl.updateHistory();
     }
 
     //********************** Save / Load Settings **********************
@@ -159,7 +157,9 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
         super.loadSettingsFrom(settings, specs);
 
         // DB URLs
-        HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, settings.getDBUrl());
+        if (settings.getDBUrl() != null) {
+            HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, settings.getDBUrl());
+        }
     }
 
 }

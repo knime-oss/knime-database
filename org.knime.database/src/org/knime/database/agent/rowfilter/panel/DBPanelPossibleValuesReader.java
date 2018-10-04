@@ -130,8 +130,8 @@ public final class DBPanelPossibleValuesReader {
             final List<String> values = new ArrayList<>();
             while (rowOutput.hasNext()) {
                 if (m_maxSize > 0 && values.size() >= m_maxSize) {
-                    LOGGER.warn("To many values for the \"" + column.getName() + "\" column in a database.");
-                    return PossibleValues.withError("To many values");
+                    LOGGER.warn("Too many values for the \"" + column.getName() + "\" column.");
+                    return PossibleValues.withError("Too many values");
                 } else {
                     final DataRow row = rowOutput.next();
                     final DataCell dataCell = row.getCell(0);

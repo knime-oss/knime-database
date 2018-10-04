@@ -22,7 +22,6 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
-import static org.mockito.Mockito.mock;
 
 import java.sql.SQLType;
 
@@ -39,16 +38,13 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.DBDataObject;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.node.testing.framework.helper.SettingsHelper;
-import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.session.DBSessionID;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
@@ -61,20 +57,6 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
     @Override
     protected NodeFactory<DBWriterNodeModel> createNodeFactory() {
         return new DBWriterNodeFactory();
-    }
-
-    @Test
-    public void throwException_whenConnectToInPort_andWrongInputPortType() throws Throwable {
-        // given
-        createNodeWithInputPorts();
-
-        // expect
-        m_thrown.expect(IllegalArgumentException.class);
-        m_thrown.expectMessage("Wrong input port specifications");
-
-        // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(),
-            new DBDataPortObjectSpec(new DBSessionID("Any ID"), mock(DBDataObject.class))});
     }
 
     @Test

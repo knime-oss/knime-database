@@ -93,20 +93,18 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDataPortObject extends DBSessionPortObject {
+public class DBDataPortObject extends AbstractDBSessionPortObject implements PortObject {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDataPortObject.class);
 
     /**
      * Database port type.
      */
-    @SuppressWarnings("hiding")
     public static final PortType TYPE = PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class);
 
     /**
      * Database type for optional ports.
      */
-    @SuppressWarnings("hiding")
     public static final PortType TYPE_OPTIONAL =
         PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class, true);
 

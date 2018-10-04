@@ -77,7 +77,7 @@ import org.knime.database.session.DBSessionInformation;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDataPortObjectSpec extends DBSessionPortObjectSpec {
+public class DBDataPortObjectSpec extends AbstractDBSessionPortObject implements PortObjectSpec {
 
     /**
      * A serializer for {@link DBDataPortObjectSpec}s.

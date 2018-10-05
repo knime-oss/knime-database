@@ -59,6 +59,7 @@ import static org.knime.node.workflow.migration.util.Strings.addSpace;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -73,6 +74,7 @@ import org.knime.core.node.workflow.ConnectionID;
 import org.knime.core.node.workflow.NativeNodeContainer;
 import org.knime.core.node.workflow.NodeContainer;
 import org.knime.core.node.workflow.NodeID;
+import org.knime.core.node.workflow.SubNodeContainer;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.util.Pair;
 import org.knime.node.workflow.migration.NodeMatchResult;
@@ -110,7 +112,31 @@ public class Node {
             /**
              * The node has been successfully added.
              */
-            ADDED(TO_BE_ADDED);
+            ADDED(TO_BE_ADDED),
+            /**
+             * The metanode is to be updated.
+             */
+            TO_BE_UPDATED_METANODE(ORIGINAL),
+            /**
+             * The metanode has been successfully updated.
+             */
+            UPDATED_METANODE(TO_BE_UPDATED_METANODE),
+            /**
+             * The virtual node is to be updated.
+             */
+            TO_BE_UPDATED_VIRTUAL_NODE(ORIGINAL),
+            /**
+             * The virtual node has been successfully updated.
+             */
+            UPDATED_VIRTUAL_NODE(TO_BE_UPDATED_VIRTUAL_NODE),
+            /**
+             * The wrapped metanode is to be updated.
+             */
+            TO_BE_UPDATED_WRAPPED_METANODE(ORIGINAL),
+            /**
+             * The wrapped metanode has been successfully updated.
+             */
+            UPDATED_WRAPPED_METANODE(TO_BE_UPDATED_WRAPPED_METANODE);
 
         private final State m_previous;
 
@@ -178,9 +204,17 @@ public class Node {
 
     private Map<NodePort, NodePort> m_originalToNewPortAssociations;
 
+    private final boolean m_originalVirtual;
+
+    private final boolean m_originalWrappedMetanode;
+
     private State m_state = State.ORIGINAL;
 
     private final Workflow m_subWorkflow;
+
+    private final Node m_virtualDestinationNode;
+
+    private final Node m_virtualSourceNode;
 
     private final Workflow m_workflow;
 
@@ -194,17 +228,18 @@ public class Node {
      * @param outputPortConnections the outgoing connections associated with output port indices.
      * @param originalModelConnections the node connections in the containing workflow associated with their original
      *            unique identifiers.
+     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
      * @throws NullPointerException if {@code workflow}, {@code originalNode}, {@code inputPortConnections}, or
      *             {@code outputPortConnections} is {@code null}.
      */
     Node(final Workflow workflow, final int id, final NodeContainer originalNode,
         final Map<Integer, Set<ConnectionContainer>> inputPortConnections,
         final Map<Integer, Set<ConnectionContainer>> outputPortConnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections) {
+        final Map<ConnectionID, NodeConnection> originalModelConnections, final boolean virtual) {
         m_id = id;
         m_workflow = requireNonNull(workflow, "workflow");
         m_originalNode = requireNonNull(originalNode, "originalNode");
-        final WorkflowManager subWorkflowManager =
+        WorkflowManager subWorkflowManager =
             originalNode instanceof WorkflowManager ? (WorkflowManager)originalNode : null;
         final boolean metanode = subWorkflowManager != null;
         m_originalMetanode = metanode;
@@ -213,6 +248,8 @@ public class Node {
         final Map<Integer, Set<ConnectionContainer>> inputPortMetaconnections;
         final Map<Integer, Set<ConnectionContainer>> outputPortMetaconnections;
         final Map<ConnectionID, NodeConnection> originalModelMetaconnections;
+        final boolean wrappedMetanode;
+        final Set<NodeID> virtualNodeIds;
         if (metanode) {
             subWorkflowNodePortConnections = Workflow.getNodePortConnections(subWorkflowManager, true);
             final NodeID nodeId = originalNode.getID();
@@ -222,12 +259,27 @@ public class Node {
             // The output ports, usually sources, are destinations.
             outputPortMetaconnections = subWorkflowNodePortConnections.getFirst().get(nodeId);
             originalModelMetaconnections = new HashMap<>();
+            wrappedMetanode = false;
+            virtualNodeIds = emptySet();
         } else {
-            subWorkflowNodePortConnections = null;
+            wrappedMetanode = originalNode instanceof SubNodeContainer;
+            if (wrappedMetanode) {
+                final SubNodeContainer subNodeContainer = (SubNodeContainer)originalNode;
+                subWorkflowManager = subNodeContainer.getWorkflowManager();
+                subWorkflowNodePortConnections = Workflow.getNodePortConnections(subWorkflowManager, false);
+                originalModelMetaconnections = new HashMap<>();
+                virtualNodeIds = new HashSet<>(2);
+                virtualNodeIds.add(subNodeContainer.getVirtualInNodeID());
+                virtualNodeIds.add(subNodeContainer.getVirtualOutNodeID());
+            } else {
+                originalModelMetaconnections = emptyMap();
+                subWorkflowNodePortConnections = null;
+                virtualNodeIds = emptySet();
+            }
             inputPortMetaconnections = emptyMap();
             outputPortMetaconnections = emptyMap();
-            originalModelMetaconnections = emptyMap();
         }
+        m_originalWrappedMetanode = wrappedMetanode;
         // Input ports
         final int inputPortCount = originalNode.getNrInPorts();
         if (inputPortCount == 0) {
@@ -257,9 +309,29 @@ public class Node {
             m_originalOutputPorts = unmodifiableList(ports);
         }
         // Sub workflow
-        m_subWorkflow = metanode
-            ? new Workflow(this, subWorkflowManager, subWorkflowNodePortConnections, originalModelMetaconnections)
-            : null;
+        if (subWorkflowManager == null) {
+            m_subWorkflow = null;
+            m_virtualDestinationNode = null;
+            m_virtualSourceNode = null;
+        } else {
+            final Workflow subWorkflow = new Workflow(this, subWorkflowManager, subWorkflowNodePortConnections,
+                originalModelMetaconnections, virtualNodeIds);
+            m_subWorkflow = subWorkflow;
+            if (wrappedMetanode) {
+                final SubNodeContainer subNodeContainer = (SubNodeContainer)originalNode;
+                m_virtualDestinationNode = subWorkflow.getOriginalNode(subNodeContainer.getVirtualOutNodeID())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                        "The workflow of originalNode does not contain the virtual destination node."));
+                m_virtualSourceNode = subWorkflow.getOriginalNode(subNodeContainer.getVirtualInNodeID())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                        "The workflow of originalNode does not contain the virtual source node."));
+            } else {
+                m_virtualDestinationNode = null;
+                m_virtualSourceNode = null;
+            }
+        }
+        assert !virtual || !metanode && !wrappedMetanode;
+        m_originalVirtual = virtual;
     }
 
     @Override
@@ -431,6 +503,44 @@ public class Node {
     }
 
     /**
+     * Gets the virtual destionation node associated with this wrapped metanode.
+     *
+     * @return a {@link Node} object.
+     * @throws UnsupportedOperationException if this node is not a wrapped metanode.
+     * @see #isOriginalWrappedMetanode()
+     */
+    public Node getVirtualDestinationNode() {
+        ensureOriginalWrappedMetanode();
+        return m_virtualDestinationNode;
+    }
+
+    /**
+     * Gets the virtual source node associated with this wrapped metanode.
+     *
+     * @return a {@link Node} object.
+     * @throws UnsupportedOperationException if this node is not a wrapped metanode.
+     * @see #isOriginalWrappedMetanode()
+     */
+    public Node getVirtualSourceNode() {
+        ensureOriginalWrappedMetanode();
+        return m_virtualSourceNode;
+    }
+
+    /**
+     * Gets the wrapped metanode that contains the workflow of this node within another workflow.
+     *
+     * @return a {@link Node} object.
+     * @throws UnsupportedOperationException if this node is not virtual.
+     * @see #isOriginalVirtual()
+     */
+    public Node getWrappedMetanode() {
+        if (!m_originalVirtual) {
+            throw new UnsupportedOperationException("The node is not a virtual node of a wrapped metanode.");
+        }
+        return m_workflow.getMetanode();
+    }
+
+    /**
      * Gets the workflow of this node.
      *
      * @return a {@link Workflow} object.
@@ -475,12 +585,35 @@ public class Node {
     }
 
     /**
+     * Gets whether this node is <em>originally</em> a virtual node of a wrapped metanode.
+     *
+     * @return {@code true} iff this node, as it was at the start of the migration process, is a virtual node of a
+     *         wrapped metanode.
+     */
+    public boolean isOriginalVirtual() {
+        return m_originalVirtual;
+    }
+
+    /**
+     * Gets whether this node is <em>originally</em> a wrapped metanode.
+     *
+     * @return {@code true} iff this node, as it was at the start of the migration process, is a wrapped metanode that
+     *         contains a sub-workflow and has 2 <em>virtual</em> counterparts at both ends of that workflow.
+     */
+    public boolean isOriginalWrappedMetanode() {
+        return m_originalWrappedMetanode;
+    }
+
+    /**
      * Gets whether this node is <em>originally</em> a source node.
      *
      * @return {@code true} iff this node, as it was at the start of the migration process, has no predecessors.
      */
     public boolean isOriginalSource() {
         ensureOriginal();
+        if (m_originalVirtual) {
+            return false;
+        }
         for (final NodePort port : m_originalInputPorts) {
             if (!port.getConnections().isEmpty()) {
                 // The states of the connections don't affect the result.
@@ -505,10 +638,12 @@ public class Node {
         final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
         final StringBuilder buffer = new StringBuilder();
         addSpace(buffer, indentSize).append("Node(id=").append(m_id).append(", state=").append(m_state)
-            .append(", original=").append(m_originalNode.getDisplayLabel()).append(", original input ports=[");
+            .append(", original=").append(m_originalNode.getDisplayLabel()).append(", original virtual=")
+            .append(m_originalVirtual).append(", original input ports=[");
         appendPortList(buffer, m_originalInputPorts, childIndentSize);
         appendPortList(buffer.append("], original output ports=["), m_originalOutputPorts, childIndentSize);
-        return addSpace(buffer.append('\n'), indentSize).append("])").toString();
+        return addSpace(buffer.append('\n'), indentSize).append("], sub-workflow=")
+            .append(m_subWorkflow == null ? null : m_subWorkflow.toString(childIndentSize)).append(')').toString();
     }
 
     /**
@@ -561,6 +696,23 @@ public class Node {
         }
         // Associate the ports
         originalToNewPortAssociations.put(originalPort, newPort);
+        // Associate virtual ports
+        if (m_originalWrappedMetanode) {
+            final Node virtualNode;
+            final List<NodePort> originalVirtualPorts;
+            final List<NodePort> newVirtualPorts;
+            if (input) {
+                virtualNode = m_virtualSourceNode;
+                originalVirtualPorts = virtualNode.getOriginalOutputPorts();
+                newVirtualPorts = virtualNode.getNewOutputPorts();
+            } else {
+                virtualNode = m_virtualDestinationNode;
+                originalVirtualPorts = virtualNode.getOriginalInputPorts();
+                newVirtualPorts = virtualNode.getNewInputPorts();
+            }
+            virtualNode.associateOriginalPortWithNew(originalVirtualPorts.get(originalPort.getIndex()),
+                newVirtualPorts.get(newPort.getIndex()));
+        }
     }
 
     /**
@@ -637,7 +789,34 @@ public class Node {
         if (m_newNode != null) {
             throw new IllegalStateException("The new node container has already been set!");
         }
-        m_newNode = requireNonNull(newNode, "newNode");
+        final boolean metanodeUpdate =
+            requireNonNull(newNode, "newNode") instanceof WorkflowManager && m_originalMetanode;
+        if (metanodeUpdate) {
+            if (newNode != m_originalNode) {
+                throw new IllegalArgumentException("An original metanode cannot be replaced by another metanode.");
+            }
+            if (m_state != State.TO_BE_UPDATED_METANODE) {
+                throw new IllegalStateException("Invalid state for updating a metanode: " + m_state);
+            }
+        }
+        final boolean wrappedMetanodeUpdate =
+            !metanodeUpdate && newNode instanceof SubNodeContainer && m_originalWrappedMetanode;
+        if (wrappedMetanodeUpdate) {
+            if (newNode != m_originalNode) {
+                throw new IllegalArgumentException(
+                    "An original wrapped metanode cannot be replaced by another wrapped metanode.");
+            }
+            if (m_state != State.TO_BE_UPDATED_WRAPPED_METANODE) {
+                throw new IllegalStateException("Invalid state for updating a wrapped metanode: " + m_state);
+            }
+        }
+        final boolean virtualNodeUpdate = !metanodeUpdate && !wrappedMetanodeUpdate && m_originalVirtual;
+        if (virtualNodeUpdate) {
+            if (m_state != State.TO_BE_UPDATED_VIRTUAL_NODE) {
+                throw new IllegalStateException("Invalid state for updating a virtual node: " + m_state);
+            }
+        }
+        m_newNode = newNode;
         // Input ports
         final int inputPortCount = newNode.getNrInPorts();
         if (inputPortCount == 0) {
@@ -660,6 +839,18 @@ public class Node {
             }
             m_newOutputPorts = unmodifiableList(ports);
         }
+        if (metanodeUpdate) {
+            setState(State.UPDATED_METANODE);
+        } else if (wrappedMetanodeUpdate) {
+            final SubNodeContainer subNodeContainer = (SubNodeContainer)newNode;
+            final WorkflowManager subWorkflowManager = m_subWorkflow.getManager();
+            m_virtualSourceNode.setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualInNodeID()));
+            m_virtualDestinationNode
+                .setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualOutNodeID()));
+            setState(State.UPDATED_WRAPPED_METANODE);
+        } else if (virtualNodeUpdate) {
+            setState(State.UPDATED_VIRTUAL_NODE);
+        }
     }
 
     /**
@@ -676,6 +867,10 @@ public class Node {
                 "Node migration state transition is not possible from " + m_state + " to " + state + '.');
         }
         m_state = state;
+        if (m_originalWrappedMetanode && state == State.TO_BE_UPDATED_WRAPPED_METANODE) {
+            m_virtualSourceNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
+            m_virtualDestinationNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
+        }
     }
 
     private void ensureNew() {
@@ -687,6 +882,12 @@ public class Node {
     private void ensureOriginal() {
         if (m_originalNode == null) {
             throw new UnsupportedOperationException("There is no associated original node container in the workflow.");
+        }
+    }
+
+    private void ensureOriginalWrappedMetanode() {
+        if (!m_originalWrappedMetanode) {
+            throw new UnsupportedOperationException("The node is not an original wrapped metanode.");
         }
     }
 

@@ -51,6 +51,7 @@ package org.knime.node.workflow.migration.model;
 import static java.util.Objects.requireNonNull;
 
 import org.knime.core.node.workflow.ConnectionContainer;
+import org.knime.core.node.workflow.ConnectionContainer.ConnectionType;
 
 /**
  * A connection between nodes within a workflow migration model.
@@ -128,8 +129,6 @@ public class NodeConnection {
 
     private String m_id;
 
-    private final boolean m_metaconnection;
-
     private NodePort m_sourcePort;
 
     private State m_state = State.ORIGINAL;
@@ -138,12 +137,10 @@ public class NodeConnection {
      * Constructs a {@link NodeConnection}.
      *
      * @param connection the container of the connection within the workflow.
-     * @param metaconnection indicates whether the connection is connected to a port on a sub-workflow boundary.
      * @throws NullPointerException if {@code connection} is {@code null}.
      */
-    public NodeConnection(final ConnectionContainer connection, final boolean metaconnection) {
+    public NodeConnection(final ConnectionContainer connection) {
         m_connection = requireNonNull(connection, "connection");
-        m_metaconnection = metaconnection;
     }
 
     /**
@@ -197,18 +194,27 @@ public class NodeConnection {
     }
 
     /**
+     * Gets the type of the connection.
+     *
+     * @return a {@link ConnectionType} constant.
+     */
+    public ConnectionType getType() {
+        return m_connection.getType();
+    }
+
+    /**
      * Gets whether this connection is connected to a port on a sub-workflow boundary.
      *
      * @return {@code true} iff this connection is at a sub-workflow boundary.
      */
     public boolean isMetaconnection() {
-        return m_metaconnection;
+        return getType() != ConnectionType.STD;
     }
 
     @Override
     public String toString() {
         return "NodeConnection(id=" + m_id + ", state=" + m_state + ", container=" + m_connection + ", metaconnection="
-            + m_metaconnection + ')';
+            + isMetaconnection() + ')';
     }
 
     /**

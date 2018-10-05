@@ -59,6 +59,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import org.knime.core.node.port.PortType;
+import org.knime.core.node.port.flowvariable.FlowVariablePortObject;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.ConnectionID;
 
@@ -148,8 +150,8 @@ public class NodePort {
         } else {
             final Set<NodeConnection> nodeConnections = new HashSet<>(connections.size());
             for (final ConnectionContainer connection : connections) {
-                final NodeConnection nodeConnection = originalModelConnections.computeIfAbsent(connection.getID(),
-                    id -> new NodeConnection(connection, false));
+                final NodeConnection nodeConnection =
+                    originalModelConnections.computeIfAbsent(connection.getID(), id -> new NodeConnection(connection));
                 if (input) {
                     nodeConnection.setDestinationPort(this);
                 } else {
@@ -168,7 +170,7 @@ public class NodePort {
             final Set<NodeConnection> metanodeConnections = new HashSet<>(metaconnections.size());
             for (final ConnectionContainer connection : metaconnections) {
                 final NodeConnection metanodeConnection = originalModelMetaconnections
-                    .computeIfAbsent(connection.getID(), id -> new NodeConnection(connection, true));
+                    .computeIfAbsent(connection.getID(), id -> new NodeConnection(connection));
                 if (input) {
                     metanodeConnection.setSourcePort(this);
                 } else {
@@ -191,6 +193,15 @@ public class NodePort {
         }
         final NodePort other = (NodePort)obj;
         return m_node == other.m_node && m_id.equals(other.m_id);
+    }
+
+    /**
+     * Gets the connections between this port and others.
+     *
+     * @return a set of {@link NodeConnection} objects.
+     */
+    public Set<NodeConnection> getConnections() {
+        return m_unmodifiableConnections;
     }
 
     /**
@@ -231,12 +242,12 @@ public class NodePort {
     }
 
     /**
-     * Gets the connections between this port and others.
+     * Gets the type of this port.
      *
-     * @return a set of {@link NodeConnection} objects.
+     * @return a {@link PortType} object.
      */
-    public Set<NodeConnection> getConnections() {
-        return m_unmodifiableConnections;
+    public PortType getType() {
+        return m_port.getPortType();
     }
 
     @Override
@@ -251,6 +262,16 @@ public class NodePort {
      */
     public boolean isInputPort() {
         return m_input;
+    }
+
+    /**
+     * Gets whether this port is mandatory. E.g. the flow variable ports on most nodes.
+     *
+     * @return {@code true} iff this port is mandatory and cannot be removed.
+     */
+    public boolean isMandatory() {
+        return !m_node.isOriginalMetanode() && m_port.getPortIndex() == 0
+            && m_port.getPortType().equals(FlowVariablePortObject.TYPE);
     }
 
     @Override

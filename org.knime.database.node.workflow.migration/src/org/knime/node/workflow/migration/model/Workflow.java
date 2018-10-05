@@ -50,9 +50,11 @@ package org.knime.node.workflow.migration.model;
 
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.emptySet;
+import static java.util.Collections.unmodifiableMap;
 import static java.util.Collections.unmodifiableSet;
 import static java.util.Objects.requireNonNull;
 import static org.knime.node.workflow.migration.util.Strings.DEFAULT_INDENT_SIZE;
+import static org.knime.node.workflow.migration.util.Strings.addSpace;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -60,6 +62,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -131,6 +134,8 @@ public class Workflow extends AbstractWorkflow {
 
     private final Set<Node> m_nodes;
 
+    private final Map<NodeID, Node> m_originalNodeIdsToNode;
+
     private final Set<Node> m_originalSourceNodes;
 
     /**
@@ -140,51 +145,55 @@ public class Workflow extends AbstractWorkflow {
      * @throws NullPointerException if {@code workflowMigrationManager} is {@code null}.
      */
     public Workflow(final WorkflowManager workflowManager) {
-        this(workflowManager, getNodePortConnections(workflowManager, false), new HashMap<>());
+        this(workflowManager, getNodePortConnections(workflowManager, false), new HashMap<>(), emptySet());
     }
 
     /**
      * Constructs a {@link Workflow}.
      *
-     * @param metanode the metanode that contains the workflow within another workflow.
+     * @param metanode the (wrapped) metanode that contains the workflow within another workflow.
      * @param workflowManager the container of workflow nodes and connections.
      * @param nodePortConnections two <em>node ID</em> to <em>port number</em> to <em>connection set</em> mappings, one
      *            for destination ports, the other for source ports.
      * @param originalModelConnections a mapping that is used for tracking the associations between the identifiers of
      *            original connection containers and migration model connections.
-     * @throws NullPointerException if {@code metanode}, {@code workflowManager}, {@code nodePortConnections}, or
-     *             {@code originalModelConnections} is {@code null}.
+     * @param virtualNodeIds the identifiers of the virtual node containers within the workflow. Not empty if
+     *            {@code metanode} is a wrapped metanode.
+     * @throws NullPointerException if {@code metanode}, {@code workflowManager}, {@code nodePortConnections},
+     *             {@code originalModelConnections}, or {@code virtualNodeIds} is {@code null}.
      */
     Workflow(final Node metanode, final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections) {
+        final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
         this(requireNonNull(metanode, "metanode"), workflowManager,
             requireNonNull(nodePortConnections, "nodePortConnections").getFirst(), nodePortConnections.getSecond(),
-            originalModelConnections);
+            originalModelConnections, virtualNodeIds);
     }
 
     private Workflow(final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections) {
+        final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
         this(null, workflowManager, requireNonNull(nodePortConnections, "nodePortConnections").getFirst(),
-            nodePortConnections.getSecond(), originalModelConnections);
+            nodePortConnections.getSecond(), originalModelConnections, virtualNodeIds);
     }
 
     private Workflow(final Node metanode, final WorkflowManager workflowManager,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeInputPortConnections,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeOutputPortConnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections) {
+        final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
         m_manager = requireNonNull(workflowManager, "workflowManager");
         m_metanode = metanode;
         final Collection<NodeContainer> originalNodes = workflowManager.getNodeContainers();
         if (originalNodes.isEmpty()) {
             m_nodes = emptySet();
+            m_originalNodeIdsToNode = emptyMap();
             m_originalSourceNodes = emptySet();
             return;
         }
         final Set<Node> nodes = new HashSet<>(originalNodes.size());
+        final Map<NodeID, Node> originalNodeIdsToNode = new HashMap<>(originalNodes.size());
         final List<Node> originalSourceNodes = new LinkedList<>();
         for (final NodeContainer originalNode : originalNodes) {
             final NodeID nodeId = originalNode.getID();
@@ -193,13 +202,15 @@ public class Workflow extends AbstractWorkflow {
             final Map<Integer, Set<ConnectionContainer>> outputPortConnections =
                 nodeOutputPortConnections.getOrDefault(nodeId, emptyMap());
             final Node node = new Node(this, getAndIncrementNodeCount(true), originalNode, inputPortConnections,
-                outputPortConnections, originalModelConnections);
+                outputPortConnections, originalModelConnections, virtualNodeIds.contains(nodeId));
             nodes.add(node);
+            originalNodeIdsToNode.put(nodeId, node);
             if (node.isOriginalSource()) {
                 originalSourceNodes.add(node);
             }
         }
         m_nodes = nodes;
+        m_originalNodeIdsToNode = unmodifiableMap(originalNodeIdsToNode);
         m_originalSourceNodes = unmodifiableSet(new HashSet<>(originalSourceNodes));
     }
 
@@ -222,6 +233,17 @@ public class Workflow extends AbstractWorkflow {
     }
 
     /**
+     * Gets the <em>original</em> node with the speicified ID.
+     *
+     * @param nodeId the identifier of the original node's container.
+     * @return an {@link Optional} object containing a {@link Node} object if found, otherwise the
+     *         {@linkplain Optional#empty() empty} instance.
+     */
+    public Optional<Node> getOriginalNode(final NodeID nodeId) {
+        return Optional.ofNullable(m_originalNodeIdsToNode.get(nodeId));
+    }
+
+    /**
      * Gets the <em>original</em> {@linkplain Node#isOriginalSource() source} nodes.
      *
      * @return a set of {@link Node} objects.
@@ -232,11 +254,21 @@ public class Workflow extends AbstractWorkflow {
 
     @Override
     public String toString() {
+        return toString(0);
+    }
+
+    /**
+     * Returns an indented string representation of this workflow.
+     *
+     * @param indentSize the size of the indent before every line.
+     * @return an indented string representation of this workflow.
+     */
+    public String toString(final int indentSize) {
         final StringBuilder buffer = new StringBuilder("Workflow(nodeCount=").append(m_nodeCount)
             .append(", cumulativeNodeCount=").append(m_cumulativeNodeCount).append(", nodes=[");
         final Set<Node> nodes = m_nodes;
         if (!nodes.isEmpty()) {
-            final int childIndentSize = DEFAULT_INDENT_SIZE;
+            final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
             boolean separate = false;
             for (final Node node : m_nodes) {
                 if (separate) {
@@ -246,7 +278,7 @@ public class Workflow extends AbstractWorkflow {
                 }
                 buffer.append('\n').append(node.toString(childIndentSize));
             }
-            buffer.append('\n');
+            addSpace(buffer.append('\n'), indentSize);
         }
         return buffer.append("])").toString();
     }
@@ -300,6 +332,15 @@ public class Workflow extends AbstractWorkflow {
     @Override
     protected void setNodeState(final Node node, final Node.State state) {
         requireNonNull(node, "node").setState(state);
+    }
+
+    /**
+     * Gets the (wrapped) metanode that contains this workflow within another workflow.
+     *
+     * @return a {@link Node} object.
+     */
+    Node getMetanode() {
+        return m_metanode;
     }
 
     /**

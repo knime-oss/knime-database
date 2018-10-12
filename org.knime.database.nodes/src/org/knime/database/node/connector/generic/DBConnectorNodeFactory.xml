@@ -11,23 +11,17 @@
     <fullDescription>
         <intro>
             This node creates a connection to an arbitrary JDBC database.
-            You need to
-            select an appropriate driver by means of KNIME preferences and
+            You need to select an appropriate driver and provide 
             the JDBC URL of the database (which is database specific).
-            Login
-            credentials can either be provided directly
-            in the configuration
+            New database drivers are registered via the KNIME preferences page.
+            Login credentials can either be provided directly in the configuration
             or via credentials set on the workflow.
         </intro>
         <tab name="Connection settings">
             <option name="Database Type">
-                This option allows you to explicitly define the
-                type of database the
-                node connects to.
-                Depending on the database type
-                the SQL dialect, the supported data types and
-                statement such as
-                insert, update, delete or drop as well as the aggregation functions might
+                This option allows you to explicitly define the type of database the
+                node connects to. Depending on the database type the SQL dialect, the supported data types and
+                statement such as insert, update, delete or drop as well as the aggregation functions might
                 differ.
             </option>
             <option name="Database Dialect">
@@ -47,12 +41,8 @@
             </option>
             <option name="Credentials">
                 If checked, the credentials (user and password)
-                are used as defined on
-                the workflow. The credential name
-                links to the
-                specified user and password. Those can be replaced or edited
-                the 'Workflow Credentials'
-                menu available in the workflow's context menu.
+                are used as defined in the workflow. The credential name
+                links to the specified user and password.
             </option>
             <option name="Username">
                 Your log-in user name for the database.
@@ -75,8 +65,7 @@
             <option name="">
                 <p>
                     This tab allows you to explicitly define the KNIME's Database
-                    Framework
-                    properties.
+                    Framework properties.
                 </p>
             </option>
         </tab>

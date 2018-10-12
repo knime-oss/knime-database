@@ -85,12 +85,14 @@ public class DBWriterNodeModel extends DBManipulationNodeModel<InsertParameters>
         final String[] setColumns, final String[] whereColumns,
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
         final DMLStatusListener statusListener) {
+
         return new InsertParameters(uiParameters, inputData, setColumns, dataTypeMappingConfiguration, statusListener);
     }
 
     @Override
     protected DMLResult executeWriter(final DBWriter writer, final InsertParameters params, final DefaultDBTable table,
         final ExecutionContext exec) throws Exception {
+
         return writer.insert(exec, table, params);
     }
 

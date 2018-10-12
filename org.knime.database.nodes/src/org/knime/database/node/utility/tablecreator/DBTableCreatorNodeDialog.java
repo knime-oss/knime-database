@@ -23,6 +23,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel;
 import org.knime.database.node.utility.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
@@ -255,31 +256,24 @@ public class DBTableCreatorNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        validateInputSpec(specs[0]);
+        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0]);
 
-        final DBSessionPortObjectSpec spec = (DBSessionPortObjectSpec)specs[0];
-        final DBSession session = spec.getDBSession();
+        final DBSession session = sessionSpec.getDBSession();
         final String dbType = session.getDBType().getId();
+
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
         final DBCreateTableTypeMapping createTableTypeMapping = structureManipulator.getDBCreateTableTypeMapping();
 
         m_config.setDBCreateTableTypeMapping(structureManipulator.getDBCreateTableTypeMapping());
-
         m_config.loadSettingsForDialog(settings, specs);
         m_config.updateSQLTypes();
+
         m_additionalSQLStatementPanel.onLoad();
         m_columnsPanel.onLoadAndSetDBCreateTableTypeMapping(createTableTypeMapping, dbType);
         m_keysPanel.onLoad();
         m_nameBasedMappingPanel.onLoadAndSetDBCreateTableTypeMapping(createTableTypeMapping, dbType);
         m_knimeTypeBasedMappingPanel.onLoadAndSetDBCreateTableTypeMapping(createTableTypeMapping, dbType);
         m_nameBasedKeysPanel.onLoad();
-    }
-
-    private static void validateInputSpec(final PortObjectSpec specs) throws NotConfigurableException {
-        if (specs == null) {
-            throw new NotConfigurableException(
-                "Cannot open database table creator without a valid database connection");
-        }
     }
 
 }

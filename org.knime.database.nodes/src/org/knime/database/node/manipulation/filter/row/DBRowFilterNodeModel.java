@@ -48,7 +48,6 @@
  */
 package org.knime.database.node.manipulation.filter.row;
 
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -65,6 +64,7 @@ import org.knime.database.agent.rowfilter.DBGroupTypes;
 import org.knime.database.agent.rowfilter.DBRowFilter;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.node.DBDataNodeModel;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
@@ -94,34 +94,16 @@ final class DBRowFilterNodeModel extends DBDataNodeModel {
     private DBType m_dbType;
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject data) throws InvalidSettingsException {
-        m_dbType = session.getDBType();
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
 
-        final DBRowFilter rowFilterAgent = session.getAgent(DBRowFilter.class);
+        m_dbType = portSpec.getDBSession().getDBType();
 
-        final Node root = m_config.getRoot();
-        if (root != null) {
-            try {
-                final ExecutionMonitor exec = new ExecutionMonitor();
-
-                final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(m_dbType);
-
-                final SQLQuery newQuery = rowFilterAgent.createFilteredQuery(data.getQuery(), root, operatorRegistry);
-
-                return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
-
-            } catch (Exception e) {
-                throw new InvalidSettingsException(e);
-            }
-        } else {
-            setWarningMessage("Empty options. Will return the input query.");
-            return data;
-        }
+        return super.configure(portSpec);
     }
 
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
 
         final DBRowFilter rowFilterAgent = session.getAgent(DBRowFilter.class);
 

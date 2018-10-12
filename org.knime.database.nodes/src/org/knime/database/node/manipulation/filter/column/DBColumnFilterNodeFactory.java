@@ -34,6 +34,6 @@ public final class DBColumnFilterNodeFactory extends NodeFactory<DBColumnFilterN
 
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBColumnFilterNodeDialogPane();
+        return new DBColumnFilterNodeDialog();
     }
 }

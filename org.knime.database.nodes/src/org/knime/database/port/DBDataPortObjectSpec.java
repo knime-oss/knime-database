@@ -68,6 +68,8 @@ import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 
@@ -77,7 +79,55 @@ import org.knime.database.session.DBSessionInformation;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDataPortObjectSpec extends AbstractDBSessionPortObject implements PortObjectSpec {
+public final class DBDataPortObjectSpec extends AbstractDBSessionPortObject implements PortObjectSpec {
+
+    /**
+     * Creates a data port object specification.
+     *
+     * @param sessionID the {@linkplain DBSessionInformation database session information}
+     * @param dataSupplier the data object supplier
+     * @return the {@link DBDataPortObjectSpec} object
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    public static DBDataPortObjectSpec create(final DBSessionID sessionID, final DBDataObjectSupplier dataSupplier)
+        throws InvalidSettingsException {
+        Objects.requireNonNull(dataSupplier, "dataSupplier");
+
+        final DBSessionPortObjectSpec sessionSpec = new DBSessionPortObjectSpec(sessionID);
+
+        final DBSession session = sessionSpec.getDBSession();
+
+        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE)) {
+            try {
+                final DBDataObject data = dataSupplier.get();
+                if (data != null) {
+                    return new DBDataPortObjectSpec(session.getID(), data);
+                }
+            } catch (InvalidSettingsException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new InvalidSettingsException(e);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Supplier interface for the {@link DBDataObject}.
+     *
+     * @author Viktor Buria
+     */
+    @FunctionalInterface
+    public interface DBDataObjectSupplier {
+
+        /**
+         * Gets the data object.
+         *
+         * @return the {@link DBDataObject} object
+         * @throws Exception if an exception occurs
+         */
+        DBDataObject get() throws Exception;
+    }
 
     /**
      * A serializer for {@link DBDataPortObjectSpec}s.
@@ -149,7 +199,7 @@ public class DBDataPortObjectSpec extends AbstractDBSessionPortObject implements
      * @param sessionID the {@linkplain DBSessionInformation database session information}
      * @param data the {@linkplain DBDataObject database object}
      */
-    public DBDataPortObjectSpec(final DBSessionID sessionID, final DBDataObject data) {
+    DBDataPortObjectSpec(final DBSessionID sessionID, final DBDataObject data) {
         super(sessionID);
         m_data = Objects.requireNonNull(data, "data");
     }

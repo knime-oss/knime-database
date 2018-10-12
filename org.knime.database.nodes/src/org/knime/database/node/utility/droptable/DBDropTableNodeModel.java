@@ -62,9 +62,7 @@ import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.util.PortSpecHelper;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
@@ -85,16 +83,13 @@ public class DBDropTableNodeModel extends DBNodeModel {
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        if (PortSpecHelper.isClassNotEqual(inSpecs[0], DBSessionPortObjectSpec.class)) {
-            throw new InvalidSettingsException("No valid database connection available.");
-        }
 
         return inSpecs;
     }
 
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        exec.setMessage("Droping table");
+        exec.setMessage("Dropping table");
 
         final DBSessionPortObject dbSpec = (DBSessionPortObject)inObjects[0];
         final DBSession session = dbSpec.getDBSession();

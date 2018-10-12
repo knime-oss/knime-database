@@ -44,8 +44,6 @@
  */
 package org.knime.database.node.manipulation.sampling;
 
-import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
-
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -77,6 +75,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
@@ -102,7 +101,6 @@ public final class DBSamplingNodeDialog extends NodeDialogPane {
     private DialogComponentBoolean m_useSeedComp;
 
     private DialogComponentString m_seedValueComp;
-
 
     private boolean m_supportsRandomSeed;
 
@@ -210,23 +208,19 @@ public final class DBSamplingNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
 
-        if (isClassNotEqual(specs[0], DBDataPortObjectSpec.class)) {
-            throw new NotConfigurableException("Wrong input port specifications");
-        }
+        final DataTableSpec[] tableSpec = new DataTableSpec[]{dbPortSpec.getData().getKNIMETableSpec()};
 
-        final DBDataPortObjectSpec dataPortObject = ((DBDataPortObjectSpec)specs[0]);
-        final DataTableSpec[] dataSpec = new DataTableSpec[]{dataPortObject.getData().getKNIMETableSpec()};
+        m_countComp.loadSettingsFrom(settings, tableSpec);
+        m_absoluteComp.loadSettingsFrom(settings, tableSpec);
+        m_relativeComp.loadSettingsFrom(settings, tableSpec);
+        m_samplingComp.loadSettingsFrom(settings, tableSpec);
+        m_columnComp.loadSettingsFrom(settings, tableSpec);
+        m_useSeedComp.loadSettingsFrom(settings, tableSpec);
+        m_seedValueComp.loadSettingsFrom(settings, tableSpec);
 
-        m_countComp.loadSettingsFrom(settings, dataSpec);
-        m_absoluteComp.loadSettingsFrom(settings, dataSpec);
-        m_relativeComp.loadSettingsFrom(settings, dataSpec);
-        m_samplingComp.loadSettingsFrom(settings, dataSpec);
-        m_columnComp.loadSettingsFrom(settings, dataSpec);
-        m_useSeedComp.loadSettingsFrom(settings, dataSpec);
-        m_seedValueComp.loadSettingsFrom(settings, dataSpec);
-
-        final DBSession session = dataPortObject.getDBSession();
+        final DBSession session = dbPortSpec.getDBSession();
         final SettingsModelString samplingModel = (SettingsModelString)m_samplingComp.getModel();
         final boolean supportsRandom = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM);
         if (!supportsRandom) {

@@ -56,6 +56,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -63,7 +64,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
  *
  * @author Gal Rubinstein
  */
-final class DBColumnFilterNodeDialogPane extends NodeDialogPane {
+final class DBColumnFilterNodeDialog extends NodeDialogPane {
 
     private final DataColumnSpecFilterPanel m_panel;
 
@@ -72,23 +73,28 @@ final class DBColumnFilterNodeDialogPane extends NodeDialogPane {
     /**
      * Panel with column selection component.
      */
-    DBColumnFilterNodeDialogPane() {
+    DBColumnFilterNodeDialog() {
         m_panel = new DataColumnSpecFilterPanel();
         super.addTab(DBColumnFilterConfig.COLUMN_FILTER_TAB, m_panel);
     }
 
     @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] ports)
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] portSpecs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec dataPortObject = (DBDataPortObjectSpec)ports[0];
-        final DataTableSpec tableSpec = dataPortObject.getData().getKNIMETableSpec();
+        final DBDataPortObjectSpec dataPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(portSpecs[0]);
+
+        final DataTableSpec tableSpec = dataPortSpec.getData().getKNIMETableSpec();
+
         m_config.getFilteredColumns().loadConfigurationInDialog(settings, tableSpec);
+
         m_panel.loadConfiguration(m_config.getFilteredColumns(), tableSpec);
     }
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+
         m_panel.saveConfiguration(m_config.getFilteredColumns());
+
         m_config.getFilteredColumns().saveConfiguration(settings);
     }
 }

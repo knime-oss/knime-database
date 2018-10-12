@@ -83,12 +83,11 @@ public final class DBApplyBinnerNodeModel extends AbstractDBBinnerNodeModel {
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
-
         final PMMLPortObject pmmlPortObject = (PMMLPortObject)inData[0];
+
         final DBDataPortObject dbSpec = (DBDataPortObject)inData[1];
 
-        final DBDataObject newData =
-            createDatabasePortObject(exec, dbSpec.getDBSession(), dbSpec.getData(), pmmlPortObject);
+        final DBDataObject newData = createDBDataObject(exec, dbSpec.getDBSession(), dbSpec.getData(), pmmlPortObject);
 
         return new PortObject[]{new DBDataPortObject(dbSpec.getSessionID(), newData)};
     }

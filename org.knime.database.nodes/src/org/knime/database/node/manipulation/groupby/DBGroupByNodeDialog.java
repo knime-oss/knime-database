@@ -87,6 +87,7 @@ import org.knime.database.node.manipulation.groupby.dialog.ValueClassFilter;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
 import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggregationFunctionPanel;
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionPanel;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
@@ -250,26 +251,27 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        if (specs == null || specs.length < 1 || specs[0] == null) {
-            throw new NotConfigurableException("No input connection found.");
-        }
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)specs[0];
-        final DataTableSpec spec = dbSpec.getData().getKNIMETableSpec();
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+
+        final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         try {
-            final DBTableSpec dbTableSpec = dbSpec.getData().getDBTableSpec();
+            final DBTableSpec dbTableSpec = dbPortSpec.getData().getDBTableSpec();
             m_outputTypeMappingComponent.setExternalSourceTableSpecification(
                 dbTableSpec == null ? null : dbTableSpec.toExternalDataTableSpec());
             m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
 
             final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(dbSpec.getDBSession().getAggregationFunctions());
+                new DBAggregationFunctionProvider(dbPortSpec.getDBSession().getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
-            m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
-            m_patternPanel.loadSettingsFrom(settings, functionProvider, spec);
-            m_typePanel.loadSettingsFrom(settings, functionProvider, spec);
+            m_aggregationPanel.loadSettingsFrom(settings, functionProvider, tableSpec);
+            m_patternPanel.loadSettingsFrom(settings, functionProvider, tableSpec);
+            m_typePanel.loadSettingsFrom(settings, functionProvider, tableSpec);
+
             refreshDescriptionTabContent(functionProvider);
-            m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
+
+            m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{tableSpec});
+
             changeColumnsInAggregation();
 
         } catch (final InvalidSettingsException e) {

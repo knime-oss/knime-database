@@ -47,13 +47,10 @@ package org.knime.database.node.manipulation.query;
 
 import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
-import java.sql.SQLException;
 import java.util.regex.Matcher;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.base.util.flowvariable.FlowVariableResolver;
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -89,23 +86,10 @@ final class DBQueryNodeModel extends DBDataNodeModel implements FlowVariableProv
         new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject data) throws InvalidSettingsException {
-        try {
-            return createDBDataObject(new ExecutionMonitor(), session, data);
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
-        }
-    }
-
-    @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
-        return createDBDataObject(exec, session, data);
-    }
-
-    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws CanceledExecutionException, InvalidSettingsException, SQLException {
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
         final SQLQuery newQuery = parseQuery(data.getQuery().getQuery());
+
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
             m_outputTypeMappingModel.getDataTypeMappingConfiguration());
     }

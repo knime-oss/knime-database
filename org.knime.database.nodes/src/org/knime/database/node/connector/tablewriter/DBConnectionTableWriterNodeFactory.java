@@ -79,6 +79,6 @@ public final class DBConnectionTableWriterNodeFactory
 
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBConnectionTableWriterDialogPanel();
+        return new DBConnectionTableWriterNodeDialog();
     }
 }

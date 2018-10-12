@@ -29,6 +29,7 @@ import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
@@ -49,7 +50,7 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
 
     @Override
     protected NodeFactory<DBSamplingNodeModel> createNodeFactory() {
-       return new DBSamplingNodeFactory();
+        return new DBSamplingNodeFactory();
     }
 
     @Test
@@ -191,8 +192,8 @@ public class DBSamplingNodeModelTest extends DBNodeModelTest<DBSamplingNodeModel
         assertThat(dbResult[1][1], CoreMatchers.is("Anna"));
     }
 
-    private static DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

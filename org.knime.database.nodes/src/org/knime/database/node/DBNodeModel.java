@@ -65,7 +65,7 @@ import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.VariableContext;
 
 /**
- * Abstract class that all db nodes should extend.
+ * Abstract class that all database nodes should extend.
  *
  * @author Tobias Koetter, KNIME
  */
@@ -93,7 +93,7 @@ public abstract class DBNodeModel extends NodeModel {
     private final VariableContext m_variableContext = new NodeModelVariableContext();
 
     /**
-     * Constructs a {@link DBNodeModel}.
+     * Constructs a {@link DBNodeModel} model.
      *
      * @param inPortTypes an array of non-null in-port types
      * @param outPortTypes an array of non-null out-port types

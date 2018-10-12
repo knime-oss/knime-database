@@ -19,6 +19,7 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
@@ -47,13 +48,11 @@ public class DBTableCreatorNodeModel extends DBNodeModel {
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        if (inSpecs[0] == null || !(inSpecs[0] instanceof DBSessionPortObjectSpec)) {
-            throw new InvalidSettingsException("No valid database connection available.");
-        }
 
-        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)inSpecs[0];
-        final DBSession session = dbSpec.getDBSession();
-        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
+        final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
+
+        final DBStructureManipulator structureManipulator =
+            sessionSpec.getDBSession().getAgent(DBStructureManipulator.class);
 
         m_config.setDBCreateTableTypeMapping(structureManipulator.getDBCreateTableTypeMapping());
         final Optional<String> columnChangeMessage = m_config.updateSQLTypes();

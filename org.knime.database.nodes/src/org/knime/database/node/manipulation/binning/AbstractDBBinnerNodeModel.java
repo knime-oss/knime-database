@@ -96,7 +96,7 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
      * @throws InvalidSettingsException if settings are invalid
      * @throws CanceledExecutionException if user cancel the execution
      */
-    protected DBDataObject createDatabasePortObject(final ExecutionMonitor exec, final DBSession session,
+    protected DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final PMMLPortObject pmmlPortObject)
         throws InvalidSettingsException, CanceledExecutionException {
 

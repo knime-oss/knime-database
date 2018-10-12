@@ -58,9 +58,6 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
-import org.knime.core.node.port.PortObject;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
@@ -69,7 +66,7 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.impl.DefaultDBTable;
-import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
@@ -89,7 +86,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Mor Kalla
  */
-final class DBGroupByNodeModel extends DBNodeModel {
+final class DBGroupByNodeModel extends DBDataNodeModel {
 
     private static final double STAGE_RETRIEVING_METADATA = 0.6;
 
@@ -127,20 +124,51 @@ final class DBGroupByNodeModel extends DBNodeModel {
 
     private NodeSettings m_settings = null;
 
-    /**
-     * Constructor for DBGroupByNodeModel.
-     */
-    DBGroupByNodeModel() {
-        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
+    @Override
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+
+        final DBSession session = portSpec.getDBSession();
+
+        final DataTableSpec tableSpec = portSpec.getData().getKNIMETableSpec();
+
+        final GroupedAggregationFunctionsResult result = findAgrregationFunctions(session, tableSpec);
+
+        m_aggregationFunction2Use = result.getAggregationFunction2Use();
+
+        final int invalidColAggrCount = result.getInvalidColAggrs().size();
+        if (invalidColAggrCount > 0) {
+            setWarningMessage(invalidColAggrCount + "aggregation functions ignored due to incompatible columns.");
+        }
+
+        return super.configure(portSpec);
     }
 
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
 
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)inSpecs[0];
-        final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
-        final DBSession session = dbSpec.getDBSession();
+        handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
+        final SQLQuery newQuery = createQuery(data.getQuery(), session.getDialect().dataManipulation());
 
+        handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
+        try {
+            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
+                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
+        } catch (SQLException e) {
+            throw new InvalidSettingsException("Error in the automatically built SQL statement: " + e.getMessage());
+        }
+    }
+
+    @Override
+    protected DBDataPortObject execute(final DBDataPortObject portObject, final ExecutionContext exec)
+        throws Exception {
+        handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
+
+        return super.execute(portObject, exec);
+    }
+
+    private GroupedAggregationFunctionsResult findAgrregationFunctions(final DBSession session,
+        final DataTableSpec tableSpec) throws InvalidSettingsException {
         final DBAggregationFunctionProvider functionProvider =
             new DBAggregationFunctionProvider(session.getAggregationFunctions());
 
@@ -157,47 +185,8 @@ final class DBGroupByNodeModel extends DBNodeModel {
                 typeFunctions, m_config.getAddCountStar().getBooleanValue());
 
         final GroupedAggregationFunctions functions = new GroupedAggregationFunctions();
-        final GroupedAggregationFunctionsResult result =
-            functions.getGroupedAggregationFunctions(tableSpec, groupBySettings);
 
-        m_aggregationFunction2Use = result.getAggregationFunction2Use();
-
-        final int invalidColAggrCount = result.getInvalidColAggrs().size();
-        if (invalidColAggrCount > 0) {
-            setWarningMessage(invalidColAggrCount + "aggregation functions ignored due to incompatible columns.");
-        }
-
-        DBDataPortObjectSpec resultSpec;
-        try {
-            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor());
-        } catch (CanceledExecutionException e) {
-            resultSpec = null;
-        }
-        return new PortObjectSpec[]{resultSpec};
-    }
-
-    @Override
-    protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
-        throws CanceledExecutionException, Exception {
-        handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
-        final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
-        final DBDataPortObjectSpec spec = createDbOutSpec(dbObject.getSpec(), exec);
-        final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
-        return new PortObject[]{outObject};
-    }
-
-    private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec)
-        throws InvalidSettingsException, CanceledExecutionException {
-
-        final DBSession session = inSpec.getDBSession();
-        final DBDataObject data = inSpec.getData();
-
-        handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-        final SQLQuery newQuery = createQuery(data.getQuery(), session.getDialect().dataManipulation());
-
-        handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
-        final DBDataObject newData = getDBDataObject(inSpec, newQuery, exec);
-        return new DBDataPortObjectSpec(session.getID(), newData);
+        return functions.getGroupedAggregationFunctions(tableSpec, groupBySettings);
     }
 
     private SQLQuery createQuery(final SQLQuery query, final DBSQLDialect.DataManipulationLanguage dmlDialect) {
@@ -218,22 +207,6 @@ final class DBGroupByNodeModel extends DBNodeModel {
                 aggValues, (columnName, function) -> createGroupByColumnName(columnName, function, columnNamePolicy));
 
         return dmlDialect.createGroupByStatement(parameters);
-    }
-
-    private DBDataObject getDBDataObject(final DBDataPortObjectSpec inSpec, final SQLQuery query,
-        final ExecutionMonitor exec) throws InvalidSettingsException, CanceledExecutionException {
-
-        final DBSession session = inSpec.getDBSession();
-        final DBDataObject dbDataObject;
-
-        try {
-            dbDataObject = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query,
-                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
-        } catch (SQLException e) {
-            throw new InvalidSettingsException("Error in the automatically built SQL statement: " + e.getMessage());
-        }
-
-        return dbDataObject;
     }
 
     @Override

@@ -60,6 +60,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.pmml.PMMLPortObject;
+import org.knime.core.node.port.pmml.PMMLPortObjectSpec;
 import org.knime.core.util.Pair;
 import org.knime.core.util.binning.auto.AutoBinnerLearnSettings;
 import org.knime.core.util.binning.auto.AutoBinnerUtility;
@@ -69,6 +70,7 @@ import org.knime.core.util.binning.auto.pmml.PMMLPreprocDiscretize;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.binning.DBBinner;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -96,43 +98,44 @@ public final class DBAutoBinnerNodeModel extends AbstractDBBinnerNodeModel {
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)inSpecs[0];
-        final DBDataObject data = dbSpec.getData();
-        final DBSession session = dbSpec.getDBSession();
+        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
+
+        final DBDataObject data = dbPortSpec.getData();
+        final DBSession session = dbPortSpec.getDBSession();
+
         final boolean multipleColumns =
             m_settings.getFilterConfiguration().applyTo(data.getKNIMETableSpec()).getIncludes().length > 1;
         validateSupportsCase(session, multipleColumns);
 
         final ExecutionMonitor exec = new ExecutionMonitor();
+
+        PMMLPortObjectSpec ppmlSpec = null;
         final PMMLPortObject pmmlPortObject;
         try {
             pmmlPortObject = createPMMLPortObject(exec, session, data);
+            ppmlSpec = pmmlPortObject.getSpec();
         } catch (CanceledExecutionException | IOException e) {
             throw new InvalidSettingsException(e);
         }
 
-        try {
-            final DBDataObject newData = createDatabasePortObject(exec, session, data, pmmlPortObject);
-            return new PortObjectSpec[]{new DBDataPortObjectSpec(dbSpec.getSessionID(), newData),
-                pmmlPortObject.getSpec()};
-        } catch (CanceledExecutionException e) {
-            setWarningMessage("Error while querying binner query, will return with the input DB object");
-            return new PortObjectSpec[]{dbSpec, pmmlPortObject.getSpec()};
-        }
+        final DBDataPortObjectSpec newDataSpec =
+            DBDataPortObjectSpec.create(session.getID(), () -> createDBDataObject(exec, session, data, pmmlPortObject));
+
+        return new PortObjectSpec[]{newDataSpec, ppmlSpec};
     }
 
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
-
         exec.setMessage("Retrieving metadata from database");
 
         final DBDataPortObject dbSpec = (DBDataPortObject)inData[0];
-        final DBDataObject data = dbSpec.getData();
+
         final DBSession session = dbSpec.getDBSession();
+        final DBDataObject data = dbSpec.getData();
 
         final PMMLPortObject pmmlPortObject = createPMMLPortObject(exec, session, data);
-        final DBDataObject newData = createDatabasePortObject(exec, session, data, pmmlPortObject);
+        final DBDataObject newData = createDBDataObject(exec, session, data, pmmlPortObject);
 
         return new PortObject[]{new DBDataPortObject(dbSpec.getSessionID(), newData), pmmlPortObject};
     }
@@ -152,8 +155,7 @@ public final class DBAutoBinnerNodeModel extends AbstractDBBinnerNodeModel {
             final PMMLPreprocDiscretize pMMLPrepocDiscretize =
                 AutoBinnerUtility.createPMMLPrepocDiscretize(m_settings, exec, maxAndMin, includeCols);
 
-            final PMMLPortObject pmmlPortObject = AutoBinnerUtility.translate(pMMLPrepocDiscretize, dataTableSpec);
-            return pmmlPortObject;
+            return AutoBinnerUtility.translate(pMMLPrepocDiscretize, dataTableSpec);
         } catch (SQLException e) {
             throw new InvalidSettingsException(
                 "Could not retrieve boundaries from database. Exception: " + e.getMessage(), e);

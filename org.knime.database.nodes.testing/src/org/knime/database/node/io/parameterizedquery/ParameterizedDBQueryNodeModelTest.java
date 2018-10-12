@@ -65,7 +65,7 @@ public class ParameterizedDBQueryNodeModelTest extends DBNodeModelTest<Parameter
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No valid database connection available.");
+        m_thrown.expectMessage("Database connection is not available.");
 
         // when
         connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null});
@@ -79,7 +79,7 @@ public class ParameterizedDBQueryNodeModelTest extends DBNodeModelTest<Parameter
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No column spec available.");
+        m_thrown.expectMessage("Data table specification does not contain columns.");
 
         // when
         connectToInPorts(new PortObjectSpec[]{DataHelper.dataTableSpecBulder().build(), getDataPortObjectSpec()});
@@ -172,8 +172,8 @@ public class ParameterizedDBQueryNodeModelTest extends DBNodeModelTest<Parameter
 
     // DataPortObject
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

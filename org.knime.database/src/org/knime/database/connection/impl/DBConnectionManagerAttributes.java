@@ -102,6 +102,11 @@ public abstract class DBConnectionManagerAttributes {
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
 
     /**
+     * Attribute that enables or disables retrieving metadata in configure method for database nodes.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE;
+
+    /**
      * Attribute that enables or disables logger for JDBC operations.
      */
     public static final Attribute<Boolean> ATTRIBUTE_JDBC_LOGGER_ENABLED;
@@ -179,6 +184,9 @@ public abstract class DBConnectionManagerAttributes {
             "The query to be executed for validating that a connection is ready for use."
                 + "<br>If no query is specified KNIME calls the Connection.isValid() method to validate the connection."
                 + "<br>Only errors are checked, no result is required.");
+        ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE = builder.add(Accessibility.EDITABLE,
+            "knime.db.connection.metadata.retrieve.configure", true, "Retrieve metadata in configure",
+            "Enables or disables retrieving metadata in configure method for database nodes.");
 
         // JDBC logger
         ATTRIBUTE_JDBC_LOGGER_ENABLED =

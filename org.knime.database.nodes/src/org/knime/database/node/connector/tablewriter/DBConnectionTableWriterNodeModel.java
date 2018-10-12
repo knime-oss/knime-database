@@ -45,10 +45,6 @@
  */
 package org.knime.database.node.connector.tablewriter;
 
-import java.sql.SQLException;
-
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -56,7 +52,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.DBDataObject;
-import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.metadata.DBMetadataReader;
@@ -64,6 +59,7 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
@@ -83,8 +79,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
      * @return a setting holder for the table exist functionality.
      */
     static SettingsModelString createTableExistingOptionSetting() {
-        return new SettingsModelString("table_exist_command",
-            DBConnectorTableWriterExistingTableOption.FAIL.name());
+        return new SettingsModelString("table_exist_command", DBConnectorTableWriterExistingTableOption.FAIL.name());
     }
 
     /**
@@ -107,14 +102,14 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
     }
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject dbDataObject)
-        throws InvalidSettingsException {
-        return dbDataObject;
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+        return portSpec;
     }
 
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
+
         final DefaultDBTable table = new DefaultDBTable(m_tableSelectModel.getTable(), m_tableSelectModel.getSchema());
 
         final boolean tableExist = session.getAgent(DBMetadataReader.class).isTableExist(exec, table);
@@ -142,7 +137,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
             }
         }
 
-        return createDBDataObject(exec, session,
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec,
             session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName()));
     }
 
@@ -161,11 +156,6 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableExistCommand.loadSettingsFrom(settings);
         m_tableSelectModel.loadSettingsFrom(settings);
-    }
-
-    private static DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final SQLQuery newQuery) throws CanceledExecutionException, SQLException, InvalidSettingsException {
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
     }
 
 }

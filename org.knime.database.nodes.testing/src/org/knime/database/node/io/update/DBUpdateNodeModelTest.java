@@ -69,8 +69,8 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         createNodeWithInputPorts();
 
         // expect
-        m_thrown.expect(IllegalArgumentException.class);
-        m_thrown.expectMessage("Wrong input port specifications");
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage("Database connection is not available.");
 
         // when
         connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), null});
@@ -83,7 +83,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No valid database session provided via second input port");
+        m_thrown.expectMessage("Database session does not exist.");
 
         // when
         connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});

@@ -66,7 +66,7 @@ import org.knime.core.node.port.PortObjectSpec;
  *
  * @author Mor Kalla
  */
-public class DBColumnRenameRegexNodeDialogPane extends NodeDialogPane {
+public class DBColumnRenameRegexNodeDialog extends NodeDialogPane {
 
     private static final int PADDING = 5;
 
@@ -79,9 +79,9 @@ public class DBColumnRenameRegexNodeDialogPane extends NodeDialogPane {
     private final JCheckBox m_literalChecker;
 
     /**
-     * Constructs a {@link DBColumnRenameRegexNodeDialogPane}.
+     * Constructs a {@link DBColumnRenameRegexNodeDialog}.
      */
-    public DBColumnRenameRegexNodeDialogPane() {
+    public DBColumnRenameRegexNodeDialog() {
         final int textFieldColCount = 20;
         m_searchField = new JTextField(textFieldColCount);
         m_replaceField = new JTextField(textFieldColCount);
@@ -127,6 +127,7 @@ public class DBColumnRenameRegexNodeDialogPane extends NodeDialogPane {
         throws NotConfigurableException {
         final DBColumnRenameRegexConfig config = new DBColumnRenameRegexConfig();
         config.loadValidatedSettingsInDialog(settings);
+
         m_searchField.setText(config.getSearchString());
         m_replaceField.setText(config.getReplaceString());
         m_caseInsensitiveChecker.setSelected(config.isCaseInsensitive());
@@ -135,6 +136,7 @@ public class DBColumnRenameRegexNodeDialogPane extends NodeDialogPane {
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+
         final DBColumnRenameRegexConfig config = new DBColumnRenameRegexConfig();
         config.setSearchString(m_searchField.getText());
         config.setReplaceString(m_replaceField.getText());

@@ -77,7 +77,7 @@ import org.knime.database.session.DBSession;
  *
  * @author Gal Rubinstein
  */
-final class DBConnectionTableWriterDialogPanel extends NodeDialogPane {
+final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
 
     private static final Border ELEMENTS_BORDER = new EmptyBorder(5, 5, 5, 5);
 
@@ -96,9 +96,9 @@ final class DBConnectionTableWriterDialogPanel extends NodeDialogPane {
     private PortObjectSpec m_spec;
 
     /**
-     * CConstructor for {@link DBConnectionTableWriterDialogPanel}.
+     * CConstructor for {@link DBConnectionTableWriterNodeDialog}.
      */
-    DBConnectionTableWriterDialogPanel() {
+    DBConnectionTableWriterNodeDialog() {
         m_tableSelectModel = DBConnectionTableWriterNodeModel.createSettingsModelDBMetadata();
         m_tableSelectModel.addChangeListener(event -> {
             updateComponent();

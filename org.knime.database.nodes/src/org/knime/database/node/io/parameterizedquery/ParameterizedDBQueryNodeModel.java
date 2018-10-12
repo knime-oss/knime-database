@@ -85,8 +85,10 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -218,7 +220,7 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
     /**
      * Constructs the {@link ParameterizedDBQueryNodeModel}.
      */
-    protected ParameterizedDBQueryNodeModel() {
+    ParameterizedDBQueryNodeModel() {
         super(new PortType[]{BufferedDataTable.TYPE, DBDataPortObject.TYPE},
             new PortType[]{BufferedDataTable.TYPE, BufferedDataTable.TYPE});
     }
@@ -226,51 +228,54 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        final DataTableSpec paramsSpec = (DataTableSpec)inSpecs[0];
-        if (paramsSpec.getNumColumns() < 1) {
-            throw new InvalidSettingsException("No column spec available.");
-        }
+        final DataTableSpec tableSpec = DBNodeModelHelper.asDataTableSpec(inSpecs[0]);
 
-        if ((inSpecs[1] == null) || !(inSpecs[1] instanceof DBDataPortObjectSpec)) {
-            throw new InvalidSettingsException("No valid database connection available.");
-        }
+        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[1]);
 
-        final DBDataPortObjectSpec dataSpec = (DBDataPortObjectSpec)inSpecs[1];
-        final DBSession session = dataSpec.getDBSession();
+        final DBSession session = dbPortSpec.getDBSession();
+        final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
 
-        if (session != null) {
-            final String inputQuery = dataSpec.getData().getQuery().getQuery();
+        final Pair<SQLQuery, List<String>> parsingResult =
+            m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
 
-            final Pair<SQLQuery, List<String>> parsingResult =
-                m_statementParser.parseSQLStatement(m_sqlStatement, paramsSpec, inputQuery);
+        m_dataColumns = parsingResult.getSecond();
 
-            m_dataColumns = parsingResult.getSecond();
-
-            final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
-                m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
-                m_failIfExceptionModel.getBooleanValue(), paramsSpec, m_dataColumns);
-
-            final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
-                m_inputTypeMappingModel.getDataTypeMappingConfiguration();
-            final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
-                m_outputTypeMappingModel.getDataTypeMappingConfiguration();
-
-            final SQLQuery query = parsingResult.getFirst();
-
-            final DBReader reader = session.getAgent(DBReader.class);
-
+        DataTableSpec outputTableSpec = null;
+        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE)) {
             try {
-                m_outputConfig = reader.createOutputConfig(inputConfig,
-                    inputDataTypeMappingConfiguration, outputDataTypeMappingConfiguration, query);
+                final SQLQuery query = parsingResult.getFirst();
+
+                m_outputConfig = createOutputConfig(session, tableSpec, query);
+
+                outputTableSpec = m_outputConfig.getOutputDataSpec();
             } catch (SQLException e) {
                 throw new InvalidSettingsException(
-                    "Cannot retrieve an output data specification. Error: " + e.getMessage(), e);
+                    "Cannot retrieve an output data specification. Caused by " + e.getMessage(), e);
             }
         }
 
-        m_outputErrorSpec = createErrorDataTableSpec(paramsSpec);
+        m_outputErrorSpec = createErrorDataTableSpec(tableSpec);
 
-        return new DataTableSpec[]{m_outputConfig.getOutputDataSpec(), m_outputErrorSpec};
+        return new DataTableSpec[]{outputTableSpec, m_outputErrorSpec};
+    }
+
+    private OutputConfig createOutputConfig(final DBSession session, final DataTableSpec paramsSpec,
+        final SQLQuery query) throws InvalidSettingsException, SQLException {
+
+        final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
+            m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
+            m_failIfExceptionModel.getBooleanValue(), paramsSpec, m_dataColumns);
+
+        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
+            m_inputTypeMappingModel.getDataTypeMappingConfiguration();
+
+        final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
+            m_outputTypeMappingModel.getDataTypeMappingConfiguration();
+
+        final DBReader reader = session.getAgent(DBReader.class);
+
+        return reader.createOutputConfig(inputConfig, inputDataTypeMappingConfiguration,
+            outputDataTypeMappingConfiguration, query);
     }
 
     private static DataTableSpec createErrorDataTableSpec(final DataTableSpec inputDataSpec) {
@@ -299,6 +304,21 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
 
         final DBDataPortObject dataObject = (DBDataPortObject)inData[1];
         final PortObjectInput dbPortObject = new PortObjectInput(dataObject);
+
+        if (m_outputConfig == null) {
+            final DBSession session = dataObject.getDBSession();
+
+            final DataTableSpec paramsSpec = paramsTable.getSpec();
+
+            final String inputQuery = dataObject.getSpec().getData().getQuery().getQuery();
+
+            final Pair<SQLQuery, List<String>> parsingResult =
+                m_statementParser.parseSQLStatement(m_sqlStatement, paramsSpec, inputQuery);
+
+            final SQLQuery query = parsingResult.getFirst();
+
+            m_outputConfig = createOutputConfig(session, paramsSpec, query);
+        }
 
         final BufferedDataTableRowOutput dataOutput =
             new BufferedDataTableRowOutput(exec.createDataContainer(m_outputConfig.getOutputDataSpec()));
@@ -343,8 +363,8 @@ public class ParameterizedDBQueryNodeModel extends DBNodeModel implements FlowVa
                     m_inputTypeMappingModel.getDataTypeMappingConfiguration();
 
                 exec.setMessage("Execute query...");
-                reader.read(exec, inputConfig, inputDataTypeMappingConfiguration, dataInput, m_outputConfig,
-                    dataOutput, errorOutput);
+                reader.read(exec, inputConfig, inputDataTypeMappingConfiguration, dataInput, m_outputConfig, dataOutput,
+                    errorOutput);
 
                 // close output ports
                 dataOutput.close();

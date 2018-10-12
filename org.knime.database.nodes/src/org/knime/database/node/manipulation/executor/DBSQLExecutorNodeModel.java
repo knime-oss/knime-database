@@ -65,7 +65,6 @@ import org.knime.database.SQLCommand;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.session.DBSession;
 
 /**
  * Node model class for database sql executor node.
@@ -124,7 +123,7 @@ final class DBSQLExecutorNodeModel extends DBNodeModel implements FlowVariablePr
      *
      * @return the {@link SettingsModelString} object
      */
-    static SettingsModelString createStatementSeparatorColsModel() {
+    private static SettingsModelString createStatementSeparatorColsModel() {
         return new SettingsModelString(CFG_STATEMENT_SEPARATOR, DEFAULT_VALUE_STATEMENT_SEPARATOR);
     }
 
@@ -133,7 +132,7 @@ final class DBSQLExecutorNodeModel extends DBNodeModel implements FlowVariablePr
      *
      * @return the {@link SettingsModelString} object
      */
-    static SettingsModelString createStatementColsModel() {
+    private static SettingsModelString createStatementColsModel() {
         return new SettingsModelString(CFG_STATEMENT, DEFAULT_VALUE_STATEMENT);
     }
 
@@ -145,13 +144,21 @@ final class DBSQLExecutorNodeModel extends DBNodeModel implements FlowVariablePr
     }
 
     @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+
+        parseStatementAndReplaceVariables();
+        return inSpecs;
+    }
+
+    @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
         final DBSessionPortObject sessionPortObject = (DBSessionPortObject)inData[0];
-        final DBSession session = sessionPortObject.getDBSession();
+
         final SQLCommand[] statements = Arrays.stream(getStatements()).filter(s -> !StringUtils.isBlank(s))
             .map(SQLCommand::new).toArray(SQLCommand[]::new);
-        session.getAgent(DBStructureManipulator.class).executeStatements(exec, statements);
+
+        sessionPortObject.getDBSession().getAgent(DBStructureManipulator.class).executeStatements(exec, statements);
         return inData;
     }
 
@@ -159,12 +166,6 @@ final class DBSQLExecutorNodeModel extends DBNodeModel implements FlowVariablePr
         final String statement = parseStatementAndReplaceVariables();
         return m_multipleStatement.getBooleanValue()
             ? statement.split(m_statementSeparator.getJavaUnescapedStringValue()) : new String[]{statement};
-    }
-
-    @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        parseStatementAndReplaceVariables();
-        return inSpecs;
     }
 
     private String parseStatementAndReplaceVariables() throws InvalidSettingsException {

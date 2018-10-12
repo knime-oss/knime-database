@@ -79,7 +79,7 @@ public final class DBColumnRenameRegexNodeFactory extends NodeFactory<DBColumnRe
 
     @Override
     protected NodeDialogPane createNodeDialogPane() {
-        return new DBColumnRenameRegexNodeDialogPane();
+        return new DBColumnRenameRegexNodeDialog();
     }
 
 }

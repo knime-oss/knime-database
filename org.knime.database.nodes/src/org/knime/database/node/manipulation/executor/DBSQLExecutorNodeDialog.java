@@ -67,6 +67,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 
@@ -138,16 +139,16 @@ public class DBSQLExecutorNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
+        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
 
-        final DBSessionPortObjectSpec sessionPortObjectSpec = (DBSessionPortObjectSpec)specs[0];
         loadValuesFromSettings(settings);
 
         try {
             m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
 
-            if (sessionPortObjectSpec != null) {
-                updateUIToolVariablesFromSession(sessionPortObjectSpec);
-                m_sqlEditor.setDBSession(sessionPortObjectSpec.getDBSession());
+            if (sessionSpec != null) {
+                updateUIToolVariablesFromSession(sessionSpec);
+                m_sqlEditor.setDBSession(sessionSpec.getDBSession());
             } else {
                 updateUIToolVariablesToNull();
             }

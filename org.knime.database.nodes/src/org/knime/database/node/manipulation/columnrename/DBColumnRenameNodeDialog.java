@@ -53,6 +53,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -60,26 +61,23 @@ import org.knime.database.port.DBDataPortObjectSpec;
  *
  * @author Mor Kalla
  */
-public class DBRenameNodeDialogPane extends RenameNodeDialogPane {
+public class DBColumnRenameNodeDialog extends RenameNodeDialogPane {
 
     private static final boolean HIDE_TYPE_BOX = true;
 
     /**
-     * Constructs a {@link DBRenameNodeDialogPane}.
+     * Constructs a {@link DBColumnRenameNodeDialog}.
      */
-    public DBRenameNodeDialogPane() {
+    public DBColumnRenameNodeDialog() {
         super(HIDE_TYPE_BOX);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)specs[0];
-        if (dbSpec != null) {
-            super.loadSettingsFrom(settings, new DataTableSpec[]{dbSpec.getData().getKNIMETableSpec()});
-            return;
-        }
-        throw new NotConfigurableException("No input connection available");
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+
+        super.loadSettingsFrom(settings, new DataTableSpec[]{dbPortSpec.getData().getKNIMETableSpec()});
     }
 
 }

@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.io;
 
-import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
-
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
@@ -97,6 +95,7 @@ import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -175,29 +174,25 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        validateInputs(inSpecs);
+        final DataTableSpec tableSpec = DBNodeModelHelper.asDataTableSpec(inSpecs[0]);
 
-        DataTableSpec dataSpec = (DataTableSpec)inSpecs[0];
+        final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[1]);
 
-        validateColumnsSettings(dataSpec);
+        //TODO AP-9266: add supports manipulation checking here.
 
-        if (isShowStatus()) {
-            dataSpec = withStatusAndWarningColumns(dataSpec);
+        if (StringUtils.isBlank(m_config.getTableSelector().getTable())) {
+            throw new InvalidSettingsException("Configure node and enter a valid table name.");
         }
 
-        final DBSessionPortObjectSpec sessionPort = (DBSessionPortObjectSpec)inSpecs[1];
-        final DBSession session = sessionPort.getDBSession();
+        validateColumnsSettings(tableSpec);
 
-        try {
-            final DBDataObject data = createDbDataObject(session);
+        m_dataOutputSpec = isShowStatus() ? withStatusAndWarningColumns(tableSpec) : tableSpec;
 
-            m_dataOutputSpec = dataSpec;
-            m_dataPortOutputSpec = new DBDataPortObjectSpec(session.getID(), data);
+        final DBSession session = sessionSpec.getDBSession();
 
-            return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
-        }
+        m_dataPortOutputSpec = DBDataPortObjectSpec.create(session.getID(), () -> createDbDataObject(session));
+
+        return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }
 
     private boolean isShowStatus() {
@@ -228,31 +223,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final DataTableSpec statusAndWarningSpec = new DataTableSpec(statusColumnSpec, warningColumnSpec);
 
         return new DataTableSpec(dataSpec, statusAndWarningSpec);
-    }
-
-    /**
-     * Validates input parameters.
-     *
-     * @param inSpecs the input specifications
-     * @throws InvalidSettingsException if invalid input specification has been found
-     */
-    protected void validateInputs(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
-        if (isClassNotEqual(inSpecs[0], DataTableSpec.class)
-            || isClassNotEqual(inSpecs[1], DBSessionPortObjectSpec.class)) {
-            throw new IllegalArgumentException("Wrong input port specifications");
-        }
-
-        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[1];
-        if (!sessionSpec.isSessionExists()) {
-            throw new InvalidSettingsException("No valid database session provided via second input port");
-        }
-
-        //TODO AP-9266: add supports manipulation checking here.
-
-        if (StringUtils.isBlank(m_config.getTableSelector().getTable())) {
-            throw new InvalidSettingsException("Configure node and enter a valid table name.");
-        }
     }
 
     /**
@@ -378,7 +348,10 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
                 addExistingWarningsToNode(result);
 
-                dbDataOutput.setPortObject(new DBDataPortObject(session.getID(), m_dataPortOutputSpec.getData()));
+                final DBDataObject data =
+                    m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData() : createDbDataObject(session);
+
+                dbDataOutput.setPortObject(new DBDataPortObject(session.getID(), data));
 
                 // close output port
                 dataOutput.close();

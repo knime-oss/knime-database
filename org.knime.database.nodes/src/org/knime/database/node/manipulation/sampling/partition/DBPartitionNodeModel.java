@@ -66,10 +66,10 @@ import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.sampling.DBSamplingNodeConfig;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.database.session.DBSessionID;
 
 /**
  * Node model class for database partition node.
@@ -92,10 +92,10 @@ final class DBPartitionNodeModel extends DBNodeModel {
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        final DBDataPortObjectSpec portObjectSpec = (DBDataPortObjectSpec)inSpecs[0];
-        final DBDataObject data = portObjectSpec.getData();
+        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
 
-        final DBSession session = portObjectSpec.getDBSession();
+        final DBDataObject data = dbPortSpec.getData();
+        final DBSession session = dbPortSpec.getDBSession();
 
         final boolean supportMinusOperation =
             session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION);
@@ -118,10 +118,7 @@ final class DBPartitionNodeModel extends DBNodeModel {
             setWarningMessage(WARNING_MESSAGE_OVERLAP);
         }
 
-        final DBSessionID sessionId = portObjectSpec.getSessionID();
-
-        return new PortObjectSpec[]{new DBDataPortObjectSpec(sessionId, data),
-            new DBDataPortObjectSpec(sessionId, data)};
+        return new PortObjectSpec[]{dbPortSpec, dbPortSpec};
     }
 
     private static boolean isStratifiedMethod(final SamplingMethod chosenSamplingMethod) {

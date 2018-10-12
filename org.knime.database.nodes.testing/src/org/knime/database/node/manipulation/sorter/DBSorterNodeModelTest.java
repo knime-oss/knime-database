@@ -151,8 +151,8 @@ public class DBSorterNodeModelTest extends DBNodeModelTest<DBSorterNodeModel> {
             .forEach(i -> orderConfig.addEntry(new ConfigBooleanEntry(Integer.toString(i), sortOrders[i])));
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

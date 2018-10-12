@@ -12,6 +12,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
@@ -101,8 +102,8 @@ public class DBQueryExtractorNodeTest extends DBNodeModelTest<DBQueryExtractorNo
         assertThat(flowVariable.getStringValue(), Matchers.equalTo("SELECT * FROM PUBLIC.USER_TABLE"));
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

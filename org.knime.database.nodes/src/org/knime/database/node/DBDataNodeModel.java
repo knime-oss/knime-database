@@ -49,66 +49,98 @@
 package org.knime.database.node;
 
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
- * Abstract class that all db nodes that expect a {@link DBDataPortObject} as input and that return a
+ * Abstract class that all database nodes that expect a {@link DBDataPortObject} as input and that return a
  * {@link DBDataPortObject} should extend.
  *
  * @author Tobias Koetter, KNIME
  */
 public abstract class DBDataNodeModel extends DBNodeModel {
 
+    private DBDataObject m_dataObject;
+
     /**
-     * Constructor.
+     * Constructs the {@link DBDataNodeModel} object.
      */
     protected DBDataNodeModel() {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
     }
 
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
-        final DBSession session = sessionSpec.getDBSession();
-        final DBDataObject data = configure(session, sessionSpec.getData());
-        return new PortObjectSpec[]{new DBDataPortObjectSpec(sessionSpec.getSessionID(), data)};
+    protected final PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+
+        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
+
+        return new PortObjectSpec[]{configure(dbPortSpec)};
     }
 
     /**
      * Configures the node.
      *
-     * @param session {@link DBSession}
-     * @param dbDataObject {@link DBDataObject}
-     * @return result {@link DBDataObject}
-     * @throws InvalidSettingsException the {@link InvalidSettingsException}
+     * @param portSpec the data port object specification
+     * @return result the new data port object specification
+     * @throws InvalidSettingsException if parameters are invalid
      */
-    protected abstract DBDataObject configure(DBSession session, DBDataObject dbDataObject)
-        throws InvalidSettingsException;
+
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+
+        final DBSession session = portSpec.getDBSession();
+
+        final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(session.getID(),
+            () -> createDataObject(new ExecutionMonitor(), session, portSpec.getData()));
+
+        m_dataObject = newPortSpec == null ? null : newPortSpec.getData();
+
+        return newPortSpec;
+    }
+
+    /**
+     * Creates a new data object by database session and incoming data object.
+     *
+     * @param exec {@link ExecutionContext} to provide progress
+     * @param session the {@link DBSession} object
+     * @param data the input {@link DBDataObject} object
+     * @return the output {@link DBDataObject} object
+     * @throws Exception if data object cannot be created
+     */
+    protected abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data)
+        throws Exception;
 
     @Override
-    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final DBDataPortObject sessionSpec = (DBDataPortObject)inObjects[0];
-        final DBSession session = sessionSpec.getDBSession();
-        final DBDataObject data = execute(exec, session, sessionSpec.getData());
-        return new PortObject[]{new DBDataPortObject(sessionSpec.getSessionID(), data)};
+    protected final PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
+
+        final DBDataPortObject portObject = (DBDataPortObject)inObjects[0];
+
+        return new PortObject[]{execute(portObject, exec)};
     }
 
     /**
      * Executes the node.
      *
-     * @param exec {@link ExecutionContext} to provide progress
-     * @param session teh {@link DBSession}
-     * @param data the input {@link DBDataObject}
-     * @return the output {@link DBDataObject}
-     * @throws Exception the {@link Exception}
+     * @param portObject the {@link DBDataPortObject} object
+     * @param exec the {@link ExecutionContext} object
+     * @return result the new {@link DBDataPortObject} object
+     * @throws Exception if the node execution fails for any reason.
      */
-    protected abstract DBDataObject execute(ExecutionContext exec, DBSession session, DBDataObject data)
-        throws Exception;
+    protected DBDataPortObject execute(final DBDataPortObject portObject, final ExecutionContext exec)
+        throws Exception {
+        final DBSession session = portObject.getDBSession();
+
+        final DBDataObject data =
+            m_dataObject == null ? createDataObject(exec, session, portObject.getData()) : m_dataObject;
+
+        return new DBDataPortObject(session.getID(), data);
+    }
+
 }

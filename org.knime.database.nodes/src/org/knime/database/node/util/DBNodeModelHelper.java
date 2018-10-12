@@ -1,8 +1,8 @@
 /*
  * ------------------------------------------------------------------------
  *
- *  Copyright by KNIME GmbH, Konstanz, Germany
- *  Website: http://www.knime.org; Email: contact@knime.org
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -22,7 +22,7 @@
  *  Hence, KNIME and ECLIPSE are both independent programs and are not
  *  derived from each other. Should, however, the interpretation of the
  *  GNU GPL Version 3 ("License") under any applicable laws result in
- *  KNIME and ECLIPSE being a combined program, KNIME GMBH herewith grants
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
  *  you the additional permission to use and propagate KNIME together with
  *  ECLIPSE with only the license terms in place for ECLIPSE applying to
  *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
@@ -44,31 +44,62 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Dec 6, 2017 (Viktor_Buria): created
+ *   Oct 10, 2018 (viktor): created
  */
 package org.knime.database.node.util;
 
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
- * Static helper methods for working with port specifications.
+ * Helper methods for database node models.
  *
  * @author Viktor Buria
  */
-public final class PortSpecHelper {
+public final class DBNodeModelHelper {
 
     /**
-     * Check a {@link PortObjectSpec} object to be instantiated from other class.
+     * Validates and casts the given port object specification to the {@linkplain DataTableSpec}.
      *
-     * @param spec the {@linkplain PortObjectSpec port specification}
-     * @param clazz the class object to compare with the class of port specification
-     * @return <code>true</code> when classes are not the same
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @return the {@linkplain DataTableSpec} object
+     * @throws InvalidSettingsException if validation of the port object specification has failed
      */
-    public static boolean isClassNotEqual(final PortObjectSpec spec, final Class<? extends PortObjectSpec> clazz) {
-        return spec == null || clazz != spec.getClass();
+    public static DataTableSpec asDataTableSpec(final PortObjectSpec spec) throws InvalidSettingsException {
+
+        return PortObjectSpecHelper.asDataTableSpec(spec);
     }
 
-    private PortSpecHelper() {
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBSessionPortObjectSpec}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @return the {@linkplain DBSessionPortObjectSpec} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     */
+    public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec)
+        throws InvalidSettingsException {
+
+        return PortObjectSpecHelper.asDBSessionPortObjectSpec(spec, true);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBDataPortObjectSpec}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @return the {@linkplain DBDataPortObjectSpec} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     */
+    public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec)
+        throws InvalidSettingsException {
+
+        return PortObjectSpecHelper.asDBDataPortObjectSpec(spec, true);
+    }
+
+    private DBNodeModelHelper() {
         throw new UnsupportedOperationException();
     }
 

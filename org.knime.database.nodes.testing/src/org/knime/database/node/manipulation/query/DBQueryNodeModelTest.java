@@ -27,6 +27,7 @@ import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
@@ -72,7 +73,8 @@ public class DBQueryNodeModelTest extends DBNodeModelTest<DBQueryNodeModel> {
 
         // when
         updateDialogSettings(settings);
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        final PortObjectSpec[] portObjectSpec =
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -93,7 +95,8 @@ public class DBQueryNodeModelTest extends DBNodeModelTest<DBQueryNodeModel> {
         canConfigureNode();
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         assertThat(portObjects, arrayWithSize(1));
@@ -105,13 +108,13 @@ public class DBQueryNodeModelTest extends DBNodeModelTest<DBQueryNodeModel> {
 
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {
-        return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE").with("USERID", IntCell.TYPE, JDBCType.INTEGER)
-            .with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
+        return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
+            .with("USERID", IntCell.TYPE, JDBCType.INTEGER).with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
     }
 
 }

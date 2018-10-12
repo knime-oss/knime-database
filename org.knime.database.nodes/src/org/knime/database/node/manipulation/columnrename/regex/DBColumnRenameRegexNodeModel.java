@@ -45,7 +45,6 @@
  */
 package org.knime.database.node.manipulation.columnrename.regex;
 
-import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -54,8 +53,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -77,23 +74,9 @@ final class DBColumnRenameRegexNodeModel extends DBDataNodeModel {
     private DBColumnRenameRegexConfig m_config = new DBColumnRenameRegexConfig();
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject dbDataObject)
-        throws InvalidSettingsException {
-        try {
-            return createDBDataObject(session, dbDataObject, new ExecutionMonitor());
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
-        }
-    }
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
 
-    @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
-        return createDBDataObject(session, data, exec);
-    }
-
-    private DBDataObject createDBDataObject(final DBSession session, final DBDataObject data,
-        final ExecutionMonitor exec) throws InvalidSettingsException, CanceledExecutionException, SQLException {
         final Pattern searchPattern = m_config.getSearchPattern();
         final String replaceString = m_config.getReplaceString();
 

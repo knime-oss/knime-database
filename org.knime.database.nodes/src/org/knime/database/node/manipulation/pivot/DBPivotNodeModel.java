@@ -70,9 +70,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.port.PortObject;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
@@ -84,7 +81,7 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.InvalidAggregationFunction;
-import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
@@ -100,7 +97,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Mor Kalla
  */
-final class DBPivotNodeModel extends DBNodeModel {
+final class DBPivotNodeModel extends DBDataNodeModel {
 
     private static final double STAGE_RETRIEVING_METADATA = 0.6;
 
@@ -108,8 +105,65 @@ final class DBPivotNodeModel extends DBNodeModel {
 
     private static final double STAGE_RETRIEVING_RESULT = 0.9;
 
+    private static String createColumnName(final String columnName, final DBAggregationFunction function,
+        final List<Object> pivotValues, final ColumnNamePolicy aggregationNamePolicy,
+        final ColNameOption columnNamePolicy) {
+        final String values = pivotValues.stream().map(value -> value == null ? "?" : value).map(Object::toString)
+            .collect(Collectors.joining("_"));
+        final String aggregationName = getAggregationName(columnName, function, aggregationNamePolicy);
+
+        return columnNamePolicy.apply(values, aggregationName);
+    }
+
+    private static String getAggregationName(final String columnName, final DBAggregationFunction function,
+        final ColumnNamePolicy aggregationNamePolicy) {
+        final String method = function.getColumnName();
+        switch (aggregationNamePolicy) {
+            case KEEP_ORIGINAL_NAME:
+                return columnName;
+            case AGGREGATION_METHOD_COLUMN_NAME:
+                return method + "(" + columnName + ")";
+            case COLUMN_NAME_AGGREGATION_METHOD:
+                return columnName + " (" + method + ")";
+            default:
+                throw new IllegalStateException("Unhandled aggregation naming policy: " + aggregationNamePolicy);
+        }
+    }
+
+    private static void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
+        throws CanceledExecutionException {
+        exec.setProgress(progress, message);
+        exec.checkCanceled();
+    }
+
+    private static void validateAggregationFunction(final AggregationFunction function)
+        throws InvalidSettingsException {
+        if (function instanceof InvalidAggregationFunction) {
+            throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
+        }
+    }
+
+    private static Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
+        final SQLQuery valueQuery, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
+
+        final ReaderFunction<Set<Object>> function = rowOutput -> {
+            exec.checkCanceled();
+            final Set<Object> values = new HashSet<>();
+            while (rowOutput.hasNext()) {
+                final DataRow dataRow = rowOutput.next();
+                final DataCell cell = dataRow.getCell(0);
+                values.add(cell instanceof MissingCell ? null : cell.toString());
+            }
+
+            return values;
+        };
+
+        return dbReader.read(function, exec, valueQuery, dataTypeMappingConfiguration);
+    }
+
     /**
-     * Config key for the manual aggregation methods applied to the columns.
+     * Configuration key for the manual aggregation methods applied to the columns.
      */
     static final String CFG_AGGREGATION_FUNCTIONS = "manualAggregationFunctions";
 
@@ -122,39 +176,39 @@ final class DBPivotNodeModel extends DBNodeModel {
 
     private NodeSettings m_settings = null;
 
-    /**
-     * Constructor for class DBPivotNodeModel.
-     */
-    protected DBPivotNodeModel() {
-        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
-    }
-
     @Override
-    protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
-        throws CanceledExecutionException, Exception {
-        handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
-        final DBDataPortObject dbObject = (DBDataPortObject)inData[0];
-        final DBDataPortObjectSpec spec = createDbOutSpec(dbObject.getSpec(), exec);
-        final DBDataPortObject outObject = new DBDataPortObject(spec.getSessionID(), spec.getData());
-        return new PortObject[]{outObject};
-    }
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
 
-    @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        final DBSession session = portSpec.getDBSession();
 
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)inSpecs[0];
-        final DataTableSpec tableSpec = dbSpec.getData().getKNIMETableSpec();
-        final DBSession session = dbSpec.getDBSession();
+        final DataTableSpec tableSpec = portSpec.getData().getKNIMETableSpec();
 
         updateAggregationFunctions2Use(tableSpec, session);
 
-        DBDataPortObjectSpec resultSpec;
+        return super.configure(portSpec);
+    }
+
+    @Override
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
         try {
-            resultSpec = createDbOutSpec(dbSpec, new ExecutionMonitor());
-        } catch (CanceledExecutionException e) {
-            resultSpec = null;
+            handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
+            final SQLQuery newQuery = createQuery(session, data, exec);
+
+            handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
+            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
+                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
+        } catch (SQLException | IOException e) {
+            throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
-        return new PortObjectSpec[]{resultSpec};
+    }
+
+    @Override
+    protected DBDataPortObject execute(final DBDataPortObject portObject, final ExecutionContext exec)
+        throws Exception {
+        handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
+
+        return super.execute(portObject, exec);
     }
 
     private void updateAggregationFunctions2Use(final DataTableSpec tableSpec, final DBSession session)
@@ -194,13 +248,6 @@ final class DBPivotNodeModel extends DBNodeModel {
         errorHandling(invalidColAggrs);
     }
 
-    private static void validateAggregationFunction(final AggregationFunction function)
-        throws InvalidSettingsException {
-        if (function instanceof InvalidAggregationFunction) {
-            throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
-        }
-    }
-
     private void errorHandling(final List<DBColumnAggregationFunctionRow> invalidColAggrs)
         throws InvalidSettingsException {
 
@@ -222,22 +269,6 @@ final class DBPivotNodeModel extends DBNodeModel {
 
     }
 
-    private DBDataPortObjectSpec createDbOutSpec(final DBDataPortObjectSpec inSpec, final ExecutionMonitor exec)
-        throws InvalidSettingsException, CanceledExecutionException {
-        final DBSession session = inSpec.getDBSession();
-        final DBDataObject data = inSpec.getData();
-        try {
-            handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-            final SQLQuery newQuery = createQuery(session, data, exec);
-            handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
-            final DBDataObject newData = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
-            return new DBDataPortObjectSpec(session.getID(), newData);
-        } catch (SQLException | IOException e) {
-            throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
-        }
-    }
-
     private SQLQuery createQuery(final DBSession session, final DBDataObject data, final ExecutionMonitor exec)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
@@ -256,12 +287,6 @@ final class DBPivotNodeModel extends DBNodeModel {
                 pivotValues, aggregationNamePolicy, columnNamePolicy));
 
         return session.getDialect().dataManipulation().createPivotStatement(pivotParameters);
-    }
-
-    private static void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
-        throws CanceledExecutionException {
-        exec.setProgress(progress, message);
-        exec.checkCanceled();
     }
 
     private Map<DataColumnSpec, Set<Object>> getPivotElements(final DBSession session, final DBDataObject data,
@@ -292,25 +317,6 @@ final class DBPivotNodeModel extends DBNodeModel {
             counter++;
         }
         return pivotElements;
-    }
-
-    private static Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
-        final SQLQuery valueQuery, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
-        throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
-
-        final ReaderFunction<Set<Object>> function = rowOutput -> {
-            exec.checkCanceled();
-            final Set<Object> values = new HashSet<>();
-            while (rowOutput.hasNext()) {
-                final DataRow dataRow = rowOutput.next();
-                final DataCell cell = dataRow.getCell(0);
-                values.add(cell instanceof MissingCell ? null : cell.toString());
-            }
-
-            return values;
-        };
-
-        return dbReader.read(function, exec, valueQuery, dataTypeMappingConfiguration);
     }
 
     private List<Pair<String, DBAggregationFunction>> getAggregationValues(final ExecutionMonitor exec)
@@ -350,28 +356,4 @@ final class DBPivotNodeModel extends DBNodeModel {
         settings.copyTo(m_settings);
     }
 
-    private static String createColumnName(final String columnName, final DBAggregationFunction function,
-        final List<Object> pivotValues, final ColumnNamePolicy aggregationNamePolicy,
-        final ColNameOption columnNamePolicy) {
-        final String values = pivotValues.stream().map(value -> value == null ? "?" : value).map(Object::toString)
-            .collect(Collectors.joining("_"));
-        final String aggregationName = getAggregationName(columnName, function, aggregationNamePolicy);
-
-        return columnNamePolicy.apply(values, aggregationName);
-    }
-
-    private static String getAggregationName(final String columnName, final DBAggregationFunction function,
-        final ColumnNamePolicy aggregationNamePolicy) {
-        final String method = function.getColumnName();
-        switch (aggregationNamePolicy) {
-            case KEEP_ORIGINAL_NAME:
-                return columnName;
-            case AGGREGATION_METHOD_COLUMN_NAME:
-                return method + "(" + columnName + ")";
-            case COLUMN_NAME_AGGREGATION_METHOD:
-                return columnName + " (" + method + ")";
-            default:
-                throw new IllegalStateException("Unhandled aggregation naming policy: " + aggregationNamePolicy);
-        }
-    }
 }

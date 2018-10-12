@@ -94,6 +94,13 @@ public class DBQueryInjectorNodeModel extends DBNodeModel {
     private SettingsModelString m_flowVariableName = createFlowVariableNameSettingsModel();
 
     @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        // We do not know the SQL query yet, so we cannot retrieve the DataTableSpec and therefore cannot
+        // produce a DatabasePortObjectSpec
+        return new PortObjectSpec[]{null};
+    }
+
+    @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
         exec.setMessage("Retrieving metadata from database");
 
@@ -113,13 +120,6 @@ public class DBQueryInjectorNodeModel extends DBNodeModel {
         final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, new SQLQuery(sql));
 
         return new PortObject[]{new DBDataPortObject(session.getID(), data)};
-    }
-
-    @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        // We do not know the SQL query yet, so we cannot retrieve the DataTableSpec and therefore cannot
-        // produce a DatabasePortObjectSpec
-        return new PortObjectSpec[]{null};
     }
 
     @Override

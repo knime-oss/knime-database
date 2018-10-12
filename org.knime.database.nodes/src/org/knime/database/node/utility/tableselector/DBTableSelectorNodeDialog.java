@@ -74,6 +74,7 @@ import org.knime.database.node.component.dbrowser.filter.selection.SelectionTabl
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 
@@ -153,8 +154,10 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+
         m_model.setValues(m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable());
         m_model.saveSettingsTo(settings);
+
         settings.addString(DBTableSelectorNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
         settings.addBoolean(DBTableSelectorNodeModel.CFG_CUSTOM_QUERY_ENABLE, m_customQueryEnabled.isSelected());
     }
@@ -162,7 +165,8 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSessionPortObjectSpec portObjectSpec = (DBSessionPortObjectSpec)specs[0];
+        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
+
         m_sqlEditor.setText(settings.getString(DBTableSelectorNodeModel.CFG_SQL_STATEMENT,
             DBTableSelectorNodeModel.DEFAULT_SQL_STATEMENT));
 
@@ -174,8 +178,8 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
             m_tableSelectorPanel.setSchema(m_model.getSchema());
             m_tableSelectorPanel.setTable(m_model.getTable());
             m_tableSelectorPanel.updateUI();
-            if (portObjectSpec != null) {
-                final DBSession session = portObjectSpec.getDBSession();
+            if (sessionSpec != null) {
+                final DBSession session = sessionSpec.getDBSession();
                 m_sqlEditor.setDBSession(session);
                 final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_completionResolver.setDBSession(session);
@@ -193,10 +197,10 @@ public class DBTableSelectorNodeDialog extends NodeDialogPane {
         m_tableSelectorPanel.updateUI();
         m_completionResolver.installAutoCompletionIntoEditor();
 
-        final boolean enableCustomeQueryCB =
+        final boolean enableCustomerQueryCB =
             settings.getBoolean(DBTableSelectorNodeModel.CFG_CUSTOM_QUERY_ENABLE, false);
-        m_customQueryEnabled.setSelected(enableCustomeQueryCB);
-        if (enableCustomeQueryCB) {
+        m_customQueryEnabled.setSelected(enableCustomerQueryCB);
+        if (enableCustomerQueryCB) {
             showCustomQuery();
         }
     }

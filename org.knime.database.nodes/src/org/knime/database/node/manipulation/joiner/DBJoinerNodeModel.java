@@ -71,6 +71,7 @@ import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -105,20 +106,21 @@ final class DBJoinerNodeModel extends DBNodeModel {
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
 
-        final DBDataPortObjectSpec leftPortObjectSpec = (DBDataPortObjectSpec)inSpecs[0];
-        final DBDataPortObjectSpec rightPortObjectSpec = (DBDataPortObjectSpec)inSpecs[1];
+        final DBDataPortObjectSpec leftPortObjectSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
+
+        final DBDataPortObjectSpec rightPortObjectSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[1]);
 
         validateJoinColumns(leftPortObjectSpec.getData().getKNIMETableSpec(),
             rightPortObjectSpec.getData().getKNIMETableSpec());
-        if (m_config.getLeftJoinOnColumns().getStringArrayValue().length < 1) {
+
+        if (m_config.getLeftJoinOnColumns().getStringArrayValue().length == 0) {
             throw new InvalidSettingsException("At least one pair of columns to join on has to be selected");
         }
-        try {
-            return new PortObjectSpec[]{
-                createDbOutSpec(new ExecutionMonitor(), leftPortObjectSpec, rightPortObjectSpec).getSpec()};
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
-        }
+
+        final DBSession session = leftPortObjectSpec.getDBSession();
+
+        return new PortObjectSpec[]{DBDataPortObjectSpec.create(session.getID(),
+            () -> createDataObject(new ExecutionMonitor(), session, leftPortObjectSpec, rightPortObjectSpec))};
     }
 
     private void validateJoinColumns(final DataTableSpec leftSpec, final DataTableSpec rightSpec)
@@ -144,11 +146,15 @@ final class DBJoinerNodeModel extends DBNodeModel {
         exec.setMessage("Retrieving metadata from database");
         final DBDataPortObjectSpec dbObjectLeft = ((DBDataPortObject)inData[0]).getSpec();
         final DBDataPortObjectSpec dbObjectRight = ((DBDataPortObject)inData[1]).getSpec();
-        return new PortObject[]{createDbOutSpec(exec, dbObjectLeft, dbObjectRight)};
+
+        final DBSession session = dbObjectLeft.getDBSession();
+        final DBDataObject data = createDataObject(exec, session, dbObjectLeft, dbObjectRight);
+
+        return new PortObject[]{new DBDataPortObject(session.getID(), data)};
     }
 
-    private DBDataPortObject createDbOutSpec(final ExecutionMonitor exec, final DBDataPortObjectSpec inSpecLeft,
-        final DBDataPortObjectSpec inSpecRight)
+    private DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataPortObjectSpec inSpecLeft, final DBDataPortObjectSpec inSpecRight)
         throws InvalidSettingsException, CanceledExecutionException, SQLException {
 
         validateDatabaseConnections(inSpecLeft, inSpecRight);
@@ -161,7 +167,6 @@ final class DBJoinerNodeModel extends DBNodeModel {
 
         final DBJoinerColumnMappingParameters columnMappingParameters = getColumnMapingParameters(leftSpec, rightSpec);
 
-        final DBSession session = inSpecLeft.getDBSession();
         final DBJoiner joinerAgent = session.getAgent(DBJoiner.class);
 
         final Pair<Map<String, String>, Map<String, String>> columnMappings =
@@ -173,8 +178,7 @@ final class DBJoinerNodeModel extends DBNodeModel {
             getQueryAgentParameters(leftDBDataObject, rightDBDataObject, columnMappings);
         final SQLQuery newQuery = joinerAgent.createJoinQuery(queryParameters);
 
-        final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
-        return new DBDataPortObject(session.getID(), data);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
     }
 
     private DBJoinerColumnMappingParameters getColumnMapingParameters(final DataTableSpec leftSpec,

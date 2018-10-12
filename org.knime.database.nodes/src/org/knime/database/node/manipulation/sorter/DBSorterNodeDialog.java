@@ -59,6 +59,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.dialect.SortOrder;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -80,8 +81,10 @@ class DBSorterNodeDialog extends NodeDialogPane {
     }
 
     @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] ports)
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+
         List<String> columns = null;
         boolean[] ascOrders = null;
 
@@ -107,14 +110,12 @@ class DBSorterNodeDialog extends NodeDialogPane {
             columns = null;
             ascOrders = null;
         }
+        final DataTableSpec spec = dbPortSpec.getData().getKNIMETableSpec();
 
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)ports[0];
-        final DataTableSpec spec = dbSpec == null ? null : dbSpec.getData().getKNIMETableSpec();
-        final SortOrder[] sortOrders = mapOrders(columns, ascOrders);
-        m_panel.update(spec, columns, sortOrders);
+        m_panel.update(spec, columns, toSortOrders(columns, ascOrders));
     }
 
-    private SortOrder[] mapOrders(final List<String> columns, final boolean[] ascOrders) {
+    private static SortOrder[] toSortOrders(final List<String> columns, final boolean[] ascOrders) {
         if (!isValidSettings(columns, ascOrders)) {
             return null;
         } else {
@@ -126,7 +127,7 @@ class DBSorterNodeDialog extends NodeDialogPane {
         }
     }
 
-    private boolean isValidSettings(final List<String> columns, final boolean[] ascendingOrders) {
+    private static boolean isValidSettings(final List<String> columns, final boolean[] ascendingOrders) {
         return columns != null && ascendingOrders != null;
     }
 
@@ -134,7 +135,7 @@ class DBSorterNodeDialog extends NodeDialogPane {
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_panel.checkValid();
         final List<String> columns = m_panel.getSelectedColumns();
-        settings.addStringArray(DBSorterNodeModel.CFG_COLUMNS, columns.toArray(new String[columns.size()]));
+        settings.addStringArray(DBSorterNodeModel.CFG_COLUMNS, columns.toArray(new String[0]));
 
         final SortOrder[] sortOrders = m_panel.getSortOrders();
         final boolean[] ascendingOrders = new boolean[sortOrders.length];

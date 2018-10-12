@@ -66,7 +66,7 @@ public class DBWriterNodeModelTest extends DBNodeModelTest<DBWriterNodeModel> {
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No valid database session provided");
+        m_thrown.expectMessage("Database session does not exist.");
 
         // when
         connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});

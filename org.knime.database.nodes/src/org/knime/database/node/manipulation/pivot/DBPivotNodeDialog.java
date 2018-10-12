@@ -83,6 +83,7 @@ import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMap
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -225,10 +226,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         final DialogComponentStringSelection colNamePolicy =
             new DialogComponentStringSelection(m_config.getColumnNamePolicy(), "Column name:",
-                Arrays.stream(ColNameOption.values())
-                    .map(val -> val.toString())
-                    .collect(Collectors.toList())
-            );
+                Arrays.stream(ColNameOption.values()).map(val -> val.toString()).collect(Collectors.toList()));
         panel.add(colNamePolicy.getComponentPanel(), c);
 
         c.gridx++;
@@ -242,24 +240,22 @@ final class DBPivotNodeDialog extends NodeDialogPane {
      * Synchronizes the available aggregation column list and the selected group and pivot columns.
      */
     private void changeColumnsInAggregation() {
-        final List<String> colToExludeAggregation = new LinkedList<>();
-        colToExludeAggregation.addAll(m_config.getGroupByCols().getIncludeList());
-        colToExludeAggregation.addAll(m_config.getPivotCols().getIncludeList());
-        m_aggregationPanel.excludeColsChange(colToExludeAggregation);
+        final List<String> colToExcludeAggregation = new LinkedList<>();
+        colToExcludeAggregation.addAll(m_config.getGroupByCols().getIncludeList());
+        colToExcludeAggregation.addAll(m_config.getPivotCols().getIncludeList());
+        m_aggregationPanel.excludeColsChange(colToExcludeAggregation);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        if (specs == null || specs.length < 1 || specs[0] == null) {
-            throw new NotConfigurableException("No input connection found.");
-        }
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)specs[0];
-        final DataTableSpec spec = dbSpec.getData().getKNIMETableSpec();
-        final DBSession session = dbSpec.getDBSession();
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
 
+        final DBSession session = dbPortSpec.getDBSession();
+
+        final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         try {
-            final DBTableSpec dbTableSpec = dbSpec.getData().getDBTableSpec();
+            final DBTableSpec dbTableSpec = dbPortSpec.getData().getDBTableSpec();
             m_outputTypeMappingComponent.setExternalSourceTableSpecification(
                 dbTableSpec == null ? null : dbTableSpec.toExternalDataTableSpec());
             m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
@@ -268,10 +264,10 @@ final class DBPivotNodeDialog extends NodeDialogPane {
                 new DBAggregationFunctionProvider(session.getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
-            m_aggregationPanel.loadSettingsFrom(settings, functionProvider, spec);
+            m_aggregationPanel.loadSettingsFrom(settings, functionProvider, tableSpec);
 
-            m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
-            m_pivotCol.loadSettingsFrom(settings, new DataTableSpec[]{spec});
+            m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{tableSpec});
+            m_pivotCol.loadSettingsFrom(settings, new DataTableSpec[]{tableSpec});
             changeColumnsInAggregation();
 
             refreshDescriptionTabContent(functionProvider);

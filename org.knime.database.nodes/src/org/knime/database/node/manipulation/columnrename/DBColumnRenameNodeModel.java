@@ -48,7 +48,6 @@
  */
 package org.knime.database.node.manipulation.columnrename;
 
-import java.sql.SQLException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -57,8 +56,6 @@ import java.util.Optional;
 
 import org.knime.base.node.preproc.rename.RenameColumnSetting;
 import org.knime.base.node.preproc.rename.RenameConfiguration;
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -88,23 +85,9 @@ public class DBColumnRenameNodeModel extends DBDataNodeModel {
     private RenameConfiguration m_config = new RenameConfiguration();
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject dbDataObject)
-        throws InvalidSettingsException {
-        try {
-            return createDBDataObject(session, dbDataObject, new ExecutionMonitor());
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
-        }
-    }
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
 
-    @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
-        return createDBDataObject(session, data, exec);
-    }
-
-    private DBDataObject createDBDataObject(final DBSession session, final DBDataObject data,
-        final ExecutionMonitor exec) throws InvalidSettingsException, CanceledExecutionException, SQLException {
         final String[] originalColumnNames = data.getKNIMETableSpec().getColumnNames();
 
         m_config.getNewSpec(data.getKNIMETableSpec());

@@ -46,7 +46,7 @@
 package org.knime.database.node.manipulation.sampling.sampling;
 
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -60,6 +60,7 @@ import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.manipulation.sampling.DBSamplingNodeConfig;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
@@ -72,29 +73,26 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
     private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject dbDataObject)
-        throws InvalidSettingsException {
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+
         if (isStratifiedMethod()) {
-            final DataTableSpec tableSpec = dbDataObject.getKNIMETableSpec();
+            final DataTableSpec tableSpec = portSpec.getData().getKNIMETableSpec();
             if (!tableSpec.containsName(m_config.getClassColumnName().getStringValue())) {
                 throw new InvalidSettingsException("Please choose a suitable column for stratified sampling.");
             }
         }
-        return dbDataObject;
-    }
-
-    private boolean isStratifiedMethod() {
-        return SamplingMethod.STRATIFIED == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+        return portSpec;
     }
 
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
 
         final boolean useRandomSampling =
             SamplingMethod.RANDOM == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
 
         final CountMethod countMethod = CountMethod.getMethod(m_config.getCountMethod().getStringValue());
+
         final boolean absolute = CountMethod.ABSOLUTE.equals(countMethod);
 
         final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -112,7 +110,12 @@ final class DBSamplingNodeModel extends DBDataNodeModel {
         result.getWarningMessage().ifPresent(this::setWarningMessage);
 
         exec.setMessage("Retrieving result specification.");
+
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery());
+    }
+
+    private boolean isStratifiedMethod() {
+        return SamplingMethod.STRATIFIED == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
     }
 
     @Override

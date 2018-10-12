@@ -56,6 +56,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.util.binning.auto.AutoBinnerLearnSettings;
 import org.knime.core.util.binning.auto.AutoBinnerSettingsPanel;
 import org.knime.core.util.binning.auto.NumberFormatSettingsPanel;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -82,14 +83,12 @@ public class DBAutoBinnerNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)specs[0];
-        final DataTableSpec spec = dbSpec == null ? null : dbSpec.getData().getKNIMETableSpec();
-        if (spec != null) {
-            m_autoBinnerSettingsPanel.loadSettingsFrom(settings, new PortObjectSpec[]{spec});
-            m_numberFormatSettingsPanel.loadSettingsFrom(settings, new PortObjectSpec[]{spec});
-        } else {
-            throw new NotConfigurableException("Input data table specification is invalid.");
-        }
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+
+        final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
+
+        m_autoBinnerSettingsPanel.loadSettingsFrom(settings, new PortObjectSpec[]{tableSpec});
+        m_numberFormatSettingsPanel.loadSettingsFrom(settings, new PortObjectSpec[]{tableSpec});
     }
 
     @Override

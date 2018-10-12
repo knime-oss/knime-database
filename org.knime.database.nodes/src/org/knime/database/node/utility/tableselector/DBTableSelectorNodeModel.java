@@ -70,6 +70,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.AbstractDBSessionPortObject;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -86,8 +87,8 @@ public class DBTableSelectorNodeModel extends DBNodeModel implements FlowVariabl
 
     private static final String MESSAGE_NO_TABLE = "No table or view defined";
 
-    private static final String MESSAGE_CANNT_REPLACE_TABLE_PLACEHOLDER =
-        "Cann't replace the " + TABLE_PLACEHOLDER + " placeholder. Please select a database table above or remove the "
+    private static final String MESSAGE_CANNOT_REPLACE_TABLE_PLACEHOLDER =
+        "Cannot replace the " + TABLE_PLACEHOLDER + " placeholder. Please select a database table above or remove the "
             + TABLE_PLACEHOLDER + " from the custom query.";
 
     private static final String MESSAGE_QUERY_MUST_BE_ENTERED = "If Custom Query is enabled a query must be entered.";
@@ -131,26 +132,25 @@ public class DBTableSelectorNodeModel extends DBNodeModel implements FlowVariabl
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+
+        final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
+
         if (!m_enableCustomQuery && StringUtils.isBlank(m_model.getTable())) {
             throw new InvalidSettingsException(MESSAGE_NO_TABLE);
         }
-        final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)inSpecs[0];
+
         final DBSession session = sessionSpec.getDBSession();
-        final DBDataObject data;
-        try {
-            data = createDBDataObject(new ExecutionMonitor(), session);
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
-        }
-        return new PortObjectSpec[]{new DBDataPortObjectSpec(session.getID(), data)};
+
+        return new PortObjectSpec[]{
+            DBDataPortObjectSpec.create(session.getID(), () -> createDBDataObject(new ExecutionMonitor(), session))};
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery selectTableStatement = m_enableCustomQuery ? generateCustomQuery(session)
             : session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
-        final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement);
-        return data;
+
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement);
     }
 
     private SQLQuery generateCustomQuery(final DBSession session) throws InvalidSettingsException {
@@ -158,7 +158,7 @@ public class DBTableSelectorNodeModel extends DBNodeModel implements FlowVariabl
         if (query.contains(TABLE_PLACEHOLDER)) {
 
             if (StringUtils.isBlank(m_model.getTable())) {
-                throw new InvalidSettingsException(MESSAGE_CANNT_REPLACE_TABLE_PLACEHOLDER);
+                throw new InvalidSettingsException(MESSAGE_CANNOT_REPLACE_TABLE_PLACEHOLDER);
 
             } else {
                 query = query.trim().replaceAll(TABLE_PLACEHOLDER,

@@ -85,6 +85,7 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
         final String[] setColumns, final String[] whereColumns,
         final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
         final DMLStatusListener statusListener) {
+
         return new UpdateParameters(uiParameters, inputData, setColumns, whereColumns, dataTypeMappingConfiguration,
             statusListener);
     }
@@ -92,6 +93,7 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
     @Override
     protected DMLResult executeWriter(final DBWriter writer, final UpdateParameters params, final DefaultDBTable table,
         final ExecutionContext exec) throws Exception {
+
         return writer.update(exec, table, params);
     }
 

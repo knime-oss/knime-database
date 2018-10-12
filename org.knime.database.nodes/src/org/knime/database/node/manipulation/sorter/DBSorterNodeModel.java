@@ -45,11 +45,7 @@
  */
 package org.knime.database.node.manipulation.sorter;
 
-import java.sql.SQLException;
-
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -60,6 +56,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sorter.DBSorter;
 import org.knime.database.dialect.SortOrder;
 import org.knime.database.node.DBDataNodeModel;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
@@ -84,33 +81,26 @@ final class DBSorterNodeModel extends DBDataNodeModel {
     private SortOrder[] m_sortOrders = new SortOrder[0];
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject dbDataObject)
-        throws InvalidSettingsException {
-        final DataTableSpec spec = dbDataObject.getKNIMETableSpec();
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+
+        final DataTableSpec tableSpec = portSpec.getData().getKNIMETableSpec();
+
         for (String columnName : m_columns) {
-            if (!spec.containsName(columnName)) {
+            if (!tableSpec.containsName(columnName)) {
                 throw new InvalidSettingsException("Can't filter according to selected column \"" + columnName + "\".");
             }
         }
-
-        final DBSorter sorterAgent = session.getAgent(DBSorter.class);
-
-        final SQLQuery newQuery = sorterAgent.createSorterQuery(dbDataObject.getQuery(), m_columns, m_sortOrders);
-
-        try {
-            return session.getAgent(DBMetadataReader.class).getDBDataObject(new ExecutionMonitor(), newQuery);
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
-        }
+        return super.configure(portSpec);
     }
 
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
         exec.setMessage("Retrieving metadata from database");
-        final DBSorter sorterAgent = session.getAgent(DBSorter.class);
 
-        final SQLQuery newQuery = sorterAgent.createSorterQuery(data.getQuery(), m_columns, m_sortOrders);
+        final SQLQuery newQuery =
+            session.getAgent(DBSorter.class).createSorterQuery(data.getQuery(), m_columns, m_sortOrders);
+
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
     }
 
@@ -141,4 +131,5 @@ final class DBSorterNodeModel extends DBDataNodeModel {
             m_sortOrders[i] = ascValues[i] ? SortOrder.ASCENDING : SortOrder.DESCENDING;
         }
     }
+
 }

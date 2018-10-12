@@ -137,17 +137,29 @@ public class DBColumnRenameRegexNodeModelTest extends DBNodeModelTest<DBColumnRe
     @Test
     public void canExecuteNode_withLiteral() throws Throwable {
         // given
-        configureNode("$", "", false, true);
+        registerDBSession();
 
-        final DBDataObject dataObject = DataHelper
-            .dbDataObjectBuilder(
-                "SELECT USER_ID AS \"$USERID\", USER_NAME AS \"$USERNAME\"  FROM PUBLIC.USER_TABLE")
+        createNodeWithInputPorts();
+
+        DBHelper.execute("CREATE TABLE USER_TABLE (\"$USERID\" INTEGER, \"$USERNAME\" varchar(20))");
+
+        final DBDataObject dataObject = DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("$USERID", IntCell.TYPE, JDBCType.INTEGER).with("$USERNAME", StringCell.TYPE, JDBCType.VARCHAR)
             .build();
 
+        final DBDataPortObject portObject = new DBDataPortObject(getSessionID(), dataObject);
+
+        final DBDataPortObjectSpec portSpec = portObject.getSpec();
+
+        connectToInPorts(new PortObjectSpec[]{portSpec});
+
+        final NodeSettings settings = new NodeSettings("node_settings");
+        updateDialog(settings, "$", "", false, true);
+
+        closeConfiureDialog(settings, new PortObjectSpec[]{portSpec});
+
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), dataObject)});
+        final PortObject[] portObjects = executeNode(new PortObject[]{portObject});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();
@@ -181,8 +193,8 @@ public class DBColumnRenameRegexNodeModelTest extends DBNodeModelTest<DBColumnRe
         settings.addBoolean("isLiteral", literal);
     }
 
-    private static DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

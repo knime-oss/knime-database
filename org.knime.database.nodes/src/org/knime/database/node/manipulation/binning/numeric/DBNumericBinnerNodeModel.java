@@ -70,6 +70,7 @@ import org.knime.core.util.binning.numeric.DBNumericBinnerConfig;
 import org.knime.core.util.binning.numeric.PMMLBinningTranslator;
 import org.knime.database.DBDataObject;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -92,9 +93,11 @@ public final class DBNumericBinnerNodeModel extends AbstractDBBinnerNodeModel {
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)inSpecs[0];
-        final DBDataObject data = dbSpec.getData();
-        final DBSession session = dbSpec.getDBSession();
+
+        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
+
+        final DBDataObject data = dbPortSpec.getData();
+        final DBSession session = dbPortSpec.getDBSession();
 
         final Map<String, Bin[]> columnToBins = m_config.getColumnToBins();
         final boolean multipleColumns = columnToBins.size() > 1;
@@ -105,15 +108,10 @@ public final class DBNumericBinnerNodeModel extends AbstractDBBinnerNodeModel {
             AutoBinnerUtility.createNewDataTableSpec(data.getKNIMETableSpec(), m_config.getColumnToAppended());
         final PMMLPortObject outPMMLPortObject = createPMMLPortObject(data.getKNIMETableSpec(), outDataTableSpec);
 
-        try {
-            final DBDataObject newData =
-                createDatabasePortObject(new ExecutionMonitor(), session, data, outPMMLPortObject);
-            return new PortObjectSpec[]{new DBDataPortObjectSpec(dbSpec.getSessionID(), newData),
-                outPMMLPortObject.getSpec()};
-        } catch (CanceledExecutionException e) {
-            setWarningMessage("Error while querying binner query, will return with the input DB object");
-            return new PortObjectSpec[]{dbSpec, outPMMLPortObject.getSpec()};
-        }
+        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(session.getID(),
+            () -> createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject));
+
+        return new PortObjectSpec[]{newDataSpec, outPMMLPortObject.getSpec()};
     }
 
     @Override
@@ -129,7 +127,8 @@ public final class DBNumericBinnerNodeModel extends AbstractDBBinnerNodeModel {
         final DataTableSpec outDataTableSpec =
             AutoBinnerUtility.createNewDataTableSpec(data.getKNIMETableSpec(), m_config.getColumnToAppended());
         final PMMLPortObject outPMMLPortObject = createPMMLPortObject(data.getKNIMETableSpec(), outDataTableSpec);
-        final DBDataObject newData = createDatabasePortObject(new ExecutionMonitor(), session, data, outPMMLPortObject);
+        final DBDataObject newData = createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject);
+
         return new PortObject[]{new DBDataPortObject(dbSpec.getSessionID(), newData), outPMMLPortObject};
     }
 
@@ -140,10 +139,8 @@ public final class DBNumericBinnerNodeModel extends AbstractDBBinnerNodeModel {
             for (Bin[] bins : columnToBins.values()) {
                 final Set<String> binNames = new HashSet<>();
                 final Optional<Bin> duplicate = Stream.of(bins).filter(b -> !binNames.add(b.getBinName())).findFirst();
-                if (duplicate.isPresent()) {
-                    setWarningMessage(
-                        "Bin name \"" + duplicate.get().getBinName() + "\" is used for different intervals.");
-                }
+                duplicate.ifPresent(
+                    bin -> setWarningMessage("Bin name \"" + bin.getBinName() + "\" is used for different intervals."));
             }
         }
     }

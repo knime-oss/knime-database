@@ -98,6 +98,13 @@ public class DBQueryExtractorNodeModel extends DBNodeModel {
     }
 
     @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        final String flowVarName = m_flowVariableName.getStringValue();
+        pushFlowVariableString(flowVarName, "");
+        return new PortObjectSpec[]{FlowVariablePortObjectSpec.INSTANCE, createSpec(flowVarName)};
+    }
+
+    @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
 
         final DBDataPortObject dbIn = (DBDataPortObject)inData[0];
@@ -118,13 +125,6 @@ public class DBQueryExtractorNodeModel extends DBNodeModel {
     private static DataTableSpec createSpec(final String name) {
         final DataColumnSpec colSpec = new DataColumnSpecCreator(name, StringCell.TYPE).createSpec();
         return new DataTableSpec(colSpec);
-    }
-
-    @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final String flowVarName = m_flowVariableName.getStringValue();
-        pushFlowVariableString(flowVarName, "");
-        return new PortObjectSpec[]{FlowVariablePortObjectSpec.INSTANCE, createSpec(flowVarName)};
     }
 
     @Override

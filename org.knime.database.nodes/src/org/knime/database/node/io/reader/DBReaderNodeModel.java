@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.io.reader;
 
-import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
-
 import java.sql.SQLType;
 
 import org.knime.core.data.DataTableSpec;
@@ -71,13 +69,13 @@ import org.knime.core.node.streamable.PortObjectInput;
 import org.knime.core.node.streamable.PortOutput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
-import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -107,17 +105,12 @@ public class DBReaderNodeModel extends DBNodeModel {
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        if (isClassNotEqual(inSpecs[0], DBDataPortObjectSpec.class)) {
-            throw new InvalidSettingsException("Wrong input parameter.");
-        }
 
-        final DBDataPortObjectSpec sessionSpec = (DBDataPortObjectSpec)inSpecs[0];
+        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
 
-        final DBDataObject dbDataObject = sessionSpec.getData();
+        m_dataTableSpec = createDataTableSpecFromConfigRows(dbPortSpec.getData().getDBTableSpec());
 
-        final DataTableSpec dataTableSpec = createDataTableSpecFromConfigRows(dbDataObject.getDBTableSpec());
-        m_dataTableSpec = dataTableSpec;
-        return new PortObjectSpec[]{dataTableSpec};
+        return new PortObjectSpec[]{m_dataTableSpec};
     }
 
     private DataTableSpec createDataTableSpecFromConfigRows(final DBTableSpec tableSpec)

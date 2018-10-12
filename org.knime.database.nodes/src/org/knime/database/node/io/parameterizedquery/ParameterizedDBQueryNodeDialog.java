@@ -83,6 +83,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -134,8 +135,8 @@ public class ParameterizedDBQueryNodeDialog extends DataAwareNodeDialogPane impl
                 FlowVariableResolver.parse(quertyWithoutPlaceholder, ParameterizedDBQueryNodeDialog.this);
 
             final Pair<SQLQuery, List<String>> parsingResult =
-                new SQLStatementParser(ParameterizedDBQueryNodeDialog.this).parseSQLStatement(query,
-                    m_dataTableSpec, m_inputQuery);
+                new SQLStatementParser(ParameterizedDBQueryNodeDialog.this).parseSQLStatement(query, m_dataTableSpec,
+                    m_inputQuery);
 
             return parsingResult.getFirst();
         });
@@ -222,14 +223,11 @@ public class ParameterizedDBQueryNodeDialog extends DataAwareNodeDialogPane impl
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
-        m_dataTableSpec = (DataTableSpec)specs[0];
-        if (m_dataTableSpec.getNumColumns() < 1) {
-            throw new NotConfigurableException("No column spec available");
-        }
 
-        final DBDataPortObjectSpec portObjectSpec = (DBDataPortObjectSpec)specs[1];
+        m_dataTableSpec = DBNodeDialogHelper.asDataTableSpec(specs[0]);
+
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], false);
         try {
-
             m_appendInputColsModel.loadSettingsFrom(settings);
             m_includeEmptyResultsModel.loadSettingsFrom(settings);
             m_retainAllColumnsModel.loadSettingsFrom(settings);
@@ -245,11 +243,11 @@ public class ParameterizedDBQueryNodeDialog extends DataAwareNodeDialogPane impl
                 final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
                 m_toolFrame.updateFlowVariables(flowVariables);
 
-                if (portObjectSpec != null) {
-                    final DBSession session = portObjectSpec.getDBSession();
-                    final DBTableSpec dbSpec = portObjectSpec.getData().getDBTableSpec();
+                if (dbPortSpec != null) {
+                    final DBSession session = dbPortSpec.getDBSession();
+                    final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
                     m_sqlEditor.setDBSession(session);
-                    m_inputQuery = portObjectSpec.getData().getQuery().getQuery();
+                    m_inputQuery = dbPortSpec.getData().getQuery().getQuery();
                     m_toolFrame.setSQLDialect(session.getDialect());
                     m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
                     m_toolFrame.updateDBColumns(dbSpec);
@@ -290,9 +288,12 @@ public class ParameterizedDBQueryNodeDialog extends DataAwareNodeDialogPane impl
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObject[] input)
         throws NotConfigurableException {
-        final PortObjectSpec[] specs =
-            new PortObjectSpec[]{((DataTable)input[0]).getDataTableSpec(), ((DBDataPortObject)input[1]).getSpec()};
+        final DBDataPortObjectSpec dbPortSpec = input[1] == null ? null : ((DBDataPortObject)input[1]).getSpec();
+
+        final PortObjectSpec[] specs = new PortObjectSpec[]{((DataTable)input[0]).getDataTableSpec(), dbPortSpec};
+
         loadSettingsFrom(settings, specs);
+
         m_sqlEditor.enableEvaluation();
     }
 

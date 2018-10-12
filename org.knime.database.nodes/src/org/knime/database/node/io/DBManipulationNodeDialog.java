@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.io;
 
-import static org.knime.database.node.util.PortSpecHelper.isClassNotEqual;
-
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -72,7 +70,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
-import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
@@ -170,17 +168,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-
-        if (isClassNotEqual(specs[0], DataTableSpec.class)
-            || isClassNotEqual(specs[1], DBSessionPortObjectSpec.class)) {
-            throw new NotConfigurableException("Wrong input port specifications");
-        }
-
-        final DataTableSpec tableSpec = (DataTableSpec)specs[0];
-
-        if (tableSpec.getNumColumns() == 0) {
-            throw new NotConfigurableException("No input table or columns found");
-        }
+        final DataTableSpec tableSpec = DBNodeDialogHelper.asDataTableSpec(specs[0]);
 
         m_tableSelector.loadSettingsFrom(settings, specs);
 

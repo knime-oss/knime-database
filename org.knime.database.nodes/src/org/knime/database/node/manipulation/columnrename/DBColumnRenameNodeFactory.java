@@ -79,7 +79,7 @@ public class DBColumnRenameNodeFactory extends NodeFactory<DBColumnRenameNodeMod
 
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBRenameNodeDialogPane();
+        return new DBColumnRenameNodeDialog();
     }
 
 }

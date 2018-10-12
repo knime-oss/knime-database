@@ -78,6 +78,7 @@ import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
 import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.agent.joiner.TableIdentifier;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -274,18 +275,17 @@ final class DBJoinerNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        if (specs == null || specs.length < 2 || specs[0] == null || specs[1] == null) {
-            throw new NotConfigurableException("No input specification available.");
-        }
+        final DBDataPortObjectSpec leftDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
 
+        final DBDataPortObjectSpec rightDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1]);
         try {
             m_config.loadSettingsInDialog(settings);
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }
 
-        final DataTableSpec leftTableSpec = ((DBDataPortObjectSpec)specs[0]).getData().getKNIMETableSpec();
-        final DataTableSpec rightTableSpec = ((DBDataPortObjectSpec)specs[1]).getData().getKNIMETableSpec();
+        final DataTableSpec leftTableSpec = leftDbPortSpec.getData().getKNIMETableSpec();
+        final DataTableSpec rightTableSpec = rightDbPortSpec.getData().getKNIMETableSpec();
 
         //Columns
         m_config.getLeftColumns().loadConfigurationInDialog(settings, leftTableSpec);

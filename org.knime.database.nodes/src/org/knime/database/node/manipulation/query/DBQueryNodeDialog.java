@@ -78,6 +78,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -155,7 +156,7 @@ public class DBQueryNodeDialog extends NodeDialogPane implements FlowVariablePro
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec portObjectSpec = (DBDataPortObjectSpec)specs[0];
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
         try {
             m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             m_sqlEditor.setText(
@@ -164,10 +165,10 @@ public class DBQueryNodeDialog extends NodeDialogPane implements FlowVariablePro
             final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
             m_toolFrame.updateFlowVariables(flowVariables);
 
-            if (portObjectSpec != null) {
-                final DBSession session = portObjectSpec.getDBSession();
-                final DBTableSpec dbSpec = portObjectSpec.getData().getDBTableSpec();
-                m_inQuery = portObjectSpec.getData().getQuery().getQuery();
+            if (dbPortSpec != null) {
+                final DBSession session = dbPortSpec.getDBSession();
+                final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
+                m_inQuery = dbPortSpec.getData().getQuery().getQuery();
                 m_sqlEditor.setDBSession(session);
 
                 m_toolFrame.setSQLDialect(session.getDialect());

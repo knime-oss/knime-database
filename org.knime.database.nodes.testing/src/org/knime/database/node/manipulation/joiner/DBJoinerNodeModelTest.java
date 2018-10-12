@@ -116,7 +116,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
 
         // when
         closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(),
-            new DBDataPortObjectSpec(TEST_SESSION_ID_OTHER, getDBDataObject())});
+            DBDataPortObjectSpec.create(TEST_SESSION_ID_OTHER, () -> getDBDataObject())});
     }
 
     @Test
@@ -215,8 +215,9 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (3, 'John')");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{
-            new DBDataPortObject(getSessionID(), getDBDataObject()), new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects =
+            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject()),
+                new DBDataPortObject(getSessionID(), getDBDataObject())});
 
         // then
         final SQLQuery joinQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();
@@ -263,8 +264,8 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
         }
     }
 
-    private static DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

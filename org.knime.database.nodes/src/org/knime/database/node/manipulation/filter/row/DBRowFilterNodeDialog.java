@@ -69,7 +69,7 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.agent.rowfilter.panel.DBOperatorPanelParameters;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
-import org.knime.database.node.util.PortSpecHelper;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
@@ -116,22 +116,14 @@ final class DBRowFilterNodeDialog extends NodeDialogPane {
     }
 
     @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] ports)
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
 
-        if (PortSpecHelper.isClassNotEqual(ports[0], DBDataPortObjectSpec.class)) {
-            throw new NotConfigurableException("Wrong input port specifications");
-        }
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
 
-        final DBDataPortObjectSpec dataPortObject = (DBDataPortObjectSpec)ports[0];
-        DataTableSpec tableSpec = null;
-        DBSession session = null;
-        DBDataObject dataObject = null;
-        if (dataPortObject != null) {
-            tableSpec = dataPortObject.getData().getKNIMETableSpec();
-            session = dataPortObject.getDBSession();
-            dataObject = dataPortObject.getData();
-        }
+        final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
+        final DBSession session = dbPortSpec.getDBSession();
+        final DBDataObject dataObject = dbPortSpec.getData();
         try {
             m_dbType = DBTypeRegistry.getInstance()
                 .getRegisteredDBType(settings.getString(DBRowFilterNodeModel.KEY_DB_TYPE)).orElse(null);

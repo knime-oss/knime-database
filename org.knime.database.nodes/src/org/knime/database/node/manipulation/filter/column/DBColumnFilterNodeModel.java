@@ -48,11 +48,8 @@
  */
 package org.knime.database.node.manipulation.filter.column;
 
-import java.sql.SQLException;
 import java.util.Arrays;
 
-import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -64,6 +61,7 @@ import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.DBColumnFilterParameters;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBDataNodeModel;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 
 /**
@@ -79,21 +77,33 @@ final class DBColumnFilterNodeModel extends DBDataNodeModel {
     private DataColumnSpecFilterConfiguration m_includedColumnSpec = DBColumnFilterConfig.createColumnDataSpec();
 
     @Override
-    protected DBDataObject configure(final DBSession session, final DBDataObject data) throws InvalidSettingsException {
-        try {
-            return createDBDataObject(new ExecutionMonitor(), session, data,
-                m_includedColumnSpec.applyTo(data.getKNIMETableSpec()).getIncludes());
-        } catch (CanceledExecutionException | SQLException e) {
-            throw new InvalidSettingsException(e);
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+
+        final String[] includeColumns =
+            m_includedColumnSpec.applyTo(portSpec.getData().getKNIMETableSpec()).getIncludes();
+
+        if (includeColumns == null || includeColumns.length == 0) {
+            throw new InvalidSettingsException("Column include list cannot be empty.");
         }
+        return super.configure(portSpec);
     }
 
     @Override
-    protected DBDataObject execute(final ExecutionContext exec, final DBSession session, final DBDataObject data)
-        throws Exception {
+    protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data) throws Exception {
 
-        return createDBDataObject(exec, session, data,
-            m_includedColumnSpec.applyTo(data.getKNIMETableSpec()).getIncludes());
+        final String[] includeColumns = m_includedColumnSpec.applyTo(data.getKNIMETableSpec()).getIncludes();
+
+        final SQLQuery newQuery;
+        if (includeColumns.length == data.getDBTableSpec().getColumns().length) {
+            setWarningMessage("All columns included return input query.");
+            newQuery = data.getQuery();
+        } else {
+            final DBColumnFilterParameters params =
+                new DBColumnFilterParameters(Arrays.asList(includeColumns), data.getQuery());
+            newQuery = session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(params);
+        }
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
     }
 
     @Override
@@ -110,21 +120,4 @@ final class DBColumnFilterNodeModel extends DBDataNodeModel {
         m_includedColumnSpec.loadConfigurationInModel(settings);
     }
 
-    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final String[] includeColumns)
-        throws CanceledExecutionException, SQLException, InvalidSettingsException {
-        if (includeColumns == null || includeColumns.length == 0) {
-            throw new InvalidSettingsException("Column include list cannot be empty.");
-        }
-        SQLQuery newQuery = null;
-        if (includeColumns.length == data.getDBTableSpec().getColumns().length) {
-            setWarningMessage("All columns included return input query.");
-            newQuery = data.getQuery();
-        } else {
-            final DBColumnFilterParameters params =
-                new DBColumnFilterParameters(Arrays.asList(includeColumns), data.getQuery());
-            newQuery = session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(params);
-        }
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
-    }
 }

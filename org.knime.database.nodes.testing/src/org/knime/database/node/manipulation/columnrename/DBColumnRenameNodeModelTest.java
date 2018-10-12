@@ -33,6 +33,7 @@ import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.ConfigWO;
@@ -193,8 +194,8 @@ public class DBColumnRenameNodeModelTest extends DBNodeModelTest<DBColumnRenameN
         }
     }
 
-    private static DBDataPortObjectSpec getDataPortObjectSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getDBDataObject());
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

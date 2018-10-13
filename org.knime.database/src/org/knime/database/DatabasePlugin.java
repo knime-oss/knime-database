@@ -62,6 +62,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Period;
+import java.util.Calendar;
+import java.util.TimeZone;
 
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.InstanceScope;
@@ -102,6 +104,11 @@ import org.osgi.service.prefs.BackingStoreException;
 public class DatabasePlugin extends Plugin {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePlugin.class);
+
+    /**
+     * Workaround for the MySQLConnector/J 8.x connector time-zone issue.
+     */
+    private static final Calendar DEFAUL_CALENDAR = Calendar.getInstance(TimeZone.getDefault());
 
     private static DatabasePlugin plugin;
 
@@ -166,15 +173,15 @@ public class DatabasePlugin extends Plugin {
             });
         final DBCellValueConsumerFactory<LocalDate> dateLocalDateConsumer =
             new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.DATE, (ps, colIdx, v) -> {
-                ps.setDate(colIdx, Date.valueOf(v));
+                ps.setDate(colIdx, Date.valueOf(v), DEFAUL_CALENDAR);
             });
         final DBCellValueConsumerFactory<LocalTime> timeLocalTimeConsumer =
             new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, colIdx, v) -> {
-                ps.setTime(colIdx, Time.valueOf(v));
+                ps.setTime(colIdx, Time.valueOf(v), DEFAUL_CALENDAR);
             });
         final DBCellValueConsumerFactory<LocalDateTime> timestampLocalDateTimeConsumer =
             new DBCellValueConsumerFactory<>(LocalDateTime.class, JDBCType.TIMESTAMP, (ps, colIdx, v) -> {
-                ps.setTimestamp(colIdx, Timestamp.valueOf(v));
+                ps.setTimestamp(colIdx, Timestamp.valueOf(v), DEFAUL_CALENDAR);
             });
         final DBCellValueConsumerFactory<Period> varcharPeriodConsumer =
             new DBCellValueConsumerFactory<>(Period.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
@@ -281,17 +288,17 @@ public class DatabasePlugin extends Plugin {
             });
         final DBCellValueProducerFactory<LocalDate> localDateDateProducer =
             new DBCellValueProducerFactory<>(JDBCType.DATE, LocalDate.class, (rs, columnIndex) -> {
-                final Date value = rs.getDate(columnIndex);
+                final Date value = rs.getDate(columnIndex, DEFAUL_CALENDAR);
                 return value == null ? null : value.toLocalDate();
             });
         final DBCellValueProducerFactory<LocalDateTime> localDateTimeTimestampProducer =
             new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDateTime.class, (rs, columnIndex) -> {
-                final Timestamp value = rs.getTimestamp(columnIndex);
+                final Timestamp value = rs.getTimestamp(columnIndex, DEFAUL_CALENDAR);
                 return value == null ? null : value.toLocalDateTime();
             });
         final DBCellValueProducerFactory<LocalTime> localTimeTimeProducer =
             new DBCellValueProducerFactory<>(JDBCType.TIME, LocalTime.class, (rs, columnIndex) -> {
-                final Time value = rs.getTime(columnIndex);
+                final Time value = rs.getTime(columnIndex, DEFAUL_CALENDAR);
                 return value == null ? null : value.toLocalTime();
             });
         final DBCellValueProducerFactory<Period> periodVarcharProducer =

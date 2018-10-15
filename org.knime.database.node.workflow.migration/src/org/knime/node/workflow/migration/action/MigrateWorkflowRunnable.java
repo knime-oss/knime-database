@@ -55,6 +55,7 @@ import static org.knime.workbench.explorer.view.AbstractContentProvider.AfterRun
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Collection;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -70,6 +71,7 @@ import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.node.workflow.WorkflowPersistor.WorkflowLoadResult;
 import org.knime.core.node.workflow.WorkflowSaveHelper;
 import org.knime.core.util.LockFailedException;
+import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.WorkflowMigrationManager;
 import org.knime.workbench.explorer.filesystem.LocalExplorerFileStore;
 
@@ -114,13 +116,16 @@ class MigrateWorkflowRunnable implements IRunnableWithProgress {
                 LOGGER.info("Workflow: " + workflowManager.getName());
                 final WorkflowMigrationManager workflowMigrationManager = new WorkflowMigrationManager(workflowManager);
                 LOGGER.info("Nodes:\n" + workflowMigrationManager.listNodesAndConnections());
-                workflowMigrationManager.migrate();
+                final Collection<String> messages = workflowMigrationManager.migrate();
                 workflowManager.save(workflowDirectory, new WorkflowSaveHelper(false, false), new ExecutionMonitor());
+                if (!messages.isEmpty()) {
+                    LOGGER.infoWithFormat("Migration messages: %s", messages);
+                }
             } finally {
                 unlockWorkflow(migratedFileStore);
             }
         } catch (CanceledExecutionException | CoreException | InvalidSettingsException | IOException
-                | LockFailedException | RuntimeException | UnsupportedWorkflowVersionException e) {
+                | LockFailedException | MigrationException | RuntimeException | UnsupportedWorkflowVersionException e) {
             LOGGER.error(e.getMessage(), e);
         }
         callCallbackInDisplayThread(t -> parentFileStore.refresh(), null);

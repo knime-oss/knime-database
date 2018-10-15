@@ -69,13 +69,13 @@ import org.knime.node.workflow.migration.model.NodePort;
 public class DBReaderNodeMigrationRule extends NodeMigrationRule {
 
     @Override
-    public Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
+    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
         final NodeMatchResult matchResult) {
         return DBReaderNodeFactory.class;
     }
 
     @Override
-    public NodeMatchResult match(final Node node) {
+    protected NodeMatchResult match(final Node node) {
         final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
         if (org.knime.base.node.io.database.DBReaderNodeFactory.class.equals(factoryClass)) {
             final Map<Node, NodeMigrationAction> actions = Collections.singletonMap(node, NodeMigrationAction.REPLACE);
@@ -85,7 +85,7 @@ public class DBReaderNodeMigrationRule extends NodeMigrationRule {
     }
 
     @Override
-    public void migrate(final Node node, final NodeMatchResult matchResult) {
+    protected void migrate(final Node node, final NodeMatchResult matchResult) {
         final List<NodePort> originalInputPorts = node.getOriginalInputPorts();
         final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
         final List<NodePort> newInputPorts = node.getNewInputPorts();

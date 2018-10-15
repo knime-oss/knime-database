@@ -68,8 +68,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.ConnectionID;
 import org.knime.core.node.workflow.NodeContainer;
@@ -77,6 +76,7 @@ import org.knime.core.node.workflow.NodeID;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.util.Pair;
 import org.knime.node.workflow.migration.AbstractWorkflow;
+import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 
@@ -299,7 +299,7 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
-    protected NodeSettingsWO getNewNodeSettings(final Node node) {
+    protected NodeSettings getNewNodeSettings(final Node node) throws MigrationException {
         return requireNonNull(node, "node").getNewNodeSettings();
     }
 
@@ -309,8 +309,8 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
-    protected void saveNewNodeSettings(final Node node, final NodeSettingsWO settings) {
-        requireNonNull(node, "node").loadNewModelSettings((NodeSettingsRO)settings);
+    protected void saveNewNodeSettings(final Node node, final NodeSettings settings) throws MigrationException {
+        requireNonNull(node, "node").loadNewModelSettings(settings);
     }
 
     @Override

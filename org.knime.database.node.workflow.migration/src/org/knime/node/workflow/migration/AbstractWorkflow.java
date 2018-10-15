@@ -48,7 +48,7 @@
  */
 package org.knime.node.workflow.migration;
 
-import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.NodeContainer;
 import org.knime.core.node.workflow.WorkflowManager;
@@ -99,10 +99,11 @@ public abstract class AbstractWorkflow {
      * Gets the new settings of the node.
      *
      * @param node the node whose new settings to get.
-     * @return a {@link NodeSettingsWO} object.
+     * @return a {@link NodeSettings} object.
+     * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
-    protected abstract NodeSettingsWO getNewNodeSettings(Node node);
+    protected abstract NodeSettings getNewNodeSettings(Node node) throws MigrationException;
 
     /**
      * Gets the original container of the node.
@@ -118,8 +119,10 @@ public abstract class AbstractWorkflow {
      *
      * @param node the node whose new settings to save.
      * @param settings the settings to save.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code node} is {@code null}.
      */
-    protected abstract void saveNewNodeSettings(Node node, NodeSettingsWO settings);
+    protected abstract void saveNewNodeSettings(Node node, NodeSettings settings) throws MigrationException;
 
     /**
      * Sets the state of a connection.

@@ -67,8 +67,8 @@ import java.util.Set;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeModel;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.ConnectionID;
 import org.knime.core.node.workflow.NativeNodeContainer;
@@ -77,6 +77,7 @@ import org.knime.core.node.workflow.NodeID;
 import org.knime.core.node.workflow.SubNodeContainer;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.util.Pair;
+import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 
@@ -468,10 +469,15 @@ public class Node {
      * Gets the settings of the original node for reading only.
      *
      * @return a {@link NodeSettingsRO} object.
+     * @throws MigrationException if an error occurs during the operation.
      */
-    public NodeSettingsRO getOriginalNodeSettings() {
+    public NodeSettingsRO getOriginalNodeSettings() throws MigrationException {
         ensureOriginal();
-        return m_originalNode.getNodeSettings();
+        try {
+            return m_originalNode.getNodeSettings().getNodeSettings("model");
+        } catch (final InvalidSettingsException settingsException) {
+            throw new MigrationException(settingsException);
+        }
     }
 
     /**
@@ -733,9 +739,9 @@ public class Node {
     /**
      * Gets the settings of the new node for writing only.
      *
-     * @return a {@link NodeSettingsWO} object.
+     * @return a {@link NodeSettings} object.
      */
-    NodeSettingsWO getNewNodeSettings() {
+    NodeSettings getNewNodeSettings() {
         ensureNew();
         return m_newNode.getNodeSettings();
     }
@@ -754,15 +760,16 @@ public class Node {
      * Loads the new settings.
      *
      * @param settings the new settings to load.
+     * @throws MigrationException if an error occurs during the operation.
      */
-    void loadNewModelSettings(final NodeSettingsRO settings) {
+    void loadNewModelSettings(final NodeSettingsRO settings) throws MigrationException {
         ensureNew();
         final NodeContainer newNode = m_newNode;
         if (newNode instanceof NativeNodeContainer) {
             try {
                 ((NativeNodeContainer)newNode).getNode().loadSettingsFrom(settings);
             } catch (final InvalidSettingsException settingsException) {
-                LOGGER.error(settingsException.getMessage(), settingsException);
+                throw new MigrationException(settingsException);
             }
         }
     }

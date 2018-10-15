@@ -54,14 +54,9 @@ import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.ha
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.lockWorkflow;
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.unlockWorkflow;
 
-import java.io.File;
-import java.lang.reflect.InvocationTargetException;
 import java.util.Iterator;
 
-import org.eclipse.core.runtime.CoreException;
-import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.action.IAction;
-import org.eclipse.jface.operation.IRunnableWithProgress;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.SWT;
@@ -71,13 +66,10 @@ import org.eclipse.ui.IObjectActionDelegate;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartSite;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.workbench.explorer.filesystem.AbstractExplorerFileInfo;
 import org.knime.workbench.explorer.filesystem.AbstractExplorerFileStore;
 import org.knime.workbench.explorer.filesystem.LocalExplorerFileStore;
-import org.knime.workbench.explorer.view.AbstractContentProvider.AfterRunCallback;
 import org.knime.workbench.explorer.view.ContentObject;
-import org.knime.workbench.ui.navigator.ProjectWorkflowMap;
 
 /**
  * <em>Migrate workflow</em> action.
@@ -86,24 +78,6 @@ import org.knime.workbench.ui.navigator.ProjectWorkflowMap;
  */
 public class MigrateWorkflowAction implements IObjectActionDelegate {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrateWorkflowAction.class);
-
-    private static void copyAsMigrated(final LocalExplorerFileStore fileStore) {
-        try {
-            getWorkbench().getProgressService().busyCursorWhile(new IRunnableWithProgress() {
-                @Override
-                public void run(final IProgressMonitor monitor) throws InvocationTargetException, InterruptedException {
-                    try {
-                        fileStore.copy(fileStore.getParent().getChild(fileStore.getName() + " (migrated)"), 0, monitor);
-                    } catch (CoreException e) {
-                        LOGGER.error(e.getMessage(), e);
-                    }
-                    AfterRunCallback.callCallbackInDisplayThread(t -> fileStore.getParent().refresh(), null);
-                }
-            });
-        } catch (final Exception e) {
-            LOGGER.error(e.getMessage(), e);
-        }
-    }
 
     private static boolean isWorkflow(final AbstractExplorerFileStore fileStore) {
         if (fileStore == null) {
@@ -181,23 +155,6 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
         m_activeShell = site == null ? null : site.getShell();
     }
 
-    // This gets a workflow opened in the editor.
-    private WorkflowManager getWorkflow() {
-        final LocalExplorerFileStore selectedFileStore = m_selectedFileStore;
-        if (!isWorkflow(selectedFileStore)) {
-            return null;
-        }
-        try {
-            final File localFile = selectedFileStore.toLocalFile();
-            if (localFile != null) {
-                return (WorkflowManager)ProjectWorkflowMap.getWorkflow(localFile.toURI());
-            }
-        } catch (Error | RuntimeException | CoreException error) {
-            LOGGER.error("Could not retrieve workflow.", error);
-        }
-        return null;
-    }
-
     private void show(final String text, final String message, final int style) {
         final Shell activeShell = m_activeShell;
         if (activeShell == null) {
@@ -211,9 +168,5 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
 
     private void showError(final String text, final String message) {
         show(text, message, SWT.ICON_ERROR | SWT.OK);
-    }
-
-    private void showInformation(final String text, final String message) {
-        show(text, message, SWT.ICON_INFORMATION | SWT.OK);
     }
 }

@@ -69,13 +69,13 @@ import org.knime.node.workflow.migration.model.NodePort;
 public class DBDropTableNodeMigrationRule extends NodeMigrationRule {
 
     @Override
-    public Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
+    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
         final NodeMatchResult matchResult) {
         return DBDropTableNodeFactory.class;
     }
 
     @Override
-    public NodeMatchResult match(final Node node) {
+    protected NodeMatchResult match(final Node node) {
         final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
         if (factoryClass != null
             && "org.knime.base.node.io.database.drop.DBDropTableNodeFactory".equals(factoryClass.getName())) {
@@ -86,7 +86,7 @@ public class DBDropTableNodeMigrationRule extends NodeMigrationRule {
     }
 
     @Override
-    public void migrate(final Node node, final NodeMatchResult matchResult) {
+    protected void migrate(final Node node, final NodeMatchResult matchResult) {
         final List<NodePort> originalInputPorts = node.getOriginalInputPorts();
         final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
         final List<NodePort> newInputPorts = node.getNewInputPorts();

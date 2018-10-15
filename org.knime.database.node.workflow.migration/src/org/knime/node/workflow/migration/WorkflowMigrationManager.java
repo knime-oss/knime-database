@@ -48,7 +48,10 @@
  */
 package org.knime.node.workflow.migration;
 
+import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
+import static java.util.Collections.singletonList;
+import static java.util.Collections.unmodifiableList;
 import static java.util.Objects.requireNonNull;
 import static org.knime.node.workflow.migration.NodeMatchResult.NO_MATCH;
 
@@ -65,7 +68,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Consumer;
 
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.NodeFactory;
@@ -91,9 +93,14 @@ import org.knime.node.workflow.migration.model.Workflow;
  */
 public class WorkflowMigrationManager {
 
+    @FunctionalInterface
+    private interface Visitor<T> {
+        void accept(T t) throws MigrationException;
+    }
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(WorkflowMigrationManager.class);
 
-    private static final Consumer<Object> NOOP_VISITOR = object -> {
+    private static final Visitor<Object> NOOP_VISITOR = object -> {
     };
 
     private static void changeMetanodeInputPorts(final Node node, final List<MetaPortInfo> metaportInfo) {
@@ -124,6 +131,16 @@ public class WorkflowMigrationManager {
         return sourceClass == destinationClass
             || !(sourceClass == BufferedDataTable.class ^ destinationClass == BufferedDataTable.class)
                 && (sourceClass.isAssignableFrom(destinationClass) || destinationClass.isAssignableFrom(sourceClass));
+    }
+
+    private static String connectionRestorationFailureMessage(final NodeConnection connection, final String reason) {
+        final NodePort sourcePort = requireNonNull(connection, "connection").getSourcePort();
+        requireNonNull(reason, "reason");
+        final NodePort destinationPort = connection.getDestinationPort();
+        return "The connection originally existing between " + sourcePort.getNode().getOriginalNodeId() + " ("
+            + sourcePort.getIndex() + ") and " + destinationPort.getNode().getOriginalNodeId() + " ("
+            + destinationPort.getIndex() + ") could not be restored because " + reason;
+
     }
 
     private static NodeFactory<?> createNodeFactory(final Class<? extends NodeFactory<?>> nodeFactoryClass)
@@ -647,26 +664,31 @@ public class WorkflowMigrationManager {
 
     /**
      * Migrates the managed workflow.
+     *
+     * @return a collection messages describing the completed operation.
+     * @throws MigrationException if an error occurs during the operation.
      */
-    public void migrate() {
+    public Collection<String> migrate() throws MigrationException {
         final Collection<NodeMigrationRule> rules = NodeMigrationRuleRegistry.getInstance().getRules();
-        LOGGER.info("Workflow migration rules: " + rules);
         if (rules.isEmpty()) {
-            return;
+            return singletonList("No migration rules have been selected.");
         }
         // AbstractWorkflow instead of Workflow makes the protected methods visible without casting each time.
         final AbstractWorkflow workflow = getWorkflow();
-        LOGGER.info("Initial workflow: " + workflow);
+        LOGGER.debugWithFormat("Initial workflow: %s", workflow);
         m_workflowManager.resetAndConfigureAll();
         matchRules(workflow, rules);
         updateConnectionStates(workflow);
         removeOriginalNodesAndConnections(workflow);
         addNodes(workflow);
         migrateMetanodes(workflow);
-        addConnections(workflow);
+        final List<String> messages = new ArrayList<>();
+        addConnections(workflow, messages);
+        return messages.isEmpty() ? emptyList() : unmodifiableList(messages);
     }
 
-    private void addConnections(final AbstractWorkflow workflow) {
+    private void addConnections(final AbstractWorkflow workflow, final Collection<String> messages)
+        throws MigrationException {
         visitOriginalWorkflowElements(NOOP_VISITOR, NOOP_VISITOR, connection -> {
             if (connection.getState() == NodeConnection.State.TO_BE_RESTORED) {
                 NodePort sourcePort = connection.getSourcePort();
@@ -681,6 +703,8 @@ public class WorkflowMigrationManager {
                 if (sourcePort == null) {
                     LOGGER.warn("Its not possible to restore connection " + connection.getId()
                         + " because no new source port is available.");
+                    messages
+                        .add(connectionRestorationFailureMessage(connection, "the source port has no replacement."));
                     return;
                 }
                 NodePort destinationPort = connection.getDestinationPort();
@@ -695,6 +719,13 @@ public class WorkflowMigrationManager {
                 if (destinationPort == null) {
                     LOGGER.warn("Its not possible to restore connection " + connection.getId()
                         + " because no new destination port is available.");
+                    messages.add(
+                        connectionRestorationFailureMessage(connection, "the destination port has no replacement."));
+                    return;
+                }
+                if (!connectable(sourcePort.getType(), destinationPort.getType())) {
+                    messages
+                        .add(connectionRestorationFailureMessage(connection, "the migrated ports are not compatible."));
                     return;
                 }
                 try {
@@ -704,13 +735,14 @@ public class WorkflowMigrationManager {
                     workflow.setConnectionState(connection, NodeConnection.State.RESTORED);
                 } catch (final IllegalArgumentException exception) {
                     LOGGER.warn("Connection " + connection.getId() + " could not be restored.", exception);
+                    messages.add(connectionRestorationFailureMessage(connection, "an error occurred: " + exception));
                 }
             }
         });
-        LOGGER.info("Workflow after new connection addition: " + workflow);
+        LOGGER.debugWithFormat("Workflow after new connection addition: %s", workflow);
     }
 
-    private void addNodes(final AbstractWorkflow workflow) {
+    private void addNodes(final AbstractWorkflow workflow) throws MigrationException {
         visitOriginalWorkflowElements(node -> {
             if (node.getState() == Node.State.TO_BE_REPLACED) {
                 try {
@@ -723,32 +755,24 @@ public class WorkflowMigrationManager {
                     workflow.setNewNode(node, newNode);
                     workflow.setNodeState(node, Node.State.REPLACED);
                 } catch (final ReflectiveOperationException exception) {
-                    LOGGER.error(exception.getMessage(), exception);
+                    throw new MigrationException(exception);
                 }
             }
         }, NOOP_VISITOR, NOOP_VISITOR);
         // Migrate nodes
         visitOriginalWorkflowElements(node -> {
             if (node.getState() == Node.State.REPLACED) {
-                try {
-                    final NodeMigrationRule rule = node.getMigrationRule();
-                    rule.setAbstractWorkflow(workflow);
-                    try {
-                        rule.migrate(node.getMatchResult());
-                    } finally {
-                        rule.setAbstractWorkflow(null);
-                    }
-                } catch (Error | RuntimeException error) {
-                    LOGGER.error(error.getMessage(), error);
-                }
+                final NodeMigrationRule rule = node.getMigrationRule();
+                rule.migrate(node.getMatchResult(), workflow);
             }
         }, NOOP_VISITOR, NOOP_VISITOR);
-        LOGGER.info("Workflow after new node addition: " + workflow);
+        LOGGER.debugWithFormat("Workflow after new node addition: %s", workflow);
     }
 
-    private void matchRules(final AbstractWorkflow workflow, final Collection<NodeMigrationRule> rules) {
+    private void matchRules(final AbstractWorkflow workflow, final Collection<NodeMigrationRule> rules)
+        throws MigrationException {
         visitOriginalWorkflowElements(node -> {
-            LOGGER.info("Visiting node: " + node.getId() + ", " + node.getOriginalNodeId());
+            LOGGER.debugWithFormat("Visiting node: %s, %s", node.getId(), node.getOriginalNodeId());
             for (final NodeMigrationRule rule : rules) {
                 final NodeMatchResult matchResult = rule.match(node);
                 if (matchResult != NO_MATCH && !matchResult.getNodeActions().isEmpty()) {
@@ -773,12 +797,12 @@ public class WorkflowMigrationManager {
                     }
                 }
             }
-        }, port -> LOGGER.info("Visiting port: " + port.getId()),
-            connection -> LOGGER.info("Visiting connection: " + connection.getId()));
-        LOGGER.info("Workflow after rule matching: " + workflow);
+        }, port -> LOGGER.debugWithFormat("Visiting port: %s", port.getId()),
+            connection -> LOGGER.debugWithFormat("Visiting connection: %s", connection.getId()));
+        LOGGER.debugWithFormat("Workflow after rule matching: %s", workflow);
     }
 
-    private void migrateMetanodes(final AbstractWorkflow workflow) {
+    private void migrateMetanodes(final AbstractWorkflow workflow) throws MigrationException {
         // Reused variables
         final Map<NodePort, NodePort> metaToSourcePort = new HashMap<>();
         final Map<NodePort, Set<NodePort>> metaToDestinationPorts = new LinkedHashMap<>();
@@ -826,7 +850,7 @@ public class WorkflowMigrationManager {
         }, NOOP_VISITOR, NOOP_VISITOR);
     }
 
-    private void removeOriginalNodesAndConnections(final AbstractWorkflow workflow) {
+    private void removeOriginalNodesAndConnections(final AbstractWorkflow workflow) throws MigrationException {
         visitOriginalWorkflowElements(node -> {
             if (node.getState() == Node.State.TO_BE_REPLACED) {
                 ((AbstractWorkflow)node.getWorkflow()).getManager().removeNode(node.getOriginalNodeId());
@@ -837,21 +861,22 @@ public class WorkflowMigrationManager {
                     removeConnection(workflow, connection);
                 }
             });
-        LOGGER.info("Workflow after node and connection removal: " + workflow);
+        LOGGER.debugWithFormat("Workflow after node and connection removal: %s", workflow);
     }
 
-    private void updateConnectionStates(final AbstractWorkflow workflow) {
+    private void updateConnectionStates(final AbstractWorkflow workflow) throws MigrationException {
         visitOriginalWorkflowElements(NOOP_VISITOR, NOOP_VISITOR, connection -> {
             if (connection.getDestinationPort().getNode().getState() != Node.State.ORIGINAL
                 || connection.getSourcePort().getNode().getState() != Node.State.ORIGINAL) {
                 workflow.setConnectionState(connection, NodeConnection.State.TO_BE_RESTORED);
             }
         });
-        LOGGER.info("Workflow after connection state update: " + workflow);
+        LOGGER.debugWithFormat("Workflow after connection state update: %s", workflow);
     }
 
-    private void visitOriginalWorkflowElements(final Consumer<? super Node> nodeVisitor,
-        final Consumer<? super NodePort> portVisitor, final Consumer<? super NodeConnection> connectionVisitor) {
+    private void visitOriginalWorkflowElements(final Visitor<? super Node> nodeVisitor,
+        final Visitor<? super NodePort> portVisitor, final Visitor<? super NodeConnection> connectionVisitor)
+        throws MigrationException {
         final Workflow workflow = getWorkflow();
         final int nodeCount = workflow.getCumulativeCreatedNodeCount();
         final BitSet visitedNodeInputPorts = new BitSet(nodeCount);

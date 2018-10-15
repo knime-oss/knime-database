@@ -28,8 +28,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.node.connector.DBLocationType;
+import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
@@ -46,13 +46,13 @@ public class H2ConnectorNodeMigrationRule extends NodeMigrationRule {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(H2ConnectorNodeMigrationRule.class);
 
     @Override
-    public Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
+    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
         final NodeMatchResult matchResult) {
         return H2ConnectorNodeFactory.class;
     }
 
     @Override
-    public NodeMatchResult match(final Node node) {
+    protected NodeMatchResult match(final Node node) {
         final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
         if (factoryClass != null
             && "org.knime.database.connectors.h2.H2ConnectorNodeFactory".equals(factoryClass.getName())) {
@@ -63,7 +63,7 @@ public class H2ConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     @Override
-    public void migrate(final Node node, final NodeMatchResult matchResult) {
+    protected void migrate(final Node node, final NodeMatchResult matchResult) throws MigrationException {
         // Input ports
         final NodePort oldVariableInport = node.getOriginalInputPorts().get(0);
         final NodePort newVariableInport = node.getNewInputPorts().get(0);
@@ -71,24 +71,24 @@ public class H2ConnectorNodeMigrationRule extends NodeMigrationRule {
         // Output ports
         final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
         final List<NodePort> newOutputPorts = node.getNewOutputPorts();
+        // Variable ports
         final NodePort oldVariableOutport = originalOutputPorts.get(0);
         final NodePort newVariableOutport = newOutputPorts.get(0);
+        associateOriginalPortWithNew(oldVariableOutport, newVariableOutport);
+        // Database connection ports
         final NodePort oldDatabaseJdbcConnectionOutport = originalOutputPorts.get(1);
         final NodePort newDatabaseConnectionOutport = newOutputPorts.get(1);
-        associateOriginalPortWithNew(oldVariableOutport, newVariableOutport);
         associateOriginalPortWithNew(oldDatabaseJdbcConnectionOutport, newDatabaseConnectionOutport);
         // Settings
         final NodeSettingsRO oldSettings = node.getOriginalNodeSettings();
-        final NodeSettingsWO newSettings = getNewNodeSettings(node);
         final H2ConnectorSettings connectorSettings = new H2ConnectorSettings(null);
         connectorSettings.setLocation(DBLocationType.FILE);
         try {
-            connectorSettings.setPath(oldSettings.getConfig("model").getConfig("h2-connection").getString("path", ""));
+            connectorSettings.setPath(oldSettings.getConfig("h2-connection").getString("path", ""));
         } catch (final InvalidSettingsException settingsException) {
             LOGGER.error(settingsException.getMessage(), settingsException);
         }
-        connectorSettings.saveSettingsTo((NodeSettingsWO)newSettings.addConfig("model"));
-        saveNewNodeSettings(node, newSettings);
+        connectorSettings.saveSettingsTo(getNewNodeSettings(node));
     }
 
 }

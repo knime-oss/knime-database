@@ -46,7 +46,7 @@
  * History
  *   Aug 14, 2018 (Viktor Buria): created
  */
-package org.knime.core.node.rowfilter.component.model;
+package org.knime.core.node.rowfilter.component.handler;
 
 import java.util.Objects;
 
@@ -54,28 +54,24 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.MutableTreeNode;
 
 import org.knime.core.node.rowfilter.ValidationResult;
-import org.knime.core.node.rowfilter.component.editor.EditorPanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
-import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
-import org.knime.core.node.rowfilter.component.tree.view.ConditionView;
-import org.knime.core.node.rowfilter.component.tree.view.GroupView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeCondition;
+import org.knime.core.node.rowfilter.component.tree.model.TreeElement;
+import org.knime.core.node.rowfilter.component.tree.model.TreeGroup;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.model.Group;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 
 /**
- * Abstract class for the {@link TreePanel} tree elements.
- * <p>
- * Tree element is a "middleman" between the {@link TreePanel} and the {@link EditorPanel}.
- * </p>
+ * Abstract class to handle common tree element's actions.
  *
  * @param <E> a type of the tree element, i.e. {@link Group} or {@link Condition}
- * @param <V> a type of the tree element view, i.e. {@link GroupView} or {@link ConditionView}
+ * @param <V> a type of the tree element view, i.e. {@link TreeGroup} or {@link TreeCondition}
  * @author Viktor Buria
  */
-public abstract class TreeElement<E extends AbstractElement, V extends AbstractView<E>> {
+public abstract class TreeElementHandler<E extends AbstractElement, V extends TreeElement<E>> {
 
     private final DefaultMutableTreeNode m_treeNode;
 
@@ -86,14 +82,14 @@ public abstract class TreeElement<E extends AbstractElement, V extends AbstractV
     private final OperatorRegistry<?> m_operatorRegistry;
 
     /**
-     * Constructs a {@link TreeElement} object.
+     * Constructs a {@link TreeElementHandler} object.
      *
      * @param treeNode the tree element, not {@code null}.
      * @param panelActions the available {@link TreePanel}'s actions, not {@code null}.
      * @param operatorRegistry an instance for the {@link OperatorRegistry}, not {@code null}.
      */
     @SuppressWarnings("unchecked")
-    public TreeElement(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
+    public TreeElementHandler(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
         final OperatorRegistry<?> operatorRegistry) {
         m_treeNode = Objects.requireNonNull(treeNode, "treeNode");
         m_elementView = Objects.requireNonNull((V)treeNode.getUserObject(), "elementView");
@@ -154,7 +150,7 @@ public abstract class TreeElement<E extends AbstractElement, V extends AbstractV
     /**
      * Gets group or condition view object.
      *
-     * @return the {@link ConditionView} or {@link GroupView} object
+     * @return the {@link TreeCondition} or {@link TreeGroup} object
      */
     protected V getView() {
         return m_elementView;

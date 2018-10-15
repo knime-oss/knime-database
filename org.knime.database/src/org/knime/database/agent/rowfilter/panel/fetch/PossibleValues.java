@@ -44,33 +44,100 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jul 11, 2018 (Viktor Buria): created
+ *   Aug 29, 2018 (Viktor Buria): created
  */
-package org.knime.core.node.rowfilter.component.tree.view;
+package org.knime.database.agent.rowfilter.panel.fetch;
 
-import org.knime.core.node.rowfilter.model.Group;
-import org.knime.core.node.rowfilter.model.GroupType;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
- * View object to show a group in the element tree.
+ * Contains possible values from a database and provides support for the data fetching cancellation.
  *
  * @author Viktor Buria
  */
-public class GroupView extends AbstractView<Group> {
+public final class PossibleValues {
+
+    private final List<String> m_values;
+
+    private final boolean m_canceled;
+
+    private final boolean m_error;
+
+    private final String m_errorMessage;
 
     /**
-     * Constructs a {@link GroupView}.
+     * Factory method to construct a container object with the values.
      *
-     * @param group the {@link Group}
+     * @param values the {@link List} of values to store
+     * @return the {@link PossibleValues}
      */
-    public GroupView(final Group group) {
-        super(group);
+    public static PossibleValues withValues(final List<String> values) {
+        return new PossibleValues(Objects.requireNonNull(values, "values"), false, false, null);
     }
 
-    @Override
-    public String toString() {
-        final GroupType type = getValue().getType();
-        return type != null ? type.getName() : "Group #" + getValue().getId();
+    /**
+     * Factory method to construct a container object with the operation canceled state.
+     *
+     * @return the {@link PossibleValues}
+     */
+    public static PossibleValues canceled() {
+        return new PossibleValues(null, true, false, null);
+    }
+
+    /**
+     * Factory method to construct a container object with an error.
+     *
+     * @param errorMessage the error message
+     * @return the {@link PossibleValues}
+     */
+    public static PossibleValues withError(final String errorMessage) {
+        return new PossibleValues(null, false, true, errorMessage);
+    }
+
+    private PossibleValues(final List<String> values, final boolean canceled, final boolean error,
+        final String errorMessage) {
+        m_values = values;
+        m_canceled = canceled;
+        m_error = error;
+        m_errorMessage = errorMessage;
+    }
+
+    /**
+     * Gest possible values if any.
+     *
+     * @return the {@link Optional} container object with values
+     */
+    public Optional<List<String>> getValues() {
+        return Optional.ofNullable(m_values);
+    }
+
+    /**
+     * Returns state of the cancellation process.
+     *
+     * @return {@code true} if operation was canceled, {@code false} otherwise.
+     */
+    public boolean isCanceled() {
+        return m_canceled;
+    }
+
+    /**
+     * Returns state of the fetching process.
+     *
+     * @return {@code true} if operation has an error, {@code false} otherwise.
+     */
+    public boolean hasError() {
+        return m_error;
+    }
+
+    /**
+     * Gets an error message if any.
+     *
+     * @return the error message; could be {@code null}.
+     */
+    public String getErrorMessage() {
+        return m_errorMessage;
     }
 
 }

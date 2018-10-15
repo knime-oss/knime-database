@@ -27,12 +27,10 @@ import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.msaccess.agent.rowfilter.MSAccessDBOperatorFunctionBetween;
-import org.knime.database.extension.msaccess.agent.rowfilter.MSAccessDBOperatorFunctionIn;
 import org.knime.database.extension.msaccess.agent.rowfilter.MSAccessDBOperatorUnaryFunction;
 import org.knime.database.extension.sqlite.SQLite;
-import org.knime.database.extension.sqlite.agent.rowfilter.function.SQLiteDBOperatorFunctionBetween;
-import org.knime.database.extension.sqlite.agent.rowfilter.function.SQLiteDBOperatorFunctionIn;
-import org.knime.database.extension.sqlite.agent.rowfilter.function.SQLiteDBOperatorUnaryFunction;
+import org.knime.database.extension.sqlite.agent.rowfilter.SQLiteDBOperatorFunctionBetween;
+import org.knime.database.extension.sqlite.agent.rowfilter.SQLiteDBOperatorUnaryFunction;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.prefs.BackingStoreException;
 
@@ -87,9 +85,10 @@ public class DatabasePlugin extends Plugin {
         operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN,
             OperatorValue.<DBOperatorFunction> builder(new SQLiteDBOperatorFunctionBetween()).build());
 
-        // IN
+        /* TODO: AP-10402: Support "IN" operation in DB Row Filter node
+        // IN        
         operatorRegistry.addDateTimeOperator(DBOperators.IN,
-            OperatorValue.<DBOperatorFunction> builder(new SQLiteDBOperatorFunctionIn()).build());
+            OperatorValue.<DBOperatorFunction> builder(new SQLiteDBOperatorFunctionIn()).build());*/
     }
 
     /**
@@ -124,9 +123,10 @@ public class DatabasePlugin extends Plugin {
         operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN,
             OperatorValue.<DBOperatorFunction> builder(new MSAccessDBOperatorFunctionBetween()).build());
 
+        /* TODO: AP-10402: Support "IN" operation in DB Row Filter node
         // IN
         operatorRegistry.addDateTimeOperator(DBOperators.IN,
-            OperatorValue.<DBOperatorFunction> builder(new MSAccessDBOperatorFunctionIn()).build());
+            OperatorValue.<DBOperatorFunction> builder(new MSAccessDBOperatorFunctionIn()).build());*/
     }
 
     private static void setInstance(final DatabasePlugin instance) {

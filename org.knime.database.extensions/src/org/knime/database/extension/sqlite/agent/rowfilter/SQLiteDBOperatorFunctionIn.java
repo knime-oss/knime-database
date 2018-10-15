@@ -16,15 +16,15 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.sqlite.agent.rowfilter.function;
+package org.knime.database.extension.sqlite.agent.rowfilter;
 
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionBetween;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIn;
 
 /**
- * <em>BETWEEN</em> function for the SQLite database operator.
+ * <em>IN</em> function for the SQLite database operator.
  * 
  * @author Viktor Buria
  */
-public class SQLiteDBOperatorFunctionBetween extends DBOperatorFunctionBetween implements SQLiteDBOperatorFunction {
+public class SQLiteDBOperatorFunctionIn extends DBOperatorFunctionIn implements SQLiteDBOperatorFunction {
 
 }

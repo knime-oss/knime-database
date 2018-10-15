@@ -55,8 +55,8 @@ import java.awt.Insets;
 
 import javax.swing.JPanel;
 
-import org.knime.core.node.rowfilter.component.model.TreeCondition;
-import org.knime.core.node.rowfilter.component.model.TreeGroup;
+import org.knime.core.node.rowfilter.component.handler.TreeConditionHandler;
+import org.knime.core.node.rowfilter.component.handler.TreeGroupHandler;
 
 /**
  * Condition panel for database row filter node.
@@ -66,6 +66,8 @@ import org.knime.core.node.rowfilter.component.model.TreeGroup;
 public class EditorPanel extends JPanel {
 
     private static final long serialVersionUID = 1253685075052035986L;
+
+    private static final Dimension PANEL_PREFERRED_SIZE = new Dimension(420, 350);
 
     private final GroupEditorPanel m_groupPanel;
 
@@ -92,7 +94,7 @@ public class EditorPanel extends JPanel {
         m_conditionPanel.setVisible(false);
 
         setLayout(new GridBagLayout());
-        setPreferredSize(new Dimension(400, 300));
+        setPreferredSize(PANEL_PREFERRED_SIZE);
 
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.BOTH;
@@ -114,9 +116,11 @@ public class EditorPanel extends JPanel {
     /**
      * Shows group editor panel.
      *
-     * @param group the {@linkplain TreeGroup group}
+     * @param group the {@linkplain TreeGroupHandler group}
      */
-    public void showGroup(final TreeGroup group) {
+    public void showGroup(final TreeGroupHandler group) {
+        m_errorLabel.setErrors(null);
+
         m_conditionPanel.setVisible(false);
 
         m_groupPanel.displayGroup(group);
@@ -127,9 +131,11 @@ public class EditorPanel extends JPanel {
     /**
      * Shows group editor panel.
      *
-     * @param condition the {@linkplain TreeCondition condition}
+     * @param condition the {@linkplain TreeConditionHandler condition}
      */
-    public void showCondition(final TreeCondition condition) {
+    public void showCondition(final TreeConditionHandler condition) {
+        m_errorLabel.setErrors(null);
+
         m_groupPanel.setVisible(false);
 
         m_conditionPanel.display(condition);
@@ -141,11 +147,11 @@ public class EditorPanel extends JPanel {
      * Hides all editor panels.
      */
     public void hidePanel() {
+        m_errorLabel.setErrors(null);
+
         m_groupPanel.setVisible(false);
 
         m_conditionPanel.setVisible(false);
-
-        m_errorLabel.setErrors(null);
     }
 
     /**

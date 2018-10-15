@@ -52,12 +52,16 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
+import org.knime.core.node.rowfilter.ValidationResult;
+import org.knime.core.node.rowfilter.ValidationResult.OperandError;
+import org.knime.database.agent.rowfilter.panel.fetch.FetchPossibleValuesButton;
 
 /**
  * Operator panel for database row filter with one field.
@@ -107,6 +111,8 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
 
             m_fetchButton.reset();
 
+            m_comboBox.setErrors(null);
+
             final String[] values = m_parameters.getValues();
 
             m_comboBox.setValue(values == null || values.length == 0 ? "" : values[0]);
@@ -134,6 +140,14 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
     @Override
     public void setOnValuesChanged(final Consumer<String[]> consumer) {
         m_onChangeConsumer = consumer;
+    }
+
+    @Override
+    public void setValidationResult(final ValidationResult result) {
+        final List<OperandError> errors =
+            result.getErrors().stream().filter(error -> error.getIdx() == 0).collect(Collectors.toList());
+
+        m_comboBox.setErrors(errors.isEmpty() ? null : errors);
     }
 
 }

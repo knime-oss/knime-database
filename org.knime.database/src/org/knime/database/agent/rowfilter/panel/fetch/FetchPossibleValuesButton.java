@@ -46,7 +46,7 @@
  * History
  *   Jun 13, 2018 (Viktor Buria): created
  */
-package org.knime.database.agent.rowfilter.panel;
+package org.knime.database.agent.rowfilter.panel.fetch;
 
 import java.awt.Dimension;
 import java.util.ArrayList;
@@ -70,13 +70,13 @@ import org.knime.core.node.ExecutionMonitor;
  */
 public class FetchPossibleValuesButton {
 
-    private static final Icon ICON_FETCH = DBIcons.FETCH_VALUES.get();
+    private static final Icon ICON_FETCH = DBFetchIcons.FETCH_VALUES.get();
 
-    private static final Icon ICON_CANCEL_FETCHING = DBIcons.FETCH_STOP.get();
+    private static final Icon ICON_CANCEL_FETCHING = DBFetchIcons.FETCH_STOP.get();
 
-    private static final Icon ICON_FETCHING_SUCCESSFUL = DBIcons.FETCH_SUCCESSFUL.get();
+    private static final Icon ICON_FETCHING_SUCCESSFUL = DBFetchIcons.FETCH_SUCCESSFUL.get();
 
-    private static final Icon ICON_FETCHING_NOT_POSSIBLE = DBIcons.FETCH_NOT_POSSIBLE.get();
+    private static final Icon ICON_FETCHING_NOT_POSSIBLE = DBFetchIcons.FETCH_NOT_POSSIBLE.get();
 
     private static final int FETCH_BUTTON_WIDTH = ICON_FETCH.getIconWidth() + 10;
 

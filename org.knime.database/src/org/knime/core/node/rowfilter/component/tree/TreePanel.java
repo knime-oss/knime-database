@@ -49,6 +49,7 @@
 package org.knime.core.node.rowfilter.component.tree;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -65,10 +66,10 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeSelectionModel;
 
-import org.knime.core.node.rowfilter.component.model.TreeCondition;
-import org.knime.core.node.rowfilter.component.model.TreeGroup;
+import org.knime.core.node.rowfilter.component.handler.TreeConditionHandler;
+import org.knime.core.node.rowfilter.component.handler.TreeGroupHandler;
 import org.knime.core.node.rowfilter.component.renderer.TreeElementCellRenderer;
-import org.knime.core.node.rowfilter.component.tree.view.GroupView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeGroup;
 
 /**
  * Condition panel for database row filter node.
@@ -78,6 +79,8 @@ import org.knime.core.node.rowfilter.component.tree.view.GroupView;
 public class TreePanel extends JPanel {
 
     private static final long serialVersionUID = 1646576859900309912L;
+
+    private static final Dimension TREE_PREFERRED_SIZE = new Dimension(400, 350);
 
     private final JTree m_tree;
 
@@ -93,12 +96,12 @@ public class TreePanel extends JPanel {
 
     private final TreePanelConfig m_config;
 
-    private TreeGroup asTreeGroup(final DefaultMutableTreeNode node) {
-        return new TreeGroup(node, m_panelActions, m_config.getOperatorRegistry());
+    private TreeGroupHandler asTreeGroup(final DefaultMutableTreeNode node) {
+        return new TreeGroupHandler(node, m_panelActions, m_config.getOperatorRegistry());
     }
 
-    private TreeCondition asTreeCondition(final DefaultMutableTreeNode node) {
-        return new TreeCondition(node, m_panelActions, m_config.getOperatorRegistry());
+    private TreeConditionHandler asTreeCondition(final DefaultMutableTreeNode node) {
+        return new TreeConditionHandler(node, m_panelActions, m_config.getOperatorRegistry());
     }
 
     /**
@@ -148,13 +151,14 @@ public class TreePanel extends JPanel {
      * @param root the root element
      */
     public void setRoot(final DefaultMutableTreeNode root) {
+        m_tree.setModel(new DefaultTreeModel(root));
+
+        // Add new condition if the dialog has been opened for the first time.
         if (root == null) {
-            // When the dialog is opened add first condition to the tree.
             m_panelActions.addCondition();
-        } else {
-            m_tree.setModel(new DefaultTreeModel(root));
-            m_panelActions.refreshTreeAndExpandRows();
         }
+
+        m_panelActions.refreshTreeAndExpandRows();
     }
 
     private JPanel getTreePanel() {
@@ -223,6 +227,7 @@ public class TreePanel extends JPanel {
         gbc.gridy++;
 
         final JScrollPane scrollPanel = new JScrollPane(m_tree);
+        scrollPanel.setPreferredSize(TREE_PREFERRED_SIZE);
         panel.add(scrollPanel, gbc);
 
         for (int i = 0; i < m_tree.getRowCount(); i++) {
@@ -277,7 +282,7 @@ public class TreePanel extends JPanel {
     }
 
     private static boolean isGroup(final DefaultMutableTreeNode node) {
-        return node != null && node.getUserObject() instanceof GroupView;
+        return node != null && node.getUserObject() instanceof TreeGroup;
     }
 
 }

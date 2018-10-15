@@ -25,9 +25,8 @@ import org.knime.core.node.rowfilter.registry.OperatorValue;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
-import org.knime.database.extension.oracle.agent.rowfilter.function.OracleDBOperatorFunctionBetween;
-import org.knime.database.extension.oracle.agent.rowfilter.function.OracleDBOperatorFunctionIn;
-import org.knime.database.extension.oracle.agent.rowfilter.function.OracleDBOperatorUnaryFunction;
+import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorFunctionBetween;
+import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorUnaryFunction;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.prefs.BackingStoreException;
 
@@ -82,9 +81,10 @@ public class DatabasePlugin extends Plugin {
         operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN,
             OperatorValue.<DBOperatorFunction> builder(new OracleDBOperatorFunctionBetween()).build());
 
+        /* TODO: AP-10402: Support "IN" operation in DB Row Filter node        
         // IN
         operatorRegistry.addDateTimeOperator(DBOperators.IN,
-            OperatorValue.<DBOperatorFunction> builder(new OracleDBOperatorFunctionIn()).build());
+            OperatorValue.<DBOperatorFunction> builder(new OracleDBOperatorFunctionIn()).build());*/
     }
 
     private static void setInstance(final DatabasePlugin instance) {

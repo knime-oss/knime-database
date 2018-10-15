@@ -46,64 +46,31 @@
  * History
  *   Jul 11, 2018 (Viktor Buria): created
  */
-package org.knime.core.node.rowfilter.component.tree.view;
+package org.knime.core.node.rowfilter.component.tree.model;
 
-import java.util.Arrays;
-
-import org.knime.core.node.rowfilter.model.ColumnSpec;
-import org.knime.core.node.rowfilter.model.Condition;
-import org.knime.core.node.rowfilter.model.Operation;
-import org.knime.core.node.rowfilter.model.Operator;
+import org.knime.core.node.rowfilter.model.Group;
+import org.knime.core.node.rowfilter.model.GroupType;
 
 /**
- * View object to show a condition in the element tree.
+ * View object to show a group in the element tree.
  *
  * @author Viktor Buria
  */
-public class ConditionView extends AbstractView<Condition> {
-
-    private static final String SPACER = " ";
+public class TreeGroup extends TreeElement<Group> {
 
     /**
-     * Constructs a {@link ConditionView}.
+     * Constructs a {@link TreeGroup} object.
      *
-     * @param condition the {@link Condition}
+     * @param group the {@link Group} object
      */
-    public ConditionView(final Condition condition) {
-        super(condition);
+    public TreeGroup(final Group group) {
+        super(group);
     }
 
     @Override
     public String toString() {
-        final StringBuilder builder = new StringBuilder();
-
-        final ColumnSpec spec = getValue().getColumnSpec();
-        if (spec != null) {
-            builder.append(spec.getName());
-
-            final Operation operation = getValue().getOperation();
-            if (operation != null) {
-
-                final Operator operator = operation.getOperator();
-                if (operator != null) {
-                    builder.append(SPACER).append(operator.getName());
-                }
-
-                final String[] operands = operation.getValues();
-                if (operands != null && operands.length > 0) {
-                    if (operands.length > 1) {
-                        builder.append(SPACER).append(Arrays.toString(operands));
-                    } else {
-                        builder.append(SPACER).append(operands[0]);
-                    }
-                }
-            }
-
-        } else {
-            builder.append("Condition" + SPACER + "#").append(getValue().getId());
-        }
-
-        return builder.toString();
+        final GroupType type = getValue().getType();
+        return type != null ? type.getName() : "Group #" + getValue().getId();
     }
 
 }

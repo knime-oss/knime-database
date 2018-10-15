@@ -61,9 +61,9 @@ import javax.swing.tree.MutableTreeNode;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 
-import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
-import org.knime.core.node.rowfilter.component.tree.view.ConditionView;
-import org.knime.core.node.rowfilter.component.tree.view.GroupView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeElement;
+import org.knime.core.node.rowfilter.component.tree.model.TreeGroup;
+import org.knime.core.node.rowfilter.component.tree.model.TreeCondition;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.model.Group;
@@ -89,7 +89,7 @@ public class TreePanelActions {
     public static DefaultMutableTreeNode createTreeNode(final AbstractElement element) {
         final boolean isGroup = element instanceof Group;
         return new DefaultMutableTreeNode(
-            isGroup ? new GroupView((Group)element) : new ConditionView((Condition)element));
+            isGroup ? new TreeGroup((Group)element) : new TreeCondition((Condition)element));
     }
 
     /**
@@ -123,9 +123,9 @@ public class TreePanelActions {
             return;
         }
 
-        final AbstractView<?> rootView = (AbstractView<?>)root.getUserObject();
+        final TreeElement<?> rootView = (TreeElement<?>)root.getUserObject();
 
-        if (rootView instanceof ConditionView) {
+        if (rootView instanceof TreeCondition) {
             final DefaultMutableTreeNode newRoot = createTreeNode(m_config.getElementFactory().createGroup());
 
             newRoot.add(root);
@@ -134,14 +134,14 @@ public class TreePanelActions {
 
             model.setRoot(newRoot);
 
-        } else if (rootView instanceof GroupView) {
+        } else if (rootView instanceof TreeGroup) {
             final DefaultMutableTreeNode selectedNode = (DefaultMutableTreeNode)m_tree.getLastSelectedPathComponent();
 
             final DefaultMutableTreeNode node;
 
             if (selectedNode == null) {
                 node = root;
-            } else if (selectedNode.getUserObject() instanceof ConditionView) {
+            } else if (selectedNode.getUserObject() instanceof TreeCondition) {
                 node = (DefaultMutableTreeNode)selectedNode.getParent();
             } else {
                 node = selectedNode;
@@ -161,7 +161,7 @@ public class TreePanelActions {
     private DefaultMutableTreeNode createNewConditionTreeNode() {
         final DefaultMutableTreeNode condition = createTreeNode(m_config.getElementFactory().createCondition());
 
-        ((ConditionView)condition.getUserObject()).setValidationResult(
+        ((TreeCondition)condition.getUserObject()).setValidationResult(
             NodeValidationHelper.createSingleErrorResult(NodeValidationHelper.ERROR_COLUMN_NOT_DEFINED));
         return condition;
     }
@@ -200,7 +200,7 @@ public class TreePanelActions {
      * @param node the group to apply the ungrouping action.
      */
     public void ungroup(final DefaultMutableTreeNode node) {
-        if (node != null && node.getUserObject() instanceof GroupView) {
+        if (node != null && node.getUserObject() instanceof TreeGroup) {
 
             final DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
 

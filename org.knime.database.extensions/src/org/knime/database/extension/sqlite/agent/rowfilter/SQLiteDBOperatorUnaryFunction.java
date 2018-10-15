@@ -16,15 +16,32 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle.agent.rowfilter.function;
+package org.knime.database.extension.sqlite.agent.rowfilter;
 
+import java.util.Objects;
+
+import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.database.agent.rowfilter.function.DBOperatorParameters;
 import org.knime.database.agent.rowfilter.function.DBOperatorUnaryFunction;
 
 /**
- * <em>EQUAL, GREATER and LESS</em> functions for the Oracle database operators.
+ * <em>EQUAL, GREATER and LESS</em> functions for the SQLite database operators.
  *
  * @author Viktor Buria
  */
-public class OracleDBOperatorUnaryFunction extends DBOperatorUnaryFunction implements OracleDBOperatorFunction {
+public class SQLiteDBOperatorUnaryFunction extends DBOperatorUnaryFunction implements SQLiteDBOperatorFunction {
+
+    @Override
+    public String apply(final DBOperatorParameters parameters) {
+        Objects.requireNonNull(parameters, "parameters");
+
+        final ColumnSpec columnSpec = parameters.getColumnSpec();
+
+        final String columnName = parameters.getDialect().delimit(columnSpec.getName());
+
+        final String value = convertInputValue(parameters.getValues()[0], columnSpec.getType());
+
+        return columnName + getOperatorAsSql(parameters.getOperator()) + value;
+    }
 
 }

@@ -61,8 +61,8 @@ import javax.swing.tree.TreeNode;
 import org.knime.core.node.rowfilter.OperatorParameters;
 import org.knime.core.node.rowfilter.OperatorValidation;
 import org.knime.core.node.rowfilter.ValidationResult;
-import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
-import org.knime.core.node.rowfilter.component.tree.view.GroupView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeElement;
+import org.knime.core.node.rowfilter.component.tree.model.TreeGroup;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 import org.knime.core.node.rowfilter.model.Condition;
@@ -93,12 +93,12 @@ public final class NodeValidationHelper {
     /**
      * Error message when group do not have children.
      */
-    private static final String ERROR_GROUP_DOES_NOT_HAVE_CHILDREN = "Group must contain at least two child elements";
+    private static final String ERROR_GROUP_DOES_NOT_HAVE_CHILDREN = "Group must contains at least two child elements";
 
     /**
      * Error message when children elements have error(s).
      */
-    private static final String ERROR_CHILDREN_HAVE_ERRORS = "Children elements have error(s)";
+    private static final String ERROR_CHILDREN_HAVE_ERRORS = "Child elements have error(s)";
 
     private static final int MIN_CHILDREN_COUNT = 2;
 
@@ -120,8 +120,10 @@ public final class NodeValidationHelper {
      */
     public static void validateTreeNode(final DefaultMutableTreeNode treeNode,
         final OperatorRegistry<?> operatorRegistry) {
-
-        final Node node = NodeConverterHelper.convertToNode(Objects.requireNonNull(treeNode, "treeNode"));
+        if (treeNode == null) {
+            return;
+        }
+        final Node node = NodeConverterHelper.convertToNode(treeNode);
 
         final Map<AbstractElement, ValidationResult> resultMap = validateNode(node, operatorRegistry);
 
@@ -131,11 +133,11 @@ public final class NodeValidationHelper {
     private static void updateTreeNodeByValidationResults(final DefaultMutableTreeNode treeNode,
         final Map<AbstractElement, ValidationResult> resultMap) {
 
-        final AbstractView<?> nodeView = (AbstractView<?>)treeNode.getUserObject();
+        final TreeElement<?> nodeView = (TreeElement<?>)treeNode.getUserObject();
 
         nodeView.setValidationResult(resultMap.get(nodeView.getValue()));
 
-        if (nodeView instanceof GroupView) {
+        if (nodeView instanceof TreeGroup) {
             @SuppressWarnings("unchecked")
             final Enumeration<MutableTreeNode> children = treeNode.children();
             while (children.hasMoreElements()) {

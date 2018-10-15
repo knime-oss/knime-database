@@ -50,6 +50,7 @@ package org.knime.database.agent.rowfilter.panel;
 
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
 import org.knime.database.DBDataObject;
+import org.knime.database.agent.rowfilter.panel.fetch.DBPanelPossibleValuesReader;
 import org.knime.database.session.DBSession;
 
 /**

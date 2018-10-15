@@ -44,60 +44,62 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Aug 29, 2018 (Viktor Buria): created
+ *   Jul 11, 2018 (Viktor Buria): created
  */
-package org.knime.database.agent.rowfilter.panel;
+package org.knime.core.node.rowfilter.component.tree.model;
 
-import java.net.URL;
+import java.util.Objects;
+import java.util.Optional;
 
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-
-import org.knime.core.node.NodeLogger;
+import org.knime.core.node.rowfilter.ValidationResult;
+import org.knime.core.node.rowfilter.model.AbstractElement;
 
 /**
- * Icons for the fetching values from database button.
+ * An abstract class for condition and group tree views.
  *
+ * @param <E> the type of target element, i.e. group or condition.
  * @author Viktor Buria
  */
-public enum DBIcons {
+public abstract class TreeElement<E extends AbstractElement> {
 
-        /** Fetch values. **/
-        FETCH_VALUES("icons/fetch_values.png"),
-        /** Cancel fetching values. **/
-        FETCH_STOP("icons/fetch_stop.png"),
-        /** Fetch is not possible. **/
-        FETCH_SUCCESSFUL("icons/fetch_successful.png"),
-        /** Fetch is not possible. **/
-        FETCH_NOT_POSSIBLE("icons/fetch_not_possible.png");
+    private final E m_element;
 
-    private final NodeLogger m_logger = NodeLogger.getLogger(DBIcons.class);
-
-    private final Icon m_icon;
+    private ValidationResult m_validationResult;
 
     /**
-     * Constructs a {@link DBIcons} enum object.
+     * Constructs {@link TreeElement} object.
      *
-     * @param path the file path to the icon.
+     * @param element the target element for a view
      */
-    DBIcons(final String path) {
-        final URL url = DBIcons.class.getResource(path);
-        // if file does not exist or path is wrong
-        if (url == null) {
-            m_logger.warn("Icon at path " + path + " could not be found.");
-            m_icon = new ImageIcon();
-        } else {
-            m_icon = new ImageIcon(url);
-        }
+    TreeElement(final E element) {
+        m_element = Objects.requireNonNull(element, "element");
     }
 
     /**
-     * Gets the stored Icon.
+     * Gets a view for the wrapped element.
      *
-     * @return the actual Icon, not null.
+     * @return the element's tree view
      */
-    public Icon get() {
-        return m_icon;
+    public E getValue() {
+        return m_element;
+    }
+
+    /**
+     * Gets the operator validation result.
+     *
+     * @return the {@link ValidationResult} object
+     */
+    public Optional<ValidationResult> getValidationResult() {
+        return Optional.ofNullable(m_validationResult);
+    }
+
+    /**
+     * Sets result of the operator validation process.
+     *
+     * @param validationResult the {@link ValidationResult} object
+     */
+    public void setValidationResult(final ValidationResult validationResult) {
+        m_validationResult = validationResult;
     }
 
 }

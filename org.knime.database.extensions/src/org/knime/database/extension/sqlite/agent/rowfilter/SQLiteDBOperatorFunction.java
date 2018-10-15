@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.sqlite.agent.rowfilter.function;
+package org.knime.database.extension.sqlite.agent.rowfilter;
 
 import java.sql.Date;
 import java.sql.Time;

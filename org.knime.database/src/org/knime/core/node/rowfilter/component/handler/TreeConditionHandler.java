@@ -46,33 +46,33 @@
  * History
  *   Aug 14, 2018 (Viktor Buria): created
  */
-package org.knime.core.node.rowfilter.component.model;
+package org.knime.core.node.rowfilter.component.handler;
 
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreeNode;
 
 import org.knime.core.node.rowfilter.component.tree.TreePanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
-import org.knime.core.node.rowfilter.component.tree.view.ConditionView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeCondition;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 import org.knime.core.node.rowfilter.util.NodeValidationHelper;
 
 /**
- * Tree element wrapper class for the {@link Condition} object.
+ * Possible actions handler for the {@link TreeCondition} object.
  *
  * @author Viktor Buria
  */
-public class TreeCondition extends TreeElement<Condition, ConditionView> {
+public class TreeConditionHandler extends TreeElementHandler<Condition, TreeCondition> {
 
     /**
-     * Constructs a {@link TreeCondition}.
+     * Constructs a {@link TreeConditionHandler} object.
      *
      * @param treeNode the tree element
      * @param panelActions the available {@link TreePanel}'s actions, not {@code null}.
      * @param operatorRegistry an instance for the {@link OperatorRegistry}, not {@code null}.
      */
-    public TreeCondition(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
+    public TreeConditionHandler(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
         final OperatorRegistry<?> operatorRegistry) {
         super(treeNode, panelActions, operatorRegistry);
     }

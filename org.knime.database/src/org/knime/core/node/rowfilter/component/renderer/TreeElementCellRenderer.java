@@ -55,7 +55,7 @@ import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 
-import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeElement;
 
 /**
  * Tree cell renderer for condition tree.
@@ -65,11 +65,6 @@ import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
 public class TreeElementCellRenderer extends DefaultTreeCellRenderer {
 
     private static final long serialVersionUID = 2927287043246204928L;
-
-    /*private static final int DEFAULT_CELL_WIDTH = 300;
-
-    final int height = getPreferredSize().height;
-    component.setPreferredSize(new Dimension(DEFAULT_CELL_WIDTH, height));*/
 
     private final Color m_defaultBorderSelectionColor;
 
@@ -98,8 +93,8 @@ public class TreeElementCellRenderer extends DefaultTreeCellRenderer {
 
         final Object userObject = ((DefaultMutableTreeNode)value).getUserObject();
 
-        if (userObject instanceof AbstractView<?>) {
-            final AbstractView<?> view = (AbstractView<?>)userObject;
+        if (userObject instanceof TreeElement<?>) {
+            final TreeElement<?> view = (TreeElement<?>)userObject;
 
             view.getValidationResult().ifPresent(result -> {
                 if (result.hasErrors()) {

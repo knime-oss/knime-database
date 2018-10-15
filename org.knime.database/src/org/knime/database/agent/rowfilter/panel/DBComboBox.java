@@ -48,10 +48,16 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.util.List;
 
+import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
+import javax.swing.JTextField;
+import javax.swing.border.Border;
+
+import org.knime.core.node.rowfilter.ValidationResult.OperandError;
 
 /**
  * Simple combo box component for database panels.
@@ -62,15 +68,22 @@ public class DBComboBox extends JComboBox<String> {
 
     private static final long serialVersionUID = 544349292381687855L;
 
+    private final Color m_originalTextColor;
+
+    private final Border m_originalBorder;
+
     /**
      * Constructs a {@link DBComboBox} object.
      *
      * @param comboBoxWidth the combo box preferred width
      */
     public DBComboBox(final int comboBoxWidth) {
-
         setEditable(true);
         setPreferredSize(new Dimension(comboBoxWidth, getPreferredSize().height));
+
+        final JTextField text = (JTextField)getEditor().getEditorComponent();
+        m_originalTextColor = text.getForeground();
+        m_originalBorder = text.getBorder();
     }
 
     /**
@@ -103,6 +116,24 @@ public class DBComboBox extends JComboBox<String> {
         values.forEach(this::addItem);
 
         getEditor().setItem(currentValue);
+    }
+
+    /**
+     * Sets the current combo-box value validation errors.
+     *
+     * @param errors the list of {@link OperandError} objects.
+     */
+    public void setErrors(final List<OperandError> errors) {
+        final JTextField text = (JTextField)getEditor().getEditorComponent();
+
+        if (errors == null || errors.isEmpty()) {
+            text.setForeground(m_originalTextColor);
+            text.setBorder(m_originalBorder);
+
+        } else {
+            text.setForeground(Color.RED);
+            text.setBorder(BorderFactory.createLineBorder(Color.RED));
+        }
     }
 
 }

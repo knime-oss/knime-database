@@ -71,7 +71,8 @@ import org.knime.core.data.DataType;
 import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
 import org.knime.core.node.rowfilter.OperatorParameters;
-import org.knime.core.node.rowfilter.component.model.TreeCondition;
+import org.knime.core.node.rowfilter.ValidationResult;
+import org.knime.core.node.rowfilter.component.handler.TreeConditionHandler;
 import org.knime.core.node.rowfilter.component.renderer.ColumnNameComboBoxCellRenderer;
 import org.knime.core.node.rowfilter.component.renderer.OperatorComboBoxCellRenderer;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
@@ -94,13 +95,13 @@ public class ConditionEditorPanel extends JPanel {
 
     private final JComboBox<Operator> m_operatorComboBox = new JComboBox<>();
 
-    private final JPanel m_operandsPanel;
+    private final OperatorPanelHolder m_operatorPanelHolder;
 
     private final ErrorLabel m_errorLabel;
 
     private final EditorPanelConfig m_config;
 
-    private TreeCondition m_condition;
+    private TreeConditionHandler m_condition;
 
     private Supplier<String[]> m_operatorPanelValuesSupplier;
 
@@ -143,37 +144,30 @@ public class ConditionEditorPanel extends JPanel {
         gbc.gridx++;
         add(m_deleteButton, gbc);
 
+        final JPanel conditionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
+
         // Combo-box "Field"
         m_columnNameComboBox.setRenderer(new ColumnNameComboBoxCellRenderer());
         m_columnNameComboBox.setFont((new Font(m_columnNameComboBox.getFont().getName(), Font.PLAIN, 13)));
+        conditionPanel.add(m_columnNameComboBox);
 
         // Combo-box "Operator"
         m_operatorComboBox.setRenderer(new OperatorComboBoxCellRenderer());
         m_operatorComboBox.setFont((new Font(m_operatorComboBox.getFont().getName(), Font.PLAIN, 13)));
+        conditionPanel.add(m_operatorComboBox);
 
         // Panel "Filter Input"
-        m_operandsPanel = new JPanel(new GridLayout(1, 1, 0, 0));
-        final JPanel logicPanel = getLogicPanel();
+        m_operatorPanelHolder = new OperatorPanelHolder();
+        conditionPanel.add(m_operatorPanelHolder);
 
         gbc.weighty = 50;
         gbc.fill = GridBagConstraints.BOTH;
         gbc.gridx = 0;
         gbc.gridy++;
         gbc.gridwidth = 3;
-        add(logicPanel, gbc);
+        add(conditionPanel, gbc);
 
         registerActions();
-    }
-
-    private JPanel getLogicPanel() {
-
-        final JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
-
-        inputPanel.add(m_columnNameComboBox);
-        inputPanel.add(m_operatorComboBox);
-        inputPanel.add(m_operandsPanel);
-
-        return inputPanel;
     }
 
     private void registerActions() {
@@ -186,7 +180,7 @@ public class ConditionEditorPanel extends JPanel {
 
                 fillOperatorComboBox();
 
-                updateConditionView();
+                updateTreeCondition();
             }
         });
 
@@ -198,26 +192,32 @@ public class ConditionEditorPanel extends JPanel {
 
                 fillOperatorPanel();
 
-                updateConditionView();
+                updateTreeCondition();
             }
         });
     }
 
-    private void updateConditionView() {
+    private void updateTreeCondition() {
         m_condition.updateView();
 
-        m_errorLabel.setErrors(m_condition.getValidationResult());
+        final ValidationResult validationResult = m_condition.getValidationResult();
+
+        m_errorLabel.setErrors(validationResult);
+
+        m_operatorPanelHolder.getOperatorPanel().ifPresent(panel -> panel.setValidationResult(validationResult));
     }
 
     /**
      * Displays a condition object.
      *
-     * @param condition the {@linkplain TreeCondition condition}
+     * @param condition the {@linkplain TreeConditionHandler condition}
      */
-    public void display(final TreeCondition condition) {
+    public void display(final TreeConditionHandler condition) {
         m_displaying = true;
         try {
             m_condition = Objects.requireNonNull(condition, "condition");
+
+            m_operatorPanelValuesSupplier = null;
 
             fillColumnNameComboBox();
 
@@ -230,7 +230,7 @@ public class ConditionEditorPanel extends JPanel {
     }
 
     /**
-     * Save resent changes to a domain model.
+     * Save resent changes to condition domain model.
      */
     public void saveChanges() {
         if (m_condition != null && m_operatorPanelValuesSupplier != null) {
@@ -238,7 +238,7 @@ public class ConditionEditorPanel extends JPanel {
             final Operation operation = m_condition.get().getOperation();
             operation.setValues(m_operatorPanelValuesSupplier.get());
 
-            updateConditionView();
+            updateTreeCondition();
         }
     }
 
@@ -306,7 +306,7 @@ public class ConditionEditorPanel extends JPanel {
     }
 
     private void fillOperatorPanel() {
-        m_operandsPanel.removeAll();
+        m_operatorPanelHolder.cleanUp();
 
         final Operator operator = (Operator)m_operatorComboBox.getSelectedItem();
         if (operator != null) {
@@ -333,16 +333,69 @@ public class ConditionEditorPanel extends JPanel {
 
                 panel.setOnValuesChanged(values -> {
                     operation.setValues(values);
-                    updateConditionView();
+                    updateTreeCondition();
                 });
-                m_operandsPanel.add(panel.getPanel());
+                m_operatorPanelHolder.setOperatorPanel(panel);
             });
-            m_operandsPanel.revalidate();
-            m_operandsPanel.repaint();
+            m_operatorPanelHolder.refresh();
         }
-
         // Save changes made by an operator panel if any.
         saveChanges();
+    }
+
+    /**
+     * UI holder component for the {@link OperatorPanel}s.
+     *
+     * @author Viktor Buria
+     */
+    private static class OperatorPanelHolder extends JPanel {
+
+        private static final long serialVersionUID = 5129050792359250919L;
+
+        private OperatorPanel m_operatorPanel;
+
+        /**
+         * Constructs an {@link OperatorPanelHolder} object.
+         */
+        OperatorPanelHolder() {
+            setLayout(new GridLayout(1, 1, 0, 0));
+        }
+
+        /**
+         * Gets the stored operator panel.
+         *
+         * @return the {@link OperatorPanel} object
+         */
+        public Optional<OperatorPanel> getOperatorPanel() {
+            return Optional.ofNullable(m_operatorPanel);
+        }
+
+        /**
+         * Sets the new operator panel.
+         *
+         * @param operatorPanel the {@link OperatorPanel} object
+         */
+        public void setOperatorPanel(final OperatorPanel operatorPanel) {
+            m_operatorPanel = Objects.requireNonNull(operatorPanel, "operatorPanel");
+
+            add(operatorPanel.getPanel());
+        }
+
+        /**
+         * Removes all UI components from the operator panel holder.
+         */
+        public void cleanUp() {
+            removeAll();
+        }
+
+        /**
+         * Refreshes all UI components in the operator panel holder.
+         */
+        public void refresh() {
+            revalidate();
+            repaint();
+        }
+
     }
 
 }

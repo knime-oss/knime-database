@@ -54,8 +54,8 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.MutableTreeNode;
 
 import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
-import org.knime.core.node.rowfilter.component.tree.view.AbstractView;
-import org.knime.core.node.rowfilter.component.tree.view.GroupView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeElement;
+import org.knime.core.node.rowfilter.component.tree.model.TreeGroup;
 import org.knime.core.node.rowfilter.model.Group;
 import org.knime.core.node.rowfilter.model.Node;
 
@@ -74,10 +74,10 @@ public final class NodeConverterHelper {
      */
     public static Node convertToNode(final DefaultMutableTreeNode treeNode) {
         if (treeNode != null) {
-            final AbstractView<?> nodeView = (AbstractView<?>)treeNode.getUserObject();
+            final TreeElement<?> nodeView = (TreeElement<?>)treeNode.getUserObject();
 
             final Node node = new Node(nodeView.getValue());
-            if (nodeView instanceof GroupView) {
+            if (nodeView instanceof TreeGroup) {
                 @SuppressWarnings("unchecked")
                 final Enumeration<MutableTreeNode> children = treeNode.children();
                 while (children.hasMoreElements()) {

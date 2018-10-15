@@ -54,8 +54,8 @@ import java.util.function.Consumer;
 
 import org.knime.core.node.rowfilter.component.RowFilterComponent;
 import org.knime.core.node.rowfilter.component.RowFilterElementFactory;
-import org.knime.core.node.rowfilter.component.model.TreeCondition;
-import org.knime.core.node.rowfilter.component.model.TreeGroup;
+import org.knime.core.node.rowfilter.component.handler.TreeConditionHandler;
+import org.knime.core.node.rowfilter.component.handler.TreeGroupHandler;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 
 /**
@@ -71,9 +71,9 @@ public class TreePanelConfig {
 
     private Runnable m_noSelectionListener;
 
-    private Consumer<TreeGroup> m_selectGroupConsumer;
+    private Consumer<TreeGroupHandler> m_selectGroupConsumer;
 
-    private Consumer<TreeCondition> m_selectConditionConsumer;
+    private Consumer<TreeConditionHandler> m_selectConditionConsumer;
 
     private OperatorRegistry<?> m_operatorRegistry;
 
@@ -137,7 +137,7 @@ public class TreePanelConfig {
      *
      * @return the group {@link Consumer}
      */
-    public Optional<Consumer<TreeGroup>> getSelectGroupListener() {
+    public Optional<Consumer<TreeGroupHandler>> getSelectGroupListener() {
         return Optional.ofNullable(m_selectGroupConsumer);
     }
 
@@ -146,7 +146,7 @@ public class TreePanelConfig {
      *
      * @param consumer the group {@link Consumer}
      */
-    public void setSelectGroupListener(final Consumer<TreeGroup> consumer) {
+    public void setSelectGroupListener(final Consumer<TreeGroupHandler> consumer) {
         m_selectGroupConsumer = consumer;
     }
 
@@ -155,7 +155,7 @@ public class TreePanelConfig {
      *
      * @return the condition {@link Consumer}
      */
-    public Optional<Consumer<TreeCondition>> getSelectConditionListener() {
+    public Optional<Consumer<TreeConditionHandler>> getSelectConditionListener() {
         return Optional.ofNullable(m_selectConditionConsumer);
     }
 
@@ -164,7 +164,7 @@ public class TreePanelConfig {
      *
      * @param consumer the condition {@link Consumer}
      */
-    public void setSelectConditionListener(final Consumer<TreeCondition> consumer) {
+    public void setSelectConditionListener(final Consumer<TreeConditionHandler> consumer) {
         m_selectConditionConsumer = consumer;
     }
 

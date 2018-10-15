@@ -51,13 +51,18 @@ package org.knime.database.agent.rowfilter.panel;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import javax.swing.JPanel;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
+import org.knime.core.node.rowfilter.ValidationResult;
+import org.knime.core.node.rowfilter.ValidationResult.OperandError;
+import org.knime.database.agent.rowfilter.panel.fetch.FetchPossibleValuesButton;
 
 /**
  * Operator panel for database row filter with two fields.
@@ -145,6 +150,15 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
     @Override
     public void setOnValuesChanged(final Consumer<String[]> consumer) {
         m_onChangeConsumer = consumer;
+    }
+
+    @Override
+    public void setValidationResult(final ValidationResult result) {
+        final Map<Integer, List<OperandError>> errorsMap =
+            result.getErrors().stream().collect(Collectors.groupingBy(OperandError::getIdx, Collectors.toList()));
+
+        m_firstComboBox.setErrors(errorsMap.get(0));
+        m_secondComboBox.setErrors(errorsMap.get(1));
     }
 
 }

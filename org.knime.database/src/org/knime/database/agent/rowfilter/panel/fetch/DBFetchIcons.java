@@ -46,98 +46,58 @@
  * History
  *   Aug 29, 2018 (Viktor Buria): created
  */
-package org.knime.database.agent.rowfilter.panel;
+package org.knime.database.agent.rowfilter.panel.fetch;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.net.URL;
+
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+
+import org.knime.core.node.NodeLogger;
 
 /**
- * Contains possible values from a database and provides support for the data fetching cancellation.
+ * Icons for the {@link FetchPossibleValuesButton} button.
  *
  * @author Viktor Buria
  */
-public final class PossibleValues {
+public enum DBFetchIcons {
 
-    private final List<String> m_values;
+        /** Fetch values. **/
+        FETCH_VALUES("icons/fetch_values.png"),
+        /** Cancel fetching values. **/
+        FETCH_STOP("icons/fetch_stop.png"),
+        /** Fetch is not possible. **/
+        FETCH_SUCCESSFUL("icons/fetch_successful.png"),
+        /** Fetch is not possible. **/
+        FETCH_NOT_POSSIBLE("icons/fetch_not_possible.png");
 
-    private final boolean m_canceled;
+    private final NodeLogger m_logger = NodeLogger.getLogger(DBFetchIcons.class);
 
-    private final boolean m_error;
-
-    private final String m_errorMessage;
+    private final Icon m_icon;
 
     /**
-     * Factory method to construct a container object with the values.
+     * Constructs a {@link DBFetchIcons} enum object.
      *
-     * @param values the {@link List} of values to store
-     * @return the {@link PossibleValues}
+     * @param path the file path to the icon.
      */
-    public static PossibleValues withValues(final List<String> values) {
-        return new PossibleValues(Objects.requireNonNull(values, "values"), false, false, null);
+    DBFetchIcons(final String path) {
+        final URL url = DBFetchIcons.class.getResource(path);
+        // if file does not exist or path is wrong
+        if (url == null) {
+            m_logger.warn("Icon at path " + path + " could not be found.");
+            m_icon = new ImageIcon();
+        } else {
+            m_icon = new ImageIcon(url);
+        }
     }
 
     /**
-     * Factory method to construct a container object with the operation canceled state.
+     * Gets the stored Icon.
      *
-     * @return the {@link PossibleValues}
+     * @return the actual Icon, not null.
      */
-    public static PossibleValues canceled() {
-        return new PossibleValues(null, true, false, null);
-    }
-
-    /**
-     * Factory method to construct a container object with an error.
-     *
-     * @param errorMessage the error message
-     * @return the {@link PossibleValues}
-     */
-    public static PossibleValues withError(final String errorMessage) {
-        return new PossibleValues(null, false, true, errorMessage);
-    }
-
-    private PossibleValues(final List<String> values, final boolean canceled, final boolean error,
-        final String errorMessage) {
-        m_values = values;
-        m_canceled = canceled;
-        m_error = error;
-        m_errorMessage = errorMessage;
-    }
-
-    /**
-     * Gest possible values if any.
-     *
-     * @return the {@link Optional} container object with values
-     */
-    public Optional<List<String>> getValues() {
-        return Optional.ofNullable(m_values);
-    }
-
-    /**
-     * Returns state of the cancellation process.
-     *
-     * @return {@code true} if operation was canceled, {@code false} otherwise.
-     */
-    public boolean isCanceled() {
-        return m_canceled;
-    }
-
-    /**
-     * Returns state of the fetching process.
-     *
-     * @return {@code true} if operation has an error, {@code false} otherwise.
-     */
-    public boolean hasError() {
-        return m_error;
-    }
-
-    /**
-     * Gets an error message if any.
-     *
-     * @return the error message; could be {@code null}.
-     */
-    public String getErrorMessage() {
-        return m_errorMessage;
+    public Icon get() {
+        return m_icon;
     }
 
 }

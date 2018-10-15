@@ -115,7 +115,7 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
 
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
         } else {
-            setWarningMessage("Empty options. Will return the input query.");
+            setWarningMessage("Filters were not specified. Returning an original query.");
             return data;
         }
     }

@@ -46,7 +46,7 @@
  * History
  *   Aug 27, 2018 (viktor): created
  */
-package org.knime.database.agent.rowfilter.panel;
+package org.knime.database.agent.rowfilter.panel.fetch;
 
 import java.io.IOException;
 import java.sql.SQLException;

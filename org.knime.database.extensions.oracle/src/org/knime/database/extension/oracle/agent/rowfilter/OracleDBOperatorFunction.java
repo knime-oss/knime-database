@@ -16,7 +16,7 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle.agent.rowfilter.function;
+package org.knime.database.extension.oracle.agent.rowfilter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

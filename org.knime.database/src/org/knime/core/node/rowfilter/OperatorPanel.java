@@ -86,6 +86,16 @@ public interface OperatorPanel {
      * @param consumer the listener
      */
     default void setOnValuesChanged(final Consumer<String[]> consumer) {
+        // Ignore on values changed events by default.
+    }
+
+    /**
+     * Sets a result of the current operator panel validation.
+     *
+     * @param result the {@link ValidationResult} object.
+     */
+    default void setValidationResult(final ValidationResult result) {
+        // Ignore result of validation by default.
     }
 
 }

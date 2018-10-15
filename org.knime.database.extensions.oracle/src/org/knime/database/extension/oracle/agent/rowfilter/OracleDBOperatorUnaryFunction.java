@@ -16,15 +16,15 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle.agent.rowfilter.function;
+package org.knime.database.extension.oracle.agent.rowfilter;
 
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIn;
+import org.knime.database.agent.rowfilter.function.DBOperatorUnaryFunction;
 
 /**
- * <em>IN</em> function for the Oracle database operator.
- * 
+ * <em>EQUAL, GREATER and LESS</em> functions for the Oracle database operators.
+ *
  * @author Viktor Buria
  */
-public class OracleDBOperatorFunctionIn extends DBOperatorFunctionIn implements OracleDBOperatorFunction {
+public class OracleDBOperatorUnaryFunction extends DBOperatorUnaryFunction implements OracleDBOperatorFunction {
 
 }

@@ -62,7 +62,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 
-import org.knime.core.node.rowfilter.component.model.TreeGroup;
+import org.knime.core.node.rowfilter.component.handler.TreeGroupHandler;
 import org.knime.core.node.rowfilter.model.GroupType;
 
 /**
@@ -82,7 +82,7 @@ public class GroupEditorPanel extends JPanel {
 
     private final ErrorLabel m_errorLabel;
 
-    private TreeGroup m_group;
+    private TreeGroupHandler m_group;
 
     /**
      * Constructs a {@link GroupEditorPanel}.
@@ -140,7 +140,7 @@ public class GroupEditorPanel extends JPanel {
             final JRadioButton button = new JRadioButton(groupType.getName());
             button.addActionListener(e -> {
                 m_group.get().setType(groupType);
-                updateGroupView();
+                updateTreeGroup();
             });
             m_buttonGroup.add(button);
             radioButonPanel.add(button);
@@ -156,9 +156,9 @@ public class GroupEditorPanel extends JPanel {
     /**
      * Displays a group object.
      *
-     * @param group the {@linkplain TreeGroup group}
+     * @param group the {@linkplain TreeGroupHandler group}
      */
-    public void displayGroup(final TreeGroup group) {
+    public void displayGroup(final TreeGroupHandler group) {
         m_group = Objects.requireNonNull(group, "group");
 
         m_ungroupButton.setEnabled(!m_group.isRoot());
@@ -173,10 +173,10 @@ public class GroupEditorPanel extends JPanel {
             }
         }
 
-        updateGroupView();
+        updateTreeGroup();
     }
 
-    private void updateGroupView() {
+    private void updateTreeGroup() {
         m_group.updateView();
 
         m_errorLabel.setErrors(m_group.getValidationResult());

@@ -46,60 +46,64 @@
  * History
  *   Jul 11, 2018 (Viktor Buria): created
  */
-package org.knime.core.node.rowfilter.component.tree.view;
+package org.knime.core.node.rowfilter.component.tree.model;
 
-import java.util.Objects;
-import java.util.Optional;
+import java.util.Arrays;
 
-import org.knime.core.node.rowfilter.ValidationResult;
-import org.knime.core.node.rowfilter.model.AbstractElement;
+import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.core.node.rowfilter.model.Condition;
+import org.knime.core.node.rowfilter.model.Operation;
+import org.knime.core.node.rowfilter.model.Operator;
 
 /**
- * An abstract class for condition and group tree views.
+ * View object to show a condition in the element tree.
  *
- * @param <E> the type of target element, i.e. group or condition.
  * @author Viktor Buria
  */
-public abstract class AbstractView<E extends AbstractElement> {
+public class TreeCondition extends TreeElement<Condition> {
 
-    private final E m_value;
-
-    private ValidationResult m_validationResult;
+    private static final String SPACER = " ";
 
     /**
-     * Constructs {@link AbstractView}.
+     * Constructs a {@link TreeCondition} object.
      *
-     * @param element the target element for a view
+     * @param condition the {@link Condition}
      */
-    AbstractView(final E element) {
-        m_value = Objects.requireNonNull(element, "element");
+    public TreeCondition(final Condition condition) {
+        super(condition);
     }
 
-    /**
-     * Gets a view for the wrapped element.
-     *
-     * @return the element's tree view
-     */
-    public E getValue() {
-        return m_value;
-    }
+    @Override
+    public String toString() {
+        final StringBuilder builder = new StringBuilder();
 
-    /**
-     * Gets the operator validation result.
-     *
-     * @return the {@link ValidationResult} object
-     */
-    public Optional<ValidationResult> getValidationResult() {
-        return Optional.ofNullable(m_validationResult);
-    }
+        final ColumnSpec spec = getValue().getColumnSpec();
+        if (spec != null) {
+            builder.append(spec.getName());
 
-    /**
-     * Sets result of the operator validation process.
-     *
-     * @param validationResult the {@link ValidationResult} object
-     */
-    public void setValidationResult(final ValidationResult validationResult) {
-        m_validationResult = validationResult;
+            final Operation operation = getValue().getOperation();
+            if (operation != null) {
+
+                final Operator operator = operation.getOperator();
+                if (operator != null) {
+                    builder.append(SPACER).append(operator.getName());
+                }
+
+                final String[] operands = operation.getValues();
+                if (operands != null && operands.length > 0) {
+                    if (operands.length > 1) {
+                        builder.append(SPACER).append(Arrays.toString(operands));
+                    } else {
+                        builder.append(SPACER).append(operands[0]);
+                    }
+                }
+            }
+
+        } else {
+            builder.append("Condition #").append(getValue().getId());
+        }
+
+        return builder.toString();
     }
 
 }

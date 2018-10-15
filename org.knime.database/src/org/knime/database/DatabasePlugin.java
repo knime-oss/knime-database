@@ -79,14 +79,12 @@ import org.knime.core.node.rowfilter.registry.OperatorValue;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionBetween;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIn;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNotNull;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNull;
 import org.knime.database.agent.rowfilter.function.DBOperatorUnaryFunction;
 import org.knime.database.agent.rowfilter.panel.DBSingleFieldPanel;
 import org.knime.database.agent.rowfilter.panel.DBTwoFieldsPanel;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
-import org.knime.database.agent.rowfilter.validation.DBMultipleOperandsValidation;
 import org.knime.database.agent.rowfilter.validation.DBSingleOperandValidation;
 import org.knime.database.agent.rowfilter.validation.DBTwoOperandsValidation;
 import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
@@ -366,7 +364,6 @@ public class DatabasePlugin extends Plugin {
 
         final OperatorValidation oneOperandValidation = new DBSingleOperandValidation();
         final OperatorValidation twoOperandsValidation = new DBTwoOperandsValidation();
-        final OperatorValidation multipleOperandValidation = new DBMultipleOperandsValidation();
 
         final OperatorPanel oneFieldPanel = new DBSingleFieldPanel();
         final OperatorPanel twoFieldsPanel = new DBTwoFieldsPanel();
@@ -434,14 +431,16 @@ public class DatabasePlugin extends Plugin {
         operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN, OperatorValue.builder(betweenFunction)
             .withValidation(twoOperandsValidation).withPanel(twoDateTimeFieldPanel).build());
 
+        /* TODO: AP-10402: Support "IN" operation in DB Row Filter node
         // IN
+        final OperatorValidation multipleOperandValidation = new DBMultipleOperandsValidation();
         final DBOperatorFunction inFunction = new DBOperatorFunctionIn();
         operatorRegistry.addNumericOperator(DBOperators.IN, OperatorValue.builder(inFunction)
             .withValidation(multipleOperandValidation).withPanel(oneFieldPanel).build());
         operatorRegistry.addStringOperator(DBOperators.IN, OperatorValue.builder(inFunction)
             .withValidation(multipleOperandValidation).withPanel(oneFieldPanel).build());
         operatorRegistry.addDateTimeOperator(DBOperators.IN, OperatorValue.builder(inFunction)
-            .withValidation(multipleOperandValidation).withPanel(oneFieldPanel).build());
+            .withValidation(multipleOperandValidation).withPanel(oneFieldPanel).build());*/
     }
 
     private static void setInstance(final DatabasePlugin instance) {

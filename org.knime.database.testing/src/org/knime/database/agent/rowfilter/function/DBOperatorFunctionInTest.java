@@ -24,6 +24,7 @@ import java.sql.Timestamp;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.rowfilter.DBOperators;
@@ -34,6 +35,7 @@ import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 
 @SuppressWarnings("javadoc")
+@Ignore("TODO: AP-10402: Support \"IN\" operation in DB Row Filter node")
 public class DBOperatorFunctionInTest extends AbstractDBOperatorFunctionTest {
 
     public DBOperatorFunctionInTest(final String testsetName, final Database<?> database) {

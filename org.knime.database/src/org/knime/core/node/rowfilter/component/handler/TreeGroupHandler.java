@@ -46,31 +46,31 @@
  * History
  *   Aug 14, 2018 (Viktor Buria): created
  */
-package org.knime.core.node.rowfilter.component.model;
+package org.knime.core.node.rowfilter.component.handler;
 
 import javax.swing.tree.DefaultMutableTreeNode;
 
 import org.knime.core.node.rowfilter.component.tree.TreePanel;
 import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
-import org.knime.core.node.rowfilter.component.tree.view.GroupView;
+import org.knime.core.node.rowfilter.component.tree.model.TreeGroup;
 import org.knime.core.node.rowfilter.model.Group;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 
 /**
- * Tree element wrapper class for the {@link Group} object.
+ * Possible actions handler for the {@link TreeGroup} object.
  *
  * @author Viktor Buria
  */
-public class TreeGroup extends TreeElement<Group, GroupView> {
+public class TreeGroupHandler extends TreeElementHandler<Group, TreeGroup> {
 
     /**
-     * Constructs a {@link TreeGroup}.
+     * Constructs a {@link TreeGroupHandler} object.
      *
      * @param treeNode the tree element
      * @param panelActions the available {@link TreePanel}'s actions
      * @param operatorRegistry an instance for the {@link OperatorRegistry}
      */
-    public TreeGroup(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
+    public TreeGroupHandler(final DefaultMutableTreeNode treeNode, final TreePanelActions panelActions,
         final OperatorRegistry<?> operatorRegistry) {
         super(treeNode, panelActions, operatorRegistry);
     }

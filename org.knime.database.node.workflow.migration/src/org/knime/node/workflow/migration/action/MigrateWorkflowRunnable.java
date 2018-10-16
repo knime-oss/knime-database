@@ -60,7 +60,13 @@ import java.util.Collection;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.IStatus;
+import org.eclipse.core.runtime.MultiStatus;
+import org.eclipse.core.runtime.Status;
+import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.operation.IRunnableWithProgress;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -84,7 +90,11 @@ import org.knime.workbench.explorer.filesystem.LocalExplorerFileStore;
 class MigrateWorkflowRunnable implements IRunnableWithProgress {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrateWorkflowRunnable.class);
 
+    private static final String PLUGIN_ID = "org.knime.database.node.workflow.migration";
+
     private static final int TOTAL_WORK = 3;
+
+    private final Shell m_shell;
 
     private final LocalExplorerFileStore m_originalFileStore;
 
@@ -92,22 +102,25 @@ class MigrateWorkflowRunnable implements IRunnableWithProgress {
      * Constructs a {@link MigrateWorkflowRunnable}.
      *
      * @param originalFileStore the file store of the original workflow.
+     * @param shell the {@link Shell} instance to use for displaying messages.
      */
-    MigrateWorkflowRunnable(final LocalExplorerFileStore originalFileStore) {
+    MigrateWorkflowRunnable(final LocalExplorerFileStore originalFileStore, final Shell shell) {
         m_originalFileStore = requireNonNull(originalFileStore, "originalFileStore");
+        m_shell = shell;
     }
 
     @Override
     public void run(final IProgressMonitor monitor) throws InvocationTargetException, InterruptedException {
         final LocalExplorerFileStore originalFileStore = m_originalFileStore;
         final LocalExplorerFileStore parentFileStore = originalFileStore.getParent();
-        final LocalExplorerFileStore migratedFileStore =
-            parentFileStore.getChild(originalFileStore.getName() + " (migrated)");
+        final String originalFileStoreName = originalFileStore.getName();
+        final String migratedFileStoreName = originalFileStoreName + " (migrated)";
+        final LocalExplorerFileStore migratedFileStore = parentFileStore.getChild(migratedFileStoreName);
         final Collection<String> messages = new ArrayList<>();
+        Throwable error = null;
         try {
             monitor.beginTask("Migrating workflow...", TOTAL_WORK);
-            monitor.subTask("Copying '" + originalFileStore.getName() + "' to '" + originalFileStore.getName()
-                + " (migrated)" + "'.");
+            monitor.subTask("Copying '" + originalFileStoreName + "' to '" + migratedFileStoreName + "'.");
             originalFileStore.copy(migratedFileStore, 0, monitor);
             monitor.worked(1);
             monitor.subTask("Migrating nodes and connections.");
@@ -136,10 +149,40 @@ class MigrateWorkflowRunnable implements IRunnableWithProgress {
         } catch (CanceledExecutionException | CoreException | InvalidSettingsException | IOException
                 | LockFailedException | MigrationException | RuntimeException | UnsupportedWorkflowVersionException e) {
             LOGGER.error(e.getMessage(), e);
+            error = e;
+            messages.add("An error occurred, please see the logs for details.");
         }
         if (!messages.isEmpty()) {
-            LOGGER.infoWithFormat("Migration messages: %s", messages);
+            LOGGER.warn("Migration messages:");
+            messages.forEach(LOGGER::warn);
+            showProblems(originalFileStoreName, messages, error);
         }
         callCallbackInDisplayThread(t -> parentFileStore.refresh(), null);
+    }
+
+    private void showProblems(final String name, final Collection<String> messages, final Throwable error) {
+        requireNonNull(messages, "messages");
+        final int messageCount = messages.size();
+        final IStatus[] status = new IStatus[messageCount];
+        final int lastIndex = messageCount - 1;
+        int index = 0;
+        for (final String message : messages) {
+            final int severity = index == lastIndex && error != null ? IStatus.ERROR : IStatus.WARNING;
+            status[index++] = new Status(severity, PLUGIN_ID, message, severity == IStatus.ERROR ? error : null);
+        }
+        final String message;
+        final String reason;
+        if (error == null) {
+            final String pluralSuffix = messages.size() == 1 ? "" : "s";
+            message = "Warning" + pluralSuffix + " during migration";
+            reason = name + " has been migrated with warning" + pluralSuffix + '.';
+        } else {
+            message = "Error during migration";
+            reason = "An error occurred while migrating " + name + '.';
+        }
+        Display.getDefault().asyncExec(() -> {
+            ErrorDialog.openError(m_shell, "Workflow Migration", message,
+                new MultiStatus(PLUGIN_ID, IStatus.OK, status, reason, null));
+        });
     }
 }

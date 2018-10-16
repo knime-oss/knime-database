@@ -111,7 +111,8 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
                     "The workflow to be migrated is still opened in the editor and has to be closed.");
             } else {
                 try {
-                    getWorkbench().getProgressService().busyCursorWhile(new MigrateWorkflowRunnable(selectedFileStore));
+                    getWorkbench().getProgressService()
+                        .busyCursorWhile(new MigrateWorkflowRunnable(selectedFileStore, m_activeShell));
                 } catch (final Exception e) {
                     LOGGER.error(e.getMessage(), e);
                 }

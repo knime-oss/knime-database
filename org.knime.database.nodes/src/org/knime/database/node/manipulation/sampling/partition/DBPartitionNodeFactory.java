@@ -48,7 +48,7 @@ package org.knime.database.node.manipulation.sampling.partition;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
-import org.knime.database.node.manipulation.sampling.DBSamplingNodeDialog;
+import org.knime.database.node.manipulation.sampling.DBSampleNodeDialog;
 
 /**
  * Factory class for the database sampling node.
@@ -79,6 +79,6 @@ public final class DBPartitionNodeFactory extends NodeFactory<DBPartitionNodeMod
 
     @Override
     public NodeDialogPane createNodeDialogPane() {
-        return new DBSamplingNodeDialog();
+        return new DBSampleNodeDialog();
     }
 }

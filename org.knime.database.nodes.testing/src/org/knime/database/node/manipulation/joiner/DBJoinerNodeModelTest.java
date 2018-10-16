@@ -56,14 +56,14 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @author Mor Kalla
  */
 @SuppressWarnings("javadoc")
-public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinerNodeModel> {
+public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
 
     @Rule
     public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
-    protected NodeFactory<DBJoinerNodeModel> createNodeFactory() {
-        return new DBJoinerNodeFactory();
+    protected NodeFactory<DBJoinNodeModel> createNodeFactory() {
+        return new DBJoinNodeFactory();
     }
 
     @Test

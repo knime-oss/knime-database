@@ -296,22 +296,22 @@
       <node
             category-path="/labs/db/connector"
             deprecated="false"
-            factory-class="org.knime.database.extension.h2.node.connector.H2ConnectorNodeFactory">
+            factory-class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory">
       </node>
       <node
             category-path="/labs/db/connector"
             deprecated="false"
-            factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLConnectorNodeFactory">
+            factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeFactory">
       </node>
       <node
             category-path="/labs/db/connector"
             deprecated="false"
-            factory-class="org.knime.database.extension.mssql.node.connector.MSSQLServerConnectorNodeFactory">
+            factory-class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeFactory">
       </node>
       <node
             category-path="/labs/db/connector"
             deprecated="false"
-            factory-class="org.knime.database.extension.mysql.node.connector.MySQLConnectorNodeFactory">
+            factory-class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeFactory">
       </node>
       <node
             category-path="/labs/db/connector"
@@ -321,7 +321,7 @@
       <node
             category-path="/labs/db/connector"
             deprecated="false"
-            factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteConnectorNodeFactory">
+            factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeFactory">
       </node>
    </extension>
 
@@ -330,7 +330,7 @@
    <extension
            point="org.knime.workbench.repository.registeredFileExtensions">
       <FileExtensionMapping
-              NodeFactory="org.knime.database.extension.h2.node.connector.H2ConnectorNodeFactory">
+              NodeFactory="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory">
          <FileExtension
                  extension=".h2"/>
          <FileExtension
@@ -342,7 +342,7 @@
    <extension
            point="org.knime.workbench.repository.registeredFileExtensions">
       <FileExtensionMapping
-              NodeFactory="org.knime.database.extension.sqlite.node.connector.SQLiteConnectorNodeFactory">
+              NodeFactory="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeFactory">
          <FileExtension
                  extension=".sqlite">
          </FileExtension>
@@ -357,5 +357,11 @@
          <FileExtension 
                  extension=".accdb"/>
       </FileExtensionMapping>
+   </extension>
+   <extension
+         point="org.knime.core.NodeFactoryClassMapper">
+      <NodeFactoryClassMapper
+            classMapper="org.knime.database.extension.DatabaseConnectorNodeFactoryClassMapper">
+      </NodeFactoryClassMapper>
    </extension>
 </plugin>

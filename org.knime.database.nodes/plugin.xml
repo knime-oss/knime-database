@@ -6,7 +6,7 @@
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.utility.tableselector.DBTableSelectorNodeFactory">
+            factory-class="org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory">
       </node>
       <node
             category-path="/labs/db/connector"
@@ -16,22 +16,22 @@
       <node
             category-path="/labs/db/io"
             deprecated="false"
-            factory-class="org.knime.database.node.io.reader.DBReaderNodeFactory">
+            factory-class="org.knime.database.node.io.reader.DBReadNodeFactory">
       </node>
       <node
             category-path="/labs/db/io"
             deprecated="false"
-            factory-class="org.knime.database.node.io.writer.DBWriterNodeFactory">
+            factory-class="org.knime.database.node.io.insert.DBInsertNodeFactory">
       </node>      
       <node
             category-path="/labs/db/utility"
             deprecated="false"
-            factory-class="org.knime.database.node.utility.tablecreator.DBTableCreatorNodeFactory">
+            factory-class="org.knime.database.node.utility.tablecreator.DBTableCreateNodeFactory">
       </node>
       <node
             category-path="/labs/db/utility"
             deprecated="false"
-            factory-class="org.knime.database.node.utility.droptable.DBDropTableNodeFactory">
+            factory-class="org.knime.database.node.utility.droptable.DBTableDropNodeFactory">
       </node>      
       <node
             category-path="/labs/db/query"
@@ -46,12 +46,12 @@
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.query.DBQueryNodeFactory">
+            factory-class="org.knime.database.node.manipulation.query.DBSQLQueryNodeFactory">
       </node>
       <node
             category-path="/labs/db/io"
             deprecated="false"
-            factory-class="org.knime.database.node.io.parameterizedquery.ParameterizedDBQueryNodeFactory">
+            factory-class="org.knime.database.node.io.parameterizedquery.ParameterizedDBSQLQueryNodeFactory">
       </node>      
       <node
             category-path="/labs/db/io"
@@ -71,7 +71,7 @@
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.sampling.sampling.DBSamplingNodeFactory">
+            factory-class="org.knime.database.node.manipulation.sampling.sampling.DBSampleNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"
@@ -81,47 +81,47 @@
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.joiner.DBJoinerNodeFactory">
+            factory-class="org.knime.database.node.manipulation.joiner.DBJoinNodeFactory">
       </node>
       <node
             category-path="/labs/db/utility"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.executor.DBSQLExecutorNodeFactory">
+            factory-class="org.knime.database.node.manipulation.executor.DBExecutorNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.sorter.DBSorterNodeFactory">
+            factory-class="org.knime.database.node.manipulation.sorter.DBSortNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.filter.column.DBColumnFilterNodeFactory">
+            factory-class="org.knime.database.node.manipulation.filter.column.DBFilterColumnNodeFactory">
       </node>
        <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.columnrename.DBColumnRenameNodeFactory">
+            factory-class="org.knime.database.node.manipulation.columnrename.DBRenameColumnNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.columnrename.regex.DBColumnRenameRegexNodeFactory">
+            factory-class="org.knime.database.node.manipulation.columnrename.regex.DBRenameColumnRegexNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.binning.auto.DBAutoBinnerNodeFactory">
+            factory-class="org.knime.database.node.manipulation.binning.auto.DBBinnerAutoNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.binning.numeric.DBNumericBinnerNodeFactory">
+            factory-class="org.knime.database.node.manipulation.binning.numeric.DBBinnerNumericNodeFactory">
       </node>
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.binning.apply.DBApplyBinnerNodeFactory">
+            factory-class="org.knime.database.node.manipulation.binning.apply.DBBinnerApplyNodeFactory">
       </node>
       <node
             category-path="/labs/db/io"
@@ -131,7 +131,7 @@
       <node
             category-path="/labs/db/query"
             deprecated="false"
-            factory-class="org.knime.database.node.manipulation.filter.row.DBRowFilterNodeFactory">
+            factory-class="org.knime.database.node.manipulation.filter.row.DBFilterRowNodeFactory">
        </node>
        <node category-path="/labs/db/utility"
              deprecated="false"
@@ -216,5 +216,11 @@
             specClass="org.knime.database.port.DBDataPortObjectSpec"
             specSerializer="org.knime.database.port.DBDataPortObjectSpec$Serializer">
       </portType>
+   </extension>
+   <extension
+         point="org.knime.core.NodeFactoryClassMapper">
+      <NodeFactoryClassMapper
+            classMapper="org.knime.database.node.DatabaseNodeFactoryClassMapper">
+      </NodeFactoryClassMapper>
    </extension>
 </plugin>

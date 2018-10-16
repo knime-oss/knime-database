@@ -63,7 +63,7 @@ import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.manipulation.sampling.DBSamplingNodeConfig;
+import org.knime.database.node.manipulation.sampling.DBSampleNodeConfig;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
 import org.knime.database.node.util.DBNodeModelHelper;
@@ -80,7 +80,7 @@ final class DBPartitionNodeModel extends DBNodeModel {
 
     private static final String WARNING_MESSAGE_OVERLAP = "Created partitions might overlap";
 
-    private final DBSamplingNodeConfig m_config = new DBSamplingNodeConfig();
+    private final DBSampleNodeConfig m_config = new DBSampleNodeConfig();
 
     /**
      * Constructs a DBPartitionNodeModel object.

@@ -210,8 +210,14 @@
       <node
             category-path="/labs/db/connector"
             deprecated="false"
-            factory-class="org.knime.database.extension.oracle.node.connector.OracleConnectorNodeFactory">
+            factory-class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory">
       </node>
+   </extension>
+   <extension
+         point="org.knime.core.NodeFactoryClassMapper">
+      <NodeFactoryClassMapper
+            classMapper="org.knime.database.extension.oracle.OracleConnectorNodeFactoryClassMapper">
+      </NodeFactoryClassMapper>
    </extension>
 
 </plugin>

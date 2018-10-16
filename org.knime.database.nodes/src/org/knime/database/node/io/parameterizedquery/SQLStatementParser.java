@@ -115,7 +115,7 @@ public class SQLStatementParser {
      * @param query the query to parse
      * @return the parsed query and list of data columns for substitution
      */
-    private Pair<String, List<String>> parseDataColumns(final DataTableSpec dataSpec, final String query) {
+    private static Pair<String, List<String>> parseDataColumns(final DataTableSpec dataSpec, final String query) {
         final List<String> dataColumns = new ArrayList<>();
         String command = query;
         int currentIndex = 0;

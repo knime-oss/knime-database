@@ -74,7 +74,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
-import org.knime.database.node.manipulation.executor.DBSQLExecutorToolFrame;
+import org.knime.database.node.manipulation.executor.DBExecutorToolFrame;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -89,7 +89,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
 
     private final SQLTextEditor m_sqlEditor;
 
-    private final DBSQLExecutorToolFrame m_toolFrame;
+    private final DBExecutorToolFrame m_toolFrame;
 
     private final AutoCompletionResolver m_completionResolver;
 
@@ -110,7 +110,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 
         final Consumer<String> onSelection = m_sqlEditor::replaceSelection;
-        m_toolFrame = new DBSQLExecutorToolFrame(onSelection, m_completionResolver);
+        m_toolFrame = new DBExecutorToolFrame(onSelection, m_completionResolver);
 
         final JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         mainSplitPane.setLeftComponent(m_toolFrame.getToolFramePanel());

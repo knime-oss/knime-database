@@ -55,6 +55,7 @@ import static org.knime.workbench.explorer.view.AbstractContentProvider.AfterRun
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.Collection;
 
 import org.eclipse.core.runtime.CoreException;
@@ -83,6 +84,8 @@ import org.knime.workbench.explorer.filesystem.LocalExplorerFileStore;
 class MigrateWorkflowRunnable implements IRunnableWithProgress {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrateWorkflowRunnable.class);
 
+    private static final int TOTAL_WORK = 3;
+
     private final LocalExplorerFileStore m_originalFileStore;
 
     /**
@@ -100,10 +103,14 @@ class MigrateWorkflowRunnable implements IRunnableWithProgress {
         final LocalExplorerFileStore parentFileStore = originalFileStore.getParent();
         final LocalExplorerFileStore migratedFileStore =
             parentFileStore.getChild(originalFileStore.getName() + " (migrated)");
+        final Collection<String> messages = new ArrayList<>();
         try {
+            monitor.beginTask("Migrating workflow...", TOTAL_WORK);
+            monitor.subTask("Copying '" + originalFileStore.getName() + "' to '" + originalFileStore.getName()
+                + " (migrated)" + "'.");
             originalFileStore.copy(migratedFileStore, 0, monitor);
-            //final File workflowFile = migratedFileStore.toLocalFile();
-            //final File workflowDirectory = workflowFile.getParentFile();
+            monitor.worked(1);
+            monitor.subTask("Migrating nodes and connections.");
             final File workflowDirectory = migratedFileStore.toLocalFile();
             final File mountpointRoot = migratedFileStore.getContentProvider().getFileStore("/").toLocalFile();
             final WorkflowContext workflowContext = new WorkflowContext.Factory(workflowDirectory)
@@ -116,17 +123,22 @@ class MigrateWorkflowRunnable implements IRunnableWithProgress {
                 LOGGER.info("Workflow: " + workflowManager.getName());
                 final WorkflowMigrationManager workflowMigrationManager = new WorkflowMigrationManager(workflowManager);
                 LOGGER.info("Nodes:\n" + workflowMigrationManager.listNodesAndConnections());
-                final Collection<String> messages = workflowMigrationManager.migrate();
+                messages.addAll(workflowMigrationManager.migrate());
+                monitor.worked(1);
+                monitor.subTask("Savinging the migrated workflow.");
                 workflowManager.save(workflowDirectory, new WorkflowSaveHelper(false, false), new ExecutionMonitor());
-                if (!messages.isEmpty()) {
-                    LOGGER.infoWithFormat("Migration messages: %s", messages);
-                }
+                monitor.worked(1);
             } finally {
                 unlockWorkflow(migratedFileStore);
+                monitor.subTask("Finished.");
+                monitor.done();
             }
         } catch (CanceledExecutionException | CoreException | InvalidSettingsException | IOException
                 | LockFailedException | MigrationException | RuntimeException | UnsupportedWorkflowVersionException e) {
             LOGGER.error(e.getMessage(), e);
+        }
+        if (!messages.isEmpty()) {
+            LOGGER.infoWithFormat("Migration messages: %s", messages);
         }
         callCallbackInDisplayThread(t -> parentFileStore.refresh(), null);
     }

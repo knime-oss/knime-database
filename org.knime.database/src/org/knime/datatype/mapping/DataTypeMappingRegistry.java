@@ -53,11 +53,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.ConverterFactory;
@@ -214,7 +214,12 @@ public abstract class DataTypeMappingRegistry<X, S extends Source<X>, D extends 
      */
     public Collection<ConsumptionPath> getConsumptionPathsFor(final DataType knimeType) {
         final List<ConsumptionPath> consumptionPaths = m_consumerRegistry.getAvailableConsumptionPaths(knimeType);
-        final Set<ConsumptionPath> uniqueConsumptionPaths = new LinkedHashSet<>(consumptionPaths);
+        final Set<Pair<Class<?>, Object>> pairs = new HashSet<>();
+        final Set<ConsumptionPath> uniqueConsumptionPaths =  consumptionPaths.stream().filter(p -> {
+                final Pair<Class<?>, Object> pair = new Pair<>(p.getConverterFactory().getDestinationType(),
+                    p.getConsumerFactory().getDestinationType());
+                return !pairs.add(pair);
+            }).collect(Collectors.toSet());
         return Collections.unmodifiableCollection(uniqueConsumptionPaths);
     }
 
@@ -287,7 +292,12 @@ public abstract class DataTypeMappingRegistry<X, S extends Source<X>, D extends 
      */
     public Collection<ProductionPath> getProductionPathsFor(final X externalType) {
         final List<ProductionPath> productionPaths = m_producerRegistry.getAvailableProductionPaths(externalType);
-        final Set<ProductionPath> uniqueProductionPaths = new LinkedHashSet<>(productionPaths);
+        final Set<Pair<Class<?>, Object>> pairs = new HashSet<>();
+        final Set<ProductionPath> uniqueProductionPaths =  productionPaths.stream().filter(p -> {
+                final Pair<Class<?>, Object> pair = new Pair<>(p.getConverterFactory().getSourceType(),
+                    p.getProducerFactory().getSourceType());
+                return !pairs.add(pair);
+            }).collect(Collectors.toSet());
         return Collections.unmodifiableCollection(uniqueProductionPaths);
     }
 

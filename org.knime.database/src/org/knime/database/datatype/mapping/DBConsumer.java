@@ -54,8 +54,11 @@ import org.knime.core.data.convert.map.CellValueConsumer;
  * A cell value consumer that receives a Java value and writes it to a database destination.
  *
  * @param <T> the Java type the consumer accepts
+ * @param <D> DBDestination implementation
+ * @param <S> DBSource implementation
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public interface DBConsumer<T> extends CellValueConsumer<DBDestination, T, DBParameter> {
+public interface DBConsumer<T, D extends DBDestination, S extends DBSource>
+    extends CellValueConsumer<D, T, DBParameter<D,S>> {
 
 }

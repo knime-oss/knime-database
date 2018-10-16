@@ -53,10 +53,13 @@ import org.knime.core.data.convert.map.Source;
 
 /**
  * The parameters passed to database consumers and producers of KNIME cell values.
+ * @param <D> DBDestination implementation
+ * @param <S> DBSource implementation
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DBParameter implements Destination.ConsumerParameters<DBDestination>, Source.ProducerParameters<DBSource> {
+public class DBParameter<D extends DBDestination, S extends DBSource> implements Destination.ConsumerParameters<D>,
+    Source.ProducerParameters<S> {
 
     private final int m_columnIndex;
 
@@ -87,13 +90,14 @@ public class DBParameter implements Destination.ConsumerParameters<DBDestination
      * @param parameterCount the number of parameters to create
      * @return array with default parameters from 1 to {@code parameterCount}
      */
-    public static DBParameter[] createDefault(final int parameterCount) {
+    public static DBParameter<DBDestination,DBSource>[] createDefault(final int parameterCount) {
         if (parameterCount < 1) {
             throw new IllegalArgumentException("parameterCount must be greater than 0");
         }
-        final DBParameter[] dbParameter = new DBParameter[parameterCount];
+        @SuppressWarnings("unchecked")
+        final DBParameter<DBDestination,DBSource>[] dbParameter = new DBParameter[parameterCount];
         for (int i = 1; i <= parameterCount; i++) {
-            dbParameter[i - 1] = new DBParameter(i);
+            dbParameter[i - 1] = new DBParameter<>(i);
         }
         return dbParameter;
     }

@@ -28,6 +28,7 @@ import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
+import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.model.DBColumn;
@@ -53,7 +54,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private final DBSource m_dbSource;
 
-    private DBParameter[] m_parameters;
+    private DBParameter<DBDestination, DBSource>[] m_parameters;
 
     private boolean m_resultSetClosed;
 
@@ -67,7 +68,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param parameter {@link DBParameter} that need to be in sync with the {@link ProductionPath}s
      */
     public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter[] parameter) {
+        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter<DBDestination, DBSource>[] parameter) {
         this(dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
     }
 
@@ -82,7 +83,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
     public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter[] parameters, final long rowIndex) {
+        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter<DBDestination, DBSource>[] parameters,
+        final long rowIndex) {
         m_knimeTableSpec = dataTableSpec;
         m_dbTableSpec = dbTableSpec;
         m_dbSource = new DBSource(resultSet);

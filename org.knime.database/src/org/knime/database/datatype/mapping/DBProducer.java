@@ -54,8 +54,11 @@ import org.knime.core.data.convert.map.CellValueProducer;
  * A cell value producer that fetches a Java value from a database source.
  *
  * @param <T> the Java type the producer returns
+ * @param <D> DBDestination implementation
+ * @param <S> DBSource implementation
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public interface DBProducer<T> extends CellValueProducer<DBSource, T, DBParameter> {
+public interface DBProducer<T, D extends DBDestination, S extends DBSource>
+    extends CellValueProducer<S, T, DBParameter<D,S>> {
 
 }

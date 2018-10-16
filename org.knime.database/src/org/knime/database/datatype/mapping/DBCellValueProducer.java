@@ -49,7 +49,6 @@
 package org.knime.database.datatype.mapping;
 
 import java.sql.ResultSet;
-import java.sql.SQLException;
 
 /**
  * Represents an operation that reads from a database and produces a Java value.
@@ -65,7 +64,7 @@ public interface DBCellValueProducer<T> {
      * @param rs {@link ResultSet} to read from
      * @param columnIndex the index of the column to read starting with 1
      * @return the object which might be {@code null}
-     * @throws SQLException if an exception occurs
+     * @throws Exception if an exception occurs
      */
-    T readObject(ResultSet rs, int columnIndex) throws SQLException;
+    T readObject(ResultSet rs, int columnIndex) throws Exception;
 }

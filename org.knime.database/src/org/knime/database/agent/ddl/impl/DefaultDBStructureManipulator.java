@@ -152,7 +152,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
             final SQLCommand command = m_dialect.dataDefinition().getCreateTableStatement(parameters);
             try (Statement statement = connection.createStatement()) {
-                LOGGER.debug("Executing SQL statement \"" + command.getSQL() + "\"");
                 statement.execute(command.getSQL());
             }
             autoRollback.commit();

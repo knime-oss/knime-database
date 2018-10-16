@@ -64,6 +64,7 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.util.DataRows;
@@ -137,7 +138,8 @@ public class DefaultDBReader implements DBReader {
         final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
         final ProductionPath[] productionPaths =
             dataTypeMappingConfiguration.getProductionPathsFor(externalDataTableSpec);
-        final DBParameter[] dataTypeMappingParameters = DBParameter.createDefault(productionPaths.length);
+        final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
+                DBParameter.createDefault(productionPaths.length);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
         final DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbColSpec, rs, productionPaths,
             dataTypeMappingParameters, startRowIndex);
@@ -222,10 +224,12 @@ public class DefaultDBReader implements DBReader {
         final int[] inputCellIndices = inputDataRowMappingConfiguration.getCellIndices();
         final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
         final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
-        final DBParameter[] inputDataTypeMappingParameters = DBParameter.createDefault(consumptionPaths.length);
+        final DBParameter<DBDestination, DBSource>[] inputDataTypeMappingParameters =
+                DBParameter.createDefault(consumptionPaths.length);
         // Production (output) paths
         final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
-        final DBParameter[] outputDataTypeMappingParameters = DBParameter.createDefault(productionPaths.length);
+        final DBParameter<DBDestination, DBSource>[] outputDataTypeMappingParameters =
+                DBParameter.createDefault(productionPaths.length);
         try (Connection connection = m_connectionProvider.getConnection(exec);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {

@@ -24,7 +24,9 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -37,7 +39,7 @@ public class FillProperties extends DataRowMappingConfiguration {
 
     private final AttributeValueRepository m_attributeValues;
 
-    private final DBParameter[] m_dataTypeMappingParameters;
+    private final DBParameter<DBDestination, DBSource>[] m_dataTypeMappingParameters;
 
     private final RowInput m_rowInput;
 
@@ -83,7 +85,7 @@ public class FillProperties extends DataRowMappingConfiguration {
      *
      * @return the array of data type mapping parameters for the consumption paths of this {@link FillProperties}.
      */
-    public DBParameter[] getDataTypeMappingParameters() {
+    public DBParameter<DBDestination, DBSource>[] getDataTypeMappingParameters() {
         return m_dataTypeMappingParameters;
     }
 

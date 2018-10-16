@@ -93,7 +93,9 @@ public class DefaultDBCreateTableTypeMapping implements DBCreateTableTypeMapping
         for (final DataType knimeType : DataTypeRegistry.getInstance().availableDataTypes()) {
             final List<SQLType> availableSQLTypes = m_typeMappingRegistry.getConsumptionPathsFor(knimeType).stream()
                 .map(c -> (SQLType)c.m_consumerFactory.getDestinationType()).distinct().collect(Collectors.toList());
-            m_typeMap.put(knimeType, availableSQLTypes);
+            if (!availableSQLTypes.isEmpty()) {
+                m_typeMap.put(knimeType, availableSQLTypes);
+            }
         }
     }
 

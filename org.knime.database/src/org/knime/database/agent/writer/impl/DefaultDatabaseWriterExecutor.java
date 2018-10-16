@@ -42,6 +42,7 @@ import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.impl.dml.DefaultDMLResult;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.util.DataRows;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 
@@ -403,7 +404,8 @@ public class DefaultDatabaseWriterExecutor {
     protected void fillValuesToDBDestinationWithMapping(final DBDestination dest, final DataRow row,
         final FillProperties fillProperties) throws Exception {
         final ConsumptionPath[] consumptionPaths = fillProperties.getConsumptionPaths();
-        final DBParameter[] dataTypeMappingParameters = fillProperties.getDataTypeMappingParameters();
+        final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
+                fillProperties.getDataTypeMappingParameters();
         MappingFramework.map(DataRows.transform(row, fillProperties.getCellIndices()), dest, consumptionPaths,
             dataTypeMappingParameters);
     }

@@ -49,7 +49,6 @@
 package org.knime.database.datatype.mapping;
 
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.SQLType;
 
 import org.knime.core.data.convert.map.MappingException;
@@ -59,9 +58,12 @@ import org.knime.core.data.convert.map.SimpleCellValueProducerFactory;
  * A simple, single-instance factory that produces a {@link DBCellValueProducer}.
  *
  * @param <T> the Java type the producer returns
+ * @param <D> DBDestination implementation
+ * @param <S> DBSource implementation
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DBCellValueProducerFactory<T> extends SimpleCellValueProducerFactory<DBSource, SQLType, T, DBParameter> {
+public class DBCellValueProducerFactory<T, D extends DBDestination, S extends DBSource>
+    extends SimpleCellValueProducerFactory<S, SQLType, T, DBParameter<D,S>> {
 
     /**
      * Constructs a {@link DBCellValueProducerFactory}.
@@ -78,7 +80,7 @@ public class DBCellValueProducerFactory<T> extends SimpleCellValueProducerFactor
             final int colIdx = p.getColumnIndex();
             try {
                 return producer.readObject(rs, colIdx);
-            } catch (SQLException e) {
+            } catch (Exception e) {
                 throw new MappingException(e);
             }
         });

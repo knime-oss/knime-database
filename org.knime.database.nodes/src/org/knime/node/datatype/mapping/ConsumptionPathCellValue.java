@@ -84,6 +84,7 @@ public class ConsumptionPathCellValue implements Serializable {
         final CellValueConsumerFactory<?, ?, ?, ?> consumerFactory = consumptionPath.m_consumerFactory;
         m_text = "\u2192 " + consumerFactory.getSourceType().getSimpleName() + " \u2192 "
             + consumerFactory.getDestinationType().toString();
+//        m_text = consumerFactory.getDestinationType().toString();
     }
 
     /**

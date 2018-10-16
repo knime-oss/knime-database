@@ -48,9 +48,7 @@
  */
 package org.knime.database.datatype.mapping;
 
-import java.io.IOException;
 import java.sql.PreparedStatement;
-import java.sql.SQLException;
 
 /**
  * Represents an operation that consumes a KNIME cell value and writes it to a database.
@@ -66,8 +64,7 @@ public interface DBCellValueConsumer<T> {
      * @param ps {@link PreparedStatement} to write to db
      * @param columnIndex the column index to write to
      * @param value the none {@code null} value to write
-     * @throws SQLException if an exception occurs
-     * @throws IOException if an exception occurs e.g. when writing a CLOB or BLOB
+     * @throws Exception if an exception occurs
      */
-    void writeNonNullValue(PreparedStatement ps, int columnIndex, T value) throws SQLException, IOException;
+    void writeNonNullValue(PreparedStatement ps, int columnIndex, T value) throws Exception;
 }

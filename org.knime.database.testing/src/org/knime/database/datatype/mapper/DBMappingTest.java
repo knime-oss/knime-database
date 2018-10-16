@@ -102,17 +102,17 @@ public class DBMappingTest extends AbstractDBTest {
     public void testConsumer() throws Exception {
         //create consumer
 
-        final DBCellValueConsumerFactory<String> stringConsumer =
+        final DBCellValueConsumerFactory<String, DBDestination, DBSource> stringConsumer =
             new DBCellValueConsumerFactory<>(String.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
                 ps.setString(colIdx, v);
             });
 
-        final DBCellValueConsumerFactory<Object> fallbackConsumer =
+        final DBCellValueConsumerFactory<Object, DBDestination, DBSource> fallbackConsumer =
             new DBCellValueConsumerFactory<>(Object.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
                 ps.setString(colIdx, v.toString());
             });
 
-        final DBCellValueConsumerFactory<String> clobConsumer =
+        final DBCellValueConsumerFactory<String, DBDestination, DBSource> clobConsumer =
             new DBCellValueConsumerFactory<>(String.class, JDBCType.CLOB, (ps, colIdx, v) -> {
                 final Clob clob = ps.getConnection().createClob();
                 try (Writer clobWriter = clob.setCharacterStream(1)) {
@@ -120,7 +120,7 @@ public class DBMappingTest extends AbstractDBTest {
                     ps.setClob(colIdx, clob);
                 }
             });
-        final DBCellValueConsumerFactory<Integer> intConsumer =
+        final DBCellValueConsumerFactory<Integer, DBDestination, DBSource> intConsumer =
             new DBCellValueConsumerFactory<>(Integer.class, JDBCType.INTEGER, (ps, colIdx, v) -> {
                 ps.setInt(colIdx, v);
             });
@@ -196,7 +196,7 @@ public class DBMappingTest extends AbstractDBTest {
     @Ignore
     public void testProducer() throws Exception {
         //create producer
-        final DBCellValueProducerFactory<String> stringProducer =
+        final DBCellValueProducerFactory<String, DBDestination, DBSource> stringProducer =
             new DBCellValueProducerFactory<>(JDBCType.VARCHAR, String.class, (rs, columnIndex) -> {
                 return rs.getString(columnIndex);
             });
@@ -207,16 +207,16 @@ public class DBMappingTest extends AbstractDBTest {
         //                            return rs.getObject(columnIndex).toString();
         //                        });
 
-        final DBCellValueProducerFactory<Object> fallbackProducer =
+        final DBCellValueProducerFactory<Object, DBDestination, DBSource> fallbackProducer =
             new DBCellValueProducerFactory<>(JDBCType.VARCHAR, Object.class, (rs, columnIndex) -> {
                 return rs.getObject(columnIndex);
             });
-        final DBCellValueProducerFactory<String> clobProducer =
+        final DBCellValueProducerFactory<String, DBDestination, DBSource> clobProducer =
             new DBCellValueProducerFactory<>(JDBCType.CLOB, String.class, (rs, columnIndex) -> {
                 final Clob clob = rs.getClob(columnIndex);
                 return clob.getSubString(1, (int)clob.length());
             });
-        final DBCellValueProducerFactory<Integer> intProducer =
+        final DBCellValueProducerFactory<Integer, DBDestination, DBSource> intProducer =
             new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, columnIndex) -> {
                 return rs.getInt(columnIndex);
             });

@@ -48,9 +48,7 @@
  */
 package org.knime.database.datatype.mapping;
 
-import java.io.IOException;
 import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.sql.SQLType;
 
 import org.knime.core.data.convert.map.MappingException;
@@ -61,9 +59,11 @@ import org.knime.core.data.convert.map.SimpleCellValueConsumerFactory;
  *
  * @param <T> the Java type the consumer accepts
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @param <D> DBDestination implementation
+ * @param <S> DBSource implementation
  */
-public class DBCellValueConsumerFactory<T>
-    extends SimpleCellValueConsumerFactory<DBDestination, T, SQLType, DBParameter> {
+public class DBCellValueConsumerFactory<T, D extends DBDestination, S extends DBSource>
+    extends SimpleCellValueConsumerFactory<D, T, SQLType, DBParameter<D,S>> {
 
     /**
      * Constructs a {@link DBCellValueConsumerFactory}.
@@ -84,7 +84,7 @@ public class DBCellValueConsumerFactory<T>
                 } else {
                     consumer.writeNonNullValue(ps, colIdx, v);
                 }
-            } catch (IOException | SQLException e) {
+            } catch (Exception e) {
                 throw new MappingException(e);
             }
         });

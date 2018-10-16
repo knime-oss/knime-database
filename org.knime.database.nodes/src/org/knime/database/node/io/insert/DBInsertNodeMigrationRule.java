@@ -46,7 +46,7 @@
  * History
  *   Sep 27, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.io.reader;
+package org.knime.database.node.io.insert;
 
 import static org.knime.node.workflow.migration.NodeMatchResult.NO_MATCH;
 
@@ -62,22 +62,23 @@ import org.knime.node.workflow.migration.model.Node;
 import org.knime.node.workflow.migration.model.NodePort;
 
 /**
- * Node migration rule for the <em>reader</em> node.
+ * Node migration rule for the <em>writer</em> node.
  *
  * @author Noemi Balassa
  */
-public class DBReaderNodeMigrationRule extends NodeMigrationRule {
+public class DBInsertNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
         final NodeMatchResult matchResult) {
-        return DBReaderNodeFactory.class;
+        return DBInsertNodeFactory.class;
     }
 
     @Override
     protected NodeMatchResult match(final Node node) {
         final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
-        if (org.knime.base.node.io.database.DBReaderNodeFactory.class.equals(factoryClass)) {
+        if (factoryClass != null && "org.knime.base.node.io.database.DBWriterNodeFactory"
+            .equals(factoryClass.getName())) {
             final Map<Node, NodeMigrationAction> actions = Collections.singletonMap(node, NodeMigrationAction.REPLACE);
             return NodeMatchResult.of(actions);
         }
@@ -92,8 +93,8 @@ public class DBReaderNodeMigrationRule extends NodeMigrationRule {
         final List<NodePort> newOutputPorts = node.getNewOutputPorts();
         associateOriginalPortWithNew(originalInputPorts.get(0), newInputPorts.get(0));
         associateOriginalPortWithNew(originalInputPorts.get(1), newInputPorts.get(1));
+        associateOriginalPortWithNew(originalInputPorts.get(2), newInputPorts.get(2));
         associateOriginalPortWithNew(originalOutputPorts.get(0), newOutputPorts.get(0));
-        associateOriginalPortWithNew(originalOutputPorts.get(1), newOutputPorts.get(1));
     }
 
 }

@@ -66,12 +66,12 @@ import org.knime.node.workflow.migration.model.NodePort;
  *
  * @author Noemi Balassa
  */
-public class DBTableCreatorNodeMigrationRule extends NodeMigrationRule {
+public class DBTableCreateNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
         final NodeMatchResult matchResult) {
-        return DBTableCreatorNodeFactory.class;
+        return DBTableCreateNodeFactory.class;
     }
 
     @Override

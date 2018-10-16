@@ -41,14 +41,14 @@ import org.knime.node.workflow.migration.model.NodePort;
  *
  * @author Noemi Balassa
  */
-public class H2ConnectorNodeMigrationRule extends NodeMigrationRule {
+public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(H2ConnectorNodeMigrationRule.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(H2DBConnectorNodeMigrationRule.class);
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
         final NodeMatchResult matchResult) {
-        return H2ConnectorNodeFactory.class;
+        return H2DBConnectorNodeFactory.class;
     }
 
     @Override
@@ -81,7 +81,7 @@ public class H2ConnectorNodeMigrationRule extends NodeMigrationRule {
         associateOriginalPortWithNew(oldDatabaseJdbcConnectionOutport, newDatabaseConnectionOutport);
         // Settings
         final NodeSettingsRO oldSettings = node.getOriginalNodeSettings();
-        final H2ConnectorSettings connectorSettings = new H2ConnectorSettings(null);
+        final H2DBConnectorSettings connectorSettings = new H2DBConnectorSettings(null);
         connectorSettings.setLocation(DBLocationType.FILE);
         try {
             connectorSettings.setPath(oldSettings.getConfig("h2-connection").getString("path", ""));

@@ -44,9 +44,9 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 27, 2018 (Noemi_Balassa): created
+ *   Sep 26, 2018 (Noemi_Balassa): created
  */
-package org.knime.database.node.utility.tableselector;
+package org.knime.database.node.utility.droptable;
 
 import static org.knime.node.workflow.migration.NodeMatchResult.NO_MATCH;
 
@@ -62,23 +62,23 @@ import org.knime.node.workflow.migration.model.Node;
 import org.knime.node.workflow.migration.model.NodePort;
 
 /**
- * Node migration rule for the <em>table selector</em> node.
+ * Node migration rule for the <em>drop table</em> node.
  *
  * @author Noemi Balassa
  */
-public class DBTableSelectorNodeMigrationRule extends NodeMigrationRule {
+public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
         final NodeMatchResult matchResult) {
-        return DBTableSelectorNodeFactory.class;
+        return DBTableDropNodeFactory.class;
     }
 
     @Override
     protected NodeMatchResult match(final Node node) {
         final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
         if (factoryClass != null
-            && "org.knime.base.node.io.database.connection.DBTableSelectorNodeFactory".equals(factoryClass.getName())) {
+            && "org.knime.base.node.io.database.drop.DBDropTableNodeFactory".equals(factoryClass.getName())) {
             final Map<Node, NodeMigrationAction> actions = Collections.singletonMap(node, NodeMigrationAction.REPLACE);
             return NodeMatchResult.of(actions);
         }

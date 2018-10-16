@@ -111,7 +111,7 @@ public class DataTypeMappingConfiguration<X> {
          * @param intermediateType the object that represents the intermediate Java type.
          * @param externalType the object that represents the external type to map to.
          */
-        Rule(final DataType knimeType, final Class<?> intermediateType, final X externalType) {
+        public Rule(final DataType knimeType, final Class<?> intermediateType, final X externalType) {
             ensureKnimeToExternal();
             m_knimeType = Objects.requireNonNull(knimeType, "knimeType");
             m_intermediateType = Objects.requireNonNull(intermediateType, "intermediateType");
@@ -132,7 +132,7 @@ public class DataTypeMappingConfiguration<X> {
          * @param consumptionPath the consumption path to be taken to write data from the KNIME data cell to an external
          *            destination.
          */
-        Rule(final DataType knimeType, final ConsumptionPath consumptionPath) {
+        public Rule(final DataType knimeType, final ConsumptionPath consumptionPath) {
             ensureKnimeToExternal();
             m_knimeType = Objects.requireNonNull(knimeType, "knimeType");
             m_consumptionPath = Objects.requireNonNull(consumptionPath, "consumptionPath");
@@ -154,7 +154,7 @@ public class DataTypeMappingConfiguration<X> {
          *
          * @param productionPath the production path to be taken to write the external data into a KNIME data cell.
          */
-        Rule(final ProductionPath productionPath) {
+        public Rule(final ProductionPath productionPath) {
             ensureExternalToKnime();
             m_productionPath = Objects.requireNonNull(productionPath, "productionPath");
             @SuppressWarnings("unchecked") // This must be true.
@@ -180,7 +180,8 @@ public class DataTypeMappingConfiguration<X> {
          * @param consumerFactory the factory of the object that consumes a Java value and performs its mapping to an
          *            external type and destination.
          */
-        Rule(final String columnName, final boolean regex, final CellValueConsumerFactory<?, ?, X, ?> consumerFactory) {
+        public Rule(final String columnName, final boolean regex,
+            final CellValueConsumerFactory<?, ?, X, ?> consumerFactory) {
             ensureKnimeToExternal();
             m_columnName = Objects.requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
@@ -201,7 +202,8 @@ public class DataTypeMappingConfiguration<X> {
          * @param regex indicates whether {@code columnName} is a regular expression or not.
          * @param converterFactory the factory of the object that converts a Java value into a {@link DataCell}.
          */
-        Rule(final String columnName, final boolean regex, final JavaToDataCellConverterFactory<?> converterFactory) {
+        public Rule(final String columnName, final boolean regex,
+            final JavaToDataCellConverterFactory<?> converterFactory) {
             ensureExternalToKnime();
             m_columnName = Objects.requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
@@ -223,7 +225,8 @@ public class DataTypeMappingConfiguration<X> {
          * @param intermediateType the object that represents the intermediate Java type.
          * @param knimeType the object that represents the KNIME type to map to.
          */
-        Rule(final String columnName, final boolean regex, final Class<?> intermediateType, final DataType knimeType) {
+        public Rule(final String columnName, final boolean regex, final Class<?> intermediateType,
+            final DataType knimeType) {
             ensureExternalToKnime();
             m_columnName = Objects.requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
@@ -245,7 +248,8 @@ public class DataTypeMappingConfiguration<X> {
          * @param intermediateType the object that represents the intermediate Java type.
          * @param externalType the object that represents the external type to map to.
          */
-        Rule(final String columnName, final boolean regex, final Class<?> intermediateType, final X externalType) {
+        public Rule(final String columnName, final boolean regex, final Class<?> intermediateType,
+            final X externalType) {
             ensureKnimeToExternal();
             m_columnName = Objects.requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
@@ -266,7 +270,7 @@ public class DataTypeMappingConfiguration<X> {
          * @param intermediateType the object that represents the intermediate Java type.
          * @param knimeType the object that represents the KNIME type to map to.
          */
-        Rule(final X externalType, final Class<?> intermediateType, final DataType knimeType) {
+        public Rule(final X externalType, final Class<?> intermediateType, final DataType knimeType) {
             ensureExternalToKnime();
             m_externalType = Objects.requireNonNull(externalType, "externalType");
             m_intermediateType = Objects.requireNonNull(intermediateType, "intermediateType");
@@ -414,6 +418,26 @@ public class DataTypeMappingConfiguration<X> {
         private boolean isApplicableToColumnName(final String columnName) {
             return columnName != null
                 && (m_pattern == null ? m_columnName.equals(columnName) : m_pattern.matcher(columnName).matches());
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (obj instanceof DataTypeMappingConfiguration.Rule) {
+                @SuppressWarnings("unchecked")
+                final DataTypeMappingConfiguration<X>.Rule rule = (DataTypeMappingConfiguration<X>.Rule)obj;
+
+                if (rule.getColumnName() == null && getColumnName() == null) {
+                    return rule.getExternalType().equals(getExternalType());
+                } else if (rule.getExternalType() == null && getExternalType() == null) {
+                    return rule.getColumnName().equals(getColumnName()) && rule.isRegex() == isRegex();
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public int hashCode() {
+            return super.hashCode();
         }
     }
 
@@ -689,6 +713,30 @@ public class DataTypeMappingConfiguration<X> {
      */
     public List<Rule> getTypeRules() {
         return m_unmodifiableTypeRules;
+    }
+
+    /**
+     * Overrides rules from the given configuration.
+     *
+     * @param configuration the given {@link DataTypeMappingConfiguration} object
+     */
+    public void overrideRules(final DataTypeMappingConfiguration<X> configuration) {
+
+        final List<DataTypeMappingConfiguration<X>.Rule> rules = configuration.getTypeRules();
+        if (isExternalToKnime()) {
+            for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
+                addInvalidRule(rule.getExternalType(), rule.getIntermediateType(), rule.getKnimeType());
+            }
+        } else {
+            for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
+                addInvalidRule(rule.getKnimeType(), rule.getIntermediateType(), rule.getExternalType());
+            }
+        }
+
+    }
+
+    private boolean isExternalToKnime() {
+        return DataTypeMappingDirection.EXTERNAL_TO_KNIME == m_direction;
     }
 
     /**

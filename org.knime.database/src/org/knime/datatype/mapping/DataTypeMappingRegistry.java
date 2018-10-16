@@ -143,9 +143,24 @@ public interface DataTypeMappingRegistry<X, S extends Source<X>, D extends Desti
     DataTypeMappingConfiguration<X> newDefaultExternalToKnimeMappingConfiguration();
 
     /**
+     * Creates a {@link DataTypeMappingConfiguration} with the empty mappings between the external and KNIME types.
+     *
+     * @return a {@link DataTypeMappingConfiguration} object.
+     */
+    DataTypeMappingConfiguration<X> newEmptyExternalToKnimeMappingConfiguration();
+
+    /**
      * Creates a {@link DataTypeMappingConfiguration} with the default mappings between the KNIME and external types.
      *
      * @return a {@link DataTypeMappingConfiguration} object.
      */
     DataTypeMappingConfiguration<X> newDefaultKnimeToExternalMappingConfiguration();
+
+    /**
+     * Creates a {@link DataTypeMappingConfiguration} with the empty mappings between the KNIME and external types.
+     *
+     * @return a {@link DataTypeMappingConfiguration} object.
+     */
+    DataTypeMappingConfiguration<X> newEmptyKnimeToExternalMappingConfiguration();
+
 }

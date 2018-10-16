@@ -85,7 +85,9 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private static final Border BORDER_INSETS = new EmptyBorder(new Insets(2, 6, 2, 6));
 
-    private static final int HEIGHT_TABLE_PANEL = 147;
+    private static final int TABLE_PANEL_HEIGHT = 294;
+
+    private static final int TABLE_PANEL_WIDTH = 840;
 
     private Collection<X> m_externalSourceColumnTypes;
 
@@ -99,6 +101,12 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private Collection<String> m_sourceColumnNames;
 
+    private DataTypeMappingConfiguration<X> m_inputDataTypeMappingConfiguration;
+
+    private final DataTypeToTypeMappingTableModel<X> m_typeToTypeTableModel;
+
+    private final NameToDataTypeMappingTableModel<X> m_nameToTypeTableModel;
+
     /**
      * Constructs a {@link DialogComponentDataTypeMapping}.
      *
@@ -110,30 +118,34 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         final JPanel panel = getComponentPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
         panel.setBorder(BORDER_INSETS);
-        // Type to type mapping table
-        final JPanel typeToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
-        typeToTypeMappingPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by type"));
-        final DataTypeToTypeMappingTable<X> typeToTypeMappingTable =
-            new DataTypeToTypeMappingTable<>(new DataTypeToTypeMappingTableModel<>(settingsModel));
-        m_typeToTypeMappingTable = typeToTypeMappingTable;
-        final JScrollPane typeToTypeMappingScrollPane = new JScrollPane(typeToTypeMappingTable);
-        typeToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        typeToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-        typeToTypeMappingPanel.add(typeToTypeMappingScrollPane, BorderLayout.CENTER);
-        panel.add(typeToTypeMappingPanel);
         // Name to type mapping table
-        final JPanel nameToTypeMappingPanel = new FixedHeightPanel(HEIGHT_TABLE_PANEL, new BorderLayout());
+        final JPanel nameToTypeMappingPanel =
+            new FixedSizePanel(TABLE_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
         nameToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by name"));
+        m_nameToTypeTableModel = new NameToDataTypeMappingTableModel<>(settingsModel);
         final NameToDataTypeMappingTable<X> nameToTypeMappingTable =
-            new NameToDataTypeMappingTable<>(new NameToDataTypeMappingTableModel<>(settingsModel));
+            new NameToDataTypeMappingTable<>(m_nameToTypeTableModel);
         m_nameToTypeMappingTable = nameToTypeMappingTable;
         final JScrollPane nameToTypeMappingScrollPane = new JScrollPane(nameToTypeMappingTable);
         nameToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         nameToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
         nameToTypeMappingPanel.add(nameToTypeMappingScrollPane, BorderLayout.CENTER);
         panel.add(nameToTypeMappingPanel);
+        // Type to type mapping table
+        final JPanel typeToTypeMappingPanel =
+            new FixedSizePanel(TABLE_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
+        typeToTypeMappingPanel
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by type"));
+        m_typeToTypeTableModel = new DataTypeToTypeMappingTableModel<>(settingsModel);
+        final DataTypeToTypeMappingTable<X> typeToTypeMappingTable =
+            new DataTypeToTypeMappingTable<>(m_typeToTypeTableModel);
+        m_typeToTypeMappingTable = typeToTypeMappingTable;
+        final JScrollPane typeToTypeMappingScrollPane = new JScrollPane(typeToTypeMappingTable);
+        typeToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        typeToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        typeToTypeMappingPanel.add(typeToTypeMappingScrollPane, BorderLayout.CENTER);
+        panel.add(typeToTypeMappingPanel);
     }
 
     /**
@@ -196,26 +208,50 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         // No tool tip.
     }
 
+    /**
+     * Gets the input data type configuration.
+     *
+     * @return a {@link DataTypeMappingConfiguration} object
+     */
+    public DataTypeMappingConfiguration<X> getInputDataTypeMappingConfiguration() {
+        return m_inputDataTypeMappingConfiguration;
+    }
+
+    /**
+     * Sets the configuration that contains the input data type mapping rules.
+     *
+     * @param inputDataTypeMappingConfiguration the {@link DataTypeMappingConfiguration} object to set.
+     */
+    public void
+        setInputDataTypeMappingConfiguration(final DataTypeMappingConfiguration<X> inputDataTypeMappingConfiguration) {
+        m_inputDataTypeMappingConfiguration = inputDataTypeMappingConfiguration;
+        m_typeToTypeTableModel.setInputDataTypeMappingConfiguration(m_inputDataTypeMappingConfiguration);
+        m_nameToTypeTableModel.setInputDataTypeMappingConfiguration(m_inputDataTypeMappingConfiguration);
+    }
+
     @Override
     public void updateComponent() {
         // After cancel a cell may still be edited; stop with the old models in place.
         stopTableCellEditing();
         // Update table models.
         final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
-        setEnabledComponents(settingsModel.isEnabled());
-        final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingConfiguration();
-        final DataTypeMappingTableModel<X> nameToTypeDataModel = m_nameToTypeMappingTable.getTableModel();
-        nameToTypeDataModel.setRowsFrom(configuration);
-        nameToTypeDataModel.setSourceColumnNames(m_sourceColumnNames);
-        final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
-        typeToTypeDataModel.setRowsFrom(configuration);
-        typeToTypeDataModel.setSourceColumnNames(m_sourceColumnNames);
-        if (m_settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-            nameToTypeDataModel.setExternalSourceColumnTypes(m_externalSourceColumnTypes);
-            typeToTypeDataModel.setExternalSourceColumnTypes(m_externalSourceColumnTypes);
-        } else {
-            nameToTypeDataModel.setKnimeSourceColumnTypes(m_knimeSourceColumnTypes);
-            typeToTypeDataModel.setKnimeSourceColumnTypes(m_knimeSourceColumnTypes);
+        if (m_inputDataTypeMappingConfiguration != null) {
+            setEnabledComponents(settingsModel.isEnabled());
+            final DataTypeMappingConfiguration<X> inputConfiguration = m_inputDataTypeMappingConfiguration;
+            final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingConfiguration();
+            final DataTypeMappingTableModel<X> nameToTypeDataModel = m_nameToTypeMappingTable.getTableModel();
+            nameToTypeDataModel.setRowsFrom(inputConfiguration, configuration);
+            nameToTypeDataModel.setSourceColumnNames(m_sourceColumnNames);
+            final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
+            typeToTypeDataModel.setRowsFrom(inputConfiguration, configuration);
+            typeToTypeDataModel.setSourceColumnNames(m_sourceColumnNames);
+            if (m_settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+                nameToTypeDataModel.setExternalSourceColumnTypes(m_externalSourceColumnTypes);
+                typeToTypeDataModel.setExternalSourceColumnTypes(m_externalSourceColumnTypes);
+            } else {
+                nameToTypeDataModel.setKnimeSourceColumnTypes(m_knimeSourceColumnTypes);
+                typeToTypeDataModel.setKnimeSourceColumnTypes(m_knimeSourceColumnTypes);
+            }
         }
     }
 

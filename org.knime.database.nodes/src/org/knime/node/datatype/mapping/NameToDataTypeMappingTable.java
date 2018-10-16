@@ -76,4 +76,5 @@ public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X>
             column.setPreferredWidth(COLUMN_WIDTH_REGEX);
         }
     }
+
 }

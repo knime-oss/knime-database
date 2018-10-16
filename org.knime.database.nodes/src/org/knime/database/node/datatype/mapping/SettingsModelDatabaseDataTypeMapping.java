@@ -93,7 +93,19 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
      */
     public SettingsModelDatabaseDataTypeMapping(final String configName,
         final DataTypeMappingDirection mappingDirection) {
-        this(configName, mappingDirection, null);
+        this(configName, mappingDirection, null, false);
+    }
+
+    /**
+     * Constructs a {@link SettingsModelDatabaseDataTypeMapping}.
+     *
+     * @param configName the identifier of the model's {@link Config} in node settings objects.
+     * @param mappingDirection the direction of the data type mapping.
+     * @param newNode new typemapping node
+     */
+    public SettingsModelDatabaseDataTypeMapping(final String configName,
+        final DataTypeMappingDirection mappingDirection, final boolean newNode) {
+        this(configName, mappingDirection, null, newNode);
     }
 
     /**
@@ -102,10 +114,11 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
      * @param configName the identifier of the model's {@link Config} in node settings objects.
      * @param mappingDirection the direction of the data type mapping.
      * @param dbType {@link DBType} or <code>null</code>
+     * @param newNode new typemapping node
      */
     public SettingsModelDatabaseDataTypeMapping(final String configName,
-        final DataTypeMappingDirection mappingDirection, final DBType dbType) {
-        super(configName, COLUMN_NAME_EXTERNAL_TYPE, mappingDirection);
+        final DataTypeMappingDirection mappingDirection, final DBType dbType, final boolean newNode) {
+        super(configName, COLUMN_NAME_EXTERNAL_TYPE, mappingDirection, newNode);
         m_confKey = configName + "_" + DB_SETTINGS;
         if (dbType != null) {
             m_dbType = Optional.of(dbType);
@@ -120,6 +133,7 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     /**
      * Sets the {@link DBType} to use.
+     *
      * @param dbType {@link DBType} to use
      */
     public void setDBType(final DBType dbType) {

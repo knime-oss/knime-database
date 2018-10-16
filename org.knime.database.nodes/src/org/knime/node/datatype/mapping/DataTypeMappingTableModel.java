@@ -142,12 +142,17 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
         private final DataTypeMappingTableCellModel<?>[] m_cells;
 
+        private DataTypeMappingTableRowType m_rowType;
+
         /**
          * Constructs a {@link DataTypeMappingTableRowModel}.
          *
+         * @param rowType the {@link DataTypeMappingTableRowType} object
          * @param cells the cells of the row.
          */
-        DataTypeMappingTableRowModel(final DataTypeMappingTableCellModel<?>... cells) {
+        DataTypeMappingTableRowModel(final DataTypeMappingTableRowType rowType,
+            final DataTypeMappingTableCellModel<?>... cells) {
+            m_rowType = rowType;
             m_cells = cells;
         }
 
@@ -183,6 +188,25 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         void setValueAt(final Object value, final int columnIndex) {
             m_cells[columnIndex].setValue(value, this);
         }
+
+        /**
+         * Gets the row type.
+         *
+         * @return the {@link DataTypeMappingTableRowType} object
+         */
+        public DataTypeMappingTableRowType getRowType() {
+            return m_rowType;
+        }
+
+        /**
+         * Sets the row type.
+         *
+         * @param rowType the {@link DataTypeMappingTableRowType} object
+         */
+        public void setRowType(final DataTypeMappingTableRowType rowType) {
+            m_rowType = rowType;
+        }
+
     }
 
     /**
@@ -236,6 +260,8 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     private static final Icon ICON_DELETE_ROW = SharedIcons.DELETE_TRASH.get();
 
+    private static final Icon ICON_RESET_ROW = SharedIcons.RESET.get();
+
     /**
      * Checks that {@code value} is not {@code null} or <em>blank</em>.
      *
@@ -255,7 +281,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     /**
      * The index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
      */
-    private final int m_deleteColumnIndex;
+    private final int m_lastColumnColumnIndex;
 
     private final String[] m_columnHeaderNames;
 
@@ -271,6 +297,8 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     private Collection<String> m_sourceColumnNames;
 
+    private DataTypeMappingConfiguration<X> m_inputDataTypeMappingConfiguration;
+
     /**
      * Constructs a {@link DataTypeMappingTableModel}.
      *
@@ -284,10 +312,39 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
             requireNonBlank(columnNames[i], "columnNames[" + i + ']');
         }
         // The last column is used for adding and deleting rows.
-        m_deleteColumnIndex = columnCount;
+        m_lastColumnColumnIndex = columnCount;
         ++columnCount;
         m_columnHeaderNames = Arrays.copyOf(columnNames, columnCount);
         m_columnCount = columnCount;
+    }
+
+    /**
+     * Gets the input data type configuration.
+     *
+     * @return a {@link DataTypeMappingConfiguration} object
+     */
+    public DataTypeMappingConfiguration<X> getInputDataTypeMappingConfiguration() {
+        return m_inputDataTypeMappingConfiguration;
+    }
+
+    /**
+     * Sets the configuration that contains the input data type mapping rules.
+     *
+     * @param inputDataTypeMappingConfiguration the {@link DataTypeMappingConfiguration} object to set.
+     */
+    public void
+        setInputDataTypeMappingConfiguration(final DataTypeMappingConfiguration<X> inputDataTypeMappingConfiguration) {
+        m_inputDataTypeMappingConfiguration = inputDataTypeMappingConfiguration;
+    }
+
+    /**
+     * Gets the row type by row index.
+     *
+     * @param rowIndex the index of the row
+     * @return the {@link DataTypeMappingTableRowType} object
+     */
+    public DataTypeMappingTableRowType getRowType(final int rowIndex) {
+        return m_rows.get(rowIndex).getRowType();
     }
 
     /**
@@ -295,7 +352,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      */
     public void addRow() {
         final int index = m_rows.size();
-        m_rows.add(createRow(null));
+        m_rows.add(createRow(DataTypeMappingTableRowType.NEW, null));
         fireTableRowsInserted(index, index);
     }
 
@@ -306,14 +363,28 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @throws InvalidSettingsException the values to be added are not valid.
      */
     public void addRowsTo(final DataTypeMappingConfiguration<X> configuration) throws InvalidSettingsException {
+
+        validateDuplications(m_rows);
+
         for (final DataTypeMappingTableRowModel row : m_rows) {
-            addRule(row, configuration);
+            if (row.getRowType() == DataTypeMappingTableRowType.CHANGED
+                || row.getRowType() == DataTypeMappingTableRowType.NEW) {
+                addRule(row, configuration);
+            }
         }
     }
 
+    /**
+     * Checks if rows has duplications or not.
+     *
+     * @param rows the rows of the table
+     * @throws InvalidSettingsException if rows has duplicate keys
+     */
+    abstract void validateDuplications(List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException;
+
     @Override
     public Class<?> getColumnClass(final int columnIndex) {
-        return columnIndex == m_deleteColumnIndex ? Icon.class : String.class;
+        return columnIndex == m_lastColumnColumnIndex ? Icon.class : String.class;
     }
 
     @Override
@@ -331,7 +402,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      *
      * @return the direction of the data type mapping.
      */
-    public final DataTypeMappingDirection geDataTypeMappingDirection() {
+    public final DataTypeMappingDirection getDataTypeMappingDirection() {
         return m_settingsModel.getDataTypeMappingDirection();
     }
 
@@ -351,7 +422,18 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     @Override
     public Object getValueAt(final int rowIndex, final int columnIndex) {
-        return columnIndex == m_deleteColumnIndex ? ICON_DELETE_ROW : m_rows.get(rowIndex).getValueAt(columnIndex);
+
+        final DataTypeMappingTableRowModel row = m_rows.get(rowIndex);
+        if (columnIndex == m_lastColumnColumnIndex) {
+            if (DataTypeMappingTableRowType.NEW == row.getRowType()) {
+                return ICON_DELETE_ROW;
+            } else if (DataTypeMappingTableRowType.CHANGED == row.getRowType()) {
+                return ICON_RESET_ROW;
+            }
+            return null;
+        }
+
+        return row.getValueAt(columnIndex);
     }
 
     /**
@@ -396,7 +478,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
-        return columnIndex != m_deleteColumnIndex;
+        return columnIndex != m_lastColumnColumnIndex;
     }
 
     /**
@@ -428,40 +510,86 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     /**
      * Sets all the rows in the table to reflect the rules in a mapping configuration.
      *
+     * @param inputConfiguration the configuration that contains the input data type mapping rules.
      * @param configuration the configuration that contains the data type mapping rules.
      */
-    public void setRowsFrom(final DataTypeMappingConfiguration<X> configuration) {
+    public void setRowsFrom(final DataTypeMappingConfiguration<X> inputConfiguration,
+        final DataTypeMappingConfiguration<X> configuration) {
         m_rows.clear();
-        addRowsFrom(configuration);
+        addRowsFrom(inputConfiguration, configuration);
         fireTableDataChanged();
     }
 
-    @Override
-    public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
-        m_rows.get(rowIndex).setValueAt(value, columnIndex);
+    /**
+     * Resets the row status based on to the input configuration.
+     *
+     * @param rowIndex the index of the row to reset
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    public void resetRow(final int rowIndex) throws InvalidSettingsException {
+        final DataTypeMappingTableRowModel row = m_rows.get(rowIndex);
+        row.setRowType(DataTypeMappingTableRowType.INPUT);
+        resetRowValue(row);
         fireTableRowsUpdated(rowIndex, rowIndex);
     }
+
+    /**
+     * Resets the row status based on to the input configuration.
+     *
+     * @param row the {@link DataTypeMappingTableRowModel} to reset
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    protected abstract void resetRowValue(DataTypeMappingTableRowModel row) throws InvalidSettingsException;
+
+    @Override
+    public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
+
+        final DataTypeMappingTableRowModel currentRow = m_rows.get(rowIndex);
+        currentRow.setValueAt(value, columnIndex);
+
+        if (m_inputDataTypeMappingConfiguration != null) {
+            try {
+                changeRowStatus(currentRow);
+            } catch (InvalidSettingsException e) {
+                throw new IllegalStateException(e);
+            }
+
+        }
+
+        fireTableRowsUpdated(rowIndex, rowIndex);
+    }
+
+    /**
+     * Changes the row status based on to the input configuration.
+     *
+     * @param row the {@link DataTypeMappingTableRowModel} to change
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    protected abstract void changeRowStatus(DataTypeMappingTableRowModel row) throws InvalidSettingsException;
 
     /**
      * Appends a new row that is created from a type mapping rule to the end of the tabular data, without firing any
      * events.
      *
      * @param rule the rule whose data to create the row to be appended from.
+     * @param rowType type of the row
      */
-    void addRow(final DataTypeMappingConfiguration<X>.Rule rule) {
-        m_rows.add(createRow(Objects.requireNonNull(rule, "rule")));
+    void addRow(final DataTypeMappingConfiguration<X>.Rule rule, final DataTypeMappingTableRowType rowType) {
+        m_rows.add(createRow(rowType, Objects.requireNonNull(rule, "rule")));
     }
 
     /**
      * Adds all rows for the rules in a mapping configuration.
      * <p>
-     * This method is called from {@link #setRowsFrom(DataTypeMappingConfiguration)}.
+     * This method is called from {@link #setRowsFrom(DataTypeMappingConfiguration, DataTypeMappingConfiguration)}.
      * </p>
      *
+     * @param inputConfiguration the configuration that contains the input data type mapping rules.
      * @param configuration the configuration that contains the data type mapping rules.
-     * @see #setRowsFrom(DataTypeMappingConfiguration)
+     * @see #setRowsFrom(DataTypeMappingConfiguration, DataTypeMappingConfiguration)
      */
-    abstract void addRowsFrom(DataTypeMappingConfiguration<X> configuration);
+    abstract void addRowsFrom(DataTypeMappingConfiguration<X> inputConfiguration,
+        DataTypeMappingConfiguration<X> configuration);
 
     /**
      * Adds a rule to a mapping configuration based on a row's data.
@@ -476,18 +604,20 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     /**
      * Creates a new row to be added to this table.
      *
+     * @param rowType the {@link DataTypeMappingTableRowType} object
      * @param rule the rule whose data to create the row from. Optional. If {@code null} an empty row will be created.
      * @return the created row.
      */
-    abstract DataTypeMappingTableRowModel createRow(DataTypeMappingConfiguration<X>.Rule rule);
+    abstract DataTypeMappingTableRowModel createRow(DataTypeMappingTableRowType rowType,
+        DataTypeMappingConfiguration<X>.Rule rule);
 
     /**
      * Gets the index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
      *
      * @return a column index; {@code -1} if there is no <em>add/delete rows</em> column in this table.
      */
-    int getDeleteColumnIndex() {
-        return m_deleteColumnIndex;
+    int getLastColumnIndex() {
+        return m_lastColumnColumnIndex;
     }
 
     /**
@@ -523,7 +653,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @param externalSourceColumnTypes the collection of column types. May be {@code null}.
      */
     void setExternalSourceColumnTypes(final Collection<X> externalSourceColumnTypes) {
-        DataTypeMappingConfiguration.ensureMappingDirection(geDataTypeMappingDirection(),
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         m_externalSourceColumnTypes = externalSourceColumnTypes;
     }
@@ -534,7 +664,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @param knimeSourceColumnTypes the collection of column types. May be {@code null}.
      */
     void setKnimeSourceColumnTypes(final Collection<DataType> knimeSourceColumnTypes) {
-        DataTypeMappingConfiguration.ensureMappingDirection(geDataTypeMappingDirection(),
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
             DataTypeMappingDirection.KNIME_TO_EXTERNAL);
         m_knimeSourceColumnTypes = knimeSourceColumnTypes;
     }

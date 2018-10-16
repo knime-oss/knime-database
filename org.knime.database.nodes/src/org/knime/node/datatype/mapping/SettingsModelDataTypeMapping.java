@@ -118,6 +118,8 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
 
     private DataTypeMappingConfiguration<X> m_dataTypeMappingConfiguration;
 
+    private boolean m_typemappingNode;
+
     /**
      * Constructs a {@link SettingsModelDataTypeMapping}.
      *
@@ -136,6 +138,29 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
         }
         m_externalTypeColumnName = externalTypeColumnName;
         m_mappingDirection = Objects.requireNonNull(mappingDirection, "mappingDirection");
+        m_typemappingNode = false;
+    }
+
+    /**
+     * Constructs a {@link SettingsModelDataTypeMapping}.
+     *
+     * @param configName the identifier of the model's {@link Config} in node settings objects.
+     * @param externalTypeColumnName the name of the column that contains the external types.
+     * @param mappingDirection the direction of the data type mapping.
+     * @param newNode if new datatype mapping node
+     */
+    protected SettingsModelDataTypeMapping(final String configName, final String externalTypeColumnName,
+        final DataTypeMappingDirection mappingDirection, final boolean newNode) {
+        if (StringUtils.isBlank(Objects.requireNonNull(configName, "configName"))) {
+            throw new IllegalArgumentException("configName must not be blank.");
+        }
+        m_configName = configName;
+        if (StringUtils.isBlank(Objects.requireNonNull(externalTypeColumnName, "externalTypeColumnName"))) {
+            throw new IllegalArgumentException("externalTypeColumnName must not be blank.");
+        }
+        m_externalTypeColumnName = externalTypeColumnName;
+        m_mappingDirection = Objects.requireNonNull(mappingDirection, "mappingDirection");
+        m_typemappingNode = newNode;
     }
 
     /**
@@ -158,7 +183,9 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
         DataTypeMappingConfiguration<X> dataTypeMappingConfiguration = m_dataTypeMappingConfiguration;
         if (dataTypeMappingConfiguration == null) {
             dataTypeMappingConfiguration =
-                Objects.requireNonNull(getDefaultDataTypeMappingConfiguration(), "defaultDataTypeMappingConfiguration");
+                //TODO AP-10488 change default to empty
+                Objects.requireNonNull(m_typemappingNode ? getEmptyDataTypeMappingConfiguration()
+                    : getDefaultDataTypeMappingConfiguration(), "dataTypeMappingConfiguration");
             m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
         }
         return dataTypeMappingConfiguration;
@@ -293,6 +320,17 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
         return getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
             ? getDataTypeMappingRegistry().newDefaultExternalToKnimeMappingConfiguration()
             : getDataTypeMappingRegistry().newDefaultKnimeToExternalMappingConfiguration();
+    }
+
+    /**
+     * Gets a configuration with the empty data type mapping rules.
+     *
+     * @return a non-{@code null} {@link DataTypeMappingConfiguration} object.
+     */
+    private DataTypeMappingConfiguration<X> getEmptyDataTypeMappingConfiguration() {
+        return getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
+            ? getDataTypeMappingRegistry().newEmptyExternalToKnimeMappingConfiguration()
+            : getDataTypeMappingRegistry().newEmptyKnimeToExternalMappingConfiguration();
     }
 
     private <D extends Destination<X>> void loadNameRules(final ConfigRO settings,

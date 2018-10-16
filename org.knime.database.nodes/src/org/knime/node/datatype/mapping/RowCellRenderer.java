@@ -44,78 +44,45 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 08, 2018 (Noemi_Balassa): created
+ *   Oct 24, 2018 (Mor Kalla): created
  */
 package org.knime.node.datatype.mapping;
 
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.LayoutManager;
+import java.awt.Component;
+import java.awt.Font;
+import java.sql.SQLType;
 
-import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
 
 /**
- * {@link JPanel} whose maximum height is always its preferred height.
+ * Row cell renderer for type mapping dialog.
  *
- * @author Noemi Balassa
+ * @author Mor Kalla
  */
-class FixedHeightPanel extends JPanel {
-    private static final long serialVersionUID = 883630555625076357L;
+public class RowCellRenderer extends DefaultTableCellRenderer {
 
-    private final int m_height;
-
-    /**
-     * Constructs a {@link FixedHeightPanel} with a double buffer and {@link FlowLayout}.
-     *
-     * @param height the height of the panel.
-     */
-    FixedHeightPanel(final int height) {
-        m_height = height;
-    }
-
-    /**
-     * Constructs a {@link FixedHeightPanel} with a double buffer and the specified layout.
-     *
-     * @param height the height of the panel.
-     * @param layout the {@link LayoutManager} to use.
-     */
-    FixedHeightPanel(final int height, final LayoutManager layout) {
-        super(layout);
-        m_height = height;
-    }
-
-    /**
-     * Constructs a {@link FixedHeightPanel} with {@link FlowLayout} and the specified buffering strategy.
-     *
-     * @param height the height of the panel.
-     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
-     */
-    FixedHeightPanel(final int height, final boolean isDoubleBuffered) {
-        super(isDoubleBuffered);
-        m_height = height;
-    }
-
-    /**
-     * Constructs a {@link FixedHeightPanel} with the specified layout and buffering strategy.
-     *
-     * @param height the height of the panel.
-     * @param layout the {@link LayoutManager} to use.
-     * @param isDoubleBuffered a {@code boolean} value that indicates whether double-buffering is to be used or not.
-     */
-    FixedHeightPanel(final int height, final LayoutManager layout, final boolean isDoubleBuffered) {
-        super(layout, isDoubleBuffered);
-        m_height = height;
-    }
+    private static final long serialVersionUID = -6874327705350164397L;
 
     @Override
-    public Dimension getMinimumSize() {
-        final Dimension minimumSize = super.getMinimumSize();
-        return new Dimension(minimumSize.width, m_height);
+    public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean isSelected,
+        final boolean hasFocus, final int row, final int column) {
+
+        @SuppressWarnings("unchecked")
+        final DataTypeMappingTableModel<SQLType> model = (DataTypeMappingTableModel<SQLType>)table.getModel();
+        final Component component =
+            super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+
+        final DataTypeMappingTableRowType rowType = model.getRowType(row);
+        final Font font = component.getFont();
+        if (DataTypeMappingTableRowType.CHANGED == rowType || DataTypeMappingTableRowType.NEW == rowType) {
+            component.setFont(new Font(font.getName(), Font.BOLD, font.getSize()));
+        } else {
+            component.setFont(new Font(font.getName(), Font.PLAIN, font.getSize()));
+        }
+
+        return component;
+
     }
 
-    @Override
-    public Dimension getPreferredSize() {
-        final Dimension preferredSize = super.getPreferredSize();
-        return new Dimension(preferredSize.width, m_height);
-    }
 }

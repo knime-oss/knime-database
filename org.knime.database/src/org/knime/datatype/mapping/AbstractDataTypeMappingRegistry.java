@@ -262,12 +262,27 @@ public abstract class AbstractDataTypeMappingRegistry<X, S extends Source<X>, D 
     }
 
     @Override
+    public DataTypeMappingConfiguration<X> newEmptyExternalToKnimeMappingConfiguration() {
+        final DataTypeMappingConfiguration<X> configuration =
+            createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        return configuration;
+    }
+
+    @Override
     public DataTypeMappingConfiguration<X> newDefaultKnimeToExternalMappingConfiguration() {
-        final DataTypeMappingConfiguration<X> configuration = createMappingConfiguration(
-            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        final DataTypeMappingConfiguration<X> configuration =
+            createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
         for (final Map.Entry<Pair<DataType, X>, ConsumptionPath> entry : m_defaultConsumptionPaths.entrySet()) {
             configuration.addRule(entry.getKey().getFirst(), entry.getValue());
         }
+        return configuration;
+    }
+
+    @Override
+    public DataTypeMappingConfiguration<X> newEmptyKnimeToExternalMappingConfiguration() {
+        final DataTypeMappingConfiguration<X> configuration =
+            createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+
         return configuration;
     }
 

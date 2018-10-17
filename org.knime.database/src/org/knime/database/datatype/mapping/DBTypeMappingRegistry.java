@@ -149,7 +149,7 @@ public final class DBTypeMappingRegistry extends DataTypeMappingRegistry<SQLType
         setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
 
         // Extended default external-to-KNIME mapping configuration
-        final DataTypeMappingConfiguration<SQLType> configuration =
+        final DataTypeMappingConfiguration<SQLType> configuration =     //goes to db specific impl
             createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         defaultProductionPaths.values().forEach(configuration::addRule);
         final DataType stringDataType = StringCell.TYPE;

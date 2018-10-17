@@ -62,6 +62,7 @@ import java.util.Set;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.util.ExtensionPoints;
 
 /**
@@ -124,7 +125,7 @@ public final class DBTypeRegistry {
             }
             final String description = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_DESCRIPTION));
             // The instance is always created because it greatly simplifies logging even if it won't be registered.
-            final DBType dbType = new DBType(id, name, description);
+            final DBType dbType = new DBType(id, name, description, DBTypeMappingRegistry.getInstance());
             final Pair<DBType, String> registered = idToTypeAndExtensionMapping.get(id);
             if (registered != null) {
                 if (extensionNamespace.equals(registered.getSecond())) {
@@ -211,6 +212,6 @@ public final class DBTypeRegistry {
                 "id has already been registered. Use getRegisteredDBType to acquire the corresponding DBType object: "
                     + strippedId);
         }
-        return new DBType(strippedId, strippedId, null);
+        return new DBType(strippedId, strippedId, null, DBTypeMappingRegistry.getInstance());
     }
 }

@@ -54,6 +54,8 @@ import static org.apache.commons.lang3.StringUtils.stripToNull;
 
 import java.util.Objects;
 
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+
 /**
  * Type of database e.g. Oracle, MySQL, etc.
  *
@@ -72,6 +74,8 @@ public class DBType {
 
     private final String m_name;
 
+    private final DBTypeMappingRegistry m_registry;
+
     /**
      * Constructs a {@link DBType}.
      *
@@ -79,7 +83,7 @@ public class DBType {
      * @param name the short, visible name of the database type.
      */
     DBType(final String id, final String name) {
-        this(id, name, null);
+        this(id, name, null, DBTypeMappingRegistry.getInstance());
     }
 
     /**
@@ -91,7 +95,7 @@ public class DBType {
      * @throws IllegalArgumentException if {@code id} or {@code name} is empty or whitespace only.
      * @throws NullPointerException if {@code id} or {@code name} is {@code null}.
      */
-    DBType(final String id, final String name, final String description) {
+    DBType(final String id, final String name, final String description, final DBTypeMappingRegistry registry) {
         final String strippedId = strip(requireNonNull(id, "id"));
         if (strippedId.isEmpty()) {
             throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
@@ -103,6 +107,14 @@ public class DBType {
         m_id = id;
         m_name = name;
         m_description = stripToNull(description);
+        m_registry = requireNonNull(registry, "registry");
+    }
+
+    /**
+     * @return the registry
+     */
+    public DBTypeMappingRegistry getRegistry() {
+        return m_registry;
     }
 
     /**

@@ -206,6 +206,16 @@ public interface DBSQLDialect {
          */
         SQLQuery createSelectStatement(String schema, String name);
 
+
+        /**
+         * Creates a limit query.
+         *
+         * @param query the input query to limit
+         * @param count the count to limit
+         * @return the {@link SQLQuery} object with limited count
+         */
+        SQLQuery createLimitQuery(final SQLQuery query, final long count);
+
         /**
          * Create a rename statement.
          *

@@ -35,6 +35,7 @@ import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.extension.db2.agent.Db2DBSampling;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.impl.DefaultDBTable;
 
@@ -273,6 +274,12 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         final String targetTableName) {
         return new SQLCommand("RENAME TABLE " + createFullName(schema, sourceTableName) + " TO "
             + delimitTable(new DefaultDBTable(targetTableName)));
+    }
+
+    @Override
+    public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
+        final String queryString = Db2DBSampling.appendBracketsForLimitedQuery(query.getQuery());
+        return new SQLQuery(queryString + " FETCH FIRST " + count + " ROWS ONLY");
     }
 
 }

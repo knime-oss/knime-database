@@ -80,9 +80,11 @@ import org.knime.core.node.workflow.BufferedDataTableView;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.DBDataObject;
+import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -255,11 +257,12 @@ public class DBDataPortObject extends AbstractDBSessionPortObject implements Por
 
     private DataTable getDataTable(final int cacheNoRows) {
         try {
-            final DBReader reader = getDBSession().getAgent(DBReader.class);
+            final DBSession dbSession = getDBSession();
+            final DBReader reader = dbSession.getAgent(DBReader.class);
             final ReaderFunction<DataTable> function = rowOutput -> {
                 final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
 
-                long counter = 0;
+                int counter = 0;
                 while (rowOutput.hasNext() && counter < cacheNoRows) {
                     container.addRowToTable(rowOutput.next());
                     counter++;
@@ -272,8 +275,9 @@ public class DBDataPortObject extends AbstractDBSessionPortObject implements Por
             // FIXME (AP-10101): Would the user configuration be better?
             final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
                 DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
-            return reader.read(function, new ExecutionMonitor(), getData().getQuery(),
-                dataTypeMappingConfiguration);
+            final SQLQuery limitQuery =
+                    dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
+            return reader.read(function, new ExecutionMonitor(), limitQuery, dataTypeMappingConfiguration);
 
         } catch (Throwable t) {
             LOGGER.error("Could not fetch data from database, reason: " + t.getMessage(), t);

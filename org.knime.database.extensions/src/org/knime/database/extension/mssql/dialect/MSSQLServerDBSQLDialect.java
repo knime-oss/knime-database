@@ -234,4 +234,9 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
             + createFullName(null, targetTableName));
     }
 
+    @Override
+    public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
+        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) " + getTempTableName());
+    }
+
 }

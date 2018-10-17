@@ -330,7 +330,8 @@ public abstract class DBViewPreviewPanel extends JPanel {
 
     private DataPreviewResults getDataTable(final int cacheNoRows) throws Exception {
         final DataPreviewResults res = new DataPreviewResults();
-        final SQLQuery query = m_queryStringProvider.getQuery(m_session);
+        final SQLQuery limitQuery = m_session.getDialect().dataManipulation().createLimitQuery(
+            m_queryStringProvider.getQuery(m_session), cacheNoRows);
         try {
             final DBReader reader = m_session.getAgent(DBReader.class);
             final ReaderFunction<DataTable> function = rowOutput -> {
@@ -346,13 +347,14 @@ public abstract class DBViewPreviewPanel extends JPanel {
                 return container.getTable();
             };
 
+            // FIXME (AP-10101): Would the user configuration be better?
             final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
                 DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
             final DataTable readTable =
-                reader.read(function, new ExecutionMonitor(), query, dataTypeMappingConfiguration);
+                reader.read(function, new ExecutionMonitor(), limitQuery, dataTypeMappingConfiguration);
             res.m_results = readTable;
         } catch (SQLException e) {
-            res.m_query = query.getQuery();
+            res.m_query = limitQuery.getQuery();
             res.m_errorMessage = e.getMessage();
         }
         return res;

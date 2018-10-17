@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.knime.database.SQLCommand;
+import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -237,4 +238,10 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
         return new SQLCommand(statement.toString());
     }
 
+    @Override
+    public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
+        final SQLPart selectPart = dataManipulation().selectAll();
+        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
+            + " WHERE rownum <= " + count);
+    }
 }

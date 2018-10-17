@@ -70,12 +70,6 @@ public class Db2DBSampling extends DefaultDBSampling {
     }
 
     @Override
-    public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        final String queryString = appendBracketsForLimitedQuery(query.getQuery());
-        return new SQLQuery(queryString + " FETCH FIRST " + count + " ROWS ONLY");
-    }
-
-    @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
         final String queryString = appendBracketsForLimitedQuery(query.getQuery());
         return new SQLQuery(queryString + " ORDER BY rand() FETCH FIRST " + count + " ROWS ONLY");
@@ -87,7 +81,11 @@ public class Db2DBSampling extends DefaultDBSampling {
         return new SQLQuery(queryString + " ORDER BY rand(" + seed + ") FETCH FIRST " + count + " ROWS ONLY");
     }
 
-    private static String appendBracketsForLimitedQuery(final String query) {
+    /**
+     * @param query query string
+     * @return  query string with brackets if necessary
+     */
+    public static String appendBracketsForLimitedQuery(final String query) {
         return useBrackets(query) ? "(" + query + ")" : query;
     }
 

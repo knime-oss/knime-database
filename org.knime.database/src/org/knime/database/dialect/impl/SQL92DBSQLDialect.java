@@ -813,6 +813,13 @@ public class SQL92DBSQLDialect
         return new SQLQuery("SELECT * FROM " + createFullName(schema, name));
     }
 
+    @Override
+    public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
+        final SQLPart selectPart = selectAll();
+        return new SQLQuery(
+            selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName() + " LIMIT " + count);
+    }
+
     /**
      * {@inheritDoc}
      *

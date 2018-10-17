@@ -71,7 +71,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.Pair;
-import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.reader.DBReader;
@@ -227,7 +226,7 @@ public class DefaultDBSampling implements DBSampling {
                 parameters.isSeed() ? getRandomQueryWithSeed(originalQuery, valueToLimit, parameters.getSeedNumber())
                     : getRandomQuery(originalQuery, valueToLimit);
         } else {
-            newQuery = getLimitQuery(originalQuery, valueToLimit);
+            newQuery = m_dialect.dataManipulation().createLimitQuery(originalQuery, valueToLimit);
         }
 
         return new DBSamplingResult(newQuery);
@@ -246,19 +245,6 @@ public class DefaultDBSampling implements DBSampling {
         final int totalCount = m_session.getAgent(DBReader.class).read(counterFunction, exec, countQuery,
             dataTypeMappingConfiguration);
         return totalCount;
-    }
-
-    /**
-     * Gets a limit query.
-     *
-     * @param query the input query to limit
-     * @param count the count to limit
-     * @return the {@link SQLQuery} object with limited count
-     */
-    protected SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        final SQLPart selectPart = m_dialect.dataManipulation().selectAll();
-        return new SQLQuery(
-            selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName() + " LIMIT " + count);
     }
 
     /**

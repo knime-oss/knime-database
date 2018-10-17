@@ -48,7 +48,6 @@
  */
 package org.knime.database.extension.oracle.agent;
 
-import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
@@ -71,15 +70,9 @@ public class OracleDBSampling extends DefaultDBSampling {
     }
 
     @Override
-    public SQLQuery getLimitQuery(final SQLQuery query, final long count) {
-        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
-            + " WHERE rownum <= " + count);
-    }
-
-    @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        return getLimitQuery(new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count);
+        return getDialect().dataManipulation().createLimitQuery(
+            new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count);
     }
 
 }

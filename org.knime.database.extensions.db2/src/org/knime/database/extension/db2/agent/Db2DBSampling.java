@@ -82,6 +82,8 @@ public class Db2DBSampling extends DefaultDBSampling {
     }
 
     /**
+     * Appends brackets if the input query is a limit query.
+     *
      * @param query query string
      * @return  query string with brackets if necessary
      */

@@ -50,6 +50,7 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -99,6 +100,8 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
     private DBMetadataBrowser m_metadataBrowser;
 
+    private DBSearchFilterPanel m_searchFilter;
+
     /**
      * Constructs the {@code MetadataBrowserFragment}.
      *
@@ -143,12 +146,11 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
         m_metadataBrowser = metadataBrowser;
 
-        m_metadataBrowser.registerRefreshListener(m_onMetadataRefresh);
-
-        final DBSearchFilterPanel searchFilter = new DBSearchFilterPanel(metadataBrowser, NO_SEARCH_LABEL);
+        m_searchFilter = new DBSearchFilterPanel(metadataBrowser, NO_SEARCH_LABEL);
+        m_metadataBrowser.registerRefreshListeners(Arrays.asList(m_searchFilter::doSearch, m_onMetadataRefresh));
 
         final JPanel searchAndBrowserPanel = new JPanel(new BorderLayout());
-        searchAndBrowserPanel.add(searchFilter, BorderLayout.NORTH);
+        searchAndBrowserPanel.add(m_searchFilter, BorderLayout.NORTH);
         searchAndBrowserPanel.add(metadataBrowser, BorderLayout.CENTER);
         metadataBrowserPanel.add(searchAndBrowserPanel, BorderLayout.CENTER);
 
@@ -261,7 +263,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
     public void updateMetadataBrowserUI() {
         if (m_metadataBrowser != null) {
             m_metadataBrowser.updateFetchTimeInformation();
-            m_metadataBrowser.updateTreeFilter(null);
+            m_metadataBrowser.updateTreeFilter(m_searchFilter.getSearchFilter());
         }
     }
 

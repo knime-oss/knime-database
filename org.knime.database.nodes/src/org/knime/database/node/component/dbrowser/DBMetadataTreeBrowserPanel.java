@@ -57,8 +57,10 @@ import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -149,7 +151,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private final Consumer<DBObject> m_selectionHandler;
 
-    private Runnable m_refreshListener;
+    private List<Runnable> m_refreshListeners = new ArrayList<>();
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -250,7 +252,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
      */
     public void switchToTreeUI() {
         m_scrollPane.setViewportView(m_tree);
-        updateTreeFilter(null);
     }
 
     private boolean isOverNode(final MouseEvent e) {
@@ -323,9 +324,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                         ((DefaultTreeModel)m_tree.getModel()).reload(node);
                     });
                 }
-                if (m_refreshListener != null) {
-                    m_refreshListener.run();
-                }
+                m_refreshListeners.stream().filter(Objects::nonNull).forEach(Runnable::run);
                 return null;
             }
         };
@@ -458,10 +457,11 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                             + "the size of the database.");
                     m_scrollPane.setViewportView(m_infoMessage);
                     m_metadataReader.refreshMetadata(m_executionMonitor);
-                    if (m_refreshListener != null) {
-                        m_refreshListener.run();
+                    if (m_refreshListeners.isEmpty()) {
+                        updateTreeFilter(null);
+                    } else {
+                        m_refreshListeners.stream().filter(Objects::nonNull).forEach(Runnable::run);
                     }
-                    updateTreeFilter(null);
                 } catch (Exception ex) {
                     m_infoMessage.setText("Error during fetching metadata from database, reason: " + ex.getMessage());
                     m_scrollPane.setViewportView(m_infoMessage);
@@ -640,7 +640,12 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     @Override
     public void registerRefreshListener(final Runnable refreshListener) {
-        m_refreshListener = refreshListener;
+        m_refreshListeners.add(refreshListener);
+    }
+
+    @Override
+    public void registerRefreshListeners(final List<Runnable> refreshListeners) {
+        m_refreshListeners.addAll(refreshListeners);
     }
 
 }

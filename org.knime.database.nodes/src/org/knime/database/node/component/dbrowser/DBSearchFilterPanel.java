@@ -77,6 +77,8 @@ public class DBSearchFilterPanel extends JPanel {
 
     private final JTextField m_keyword = new JTextField(10);
 
+    private final DBMetadataBrowser m_metadataBrowser;
+
     /**
      * The constructor for the DB search filter panel.
      *
@@ -95,6 +97,7 @@ public class DBSearchFilterPanel extends JPanel {
      */
     public DBSearchFilterPanel(final DBMetadataBrowser metadataBrowser, final String labelText) {
 
+        m_metadataBrowser = metadataBrowser;
         m_keyword.setToolTipText("Search using a keyword");
         m_keyword.addKeyListener(new KeyListener() {
 
@@ -105,7 +108,7 @@ public class DBSearchFilterPanel extends JPanel {
             @Override
             public void keyReleased(final KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    doSearch(metadataBrowser);
+                    doSearch();
                 }
             }
 
@@ -116,7 +119,7 @@ public class DBSearchFilterPanel extends JPanel {
 
         final JLabel searchLabel = (labelText != null && !labelText.isEmpty()) ? new JLabel(labelText) : null;
 
-        final JPanel searchPanel = createSearchPanel(metadataBrowser, searchLabel);
+        final JPanel searchPanel = createSearchPanel(searchLabel);
 
         super.setBorder(new EmptyBorder(0, 5, 0, 5));
 
@@ -125,7 +128,21 @@ public class DBSearchFilterPanel extends JPanel {
 
     }
 
-    private JPanel createSearchPanel(final DBMetadataBrowser metadataBrowser, final JLabel label) {
+    /**
+     * Gets the search filter.
+     *
+     * @return {@link DefaultSearchFilter} object
+     */
+    public DefaultSearchFilter getSearchFilter() {
+        if (!m_keyword.getText().isEmpty()) {
+            final Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+            return new DefaultSearchFilter(regex);
+        }
+        return null;
+    }
+
+    private JPanel createSearchPanel(final JLabel label) {
 
         final JPanel panelForm = new JPanel(new GridBagLayout());
         panelForm.setBorder(new EmptyBorder(5, 0, 5, 0));
@@ -147,21 +164,18 @@ public class DBSearchFilterPanel extends JPanel {
 
         final JButton searchButton = new JButton(SharedIcons.SEARCH.get());
         searchButton.setPreferredSize(new Dimension(22, 22));
-        searchButton.addActionListener(l -> doSearch(metadataBrowser));
+        searchButton.addActionListener(l -> doSearch());
         searchButton.setToolTipText("Start search");
         panelForm.add(searchButton);
 
         return panelForm;
     }
 
-    private void doSearch(final DBMetadataBrowser metadataBrowser) {
-        if (!m_keyword.getText().isEmpty()) {
-            final Pattern regex = Pattern.compile("^.*(" + Pattern.quote(m_keyword.getText()) + ").*$",
-                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-            metadataBrowser.updateTreeFilter(new DefaultSearchFilter(regex));
-        } else {
-            metadataBrowser.updateTreeFilter(null);
-        }
+    /**
+     * Updates the tree filter according to the given search text.
+     */
+    public void doSearch() {
+        m_metadataBrowser.updateTreeFilter(getSearchFilter());
     }
 
 }

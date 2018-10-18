@@ -89,6 +89,8 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private final ExecutionMonitor m_executionMonitor;
 
+    private final DBSearchFilterPanel m_searchFilterPanel;
+
     /**
      * Constructor for the metadata tree browser dialog.
      *
@@ -99,8 +101,8 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * @param selectedElementFilter the selected element filter
      * @param executionMonitor from the node
      */
-    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataReader metadataReader,
-        final String label, final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
+    public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataReader metadataReader, final String label,
+        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
         final ExecutionMonitor executionMonitor) {
         super(frame, MODAL_WINDOW);
         m_selectionFilter = selectionFilter;
@@ -113,9 +115,11 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, metadataReader, selectionFilter,
             selectedElementFilter, selectedObject -> executeOkCommand());
 
-        final DBSearchFilterPanel searchFilterPanel = new DBSearchFilterPanel(m_panel, SEARCH_LABEL);
+        m_searchFilterPanel = new DBSearchFilterPanel(m_panel, SEARCH_LABEL);
 
-        add(searchFilterPanel, BorderLayout.NORTH);
+        m_panel.registerRefreshListener(m_searchFilterPanel::doSearch);
+
+        add(m_searchFilterPanel, BorderLayout.NORTH);
         add(m_panel, BorderLayout.CENTER);
 
         final JPanel buttonPanel = createControlButtonPanel();
@@ -126,10 +130,11 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     }
 
     /**
-     * Updates fetch time label.
+     * Reinitialize the dialog.
      */
-    public void updateFetchTimeInformation() {
+    public void reinitDialog() {
         m_panel.updateFetchTimeInformation();
+        m_panel.updateTreeFilter(m_searchFilterPanel.getSearchFilter());
     }
 
     private JPanel createControlButtonPanel() {

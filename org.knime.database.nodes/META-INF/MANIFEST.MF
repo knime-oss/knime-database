@@ -20,6 +20,6 @@ Require-Bundle: org.knime.base;bundle-version="[3.6.0,4.0.0)",
  com.fifesoft.rsyntaxtextarea;bundle-version="[2.6.0,3.0.0)",
  com.fifesoft.rstaui;bundle-version="[2.6.0,3.0.0)",
  com.fifesoft.autocomplete;bundle-version="[2.6.0,3.0.0)",
- org.knime.database.node.workflow.migration;bundle-version="[3.7.0,4.0.0)";visibility:=reexport
+ org.knime.database.node.workflow.migration;bundle-version="[3.7.0,4.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy

@@ -214,7 +214,7 @@ public interface DBSQLDialect {
          * @param count the count to limit
          * @return the {@link SQLQuery} object with limited count
          */
-        SQLQuery createLimitQuery(final SQLQuery query, final long count);
+        SQLQuery createLimitQuery(SQLQuery query, long count);
 
         /**
          * Create a rename statement.

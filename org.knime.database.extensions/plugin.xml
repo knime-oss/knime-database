@@ -352,6 +352,9 @@
          <FileExtension
                  extension=".sqlite">
          </FileExtension>
+         <FileExtension
+               extension=".sqlite3">
+         </FileExtension>
       </FileExtensionMapping>
    </extension>
    <extension

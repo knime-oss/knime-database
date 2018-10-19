@@ -42,6 +42,6 @@ public class MSAccessConnectorNodeDialog extends FileDBConnectorNodeDialog<MSAcc
         super(new MSAccessConnectorSettings(null),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, false));
+            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, false, ".accdb", ".mdb"));
     }
 }

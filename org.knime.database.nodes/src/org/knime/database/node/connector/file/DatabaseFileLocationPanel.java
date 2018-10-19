@@ -101,30 +101,15 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
 
     private final boolean m_enableInMemory;
 
+    private final String[] m_suffixes;
+
     /**
      * GridBag constraints object used for laying the panel out.
      */
     private final GridBagConstraints m_gbc = new GridBagConstraints();
 
     /**
-     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}.
-     *
-     * @param historyPrefix the prefix for the history record IDs
-     * @param enableInMemory enable or disable the in memory database functionalities
-     */
-    public DatabaseFileLocationPanel(final String historyPrefix, final boolean enableInMemory) {
-        super(new GridBagLayout());
-
-        m_enableInMemory = enableInMemory;
-
-        m_historyPrefix = historyPrefix;
-
-        m_inMemoryDatabase = enableInMemory ? new StringHistoryPanel(historyPrefix + "_inMemoryDatabase") : null;
-
-    }
-
-    /**
-     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}. this constructor enables in memory
+     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}. This constructor enables in memory
      * database selection.
      *
      * @param historyPrefix the prefix for the history record IDs
@@ -134,12 +119,50 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
     }
 
     /**
+     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}. This constructor enables in memory
+     * database selection.
+     *
+     * @param historyPrefix the prefix for the history record IDs
+     * @param suffixes the set of suffixes for the file chooser
+     */
+    public DatabaseFileLocationPanel(final String historyPrefix, final String... suffixes) {
+        this(historyPrefix, true, suffixes);
+    }
+
+    /**
+     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}.
+     *
+     * @param historyPrefix the prefix for the history record IDs
+     * @param enableInMemory enable or disable the in memory database functionalities
+     */
+    public DatabaseFileLocationPanel(final String historyPrefix, final boolean enableInMemory) {
+        this(historyPrefix, enableInMemory, new String[0]);
+    }
+
+    /**
+     * Creates a database file {@linkplain DatabaseFileLocationPanel location panel}.
+     *
+     * @param historyPrefix the prefix for the history record IDs
+     * @param enableInMemory enable or disable the in memory database functionalities
+     * @param suffixes the set of suffixes for the file chooser
+     */
+    public DatabaseFileLocationPanel(final String historyPrefix, final boolean enableInMemory,
+        final String... suffixes) {
+
+        super(new GridBagLayout());
+        m_enableInMemory = enableInMemory;
+        m_historyPrefix = historyPrefix;
+        m_inMemoryDatabase = enableInMemory ? new StringHistoryPanel(historyPrefix + "_inMemoryDatabase") : null;
+        m_suffixes = suffixes;
+    }
+
+    /**
      * Creates panel components and initializes new panel.
      *
      * @param pathModel the corresponding flow variable model for the database path field.
      */
     public void initialize(final FlowVariableModel pathModel) {
-        m_dbFile = new FilesHistoryPanel(pathModel, m_historyPrefix + "_path", LocationValidation.None, "");
+        m_dbFile = new FilesHistoryPanel(pathModel, m_historyPrefix + "_path", LocationValidation.None, m_suffixes);
 
         setupPanel(TITLE);
         if (m_enableInMemory) {

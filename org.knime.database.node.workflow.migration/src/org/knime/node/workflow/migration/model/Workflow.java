@@ -67,12 +67,14 @@ import java.util.Set;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
+import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.ConnectionID;
 import org.knime.core.node.workflow.NodeContainer;
 import org.knime.core.node.workflow.NodeID;
+import org.knime.core.node.workflow.NodeUIInformation;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.util.Pair;
 import org.knime.node.workflow.migration.AbstractWorkflow;
@@ -171,6 +173,41 @@ public class Workflow extends AbstractWorkflow {
             originalModelConnections, virtualNodeIds);
     }
 
+    /**
+     * Constructs a {@link Workflow}.
+     *
+     * @param metanode the metanode that contains the workflow within another workflow.
+     * @param workflowManager the container of workflow nodes and connections.
+     * @throws NullPointerException if {@code metanode} or {@code workflowManager} is {@code null}.
+     * @throws IllegalArgumentException if {@code metanode} has not been newly created during migration process.
+     */
+    Workflow(final Node metanode, final WorkflowManager workflowManager) {
+        m_metanode = requireNonNull(metanode, "metanode");
+        if (!metanode.isNew()) {
+            throw new IllegalArgumentException("metanode is not new.");
+        }
+        m_manager = requireNonNull(workflowManager, "workflowManager");
+        final NodeContainer newNode = metanode.getNewNodeContainer();
+        if (newNode != workflowManager) {
+            throw new IllegalArgumentException("metanode does not contain the expected sub-workflow.");
+        }
+        if (workflowManager.getNrInPorts() != 0) {
+            throw new IllegalArgumentException("The new metanode already has input ports.");
+        }
+        if (workflowManager.getNrOutPorts() != 0) {
+            throw new IllegalArgumentException("The new metanode already has output ports.");
+        }
+        if (!workflowManager.getNodeContainers().isEmpty()) {
+            throw new IllegalArgumentException("There already is a node within the new metanode.");
+        }
+        if (!workflowManager.getConnectionContainers().isEmpty()) {
+            throw new IllegalArgumentException("There already is a connection within the new metanode.");
+        }
+        m_nodes = new HashSet<>();
+        m_originalNodeIdsToNode = emptyMap();
+        m_originalSourceNodes = emptySet();
+    }
+
     private Workflow(final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
@@ -233,6 +270,21 @@ public class Workflow extends AbstractWorkflow {
     }
 
     /**
+     * Gets the {@linkplain Node#isSource() source} nodes.
+     *
+     * @return a set of {@link Node} objects.
+     */
+    public Set<Node> getSourceNodes() {
+        final Set<Node> sourceNodes = new HashSet<>();
+        for (final Node node : m_nodes) {
+            if (node.isSource()) {
+                sourceNodes.add(node);
+            }
+        }
+        return sourceNodes.isEmpty() ? emptySet() : unmodifiableSet(sourceNodes);
+    }
+
+    /**
      * Gets the <em>original</em> node with the speicified ID.
      *
      * @param nodeId the identifier of the original node's container.
@@ -284,8 +336,32 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
+    protected Node addNode(final Class<? extends NodeFactory<?>> factoryClass, final int x, final int y)
+        throws MigrationException {
+        final NodeContainer newNode;
+        try {
+            final NodeFactory<?> factory = factoryClass.getDeclaredConstructor().newInstance();
+            final WorkflowManager manager = m_manager;
+            final NodeID newNodeId = manager.createAndAddNode(factory);
+            newNode = manager.getNodeContainer(newNodeId);
+            newNode.setUIInformation(NodeUIInformation.builder().setNodeLocation(x, y, -1, -1).build());
+        } catch (final ReflectiveOperationException exception) {
+            throw new MigrationException(exception);
+        }
+        final Node node = new Node(this, getAndIncrementNodeCount(true), newNode, false);
+        m_nodes.add(node);
+        return node;
+    }
+
+    @Override
     protected void associateOriginalPortWithNew(final Node node, final NodePort originalPort, final NodePort newPort) {
         requireNonNull(node, "node").associateOriginalPortWithNew(originalPort, newPort);
+    }
+
+    @Override
+    protected NodeConnection createConnection(final ConnectionContainer connection, final NodePort sourcePort,
+        final NodePort destinationPort) {
+        return new NodeConnection(connection, sourcePort, destinationPort);
     }
 
     @Override
@@ -319,8 +395,8 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
-    protected void setNewNode(final Node node, final NodeContainer newNode) {
-        requireNonNull(node, "node").setNewNode(newNode);
+    protected void setNewNode(final Node node, final NodeContainer newNode, final boolean virtual) {
+        requireNonNull(node, "node").setNewNode(newNode, virtual);
     }
 
     @Override
@@ -332,6 +408,11 @@ public class Workflow extends AbstractWorkflow {
     @Override
     protected void setNodeState(final Node node, final Node.State state) {
         requireNonNull(node, "node").setState(state);
+    }
+
+    @Override
+    protected void updateNewPorts(final Node node) {
+        requireNonNull(node, "node").updateNewPorts();
     }
 
     /**

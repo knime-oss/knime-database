@@ -48,6 +48,7 @@
  */
 package org.knime.node.workflow.migration.action;
 
+import static java.util.Collections.emptySet;
 import static java.util.Objects.requireNonNull;
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.unlockWorkflow;
 import static org.knime.workbench.explorer.view.AbstractContentProvider.AfterRunCallback.callCallbackInDisplayThread;
@@ -58,6 +59,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import org.eclipse.core.filesystem.EFS;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
@@ -81,6 +83,7 @@ import org.knime.core.util.LockFailedException;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.WorkflowMigrationManager;
 import org.knime.workbench.explorer.filesystem.LocalExplorerFileStore;
+import org.knime.workbench.explorer.view.dialogs.OverwriteRenameDialog;
 
 /**
  * A runnable that performs the migration of a workflow.
@@ -114,43 +117,61 @@ class MigrateWorkflowRunnable implements IRunnableWithProgress {
         final LocalExplorerFileStore originalFileStore = m_originalFileStore;
         final LocalExplorerFileStore parentFileStore = originalFileStore.getParent();
         final String originalFileStoreName = originalFileStore.getName();
-        final String migratedFileStoreName = originalFileStoreName + " (migrated)";
+        final String migratedFileStoreName = OverwriteRenameDialog
+            .getAlternativeName(parentFileStore.getChild(originalFileStoreName + " (migrated)"), emptySet());
         final LocalExplorerFileStore migratedFileStore = parentFileStore.getChild(migratedFileStoreName);
         final Collection<String> messages = new ArrayList<>();
         Throwable error = null;
+        boolean copied = false;
         try {
-            monitor.beginTask("Migrating workflow...", TOTAL_WORK);
-            monitor.subTask("Copying '" + originalFileStoreName + "' to '" + migratedFileStoreName + "'.");
-            originalFileStore.copy(migratedFileStore, 0, monitor);
-            monitor.worked(1);
-            monitor.subTask("Migrating nodes and connections.");
-            final File workflowDirectory = migratedFileStore.toLocalFile();
-            final File mountpointRoot = migratedFileStore.getContentProvider().getFileStore("/").toLocalFile();
-            final WorkflowContext workflowContext = new WorkflowContext.Factory(workflowDirectory)
-                .setMountpointRoot(mountpointRoot).setMountpointURI(migratedFileStore.toURI()).createContext();
-            final WorkflowLoadHelper loadHelper = new WorkflowLoadHelper(false, workflowContext);
-            final WorkflowLoadResult loadResult =
-                WorkflowManager.loadProject(workflowDirectory, new ExecutionMonitor(), loadHelper);
             try {
-                final WorkflowManager workflowManager = loadResult.getWorkflowManager();
-                LOGGER.info("Workflow: " + workflowManager.getName());
-                final WorkflowMigrationManager workflowMigrationManager = new WorkflowMigrationManager(workflowManager);
-                LOGGER.info("Nodes:\n" + workflowMigrationManager.listNodesAndConnections());
-                messages.addAll(workflowMigrationManager.migrate());
+                monitor.beginTask("Migrating workflow...", TOTAL_WORK);
+                monitor.subTask("Copying '" + originalFileStoreName + "' to '" + migratedFileStoreName + "'.");
+                originalFileStore.copy(migratedFileStore, 0, monitor);
+                copied = true;
                 monitor.worked(1);
-                monitor.subTask("Savinging the migrated workflow.");
-                workflowManager.save(workflowDirectory, new WorkflowSaveHelper(false, false), new ExecutionMonitor());
-                monitor.worked(1);
-            } finally {
-                unlockWorkflow(migratedFileStore);
-                monitor.subTask("Finished.");
-                monitor.done();
+                monitor.subTask("Migrating nodes and connections.");
+                final File workflowDirectory = migratedFileStore.toLocalFile();
+                final File mountpointRoot = migratedFileStore.getContentProvider().getFileStore("/").toLocalFile();
+                final WorkflowContext workflowContext = new WorkflowContext.Factory(workflowDirectory)
+                    .setMountpointRoot(mountpointRoot).setMountpointURI(migratedFileStore.toURI()).createContext();
+                final WorkflowLoadHelper loadHelper = new WorkflowLoadHelper(false, workflowContext);
+                final WorkflowLoadResult loadResult =
+                    WorkflowManager.loadProject(workflowDirectory, new ExecutionMonitor(), loadHelper);
+                try {
+                    final WorkflowManager workflowManager = loadResult.getWorkflowManager();
+                    LOGGER.info("Workflow: " + workflowManager.getName());
+                    final WorkflowMigrationManager workflowMigrationManager =
+                        new WorkflowMigrationManager(workflowManager);
+                    LOGGER.info("Nodes:\n" + workflowMigrationManager.listNodesAndConnections());
+                    messages.addAll(workflowMigrationManager.migrate());
+                    monitor.worked(1);
+                    monitor.subTask("Savinging the migrated workflow.");
+                    workflowManager.save(workflowDirectory, new WorkflowSaveHelper(false, false),
+                        new ExecutionMonitor());
+                    monitor.worked(1);
+                } finally {
+                    unlockWorkflow(migratedFileStore);
+                }
+            } catch (Error | CanceledExecutionException | CoreException | InvalidSettingsException | IOException
+                    | LockFailedException | MigrationException | RuntimeException
+                    | UnsupportedWorkflowVersionException e) {
+                LOGGER.error(e.getMessage(), e);
+                error = e;
+                messages.add("An error occurred, please see the logs for details.");
             }
-        } catch (CanceledExecutionException | CoreException | InvalidSettingsException | IOException
-                | LockFailedException | MigrationException | RuntimeException | UnsupportedWorkflowVersionException e) {
-            LOGGER.error(e.getMessage(), e);
-            error = e;
-            messages.add("An error occurred, please see the logs for details.");
+            if (error != null && copied) {
+                LOGGER.debug("The unsuccessfully migrated workflow is being deleted: " + migratedFileStoreName);
+                monitor.subTask("Deleting the unsuccessfully migrated workflow.");
+                try {
+                    migratedFileStore.delete(EFS.NONE, null);
+                } catch (Error | CoreException | RuntimeException e) {
+                    LOGGER.error(e.getMessage(), e);
+                }
+            }
+        } finally {
+            monitor.subTask(error == null ? "Finished." : "An error occurred.");
+            monitor.done();
         }
         if (!messages.isEmpty()) {
             LOGGER.warn("Migration messages:");

@@ -48,18 +48,26 @@
  */
 package org.knime.database.node.io.reader;
 
+import static java.util.Arrays.asList;
+import static org.knime.node.workflow.migration.IndexPair.indexPair;
 import static org.knime.node.workflow.migration.NodeMatchResult.NO_MATCH;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.knime.core.node.NodeFactory;
+import org.knime.database.node.connector.generic.DBConnectorNodeFactory;
+import org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory;
+import org.knime.node.workflow.migration.IndexPair;
+import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.model.Node;
 import org.knime.node.workflow.migration.model.NodePort;
+import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 
 /**
  * Node migration rule for the <em>reader</em> node.
@@ -67,6 +75,12 @@ import org.knime.node.workflow.migration.model.NodePort;
  * @author Noemi Balassa
  */
 public class DBReadNodeMigrationRule extends NodeMigrationRule {
+
+    private static final int HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE = 150;
+
+    private static final int HORIZONTAL_START_POSITION = 200;
+
+    private static final int VERTICAL_START_POSITION = 150;
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
@@ -78,20 +92,45 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
     protected NodeMatchResult match(final Node node) {
         final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
         if (org.knime.base.node.io.database.DBReaderNodeFactory.class.equals(factoryClass)) {
-            final Map<Node, NodeMigrationAction> actions = Collections.singletonMap(node, NodeMigrationAction.REPLACE);
+            final Map<Node, NodeMigrationAction> actions =
+                Collections.singletonMap(node, NodeMigrationAction.REPLACE_WITH_MANY);
             return NodeMatchResult.of(actions);
         }
         return NO_MATCH;
     }
 
     @Override
-    protected void migrate(final Node node, final NodeMatchResult matchResult) {
+    protected void migrate(final Node node, final NodeMatchResult matchResult) throws MigrationException {
+        final SubWorkflowBuilder builder = getSubWorkflowBuilder(node);
+        final AtomicInteger x = new AtomicInteger(HORIZONTAL_START_POSITION);
+        final int y = VERTICAL_START_POSITION;
+        final boolean connectorNodeNeeded = node.getOriginalInputPorts().get(1).getConnections().isEmpty();
+        final int tableSelectorNodeIndex;
+        if (connectorNodeNeeded) {
+            builder.addNode(DBConnectorNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y);
+            tableSelectorNodeIndex = 2;
+        } else {
+            tableSelectorNodeIndex = 1;
+        }
+        builder.addNode(DBTableSelectNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y)
+            .addNode(DBReadNodeFactory.class, x.get(), y);
+        final int readerNodeIndex = tableSelectorNodeIndex + 1;
+        if (connectorNodeNeeded) {
+            builder.connect(1, 1, tableSelectorNodeIndex, 1);
+        }
+        builder.connect(tableSelectorNodeIndex, 1, readerNodeIndex, 1);
+        final List<IndexPair> inputPortIndexPairs =
+            connectorNodeNeeded ? asList(indexPair(1, 0)) : asList(indexPair(1, 0), indexPair(1, 1));
+        builder.setIndexedMetaports(inputPortIndexPairs,
+            asList(indexPair(readerNodeIndex, 0), indexPair(readerNodeIndex, 1)));
         final List<NodePort> originalInputPorts = node.getOriginalInputPorts();
         final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
         final List<NodePort> newInputPorts = node.getNewInputPorts();
         final List<NodePort> newOutputPorts = node.getNewOutputPorts();
         associateOriginalPortWithNew(originalInputPorts.get(0), newInputPorts.get(0));
-        associateOriginalPortWithNew(originalInputPorts.get(1), newInputPorts.get(1));
+        if (!connectorNodeNeeded) {
+            associateOriginalPortWithNew(originalInputPorts.get(1), newInputPorts.get(1));
+        }
         associateOriginalPortWithNew(originalOutputPorts.get(0), newOutputPorts.get(0));
         associateOriginalPortWithNew(originalOutputPorts.get(1), newOutputPorts.get(1));
     }

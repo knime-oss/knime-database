@@ -48,6 +48,7 @@
  */
 package org.knime.node.workflow.migration;
 
+import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.NodeContainer;
@@ -64,6 +65,19 @@ import org.knime.node.workflow.migration.model.NodePort;
 public abstract class AbstractWorkflow {
 
     /**
+     * Creates a new node at the given coordinates, snapped to the grid.
+     *
+     * @param factoryClass the class of the factory to use for producing the node.
+     * @param x the horizontal coordinate of the created node.
+     * @param y the vertical coordinate of the created node.
+     * @return a {@link Node} object.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code factory} is {@code null}.
+     */
+    protected abstract Node addNode(Class<? extends NodeFactory<?>> factoryClass, int x, int y)
+        throws MigrationException;
+
+    /**
      * Associates an original port with a new port.
      *
      * @param node the node whose original and new ports to associate with each other.
@@ -78,6 +92,19 @@ public abstract class AbstractWorkflow {
      * @throws NullPointerException if {@code node}, {@code originalPort}, or {@code newPort} is {@code null}.
      */
     protected abstract void associateOriginalPortWithNew(Node node, NodePort originalPort, NodePort newPort);
+
+    /**
+     * Creates a new {@link NodeConnection}.
+     *
+     * @param connection the container of the connection within the workflow.
+     * @param sourcePort the source port.
+     * @param destinationPort the destination port.
+     * @return a {@link NodeConnection} object.
+     * @throws NullPointerException if {@code connection}, {@code sourcePort}, or {@code destinationPort} is
+     *             {@code null}.
+     */
+    protected abstract NodeConnection createConnection(ConnectionContainer connection, NodePort sourcePort,
+        NodePort destinationPort);
 
     /**
      * Gets the container of the connection.
@@ -141,9 +168,10 @@ public abstract class AbstractWorkflow {
      *
      * @param node the node whose new container to set.
      * @param newNode the container of the new node within the workflow.
+     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
      * @throws NullPointerException if {@code node} or {@code newNode} is {@code null}.
      */
-    protected abstract void setNewNode(Node node, NodeContainer newNode);
+    protected abstract void setNewNode(Node node, NodeContainer newNode, boolean virtual);
 
     /**
      * Sets the matching migration rule and the match result for the node.
@@ -166,5 +194,13 @@ public abstract class AbstractWorkflow {
      * @throws NullPointerException if {@code node} or {@code state} is {@code null}.
      */
     protected abstract void setNodeState(Node node, Node.State state);
+
+    /**
+     * Updates the new ports of the node.
+     *
+     * @param node the node whose new ports to update.
+     * @throws NullPointerException if {@code node} is {@code null}.
+     */
+    protected abstract void updateNewPorts(Node node);
 
 }

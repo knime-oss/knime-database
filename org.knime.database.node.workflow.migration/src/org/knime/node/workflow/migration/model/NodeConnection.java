@@ -139,8 +139,24 @@ public class NodeConnection {
      * @param connection the container of the connection within the workflow.
      * @throws NullPointerException if {@code connection} is {@code null}.
      */
-    public NodeConnection(final ConnectionContainer connection) {
+    NodeConnection(final ConnectionContainer connection) {
         m_connection = requireNonNull(connection, "connection");
+    }
+
+    /**
+     * Constructs a {@link NodeConnection}.
+     *
+     * @param connection the container of the connection within the workflow.
+     * @param sourcePort the source port.
+     * @param destinationPort the destination port.
+     * @throws NullPointerException if {@code connection}, {@code sourcePort}, or {@code destinationPort} is
+     *             {@code null}.
+     */
+    NodeConnection(final ConnectionContainer connection, final NodePort sourcePort, final NodePort destinationPort) {
+        m_connection = requireNonNull(connection, "connection");
+        m_sourcePort = requireNonNull(sourcePort, "sourcePort");
+        m_destinationPort = requireNonNull(destinationPort, "destinationPort");
+        m_state = State.ADDED;
     }
 
     /**

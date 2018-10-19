@@ -57,5 +57,9 @@ public enum NodeMigrationAction {
     /**
      * Replace the node with a new one.
      */
-    REPLACE
+    REPLACE,
+    /**
+     * Replace the node with a metanode and more than one new nodes within it.
+     */
+    REPLACE_WITH_MANY
 }

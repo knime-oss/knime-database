@@ -107,13 +107,13 @@ public class Node {
              */
             REPLACED(TO_BE_REPLACED),
             /**
-             * The node is to be newly added.
+             * The node is to be replaced with more than one nodes.
              */
-            TO_BE_ADDED,
+            TO_BE_REPLACED_WITH_MANY(ORIGINAL),
             /**
-             * The node has been successfully added.
+             * The node has been successfully replaced with more than one nodes.
              */
-            ADDED(TO_BE_ADDED),
+            REPLACED_WITH_MANY(TO_BE_REPLACED_WITH_MANY),
             /**
              * The metanode is to be updated.
              */
@@ -137,7 +137,15 @@ public class Node {
             /**
              * The wrapped metanode has been successfully updated.
              */
-            UPDATED_WRAPPED_METANODE(TO_BE_UPDATED_WRAPPED_METANODE);
+            UPDATED_WRAPPED_METANODE(TO_BE_UPDATED_WRAPPED_METANODE),
+            /**
+             * The node is to be newly added.
+             */
+            TO_BE_ADDED,
+            /**
+             * The node has been successfully added.
+             */
+            ADDED(TO_BE_ADDED);
 
         private final State m_previous;
 
@@ -167,6 +175,16 @@ public class Node {
         }
     }
 
+    /**
+     * Configuration key of the <em>model</em> settings within {@link NodeSettings} objects.
+     */
+    public static final String CONFIGURATION_KEY_MODEL = "model";
+
+    /**
+     * Configuration key of the <em>variable</em> settings within {@link NodeSettings} objects.
+     */
+    public static final String CONFIGURATION_KEY_VARIABLES = "variables";
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(Node.class);
 
     private static void appendPortList(final StringBuilder buffer, final List<NodePort> ports, final int indentSize) {
@@ -191,6 +209,8 @@ public class Node {
 
     private List<NodePort> m_newInputPorts;
 
+    private boolean m_newMetanode;
+
     private NodeContainer m_newNode;
 
     private List<NodePort> m_newOutputPorts;
@@ -211,13 +231,37 @@ public class Node {
 
     private State m_state = State.ORIGINAL;
 
-    private final Workflow m_subWorkflow;
+    private Workflow m_subWorkflow;
 
     private final Node m_virtualDestinationNode;
 
     private final Node m_virtualSourceNode;
 
     private final Workflow m_workflow;
+
+    /**
+     * Constructs a {@link Node}.
+     *
+     * @param workflow the container of the node.
+     * @param id the unique ID of the node within the containing workflow.
+     * @param newNode the container of the new node within the workflow.
+     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
+     * @throws NullPointerException if {@code workflow} or {@code newNode} is {@code null}.
+     */
+    Node(final Workflow workflow, final int id, final NodeContainer newNode, final boolean virtual) {
+        m_id = id;
+        m_workflow = requireNonNull(workflow, "workflow");
+        setNewNode(newNode, virtual);
+        m_originalInputPorts = emptyList();
+        m_originalMetanode = false;
+        m_originalNode = null;
+        m_originalOutputPorts = emptyList();
+        m_originalVirtual = false;
+        m_originalWrappedMetanode = false;
+        // New wrapped metanodes are not supported.
+        m_virtualDestinationNode = null;
+        m_virtualSourceNode = null;
+    }
 
     /**
      * Constructs a {@link Node}.
@@ -311,7 +355,7 @@ public class Node {
         }
         // Sub workflow
         if (subWorkflowManager == null) {
-            m_subWorkflow = null;
+            // m_subWorkflow is already null.
             m_virtualDestinationNode = null;
             m_virtualSourceNode = null;
         } else {
@@ -466,18 +510,24 @@ public class Node {
     }
 
     /**
-     * Gets the settings of the original node for reading only.
+     * Gets the model settings of the original node for reading only.
      *
      * @return a {@link NodeSettingsRO} object.
      * @throws MigrationException if an error occurs during the operation.
      */
-    public NodeSettingsRO getOriginalNodeSettings() throws MigrationException {
+    public NodeSettingsRO getOriginalNodeModelSettings() throws MigrationException {
         ensureOriginal();
-        try {
-            return m_originalNode.getNodeSettings().getNodeSettings("model");
-        } catch (final InvalidSettingsException settingsException) {
-            throw new MigrationException(settingsException);
+        final NodeSettings nodeSettings = m_originalNode.getNodeSettings();
+        for (final String key : nodeSettings) {
+            if (CONFIGURATION_KEY_MODEL.equals(key)) {
+                try {
+                    return nodeSettings.getNodeSettings(key);
+                } catch (final InvalidSettingsException settingsException) {
+                    throw new MigrationException(settingsException);
+                }
+            }
         }
+        return (NodeSettings)nodeSettings.addNodeSettings(CONFIGURATION_KEY_MODEL);
     }
 
     /**
@@ -488,6 +538,27 @@ public class Node {
     public List<NodePort> getOriginalOutputPorts() {
         ensureOriginal();
         return m_originalOutputPorts;
+    }
+
+    /**
+     * Gets the variable settings of the original node for reading only.
+     *
+     * @return a {@link NodeSettingsRO} object.
+     * @throws MigrationException if an error occurs during the operation.
+     */
+    public NodeSettingsRO getOriginalNodeVariableSettings() throws MigrationException {
+        ensureOriginal();
+        final NodeSettings nodeSettings = m_originalNode.getNodeSettings();
+        for (final String key : nodeSettings) {
+            if (CONFIGURATION_KEY_VARIABLES.equals(key)) {
+                try {
+                    return nodeSettings.getNodeSettings(key);
+                } catch (final InvalidSettingsException settingsException) {
+                    throw new MigrationException(settingsException);
+                }
+            }
+        }
+        return (NodeSettings)nodeSettings.addNodeSettings(CONFIGURATION_KEY_VARIABLES);
     }
 
     /**
@@ -571,6 +642,17 @@ public class Node {
     }
 
     /**
+     * Gets whether this node is <em>newly</em> a metanode.
+     *
+     * @return {@code true} iff this node, as it has been created during the migration process, is a metanode that
+     *         contains a sub-workflow.
+     */
+    public boolean isNewMetanode() {
+        ensureNew();
+        return m_newMetanode;
+    }
+
+    /**
      * Gets whether this node has been existing since the start of the migration process. If the result is
      * {@code false}, all the other {@code ...Original...} methods throw {@link UnsupportedOperationException}.
      *
@@ -587,6 +669,7 @@ public class Node {
      *         a sub-workflow.
      */
     public boolean isOriginalMetanode() {
+        ensureOriginal();
         return m_originalMetanode;
     }
 
@@ -597,6 +680,7 @@ public class Node {
      *         wrapped metanode.
      */
     public boolean isOriginalVirtual() {
+        ensureOriginal();
         return m_originalVirtual;
     }
 
@@ -607,6 +691,7 @@ public class Node {
      *         contains a sub-workflow and has 2 <em>virtual</em> counterparts at both ends of that workflow.
      */
     public boolean isOriginalWrappedMetanode() {
+        ensureOriginal();
         return m_originalWrappedMetanode;
     }
 
@@ -629,6 +714,32 @@ public class Node {
         return true;
     }
 
+    /**
+     * Gets whether this node is a source node.
+     *
+     * @return {@code true} iff this node, in its current state, has no predecessors.
+     */
+    public boolean isSource() {
+        if (m_originalVirtual) {
+            return false;
+        }
+        if (m_originalNode != null) {
+            for (final NodePort port : m_originalInputPorts) {
+                if (port.isConnected()) {
+                    return false;
+                }
+            }
+        }
+        if (m_newNode != null) {
+            for (final NodePort port : m_newInputPorts) {
+                if (port.isConnected()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     @Override
     public String toString() {
         return toString(0);
@@ -644,8 +755,8 @@ public class Node {
         final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
         final StringBuilder buffer = new StringBuilder();
         addSpace(buffer, indentSize).append("Node(id=").append(m_id).append(", state=").append(m_state)
-            .append(", original=").append(m_originalNode.getDisplayLabel()).append(", original virtual=")
-            .append(m_originalVirtual).append(", original input ports=[");
+            .append(", original=").append(m_originalNode == null ? null : m_originalNode.getDisplayLabel())
+            .append(", original virtual=").append(m_originalVirtual).append(", original input ports=[");
         appendPortList(buffer, m_originalInputPorts, childIndentSize);
         appendPortList(buffer.append("], original output ports=["), m_originalOutputPorts, childIndentSize);
         return addSpace(buffer.append('\n'), indentSize).append("], sub-workflow=")
@@ -722,6 +833,16 @@ public class Node {
     }
 
     /**
+     * Gets the new container of this node.
+     *
+     * @return a {@link NodeContainer} object.
+     */
+    NodeContainer getNewNodeContainer() {
+        ensureNew();
+        return m_newNode;
+    }
+
+    /**
      * Gets the model of the new node.
      *
      * @return a {@link NodeModel} object, or {@code null} the node doesn't have a new container or a single model in
@@ -764,13 +885,10 @@ public class Node {
      */
     void loadNewModelSettings(final NodeSettingsRO settings) throws MigrationException {
         ensureNew();
-        final NodeContainer newNode = m_newNode;
-        if (newNode instanceof NativeNodeContainer) {
-            try {
-                ((NativeNodeContainer)newNode).getNode().loadSettingsFrom(settings);
-            } catch (final InvalidSettingsException settingsException) {
-                throw new MigrationException(settingsException);
-            }
+        try {
+            m_workflow.getManager().loadNodeSettings(m_newNode.getID(), settings);
+        } catch (final InvalidSettingsException settingsException) {
+            throw new MigrationException(settingsException);
         }
     }
 
@@ -790,14 +908,16 @@ public class Node {
      * Sets the new container of this node within the workflow.
      *
      * @param newNode the container of the new node within the workflow.
+     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
      * @throws NullPointerException if {@code newNode} is {@code null}.
      */
-    void setNewNode(final NodeContainer newNode) {
+    void setNewNode(final NodeContainer newNode, final boolean virtual) {
         if (m_newNode != null) {
             throw new IllegalStateException("The new node container has already been set!");
         }
-        final boolean metanodeUpdate =
-            requireNonNull(newNode, "newNode") instanceof WorkflowManager && m_originalMetanode;
+        final boolean newMetanode = requireNonNull(newNode, "newNode") instanceof WorkflowManager;
+        m_newMetanode = newMetanode;
+        final boolean metanodeUpdate = newMetanode && m_originalMetanode;
         if (metanodeUpdate) {
             if (newNode != m_originalNode) {
                 throw new IllegalArgumentException("An original metanode cannot be replaced by another metanode.");
@@ -824,6 +944,54 @@ public class Node {
             }
         }
         m_newNode = newNode;
+        updateNewPorts();
+        if (metanodeUpdate) {
+            setState(State.UPDATED_METANODE);
+        } else if (wrappedMetanodeUpdate) {
+            final SubNodeContainer subNodeContainer = (SubNodeContainer)newNode;
+            final WorkflowManager subWorkflowManager = m_subWorkflow.getManager();
+            m_virtualSourceNode.setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualInNodeID()),
+                true);
+            m_virtualDestinationNode
+                .setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualOutNodeID()), true);
+            setState(State.UPDATED_WRAPPED_METANODE);
+        } else if (virtualNodeUpdate) {
+            setState(State.UPDATED_VIRTUAL_NODE);
+        } else if (newMetanode) {
+            if (m_subWorkflow != null) {
+                throw new IllegalStateException("subWorkflow is not null when the node is not originally a metanode.");
+            }
+            final WorkflowManager subWorkflowManager = (WorkflowManager)newNode;
+            m_subWorkflow = new Workflow(this, subWorkflowManager);
+        }
+    }
+
+    /**
+     * Sets the state of this node.
+     *
+     * @param state the new state of the node.
+     * @throws IllegalStateException of the current state of this node is not the {@linkplain State#getPrevious()
+     *             required previous state} of the new state.
+     * @throws NullPointerException if {@code state} is {@code null}.
+     */
+    void setState(final State state) {
+        if (requireNonNull(state, "state").getPrevious() != m_state) {
+            throw new IllegalStateException(
+                "Node migration state transition is not possible from " + m_state + " to " + state + '.');
+        }
+        m_state = state;
+        if (m_originalWrappedMetanode && state == State.TO_BE_UPDATED_WRAPPED_METANODE) {
+            m_virtualSourceNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
+            m_virtualDestinationNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
+        }
+    }
+
+    /**
+     * Updates the new ports of this node.
+     */
+    void updateNewPorts() {
+        ensureNew();
+        final NodeContainer newNode = m_newNode;
         // Input ports
         final int inputPortCount = newNode.getNrInPorts();
         if (inputPortCount == 0) {
@@ -845,38 +1013,6 @@ public class Node {
                 ports.add(new NodePort(this, false, newNode.getOutPort(i)));
             }
             m_newOutputPorts = unmodifiableList(ports);
-        }
-        if (metanodeUpdate) {
-            setState(State.UPDATED_METANODE);
-        } else if (wrappedMetanodeUpdate) {
-            final SubNodeContainer subNodeContainer = (SubNodeContainer)newNode;
-            final WorkflowManager subWorkflowManager = m_subWorkflow.getManager();
-            m_virtualSourceNode.setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualInNodeID()));
-            m_virtualDestinationNode
-                .setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualOutNodeID()));
-            setState(State.UPDATED_WRAPPED_METANODE);
-        } else if (virtualNodeUpdate) {
-            setState(State.UPDATED_VIRTUAL_NODE);
-        }
-    }
-
-    /**
-     * Sets the state of this node.
-     *
-     * @param state the new state of the node.
-     * @throws IllegalStateException of the current state of this node is not the {@linkplain State#getPrevious()
-     *             required previous state} of the new state.
-     * @throws NullPointerException if {@code state} is {@code null}.
-     */
-    void setState(final State state) {
-        if (requireNonNull(state, "state").getPrevious() != m_state) {
-            throw new IllegalStateException(
-                "Node migration state transition is not possible from " + m_state + " to " + state + '.');
-        }
-        m_state = state;
-        if (m_originalWrappedMetanode && state == State.TO_BE_UPDATED_WRAPPED_METANODE) {
-            m_virtualSourceNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
-            m_virtualDestinationNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
         }
     }
 

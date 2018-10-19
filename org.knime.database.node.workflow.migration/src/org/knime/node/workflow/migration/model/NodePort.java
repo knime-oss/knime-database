@@ -256,6 +256,20 @@ public class NodePort {
     }
 
     /**
+     * Gets whether this port is connected.
+     *
+     * @return {@code true} iff this port has at least one connection that has not (yet) been permanently removed.
+     */
+    public boolean isConnected() {
+        for (final NodeConnection connection : m_connections) {
+            if (connection.getState() != NodeConnection.State.REMOVED) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Gets whether this port is an input port ({@code true}) or an output port ({@code false}).
      *
      * @return {@code true} if this is an input port, {@code false} if it is an output port.

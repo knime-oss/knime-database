@@ -62,6 +62,7 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.node.workflow.migration.model.Node;
 import org.knime.node.workflow.migration.model.NodePort;
+import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 
 /**
  * Workflow node migration rule.
@@ -112,6 +113,7 @@ import org.knime.node.workflow.migration.model.NodePort;
  * <p>
  * To save only the settings of selected new nodes:
  * </p>
+ *
  * <pre>
  * public MyRule() {
  *     super(BehaviorOption.DO_NOT_SAVE_NEW_NODE_SETTINGS);
@@ -160,7 +162,8 @@ public abstract class NodeMigrationRule {
              * Disables the automatic saving of new node settings.
              * <p>
              * The default behavior is to automatically save the new node settings that have been obtained through
-             * {@link NodeMigrationRule#getNewNodeSettings(Node)}.
+             * {@link NodeMigrationRule#getNewNodeModelSettings(Node)} or
+             * {@link NodeMigrationRule#getNewNodeVariableSettings(Node)}.
              * </p>
              * <p>
              * If this option is passed to the constructor, for each node whose settings need to be saved, the
@@ -173,6 +176,8 @@ public abstract class NodeMigrationRule {
     private AbstractWorkflow m_workflow;
 
     private Map<Node, NodeSettings> m_nodeToSettings;
+
+    private Map<Node, SubWorkflowBuilder> m_nodeToSubWorkflowBuilder;
 
     private final Set<BehaviorOption> m_behaviorOptions;
 
@@ -220,9 +225,9 @@ public abstract class NodeMigrationRule {
     }
 
     /**
-     * Gets the new settings of the node.
+     * Gets the new model settings of the node.
      *
-     * @param node node the node whose new settings to get.
+     * @param node the node whose new settings to get.
      * @return a {@link NodeSettingsWO} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
@@ -232,18 +237,45 @@ public abstract class NodeMigrationRule {
      * @see #migrate(Node, NodeMatchResult)
      * @see Node#isNew()
      */
-    protected final NodeSettingsWO getNewNodeSettings(final Node node) throws MigrationException {
-        ensureModificationPermission();
-        NodeSettings settings = m_nodeToSettings.get(requireNonNull(node, "node"));
-        if (settings == null) {
-            settings = m_workflow.getNewNodeSettings(node);
-            m_nodeToSettings.put(node, settings);
+    protected final NodeSettingsWO getNewNodeModelSettings(final Node node) throws MigrationException {
+        final NodeSettings nodeSettings = getNodeSettings(node);
+        for (final String key : nodeSettings) {
+            if (Node.CONFIGURATION_KEY_MODEL.equals(key)) {
+                try {
+                    return nodeSettings.getNodeSettings(key);
+                } catch (final InvalidSettingsException settingsException) {
+                    throw new MigrationException(settingsException);
+                }
+            }
         }
-        try {
-            return settings.getNodeSettings("model");
-        } catch (final InvalidSettingsException settingsException) {
-            throw new MigrationException(settingsException);
+        return nodeSettings.addNodeSettings(Node.CONFIGURATION_KEY_MODEL);
+    }
+
+    /**
+     * Gets the new variable settings of the node.
+     *
+     * @param node the node whose new settings to get.
+     * @return a {@link NodeSettingsWO} object.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code node} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or {@code node}
+     *             does not have a new container within the workflow.
+     * @see #migrate(NodeMatchResult)
+     * @see #migrate(Node, NodeMatchResult)
+     * @see Node#isNew()
+     */
+    protected final NodeSettingsWO getNewNodeVariableSettings(final Node node) throws MigrationException {
+        final NodeSettings nodeSettings = getNodeSettings(node);
+        for (final String key : nodeSettings) {
+            if (Node.CONFIGURATION_KEY_VARIABLES.equals(key)) {
+                try {
+                    return nodeSettings.getNodeSettings(key);
+                } catch (final InvalidSettingsException settingsException) {
+                    throw new MigrationException(settingsException);
+                }
+            }
         }
+        return nodeSettings.addNodeSettings(Node.CONFIGURATION_KEY_VARIABLES);
     }
 
     /**
@@ -255,6 +287,36 @@ public abstract class NodeMigrationRule {
      */
     protected abstract Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(Node node,
         NodeMatchResult matchResult);
+
+    /**
+     * Gets a sub-workflow builder for a node.
+     *
+     * @param node the node for which to get a sub-workflow builder. Only <em>new</em> metanodes are supported.
+     * @return a {@link SubWorkflowBuilder} object.
+     * @throws NullPointerException if {@code node} is {@code null}.
+     * @throws IllegalArgumentException if {@code node} is not a {@linkplain Node#isNewMetanode() new metanode} that
+     *             {@linkplain Node#isOriginal() has not existed since the start of the migration process}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(NodeMatchResult)
+     * @see #migrate(Node, NodeMatchResult)
+     * @see Node#isNew()
+     * @see Node#isOriginal()
+     */
+    protected final SubWorkflowBuilder getSubWorkflowBuilder(final Node node) {
+        ensureModificationPermission();
+        if (!requireNonNull(node, "node").isNew() || !node.isNewMetanode()
+            || node.isOriginal() && node.isOriginalMetanode()) {
+            throw new IllegalArgumentException(
+                "Sub-workflow builders are only available for new metanodes. node: " + node);
+        }
+        final Map<Node, SubWorkflowBuilder> nodeToSubWorkflowBuilder = m_nodeToSubWorkflowBuilder;
+        SubWorkflowBuilder builder = nodeToSubWorkflowBuilder.get(node);
+        if (builder == null) {
+            builder = new MetanodeBuilder(this, node);
+            nodeToSubWorkflowBuilder.put(node, builder);
+        }
+        return builder;
+    }
 
     /**
      * Matches a node against this rule.
@@ -287,11 +349,11 @@ public abstract class NodeMigrationRule {
 
     /**
      * Saves the settings of a new node. Usable only with nodes whose settings were obtained via
-     * {@link #getNewNodeSettings(Node)}.
+     * {@link #getNewNodeModelSettings(Node)} or {@link #getNewNodeVariableSettings(Node)}.
      *
      * @param node the node whose new settings to save.
      * @throws IllegalArgumentException if the settings of {@code node} have not been obtained through
-     *             {@link #getNewNodeSettings(Node)} before the call.
+     *             {@link #getNewNodeModelSettings(Node)} or {@link #getNewNodeVariableSettings(Node)} before the call.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
@@ -302,6 +364,17 @@ public abstract class NodeMigrationRule {
                 "The settings of node have not been obtained by calling getNewNodeSettings.");
         }
         m_workflow.saveNewNodeSettings(node, settings);
+    }
+
+    /**
+     * Ensures that modifications are permitted.
+     *
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     */
+    void ensureModificationPermission() {
+        if (m_workflow == null) {
+            throw new UnsupportedOperationException("Modifications are not permitted in this method.");
+        }
     }
 
     /**
@@ -316,6 +389,7 @@ public abstract class NodeMigrationRule {
         try {
             final Map<Node, NodeSettings> nodeToSettings = new HashMap<>();
             m_nodeToSettings = nodeToSettings;
+            m_nodeToSubWorkflowBuilder = new HashMap<>();
             migrate(matchResult);
             if (!m_behaviorOptions.contains(BehaviorOption.DO_NOT_SAVE_NEW_NODE_SETTINGS)) {
                 for (final Map.Entry<Node, NodeSettings> entry : nodeToSettings.entrySet()) {
@@ -325,13 +399,19 @@ public abstract class NodeMigrationRule {
         } finally {
             m_workflow = null;
             m_nodeToSettings = null;
+            m_nodeToSubWorkflowBuilder = null;
         }
     }
 
-    private void ensureModificationPermission() {
-        if (m_workflow == null) {
-            throw new UnsupportedOperationException("Modifications are not permitted in this method.");
+    private NodeSettings getNodeSettings(final Node node) throws MigrationException {
+        ensureModificationPermission();
+        final Map<Node, NodeSettings> nodeToSettings = m_nodeToSettings;
+        NodeSettings settings = nodeToSettings.get(requireNonNull(node, "node"));
+        if (settings == null) {
+            settings = m_workflow.getNewNodeSettings(node);
+            nodeToSettings.put(node, settings);
         }
+        return settings;
     }
 
 }

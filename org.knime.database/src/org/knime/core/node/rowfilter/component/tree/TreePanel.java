@@ -159,6 +159,8 @@ public class TreePanel extends JPanel {
         }
 
         m_panelActions.refreshTreeAndExpandRows();
+
+        m_panelActions.selectRootOfTree();
     }
 
     private JPanel getTreePanel() {

@@ -26,6 +26,7 @@ import org.knime.core.node.rowfilter.OperatorParameters;
 import org.knime.core.node.rowfilter.ValidationResult;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 import org.knime.core.node.rowfilter.model.Operator;
+import org.knime.core.node.rowfilter.validation.MultipleOperandsValidation;
 import org.mockito.Mock;
 
 @SuppressWarnings("javadoc")
@@ -35,13 +36,13 @@ public class DBMultipleOperandsValidationTest extends AbstractMultipleOperandsVa
     private Operator m_operator;
 
     public DBMultipleOperandsValidationTest() {
-        super(new DBMultipleOperandsValidation());
+        super(new MultipleOperandsValidation());
     }
 
     @Test
     public void shouldFail_whenNoValuesProvided() {
         // given
-        final DBMultipleOperandsValidation validation = new DBMultipleOperandsValidation();
+        final MultipleOperandsValidation validation = new MultipleOperandsValidation();
         
         final ColumnSpec columnSpec = new ColumnSpec("string", StringCell.TYPE);
 

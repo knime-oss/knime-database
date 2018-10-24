@@ -61,9 +61,9 @@ import javax.swing.tree.MutableTreeNode;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 
+import org.knime.core.node.rowfilter.component.tree.model.TreeCondition;
 import org.knime.core.node.rowfilter.component.tree.model.TreeElement;
 import org.knime.core.node.rowfilter.component.tree.model.TreeGroup;
-import org.knime.core.node.rowfilter.component.tree.model.TreeCondition;
 import org.knime.core.node.rowfilter.model.AbstractElement;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.model.Group;
@@ -279,6 +279,15 @@ public class TreePanelActions {
         for (int i = 0; i < m_tree.getRowCount(); i++) {
             m_tree.expandRow(i);
         }
+    }
+
+    /**
+     * Select root element of the tree model.
+     */
+    public void selectRootOfTree() {
+        final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
+
+        selectTreeNode((TreeNode)model.getRoot());
     }
 
     private void selectTreeNode(final TreeNode node) {

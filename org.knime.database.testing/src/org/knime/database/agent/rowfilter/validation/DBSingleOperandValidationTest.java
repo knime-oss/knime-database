@@ -34,6 +34,7 @@ import org.knime.core.node.rowfilter.OperatorParameters;
 import org.knime.core.node.rowfilter.ValidationResult;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 import org.knime.core.node.rowfilter.model.Operator;
+import org.knime.core.node.rowfilter.validation.SingleOperandValidation;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -41,7 +42,7 @@ import org.mockito.junit.MockitoRule;
 @SuppressWarnings("javadoc")
 public class DBSingleOperandValidationTest {
 
-    private DBSingleOperandValidation m_validation;
+    private SingleOperandValidation m_validation;
 
     @Mock
     private Operator m_operator;
@@ -51,7 +52,7 @@ public class DBSingleOperandValidationTest {
 
     @Before
     public void setUp() {
-        m_validation = new DBSingleOperandValidation();
+        m_validation = new SingleOperandValidation();
     }
 
     @Test
@@ -264,7 +265,8 @@ public class DBSingleOperandValidationTest {
         // then
         Assert.assertTrue("no errors", result.hasErrors());
         Assert.assertThat(result.getErrors(), Matchers.hasSize(1));
-        Assert.assertThat(result.getErrors().get(0).getError(), Matchers.containsString("convert to local date & time"));
+        Assert.assertThat(result.getErrors().get(0).getError(),
+            Matchers.containsString("convert to local date & time"));
     }
 
     @Test

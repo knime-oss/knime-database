@@ -26,6 +26,7 @@ import org.knime.core.node.rowfilter.OperatorParameters;
 import org.knime.core.node.rowfilter.ValidationResult;
 import org.knime.core.node.rowfilter.model.ColumnSpec;
 import org.knime.core.node.rowfilter.model.Operator;
+import org.knime.core.node.rowfilter.validation.TwoOperandsValidation;
 import org.mockito.Mock;
 
 @SuppressWarnings("javadoc")
@@ -35,13 +36,13 @@ public class DBTwoOperandsValidationTest extends AbstractMultipleOperandsValidat
     private Operator m_operator;
 
     public DBTwoOperandsValidationTest() {
-        super(new DBTwoOperandsValidation());
+        super(new TwoOperandsValidation());
     }
 
     @Test
     public void shouldAllowTwoValuesOnly() {
         // given
-        final DBTwoOperandsValidation validation = new DBTwoOperandsValidation();
+        final TwoOperandsValidation validation = new TwoOperandsValidation();
 
         final ColumnSpec columnSpec = new ColumnSpec("string", StringCell.TYPE);
 

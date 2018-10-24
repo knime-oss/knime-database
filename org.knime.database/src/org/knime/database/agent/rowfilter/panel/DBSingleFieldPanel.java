@@ -48,6 +48,8 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.List;
@@ -94,6 +96,12 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
                 if (event.getKeyChar() == KeyEvent.VK_ENTER) {
                     m_onChangeConsumer.accept(getValues());
                 }
+            }
+        });
+        m_comboBox.getEditor().getEditorComponent().addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(final FocusEvent e) {
+                m_onChangeConsumer.accept(getValues());
             }
         });
         add(m_comboBox);

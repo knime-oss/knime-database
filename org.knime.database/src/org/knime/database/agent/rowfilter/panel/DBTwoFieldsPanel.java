@@ -48,6 +48,8 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.List;
@@ -99,12 +101,21 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
             }
         };
 
+        final FocusAdapter focusAdapter = new FocusAdapter() {
+            @Override
+            public void focusLost(final FocusEvent e) {
+                m_onChangeConsumer.accept(getValues());
+            }
+        };
+
         m_firstComboBox = new DBComboBox(COMBO_BOX_WIDTH);
         m_firstComboBox.getEditor().getEditorComponent().addKeyListener(enterKeyAdapter);
+        m_firstComboBox.getEditor().getEditorComponent().addFocusListener(focusAdapter);
         add(m_firstComboBox);
 
         m_secondComboBox = new DBComboBox(COMBO_BOX_WIDTH);
         m_secondComboBox.getEditor().getEditorComponent().addKeyListener(enterKeyAdapter);
+        m_secondComboBox.getEditor().getEditorComponent().addFocusListener(focusAdapter);
         add(m_secondComboBox);
 
         m_fetchButton = new FetchPossibleValuesButton(() -> m_parameters.getPossibleValuesReader()

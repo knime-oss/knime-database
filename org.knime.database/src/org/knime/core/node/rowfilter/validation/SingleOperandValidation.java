@@ -54,7 +54,7 @@ import org.knime.core.node.rowfilter.OperatorValidation;
 import org.knime.core.node.rowfilter.ValidationResult;
 
 /**
- * Operator validations for the single value operator input.
+ * Operator validation function for the single value operator input.
  *
  * @author Viktor Buria
  */

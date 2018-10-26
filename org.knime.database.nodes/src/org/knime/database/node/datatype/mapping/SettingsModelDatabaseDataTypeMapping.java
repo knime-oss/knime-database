@@ -74,19 +74,10 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
  */
 public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeMapping<SQLType> {
 
-    /**
-     *
-     */
     private static final String DB_TYPE = "DBType";
 
-    /**
-     *
-     */
     private static final String TYPE_SETTINGS = "Type settings";
 
-    /**
-     *
-     */
     private static final String DB_SETTINGS = "DB settings";
 
     private static final String COLUMN_NAME_EXTERNAL_TYPE = "Database Type";
@@ -130,10 +121,11 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
     @Override
     protected void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        NodeSettingsRO nodeSettings;
+        final NodeSettingsRO nodeSettings;
         try {
             nodeSettings = settings.getNodeSettings(DB_SETTINGS);
-            Optional<DBType> dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
+            final Optional<DBType> dbType =
+                    DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
             m_dbType = dbType.orElseGet(null);
             final NodeSettingsRO typeSettings = settings.getNodeSettings(TYPE_SETTINGS);
             super.loadSettingsForDialog(typeSettings, specs);
@@ -145,7 +137,8 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         final NodeSettingsRO nodeSettings = settings.getNodeSettings(DB_SETTINGS);
-        Optional<DBType> dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
+        final Optional<DBType> dbType =
+                DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
         m_dbType = dbType.orElseGet(null);
         final NodeSettingsRO typeSettings = settings.getNodeSettings(TYPE_SETTINGS);
         super.loadSettingsForModel(typeSettings);

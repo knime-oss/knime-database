@@ -68,7 +68,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param parameter {@link DBParameter} that need to be in sync with the {@link ProductionPath}s
      */
     public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter<DBDestination, DBSource>[] parameter) {
+        final ResultSet resultSet, final ProductionPath[] paths,
+        final DBParameter<DBDestination, DBSource>[] parameter) {
         this(dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
     }
 
@@ -83,8 +84,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
     public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter<DBDestination, DBSource>[] parameters,
-        final long rowIndex) {
+        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter<DBDestination,
+        DBSource>[] parameters, final long rowIndex) {
         m_knimeTableSpec = dataTableSpec;
         m_dbTableSpec = dbTableSpec;
         m_dbSource = new DBSource(resultSet);

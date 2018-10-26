@@ -63,7 +63,7 @@ import org.knime.core.data.convert.map.SimpleCellValueProducerFactory;
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class DBCellValueProducerFactory<T, D extends DBDestination, S extends DBSource>
-    extends SimpleCellValueProducerFactory<S, SQLType, T, DBParameter<D,S>> {
+    extends SimpleCellValueProducerFactory<S, SQLType, T, DBParameter<D, S>> {
 
     /**
      * Constructs a {@link DBCellValueProducerFactory}.

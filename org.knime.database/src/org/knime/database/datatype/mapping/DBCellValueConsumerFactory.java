@@ -63,7 +63,7 @@ import org.knime.core.data.convert.map.SimpleCellValueConsumerFactory;
  * @param <S> DBSource implementation
  */
 public class DBCellValueConsumerFactory<T, D extends DBDestination, S extends DBSource>
-    extends SimpleCellValueConsumerFactory<D, T, SQLType, DBParameter<D,S>> {
+    extends SimpleCellValueConsumerFactory<D, T, SQLType, DBParameter<D, S>> {
 
     /**
      * Constructs a {@link DBCellValueConsumerFactory}.

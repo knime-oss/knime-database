@@ -134,11 +134,10 @@ public class DatabasePlugin extends Plugin {
         final ConsumerRegistry<SQLType, DBDestination> reg =
                 MappingFramework.forDestinationType(DBDestination.class);
         reg.unregisterAllConsumers();
-
         //the following types are in the same order as the JDBCType values
         reg.register(new DBCellValueConsumerFactory<>(Boolean.class, JDBCType.BIT, (ps, colIdx, v) -> {
-            ps.setBoolean(colIdx, v);}));
-
+            ps.setBoolean(colIdx, v);
+        }));
         reg.register(new DBCellValueConsumerFactory<>(Integer.class, JDBCType.TINYINT, (ps, colIdx, v) -> {
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
             ps.setByte(colIdx, v.byteValue());
@@ -148,13 +147,11 @@ public class DatabasePlugin extends Plugin {
             ps.setShort(colIdx, v.shortValue());
         }));
         reg.register(new DBCellValueConsumerFactory<>(Integer.class, JDBCType.INTEGER, (ps, colIdx, v) -> {
-                ps.setInt(colIdx, v);
-            }));
+            ps.setInt(colIdx, v);
+        }));
         reg.register(new DBCellValueConsumerFactory<>(Long.class, JDBCType.BIGINT, (ps, colIdx, v) -> {
             ps.setLong(colIdx, v);
         }));
-
-
         reg.register(new DBCellValueConsumerFactory<>(Double.class, JDBCType.FLOAT, (ps, colIdx, v) -> {
             //Java doc: The recommended Java mapping for the FLOAT type is as a Java double.
             ps.setDouble(colIdx, v);
@@ -164,29 +161,28 @@ public class DatabasePlugin extends Plugin {
             ps.setFloat(colIdx, v.floatValue());
         }));
         reg.register(new DBCellValueConsumerFactory<>(Double.class, JDBCType.DOUBLE, (ps, colIdx, v) -> {
-                ps.setDouble(colIdx, v);
-            }));
+            ps.setDouble(colIdx, v);
+        }));
         reg.register(new DBCellValueConsumerFactory<>(Double.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
-                ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
-            }));
+            ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
+        }));
 //        reg.register(new DBCellValueConsumerFactory<>(Long.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
 //            ps.setLong(colIdx, v);
 //        }));reg.register(new DBCellValueConsumerFactory<>(Integer.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
 //            ps.setInt(colIdx, v);
 //        }));
         reg.register(new DBCellValueConsumerFactory<>(Double.class, JDBCType.DECIMAL, (ps, colIdx, v) -> {
-                ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
-            }));
-
-
+            ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
+        }));
         reg.register(new DBCellValueConsumerFactory<>(String.class, JDBCType.CHAR, (ps, colIdx, v) -> {
-            ps.setString(colIdx, v);}));
+            ps.setString(colIdx, v);
+        }));
         reg.register(new DBCellValueConsumerFactory<>(String.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
-            ps.setString(colIdx, v);}));
+            ps.setString(colIdx, v);
+        }));
         reg.register(new DBCellValueConsumerFactory<>(String.class, JDBCType.LONGVARCHAR, (ps, colIdx, v) -> {
-            ps.setString(colIdx, v);}));
-
-
+            ps.setString(colIdx, v);
+        }));
         reg.register(new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.DATE, (ps, colIdx, v) -> {
             //use fixed calendar object to prevent unwanted time conversion
             ps.setDate(colIdx, Date.valueOf(v), CALENDAR);
@@ -208,8 +204,6 @@ public class DatabasePlugin extends Plugin {
             //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
             //ps.setObject(colIdx, v, JDBCType.TIMESTAMP);
         }));
-
-
         reg.register(new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BINARY, (ps, colIdx, v) -> {
             ps.setBytes(colIdx, IOUtils.toByteArray(v));
         }));
@@ -219,16 +213,12 @@ public class DatabasePlugin extends Plugin {
         reg.register(new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.LONGVARBINARY, (ps, colIdx, v) -> {
             ps.setBinaryStream(colIdx, v);
         }));
-
-
         //NULL
         //OTHER
         //JAVA_OBJECT
         //DISTINCT
         //STRUCT
         //ARRAY
-
-
         reg.register(new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BLOB, (ps, colIdx, v) -> {
             //https://docs.oracle.com/javase/tutorial/jdbc/basics/blob.html
             final Blob blob = ps.getConnection().createBlob();
@@ -246,17 +236,12 @@ public class DatabasePlugin extends Plugin {
                 ps.setClob(colIdx, clob);
             }
         }));
-
-
         //REF
         //DATALINK
-
         reg.register(new DBCellValueConsumerFactory<>(Boolean.class, JDBCType.BOOLEAN, (ps, colIdx, v) -> {
             ps.setBoolean(colIdx, v);
         }));
-
         //ROWID
-
         //National Character Unicode variable-length character strings
         reg.register(new DBCellValueConsumerFactory<>(String.class, JDBCType.NCHAR, (ps, colIdx, v) -> {
             ps.setNString(colIdx, v);
@@ -275,22 +260,19 @@ public class DatabasePlugin extends Plugin {
                 ps.setNClob(colIdx, clob);
             }
         }));
-
-
         reg.register(new DBCellValueConsumerFactory<>(Document.class, JDBCType.SQLXML, (ps, colIdx, v) -> {
             //https://docs.oracle.com/javase/tutorial/jdbc/basics/sqlxml.html
             final SQLXML xml = ps.getConnection().createSQLXML();
             xml.setString(v.toString());
             ps.setSQLXML(colIdx, xml);
         }));
-
         //REF_CURSOR
-
         //TIME_WITH_TIMEZONE
         reg.register(new DBCellValueConsumerFactory<>(ZonedDateTime.class, JDBCType.TIMESTAMP_WITH_TIMEZONE,
-                (ps, colIdx, v) -> {
-            ps.setObject(colIdx, v.toOffsetDateTime(), JDBCType.TIMESTAMP_WITH_TIMEZONE);
-        }));
+            (ps, colIdx, v) -> {
+                ps.setObject(colIdx, v.toOffsetDateTime(), JDBCType.TIMESTAMP_WITH_TIMEZONE);
+            }
+        ));
     }
 
     private static void registerProducers() {
@@ -298,13 +280,10 @@ public class DatabasePlugin extends Plugin {
         // Register the specific producers
         final ProducerRegistry<SQLType, DBSource> reg = MappingFramework.forSourceType(DBSource.class);
         reg.unregisterAllProducers();
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BIT, Boolean.class, (rs, columnIndex) -> {
             final boolean value = rs.getBoolean(columnIndex);
             return rs.wasNull() ? null : value;
         }));
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TINYINT, Integer.class, (rs, columnIndex) -> {
             final int value = rs.getByte(columnIndex);
             return rs.wasNull() ? null : value;
@@ -321,8 +300,6 @@ public class DatabasePlugin extends Plugin {
             final long value = rs.getLong(columnIndex);
             return rs.wasNull() ? null : value;
         }));
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.FLOAT, Double.class, (rs, columnIndex) -> {
             final double value = rs.getDouble(columnIndex);
             return rs.wasNull() ? null : value;
@@ -353,8 +330,6 @@ public class DatabasePlugin extends Plugin {
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
             return value == null ? null : value.doubleValue();
         }));
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.CHAR, String.class, (rs, columnIndex) -> {
             return rs.getString(columnIndex);
         }));
@@ -362,12 +337,10 @@ public class DatabasePlugin extends Plugin {
             return rs.getString(columnIndex);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGVARCHAR, String.class, (rs, columnIndex) -> {
-            try (final Reader stream = rs.getCharacterStream(columnIndex)){
+            try (Reader stream = rs.getCharacterStream(columnIndex)) {
                 return IOUtils.toString(stream);
             }
         }));
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.DATE, LocalDate.class, (rs, columnIndex) -> {
             //use fixed calendar object to prevent unwanted time conversion
             final Date value = rs.getDate(columnIndex, CALENDAR);
@@ -392,8 +365,6 @@ public class DatabasePlugin extends Plugin {
             //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
             //return rs.getObject(columnIndex, LocalDateTime.class);
         }));
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BINARY, InputStream.class, (rs, columnIndex) -> {
             final byte[] bytes = rs.getBytes(columnIndex);
             return rs.wasNull() ? null : new ByteArrayInputStream(bytes);
@@ -406,15 +377,12 @@ public class DatabasePlugin extends Plugin {
             final InputStream value = rs.getBinaryStream(columnIndex);
             return rs.wasNull() ? null : value;
         }));
-
-
         //NULL
         //OTHER
         //JAVA_OBJECT
         //DISTINCT
         //STRUCT
         //ARRAY
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BLOB, InputStream.class, (rs, columnIndex) -> {
             final Blob blob = rs.getBlob(columnIndex);
             return blob == null ? null : blob.getBinaryStream();
@@ -428,20 +396,13 @@ public class DatabasePlugin extends Plugin {
                 return IOUtils.toString(stream);
             }
         }));
-
-
         //REF
         //DATALINK
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BOOLEAN, Boolean.class, (rs, columnIndex) -> {
-                final boolean value = rs.getBoolean(columnIndex);
-                return rs.wasNull() ? null : value;
-            }));
-
+            final boolean value = rs.getBoolean(columnIndex);
+            return rs.wasNull() ? null : value;
+        }));
         //ROWID
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NCHAR, String.class, (rs, columnIndex) -> {
             return rs.getNString(columnIndex);
         }));
@@ -449,7 +410,7 @@ public class DatabasePlugin extends Plugin {
             return rs.getNString(columnIndex);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGNVARCHAR, String.class, (rs, columnIndex) -> {
-            try (final Reader stream = rs.getNCharacterStream(columnIndex)){
+            try (Reader stream = rs.getNCharacterStream(columnIndex)) {
                 return stream == null ? null : IOUtils.toString(stream);
             }
         }));
@@ -462,28 +423,28 @@ public class DatabasePlugin extends Plugin {
                 return IOUtils.toString(stream);
             }
         }));
-
-
         reg.register(new DBCellValueProducerFactory<>(JDBCType.SQLXML, Document.class, (rs, columnIndex) -> {
             final SQLXML xml = rs.getSQLXML(columnIndex);
             if (xml == null) {
                 return null;
             }
-            try(InputStream binaryStream = xml.getBinaryStream()){
+            try (InputStream binaryStream = xml.getBinaryStream()) {
                 final DocumentBuilder parser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
                 return parser.parse(binaryStream);
             }
         }));
-
         //REF_CURSOR
-//        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME_WITH_TIMEZONE, ZonedTime.class, (rs, columnIndex) -> {
+//        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME_WITH_TIMEZONE, ZonedTime.class,
+//            (rs, columnIndex) -> {
 //            final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
 //            return odt == null ? null : odt.toZonedDateTime().;
 //        }));
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTime.class, (rs, columnIndex) -> {
-            final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
-            return odt == null ? null : odt.toZonedDateTime();
-        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTime.class,
+            (rs, columnIndex) -> {
+                final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
+                return odt == null ? null : odt.toZonedDateTime();
+            }
+        ));
     }
 
     /**

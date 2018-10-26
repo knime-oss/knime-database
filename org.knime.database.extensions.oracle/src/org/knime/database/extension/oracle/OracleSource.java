@@ -53,6 +53,7 @@ import java.sql.ResultSet;
 import org.knime.database.datatype.mapping.DBSource;
 
 /**
+ * Oracle database source where to read cell values from.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
@@ -60,7 +61,9 @@ public class OracleSource extends DBSource {
 
 
     /**
-     * Constructor
+     * Constructs a {@link OracleSource}.
+     *
+     * @param rs the {@link ResultSet} to read from the db
      */
     public OracleSource(final ResultSet rs) {
         super(rs);

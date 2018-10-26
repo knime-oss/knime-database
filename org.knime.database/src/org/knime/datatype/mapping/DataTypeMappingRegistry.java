@@ -216,10 +216,10 @@ public abstract class DataTypeMappingRegistry<X, S extends Source<X>, D extends 
         final List<ConsumptionPath> consumptionPaths = m_consumerRegistry.getAvailableConsumptionPaths(knimeType);
         final Set<Pair<Class<?>, Object>> pairs = new HashSet<>();
         final Set<ConsumptionPath> uniqueConsumptionPaths =  consumptionPaths.stream().filter(p -> {
-                final Pair<Class<?>, Object> pair = new Pair<>(p.getConverterFactory().getDestinationType(),
-                    p.getConsumerFactory().getDestinationType());
-                return !pairs.add(pair);
-            }).collect(Collectors.toSet());
+            final Pair<Class<?>, Object> pair = new Pair<>(p.getConverterFactory().getDestinationType(),
+                p.getConsumerFactory().getDestinationType());
+            return !pairs.add(pair);
+        }).collect(Collectors.toSet());
         return Collections.unmodifiableCollection(uniqueConsumptionPaths);
     }
 
@@ -294,10 +294,10 @@ public abstract class DataTypeMappingRegistry<X, S extends Source<X>, D extends 
         final List<ProductionPath> productionPaths = m_producerRegistry.getAvailableProductionPaths(externalType);
         final Set<Pair<Class<?>, Object>> pairs = new HashSet<>();
         final Set<ProductionPath> uniqueProductionPaths =  productionPaths.stream().filter(p -> {
-                final Pair<Class<?>, Object> pair = new Pair<>(p.getConverterFactory().getSourceType(),
-                    p.getProducerFactory().getSourceType());
-                return !pairs.add(pair);
-            }).collect(Collectors.toSet());
+            final Pair<Class<?>, Object> pair = new Pair<>(p.getConverterFactory().getSourceType(),
+                p.getProducerFactory().getSourceType());
+            return !pairs.add(pair);
+        }).collect(Collectors.toSet());
         return Collections.unmodifiableCollection(uniqueProductionPaths);
     }
 

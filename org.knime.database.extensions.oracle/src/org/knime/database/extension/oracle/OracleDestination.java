@@ -53,13 +53,16 @@ import java.sql.PreparedStatement;
 import org.knime.database.datatype.mapping.DBDestination;
 
 /**
+ * Oracle database destination where to write cell values to.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class OracleDestination extends DBDestination {
 
     /**
-     * @param ps
+     * Constructs a {@link OracleDestination}.
+     *
+     *  @param ps the {@link PreparedStatement} to write to the db
      */
     public OracleDestination(final PreparedStatement ps) {
         super(ps);

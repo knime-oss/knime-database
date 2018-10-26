@@ -43,81 +43,73 @@ public class DBQueryInjectorNodeModelTest extends DBNodeModelTest<DBQueryInjecto
         createNodeWithInputPorts();
 
         // when
-        final PortObjectSpec[] portObjectSpec =
-            connectToInPorts(new PortObjectSpec[]{getSessionPortObjectSpec(), FlowVariablePortObjectSpec.INSTANCE});
+        final PortObjectSpec[] portObjectSpec = connectToInPorts(
+            new PortObjectSpec[]{createDBSessionPortObjectSpec(), FlowVariablePortObjectSpec.INSTANCE});
 
         // then
         assertThat(portObjectSpec, Matchers.arrayWithSize(1));
         assertThat(portObjectSpec[0], nullValue());
     }
-    
+
     @Test
     public void canConfigureNode() throws Throwable {
         // given
         canConnectToInPort();
-        final DBSessionPortObjectSpec sessionPortObjectSpec = getSessionPortObjectSpec();
+        final DBSessionPortObjectSpec sessionPortObjectSpec = createDBSessionPortObjectSpec();
         final NodeSettings settings = new NodeSettings("node_settings");
         addFlowVariable(sessionPortObjectSpec.getDBSession().getDialect());
         openConfigureDialog(settings);
 
         // when
         updateDialogSettings(settings);
-        final PortObjectSpec[] portObjectSpec =
-                closeConfiureDialog(settings, new PortObjectSpec[]{sessionPortObjectSpec, FlowVariablePortObjectSpec.INSTANCE});
-        
+        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings,
+            new PortObjectSpec[]{sessionPortObjectSpec, FlowVariablePortObjectSpec.INSTANCE});
+
         // then
         assertThat(portObjectSpec, Matchers.arrayWithSize(1));
         assertThat(portObjectSpec[0], nullValue());
     }
-    
+
     @Test
     public void canExecuteNode() throws Throwable {
         // given
         canConfigureNode();
-        final DBSessionPortObject sessionPortObject = getSessionPortObject();
+        final DBSessionPortObject sessionPortObject = createDBSessionPortObject();
         final DBSession session = sessionPortObject.getDBSession();
-        
-        DBHelper.execute(String.format("CREATE TABLE %s (userid INTEGER, username varchar(20))", 
+
+        DBHelper.execute(String.format("CREATE TABLE %s (userid INTEGER, username varchar(20))",
             session.getDialect().createFullName("", "user_table")));
         assertTrue(DBHelper.hasDbTable("user_table"));
-        
+
         // when
         final PortObject[] portObjects =
             executeNode(new PortObject[]{sessionPortObject, FlowVariablePortObject.INSTANCE});
-        
+
         // then
         assertThat(portObjects, Matchers.arrayWithSize(1));
-        assertThat(portObjects[0],  Matchers.instanceOf(DBDataPortObject.class));
-        
+        assertThat(portObjects[0], Matchers.instanceOf(DBDataPortObject.class));
+
         DBDataPortObject dbPortObject = (DBDataPortObject)portObjects[0];
         assertThat(dbPortObject.getData().getQuery().getQuery(), is(createQuery(session.getDialect())));
-        
+
     }
 
-    private void updateDialogSettings(final NodeSettings settings) {
+    private static void updateDialogSettings(final NodeSettings settings) {
         settings.addString(DBQueryInjectorNodeModel.CFG_FLOW_VAR, "sql");
     }
 
-    private DBSessionPortObjectSpec getSessionPortObjectSpec() {
-        return new DBSessionPortObjectSpec(getSessionID());
-    }
-    
-    private DBSessionPortObject getSessionPortObject() {
-        return new DBSessionPortObject(getSessionID());
-    }
-    
     private void addFlowVariable(final DBSQLDialect dialect) throws Exception {
         NodeModel nm = getNodeModel();
-        try { 
+        try {
             Field flowObjectField = NodeModel.class.getDeclaredField("m_flowObjectStack");
             flowObjectField.setAccessible(true);
             FlowObjectStack stack = (FlowObjectStack)flowObjectField.get(nm);
             stack.push(new FlowVariable("sql", createQuery(dialect)));
         } catch (NoSuchFieldException | SecurityException e) {
             throw new Exception("Unable to add flow variable", e);
-        } 
+        }
     }
-    
+
     private static String createQuery(final DBSQLDialect dialect) {
         return SELECT_FROM_TESTTABLE + dialect.createFullName("", "user_table");
     }

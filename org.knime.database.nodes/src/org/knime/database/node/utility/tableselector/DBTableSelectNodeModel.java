@@ -71,7 +71,6 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.util.DBNodeModelHelper;
-import org.knime.database.port.AbstractDBSessionPortObject;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -142,7 +141,7 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
         final DBSession session = sessionSpec.getDBSession();
 
         return new PortObjectSpec[]{
-            DBDataPortObjectSpec.create(session.getID(), () -> createDBDataObject(new ExecutionMonitor(), session))};
+            DBDataPortObjectSpec.create(sessionSpec, () -> createDBDataObject(new ExecutionMonitor(), session))};
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
@@ -171,10 +170,10 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
 
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final AbstractDBSessionPortObject sessionPortObject = (AbstractDBSessionPortObject)inObjects[0];
-        final DBSession session = sessionPortObject.getDBSession();
+        final DBSessionPortObject portObject = (DBSessionPortObject)inObjects[0];
+        final DBSession session = portObject.getDBSession();
         final DBDataObject data = createDBDataObject(exec, session);
-        return new PortObject[]{new DBDataPortObject(session.getID(), data)};
+        return new PortObject[]{new DBDataPortObject(portObject, data)};
     }
 
     @Override

@@ -43,8 +43,6 @@ import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.node.testing.framework.helper.SettingsHelper;
-import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
@@ -73,7 +71,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -91,8 +89,8 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
             new String[]{"USERID"});
 
         //when
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings,
-            new PortObjectSpec[]{getDataTableSpec(), new DBSessionPortObjectSpec(getSessionID())});
+        final PortObjectSpec[] portObjectSpec =
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -123,7 +121,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
+            executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
 
         // then
         assertThat(portObjects, arrayWithSize(2));

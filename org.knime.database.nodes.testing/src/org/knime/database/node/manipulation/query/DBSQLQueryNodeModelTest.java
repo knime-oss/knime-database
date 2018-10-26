@@ -96,7 +96,7 @@ public class DBSQLQueryNodeModelTest extends DBNodeModelTest<DBSQLQueryNodeModel
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         assertThat(portObjects, arrayWithSize(1));
@@ -109,7 +109,7 @@ public class DBSQLQueryNodeModelTest extends DBNodeModelTest<DBSQLQueryNodeModel
     }
 
     private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

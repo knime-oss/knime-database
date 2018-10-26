@@ -101,7 +101,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();
@@ -121,7 +121,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();
@@ -147,7 +147,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
             .with("$USERID", IntCell.TYPE, JDBCType.INTEGER).with("$USERNAME", StringCell.TYPE, JDBCType.VARCHAR)
             .build();
 
-        final DBDataPortObject portObject = new DBDataPortObject(getSessionID(), dataObject);
+        final DBDataPortObject portObject = createDBDataPortObject(dataObject);
 
         final DBDataPortObjectSpec portSpec = portObject.getSpec();
 
@@ -194,7 +194,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

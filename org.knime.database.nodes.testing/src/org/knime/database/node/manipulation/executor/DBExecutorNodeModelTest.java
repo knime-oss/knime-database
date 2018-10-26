@@ -34,8 +34,6 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
-import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
  *
@@ -58,7 +56,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         registerDBSession();
         createNodeWithInputPorts();
 
-        connectToInPorts(new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
+        connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
         final NodeSettings settings = new NodeSettings("node_settings");
         setSettings(settings, true,
@@ -66,7 +64,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
                 + "contactname varchar(20), country varchar(20))! \n " + "insert into CUSTOMER values(1,'a','a','b')!",
             "!");
 
-        final PortObjectSpec[] inPortSpecs = new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())};
+        final PortObjectSpec[] inPortSpecs = new PortObjectSpec[]{createDBSessionPortObjectSpec()};
 
         // when
         final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, inPortSpecs);
@@ -80,7 +78,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         // given
         canConfigureNode();
 
-        final PortObject[] inPorts = new PortObject[]{new DBSessionPortObject(getSessionID())};
+        final PortObject[] inPorts = new PortObject[]{createDBSessionPortObject()};
 
         // when
         final PortObject[] portObjects = executeNode(inPorts);
@@ -100,12 +98,12 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         registerDBSession();
         createNodeWithInputPorts();
 
-        connectToInPorts(new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
+        connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
         final NodeSettings settings = new NodeSettings("node_settings");
         setSettings(settings, multiLine, statement, separator);
 
-        closeConfiureDialog(settings, new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
+        closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
     }
 
     @Test
@@ -117,7 +115,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         m_thrown.expectMessage("Syntax error in SQL statement");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
+        executeNode(new PortObject[]{createDBSessionPortObject()});
     }
 
     @Test
@@ -126,7 +124,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         configureSettings(true, "create table B(id int)! insert into b values(1)", "!");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
+        executeNode(new PortObject[]{createDBSessionPortObject()});
 
         final Object[][] dbResult = DBHelper.executeQuery("SELECT * FROM B");
         assertThat(dbResult, arrayWithSize(1));
@@ -139,7 +137,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         configureSettings(true, "\n! \ncreate table B(id int)! insert into b values(1) \n", "!");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
+        executeNode(new PortObject[]{createDBSessionPortObject()});
 
         final Object[][] dbResult = DBHelper.executeQuery("SELECT * FROM B");
         assertThat(dbResult, arrayWithSize(1));
@@ -152,7 +150,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         configureSettings(true, "\n!\n \ncreate table B(id int)!\n insert into b values(1) \n", "!\n");
 
         // when
-        executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
+        executeNode(new PortObject[]{createDBSessionPortObject()});
 
         final Object[][] dbResult = DBHelper.executeQuery("SELECT * FROM B");
         assertThat(dbResult, arrayWithSize(1));

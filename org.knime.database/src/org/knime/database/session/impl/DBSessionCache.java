@@ -98,6 +98,20 @@ public final class DBSessionCache {
     }
 
     /**
+     * Returns the {@link DBSession} for the given id or throw an {@link IllegalStateException} if session is not
+     * available.
+     *
+     * @param sessionID the unique {@link DBSessionID} that is returned by the {@link DBSessionInformation#getID()}
+     *            method.
+     * @return the {@link DBSession} object
+     * @throws IllegalStateException if database session is not available
+     */
+    public DBSession find(final DBSessionID sessionID) throws IllegalStateException {
+        return get(sessionID).orElseThrow(
+            () -> new IllegalStateException("DBSession with ID: " + sessionID + " not found in DBSessionCache"));
+    }
+
+    /**
      * This method returns an existing {@link DBSession} or creates a new {@link DBSession} that matches the given
      * {@link DBSessionInformation}.
      *

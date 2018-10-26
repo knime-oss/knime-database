@@ -103,8 +103,7 @@ public class DBBinnerAutoNodeModelTest extends DBNodeModelTest<DBBinnerAutoNodeM
         canConfigureNode();
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final SQLQuery binnerQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();
@@ -120,7 +119,7 @@ public class DBBinnerAutoNodeModelTest extends DBNodeModelTest<DBBinnerAutoNodeM
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

@@ -114,7 +114,7 @@ public class DBBinnerApplyNodeModelTest extends DBNodeModelTest<DBBinnerApplyNod
 
         // when
         final PortObject[] portObjects = executeNode(
-            new PortObject[]{createPMMLPostObject(), new DBDataPortObject(getSessionID(), getDBDataObject())});
+            new PortObject[]{createPMMLPostObject(), createDBDataPortObject(getDBDataObject())});
 
         // then
         final SQLQuery binnerQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();
@@ -143,7 +143,7 @@ public class DBBinnerApplyNodeModelTest extends DBNodeModelTest<DBBinnerApplyNod
         return outPMMLPortObject;
     }
 
-    public static DataTableSpec createNewDataTableSpec(final DataTableSpec dataTableSpec,
+    private static DataTableSpec createNewDataTableSpec(final DataTableSpec dataTableSpec,
         final Map<String, String> columnToAppend) {
         final List<DataColumnSpec> origDataColumnSpecs = new LinkedList<>();
         for (int i = 0; i < dataTableSpec.getNumColumns(); i++) {
@@ -157,9 +157,7 @@ public class DBBinnerApplyNodeModelTest extends DBNodeModelTest<DBBinnerApplyNod
             }
         }
         origDataColumnSpecs.addAll(addDataColumnSpecs);
-        final DataTableSpec newDataTableSpec =
-            new DataTableSpec(origDataColumnSpecs.toArray(new DataColumnSpec[origDataColumnSpecs.size()]));
-        return newDataTableSpec;
+        return new DataTableSpec(origDataColumnSpecs.toArray(new DataColumnSpec[0]));
     }
 
     private static Map<String, Bin[]> getColumnToBins() {
@@ -183,7 +181,7 @@ public class DBBinnerApplyNodeModelTest extends DBNodeModelTest<DBBinnerApplyNod
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

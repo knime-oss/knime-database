@@ -24,8 +24,6 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
-import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
@@ -61,7 +59,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         typeMappingSettingsModel.saveSettingsTo(settings);
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, "SELECT * FROM PUBLIC.USER_TABLE");
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
+            closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -85,7 +83,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         m_thrown.expectMessage("Please enter a SQL statement");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{new DBSessionPortObjectSpec(getSessionID())});
+        closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
     }
 
@@ -96,7 +94,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         DBHelper.execute("insert into user_table values (1, 'John');");
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBSessionPortObject()});
 
         // then
         assertThat(portObjects, arrayWithSize(1));

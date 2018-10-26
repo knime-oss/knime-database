@@ -171,8 +171,8 @@ final class DBPartitionNodeModel extends DBNodeModel {
 
         final DBDataObject otherPartitionData = metadataReaderAgent.getDBDataObject(exec, otherPartition);
 
-        return new PortObject[]{new DBDataPortObject(session.getID(), samplingData),
-            new DBDataPortObject(session.getID(), otherPartitionData)};
+        return new PortObject[]{new DBDataPortObject(portObject, samplingData),
+            new DBDataPortObject(portObject, otherPartitionData)};
 
     }
 

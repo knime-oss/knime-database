@@ -105,7 +105,7 @@ public class DBPartitionNodeModelTest extends DBNodeModelTest<DBPartitionNodeMod
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -133,7 +133,7 @@ public class DBPartitionNodeModelTest extends DBNodeModelTest<DBPartitionNodeMod
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

@@ -95,7 +95,7 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDataPortObject extends AbstractDBSessionPortObject implements PortObject {
+public class DBDataPortObject extends AbstractDBPortObject implements PortObject {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDataPortObject.class);
 
@@ -127,8 +127,10 @@ public class DBDataPortObject extends AbstractDBSessionPortObject implements Por
         @Override
         public DBDataPortObject loadPortObject(final PortObjectZipInputStream in, final PortObjectSpec spec,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
+
             final DBDataPortObjectSpec dbSpec = (DBDataPortObjectSpec)spec;
-            return new DBDataPortObject(dbSpec.getSessionID(), dbSpec.getData());
+
+            return new DBDataPortObject(dbSpec, dbSpec.getData());
         }
     }
 
@@ -137,11 +139,26 @@ public class DBDataPortObject extends AbstractDBSessionPortObject implements Por
     /**
      * Constructs a {@link DBDataPortObject}.
      *
+     * @param portObject the {@link DBPortObject} object to copy all fields except data
+     * @param data the {@link DBDataObject} object
+     */
+    public DBDataPortObject(final DBPortObject portObject, final DBDataObject data) {
+        this(Objects.requireNonNull(portObject, "portObject").getSessionID(),
+            portObject.getKnimeToExternalTypeMapping(), portObject.getExternalToKnimeTypeMapping(), data);
+    }
+
+    /**
+     * Constructs a {@link DBDataPortObject}.
+     *
      * @param sessionID {@link DBSessionID}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param data {@link DBDataObject}
      */
-    public DBDataPortObject(final DBSessionID sessionID, final DBDataObject data) {
-        super(sessionID);
+    public DBDataPortObject(final DBSessionID sessionID, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBDataObject data) {
+        super(sessionID, knimeToExternal, externalToKnime);
+
         m_data = Objects.requireNonNull(data, "data");
     }
 
@@ -161,7 +178,7 @@ public class DBDataPortObject extends AbstractDBSessionPortObject implements Por
 
     @Override
     public DBDataPortObjectSpec getSpec() {
-        return new DBDataPortObjectSpec(getSessionID(), getData());
+        return new DBDataPortObjectSpec(this, getData());
     }
 
     @Override
@@ -272,11 +289,11 @@ public class DBDataPortObject extends AbstractDBSessionPortObject implements Por
                 return container.getTable();
             };
 
-            // FIXME (AP-10101): Would the user configuration be better?
+            // FIXME (AP-10101/AP-10500): Would the user configuration be better?
             final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
                 DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
             final SQLQuery limitQuery =
-                    dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
+                dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
             return reader.read(function, new ExecutionMonitor(), limitQuery, dataTypeMappingConfiguration);
 
         } catch (Throwable t) {

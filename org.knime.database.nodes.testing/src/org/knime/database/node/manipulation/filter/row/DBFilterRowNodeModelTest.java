@@ -94,8 +94,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         DBHelper.execute("INSERT INTO USER_TABLE VALUES(3 , 'c')");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final SQLQuery filteredQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();
@@ -158,7 +157,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

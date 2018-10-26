@@ -49,27 +49,24 @@
 package org.knime.database.port;
 
 import java.io.IOException;
-import java.util.zip.ZipEntry;
+import java.sql.SQLType;
 
 import javax.swing.JComponent;
 
-import org.knime.core.data.util.NonClosableInputStream;
-import org.knime.core.data.util.NonClosableOutputStream;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.ModelContent;
-import org.knime.core.node.ModelContentRO;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * {@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database.
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject implements PortObjectSpec {
+public class DBSessionPortObjectSpec extends AbstractDBPortObject implements PortObjectSpec {
 
     /**
      * A serializer for {@link DBSessionPortObjectSpec}s.
@@ -78,33 +75,26 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
      * @noreference This class is not intended to be referenced by clients.
      */
     public static class Serializer extends PortObjectSpecSerializer<DBSessionPortObjectSpec> {
-        private static final String ZIP_ENTRY = "DBSessionInfo";
 
-        @SuppressWarnings("resource")
         @Override
         public DBSessionPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in) throws IOException {
-            final ZipEntry ze = in.getNextEntry();
-            if (!ze.getName().equals(ZIP_ENTRY)) {
-                throw new IOException(String.format("Key \"%s\" does not match expected zip entry name", ze.getName()));
-            }
-            final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
-            final DBSessionID sessionID;
-            try {
-                sessionID = DBSessionID.fromConfigRO(model);
-                return new DBSessionPortObjectSpec(sessionID);
-            } catch (InvalidSettingsException e) {
-                throw new IOException(e);
-            }
+            return DBPortSerializer.loadPortObject(in, (model, inputMapping, outputMapping) -> {
+                try {
+                    final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
+
+                    return new DBSessionPortObjectSpec(sessionID, inputMapping, outputMapping);
+                } catch (InvalidSettingsException e) {
+                    throw new IOException(e);
+                }
+            });
         }
 
-        @SuppressWarnings("resource")
         @Override
         public void savePortObjectSpec(final DBSessionPortObjectSpec portObjectSpec,
             final PortObjectSpecZipOutputStream out) throws IOException {
-            final ModelContent model = new ModelContent("DBSession");
-            portObjectSpec.getSessionID().saveToConfigWO(model);
-            out.putNextEntry(new ZipEntry(ZIP_ENTRY));
-            model.saveToXML(new NonClosableOutputStream.Zip(out));
+
+            DBPortSerializer.savePortObject(portObjectSpec, out,
+                model -> portObjectSpec.getSessionID().saveToConfigWO(model));
         }
     }
 
@@ -112,9 +102,14 @@ public class DBSessionPortObjectSpec extends AbstractDBSessionPortObject impleme
      * Constructs a {@link DBSessionPortObjectSpec}.
      *
      * @param sessionID the unique {@linkplain DBSessionID database session ID}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      */
-    public DBSessionPortObjectSpec(final DBSessionID sessionID) {
-        super(sessionID);
+    public DBSessionPortObjectSpec(final DBSessionID sessionID,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+
+        super(sessionID, knimeToExternal, externalToKnime);
     }
 
     @Override

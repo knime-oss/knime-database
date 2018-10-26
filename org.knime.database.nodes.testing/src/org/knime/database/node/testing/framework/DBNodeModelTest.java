@@ -18,24 +18,33 @@
 
 package org.knime.database.node.testing.framework;
 
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_TYPE_MAPPING;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_TYPE_MAPPING;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
 import java.sql.SQLException;
 
 import org.junit.After;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeModel;
+import org.knime.database.DBDataObject;
 import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSessionID;
 
 /**
- * Base class to test a <em>node model</em> with a default Database
+ * Base class to test a <em>node model</em> with a default Database.
  *
+ * @param <M> the subtype of {@link NodeModel}
  * @author Viktor Buria
  */
 public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest<M> {
 
     /**
-     * Remove session from the Session Cache and drop all tables in Database
+     * Remove session from the Session Cache and drop all tables in Database.
      *
      * @throws SQLException
      */
@@ -45,7 +54,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
     }
 
     /**
-     * Register default DB Session for testing purpose
+     * Register default DB Session for testing purpose.
      */
     protected void registerDBSession() {
         DBHelper.registerDefaultDBSession();
@@ -58,6 +67,53 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
      */
     protected static DBSessionID getSessionID() {
         return TEST_SESSION_ID;
+    }
+
+    /**
+     * Creates the session port object specification.
+     * 
+     * @return a new instance of the {@link DBSessionPortObjectSpec}
+     */
+    protected static DBSessionPortObjectSpec createDBSessionPortObjectSpec() {
+
+        return new DBSessionPortObjectSpec(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING,
+            EXTERNAL_TO_KNIME_TYPE_MAPPING);
+    }
+
+    /**
+     * Creates the session port object.
+     * 
+     * @return a new instance of the {@link DBSessionPortObject}
+     */
+    protected static DBSessionPortObject createDBSessionPortObject() {
+
+        return new DBSessionPortObject(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING);
+    }
+
+    /**
+     * Creates the database data port object specification.
+     *
+     * @param dataObject the {@link DBDataObject} object
+     * @return a new instance of the {@link DBDataPortObject}
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    protected static DBDataPortObjectSpec createDBDataPortObjectSpec(final DBDataObject dataObject)
+        throws InvalidSettingsException {
+
+        return DBDataPortObjectSpec.create(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING,
+            EXTERNAL_TO_KNIME_TYPE_MAPPING, () -> dataObject);
+    }
+
+    /**
+     * Creates the database data port object.
+     * 
+     * @param dataObject the {@link DBDataObject} object
+     * @return a new instance of the {@link DBDataPortObject}
+     */
+    protected static DBDataPortObject createDBDataPortObject(final DBDataObject dataObject) {
+
+        return new DBDataPortObject(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING,
+            dataObject);
     }
 
 }

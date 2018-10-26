@@ -51,15 +51,11 @@ public class DBTableDropNodeModelTest extends DBNodeModelTest<DBTableDropNodeMod
         createNodeWithInputPorts();
 
         // when
-        final PortObjectSpec[] portObjectSpec = connectToInPorts(new PortObjectSpec[]{getSessionPortObjectSpec()});
+        final PortObjectSpec[] portObjectSpec = connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, Matchers.arrayWithSize(1));
         assertThat(portObjectSpec[0], Matchers.instanceOf(DBSessionPortObjectSpec.class));
-    }
-
-    private DBSessionPortObjectSpec getSessionPortObjectSpec() {
-        return new DBSessionPortObjectSpec(getSessionID());
     }
 
     @Test
@@ -73,7 +69,7 @@ public class DBTableDropNodeModelTest extends DBNodeModelTest<DBTableDropNodeMod
         // when
         updateDialogSettings(settings);
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getSessionPortObjectSpec()});
+            closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -90,7 +86,6 @@ public class DBTableDropNodeModelTest extends DBNodeModelTest<DBTableDropNodeMod
     }
 
     @Test
-    @SuppressWarnings("boxing")
     public void canExecuteNode_andDropTable() throws Throwable {
         // given
         DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20))");
@@ -99,7 +94,7 @@ public class DBTableDropNodeModelTest extends DBNodeModelTest<DBTableDropNodeMod
         canConfigureNode();
 
         // when
-        final PortObject[] portObjects = executeNode(new PortObject[]{new DBSessionPortObject(getSessionID())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBSessionPortObject()});
 
         // then
         assertThat(portObjects, arrayWithSize(1));

@@ -49,17 +49,13 @@
 package org.knime.database.port;
 
 import java.io.IOException;
+import java.sql.SQLType;
 import java.util.Objects;
-import java.util.zip.ZipEntry;
 
 import javax.swing.JComponent;
 
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.util.NonClosableInputStream;
-import org.knime.core.data.util.NonClosableOutputStream;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.ModelContent;
-import org.knime.core.node.ModelContentRO;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
@@ -72,6 +68,8 @@ import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.impl.DBSessionCache;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * {@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database and a
@@ -79,29 +77,47 @@ import org.knime.database.session.DBSessionInformation;
  *
  * @author Tobias Koetter, KNIME
  */
-public final class DBDataPortObjectSpec extends AbstractDBSessionPortObject implements PortObjectSpec {
+public final class DBDataPortObjectSpec extends AbstractDBPortObject implements PortObjectSpec {
+
+    /**
+     * Creates a data port object specification.
+     *
+     * @param portObject the {@link DBPortObject} object to copy all fields except data
+     * @param dataSupplier the data object supplier
+     * @return the {@link DBDataPortObjectSpec} object
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    public static DBDataPortObjectSpec create(final DBPortObject portObject, final DBDataObjectSupplier dataSupplier)
+        throws InvalidSettingsException {
+        Objects.requireNonNull(portObject, "portObject");
+
+        return create(portObject.getSessionID(), portObject.getKnimeToExternalTypeMapping(),
+            portObject.getExternalToKnimeTypeMapping(), dataSupplier);
+    }
 
     /**
      * Creates a data port object specification.
      *
      * @param sessionID the {@linkplain DBSessionInformation database session information}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param dataSupplier the data object supplier
      * @return the {@link DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if settings are invalid
      */
-    public static DBDataPortObjectSpec create(final DBSessionID sessionID, final DBDataObjectSupplier dataSupplier)
+    public static DBDataPortObjectSpec create(final DBSessionID sessionID,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBDataObjectSupplier dataSupplier)
         throws InvalidSettingsException {
         Objects.requireNonNull(dataSupplier, "dataSupplier");
 
-        final DBSessionPortObjectSpec sessionSpec = new DBSessionPortObjectSpec(sessionID);
-
-        final DBSession session = sessionSpec.getDBSession();
+        final DBSession session = DBSessionCache.getInstance().find(sessionID);
 
         if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE)) {
             try {
                 final DBDataObject data = dataSupplier.get();
                 if (data != null) {
-                    return new DBDataPortObjectSpec(session.getID(), data);
+                    return new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
                 }
             } catch (InvalidSettingsException e) {
                 throw e;
@@ -137,11 +153,7 @@ public final class DBDataPortObjectSpec extends AbstractDBSessionPortObject impl
      */
     public static class Serializer extends PortObjectSpecSerializer<DBDataPortObjectSpec> {
 
-        private static final String ZIP_ENTRY = "DBDataObject";
-
         private static final String CFG_DATA = "DBData";
-
-        private static final String CFG_SESSION = "DBSession";
 
         private static final String CFG_QUERY = "sqlQuery";
 
@@ -149,45 +161,46 @@ public final class DBDataPortObjectSpec extends AbstractDBSessionPortObject impl
 
         private static final String CFG_DB_SPEC = "dbSpec";
 
-        @SuppressWarnings("resource")
         @Override
         public DBDataPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in) throws IOException {
-            final ZipEntry ze = in.getNextEntry();
-            if (!ze.getName().equals(ZIP_ENTRY)) {
-                throw new IOException(String.format("Key \"%s\" does not match expected zip entry name", ze.getName()));
-            }
-            final ModelContentRO model = ModelContent.loadFromXML(new NonClosableInputStream.Zip(in));
-            try {
-                final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
-                final Config dataConfig = model.getConfig(CFG_DATA);
-                final String sql = dataConfig.getString(CFG_QUERY);
-                final Config knimeSpecConfig = dataConfig.getConfig(CFG_KNIME_SPEC);
-                final DataTableSpec knimeSpec = DataTableSpec.load(knimeSpecConfig);
-                final Config dbSpecConfig = dataConfig.getConfig(CFG_DB_SPEC);
-                final DBTableSpec dbSpec = DefaultDBTableSpec.load(dbSpecConfig);
-                return new DBDataPortObjectSpec(sessionID, new DBDataObject(new SQLQuery(sql), knimeSpec, dbSpec));
-            } catch (InvalidSettingsException e) {
-                throw new IOException(e);
-            }
+            return DBPortSerializer.loadPortObject(in, (model, inputMapping, outputMapping) -> {
+                try {
+                    final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
+
+                    final Config dataConfig = model.getConfig(CFG_DATA);
+                    final String sql = dataConfig.getString(CFG_QUERY);
+                    final Config knimeSpecConfig = dataConfig.getConfig(CFG_KNIME_SPEC);
+                    final DataTableSpec knimeSpec = DataTableSpec.load(knimeSpecConfig);
+                    final Config dbSpecConfig = dataConfig.getConfig(CFG_DB_SPEC);
+                    final DBTableSpec dbSpec = DefaultDBTableSpec.load(dbSpecConfig);
+                    final DBDataObject dataObject = new DBDataObject(new SQLQuery(sql), knimeSpec, dbSpec);
+
+                    return new DBDataPortObjectSpec(sessionID, inputMapping, outputMapping, dataObject);
+                } catch (InvalidSettingsException e) {
+                    throw new IOException(e);
+                }
+            });
         }
 
-        @SuppressWarnings("resource")
         @Override
         public void savePortObjectSpec(final DBDataPortObjectSpec portObjectSpec,
             final PortObjectSpecZipOutputStream out) throws IOException {
-            final ModelContent model = new ModelContent(CFG_SESSION);
-            portObjectSpec.getSessionID().saveToConfigWO(model);
-            final DBDataObject dbDataObject = portObjectSpec.getData();
-            final Config dataConfig = model.addConfig(CFG_DATA);
-            dataConfig.addString(CFG_QUERY, dbDataObject.getQuery().getQuery());
-            final Config knimeSpecConfig = dataConfig.addConfig(CFG_KNIME_SPEC);
-            final DataTableSpec tableSpec = dbDataObject.getKNIMETableSpec();
-            tableSpec.save(knimeSpecConfig);
-            final Config dbSpecConfig = dataConfig.addConfig(CFG_DB_SPEC);
-            final DefaultDBTableSpec dbTableSpec = (DefaultDBTableSpec)dbDataObject.getDBTableSpec();
-            dbTableSpec.save(dbSpecConfig);
-            out.putNextEntry(new ZipEntry(ZIP_ENTRY));
-            model.saveToXML(new NonClosableOutputStream.Zip(out));
+
+            DBPortSerializer.savePortObject(portObjectSpec, out, model -> {
+                portObjectSpec.getSessionID().saveToConfigWO(model);
+
+                final DBDataObject dbDataObject = portObjectSpec.getData();
+                final Config dataConfig = model.addConfig(CFG_DATA);
+                dataConfig.addString(CFG_QUERY, dbDataObject.getQuery().getQuery());
+
+                final Config knimeSpecConfig = dataConfig.addConfig(CFG_KNIME_SPEC);
+                final DataTableSpec tableSpec = dbDataObject.getKNIMETableSpec();
+                tableSpec.save(knimeSpecConfig);
+
+                final Config dbSpecConfig = dataConfig.addConfig(CFG_DB_SPEC);
+                final DefaultDBTableSpec dbTableSpec = (DefaultDBTableSpec)dbDataObject.getDBTableSpec();
+                dbTableSpec.save(dbSpecConfig);
+            });
         }
     }
 
@@ -196,11 +209,25 @@ public final class DBDataPortObjectSpec extends AbstractDBSessionPortObject impl
     /**
      * Constructs a {@link DBDataPortObjectSpec}.
      *
+     * @param portObject the {@link DBPortObject} object to copy all fields except data
+     * @param data a {@link DBDataObject} object
+     */
+    DBDataPortObjectSpec(final DBPortObject portObject, final DBDataObject data) {
+        this(Objects.requireNonNull(portObject, "portObject").getSessionID(),
+            portObject.getKnimeToExternalTypeMapping(), portObject.getExternalToKnimeTypeMapping(), data);
+    }
+
+    /**
+     * Constructs a {@link DBDataPortObjectSpec}.
+     *
      * @param sessionID the {@linkplain DBSessionInformation database session information}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param data the {@linkplain DBDataObject database object}
      */
-    DBDataPortObjectSpec(final DBSessionID sessionID, final DBDataObject data) {
-        super(sessionID);
+    DBDataPortObjectSpec(final DBSessionID sessionID, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBDataObject data) {
+        super(sessionID, knimeToExternal, externalToKnime);
         m_data = Objects.requireNonNull(data, "data");
     }
 

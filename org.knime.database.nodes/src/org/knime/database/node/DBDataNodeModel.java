@@ -97,7 +97,7 @@ public abstract class DBDataNodeModel extends DBNodeModel {
 
         final DBSession session = portSpec.getDBSession();
 
-        final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(session.getID(),
+        final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(portSpec,
             () -> createDataObject(new ExecutionMonitor(), session, portSpec.getData()));
 
         m_dataObject = newPortSpec == null ? null : newPortSpec.getData();
@@ -140,7 +140,7 @@ public abstract class DBDataNodeModel extends DBNodeModel {
         final DBDataObject data =
             m_dataObject == null ? createDataObject(exec, session, portObject.getData()) : m_dataObject;
 
-        return new DBDataPortObject(session.getID(), data);
+        return new DBDataPortObject(portObject, data);
     }
 
 }

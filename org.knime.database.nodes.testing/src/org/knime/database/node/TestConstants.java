@@ -18,11 +18,25 @@
 
 package org.knime.database.node;
 
+import java.sql.SQLType;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.ICredentials;
+import org.knime.database.VariableContext;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 import org.knime.database.session.DBSessionID;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
-@SuppressWarnings("javadoc")
+/**
+ * Constants holder for the Node model testing.
+ * 
+ * @author Viktor Buria
+ */
 public final class TestConstants {
 
     /**
@@ -54,6 +68,40 @@ public final class TestConstants {
      * The other session ID for tests.
      */
     public static final DBSessionID TEST_SESSION_ID_OTHER = new DBSessionID("test_other_session");
+
+    /**
+     * The default mappings between the KNIME and JDBC types.
+     */
+    public static final DataTypeMappingConfiguration<SQLType> KNIME_TO_EXTERNAL_TYPE_MAPPING =
+        DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration();
+
+    /**
+     * The default mappings between the JDBC and KNIME types.
+     */
+    public static final DataTypeMappingConfiguration<SQLType> EXTERNAL_TO_KNIME_TYPE_MAPPING =
+        DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration();
+
+    /**
+     * A {@link VariableContext} implementation with empty credentials and flow variables.
+     */
+    public static final VariableContext EMPTY_VARIABLE_CONTEXT = new VariableContext() {
+
+        @Override
+        public ICredentials getCredentials(final String id) {
+            throw new IllegalArgumentException("No credentials. Requested ID: " + id);
+        }
+
+        @Override
+        public Collection<String> getCredentialsIds() {
+            return Collections.emptyList();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables() {
+            return Collections.emptyMap();
+        }
+
+    };
 
     private TestConstants() {
         throw new UnsupportedOperationException();

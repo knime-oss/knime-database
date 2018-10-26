@@ -122,8 +122,7 @@ public class DBSampleNodeModelTest extends DBNodeModelTest<DBSampleNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (3, 'Emma')");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -146,8 +145,7 @@ public class DBSampleNodeModelTest extends DBNodeModelTest<DBSampleNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (4, 'Mark')");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -178,8 +176,7 @@ public class DBSampleNodeModelTest extends DBNodeModelTest<DBSampleNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (4, 'Anna')");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
@@ -193,7 +190,7 @@ public class DBSampleNodeModelTest extends DBNodeModelTest<DBSampleNodeModel> {
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

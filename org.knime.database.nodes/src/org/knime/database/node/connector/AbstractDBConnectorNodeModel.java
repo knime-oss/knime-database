@@ -50,6 +50,7 @@ package org.knime.database.node.connector;
 
 import java.io.File;
 import java.io.IOException;
+import java.sql.SQLType;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -67,6 +68,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
@@ -79,6 +81,7 @@ import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.knime.database.util.DerivableProperties;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Abstract class that all database connector node models should implement.
@@ -134,7 +137,14 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
             m_sessionInfo = createSessionInfo();
         }
         final DBSessionID sessionID = registerSession();
-        return new PortObject[]{new DBSessionPortObject(sessionID)};
+
+        //TODO: AP-10498/AP-10500: Obtain data type mapping configurations from the Connector Node dialog component.
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal =
+            DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration();
+        final DataTypeMappingConfiguration<SQLType> externalToKnime =
+            DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration();
+
+        return new PortObject[]{new DBSessionPortObject(sessionID, knimeToExternal, externalToKnime)};
     }
 
     @Override

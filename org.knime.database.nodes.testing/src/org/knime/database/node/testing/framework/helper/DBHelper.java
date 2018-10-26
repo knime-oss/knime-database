@@ -28,23 +28,19 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
-import org.knime.core.node.workflow.FlowVariable;
-import org.knime.core.node.workflow.ICredentials;
-import org.knime.database.VariableContext;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.extension.h2.H2;
+import org.knime.database.node.TestConstants;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -52,31 +48,12 @@ import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**
- * Database helper class to support <em>node model</em> testing.
+ * Database helper class to support a <em>Node Model</em> testing.
  *
  * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public final class DBHelper {
-
-    public static final VariableContext EMPTY_VARIABLE_CONTEXT = new VariableContext() {
-
-        @Override
-        public ICredentials getCredentials(final String id) {
-            throw new IllegalArgumentException("No credentials. Requested ID: " + id);
-        }
-
-        @Override
-        public Collection<String> getCredentialsIds() {
-            return Collections.emptyList();
-        }
-
-        @Override
-        public Map<String, FlowVariable> getInputFlowVariables() {
-            return Collections.emptyMap();
-        }
-
-    };
 
     private static final DBDriverWrapper DRIVER = DBDriverRegistry.getInstance().getDriver(TEST_DRIVER).get();
 
@@ -117,9 +94,7 @@ public final class DBHelper {
 
     public static synchronized Boolean hasDbTable(final String name) throws SQLException {
         return executeQuery(String.format("SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_NAME) like '%s'",
-            name.toUpperCase()), rs -> {
-                return rs.next();
-            });
+            name.toUpperCase()), ResultSet::next);
     }
 
     /**
@@ -142,7 +117,7 @@ public final class DBHelper {
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT,
             sessionId, driverDefinition, connectionParameters, Collections.emptyMap());
 
-        DBSessionCache.getInstance().getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT);
+        DBSessionCache.getInstance().getOrCreate(sessionInfo, TestConstants.EMPTY_VARIABLE_CONTEXT);
     }
 
     /**

@@ -43,8 +43,6 @@ import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.node.testing.framework.helper.SettingsHelper;
-import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
@@ -69,7 +67,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         m_thrown.expectMessage("Database session does not exist.");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
     }
 
     @Test
@@ -83,7 +81,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         m_thrown.expectMessage("enter a valid table name");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
     }
 
     @Test
@@ -92,7 +90,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -115,7 +113,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         createNodeWithInputPorts();
         DBHelper.execute("CREATE TABLE USER_TABLE (userid INTEGER, username varchar(20))");
         try {
-            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+            connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
         } catch (final InvalidSettingsException e) {
             // ignore invalid table name
         }
@@ -126,7 +124,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         // when
         updateDialogSettings(settings);
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), getDBSessionPortObjectSpec()});
+            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));
@@ -158,7 +156,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{getBufferedDataTable(), new DBSessionPortObject(getSessionID())});
+            executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
@@ -173,10 +171,6 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
 
     private DataTableSpec getDataTableSpec() {
         return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
-    }
-
-    private DBSessionPortObjectSpec getDBSessionPortObjectSpec() {
-        return new DBSessionPortObjectSpec(getSessionID());
     }
 
     private BufferedDataTable getBufferedDataTable() {

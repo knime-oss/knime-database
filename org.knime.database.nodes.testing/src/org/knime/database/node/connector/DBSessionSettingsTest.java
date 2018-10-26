@@ -34,7 +34,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
-import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.node.TestConstants;
 import org.knime.database.util.DerivableProperties;
 
 @SuppressWarnings("javadoc")
@@ -100,7 +100,7 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
             DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
@@ -114,7 +114,7 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
             DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
@@ -128,7 +128,7 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
             DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
@@ -142,7 +142,7 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings, DBHelper.EMPTY_VARIABLE_CONTEXT,
+        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
             DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 

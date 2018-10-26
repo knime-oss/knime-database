@@ -119,7 +119,7 @@ public class DBQueryInjectorNodeModel extends DBNodeModel {
         // Attach the SQL query
         final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(exec, new SQLQuery(sql));
 
-        return new PortObject[]{new DBDataPortObject(session.getID(), data)};
+        return new PortObject[]{new DBDataPortObject(sessionSpec, data)};
     }
 
     @Override

@@ -89,7 +89,7 @@ public final class DBBinnerApplyNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBDataObject newData = createDBDataObject(exec, dbSpec.getDBSession(), dbSpec.getData(), pmmlPortObject);
 
-        return new PortObject[]{new DBDataPortObject(dbSpec.getSessionID(), newData)};
+        return new PortObject[]{new DBDataPortObject(dbSpec, newData)};
     }
 
     @Override

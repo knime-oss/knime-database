@@ -119,7 +119,7 @@ final class DBJoinNodeModel extends DBNodeModel {
 
         final DBSession session = leftPortObjectSpec.getDBSession();
 
-        return new PortObjectSpec[]{DBDataPortObjectSpec.create(session.getID(),
+        return new PortObjectSpec[]{DBDataPortObjectSpec.create(leftPortObjectSpec,
             () -> createDataObject(new ExecutionMonitor(), session, leftPortObjectSpec, rightPortObjectSpec))};
     }
 
@@ -150,7 +150,7 @@ final class DBJoinNodeModel extends DBNodeModel {
         final DBSession session = dbObjectLeft.getDBSession();
         final DBDataObject data = createDataObject(exec, session, dbObjectLeft, dbObjectRight);
 
-        return new PortObject[]{new DBDataPortObject(session.getID(), data)};
+        return new PortObject[]{new DBDataPortObject(dbObjectLeft, data)};
     }
 
     private DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,

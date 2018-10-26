@@ -48,68 +48,82 @@
  */
 package org.knime.database.port;
 
+import java.sql.SQLType;
 import java.util.Objects;
 
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Abstract class for database session port objects.
  *
  * @author Tobias Koetter, KNIME
  */
-public abstract class AbstractDBSessionPortObject {
+public abstract class AbstractDBPortObject implements DBPortObject {
 
     private final DBSessionID m_sessionID;
 
+    private final DataTypeMappingConfiguration<SQLType> m_knimeToExternalTypeMapping;
+
+    private final DataTypeMappingConfiguration<SQLType> m_externalToKnimeTypeMapping;
+
     /**
-     * Constructs an {@link AbstractDBSessionPortObject}.
+     * Constructs an new {@link AbstractDBPortObject} object by copying data from another.
      *
-     * @param sessionID the unique {@linkplain DBSessionID database session ID}
+     * @param portObject the {@link DBPortObject} object to copy data
      */
-    public AbstractDBSessionPortObject(final DBSessionID sessionID) {
-        Objects.requireNonNull(sessionID, "sessionID must not be null");
-        m_sessionID = sessionID;
+    public AbstractDBPortObject(final DBPortObject portObject) {
+        this(portObject.getSessionID(), portObject.getKnimeToExternalTypeMapping(),
+            portObject.getExternalToKnimeTypeMapping());
     }
 
     /**
-     * Gets a database session ID.
+     * Constructs an {@link AbstractDBPortObject}.
      *
-     * @return the {@link DBSessionID}
+     * @param sessionID the unique {@linkplain DBSessionID database session ID}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      */
+    public AbstractDBPortObject(final DBSessionID sessionID,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+
+        m_sessionID = Objects.requireNonNull(sessionID, "sessionID");
+        m_knimeToExternalTypeMapping = Objects.requireNonNull(knimeToExternal, "knimeToExternal");
+        m_externalToKnimeTypeMapping = Objects.requireNonNull(externalToKnime, "externalToKnime");
+    }
+
+    @Override
     public DBSessionID getSessionID() {
         return m_sessionID;
     }
 
-    /**
-     * Gets a database session information object.
-     *
-     * @return the {@link DBSessionInformation}
-     */
+    @Override
     public DBSessionInformation getSessionInformation() {
         return getDBSession().getSessionInformation();
     }
 
-    /**
-     * Checks if database session exists.
-     *
-     * @return {@code true} when DB session was created, otherwise {@code false}.
-     */
+    @Override
     public boolean isSessionExists() {
         return DBSessionCache.getInstance().get(m_sessionID).isPresent();
     }
 
-    /**
-     * Gets an existing database session.
-     *
-     * @return the {@link DBSession}
-     * @throws IllegalStateException if database session couldn't be found by session ID.
-     */
+    @Override
     public DBSession getDBSession() {
-        return DBSessionCache.getInstance().get(m_sessionID).orElseThrow(
-            () -> new IllegalStateException("DBSession with ID: " + m_sessionID + " not found in DBSessionCache"));
+        return DBSessionCache.getInstance().find(m_sessionID);
+    }
+
+    @Override
+    public DataTypeMappingConfiguration<SQLType> getKnimeToExternalTypeMapping() {
+        return m_knimeToExternalTypeMapping;
+    }
+
+    @Override
+    public DataTypeMappingConfiguration<SQLType> getExternalToKnimeTypeMapping() {
+        return m_externalToKnimeTypeMapping;
     }
 
     /**
@@ -120,4 +134,5 @@ public abstract class AbstractDBSessionPortObject {
     protected DBSessionInformationView getDBSessionInfoView() {
         return new DBSessionInformationView(getDBSession().getSessionInformation().toHtmlString());
     }
+
 }

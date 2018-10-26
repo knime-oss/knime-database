@@ -119,7 +119,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         }
 
         final DBDataPortObjectSpec newDataSpec =
-            DBDataPortObjectSpec.create(session.getID(), () -> createDBDataObject(exec, session, data, pmmlPortObject));
+            DBDataPortObjectSpec.create(dbPortSpec, () -> createDBDataObject(exec, session, data, pmmlPortObject));
 
         return new PortObjectSpec[]{newDataSpec, ppmlSpec};
     }
@@ -137,7 +137,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         final PMMLPortObject pmmlPortObject = createPMMLPortObject(exec, session, data);
         final DBDataObject newData = createDBDataObject(exec, session, data, pmmlPortObject);
 
-        return new PortObject[]{new DBDataPortObject(dbSpec.getSessionID(), newData), pmmlPortObject};
+        return new PortObject[]{new DBDataPortObject(dbSpec, newData), pmmlPortObject};
     }
 
     private PMMLPortObject createPMMLPortObject(final ExecutionMonitor exec, final DBSession session,

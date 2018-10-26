@@ -190,7 +190,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final DBSession session = sessionSpec.getDBSession();
 
-        m_dataPortOutputSpec = DBDataPortObjectSpec.create(session.getID(), () -> createDbDataObject(session));
+        m_dataPortOutputSpec = DBDataPortObjectSpec.create(sessionSpec, () -> createDbDataObject(session));
 
         return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }
@@ -321,7 +321,9 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
                 final PortObjectOutput dbDataOutput = (PortObjectOutput)outputPorts[1]; // output database data port
 
-                final DBSession session = ((DBSessionPortObject)sessionPortInput.getPortObject()).getDBSession();
+                final DBSessionPortObject sessionPortObject = (DBSessionPortObject)sessionPortInput.getPortObject();
+
+                final DBSession session = sessionPortObject.getDBSession();
 
                 final DefaultDBTable table =
                     new DefaultDBTable(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
@@ -351,7 +353,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 final DBDataObject data =
                     m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData() : createDbDataObject(session);
 
-                dbDataOutput.setPortObject(new DBDataPortObject(session.getID(), data));
+                dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));
 
                 // close output port
                 dataOutput.close();

@@ -21,6 +21,8 @@ package org.knime.database.node.manipulation.joiner;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_TYPE_MAPPING;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_TYPE_MAPPING;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
 
 import java.sql.JDBCType;
@@ -115,8 +117,9 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{"USER_NAME"});
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(),
-            DBDataPortObjectSpec.create(TEST_SESSION_ID_OTHER, () -> getDBDataObject())});
+        closeConfiureDialog(settings,
+            new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(TEST_SESSION_ID_OTHER,
+                KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING, () -> getDBDataObject())});
     }
 
     @Test
@@ -215,9 +218,8 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (3, 'John')");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{new DBDataPortObject(getSessionID(), getDBDataObject()),
-                new DBDataPortObject(getSessionID(), getDBDataObject())});
+        final PortObject[] portObjects = executeNode(
+            new PortObject[]{createDBDataPortObject(getDBDataObject()), createDBDataPortObject(getDBDataObject())});
 
         // then
         final SQLQuery joinQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();
@@ -265,7 +267,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

@@ -44,7 +44,6 @@ import org.knime.database.DBDataObject;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
-import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 @SuppressWarnings("javadoc")
@@ -142,7 +141,7 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
 
         // when
         final PortObject[] portObjects =
-            executeNode(new PortObject[]{getInputDataTable(), new DBDataPortObject(getSessionID(), getDBDataObject())});
+            executeNode(new PortObject[]{getInputDataTable(), createDBDataPortObject(getDBDataObject())});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
@@ -173,7 +172,7 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
     // DataPortObject
 
     private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(getSessionID(), () -> getDBDataObject());
+        return createDBDataPortObjectSpec(getDBDataObject());
     }
 
     private DBDataObject getDBDataObject() {

@@ -117,7 +117,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
         m_searchFilterPanel = new DBSearchFilterPanel(m_panel, SEARCH_LABEL);
 
-        m_panel.registerRefreshListener(m_searchFilterPanel::doSearch);
+        m_panel.registerTreeRefreshListener(m_searchFilterPanel::doSearch);
 
         add(m_searchFilterPanel, BorderLayout.NORTH);
         add(m_panel, BorderLayout.CENTER);

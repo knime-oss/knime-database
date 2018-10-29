@@ -50,7 +50,6 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -145,9 +144,10 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
             this::onDatabaseObjectSelection);
 
         m_metadataBrowser = metadataBrowser;
+        m_metadataBrowser.registerRefreshListener(m_onMetadataRefresh);
 
         m_searchFilter = new DBSearchFilterPanel(metadataBrowser, NO_SEARCH_LABEL);
-        m_metadataBrowser.registerRefreshListeners(Arrays.asList(m_searchFilter::doSearch, m_onMetadataRefresh));
+        m_metadataBrowser.registerTreeRefreshListener(m_searchFilter::doSearch);
 
         final JPanel searchAndBrowserPanel = new JPanel(new BorderLayout());
         searchAndBrowserPanel.add(m_searchFilter, BorderLayout.NORTH);

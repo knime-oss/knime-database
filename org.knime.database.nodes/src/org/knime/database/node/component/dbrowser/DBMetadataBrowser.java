@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.component.dbrowser;
 
-import java.util.List;
-
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
 
@@ -92,18 +90,18 @@ public interface DBMetadataBrowser {
     void updateTreeFilter(SearchFilter filter);
 
     /**
-     * Adds refresh listener.
+     * Sets refresh listener for refresh metadata.
      *
-     * @param refreshListener the listener to check at refresh action
+     * @param refreshListener the listener to run at refresh action
      */
     void registerRefreshListener(Runnable refreshListener);
 
     /**
-     * Adds refresh listeners.
+     * Sets tree refresh listener for refresh metadata.
      *
-     * @param refreshListeners the listeners to check at refresh action
+     * @param treeRefreshListener the listener to run at refresh action for tree refresh
      */
-    void registerRefreshListeners(List<Runnable> refreshListeners);
+    void registerTreeRefreshListener(Runnable treeRefreshListener);
 
     /**
      * Updates fetch time label.

@@ -4,8 +4,11 @@
 
     <!--************************** DB Extensions **************************-->
 
-   <extension point="org.knime.database.DatabaseType">
-      <DatabaseType id="db2" name="IBM Db2"/>
+   <extension point="org.knime.database.DBType">
+      <DBType
+            id="db2"
+            name="IBM Db2"
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySupplier"/>
    </extension>
 
     <extension point="org.knime.database.Agent">

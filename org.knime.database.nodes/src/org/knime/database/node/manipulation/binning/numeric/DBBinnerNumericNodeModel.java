@@ -109,7 +109,8 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
         final PMMLPortObject outPMMLPortObject = createPMMLPortObject(data.getKNIMETableSpec(), outDataTableSpec);
 
         final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(dbPortSpec,
-            () -> createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject));
+            () -> createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject,
+                dbPortSpec.getExternalToKnimeTypeMapping()));
 
         return new PortObjectSpec[]{newDataSpec, outPMMLPortObject.getSpec()};
     }
@@ -127,7 +128,8 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
         final DataTableSpec outDataTableSpec =
             AutoBinnerUtility.createNewDataTableSpec(data.getKNIMETableSpec(), m_config.getColumnToAppended());
         final PMMLPortObject outPMMLPortObject = createPMMLPortObject(data.getKNIMETableSpec(), outDataTableSpec);
-        final DBDataObject newData = createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject);
+        final DBDataObject newData = createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject,
+            dbSpec.getExternalToKnimeTypeMapping());
 
         return new PortObject[]{new DBDataPortObject(dbSpec, newData), outPMMLPortObject};
     }

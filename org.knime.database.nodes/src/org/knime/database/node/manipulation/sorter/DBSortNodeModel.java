@@ -45,6 +45,8 @@
  */
 package org.knime.database.node.manipulation.sorter;
 
+import java.sql.SQLType;
+
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -58,6 +60,7 @@ import org.knime.database.dialect.SortOrder;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The node model for Database Sorter node.
@@ -95,13 +98,14 @@ final class DBSortNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
         exec.setMessage("Retrieving metadata from database");
 
         final SQLQuery newQuery =
             session.getAgent(DBSorter.class).createSorterQuery(data.getQuery(), m_columns, m_sortOrders);
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, dataTypeMappingConfiguration);
     }
 
     @Override

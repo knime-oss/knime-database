@@ -68,6 +68,8 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -136,15 +138,17 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         if (m_sessionInfo == null) {
             m_sessionInfo = createSessionInfo();
         }
-        final DBSessionID sessionID = registerSession();
+        final DBSession session = registerSession();
+        final DBType dbType = session.getDBType();
+        final DBTypeMappingRegistry<? extends DBSource, ? extends DBDestination> typeRegistry = dbType.getRegistry();
 
         //TODO: AP-10498/AP-10500: Obtain data type mapping configurations from the Connector Node dialog component.
         final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-            DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration();
+                typeRegistry.newDefaultKnimeToExternalMappingConfiguration();
         final DataTypeMappingConfiguration<SQLType> externalToKnime =
-            DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration();
+                typeRegistry.newDefaultExternalToKnimeMappingConfiguration();
 
-        return new PortObject[]{new DBSessionPortObject(sessionID, knimeToExternal, externalToKnime)};
+        return new PortObject[]{new DBSessionPortObject(session.getID(), knimeToExternal, externalToKnime)};
     }
 
     @Override
@@ -252,12 +256,11 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      *
      * @return the {@link DBSessionID} that identifies the registered session.
      */
-    private DBSessionID registerSession() {
+    private DBSession registerSession() {
         Objects.requireNonNull(m_sessionInfo, "m_sessionInfo must not be null");
         final DBSession session = DBSessionCache.getInstance().getOrCreate(m_sessionInfo, getVariableContext());
         session.validate();
-
-        return session.getID();
+        return session;
     }
 
     private void destroySession() {

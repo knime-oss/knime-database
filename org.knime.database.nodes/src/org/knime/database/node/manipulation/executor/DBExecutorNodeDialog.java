@@ -148,7 +148,7 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
 
             if (sessionSpec != null) {
                 updateUIToolVariablesFromSession(sessionSpec);
-                m_sqlEditor.setDBSession(sessionSpec.getDBSession());
+                m_sqlEditor.setDBSession(sessionSpec.getDBSession(), sessionSpec.getExternalToKnimeTypeMapping());
             } else {
                 updateUIToolVariablesToNull();
             }
@@ -178,7 +178,8 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
         final DBSession session = sessionPortObjectSpec.getDBSession();
 
         m_toolFrame.setSQLDialect(session.getDialect());
-        m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
+        m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class),
+            sessionPortObjectSpec.getExternalToKnimeTypeMapping());
         m_toolFrame.updateMetadataBrowserUI();
 
         m_completionResolver.setDBSession(session);
@@ -186,7 +187,7 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
     }
 
     private void updateUIToolVariablesToNull() throws SQLException {
-        m_toolFrame.setMetadataReader(null);
+        m_toolFrame.setMetadataReader(null, null);
 
         m_completionResolver.setDBSession(null);
         m_completionResolver.refreshToDefaultCompletions();

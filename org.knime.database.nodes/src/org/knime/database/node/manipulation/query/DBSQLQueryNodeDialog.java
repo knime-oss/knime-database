@@ -57,8 +57,6 @@ import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -77,12 +75,10 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The database query node dialog.
@@ -96,8 +92,6 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
     private final SQLQueryToolFrame m_toolFrame;
 
     private final AutoCompletionResolver m_completionResolver;
-
-    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
 
     private String m_inQuery = null;
 
@@ -127,17 +121,6 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
         mainPanel.add(new JScrollPane(mainSplitPane), BorderLayout.CENTER);
 
         addTab("Settings", mainPanel);
-
-        // Output type mapping
-        final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
-        typeMappingBox.add(Box.createHorizontalGlue());
-        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
-                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
-        m_outputTypeMappingComponent = outputTypeMappingComponent;
-        typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
-        typeMappingBox.add(Box.createHorizontalGlue());
-        addTab("Type Mapping", typeMappingBox);
     }
 
     @Override
@@ -150,7 +133,6 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         settings.addString(DBSQLQueryNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
-        m_outputTypeMappingComponent.saveSettingsTo(settings);
     }
 
     @Override
@@ -158,7 +140,6 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
         throws NotConfigurableException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
         try {
-            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
             m_sqlEditor.setText(
                 settings.getString(DBSQLQueryNodeModel.CFG_SQL_STATEMENT, DBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT));
 
@@ -168,32 +149,28 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
             if (dbPortSpec != null) {
                 final DBSession session = dbPortSpec.getDBSession();
                 final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
+                final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                        dbPortSpec.getExternalToKnimeTypeMapping();
                 m_inQuery = dbPortSpec.getData().getQuery().getQuery();
-                m_sqlEditor.setDBSession(session);
+                m_sqlEditor.setDBSession(session, dataTypeMappingConfiguration);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
-                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
+                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class),
+                    dbPortSpec.getExternalToKnimeTypeMapping());
                 m_toolFrame.updateMetadataBrowserUI();
                 m_toolFrame.updateDBColumns(dbSpec);
 
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
-
-                m_outputTypeMappingComponent
-                    .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
             } else {
-                m_toolFrame.setMetadataReader(null);
+                m_toolFrame.setMetadataReader(null, null);
                 m_toolFrame.updateDBColumns(null);
 
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
-
-                m_outputTypeMappingComponent.setExternalSourceTableSpecification(null);
             }
 
             m_completionResolver.installAutoCompletionIntoEditor();
-
-            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
         } catch (SQLException e) {
             throw new NotConfigurableException(e.getMessage());
         }

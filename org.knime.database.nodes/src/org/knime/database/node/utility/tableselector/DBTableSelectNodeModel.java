@@ -52,6 +52,7 @@ package org.knime.database.node.utility.tableselector;
 import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
@@ -76,6 +77,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * A node model for the <em>database table selector</em> node.
@@ -141,15 +143,18 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
         final DBSession session = sessionSpec.getDBSession();
 
         return new PortObjectSpec[]{
-            DBDataPortObjectSpec.create(sessionSpec, () -> createDBDataObject(new ExecutionMonitor(), session))};
+            DBDataPortObjectSpec.create(sessionSpec, () ->
+                createDBDataObject(new ExecutionMonitor(), session, sessionSpec.getExternalToKnimeTypeMapping()))};
     }
 
-    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session)
+    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery selectTableStatement = m_enableCustomQuery ? generateCustomQuery(session)
             : session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(
+            exec, selectTableStatement, dataTypeMappingConfiguration);
     }
 
     private SQLQuery generateCustomQuery(final DBSession session) throws InvalidSettingsException {
@@ -172,7 +177,7 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBSessionPortObject portObject = (DBSessionPortObject)inObjects[0];
         final DBSession session = portObject.getDBSession();
-        final DBDataObject data = createDBDataObject(exec, session);
+        final DBDataObject data = createDBDataObject(exec, session, portObject.getExternalToKnimeTypeMapping());
         return new PortObject[]{new DBDataPortObject(portObject, data)};
     }
 

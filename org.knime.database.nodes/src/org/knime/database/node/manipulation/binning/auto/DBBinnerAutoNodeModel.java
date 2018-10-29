@@ -46,6 +46,7 @@ package org.knime.database.node.manipulation.binning.auto;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -74,6 +75,7 @@ import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model class for database auto-binner node.
@@ -102,6 +104,8 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBDataObject data = dbPortSpec.getData();
         final DBSession session = dbPortSpec.getDBSession();
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                dbPortSpec.getExternalToKnimeTypeMapping();
 
         final boolean multipleColumns =
             m_settings.getFilterConfiguration().applyTo(data.getKNIMETableSpec()).getIncludes().length > 1;
@@ -112,14 +116,15 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         PMMLPortObjectSpec ppmlSpec = null;
         final PMMLPortObject pmmlPortObject;
         try {
-            pmmlPortObject = createPMMLPortObject(exec, session, data);
+            pmmlPortObject = createPMMLPortObject(exec, session, data, dataTypeMappingConfiguration);
             ppmlSpec = pmmlPortObject.getSpec();
         } catch (CanceledExecutionException | IOException e) {
             throw new InvalidSettingsException(e);
         }
 
         final DBDataPortObjectSpec newDataSpec =
-            DBDataPortObjectSpec.create(dbPortSpec, () -> createDBDataObject(exec, session, data, pmmlPortObject));
+            DBDataPortObjectSpec.create(dbPortSpec, () ->
+            createDBDataObject(exec, session, data, pmmlPortObject, dbPortSpec.getExternalToKnimeTypeMapping()));
 
         return new PortObjectSpec[]{newDataSpec, ppmlSpec};
     }
@@ -133,15 +138,19 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBSession session = dbSpec.getDBSession();
         final DBDataObject data = dbSpec.getData();
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                dbSpec.getExternalToKnimeTypeMapping();
 
-        final PMMLPortObject pmmlPortObject = createPMMLPortObject(exec, session, data);
-        final DBDataObject newData = createDBDataObject(exec, session, data, pmmlPortObject);
+        final PMMLPortObject pmmlPortObject = createPMMLPortObject(exec, session, data, dataTypeMappingConfiguration);
+        final DBDataObject newData =
+                createDBDataObject(exec, session, data, pmmlPortObject, dbSpec.getExternalToKnimeTypeMapping());
 
         return new PortObject[]{new DBDataPortObject(dbSpec, newData), pmmlPortObject};
     }
 
     private PMMLPortObject createPMMLPortObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws InvalidSettingsException, CanceledExecutionException, IOException {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws InvalidSettingsException, CanceledExecutionException, IOException {
 
         try {
             final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
@@ -150,7 +159,8 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
                 setWarningMessage("No binning columns selected. Return input query.");
             }
             final Map<String, Pair<Double, Double>> maxAndMin = includeCols.length == 0 ? new HashMap<>()
-                : session.getAgent(DBBinner.class).createBinnerMaxMinMap(exec, data.getQuery(), includeCols);
+                : session.getAgent(DBBinner.class).createBinnerMaxMinMap(
+                    exec, data.getQuery(), includeCols, dataTypeMappingConfiguration);
 
             final PMMLPreprocDiscretize pMMLPrepocDiscretize =
                 AutoBinnerUtility.createPMMLPrepocDiscretize(m_settings, exec, maxAndMin, includeCols);

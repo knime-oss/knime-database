@@ -50,6 +50,7 @@ package org.knime.database.agent.rowfilter.panel.fetch;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -68,8 +69,8 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.agent.rowfilter.DBRowFilter;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Read possible values from a database.
@@ -88,16 +89,21 @@ public final class DBPanelPossibleValuesReader {
 
     private final int m_maxSize;
 
+    private DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
+
     /**
      * Constructs a {@link DBPanelPossibleValuesReader}.
      *
      * @param session the {@linkplain DBSession database session}
      * @param query the {@link SQLQuery} to construct a column fetching request to database.
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @param maxSize the maximum amount of values to read; ignored when less then 1.
      */
-    public DBPanelPossibleValuesReader(final DBSession session, final SQLQuery query, final int maxSize) {
+    public DBPanelPossibleValuesReader(final DBSession session, final SQLQuery query,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration, final int maxSize) {
         m_session = session;
         m_query = query;
+        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
         m_maxSize = maxSize;
     }
 
@@ -149,8 +155,7 @@ public final class DBPanelPossibleValuesReader {
 
         PossibleValues result;
         try {
-            result = dbReader.read(readerFunction, exec, possibleValuesQuery,
-                DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration());
+            result = dbReader.read(readerFunction, exec, possibleValuesQuery, m_dataTypeMappingConfiguration);
 
         } catch (CanceledExecutionException e) {
             LOGGER.warn("Fetching the \"" + column.getName() + "\" column values has been canceled.", e);

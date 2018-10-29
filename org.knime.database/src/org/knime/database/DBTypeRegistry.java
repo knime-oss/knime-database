@@ -63,6 +63,8 @@ import java.util.Set;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistrySuplier;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
 import org.knime.database.util.ExtensionPoints;
 
 /**
@@ -75,13 +77,15 @@ public final class DBTypeRegistry {
 
     private static final String DB_TYPE_ID_DEFAULT = DBType.DEFAULT.getId();
 
-    private static final String EXTENSION_POINT_ID = "org.knime.database.DatabaseType";
+    private static final String EXTENSION_POINT_ID = "org.knime.database.DBType";
 
     private static final String EXTENSION_POINT_ATTRIBUTE_DESCRIPTION = "description";
 
     private static final String EXTENSION_POINT_ATTRIBUTE_ID = "id";
 
     private static final String EXTENSION_POINT_ATTRIBUTE_NAME = "name";
+
+    private static final String EXTENSION_POINT_TYPE_REGISTRY = "registry";
 
     private static final DBTypeRegistry INSTANCE = new DBTypeRegistry();
 
@@ -107,43 +111,49 @@ public final class DBTypeRegistry {
         idToTypeAndExtensionMapping.put(DB_TYPE_ID_DEFAULT,
             new Pair<DBType, String>(DBType.DEFAULT, DatabasePlugin.getInstance().getBundle().getSymbolicName()));
         idToDBTypeMapping.put(DB_TYPE_ID_DEFAULT, Optional.of(DBType.DEFAULT));
-        ExtensionPoints.loadExtensions(EXTENSION_POINT_ID, configuration -> {
-            final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
-            final String id = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_ID));
-            if (id == null) {
-                LOGGER.warnWithFormat("Blank database type ID in extension: %s", extensionNamespace);
-                return;
-            }
-            if (DB_TYPE_ID_DEFAULT.equals(id)) {
-                LOGGER.warnWithFormat("Reserved database type ID \"%s\" in extension: %s", id, extensionNamespace);
-                return;
-            }
-            final String name = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_NAME));
-            if (name == null) {
-                LOGGER.warnWithFormat("Blank name for database type of ID %s in extension: %s", id, extensionNamespace);
-                return;
-            }
-            final String description = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_DESCRIPTION));
-            // The instance is always created because it greatly simplifies logging even if it won't be registered.
-            final DBType dbType = new DBType(id, name, description, DBTypeMappingRegistry.getInstance());
-            final Pair<DBType, String> registered = idToTypeAndExtensionMapping.get(id);
-            if (registered != null) {
-                if (extensionNamespace.equals(registered.getSecond())) {
-                    LOGGER.warnWithFormat("Duplicate database type (registered: %s, duplicate: %s) in extension: %s",
-                        registered.getFirst(), dbType, extensionNamespace);
-                } else {
-                    LOGGER.warnWithFormat(
-                        "%s has already been registere from extension %s."
-                            + " %s with the same ID is not registered from extension %s.",
-                        registered.getFirst(), registered.getSecond(), dbType, extensionNamespace);
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_TYPE_REGISTRY,
+            DBTypeMappingRegistrySuplier.class, (registry, configuration) -> {
+                final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
+                final String id = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_ID));
+                if (id == null) {
+                    LOGGER.warnWithFormat("Blank database type ID in extension: %s", extensionNamespace);
+                    return;
                 }
-                return;
-            }
-            LOGGER.debug("Register database type: " + dbType);
-            dbTypes.add(dbType);
-            idToTypeAndExtensionMapping.put(id, new Pair<DBType, String>(dbType, extensionNamespace));
-            idToDBTypeMapping.put(id, Optional.of(dbType));
-        });
+                if (DB_TYPE_ID_DEFAULT.equals(id)) {
+                    LOGGER.warnWithFormat("Reserved database type ID \"%s\" in extension: %s", id, extensionNamespace);
+                    return;
+                }
+                final String name = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_NAME));
+                if (name == null) {
+                    LOGGER.warnWithFormat("Blank name for database type of ID %s in extension: %s", id,
+                        extensionNamespace);
+                    return;
+                }
+                final String description =
+                        stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_DESCRIPTION));
+                // The instance is always created because it greatly simplifies logging even if it won't be registered.
+                final DBTypeMappingRegistry<?, ?> typeMappingRegistry = (DBTypeMappingRegistry<?, ?>)registry.get();
+
+                final DBType dbType = new DBType(id, name, description, typeMappingRegistry);
+                final Pair<DBType, String> registered = idToTypeAndExtensionMapping.get(id);
+                if (registered != null) {
+                    if (extensionNamespace.equals(registered.getSecond())) {
+                        LOGGER.warnWithFormat(
+                            "Duplicate database type (registered: %s, duplicate: %s) in extension: %s",
+                            registered.getFirst(), dbType, extensionNamespace);
+                    } else {
+                        LOGGER.warnWithFormat(
+                            "%s has already been registere from extension %s."
+                                + " %s with the same ID is not registered from extension %s.",
+                            registered.getFirst(), registered.getSecond(), dbType, extensionNamespace);
+                    }
+                    return;
+                }
+                LOGGER.debug("Register database type: " + dbType);
+                dbTypes.add(dbType);
+                idToTypeAndExtensionMapping.put(id, new Pair<DBType, String>(dbType, extensionNamespace));
+                idToDBTypeMapping.put(id, Optional.of(dbType));
+            });
         m_dbTypes = Collections.unmodifiableSet(dbTypes);
         m_idToDBTypeMapping = Collections.unmodifiableMap(idToDBTypeMapping);
     }
@@ -212,6 +222,6 @@ public final class DBTypeRegistry {
                 "id has already been registered. Use getRegisteredDBType to acquire the corresponding DBType object: "
                     + strippedId);
         }
-        return new DBType(strippedId, strippedId, null, DBTypeMappingRegistry.getInstance());
+        return new DBType(strippedId, strippedId, null, DefaultDBTypeMappingRegistry.getInstance());
     }
 }

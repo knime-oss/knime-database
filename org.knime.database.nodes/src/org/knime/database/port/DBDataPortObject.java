@@ -83,7 +83,6 @@ import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -289,9 +288,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                 return container.getTable();
             };
 
-            // FIXME (AP-10101/AP-10500): Would the user configuration be better?
-            final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
-                DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
+            final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getExternalToKnimeTypeMapping();
             final SQLQuery limitQuery =
                 dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
             return reader.read(function, new ExecutionMonitor(), limitQuery, dataTypeMappingConfiguration);

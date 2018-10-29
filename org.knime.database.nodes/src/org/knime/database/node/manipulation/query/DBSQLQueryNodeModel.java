@@ -47,6 +47,7 @@ package org.knime.database.node.manipulation.query;
 
 import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
+import java.sql.SQLType;
 import java.util.regex.Matcher;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
@@ -61,6 +62,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
@@ -87,11 +89,11 @@ final class DBSQLQueryNodeModel extends DBDataNodeModel implements FlowVariableP
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
         final SQLQuery newQuery = parseQuery(data.getQuery().getQuery());
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-            m_outputTypeMappingModel.getDataTypeMappingConfiguration());
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, dataTypeMappingConfiguration);
     }
 
     /**

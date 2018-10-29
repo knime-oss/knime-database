@@ -82,7 +82,6 @@ import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.InvalidAggregationFunction;
 import org.knime.database.node.DBDataNodeModel;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
@@ -90,7 +89,6 @@ import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database pivot node.
@@ -169,9 +167,6 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
     private final DBPivotConfig m_config = new DBPivotConfig();
 
-    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
-        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-
     private final List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use = new LinkedList<>();
 
     private NodeSettings m_settings = null;
@@ -190,14 +185,15 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
         try {
             handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-            final SQLQuery newQuery = createQuery(session, data, exec);
+            final SQLQuery newQuery = createQuery(exec, session, data, dataTypeMappingConfiguration);
 
             handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
+                dataTypeMappingConfiguration);
         } catch (SQLException | IOException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
@@ -269,12 +265,14 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
     }
 
-    private SQLQuery createQuery(final DBSession session, final DBDataObject data, final ExecutionMonitor exec)
+    private SQLQuery createQuery(final ExecutionMonitor exec, final DBSession session, final DBDataObject data,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final SQLQuery sqlQuery = data.getQuery();
 
-        final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(session, data, exec);
+        final Map<DataColumnSpec, Set<Object>> pivotElements =
+                getPivotElements(exec, session, data, dataTypeMappingConfiguration);
 
         final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
@@ -289,8 +287,8 @@ final class DBPivotNodeModel extends DBDataNodeModel {
         return session.getDialect().dataManipulation().createPivotStatement(pivotParameters);
     }
 
-    private Map<DataColumnSpec, Set<Object>> getPivotElements(final DBSession session, final DBDataObject data,
-        final ExecutionMonitor exec)
+    private Map<DataColumnSpec, Set<Object>> getPivotElements(final ExecutionMonitor exec, final DBSession session,
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
@@ -310,7 +308,7 @@ final class DBPivotNodeModel extends DBDataNodeModel {
             final SQLQuery valueQuery = dmlDialect.createDistinctSelectFromQuery(sqlQuery, pivotColumn);
 
             final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery,
-                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
+                dataTypeMappingConfiguration);
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
             pivotElements.put(columnSpec, values);
 
@@ -338,20 +336,17 @@ final class DBPivotNodeModel extends DBDataNodeModel {
             m_settings.copyTo(settings);
         } else {
             m_config.saveSettingsTo(settings);
-            m_outputTypeMappingModel.saveSettingsTo(settings);
         }
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
-        m_outputTypeMappingModel.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);
-        m_outputTypeMappingModel.loadSettingsFrom(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }

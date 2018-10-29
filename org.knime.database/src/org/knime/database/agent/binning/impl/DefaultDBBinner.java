@@ -49,7 +49,6 @@
 package org.knime.database.agent.binning.impl;
 
 import java.io.IOException;
-import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.ArrayList;
@@ -81,7 +80,6 @@ import org.knime.database.agent.binning.DBBinnerMaps;
 import org.knime.database.agent.binning.DBBinnerParameters;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -325,7 +323,7 @@ public class DefaultDBBinner implements DBBinner {
 
     @Override
     public Map<String, Pair<Double, Double>> createBinnerMaxMinMap(final ExecutionMonitor exec, final SQLQuery query,
-        final String[] includeCols)
+        final String[] includeCols, final DataTypeMappingConfiguration<SQLType> externalToKnimeMapping)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         final StringBuilder minMaxQuery = new StringBuilder();
         minMaxQuery.append("SELECT");
@@ -365,13 +363,8 @@ public class DefaultDBBinner implements DBBinner {
 
             return maxMinMap;
         };
-
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = DBTypeMappingRegistry.getInstance()
-            .newExternalToKnimeMappingConfiguration(new Pair<>(JDBCType.INTEGER, DoubleCell.TYPE),
-                new Pair<>(JDBCType.DOUBLE, DoubleCell.TYPE), new Pair<>(JDBCType.NUMERIC, DoubleCell.TYPE),
-                new Pair<>(JDBCType.BIGINT, DoubleCell.TYPE), new Pair<>(JDBCType.DECIMAL, DoubleCell.TYPE));
         return m_session.getAgent(DBReader.class).read(readerFunction, exec, new SQLQuery(minMaxQuery.toString()),
-            dataTypeMappingConfiguration);
+            externalToKnimeMapping);
     }
 
 }

@@ -48,6 +48,8 @@
  */
 package org.knime.database.node;
 
+import java.sql.SQLType;
+
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -59,6 +61,7 @@ import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Abstract class that all database nodes that expect a {@link DBDataPortObject} as input and that return a
@@ -98,7 +101,8 @@ public abstract class DBDataNodeModel extends DBNodeModel {
         final DBSession session = portSpec.getDBSession();
 
         final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(portSpec,
-            () -> createDataObject(new ExecutionMonitor(), session, portSpec.getData()));
+            () -> createDataObject(new ExecutionMonitor(), session, portSpec.getData(),
+                portSpec.getExternalToKnimeTypeMapping()));
 
         m_dataObject = newPortSpec == null ? null : newPortSpec.getData();
 
@@ -111,10 +115,12 @@ public abstract class DBDataNodeModel extends DBNodeModel {
      * @param exec {@link ExecutionContext} to provide progress
      * @param session the {@link DBSession} object
      * @param data the input {@link DBDataObject} object
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return the output {@link DBDataObject} object
      * @throws Exception if data object cannot be created
      */
-    protected abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data)
+    protected abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data,
+        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws Exception;
 
     @Override
@@ -138,9 +144,16 @@ public abstract class DBDataNodeModel extends DBNodeModel {
         final DBSession session = portObject.getDBSession();
 
         final DBDataObject data =
-            m_dataObject == null ? createDataObject(exec, session, portObject.getData()) : m_dataObject;
+            m_dataObject == null ? createDataObject(
+                exec, session, portObject.getData(), portObject.getExternalToKnimeTypeMapping())
+                : m_dataObject;
 
         return new DBDataPortObject(portObject, data);
     }
 
+
+    @Override
+    protected void resetInternal() {
+        m_dataObject = null;
+    }
 }

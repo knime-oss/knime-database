@@ -41,7 +41,6 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
@@ -160,12 +159,12 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
     }
 
-    @Override
-    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
-        throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        return getDBDataObject(exec, query,
-            DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration());
-    }
+//    @Override
+//    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
+//        throws CanceledExecutionException, InvalidSettingsException, SQLException {
+//        return getDBDataObject(exec, query,
+//            DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration());
+//    }
 
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query,
@@ -185,9 +184,11 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     @Override
-    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schema, final String table)
+    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schema, final String table,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        return getDBDataObject(exec, m_dialect.dataManipulation().createSelectStatement(schema, table));
+        final SQLQuery query = m_dialect.dataManipulation().createSelectStatement(schema, table);
+        return getDBDataObject(exec, query, dataTypeMappingConfiguration);
     }
 
     /**

@@ -7,7 +7,7 @@
    <extension-point id="AggregationFunction" name="AggregationFunction"
                     schema="schema/AggregationFunction.exsd"/>
    <extension-point id="SQLDialect" name="SQLDialect" schema="schema/SQLDialect.exsd"/>
-   <extension-point id="DatabaseType" name="DatabaseType" schema="schema/DatabaseType.exsd"/>
+   <extension-point id="DBType" name="DBType" schema="schema/DBType.exsd"/>
 
    <!--************************** Agents **************************-->
 

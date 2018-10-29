@@ -48,10 +48,13 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
+import java.sql.SQLType;
+
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.rowfilter.panel.fetch.DBPanelPossibleValuesReader;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Parameters object for the database operator panels.
@@ -73,11 +76,14 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
      *
      * @param session the {@link DBSession}
      * @param dataObject the {@link DBDataObject}
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      */
-    public DBOperatorPanelParameters(final DBSession session, final DBDataObject dataObject) {
+    public DBOperatorPanelParameters(final DBSession session, final DBDataObject dataObject,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
         m_session = session;
         m_dataObject = dataObject;
-        m_possibleValuesReader = new DBPanelPossibleValuesReader(m_session, dataObject.getQuery(), MAX_FETCH_SIZE);
+        m_possibleValuesReader = new DBPanelPossibleValuesReader(m_session, dataObject.getQuery(),
+            dataTypeMappingConfiguration, MAX_FETCH_SIZE);
     }
 
     /**

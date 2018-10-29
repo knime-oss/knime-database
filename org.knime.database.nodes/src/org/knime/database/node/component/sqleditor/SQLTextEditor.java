@@ -50,6 +50,7 @@ package org.knime.database.node.component.sqleditor;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.sql.SQLType;
 
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -73,6 +74,7 @@ import org.fife.ui.rtextarea.SearchResult;
 import org.knime.database.SQLQuery;
 import org.knime.database.node.component.sqleditor.fragment.preview.DBViewPreviewPanel;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The SQL text editor with an integrated find &amp; replace tool bar.
@@ -162,13 +164,15 @@ public class SQLTextEditor {
     }
 
     /**
-     * Sets the session.
+     * Sets the current session and {@link DataTypeMappingConfiguration}.
      *
      * @param session the session to set
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      */
-    public void setDBSession(final DBSession session) {
+    public void setDBSession(final DBSession session,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
         if (m_previewFragmentPanel != null) {
-            m_previewFragmentPanel.setDBSession(session);
+            m_previewFragmentPanel.setDBSession(session, dataTypeMappingConfiguration);
         }
     }
 

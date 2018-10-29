@@ -50,6 +50,7 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.sql.SQLType;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -79,6 +80,7 @@ import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumn
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableAndColumnFilter;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletable;
 import org.knime.database.node.component.sqleditor.completion.CompletionType;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The fragment of tool-frame window to show a database metadata information like schemas, tables, views, and columns.
@@ -125,9 +127,11 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
      * Sets the {@link DBMetadataReader} object.
      *
      * @param metadataReader the latest instance of {@link DBMetadataReader}
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      */
-    public void setMetadataReader(final DBMetadataReader metadataReader) {
-        m_metadataBrowser.setMetadataReader(metadataReader);
+    public void setMetadataReader(final DBMetadataReader metadataReader,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        m_metadataBrowser.setMetadataReader(metadataReader, dataTypeMappingConfiguration);
     }
 
     @Override

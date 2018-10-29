@@ -3,7 +3,7 @@
 <schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database" id="DatabaseType" name="DatabaseType"/>
+         <meta.schema plugin="org.knime.database" id="DBType" name="DBType"/>
       </appinfo>
       <documentation>
          This extension point enables plug-ins to register new database types.
@@ -18,7 +18,7 @@
       </annotation>
       <complexType>
          <sequence>
-            <element ref="DatabaseType" minOccurs="1" maxOccurs="unbounded"/>
+            <element ref="DBType" minOccurs="1" maxOccurs="unbounded"/>
          </sequence>
          <attribute name="point" type="string" use="required">
             <annotation>
@@ -47,7 +47,7 @@
       </complexType>
    </element>
 
-   <element name="DatabaseType">
+   <element name="DBType">
       <complexType>
          <attribute name="id" type="string" use="required">
             <annotation>
@@ -68,6 +68,16 @@
                <documentation>
                   The lengthier description of the database type.
                </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="registry" type="string" use="required">
+            <annotation>
+               <documentation>
+                  If no specific type mapping is needed use the org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySuplier class.
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.datatype.mapping.DBTypeMappingRegistrySuplier"/>
+               </appinfo>
             </annotation>
          </attribute>
       </complexType>

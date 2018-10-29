@@ -45,6 +45,8 @@
  */
 package org.knime.database.node.manipulation.sampling.partition;
 
+import java.sql.SQLType;
+
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -70,6 +72,7 @@ import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model class for database partition node.
@@ -134,6 +137,8 @@ final class DBPartitionNodeModel extends DBNodeModel {
         final DBDataPortObject portObject = (DBDataPortObject)inObjects[0];
         final DBDataObject data = portObject.getData();
         final DBSession session = portObject.getDBSession();
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                portObject.getExternalToKnimeTypeMapping();
 
         final SamplingMethod chosenSamplingMethod =
             SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
@@ -153,7 +158,8 @@ final class DBPartitionNodeModel extends DBNodeModel {
             isStratifiedMethod(chosenSamplingMethod), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
-        final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(exec, parameters);
+        final DBSamplingResult samplingResult =
+                samplingAgent.createSamplingQuery(exec, parameters, dataTypeMappingConfiguration);
 
         samplingResult.getWarningMessage().ifPresent(this::setWarningMessage);
 
@@ -164,12 +170,14 @@ final class DBPartitionNodeModel extends DBNodeModel {
         exec.setMessage("Retrieving result specification.");
 
         final DBMetadataReader metadataReaderAgent = session.getAgent(DBMetadataReader.class);
-        final DBDataObject samplingData = metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery());
+        final DBDataObject samplingData =
+                metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery(), dataTypeMappingConfiguration);
 
         final SQLQuery otherPartition =
             session.getAgent(DBSetOperation.class).createMinusQuery(data.getQuery(), samplingResult.getQuery());
 
-        final DBDataObject otherPartitionData = metadataReaderAgent.getDBDataObject(exec, otherPartition);
+        final DBDataObject otherPartitionData =
+                metadataReaderAgent.getDBDataObject(exec, otherPartition, dataTypeMappingConfiguration);
 
         return new PortObject[]{new DBDataPortObject(portObject, samplingData),
             new DBDataPortObject(portObject, otherPartitionData)};

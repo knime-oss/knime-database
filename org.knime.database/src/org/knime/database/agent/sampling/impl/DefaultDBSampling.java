@@ -49,7 +49,6 @@
 package org.knime.database.agent.sampling.impl;
 
 import java.io.IOException;
-import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.ArrayList;
@@ -64,13 +63,9 @@ import java.util.TreeMap;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.MissingCell;
-import org.knime.core.data.def.DoubleCell;
-import org.knime.core.data.def.LongCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.util.Pair;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.reader.DBReader;
@@ -81,7 +76,6 @@ import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -171,10 +165,11 @@ public class DefaultDBSampling implements DBSampling {
     }
 
     @Override
-    public DBSamplingResult createSamplingQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
+    public DBSamplingResult createSamplingQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        return parameters.isStratified() ? createStratifiedQuery(exec, parameters)
-            : createNormalQuery(exec, parameters);
+        return parameters.isStratified() ? createStratifiedQuery(exec, parameters, dataTypeMappingConfiguration)
+            : createNormalQuery(exec, parameters, dataTypeMappingConfiguration);
     }
 
     /**
@@ -182,13 +177,15 @@ public class DefaultDBSampling implements DBSampling {
      *
      * @param exec the execution monitor object
      * @param parameters the {@link DBSamplingParameters} object
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return the {@link SQLQuery} with the new sampling query
      * @throws CanceledExecutionException if the user cancels the execution
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if a database throws exception
      * @throws IOException if there is a problem while reading from database
      */
-    protected DBSamplingResult createNormalQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
+    protected DBSamplingResult createNormalQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final long valueToLimit;
@@ -196,7 +193,7 @@ public class DefaultDBSampling implements DBSampling {
         if (!parameters.isAbsolute()) {
             exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS, "Calculating number of rows.");
 
-            final int totalCount = getTotalCountFromDatabase(exec, parameters);
+            final int totalCount = getTotalCountFromDatabase(exec, parameters, dataTypeMappingConfiguration);
             valueToLimit = Math.round(parameters.getRelativeFraction() / MAX_RELATIVE_FRACTION * totalCount);
 
             exec.setProgress(STATUS_CALCULATING_LIMITS, "Calculating limits.");
@@ -232,7 +229,8 @@ public class DefaultDBSampling implements DBSampling {
         return new DBSamplingResult(newQuery);
     }
 
-    private int getTotalCountFromDatabase(final ExecutionMonitor exec, final DBSamplingParameters parameters)
+    private int getTotalCountFromDatabase(final ExecutionMonitor exec, final DBSamplingParameters parameters,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         final SQLQuery countQuery = new SQLQuery(m_dialect.dataManipulation().selectCount().getPart() + " FROM ("
             + parameters.getQuery() + "\n) " + m_dialect.getTempTableName());
@@ -241,7 +239,6 @@ public class DefaultDBSampling implements DBSampling {
             return rowOutput.hasNext() ? Integer.parseInt(rowOutput.next().getCell(0).toString()) : 0;
         };
 
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getTypeMappingConfiguration();
         final int totalCount = m_session.getAgent(DBReader.class).read(counterFunction, exec, countQuery,
             dataTypeMappingConfiguration);
         return totalCount;
@@ -275,13 +272,15 @@ public class DefaultDBSampling implements DBSampling {
      *
      * @param exec the execution monitor object
      * @param parameters the {@link DBSamplingParameters} object
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return the {@link SQLQuery} with the new sampling query
      * @throws CanceledExecutionException if the user cancels the execution
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws IOException if there is a problem while reading from database
      * @throws SQLException if a database throws exception
      */
-    protected DBSamplingResult createStratifiedQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters)
+    protected DBSamplingResult createStratifiedQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS,
@@ -305,7 +304,7 @@ public class DefaultDBSampling implements DBSampling {
         };
 
         final int totalCount = getStratifiedTotalCountFromDatabase(exec, parameters.getQuery(), delimitedClassName,
-            tableName, classCounterFunction);
+            tableName, classCounterFunction, dataTypeMappingConfiguration);
 
         exec.setProgress(STATUS_CALCULATING_LIMITS, "Stratified sampling: calculating limits.");
 
@@ -382,7 +381,8 @@ public class DefaultDBSampling implements DBSampling {
     }
 
     private int getStratifiedTotalCountFromDatabase(final ExecutionMonitor exec, final SQLQuery query,
-        final String quatedClassName, final String tableName, final ReaderFunction<Integer> classCounterFunction)
+        final String quatedClassName, final String tableName, final ReaderFunction<Integer> classCounterFunction,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final StringBuilder builder =
@@ -393,16 +393,8 @@ public class DefaultDBSampling implements DBSampling {
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getTypeMappingConfiguration();
         return m_session.getAgent(DBReader.class).read(classCounterFunction, exec, classNamesAndCountQuery,
             dataTypeMappingConfiguration);
-    }
-
-    private static DataTypeMappingConfiguration<SQLType> getTypeMappingConfiguration() {
-        return DBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
-            new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
-            new Pair<>(JDBCType.DOUBLE, DoubleCell.TYPE), new Pair<>(JDBCType.NUMERIC, LongCell.TYPE),
-            new Pair<>(JDBCType.BIGINT, LongCell.TYPE), new Pair<>(JDBCType.DECIMAL, DoubleCell.TYPE));
     }
 
     private static Comparator<Object> getComparator() {

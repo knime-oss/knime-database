@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.manipulation.filter.row;
 
+import java.sql.SQLType;
+
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
@@ -69,6 +71,7 @@ import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Database row filter dialog pane.
@@ -106,11 +109,14 @@ final class DBFilterRowNodeDialog extends NodeDialogPane {
         final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         final DBSession session = dbPortSpec.getDBSession();
         final DBDataObject dataObject = dbPortSpec.getData();
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                dbPortSpec.getExternalToKnimeTypeMapping();
         try {
             m_dbType = DBTypeRegistry.getInstance()
                 .getRegisteredDBType(settings.getString(DBFilterRowNodeModel.KEY_DB_TYPE)).orElse(null);
 
-            final DBOperatorPanelParameters parameters = new DBOperatorPanelParameters(session, dataObject);
+            final DBOperatorPanelParameters parameters =
+                    new DBOperatorPanelParameters(session, dataObject, dataTypeMappingConfiguration);
 
             final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(m_dbType);
 

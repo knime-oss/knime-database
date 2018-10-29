@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.manipulation.columnrename;
 
+import java.sql.SQLType;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -67,6 +68,7 @@ import org.knime.database.agent.columnrename.DBColumnRename;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model class for the database column rename node.
@@ -86,7 +88,8 @@ public class DBRenameColumnNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
 
         final String[] originalColumnNames = data.getKNIMETableSpec().getColumnNames();
 
@@ -108,7 +111,8 @@ public class DBRenameColumnNodeModel extends DBDataNodeModel {
         final SQLQuery renamedQuery = session.getAgent(DBColumnRename.class).createRenamedQuery(data.getQuery(),
             originalColumnNames, columnRenames);
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, renamedQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(
+            exec, renamedQuery, dataTypeMappingConfiguration);
     }
 
     private static Map<String, String> getRenamedColumns(final String[] originalColumnNames,

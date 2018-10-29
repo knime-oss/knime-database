@@ -49,6 +49,7 @@
 package org.knime.database.node.manipulation.executor;
 
 import java.awt.Dimension;
+import java.sql.SQLType;
 import java.util.Collection;
 import java.util.function.Consumer;
 
@@ -63,6 +64,7 @@ import org.knime.database.node.component.sqleditor.AbstractToolFrame;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
 import org.knime.database.node.component.sqleditor.fragment.MetadataBrowserFragment;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The tool-frame for the <em>db sql executor</em> node dialog.
@@ -126,9 +128,11 @@ public class DBExecutorToolFrame extends AbstractToolFrame {
      * Sets the {@code DBMetadataReader} object.
      *
      * @param metadataReader the latest {@link DBMetadataReader}
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      */
-    public void setMetadataReader(final DBMetadataReader metadataReader) {
-        m_metadataBrowser.setMetadataReader(metadataReader);
+    public void setMetadataReader(final DBMetadataReader metadataReader,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        m_metadataBrowser.setMetadataReader(metadataReader, dataTypeMappingConfiguration);
     }
 
     /**

@@ -49,6 +49,7 @@
 package org.knime.database.node.manipulation.binning;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -67,6 +68,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Abstract class for database binner nodes.
@@ -92,12 +94,14 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
      * @param session the {@link DBSession} object
      * @param data the {@link DBDataObject} object
      * @param pmmlPortObject the output {@link PMMLPortObject} object
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return the output {@link DBDataObject} object
      * @throws InvalidSettingsException if settings are invalid
      * @throws CanceledExecutionException if user cancel the execution
      */
     protected DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final PMMLPortObject pmmlPortObject)
+        final DBDataObject data, final PMMLPortObject pmmlPortObject,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws InvalidSettingsException, CanceledExecutionException {
 
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
@@ -111,7 +115,8 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
             new DBBinnerParameters(data.getQuery(), includeCols, additionalCols, dataTableSpec, pmmlPortObject));
 
         try {
-            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
+            return session.getAgent(DBMetadataReader.class).getDBDataObject(
+                exec, newQuery, dataTypeMappingConfiguration);
         } catch (SQLException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage());
         }

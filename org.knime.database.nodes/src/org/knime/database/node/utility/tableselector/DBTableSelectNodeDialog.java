@@ -52,6 +52,7 @@ package org.knime.database.node.utility.tableselector;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Collection;
 
 import javax.swing.JCheckBox;
@@ -77,6 +78,7 @@ import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * A node dialog for the <em>database table selector</em> node.
@@ -180,7 +182,9 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
             m_tableSelectorPanel.updateUI();
             if (sessionSpec != null) {
                 final DBSession session = sessionSpec.getDBSession();
-                m_sqlEditor.setDBSession(session);
+                final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                        sessionSpec.getExternalToKnimeTypeMapping();
+                m_sqlEditor.setDBSession(session, dataTypeMappingConfiguration);
                 final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();

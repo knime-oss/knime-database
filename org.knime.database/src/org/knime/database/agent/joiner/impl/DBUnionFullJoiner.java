@@ -110,7 +110,7 @@ public class DBUnionFullJoiner extends DefaultDBJoiner {
         return fromClause;
     }
 
-    private DBJoinFromClauseParameters getParameters(final DBJoinerQueryParameters queryParameters,
+    private static DBJoinFromClauseParameters getParameters(final DBJoinerQueryParameters queryParameters,
         final String delimitedLeftTable, final String delimitedRightTable, final JoinType joinType) {
 
         final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? " AND " : " OR ";

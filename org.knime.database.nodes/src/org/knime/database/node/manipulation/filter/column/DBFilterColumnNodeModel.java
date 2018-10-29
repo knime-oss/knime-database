@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.manipulation.filter.column;
 
+import java.sql.SQLType;
 import java.util.Arrays;
 
 import org.knime.core.node.ExecutionMonitor;
@@ -63,6 +64,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Database column filter node model.
@@ -90,7 +92,8 @@ final class DBFilterColumnNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
 
         final String[] includeColumns = m_includedColumnSpec.applyTo(data.getKNIMETableSpec()).getIncludes();
 
@@ -103,7 +106,7 @@ final class DBFilterColumnNodeModel extends DBDataNodeModel {
                 new DBColumnFilterParameters(Arrays.asList(includeColumns), data.getQuery());
             newQuery = session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(params);
         }
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, dataTypeMappingConfiguration);
     }
 
     @Override

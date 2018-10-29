@@ -45,6 +45,8 @@
  */
 package org.knime.database.node.manipulation.sampling.sampling;
 
+import java.sql.SQLType;
+
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -62,6 +64,7 @@ import org.knime.database.node.manipulation.sampling.method.CountMethod;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model class for database sampling node.
@@ -86,7 +89,8 @@ final class DBSampleNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
 
         final boolean useRandomSampling =
             SamplingMethod.RANDOM == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
@@ -105,13 +109,15 @@ final class DBSampleNodeModel extends DBDataNodeModel {
             isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
-        final DBSamplingResult result = samplingAgent.createSamplingQuery(exec, parameters);
+        final DBSamplingResult result =
+                samplingAgent.createSamplingQuery(exec, parameters, dataTypeMappingConfiguration);
 
         result.getWarningMessage().ifPresent(this::setWarningMessage);
 
         exec.setMessage("Retrieving result specification.");
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery());
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(
+            exec, result.getQuery(), dataTypeMappingConfiguration);
     }
 
     private boolean isStratifiedMethod() {

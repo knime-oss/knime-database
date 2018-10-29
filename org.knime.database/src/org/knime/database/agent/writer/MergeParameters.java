@@ -60,19 +60,19 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  */
 public class MergeParameters extends UpdateParameters {
 
-    /**
-     * Constructs a {@link MergeParameters} object with empty converters.
-     *
-     * @param uiParameters the {@link UIParameters} object
-     * @param inputData the {@link InputData} object
-     * @param setColumns the set columns for the merge statement
-     * @param whereColumns the where columns for the merge statement
-     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
-     */
-    public MergeParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
-        final String[] whereColumns, final DMLStatusListener... listeners) {
-        super(uiParameters, inputData, setColumns, whereColumns, listeners);
-    }
+//    /**
+//     * Constructs a {@link MergeParameters} object with empty converters.
+//     *
+//     * @param uiParameters the {@link UIParameters} object
+//     * @param inputData the {@link InputData} object
+//     * @param setColumns the set columns for the merge statement
+//     * @param whereColumns the where columns for the merge statement
+//     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
+//     */
+//    public MergeParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
+//        final String[] whereColumns, final DMLStatusListener... listeners) {
+//        super(uiParameters, inputData, setColumns, whereColumns, listeners);
+//    }
 
     /**
      * Constructs a {@link MergeParameters} object.

@@ -3,14 +3,31 @@
 <plugin>
 
    <!-- Database Types -->
-
-   <extension point="org.knime.database.DatabaseType">
-      <DatabaseType id="h2" name="H2"/>
-      <DatabaseType id="msaccess" name="Microsoft Access"/>
-      <DatabaseType id="mssqlserver" name="Microsoft SQL Server"/>
-      <DatabaseType id="mysql" name="MySQL"/>
-      <DatabaseType id="postgres" name="PostgreSQL"/>
-      <DatabaseType id="sqlite" name="SQLite"/>
+   <extension point="org.knime.database.DBType">
+      <DBType
+            id="h2"
+            name="H2"
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySupplier"/>
+      <DBType
+            id="msaccess"
+            name="Microsoft Access"
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySupplier"/>
+      <DBType
+            id="mssqlserver"
+            name="Microsoft SQL Server"
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySupplier"/>
+      <DBType
+            id="mysql"
+            name="MySQL"
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySupplier"/>
+      <DBType
+            id="postgres"
+            name="PostgreSQL"
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySupplier"/>
+      <DBType
+            id="sqlite"
+            name="SQLite"
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry"/>
    </extension>
 
    <!-- Agents -->

@@ -46,6 +46,7 @@
 package org.knime.database.node.manipulation.groupby;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -67,7 +68,6 @@ import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBDataNodeModel;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.GroupByUIAggregationFunctionParameters;
@@ -79,7 +79,7 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model class for database group by node.
@@ -119,9 +119,6 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
 
     private List<DBColumnAggregationFunctionRow> m_aggregationFunction2Use;
 
-    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
-        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-
     private NodeSettings m_settings = null;
 
     @Override
@@ -145,7 +142,8 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
 
         handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
         final SQLQuery newQuery = createQuery(data.getQuery(), session.getDialect().dataManipulation());
@@ -153,7 +151,7 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
         handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
         try {
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                m_outputTypeMappingModel.getDataTypeMappingConfiguration());
+                dataTypeMappingConfiguration);
         } catch (SQLException e) {
             throw new InvalidSettingsException("Error in the automatically built SQL statement: " + e.getMessage());
         }
@@ -215,20 +213,17 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
             m_settings.copyTo(settings);
         } else {
             m_config.saveSettingsTo(settings);
-            m_outputTypeMappingModel.saveSettingsTo(settings);
         }
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.validateSettings(settings);
-        m_outputTypeMappingModel.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_config.loadValidatedSettingsFrom(settings);
-        m_outputTypeMappingModel.loadSettingsFrom(settings);
         m_settings = new NodeSettings("copy");
         settings.copyTo(m_settings);
     }

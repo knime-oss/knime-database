@@ -26,7 +26,7 @@ import java.util.Map;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.VariableContext;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 import org.knime.database.session.DBSessionID;
@@ -34,7 +34,7 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Constants holder for the Node model testing.
- * 
+ *
  * @author Viktor Buria
  */
 public final class TestConstants {
@@ -73,13 +73,13 @@ public final class TestConstants {
      * The default mappings between the KNIME and JDBC types.
      */
     public static final DataTypeMappingConfiguration<SQLType> KNIME_TO_EXTERNAL_TYPE_MAPPING =
-        DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration();
+        DefaultDBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration();
 
     /**
      * The default mappings between the JDBC and KNIME types.
      */
     public static final DataTypeMappingConfiguration<SQLType> EXTERNAL_TO_KNIME_TYPE_MAPPING =
-        DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration();
+        DefaultDBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration();
 
     /**
      * A {@link VariableContext} implementation with empty credentials and flow variables.

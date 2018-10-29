@@ -90,12 +90,12 @@ public class DBParameter<D extends DBDestination, S extends DBSource> implements
      * @param parameterCount the number of parameters to create
      * @return array with default parameters from 1 to {@code parameterCount}
      */
-    public static DBParameter<DBDestination,DBSource>[] createDefault(final int parameterCount) {
+    public static DBParameter<DBDestination, DBSource>[] createDefault(final int parameterCount) {
         if (parameterCount < 1) {
             throw new IllegalArgumentException("parameterCount must be greater than 0");
         }
         @SuppressWarnings("unchecked")
-        final DBParameter<DBDestination,DBSource>[] dbParameter = new DBParameter[parameterCount];
+        final DBParameter<DBDestination, DBSource>[] dbParameter = new DBParameter[parameterCount];
         for (int i = 1; i <= parameterCount; i++) {
             dbParameter[i - 1] = new DBParameter<>(i);
         }

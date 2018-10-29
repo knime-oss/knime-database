@@ -51,7 +51,6 @@ package org.knime.database.agent.writer;
 import java.sql.SQLType;
 
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -65,22 +64,22 @@ public class UpdateParameters extends WriterParameters {
 
     private String[] m_whereColumns;
 
-    /**
-     * Constructs a {@link UpdateParameters} object with empty converters.
-     *
-     * @param uiParameters the {@link UIParameters} object
-     * @param inputData the {@link InputData} object
-     * @param setColumns the set columns for the update statement
-     * @param whereColumns the where columns for the update statement
-     * @param listeners the {@link DMLStatusListener} that provides status information on a data manipulation operation
-     */
-    public UpdateParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
-        final String[] whereColumns, final DMLStatusListener... listeners) {
-        super(uiParameters, inputData,
-            DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration(), listeners);
-        m_setColumns = setColumns;
-        m_whereColumns = whereColumns;
-    }
+//    /**
+//     * Constructs a {@link UpdateParameters} object with empty converters.
+//     *
+//     * @param uiParameters the {@link UIParameters} object
+//     * @param inputData the {@link InputData} object
+//     * @param setColumns the set columns for the update statement
+//     * @param whereColumns the where columns for the update statement
+//     * @param listeners the {@link DMLStatusListener} that provide status information on a data manipulation operation
+//     */
+//    public UpdateParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
+//        final String[] whereColumns, final DMLStatusListener... listeners) {
+//        super(uiParameters, inputData,
+//            DBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration(), listeners);
+//        m_setColumns = setColumns;
+//        m_whereColumns = whereColumns;
+//    }
 
     /**
      * Constructs a {@link UpdateParameters} object.

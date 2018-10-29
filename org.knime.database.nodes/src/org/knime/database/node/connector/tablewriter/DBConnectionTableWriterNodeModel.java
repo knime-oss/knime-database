@@ -45,6 +45,8 @@
  */
 package org.knime.database.node.connector.tablewriter;
 
+import java.sql.SQLType;
+
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -61,6 +63,7 @@ import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model representing a connection table writer.
@@ -108,7 +111,8 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+                throws Exception {
 
         final DefaultDBTable table = new DefaultDBTable(m_tableSelectModel.getTable(), m_tableSelectModel.getSchema());
 
@@ -137,8 +141,8 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
             }
         }
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec,
-            session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName()));
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(
+            exec, table.getSchemaName(), table.getName(), dataTypeMappingConfiguration);
     }
 
     @Override

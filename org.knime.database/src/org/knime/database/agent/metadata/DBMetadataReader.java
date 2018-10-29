@@ -118,8 +118,8 @@ public interface DBMetadataReader {
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if the database throws an error
      */
-    DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query)
-        throws CanceledExecutionException, InvalidSettingsException, SQLException;
+//    DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query)
+//        throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
      * Generates a {@link DBDataObject} based on input SQL query and data type mapping configuration.
@@ -136,18 +136,34 @@ public interface DBMetadataReader {
         DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
+//    /**
+//     * Generates a {@link DBDataObject} based on a schema and table name.
+//     *
+//     * @param exec {@link ExecutionContext} to provide progress
+//     * @param table the name of the table to base the object on
+//     * @param schema the schema name to base the object on.
+//     * @return the {@link DBDataObject} for the given {@link SQLQuery}
+//     * @throws CanceledExecutionException if the user has canceled the operation
+//     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
+//     * @throws SQLException on database metadata analysis failure
+//     */
+//    DBDataObject getDBDataObject(ExecutionMonitor exec, String schema, String table)
+//        throws CanceledExecutionException, InvalidSettingsException, SQLException;
+
     /**
      * Generates a {@link DBDataObject} based on a schema and table name.
      *
      * @param exec {@link ExecutionContext} to provide progress
      * @param table the name of the table to base the object on
      * @param schema the schema name to base the object on.
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException on database metadata analysis failure
      */
-    DBDataObject getDBDataObject(ExecutionMonitor exec, String schema, String table)
+    DBDataObject getDBDataObject(ExecutionMonitor exec, String schema, String table,
+        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**

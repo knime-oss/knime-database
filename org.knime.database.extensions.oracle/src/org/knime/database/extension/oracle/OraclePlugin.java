@@ -58,10 +58,16 @@ import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.rowfilter.registry.OperatorValue;
+import org.knime.database.agent.rowfilter.DBOperators;
+import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
+import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorFunctionBetween;
+import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorUnaryFunction;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.prefs.BackingStoreException;
 
@@ -142,6 +148,44 @@ public class OraclePlugin extends Plugin {
         registerProducers();
     }
 
+    /**
+     * Registers the operators for database Row Filter component.
+     */
+    private static void registerRowFilterOperators() {
+        // Functions
+        final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(Oracle.DB_TYPE);
+
+        final DBOperatorFunction unaryFunction = new OracleDBOperatorUnaryFunction();
+
+        // EQUAL
+        operatorRegistry.addDateTimeOperator(DBOperators.EQUAL, OperatorValue.builder(unaryFunction).build());
+
+        // NOT EQUAL
+        operatorRegistry.addDateTimeOperator(DBOperators.NOT_EQUAL, OperatorValue.builder(unaryFunction).build());
+
+        // GREATER
+        operatorRegistry.addDateTimeOperator(DBOperators.GREATER, OperatorValue.builder(unaryFunction).build());
+
+        // GREATER OR EQUAL
+        operatorRegistry.addDateTimeOperator(DBOperators.GREATER_OR_EQUAL,
+            OperatorValue.builder(unaryFunction).build());
+
+        // LESS
+        operatorRegistry.addDateTimeOperator(DBOperators.LESS, OperatorValue.builder(unaryFunction).build());
+
+        // LESS OR EQUAL
+        operatorRegistry.addDateTimeOperator(DBOperators.LESS_OR_EQUAL, OperatorValue.builder(unaryFunction).build());
+
+        // BETWEEN
+        operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN,
+            OperatorValue.<DBOperatorFunction> builder(new OracleDBOperatorFunctionBetween()).build());
+
+        /* TODO: AP-10402: Support "IN" operation in DB Row Filter node
+        // IN
+        operatorRegistry.addDateTimeOperator(DBOperators.IN,
+            OperatorValue.<DBOperatorFunction> builder(new OracleDBOperatorFunctionIn()).build());*/
+    }
+
     private static void setInstance(final OraclePlugin instance) {
         plugin = instance;
     }
@@ -156,6 +200,7 @@ public class OraclePlugin extends Plugin {
     @Override
     public void start(final BundleContext context) throws Exception {
         registerTypeMappings();
+        registerRowFilterOperators();
     }
 
     @Override

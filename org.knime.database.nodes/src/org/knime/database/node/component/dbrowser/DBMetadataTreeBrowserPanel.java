@@ -98,6 +98,7 @@ import org.knime.database.node.component.dbrowser.filter.search.TableSearchFilte
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
 import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The metadata tree browser. This panel contains the metadata tree browser and a refresh button to refresh the content
@@ -159,6 +160,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     private Runnable m_refreshListener = m_emptyRefreshListener;
 
     private Runnable m_treeRefreshListener = m_defaultTreeRefreshListener;
+
+    private DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -307,7 +310,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 DefaultMutableTreeNode errorNode = null;
                 Iterable<DBColumn> columns = null;
                 try {
-                    columns = table.fetchColumns(m_executionMonitor);
+                    columns = table.fetchColumns(m_executionMonitor, m_dataTypeMappingConfiguration);
                 } catch (SQLException | CanceledExecutionException e) {
                     errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
                 }
@@ -618,7 +621,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     @Override
-    public void setMetadataReader(final DBMetadataReader metadataReader) {
+    public void setMetadataReader(final DBMetadataReader metadataReader,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
         if (metadataReader == null) {
             metadataNotAvailable();
         } else {
@@ -628,6 +632,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             }
             m_refreshButton.setEnabled(true);
         }
+        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
         m_metadataReader = metadataReader;
     }
 

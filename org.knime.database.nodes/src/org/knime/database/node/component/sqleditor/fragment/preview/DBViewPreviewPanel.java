@@ -79,7 +79,6 @@ import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -99,6 +98,8 @@ public abstract class DBViewPreviewPanel extends JPanel {
     private final PreviewQueryProvider m_queryStringProvider;
 
     private DBSession m_session;
+
+    private DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
 
     private final JLabel m_progressLabel;
 
@@ -153,12 +154,15 @@ public abstract class DBViewPreviewPanel extends JPanel {
     }
 
     /**
-     * Sets the current session.
+     * Sets the current session and {@link DataTypeMappingConfiguration}.
      *
-     * @param session the current session
+     * @param session the current session or <code>null</code>
+     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
      */
-    public void setDBSession(final DBSession session) {
+    public void setDBSession(final DBSession session,
+        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
         m_session = session;
+        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
     }
 
     /**
@@ -347,11 +351,8 @@ public abstract class DBViewPreviewPanel extends JPanel {
                 return container.getTable();
             };
 
-            // FIXME (AP-10101): Would the user configuration be better?
-            final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
-                DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
             final DataTable readTable =
-                reader.read(function, new ExecutionMonitor(), limitQuery, dataTypeMappingConfiguration);
+                reader.read(function, new ExecutionMonitor(), limitQuery, m_dataTypeMappingConfiguration);
             res.m_results = readTable;
         } catch (SQLException e) {
             res.m_query = limitQuery.getQuery();

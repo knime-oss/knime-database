@@ -178,7 +178,8 @@ final class DBJoinNodeModel extends DBNodeModel {
             getQueryAgentParameters(leftDBDataObject, rightDBDataObject, columnMappings);
         final SQLQuery newQuery = joinerAgent.createJoinQuery(queryParameters);
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(
+            exec, newQuery, inSpecLeft.getExternalToKnimeTypeMapping());
     }
 
     private DBJoinerColumnMappingParameters getColumnMapingParameters(final DataTableSpec leftSpec,

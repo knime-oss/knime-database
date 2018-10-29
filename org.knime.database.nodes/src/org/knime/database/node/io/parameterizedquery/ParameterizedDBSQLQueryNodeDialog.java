@@ -87,6 +87,7 @@ import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
@@ -246,10 +247,13 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                 if (dbPortSpec != null) {
                     final DBSession session = dbPortSpec.getDBSession();
                     final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
-                    m_sqlEditor.setDBSession(session);
+                    final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                            dbPortSpec.getExternalToKnimeTypeMapping();
+                    m_sqlEditor.setDBSession(session, dataTypeMappingConfiguration);
                     m_inputQuery = dbPortSpec.getData().getQuery().getQuery();
                     m_toolFrame.setSQLDialect(session.getDialect());
-                    m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
+                    m_toolFrame.setMetadataReader(
+                        session.getAgent(DBMetadataReader.class), dbPortSpec.getExternalToKnimeTypeMapping());
                     m_toolFrame.updateDBColumns(dbSpec);
                     m_toolFrame.updateMetadataBrowserUI();
 
@@ -259,7 +263,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                     m_outputTypeMappingComponent
                         .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
                 } else {
-                    m_toolFrame.setMetadataReader(null);
+                    m_toolFrame.setMetadataReader(null, null);
                     m_toolFrame.updateDBColumns(null);
 
                     m_completionResolver.setDBSession(null);

@@ -49,7 +49,6 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
-import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
@@ -57,7 +56,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -78,16 +76,12 @@ import org.knime.core.node.defaultnodesettings.DialogComponentStringSelection;
 import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.DataValueColumnFilter;
-import org.knime.database.DBTableSpec;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * Dialog class for database pivot node.
@@ -112,8 +106,6 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         new DBColumnAggregationFunctionPanel(DBPivotNodeModel.CFG_AGGREGATION_FUNCTIONS);
 
     private final JPanel m_descriptionTab = new JPanel(new GridBagLayout());
-
-    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
 
     /**
      * Constructor for class DBPivotNodeDialog.
@@ -164,17 +156,6 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         //add description tab
         super.addTab("Description", m_descriptionTab);
-
-        // Output type mapping
-        final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
-        typeMappingBox.add(Box.createHorizontalGlue());
-        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
-                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
-        m_outputTypeMappingComponent = outputTypeMappingComponent;
-        typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
-        typeMappingBox.add(Box.createHorizontalGlue());
-        addTab("Type Mapping", typeMappingBox);
     }
 
     private JPanel createGroupByColumnsPanel(final SettingsModelFilterString groupByCols) {
@@ -255,11 +236,6 @@ final class DBPivotNodeDialog extends NodeDialogPane {
 
         final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         try {
-            final DBTableSpec dbTableSpec = dbPortSpec.getData().getDBTableSpec();
-            m_outputTypeMappingComponent.setExternalSourceTableSpecification(
-                dbTableSpec == null ? null : dbTableSpec.toExternalDataTableSpec());
-            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
-
             final DBAggregationFunctionProvider functionProvider =
                 new DBAggregationFunctionProvider(session.getAggregationFunctions());
 
@@ -293,7 +269,6 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         m_pivotCol.saveSettingsTo(settings);
         m_aggregationPanel.saveSettingsTo(settings);
         m_config.saveSettingsForDialog(settings);
-        m_outputTypeMappingComponent.saveSettingsTo(settings);
     }
 
     private void validateSettings(@SuppressWarnings("unused") final NodeSettingsWO settings)

@@ -4,8 +4,11 @@
 
     <!--************************** DB Extensions **************************-->
 
-   <extension point="org.knime.database.DatabaseType">
-      <DatabaseType id="oracle" name="Oracle"/>
+   <extension point="org.knime.database.DBType">
+      <DBType
+            id="oracle"
+            name="Oracle"
+            registry="org.knime.database.extension.oracle.OracleTypeMappingRegistrySuplier"/>
    </extension>
 
     <extension point="org.knime.database.Agent">

@@ -180,11 +180,13 @@ public final class DBPortSerializer {
         final SettingsModelDatabaseDataTypeMapping knimeToExternalModel =
             createKnimeToExternalSettingsDataTypeMapping();
         knimeToExternalModel.setDataTypeMappingConfiguration(portObject.getKnimeToExternalTypeMapping());
+        knimeToExternalModel.setDBType(portObject.getDBSession().getDBType());
         knimeToExternalModel.saveSettingsTo(mappingSettings);
 
         final SettingsModelDatabaseDataTypeMapping externalToKnimeModel =
             createExternalToKnimeSettingsDataTypeMapping();
         externalToKnimeModel.setDataTypeMappingConfiguration(portObject.getExternalToKnimeTypeMapping());
+        externalToKnimeModel.setDBType(portObject.getDBSession().getDBType());
         externalToKnimeModel.saveSettingsTo(mappingSettings);
 
         out.putNextEntry(new ZipEntry(ZIP_DATA_TYPE_MAPPING));

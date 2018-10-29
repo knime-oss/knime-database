@@ -27,7 +27,7 @@
       <DBType
             id="sqlite"
             name="SQLite"
-            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry"/>
+            registry="org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySupplier"/>
    </extension>
 
    <!-- Agents -->

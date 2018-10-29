@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: KNIME database extensions
 Bundle-SymbolicName: org.knime.database.extensions;singleton:=true
 Bundle-Version: 3.7.0.qualifier
-Bundle-Activator: org.knime.database.extension.DatabasePlugin
+Bundle-Activator: org.knime.database.extension.DatabaseExtensionsPlugin
 Bundle-Vendor: KNIME GmbH, Konstanz, Germany
 Export-Package: org.knime.database.extension.h2,
  org.knime.database.extension.h2.dialect,

@@ -36,20 +36,20 @@ import org.osgi.service.prefs.BackingStoreException;
 
 /**
  * KNIME database extensions plug-in.
- * 
+ *
  * @author Viktor Buria
  */
-public class DatabasePlugin extends Plugin {
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePlugin.class);
+public class DatabaseExtensionsPlugin extends Plugin {
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseExtensionsPlugin.class);
 
-    private static DatabasePlugin plugin;
+    private static DatabaseExtensionsPlugin plugin;
 
     /**
      * Gets the shared instance.
      *
      * @return the shared instance.
      */
-    public static DatabasePlugin getInstance() {
+    public static DatabaseExtensionsPlugin getInstance() {
         return plugin;
     }
 
@@ -62,10 +62,10 @@ public class DatabasePlugin extends Plugin {
 
         final DBOperatorFunction unaryFunction = new SQLiteDBOperatorUnaryFunction();
 
-        // EQUAL        
+        // EQUAL
         operatorRegistry.addDateTimeOperator(DBOperators.EQUAL, OperatorValue.builder(unaryFunction).build());
 
-        // NOT EQUAL        
+        // NOT EQUAL
         operatorRegistry.addDateTimeOperator(DBOperators.NOT_EQUAL, OperatorValue.builder(unaryFunction).build());
 
         // GREATER
@@ -86,7 +86,7 @@ public class DatabasePlugin extends Plugin {
             OperatorValue.<DBOperatorFunction> builder(new SQLiteDBOperatorFunctionBetween()).build());
 
         /* TODO: AP-10402: Support "IN" operation in DB Row Filter node
-        // IN        
+        // IN
         operatorRegistry.addDateTimeOperator(DBOperators.IN,
             OperatorValue.<DBOperatorFunction> builder(new SQLiteDBOperatorFunctionIn()).build());*/
     }
@@ -100,10 +100,10 @@ public class DatabasePlugin extends Plugin {
 
         final DBOperatorFunction unaryFunction = new MSAccessDBOperatorUnaryFunction();
 
-        // EQUAL        
+        // EQUAL
         operatorRegistry.addDateTimeOperator(DBOperators.EQUAL, OperatorValue.builder(unaryFunction).build());
 
-        // NOT EQUAL        
+        // NOT EQUAL
         operatorRegistry.addDateTimeOperator(DBOperators.NOT_EQUAL, OperatorValue.builder(unaryFunction).build());
 
         // GREATER
@@ -129,14 +129,14 @@ public class DatabasePlugin extends Plugin {
             OperatorValue.<DBOperatorFunction> builder(new MSAccessDBOperatorFunctionIn()).build());*/
     }
 
-    private static void setInstance(final DatabasePlugin instance) {
+    private static void setInstance(final DatabaseExtensionsPlugin instance) {
         plugin = instance;
     }
 
     /**
-     * Constructs a {@link DatabasePlugin} object.
+     * Constructs a {@link DatabaseExtensionsPlugin} object.
      */
-    public DatabasePlugin() {
+    public DatabaseExtensionsPlugin() {
         setInstance(this);
     }
 

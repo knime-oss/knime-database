@@ -82,7 +82,7 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     private static final String COLUMN_NAME_EXTERNAL_TYPE = "Database Type";
 
-    private Optional<DBType> m_dbType;
+    private Optional<DBType> m_dbType = Optional.empty();
 
     /**
      * Constructs a {@link SettingsModelDatabaseDataTypeMapping}.
@@ -97,6 +97,15 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     private SettingsModelDatabaseDataTypeMapping(final SettingsModelDatabaseDataTypeMapping original) {
         super(original);
+        m_dbType = original.m_dbType;
+    }
+
+    /**
+     * Sets the {@link DBType} to use.
+     * @param dbType {@link DBType} to use
+     */
+    public void setDBType(final DBType dbType) {
+        m_dbType = Optional.of(dbType);
     }
 
     @Override
@@ -123,10 +132,15 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
         throws NotConfigurableException {
         final NodeSettingsRO nodeSettings;
         try {
-            nodeSettings = settings.getNodeSettings(DB_SETTINGS);
-            m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
-            final NodeSettingsRO typeSettings = settings.getNodeSettings(TYPE_SETTINGS);
-            super.loadSettingsForDialog(typeSettings, specs);
+//            final NodeSettingsRO typeSettings;
+            if (settings.containsKey(getConfigName() + "_" + DB_SETTINGS)) {
+                nodeSettings = settings.getNodeSettings(getConfigName() + "_" + DB_SETTINGS);
+                m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
+//                typeSettings = settings.getNodeSettings(TYPE_SETTINGS);
+            } else {
+//                typeSettings = settings;
+            }
+            super.loadSettingsForDialog(settings, specs);
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage(), e);
         }
@@ -134,10 +148,15 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final NodeSettingsRO nodeSettings = settings.getNodeSettings(DB_SETTINGS);
-        m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
-        final NodeSettingsRO typeSettings = settings.getNodeSettings(TYPE_SETTINGS);
-        super.loadSettingsForModel(typeSettings);
+//        final NodeSettingsRO typeSettings;
+        if (settings.containsKey(getConfigName() + "_" + DB_SETTINGS)) {
+            final NodeSettingsRO nodeSettings = settings.getNodeSettings(getConfigName() + "_" + DB_SETTINGS);
+            m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
+//            typeSettings = settings.getNodeSettings(TYPE_SETTINGS);
+        } else {
+//            typeSettings = settings;
+        }
+        super.loadSettingsForModel(settings);
     }
 
     @Override
@@ -147,10 +166,10 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
-        final NodeSettingsWO dbSettings = settings.addNodeSettings(DB_SETTINGS);
+        final NodeSettingsWO dbSettings = settings.addNodeSettings(getConfigName() + "_" + DB_SETTINGS);
         m_dbType.ifPresent(dbType -> dbSettings.addString(DB_TYPE, dbType.getId()));
-        final NodeSettingsWO typeSettings = settings.addNodeSettings(TYPE_SETTINGS);
-        super.saveSettingsTo(typeSettings);
+//        final NodeSettingsWO typeSettings = settings.addNodeSettings(TYPE_SETTINGS);
+        super.saveSettingsForModel(settings);
     }
 
     // D is present only for supporting the use of a type variable that refers to the real type across statements.

@@ -50,6 +50,10 @@ package org.knime.database.agent.rowfilter.panel;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -72,18 +76,36 @@ public class DBComboBox extends JComboBox<String> {
 
     private final Border m_originalBorder;
 
+    private final ItemListener m_selectItemListener;
+
     /**
      * Constructs a {@link DBComboBox} object.
      *
      * @param comboBoxWidth the combo box preferred width
+     * @param onValueChange the {@link Runnable} triggered by any value change event.
      */
-    public DBComboBox(final int comboBoxWidth) {
+    public DBComboBox(final int comboBoxWidth, final Runnable onValueChange) {
         setEditable(true);
         setPreferredSize(new Dimension(comboBoxWidth, getPreferredSize().height));
 
         final JTextField text = (JTextField)getEditor().getEditorComponent();
         m_originalTextColor = text.getForeground();
         m_originalBorder = text.getBorder();
+
+        getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(final KeyEvent event) {
+                //if (event.getKeyChar() == KeyEvent.VK_ENTER) {
+                onValueChange.run();
+                //}
+            }
+        });
+
+        m_selectItemListener = event -> {
+            if (event.getStateChange() == ItemEvent.SELECTED) {
+                onValueChange.run();
+            }
+        };
     }
 
     /**
@@ -112,8 +134,15 @@ public class DBComboBox extends JComboBox<String> {
     public void fillComboBox(final List<String> values) {
         final String currentValue = getEditor().getItem().toString();
 
+        removeItemListener(m_selectItemListener);
+
         removeAllItems();
+
         values.forEach(this::addItem);
+
+        setSelectedIndex(-1);
+
+        addItemListener(m_selectItemListener);
 
         getEditor().setItem(currentValue);
     }

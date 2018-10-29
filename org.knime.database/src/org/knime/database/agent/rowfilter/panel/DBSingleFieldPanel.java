@@ -48,10 +48,6 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -66,7 +62,7 @@ import org.knime.core.node.rowfilter.ValidationResult.OperandError;
 import org.knime.database.agent.rowfilter.panel.fetch.FetchPossibleValuesButton;
 
 /**
- * Operator panel for database row filter with one field.
+ * Operator panel for database row filter with one field only.
  *
  * @author Viktor Buria
  */
@@ -89,21 +85,7 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
      */
     public DBSingleFieldPanel() {
 
-        m_comboBox = new DBComboBox(COMBO_BOX_WIDTH);
-        m_comboBox.getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyReleased(final KeyEvent event) {
-                if (event.getKeyChar() == KeyEvent.VK_ENTER) {
-                    m_onChangeConsumer.accept(getValues());
-                }
-            }
-        });
-        m_comboBox.getEditor().getEditorComponent().addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusLost(final FocusEvent e) {
-                m_onChangeConsumer.accept(getValues());
-            }
-        });
+        m_comboBox = new DBComboBox(COMBO_BOX_WIDTH, () -> m_onChangeConsumer.accept(getValues()));
         add(m_comboBox);
 
         m_fetchButton = new FetchPossibleValuesButton(() -> m_parameters.getPossibleValuesReader()

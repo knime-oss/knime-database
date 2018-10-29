@@ -48,10 +48,6 @@
  */
 package org.knime.database.agent.rowfilter.panel;
 
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -92,30 +88,12 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
      */
     public DBTwoFieldsPanel() {
 
-        final KeyAdapter enterKeyAdapter = new KeyAdapter() {
-            @Override
-            public void keyReleased(final KeyEvent event) {
-                if (event.getKeyChar() == KeyEvent.VK_ENTER) {
-                    m_onChangeConsumer.accept(getValues());
-                }
-            }
-        };
+        final Runnable onChange = () -> m_onChangeConsumer.accept(getValues());
 
-        final FocusAdapter focusAdapter = new FocusAdapter() {
-            @Override
-            public void focusLost(final FocusEvent e) {
-                m_onChangeConsumer.accept(getValues());
-            }
-        };
-
-        m_firstComboBox = new DBComboBox(COMBO_BOX_WIDTH);
-        m_firstComboBox.getEditor().getEditorComponent().addKeyListener(enterKeyAdapter);
-        m_firstComboBox.getEditor().getEditorComponent().addFocusListener(focusAdapter);
+        m_firstComboBox = new DBComboBox(COMBO_BOX_WIDTH, onChange);
         add(m_firstComboBox);
 
-        m_secondComboBox = new DBComboBox(COMBO_BOX_WIDTH);
-        m_secondComboBox.getEditor().getEditorComponent().addKeyListener(enterKeyAdapter);
-        m_secondComboBox.getEditor().getEditorComponent().addFocusListener(focusAdapter);
+        m_secondComboBox = new DBComboBox(COMBO_BOX_WIDTH, onChange);
         add(m_secondComboBox);
 
         m_fetchButton = new FetchPossibleValuesButton(() -> m_parameters.getPossibleValuesReader()

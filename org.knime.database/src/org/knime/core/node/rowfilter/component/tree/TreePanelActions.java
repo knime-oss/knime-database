@@ -212,8 +212,7 @@ public class TreePanelActions {
             }
             list.forEach(parent::add);
 
-            final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
-            model.removeNodeFromParent(node);
+            parent.remove(node);
 
             validateTree();
 
@@ -241,20 +240,19 @@ public class TreePanelActions {
     }
 
     private void removeElementsRecursively(final DefaultMutableTreeNode node) {
-        DefaultMutableTreeNode parentElement = (DefaultMutableTreeNode)node.getParent();
+        DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
 
-        final DefaultTreeModel model = ((DefaultTreeModel)m_tree.getModel());
-        model.removeNodeFromParent(node);
+        parent.remove(node);
 
         DefaultMutableTreeNode currentNode;
-        while (parentElement.getChildCount() == 0) {
-            if (parentElement.getParent() == null) {
+        while (parent.getChildCount() == 0) {
+            if (parent.getParent() == null) {
                 resetTree();
                 return;
             } else {
-                currentNode = parentElement;
-                parentElement = (DefaultMutableTreeNode)parentElement.getParent();
-                model.removeNodeFromParent(currentNode);
+                currentNode = parent;
+                parent = (DefaultMutableTreeNode)parent.getParent();
+                parent.remove(currentNode);
             }
         }
     }

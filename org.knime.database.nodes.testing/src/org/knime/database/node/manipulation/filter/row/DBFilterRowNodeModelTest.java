@@ -19,6 +19,7 @@
 package org.knime.database.node.manipulation.filter.row;
 
 import static org.hamcrest.Matchers.arrayWithSize;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 
@@ -58,22 +59,90 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         return new DBFilterRowNodeFactory();
     }
 
-    private void connectToInputPort() throws Throwable {
-        registerDBSession();
+    @Test
+    public void throwException_whenValidateDialog_andNoConditions() throws Throwable {
+        // given
+        createNodeAndConnectToInputPort();
 
-        createNodeWithInputPorts();
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
 
-        DBHelper.execute("CREATE TABLE USER_TABLE (USER_ID INTEGER, USER_NAME varchar(20))");
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage(containsString("doesn't have conditions"));
 
-        connectToInPorts(new PortObjectSpec[]{getDataPortObjectSpec()});
+        // when
+        validateConfigureDialog(settings);
+    }
+
+    @Test
+    public void throwException_whenValidateDialog_andCannotLoadCondition() throws Throwable {
+        // given
+        createNodeAndConnectToInputPort();
+
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
+
+        settings.addString(DBFilterRowNodeModel.KEY_DB_TYPE, "h2");
+
+        final ConfigWO conditions = settings.addConfig(DBFilterRowNodeModel.CFG_CONDITIONS);
+
+        // Condition
+        final ConfigWO condition = conditions.addConfig("condition_1");
+        condition.addInt("id", 1);
+
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage(containsString("invalid conditions"));
+
+        // when
+        validateConfigureDialog(settings);
+    }
+
+    @Test
+    public void throwException_whenValidateDialog_andConditionIsInvalid() throws Throwable {
+        // given
+        createNodeAndConnectToInputPort();
+
+        final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
+
+        settings.addString(DBFilterRowNodeModel.KEY_DB_TYPE, "h2");
+
+        final ConfigWO conditions = settings.addConfig(DBFilterRowNodeModel.CFG_CONDITIONS);
+
+        // Condition
+        final ConfigWO condition = conditions.addConfig("condition_1");
+        condition.addInt("id", 1);
+
+        final ConfigWO columnSpec1 = condition.addConfig("columnSpec");
+        columnSpec1.addString("name", "USER_ID");
+        columnSpec1.addDataType("dataType", IntCell.TYPE);
+
+        final ConfigWO operation1 = condition.addConfig("operation");
+
+        final ConfigWO operator1 = operation1.addConfig("operator");
+        operator1.addString("id", "equal");
+        operator1.addString("name", "=");
+
+        operation1.addStringArray("values", new String[]{"abc"});
+
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage(containsString("invalid conditions"));
+
+        // when
+        validateConfigureDialog(settings);
     }
 
     @Test
     public void canConfigureNode() throws Throwable {
         // given
-        connectToInputPort();
+        createNodeAndConnectToInputPort();
 
         final NodeSettings settings = new NodeSettings("node_settings");
+        openConfigureDialog(settings);
+
         updateDialog(settings);
 
         // when
@@ -107,6 +176,16 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         assertThat(dbResult[0][1], equalTo("a"));
         assertThat(dbResult[1][0], equalTo(3));
         assertThat(dbResult[1][1], equalTo("c"));
+    }
+
+    private void createNodeAndConnectToInputPort() throws Throwable {
+        registerDBSession();
+
+        createNodeWithInputPorts();
+
+        DBHelper.execute("CREATE TABLE USER_TABLE (USER_ID INTEGER, USER_NAME varchar(20))");
+
+        connectToInPorts(new PortObjectSpec[]{getDataPortObjectSpec()});
     }
 
     private static void updateDialog(final NodeSettings settings) {
@@ -154,6 +233,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         operator2.addString("name", "=");
 
         operation2.addStringArray("values", new String[]{"c"});
+
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {

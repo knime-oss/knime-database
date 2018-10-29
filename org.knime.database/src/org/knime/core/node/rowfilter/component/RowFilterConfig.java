@@ -77,6 +77,10 @@ public class RowFilterConfig {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(RowFilterConfig.class);
 
+    private static final String ERROR_NO_CONDITIONS = "Configuration doesn't have conditions.";
+
+    private static final String ERROR_INVALID_CONDITIONS = "Configuration has invalid conditions.";
+
     private final String m_configName;
 
     private final GroupType[] m_groupTypes;
@@ -178,33 +182,37 @@ public class RowFilterConfig {
      */
     public void validateSettings(final NodeSettingsRO settings, final OperatorRegistry<?> operatorRegistry)
         throws InvalidSettingsException {
-
         final ConfigRO config = settings.getConfig(m_configName);
+
+        final Node root;
         try {
-            final Node root = NodeTreeSerializer.loadNodeFromConfig(config);
-
-            final Map<AbstractElement, ValidationResult> results =
-                NodeValidationHelper.validateNode(root, operatorRegistry);
-
-            final StringBuilder builder = new StringBuilder();
-            results.forEach((element, result) -> {
-                if (result.hasErrors()) {
-                    if (element instanceof Condition) {
-                        builder.append("Condition #").append(element.getId()).append(":\n");
-                    } else {
-                        builder.append("Group #").append(element.getId()).append(":\n");
-                    }
-                    result.getErrors().forEach(error -> builder.append("\t * ").append(error.getError()).append("\n"));
-                }
-            });
-
-            final String errorMessage = builder.toString();
-            if (!errorMessage.isEmpty()) {
-                LOGGER.warn(errorMessage);
-                throw new InvalidSettingsException(errorMessage);
-            }
+            root = NodeTreeSerializer.loadNodeFromConfig(config);
         } catch (InvalidSettingsException e) {
-            throw new InvalidSettingsException("Configuration has invalid conditions.", e);
+            throw new InvalidSettingsException(ERROR_INVALID_CONDITIONS, e);
+        }
+        if (root == null) {
+            throw new InvalidSettingsException(ERROR_NO_CONDITIONS);
+        }
+
+        final Map<AbstractElement, ValidationResult> results =
+            NodeValidationHelper.validateNode(root, operatorRegistry);
+
+        final StringBuilder builder = new StringBuilder();
+        results.forEach((element, result) -> {
+            if (result.hasErrors()) {
+                if (element instanceof Condition) {
+                    builder.append("Condition #").append(element.getId()).append(":\n");
+                } else {
+                    builder.append("Group #").append(element.getId()).append(":\n");
+                }
+                result.getErrors().forEach(error -> builder.append("\t * ").append(error.getError()).append("\n"));
+            }
+        });
+
+        final String errorMessage = builder.toString();
+        if (!errorMessage.isEmpty()) {
+            LOGGER.warn(errorMessage);
+            throw new InvalidSettingsException(ERROR_INVALID_CONDITIONS);
         }
     }
 

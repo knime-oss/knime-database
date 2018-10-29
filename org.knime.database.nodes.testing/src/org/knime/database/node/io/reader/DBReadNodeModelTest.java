@@ -76,7 +76,7 @@ public class DBReadNodeModelTest extends DBNodeModelTest<DBReadNodeModel> {
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));

@@ -73,7 +73,7 @@ public class MySQLDBConnectorNodeModelTest extends NodeModelTest<MySQLDBConnecto
 
         // when
         updateDialogSettings(settings);
-        final PortObjectSpec[] actualPortSpec = closeConfiureDialog(settings, new PortObjectSpec[0]);
+        final PortObjectSpec[] actualPortSpec = closeConfigureDialog(settings, new PortObjectSpec[0]);
 
         // then
         assertThat(actualPortSpec, arrayWithSize(1));

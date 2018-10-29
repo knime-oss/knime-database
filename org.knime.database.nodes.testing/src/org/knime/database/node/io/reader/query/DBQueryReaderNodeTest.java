@@ -59,7 +59,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         typeMappingSettingsModel.saveSettingsTo(settings);
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, "SELECT * FROM PUBLIC.USER_TABLE");
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -83,7 +83,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         m_thrown.expectMessage("Please enter a SQL statement");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
     }
 

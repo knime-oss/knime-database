@@ -210,7 +210,7 @@ public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeM
 
     private void canConfigureNode(final NodeSettings settings) throws Throwable {
         // when
-        final PortObjectSpec[] actualPortSpec = closeConfiureDialog(settings, new PortObjectSpec[0]);
+        final PortObjectSpec[] actualPortSpec = closeConfigureDialog(settings, new PortObjectSpec[0]);
 
         // then
         assertThat(actualPortSpec, arrayWithSize(1));

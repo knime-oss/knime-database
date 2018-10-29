@@ -116,7 +116,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
         m_nodeModelInvoker.validateSettings(settings);
     }
 
-    protected PortObjectSpec[] closeConfiureDialog(final NodeSettingsRO settings,
+    protected PortObjectSpec[] closeConfigureDialog(final NodeSettingsRO settings,
         final PortObjectSpec[] portObjectSpecs) throws Throwable {
         validateConfigureDialog(settings);
         m_nodeModelInvoker.resetModel();

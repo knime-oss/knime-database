@@ -90,7 +90,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
 
         //when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));

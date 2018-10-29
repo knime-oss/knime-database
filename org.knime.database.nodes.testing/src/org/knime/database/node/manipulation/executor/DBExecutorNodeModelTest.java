@@ -67,7 +67,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         final PortObjectSpec[] inPortSpecs = new PortObjectSpec[]{createDBSessionPortObjectSpec()};
 
         // when
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings, inPortSpecs);
+        final PortObjectSpec[] portObjectSpec = closeConfigureDialog(settings, inPortSpecs);
 
         assertThat(portObjectSpec, arrayWithSize(1));
         assertThat(portObjectSpec, CoreMatchers.is(inPortSpecs));
@@ -103,7 +103,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         final NodeSettings settings = new NodeSettings("node_settings");
         setSettings(settings, multiLine, statement, separator);
 
-        closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
     }
 
     @Test

@@ -73,7 +73,7 @@ public class PostgreSQLDBConnectorNodeModelTest extends NodeModelTest<PostgreSQL
 
         // when
         updateDialogSettings(settings);
-        final PortObjectSpec[] actualPortSpec = closeConfiureDialog(settings, new PortObjectSpec[0]);
+        final PortObjectSpec[] actualPortSpec = closeConfigureDialog(settings, new PortObjectSpec[0]);
 
         // then
         assertThat(actualPortSpec, arrayWithSize(1));

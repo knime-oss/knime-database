@@ -88,7 +88,7 @@ public class DBBinnerAutoNodeModelTest extends DBNodeModelTest<DBBinnerAutoNodeM
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         assertThat(portObjectSpec, arrayWithSize(2));
 

@@ -84,7 +84,7 @@ public class DBSortNodeModelTest extends DBNodeModelTest<DBSortNodeModel> {
         m_thrown.expectMessage("Can't filter according to selected column \"USER_ID1\"");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
     }
 
     @Test
@@ -102,7 +102,7 @@ public class DBSortNodeModelTest extends DBNodeModelTest<DBSortNodeModel> {
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         //then
         assertThat(portObjectSpec, arrayWithSize(1));

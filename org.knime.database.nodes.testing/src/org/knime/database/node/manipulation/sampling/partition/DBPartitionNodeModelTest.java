@@ -81,7 +81,7 @@ public class DBPartitionNodeModelTest extends DBNodeModelTest<DBPartitionNodeMod
         updateDialogSettings(settings, true);
 
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));

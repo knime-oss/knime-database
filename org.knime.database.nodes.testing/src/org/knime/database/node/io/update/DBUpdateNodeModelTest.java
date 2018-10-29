@@ -132,7 +132,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("No WHERE column selected!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
     }
 
     @Test
@@ -162,7 +162,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("No SET column selected!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
     }
 
     @Test
@@ -192,7 +192,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         m_thrown.expectMessage("SET and WHERE column list contains duplicate columns!");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
     }
 
     @SuppressWarnings("boxing")
@@ -221,7 +221,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));

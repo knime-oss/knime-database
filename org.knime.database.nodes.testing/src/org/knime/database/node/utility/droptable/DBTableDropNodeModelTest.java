@@ -69,7 +69,7 @@ public class DBTableDropNodeModelTest extends DBNodeModelTest<DBTableDropNodeMod
         // when
         updateDialogSettings(settings);
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(1));

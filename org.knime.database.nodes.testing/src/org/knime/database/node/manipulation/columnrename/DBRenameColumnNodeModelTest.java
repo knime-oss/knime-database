@@ -76,7 +76,7 @@ public class DBRenameColumnNodeModelTest extends DBNodeModelTest<DBRenameColumnN
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         //then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -115,7 +115,7 @@ public class DBRenameColumnNodeModelTest extends DBNodeModelTest<DBRenameColumnN
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         //then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -154,7 +154,7 @@ public class DBRenameColumnNodeModelTest extends DBNodeModelTest<DBRenameColumnN
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         //then
         assertThat(portObjectSpec, arrayWithSize(1));

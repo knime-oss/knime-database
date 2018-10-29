@@ -87,7 +87,7 @@ public class DBBinnerNumericNodeModelTest extends DBNodeModelTest<DBBinnerNumeri
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         assertThat(portObjectSpec, arrayWithSize(2));
 

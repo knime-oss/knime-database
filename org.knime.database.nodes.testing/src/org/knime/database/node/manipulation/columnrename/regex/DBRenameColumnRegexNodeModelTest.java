@@ -75,7 +75,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
         m_thrown.expectMessage("Error in replacement string: No group 2");
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
     }
 
     @Test
@@ -88,7 +88,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         //then
         assertThat(portObjectSpec, arrayWithSize(1));
@@ -156,7 +156,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
         final NodeSettings settings = new NodeSettings("node_settings");
         updateDialog(settings, "$", "", false, true);
 
-        closeConfiureDialog(settings, new PortObjectSpec[]{portSpec});
+        closeConfigureDialog(settings, new PortObjectSpec[]{portSpec});
 
         // when
         final PortObject[] portObjects = executeNode(new PortObject[]{portObject});
@@ -179,7 +179,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
         final NodeSettings settings = new NodeSettings("node_settings");
         updateDialog(settings, search, replacement, caseSensitive, literal);
 
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
         return settings;
     }

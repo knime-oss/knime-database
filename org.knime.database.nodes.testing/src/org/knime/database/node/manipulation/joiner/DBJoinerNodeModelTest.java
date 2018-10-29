@@ -117,7 +117,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{"USER_NAME"});
 
         // when
-        closeConfiureDialog(settings,
+        closeConfigureDialog(settings,
             new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(TEST_SESSION_ID_OTHER,
                 KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING, () -> getDBDataObject())});
     }
@@ -142,7 +142,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{"USER_NAME"});
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
     }
 
     @Test
@@ -164,7 +164,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{"USER_ID", "USER_NAME"});
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
     }
 
     @Test
@@ -186,7 +186,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{});
 
         // when
-        closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
     }
 
     @Test
@@ -199,7 +199,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
 
         assertThat(portObjectSpec, arrayWithSize(1));
 

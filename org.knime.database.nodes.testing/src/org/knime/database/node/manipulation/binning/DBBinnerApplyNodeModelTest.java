@@ -101,7 +101,7 @@ public class DBBinnerApplyNodeModelTest extends DBNodeModelTest<DBBinnerApplyNod
         final NodeSettings settings = new NodeSettings("node_settings");
 
         // when
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings,
+        final PortObjectSpec[] portObjectSpec = closeConfigureDialog(settings,
             new PortObjectSpec[]{createPMMLPostObject().getSpec(), getDataPortObjectSpec()});
 
         assertThat(portObjectSpec, arrayWithSize(1));

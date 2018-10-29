@@ -114,7 +114,7 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
 
         // when
         final PortObjectSpec[] portObjectSpec =
-            closeConfiureDialog(settings, new PortObjectSpec[]{getInputDataSpec(), getDataPortObjectSpec()});
+            closeConfigureDialog(settings, new PortObjectSpec[]{getInputDataSpec(), getDataPortObjectSpec()});
 
         // then
         assertThat(portObjectSpec, arrayWithSize(2));

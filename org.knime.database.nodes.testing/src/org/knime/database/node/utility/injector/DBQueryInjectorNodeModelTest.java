@@ -62,7 +62,7 @@ public class DBQueryInjectorNodeModelTest extends DBNodeModelTest<DBQueryInjecto
 
         // when
         updateDialogSettings(settings);
-        final PortObjectSpec[] portObjectSpec = closeConfiureDialog(settings,
+        final PortObjectSpec[] portObjectSpec = closeConfigureDialog(settings,
             new PortObjectSpec[]{sessionPortObjectSpec, FlowVariablePortObjectSpec.INSTANCE});
 
         // then

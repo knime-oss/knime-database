@@ -91,6 +91,12 @@ public final class NodeValidationHelper {
     private static final String ERROR_OPERATOR_NOT_DEFINED = "Operator is not defined";
 
     /**
+     * Error message when function is not defined for the given column type and operator.
+     */
+    private static final String ERROR_FUNCTION_NOT_DEFINED =
+        "Function is not defined for the %s column type and the %s operator";
+
+    /**
      * Error message when group do not have children.
      */
     private static final String ERROR_GROUP_DOES_NOT_HAVE_CHILDREN = "Group must contains at least two child elements";
@@ -200,26 +206,31 @@ public final class NodeValidationHelper {
         Objects.requireNonNull(operatorRegistry, "operatorRegistry");
 
         final ColumnSpec columnSpec = condition.getColumnSpec();
+        if (columnSpec == null) {
+            return createSingleErrorResult(ERROR_COLUMN_NOT_DEFINED);
+        }
+
         final Operation operation = condition.getOperation();
-        if (operation != null) {
-            final Operator operator = operation.getOperator();
+        if (operation == null) {
+            // Yes, it is the same error message as for the missing operator.
+            return createSingleErrorResult(ERROR_OPERATOR_NOT_DEFINED);
+        }
 
-            if (columnSpec == null) {
-                return createSingleErrorResult(ERROR_COLUMN_NOT_DEFINED);
+        final Operator operator = operation.getOperator();
+        if (operator == null) {
+            return createSingleErrorResult(ERROR_OPERATOR_NOT_DEFINED);
+        }
 
-            } else if (operator == null) {
-                return createSingleErrorResult(ERROR_OPERATOR_NOT_DEFINED);
+        final OperatorKey key = OperatorKey.key(columnSpec.getType(), operator);
 
-            } else {
-                final OperatorKey key = OperatorKey.key(columnSpec.getType(), operator);
-                final Optional<OperatorValidation> validation = operatorRegistry.findValidation(key);
-                if (validation.isPresent()) {
-                    final OperatorParameters parameters =
-                        new OperatorParameters(columnSpec, operator, operation.getValues());
+        if (!operatorRegistry.findFunction(key).isPresent()) {
+            return createSingleErrorResult(
+                String.format(ERROR_FUNCTION_NOT_DEFINED, columnSpec.getType(), operator.getName()));
+        }
 
-                    return validation.get().apply(parameters);
-                }
-            }
+        final Optional<OperatorValidation> validation = operatorRegistry.findValidation(key);
+        if (validation.isPresent()) {
+            return validation.get().apply(new OperatorParameters(columnSpec, operator, operation.getValues()));
         }
         return new ValidationResult();
     }

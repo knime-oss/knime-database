@@ -158,7 +158,6 @@ public class DBComboBox extends JComboBox<String> {
         if (errors == null || errors.isEmpty()) {
             text.setForeground(m_originalTextColor);
             text.setBorder(m_originalBorder);
-
         } else {
             text.setForeground(Color.RED);
             text.setBorder(BorderFactory.createLineBorder(Color.RED));

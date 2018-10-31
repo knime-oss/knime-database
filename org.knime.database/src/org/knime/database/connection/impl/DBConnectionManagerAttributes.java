@@ -199,7 +199,7 @@ public abstract class DBConnectionManagerAttributes {
         // Statement cancellation
         ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED = builder
             .setGroup(new AttributeGroup("knime.db.connection.statement.cancellation", "JDBC statement cancellation"))
-            .add(Accessibility.EDITABLE, "knime.db.connection.statement.cancellation.enabled", false, "Enable",
+            .add(Accessibility.EDITABLE, "knime.db.connection.statement.cancellation.enabled", true, "Enable",
                 "Enables or disables JDBC statement cancellation attempts when node execution is canceled.");
         ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD = builder.add(Accessibility.EDITABLE,
             "knime.db.connection.statement.cancellation.polling_period", DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD,

@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.manipulation.filter.row;
 
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -93,10 +94,16 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
 
     private DBType m_dbType;
 
+    private DataTableSpec m_dataTableSpec;
+
     @Override
     protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
 
         m_dbType = portSpec.getDBSession().getDBType();
+
+        m_dataTableSpec = portSpec.getData().getKNIMETableSpec();
+
+        m_config.validate(m_dataTableSpec, DBOperatorRegistry.getInstance(m_dbType));
 
         return super.configure(portSpec);
     }
@@ -130,7 +137,7 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         final DBType dbType =
             DBTypeRegistry.getInstance().getRegisteredDBType(settings.getString(KEY_DB_TYPE)).orElse(null);
-        m_config.validateSettings(settings, DBOperatorRegistry.getInstance(dbType));
+        m_config.validateSettings(settings, m_dataTableSpec, DBOperatorRegistry.getInstance(dbType));
     }
 
     @Override

@@ -58,6 +58,9 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.MutableTreeNode;
 import javax.swing.tree.TreeNode;
 
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
 import org.knime.core.node.rowfilter.OperatorParameters;
 import org.knime.core.node.rowfilter.OperatorValidation;
 import org.knime.core.node.rowfilter.ValidationResult;
@@ -86,6 +89,16 @@ public final class NodeValidationHelper {
     public static final String ERROR_COLUMN_NOT_DEFINED = "Column is not defined";
 
     /**
+     * Error message when condition column name doesn't exists in the input table specification.
+     */
+    private static final String ERROR_COLUMN_NOT_IN_INPUT_SPEC = "No column \"%s\" in the input specification";
+
+    /**
+     * Error message when condition column type is not the same as from the input table specification.
+     */
+    private static final String ERROR_COLUMN_HAS_INVALID_TYPE = "Column \"%s\" has the invalid data type \"%s\"";
+
+    /**
      * Error message when condition operator is not defined.
      */
     private static final String ERROR_OPERATOR_NOT_DEFINED = "Operator is not defined";
@@ -94,7 +107,7 @@ public final class NodeValidationHelper {
      * Error message when function is not defined for the given column type and operator.
      */
     private static final String ERROR_FUNCTION_NOT_DEFINED =
-        "Function is not defined for the %s column type and the %s operator";
+        "Function is not defined for the \"%s\" column type and the \"%s\" operator";
 
     /**
      * Error message when group do not have children.
@@ -122,16 +135,17 @@ public final class NodeValidationHelper {
      * Validates a {@link TreeNode} object.
      *
      * @param treeNode the {@link TreeNode}
+     * @param tableSpec the {@linkplain DataTableSpec input table specification} to check
      * @param operatorRegistry the {@link OperatorRegistry}
      */
-    public static void validateTreeNode(final DefaultMutableTreeNode treeNode,
+    public static void validateTreeNode(final DefaultMutableTreeNode treeNode, final DataTableSpec tableSpec,
         final OperatorRegistry<?> operatorRegistry) {
         if (treeNode == null) {
             return;
         }
         final Node node = NodeConverterHelper.convertToNode(treeNode);
 
-        final Map<AbstractElement, ValidationResult> resultMap = validateNode(node, operatorRegistry);
+        final Map<AbstractElement, ValidationResult> resultMap = validateNode(node, tableSpec, operatorRegistry);
 
         updateTreeNodeByValidationResults(treeNode, resultMap);
     }
@@ -158,27 +172,28 @@ public final class NodeValidationHelper {
      * Validates a {@link Node} object.
      *
      * @param node the {@link Node}
+     * @param tableSpec the {@linkplain DataTableSpec input table specification} to check
      * @param operatorRegistry the {@link OperatorRegistry}
      * @return the mapping between a {@link Node} object and a {@link ValidationResult}
      */
-    public static Map<AbstractElement, ValidationResult> validateNode(final Node node,
+    public static Map<AbstractElement, ValidationResult> validateNode(final Node node, final DataTableSpec tableSpec,
         final OperatorRegistry<?> operatorRegistry) {
         final Map<AbstractElement, ValidationResult> result = new LinkedHashMap<>();
 
-        validateNode(result, Objects.requireNonNull(node, "node"),
+        validateNode(result, Objects.requireNonNull(node, "node"), tableSpec,
             Objects.requireNonNull(operatorRegistry, "operatorRegistry"));
 
         return result;
     }
 
     private static void validateNode(final Map<AbstractElement, ValidationResult> results, final Node node,
-        final OperatorRegistry<?> operatorRegistry) {
+        final DataTableSpec tableSpec, final OperatorRegistry<?> operatorRegistry) {
 
         final AbstractElement value = node.getElement();
 
         if (value instanceof Condition) {
             final Condition condition = (Condition)value;
-            results.put(condition, validateCondition(condition, operatorRegistry));
+            results.put(condition, validateCondition(condition, tableSpec, operatorRegistry));
 
         } else if (value instanceof Group) {
             final Group group = (Group)value;
@@ -189,7 +204,7 @@ public final class NodeValidationHelper {
                 groupResult.addError(ValidationResult.COMMON_ERROR_ID, ERROR_GROUP_DOES_NOT_HAVE_CHILDREN);
             }
 
-            node.getChildren().forEach(child -> validateNode(results, child, operatorRegistry));
+            node.getChildren().forEach(child -> validateNode(results, child, tableSpec, operatorRegistry));
 
             if (node.getChildren().stream().anyMatch(child -> results.get(child.getElement()).hasErrors())) {
                 groupResult.addError(ValidationResult.COMMON_ERROR_ID, ERROR_CHILDREN_HAVE_ERRORS);
@@ -200,7 +215,7 @@ public final class NodeValidationHelper {
         }
     }
 
-    private static ValidationResult validateCondition(final Condition condition,
+    private static ValidationResult validateCondition(final Condition condition, final DataTableSpec tableSpec,
         final OperatorRegistry<?> operatorRegistry) {
         Objects.requireNonNull(condition, "condition");
         Objects.requireNonNull(operatorRegistry, "operatorRegistry");
@@ -208,6 +223,19 @@ public final class NodeValidationHelper {
         final ColumnSpec columnSpec = condition.getColumnSpec();
         if (columnSpec == null) {
             return createSingleErrorResult(ERROR_COLUMN_NOT_DEFINED);
+        }
+        final String columnName = columnSpec.getName();
+        final DataType columnType = columnSpec.getType();
+
+        if (tableSpec != null) {
+            final DataColumnSpec inputColumnSpec = tableSpec.getColumnSpec(columnName);
+
+            if (inputColumnSpec == null) {
+                return createSingleErrorResult(String.format(ERROR_COLUMN_NOT_IN_INPUT_SPEC, columnName));
+            }
+            if (!inputColumnSpec.getType().equals(columnType)) {
+                return createSingleErrorResult(String.format(ERROR_COLUMN_HAS_INVALID_TYPE, columnName, columnType));
+            }
         }
 
         final Operation operation = condition.getOperation();
@@ -221,11 +249,10 @@ public final class NodeValidationHelper {
             return createSingleErrorResult(ERROR_OPERATOR_NOT_DEFINED);
         }
 
-        final OperatorKey key = OperatorKey.key(columnSpec.getType(), operator);
+        final OperatorKey key = OperatorKey.key(columnType, operator);
 
         if (!operatorRegistry.findFunction(key).isPresent()) {
-            return createSingleErrorResult(
-                String.format(ERROR_FUNCTION_NOT_DEFINED, columnSpec.getType(), operator.getName()));
+            return createSingleErrorResult(String.format(ERROR_FUNCTION_NOT_DEFINED, columnType, operator.getName()));
         }
 
         final Optional<OperatorValidation> validation = operatorRegistry.findValidation(key);

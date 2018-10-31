@@ -158,7 +158,7 @@ public class GroupEditorPanel extends JPanel {
      *
      * @param group the {@linkplain TreeGroupHandler group}
      */
-    public void displayGroup(final TreeGroupHandler group) {
+    public void display(final TreeGroupHandler group) {
         m_group = Objects.requireNonNull(group, "group");
 
         m_ungroupButton.setEnabled(!m_group.isRoot());

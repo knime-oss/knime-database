@@ -233,10 +233,12 @@ public class ConditionEditorPanel extends JPanel {
      * Save resent changes to condition domain model.
      */
     public void saveChanges() {
-        if (m_condition != null && m_operatorPanelValuesSupplier != null) {
+        if (m_condition != null) {
 
-            final Operation operation = m_condition.get().getOperation();
-            operation.setValues(m_operatorPanelValuesSupplier.get());
+            if (m_operatorPanelValuesSupplier != null) {
+                final Operation operation = m_condition.get().getOperation();
+                operation.setValues(m_operatorPanelValuesSupplier.get());
+            }
 
             updateTreeCondition();
         }
@@ -339,7 +341,7 @@ public class ConditionEditorPanel extends JPanel {
             });
             m_operatorPanelHolder.refresh();
         }
-        // Save changes made by an operator panel if any.
+        // Save latest changes if any.
         saveChanges();
     }
 

@@ -141,19 +141,21 @@ public class RowFilterComponent {
      * Loads configuration from the Node settings.
      *
      * @param settings the {@link NodeSettingsRO}
-     * @param dataTableSpec the {@linkplain DataTableSpec table specification}
+     * @param tableSpec the {@linkplain DataTableSpec table specification}
      * @param operatorPanelConfig the {@link OperatorPanelParameters}
      * @param operatorRegistry the {@link OperatorRegistry}
      * @throws InvalidSettingsException if settings are invalid or can't be retrieved
      */
-    public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec dataTableSpec,
+    public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec tableSpec,
         final OperatorPanelParameters operatorPanelConfig, final OperatorRegistry<?> operatorRegistry)
         throws InvalidSettingsException {
+
         m_config.loadValidatedSettingsFrom(settings);
 
+        m_treePanelConfig.setDataTableSpec(tableSpec);
         m_treePanelConfig.setOperatorRegistry(operatorRegistry);
 
-        m_editorPanelConfig.setDataTableSpec(dataTableSpec);
+        m_editorPanelConfig.setDataTableSpec(tableSpec);
         m_editorPanelConfig.setOperatorRegistry(operatorRegistry);
         m_editorPanelConfig.setOperatorPanelParameters(operatorPanelConfig);
 

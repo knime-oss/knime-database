@@ -52,18 +52,18 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import org.knime.core.node.rowfilter.component.AbstractPanelConfig;
 import org.knime.core.node.rowfilter.component.RowFilterComponent;
 import org.knime.core.node.rowfilter.component.RowFilterElementFactory;
 import org.knime.core.node.rowfilter.component.handler.TreeConditionHandler;
 import org.knime.core.node.rowfilter.component.handler.TreeGroupHandler;
-import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 
 /**
  * Configuration object for the {@link TreePanel}.
  *
  * @author Viktor Buria
  */
-public class TreePanelConfig {
+public class TreePanelConfig extends AbstractPanelConfig {
 
     private final RowFilterElementFactory m_elementFactory;
 
@@ -74,8 +74,6 @@ public class TreePanelConfig {
     private Consumer<TreeGroupHandler> m_selectGroupConsumer;
 
     private Consumer<TreeConditionHandler> m_selectConditionConsumer;
-
-    private OperatorRegistry<?> m_operatorRegistry;
 
     /**
      * Constructs an {@link TreePanelConfig}.
@@ -166,24 +164,6 @@ public class TreePanelConfig {
      */
     public void setSelectConditionListener(final Consumer<TreeConditionHandler> consumer) {
         m_selectConditionConsumer = consumer;
-    }
-
-    /**
-     * Gets an operator registry.
-     *
-     * @return the {@link OperatorRegistry} object
-     */
-    public OperatorRegistry<?> getOperatorRegistry() {
-        return m_operatorRegistry;
-    }
-
-    /**
-     * Sets an operator registry.
-     *
-     * @param operatorRegistry the {@link OperatorRegistry}
-     */
-    public void setOperatorRegistry(final OperatorRegistry<?> operatorRegistry) {
-        m_operatorRegistry = operatorRegistry;
     }
 
 }

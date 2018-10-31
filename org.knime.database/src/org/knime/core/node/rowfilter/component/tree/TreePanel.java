@@ -156,6 +156,9 @@ public class TreePanel extends JPanel {
         // Add new condition if the dialog has been opened for the first time.
         if (root == null) {
             m_panelActions.addCondition();
+        } else {
+            // Otherwise validate all existing conditions.
+            m_panelActions.validateAllTreeNodes();
         }
 
         m_panelActions.refreshTreeAndExpandRows();

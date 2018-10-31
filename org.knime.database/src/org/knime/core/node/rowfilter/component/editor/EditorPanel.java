@@ -123,7 +123,7 @@ public class EditorPanel extends JPanel {
 
         m_conditionPanel.setVisible(false);
 
-        m_groupPanel.displayGroup(group);
+        m_groupPanel.display(group);
 
         m_groupPanel.setVisible(true);
     }
@@ -158,7 +158,9 @@ public class EditorPanel extends JPanel {
      * Save resent changes to a domain model.
      */
     public void saveChanges() {
-        m_conditionPanel.saveChanges();
+        if (m_conditionPanel.isVisible()) {
+            m_conditionPanel.saveChanges();
+        }
     }
 
 }

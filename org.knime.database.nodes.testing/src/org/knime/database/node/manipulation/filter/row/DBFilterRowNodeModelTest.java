@@ -60,22 +60,6 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
     }
 
     @Test
-    public void throwException_whenValidateDialog_andNoConditions() throws Throwable {
-        // given
-        createNodeAndConnectToInputPort();
-
-        final NodeSettings settings = new NodeSettings("node_settings");
-        openConfigureDialog(settings);
-
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("doesn't have conditions"));
-
-        // when
-        validateConfigureDialog(settings);
-    }
-
-    @Test
     public void throwException_whenValidateDialog_andCannotLoadCondition() throws Throwable {
         // given
         createNodeAndConnectToInputPort();
@@ -93,7 +77,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid conditions"));
+        m_thrown.expectMessage(containsString("invalid condition(s)"));
 
         // when
         validateConfigureDialog(settings);
@@ -125,11 +109,11 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         operator1.addString("id", "equal");
         operator1.addString("name", "=");
 
-        operation1.addStringArray("values", new String[]{"abc"});
+        operation1.addStringArray("values", "abc");
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid conditions"));
+        m_thrown.expectMessage(containsString("invalid condition(s)"));
 
         // when
         validateConfigureDialog(settings);
@@ -216,7 +200,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         operator1.addString("id", "equal");
         operator1.addString("name", "=");
 
-        operation1.addStringArray("values", new String[]{"1"});
+        operation1.addStringArray("values", "1");
 
         // Condition2 
         final ConfigWO condition2 = group.addConfig("condition_2");
@@ -232,7 +216,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         operator2.addString("id", "equal");
         operator2.addString("name", "=");
 
-        operation2.addStringArray("values", new String[]{"c"});
+        operation2.addStringArray("values", "c");
 
     }
 

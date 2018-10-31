@@ -56,7 +56,6 @@ import org.knime.core.node.rowfilter.component.tree.TreePanelActions;
 import org.knime.core.node.rowfilter.component.tree.model.TreeCondition;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.registry.OperatorRegistry;
-import org.knime.core.node.rowfilter.util.NodeValidationHelper;
 
 /**
  * Possible actions handler for the {@link TreeCondition} object.
@@ -79,9 +78,8 @@ public class TreeConditionHandler extends TreeElementHandler<Condition, TreeCond
 
     @Override
     public void updateView() {
-        final DefaultMutableTreeNode root = (DefaultMutableTreeNode)getTreeNode().getRoot();
 
-        NodeValidationHelper.validateTreeNode(root, getOperatorRegistry());
+        getPanelActions().validateAllTreeNodes();
 
         TreeNode node = getTreeNode();
         do {

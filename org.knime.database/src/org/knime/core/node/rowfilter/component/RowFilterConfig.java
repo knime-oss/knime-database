@@ -52,6 +52,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
@@ -77,9 +78,7 @@ public class RowFilterConfig {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(RowFilterConfig.class);
 
-    private static final String ERROR_NO_CONDITIONS = "Configuration doesn't have conditions.";
-
-    private static final String ERROR_INVALID_CONDITIONS = "Configuration has invalid conditions.";
+    private static final String ERROR_INVALID_CONDITIONS = "Configuration has invalid condition(s).";
 
     private final String m_configName;
 
@@ -174,14 +173,15 @@ public class RowFilterConfig {
     }
 
     /**
-     * Validate configuration before loading from the Node settings.
+     * Validates configuration before loading from the Node settings.
      *
      * @param settings the {@link NodeSettingsRO}
+     * @param tableSpec the {@linkplain DataTableSpec input table specification} to check
      * @param operatorRegistry the {@link OperatorRegistry} object
      * @throws InvalidSettingsException if settings are invalid or can't be retrieved
      */
-    public void validateSettings(final NodeSettingsRO settings, final OperatorRegistry<?> operatorRegistry)
-        throws InvalidSettingsException {
+    public void validateSettings(final NodeSettingsRO settings, final DataTableSpec tableSpec,
+        final OperatorRegistry<?> operatorRegistry) throws InvalidSettingsException {
         final ConfigRO config = settings.getConfig(m_configName);
 
         final Node root;
@@ -190,22 +190,41 @@ public class RowFilterConfig {
         } catch (InvalidSettingsException e) {
             throw new InvalidSettingsException(ERROR_INVALID_CONDITIONS, e);
         }
-        if (root == null) {
-            throw new InvalidSettingsException(ERROR_NO_CONDITIONS);
+
+        validateNode(root, tableSpec, operatorRegistry);
+    }
+
+    /**
+     * Validates the current state of {@link RowFilterComponent}.
+     *
+     * @param tableSpec the {@linkplain DataTableSpec input table specification} to check
+     * @param operatorRegistry the {@link OperatorRegistry} object
+     * @throws InvalidSettingsException if any issue found during the validation process
+     */
+    public void validate(final DataTableSpec tableSpec, final OperatorRegistry<?> operatorRegistry)
+        throws InvalidSettingsException {
+
+        validateNode(getRoot(), tableSpec, operatorRegistry);
+    }
+
+    private static void validateNode(final Node node, final DataTableSpec tableSpec,
+        final OperatorRegistry<?> operatorRegistry) throws InvalidSettingsException {
+        if (node == null) {
+            return;
         }
 
         final Map<AbstractElement, ValidationResult> results =
-            NodeValidationHelper.validateNode(root, operatorRegistry);
+            NodeValidationHelper.validateNode(node, tableSpec, operatorRegistry);
 
         final StringBuilder builder = new StringBuilder();
         results.forEach((element, result) -> {
             if (result.hasErrors()) {
                 if (element instanceof Condition) {
-                    builder.append("Condition #").append(element.getId()).append(":\n");
+                    builder.append("\nCondition #").append(element.getId()).append(":\n");
                 } else {
-                    builder.append("Group #").append(element.getId()).append(":\n");
+                    builder.append("\nGroup #").append(element.getId()).append(":\n");
                 }
-                result.getErrors().forEach(error -> builder.append("\t * ").append(error.getError()).append("\n"));
+                result.getErrors().forEach(error -> builder.append("\t * ").append(error.getError()));
             }
         });
 

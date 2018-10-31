@@ -151,7 +151,7 @@ public class TreePanelActions {
             throw new UnsupportedOperationException("Unknown type of view: " + rootView.getClass());
         }
 
-        validateTree();
+        validateAllTreeNodes();
 
         refreshTreeAndExpandRows();
 
@@ -186,7 +186,7 @@ public class TreePanelActions {
                 parent.add(newGroup);
             }
 
-            validateTree();
+            validateAllTreeNodes();
 
             refreshTreeAndExpandRows();
 
@@ -214,7 +214,7 @@ public class TreePanelActions {
 
             parent.remove(node);
 
-            validateTree();
+            validateAllTreeNodes();
 
             refreshTreeAndExpandRows();
         }
@@ -234,7 +234,7 @@ public class TreePanelActions {
             }
         }
 
-        validateTree();
+        validateAllTreeNodes();
 
         refreshTreeAndExpandRows();
     }
@@ -288,9 +288,19 @@ public class TreePanelActions {
         selectTreeNode((TreeNode)model.getRoot());
     }
 
+    /**
+     * Validate all nodes from a {@link TreePanel}.
+     */
+    public void validateAllTreeNodes() {
+        final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
+
+        final DefaultMutableTreeNode root = (DefaultMutableTreeNode)model.getRoot();
+
+        NodeValidationHelper.validateTreeNode(root, m_config.getDataTableSpec(), m_config.getOperatorRegistry());
+    }
+
     private void selectTreeNode(final TreeNode node) {
         if (node != null) {
-
             // Build path for a node selection in the tree.
             final List<TreeNode> path = new ArrayList<TreeNode>();
             path.add(node);
@@ -308,14 +318,6 @@ public class TreePanelActions {
     private void resetTree() {
         m_tree.setModel(new DefaultTreeModel(null));
         refreshTreeAndExpandRows();
-    }
-
-    private void validateTree() {
-        final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
-
-        final DefaultMutableTreeNode root = (DefaultMutableTreeNode)model.getRoot();
-
-        NodeValidationHelper.validateTreeNode(root, m_config.getOperatorRegistry());
     }
 
 }

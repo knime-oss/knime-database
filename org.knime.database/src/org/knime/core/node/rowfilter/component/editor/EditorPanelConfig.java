@@ -48,25 +48,20 @@
  */
 package org.knime.core.node.rowfilter.component.editor;
 
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
+import org.knime.core.node.rowfilter.component.AbstractPanelConfig;
 import org.knime.core.node.rowfilter.model.GroupType;
-import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 
 /**
  * Configuration object for the {@link EditorPanel}.
  *
  * @author Viktor Buria
  */
-public class EditorPanelConfig {
+public class EditorPanelConfig extends AbstractPanelConfig {
 
     private final GroupType[] m_groupTypes;
 
-    private DataTableSpec m_dataTableSpec;
-
     private OperatorPanelParameters m_parameters;
-
-    private OperatorRegistry<?> m_operatorRegistry;
 
     /**
      * Constructs an {@link EditorPanelConfig}.
@@ -87,24 +82,6 @@ public class EditorPanelConfig {
     }
 
     /**
-     * Gets a table specification.
-     *
-     * @return the {@link DataTableSpec}
-     */
-    public DataTableSpec getDataTableSpec() {
-        return m_dataTableSpec;
-    }
-
-    /**
-     * Sets a table specification.
-     *
-     * @param tableSpec the {@link DataTableSpec}
-     */
-    public void setDataTableSpec(final DataTableSpec tableSpec) {
-        m_dataTableSpec = tableSpec;
-    }
-
-    /**
      * Gets an operator panel parameters.
      *
      * @return the {@link OperatorPanelParameters}
@@ -120,24 +97,6 @@ public class EditorPanelConfig {
      */
     public void setOperatorPanelParameters(final OperatorPanelParameters parameters) {
         m_parameters = parameters;
-    }
-
-    /**
-     * Gets an operator registry.
-     *
-     * @return the {@link OperatorRegistry}
-     */
-    public OperatorRegistry<?> getOperatorRegistry() {
-        return m_operatorRegistry;
-    }
-
-    /**
-     * Sets an operator registry.
-     *
-     * @param operatorRegistry the {@link OperatorRegistry}
-     */
-    public void setOperatorRegistry(final OperatorRegistry<?> operatorRegistry) {
-        m_operatorRegistry = operatorRegistry;
     }
 
 }

@@ -59,6 +59,8 @@ import org.knime.core.node.rowfilter.ValidationResult;
  */
 public class ErrorLabel extends JLabel {
 
+    private static final long serialVersionUID = -7419061231016707828L;
+
     /**
      * Sets result of validation to show.
      *

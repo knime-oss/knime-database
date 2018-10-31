@@ -48,12 +48,14 @@
  */
 package org.knime.database.connection.impl.monitored;
 
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -69,58 +71,36 @@ import org.knime.core.node.NodeLogger;
 // Needs to be public for testing reasons.
 public class StatementCanceler implements AutoCloseable {
     private static class Canceler implements Runnable {
+        // Immutable exception not to waste resources.
+        private static final RuntimeException TASK_CANCELER = new RuntimeException("Canceled.", null, false, false) {
+            private static final long serialVersionUID = 5421125246363688371L;
+        };
+
         private static final NodeLogger LOGGER = NodeLogger.getLogger(Canceler.class);
 
         private final ExecutionMonitor m_monitor;
 
-        private final int m_pollingPeriod;
-
         private final Statement m_statement;
 
-        private volatile boolean m_stop;
-
-        Canceler(final Statement statement, final ExecutionMonitor monitor, final int pollingPeriod) {
+        Canceler(final Statement statement, final ExecutionMonitor monitor) {
             m_statement = Objects.requireNonNull(statement, "statement");
             m_monitor = Objects.requireNonNull(monitor, "monitor");
-            m_pollingPeriod = pollingPeriod;
         }
 
         @Override
         public void run() {
-            while (!m_stop) {
+            try {
+                m_monitor.checkCanceled();
+            } catch (final CanceledExecutionException exception) {
                 try {
-                    synchronized (this) {
-                        // Clear the interrupted flag before checkCancel to avoid false positives.
-                        Thread.interrupted();
-                        m_monitor.checkCanceled();
-                    }
-                } catch (final CanceledExecutionException exception) {
-                    try {
-                        m_stop = true;
-                        LOGGER.debug("Canceling the executing statement.");
-                        m_statement.cancel();
-                        LOGGER.debug("The executing statement has been canceled.");
-                    } catch (Error | RuntimeException | SQLException error) {
-                        LOGGER.error("Statement could not be canceled: " + error, error);
-                    }
-                    break;
+                    LOGGER.debug("Canceling the executing statement.");
+                    m_statement.cancel();
+                    LOGGER.debug("The executing statement has been canceled.");
+                } catch (Error | RuntimeException | SQLException error) {
+                    LOGGER.error("Statement could not be canceled: " + error, error);
                 }
-                try {
-                    Thread.sleep(m_pollingPeriod);
-                } catch (final InterruptedException ignored) {
-                    // If stopped then there won't be another cycle.
-                } catch (Error | RuntimeException error) {
-                    LOGGER.error("Unexpected error while waiting: " + error, error);
-                    // Either stopped and we quit before the next cycle
-                    // or we'll keep waiting. The thread is a daemon so it won't
-                    // stop the VM from shutting down. The thread will be stopped
-                    // eventually, unless the statement executing thread is stuck forever.
-                }
+                throw TASK_CANCELER;
             }
-        }
-
-        void stop() {
-            m_stop = true;
         }
     }
 
@@ -143,12 +123,14 @@ public class StatementCanceler implements AutoCloseable {
         }
     }
 
-    private static final ExecutorService STATEMENT_CANCELER_EXECUTOR =
-        Executors.newCachedThreadPool(new StatementCancelerThreadFactory());
+    private static final int SIZE_SCHEDULED_THREAD_POOL_CORE = 4;
+
+    private static final ScheduledExecutorService STATEMENT_CANCELER_EXECUTOR =
+        Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE, new StatementCancelerThreadFactory());
 
     private final Canceler m_canceler;
 
-    private final Future<?> m_future;
+    private final ScheduledFuture<?> m_future;
 
     /**
      * Constructs a {link StatementCanceler}.
@@ -159,15 +141,14 @@ public class StatementCanceler implements AutoCloseable {
      *            state.
      */
     StatementCanceler(final Statement statement, final ExecutionMonitor monitor, final int pollingPeriod) {
-        m_canceler = new Canceler(statement, monitor, pollingPeriod);
-        m_future = STATEMENT_CANCELER_EXECUTOR.submit(m_canceler);
+        m_canceler = new Canceler(statement, monitor);
+        m_future = STATEMENT_CANCELER_EXECUTOR.scheduleAtFixedRate(m_canceler, 0L, pollingPeriod, MILLISECONDS);
     }
 
     @Override
     public void close() {
         synchronized (m_canceler) {
-            m_canceler.stop();
-            m_future.cancel(true);
+            m_future.cancel(false);
         }
     }
 }

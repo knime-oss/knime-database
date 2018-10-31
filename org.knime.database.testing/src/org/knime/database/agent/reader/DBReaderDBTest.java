@@ -15,7 +15,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
@@ -91,7 +91,7 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         // when
         final List<String> dataRowList = dbReader.read(function, m_executionMonitor, sqlQuery,
-            DBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
+            DefaultDBTypeMappingRegistry.getInstance().newDefaultExternalToKnimeMappingConfiguration());
 
         // then
 

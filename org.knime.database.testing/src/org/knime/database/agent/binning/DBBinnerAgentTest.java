@@ -159,7 +159,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable));
+                new SQLQuery("SELECT * FROM " + delimitedTable),
+                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -201,7 +202,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable));
+                new SQLQuery("SELECT * FROM " + delimitedTable),
+                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -247,7 +249,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable));
+                new SQLQuery("SELECT * FROM " + delimitedTable),
+                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -312,7 +315,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable));
+                new SQLQuery("SELECT * FROM " + delimitedTable),
+                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -367,7 +371,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
     /**
      * Testing fix for: AP-9579: DB Binner fails if a binned column contains a * in the name
-     * 
+     *
      * @throws Exception
      */
     @Test
@@ -387,7 +391,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
                 session.getDialect().delimit("username") + ", " + session.getDialect().delimit("userid");
 
             final SQLQuery query = new SQLQuery(createCountQuery(delimitedTable, delimitedGroupBy, session));
-            final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, query);
+            final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, query,
+                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -413,9 +418,9 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
     private static String createCountQuery(final String delimitedTable, final String delimitedGroupBy,
         final DBSession session) {
-        DBType dbType = session.getDBType();
+        final DBType dbType = session.getDBType();
         if (!dbType.equals(Oracle.DB_TYPE)) {
-            return String.format("SELECT %s, COUNT(*) AS %s FROM %s GROUP BY %s", 
+            return String.format("SELECT %s, COUNT(*) AS %s FROM %s GROUP BY %s",
                 delimitedGroupBy, session.getDialect().delimit("CNT"), delimitedTable, delimitedGroupBy);
         }
         return "SELECT " + delimitedGroupBy + ", COUNT(*) FROM " + delimitedTable + "  GROUP BY " + delimitedGroupBy;

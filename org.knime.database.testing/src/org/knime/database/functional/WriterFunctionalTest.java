@@ -45,6 +45,7 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -307,7 +308,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
 
         final DBDataObject dbDataOBject =
-            session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, sqlQuery);
+            session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, sqlQuery,
+                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
         final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
 
@@ -340,7 +342,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         };
 
         return dbReader.read(function, executionMonitor, sqlQuery,
-            createOutputDataTypeMappingConfiguration(DBTypeMappingRegistry.getInstance()));
+            createOutputDataTypeMappingConfiguration(DefaultDBTypeMappingRegistry.getInstance()));
     }
 
     private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
@@ -385,7 +387,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         createOutputDataTypeMappingConfiguration(final DBTypeMappingRegistry typeMappingRegistry) {
         //AP-10372: it seams that UCanAccess crates a SMALLINT column instead of an INTEGER one
         return MSAccess.DB_TYPE.equals(getType())
-            ? DBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
+            ? DefaultDBTypeMappingRegistry.getInstance().newExternalToKnimeMappingConfiguration(
                 new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
                 new Pair<>(JDBCType.SMALLINT, IntCell.TYPE))
             : typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();

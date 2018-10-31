@@ -114,7 +114,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery metadataQuery =
                 new SQLQuery("SELECT " + dialect.delimit("incomeday") + " FROM " + dialect.delimit("dailyincome"));
             final DBDataObject dbDataObject =
-                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery,
+                    session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -164,7 +165,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery metadataQuery =
                 new SQLQuery("SELECT " + dialect.delimit("incomeday") + " FROM " + dialect.delimit("dailyincome"));
             final DBDataObject dbDataObject =
-                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery,
+                    session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -214,7 +216,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery metadataQuery =
                 new SQLQuery("SELECT " + dialect.delimit("incomeday") + " FROM " + dialect.delimit("dailyincome"));
             final DBDataObject dbDataObject =
-                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery,
+                    session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -272,7 +275,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery metadataQuery =
                 new SQLQuery("SELECT " + dialect.delimit("incomeday") + " FROM " + dialect.delimit("dailyincome"));
             final DBDataObject dbDataObject =
-                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery,
+                    session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -331,7 +335,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery metadataQuery =
                 new SQLQuery("SELECT " + dialect.delimit("incomeday") + " FROM " + dialect.delimit("dailyincome"));
             final DBDataObject dbDataObject =
-                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery,
+                    session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");
@@ -403,7 +408,8 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery metadataQuery =
                 new SQLQuery("SELECT " + dialect.delimit("incomeday") + " FROM " + dialect.delimit("dailyincome"));
             final DBDataObject dbDataObject =
-                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery);
+                session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR, metadataQuery,
+                    session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("incomeday");

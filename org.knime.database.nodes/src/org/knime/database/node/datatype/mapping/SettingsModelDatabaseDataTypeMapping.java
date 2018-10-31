@@ -178,6 +178,7 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
     protected DataTypeMappingRegistry<SQLType, ? extends DBSource, ? extends DBDestination>
         getDataTypeMappingRegistry() {
         return m_dbType.orElse(DBType.DEFAULT).getRegistry();
+//        return m_dbType.orElse(DBTypeRegistry.getInstance().getRegisteredDBType("oracle").get()).getRegistry();
     }
 
 }

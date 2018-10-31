@@ -4,7 +4,8 @@
     <suppress checks=".*" files=".+\.(?:png|svg)$"/>
 
     <suppress checks="ParameterNumber" files="[\\/]DefaultDBAgent\.java$"/>
-
+    
+	<suppress checks="MethodLength" files="src[\\/]org[\\/]knime[\\/]database[\\/]DatabasePlugin\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/][a-zA-Z]+\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/].+(?:Dialog|Panel|Component|PreviewFragment)\.java$"/>

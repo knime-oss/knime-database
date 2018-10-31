@@ -200,7 +200,7 @@ public class OraclePlugin extends Plugin {
     @Override
     public void start(final BundleContext context) throws Exception {
         registerTypeMappings();
-        registerRowFilterOperators();
+//        registerRowFilterOperators();
     }
 
     @Override

@@ -25,6 +25,7 @@ import static org.junit.Assert.assertThat;
 
 import java.sql.JDBCType;
 
+import org.hamcrest.Matchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -77,7 +78,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid condition(s)"));
+        m_thrown.expectMessage(containsString("invalid condition"));
 
         // when
         validateConfigureDialog(settings);
@@ -113,10 +114,19 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid condition(s)"));
+        m_thrown.expectMessage(containsString("invalid condition"));
 
         // when
         validateConfigureDialog(settings);
+    }
+
+    @Test
+    public void showWarning_whenConfigureNode_andNoConditions() throws Throwable {
+        // when
+        createNodeAndConnectToInputPort();
+
+        //then
+        assertThat(getWarningMessage(), Matchers.containsString("Filters were not specified"));
     }
 
     @Test

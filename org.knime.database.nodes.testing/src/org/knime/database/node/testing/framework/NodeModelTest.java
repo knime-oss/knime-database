@@ -21,7 +21,6 @@ package org.knime.database.node.testing.framework;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 import org.junit.After;
@@ -71,7 +70,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
         return m_context;
     }
 
-    /*************************** DSL ***************************/
+    /*************************** NodeModel DSL ***************************/
 
     /**
      * Drop previous NodeModel and create new one
@@ -80,23 +79,15 @@ public abstract class NodeModelTest<M extends NodeModel> {
      */
     protected void restartKNIME() throws Throwable {
         tearDownNode();
-        registerNodeModel(Collections.emptyList());
+        registerNodeModel();
     }
 
-    protected PortObjectSpec[] createNodeWithoutInputPorts() throws Throwable {
-        return createNodeWithoutInputPorts(Collections.emptyList());
-    }
-
-    protected PortObjectSpec[] createNodeWithoutInputPorts(final List<FlowVariable> flowVariables) throws Throwable {
+    protected PortObjectSpec[] createNodeWithoutInputPorts(final FlowVariable... flowVariables) throws Throwable {
         registerNodeModel(flowVariables);
         return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
     }
 
-    protected void createNodeWithInputPorts() throws Throwable {
-        createNodeWithInputPorts(Collections.emptyList());
-    }
-
-    protected void createNodeWithInputPorts(final List<FlowVariable> flowVariables) throws Throwable {
+    protected void createNodeWithInputPorts(final FlowVariable... flowVariables) throws Throwable {
         registerNodeModel(flowVariables);
     }
 
@@ -153,23 +144,24 @@ public abstract class NodeModelTest<M extends NodeModel> {
         m_nodeModelInvoker.onDispose();
     }
 
+    protected String getWarningMessage() throws Throwable {
+        return m_nodeModelInvoker.getWarningMessage();
+    }
+
     protected Map<String, FlowVariable> getAvailableFlowVariables() {
         return m_nodeModel.getAvailableFlowVariables();
-    }
-    
-    protected M getNodeModel() {
-        return m_nodeModel;
     }
 
     /*************************** private methods ***************************/
 
-    private void registerNodeModel(final List<FlowVariable> flowVariables) throws Throwable {
+    private void registerNodeModel(final FlowVariable... flowVariables) throws Throwable {
         m_nodeModel = m_nodeFactory.createNodeModel();
         m_nodeModelInvoker = new NodeModelInvoker(m_nodeModel);
 
         // Flow Variables
         final NodeID nodeID = new NodeID(1);
-        final FlowObjectStack incomingStack = FlowObjectStack.createFromFlowVariableList(flowVariables, nodeID);
+        final FlowObjectStack incomingStack =
+            FlowObjectStack.createFromFlowVariableList(Arrays.asList(flowVariables), nodeID);
         final FlowObjectStack outgoingStack =
             FlowObjectStack.createFromFlowVariableList(Collections.emptyList(), nodeID);
         m_nodeModelInvoker.setFlowObjectStack(incomingStack, outgoingStack);

@@ -5,18 +5,14 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
-import java.lang.reflect.Field;
-
 import org.hamcrest.Matchers;
 import org.junit.Test;
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.flowvariable.FlowVariablePortObject;
 import org.knime.core.node.port.flowvariable.FlowVariablePortObjectSpec;
-import org.knime.core.node.workflow.FlowObjectStack;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
@@ -40,11 +36,15 @@ public class DBQueryInjectorNodeModelTest extends DBNodeModelTest<DBQueryInjecto
     public void canConnectToInPort() throws Throwable {
         // given
         registerDBSession();
-        createNodeWithInputPorts();
+
+        final DBSessionPortObjectSpec sessionPortObjectSpec = createDBSessionPortObjectSpec();
+        final DBSQLDialect dialect = sessionPortObjectSpec.getDBSession().getDialect();
+
+        createNodeWithInputPorts(new FlowVariable("sql", createQuery(dialect)));
 
         // when
-        final PortObjectSpec[] portObjectSpec = connectToInPorts(
-            new PortObjectSpec[]{createDBSessionPortObjectSpec(), FlowVariablePortObjectSpec.INSTANCE});
+        final PortObjectSpec[] portObjectSpec =
+            connectToInPorts(new PortObjectSpec[]{sessionPortObjectSpec, FlowVariablePortObjectSpec.INSTANCE});
 
         // then
         assertThat(portObjectSpec, Matchers.arrayWithSize(1));
@@ -57,7 +57,6 @@ public class DBQueryInjectorNodeModelTest extends DBNodeModelTest<DBQueryInjecto
         canConnectToInPort();
         final DBSessionPortObjectSpec sessionPortObjectSpec = createDBSessionPortObjectSpec();
         final NodeSettings settings = new NodeSettings("node_settings");
-        addFlowVariable(sessionPortObjectSpec.getDBSession().getDialect());
         openConfigureDialog(settings);
 
         // when
@@ -96,18 +95,6 @@ public class DBQueryInjectorNodeModelTest extends DBNodeModelTest<DBQueryInjecto
 
     private static void updateDialogSettings(final NodeSettings settings) {
         settings.addString(DBQueryInjectorNodeModel.CFG_FLOW_VAR, "sql");
-    }
-
-    private void addFlowVariable(final DBSQLDialect dialect) throws Exception {
-        NodeModel nm = getNodeModel();
-        try {
-            Field flowObjectField = NodeModel.class.getDeclaredField("m_flowObjectStack");
-            flowObjectField.setAccessible(true);
-            FlowObjectStack stack = (FlowObjectStack)flowObjectField.get(nm);
-            stack.push(new FlowVariable("sql", createQuery(dialect)));
-        } catch (NoSuchFieldException | SecurityException e) {
-            throw new Exception("Unable to add flow variable", e);
-        }
     }
 
     private static String createQuery(final DBSQLDialect dialect) {

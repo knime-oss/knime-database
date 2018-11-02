@@ -128,6 +128,12 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
     }
 
     @Override
+    protected void resetInternal() {
+        m_dbType = null;
+        m_dataTableSpec = null;
+    }
+
+    @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         settings.addString(KEY_DB_TYPE, m_dbType.getId());
         m_config.saveSettingsTo(settings);

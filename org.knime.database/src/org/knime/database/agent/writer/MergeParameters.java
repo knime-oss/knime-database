@@ -81,13 +81,13 @@ public class MergeParameters extends UpdateParameters {
      * @param inputData the {@link InputData} object
      * @param setColumns the set columns for the merge statement
      * @param whereColumns the where columns for the merge statement
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
     public MergeParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
-        final String[] whereColumns, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
+        final String[] whereColumns, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DMLStatusListener... listeners) {
-        super(uiParameters, inputData, setColumns, whereColumns, dataTypeMappingConfiguration, listeners);
+        super(uiParameters, inputData, setColumns, whereColumns, knimeToExternal, listeners);
     }
 
 }

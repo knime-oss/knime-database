@@ -99,11 +99,10 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     @Override
     public Iterable<DBColumn> fetchColumns(final ExecutionMonitor executionMonitor,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         DBDataObject dbDataObject = null;
-        dbDataObject = m_metadataReader.getDBDataObject(
-            executionMonitor, m_schemaName, m_tableName, dataTypeMappingConfiguration);
+        dbDataObject = m_metadataReader.getDBDataObject(executionMonitor, m_schemaName, m_tableName, externalToKnime);
         m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
         return m_columns;
     }

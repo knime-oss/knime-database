@@ -83,10 +83,9 @@ public class DBDeleteNodeModel extends DBManipulationNodeModel<DeleteParameters>
     @Override
     protected DeleteParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DMLStatusListener statusListener) {
-        return new DeleteParameters(uiParameters, inputData, whereColumns, dataTypeMappingConfiguration,
-            statusListener);
+        return new DeleteParameters(uiParameters, inputData, whereColumns, knimeToExternal, statusListener);
     }
 
     @Override

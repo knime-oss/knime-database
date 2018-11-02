@@ -111,7 +111,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws Exception {
 
         final DefaultDBTable table = new DefaultDBTable(m_tableSelectModel.getTable(), m_tableSelectModel.getSchema());
@@ -142,7 +142,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
         }
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, table.getSchemaName(), table.getName(), dataTypeMappingConfiguration);
+            exec, table.getSchemaName(), table.getName(), externalToKnime);
     }
 
     @Override

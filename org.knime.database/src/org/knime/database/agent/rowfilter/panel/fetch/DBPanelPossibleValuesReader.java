@@ -89,21 +89,21 @@ public final class DBPanelPossibleValuesReader {
 
     private final int m_maxSize;
 
-    private DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
+    private DataTypeMappingConfiguration<SQLType> m_externalToKnime;
 
     /**
      * Constructs a {@link DBPanelPossibleValuesReader}.
      *
      * @param session the {@linkplain DBSession database session}
      * @param query the {@link SQLQuery} to construct a column fetching request to database.
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @param maxSize the maximum amount of values to read; ignored when less then 1.
      */
     public DBPanelPossibleValuesReader(final DBSession session, final SQLQuery query,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration, final int maxSize) {
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final int maxSize) {
         m_session = session;
         m_query = query;
-        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
+        m_externalToKnime = externalToKnime;
         m_maxSize = maxSize;
     }
 
@@ -155,7 +155,7 @@ public final class DBPanelPossibleValuesReader {
 
         PossibleValues result;
         try {
-            result = dbReader.read(readerFunction, exec, possibleValuesQuery, m_dataTypeMappingConfiguration);
+            result = dbReader.read(readerFunction, exec, possibleValuesQuery, m_externalToKnime);
 
         } catch (CanceledExecutionException e) {
             LOGGER.warn("Fetching the \"" + column.getName() + "\" column values has been canceled.", e);

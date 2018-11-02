@@ -37,7 +37,7 @@ import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.datatype.mapping.DBTypeMappingProvider;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
@@ -168,10 +168,10 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     }
 
     private DataTypeMappingConfiguration<SQLType> createOutputDataTypeMappingConfiguration() {
-        final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+        final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
         //AP-10372: it seams that UCanAccess crates a SMALLINT column instead of an INTEGER one
         return MSAccess.DB_TYPE.equals(getType())
-            ? DefaultDBTypeMappingProvider.getInstance().newExternalToKnimeMappingConfiguration(
+            ? DBTypeMappingRegistry.getDefault().newExternalToKnimeMappingConfiguration(
                 new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
                 new Pair<>(JDBCType.SMALLINT, IntCell.TYPE))
             : typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();

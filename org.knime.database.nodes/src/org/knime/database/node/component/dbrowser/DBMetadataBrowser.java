@@ -72,10 +72,9 @@ public interface DBMetadataBrowser {
      * Sets the {@code DBMetadataReader}.
      *
      * @param metadataReader the instance of {@link DBMetadataReader}
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      */
-    void setMetadataReader(DBMetadataReader metadataReader,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration);
+    void setMetadataReader(DBMetadataReader metadataReader, DataTypeMappingConfiguration<SQLType> externalToKnime);
 
     /**
      * Clears previously selected element.

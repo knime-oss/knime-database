@@ -182,9 +182,9 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
             m_tableSelectorPanel.updateUI();
             if (sessionSpec != null) {
                 final DBSession session = sessionSpec.getDBSession();
-                final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                final DataTypeMappingConfiguration<SQLType> externalToKnime =
                         sessionSpec.getExternalToKnimeTypeMapping();
-                m_sqlEditor.setDBSession(session, dataTypeMappingConfiguration);
+                m_sqlEditor.setDBSession(session, externalToKnime);
                 final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();

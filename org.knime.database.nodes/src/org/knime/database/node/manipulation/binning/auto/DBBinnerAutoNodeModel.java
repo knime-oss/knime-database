@@ -104,7 +104,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBDataObject data = dbPortSpec.getData();
         final DBSession session = dbPortSpec.getDBSession();
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+        final DataTypeMappingConfiguration<SQLType> externalToKnime =
                 dbPortSpec.getExternalToKnimeTypeMapping();
 
         final boolean multipleColumns =
@@ -116,7 +116,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         PMMLPortObjectSpec ppmlSpec = null;
         final PMMLPortObject pmmlPortObject;
         try {
-            pmmlPortObject = createPMMLPortObject(exec, session, data, dataTypeMappingConfiguration);
+            pmmlPortObject = createPMMLPortObject(exec, session, data, externalToKnime);
             ppmlSpec = pmmlPortObject.getSpec();
         } catch (CanceledExecutionException | IOException e) {
             throw new InvalidSettingsException(e);
@@ -138,10 +138,9 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBSession session = dbSpec.getDBSession();
         final DBDataObject data = dbSpec.getData();
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
-                dbSpec.getExternalToKnimeTypeMapping();
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbSpec.getExternalToKnimeTypeMapping();
 
-        final PMMLPortObject pmmlPortObject = createPMMLPortObject(exec, session, data, dataTypeMappingConfiguration);
+        final PMMLPortObject pmmlPortObject = createPMMLPortObject(exec, session, data, externalToKnime);
         final DBDataObject newData =
                 createDBDataObject(exec, session, data, pmmlPortObject, dbSpec.getExternalToKnimeTypeMapping());
 
@@ -149,7 +148,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
     }
 
     private PMMLPortObject createPMMLPortObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws InvalidSettingsException, CanceledExecutionException, IOException {
 
         try {
@@ -160,7 +159,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
             }
             final Map<String, Pair<Double, Double>> maxAndMin = includeCols.length == 0 ? new HashMap<>()
                 : session.getAgent(DBBinner.class).createBinnerMaxMinMap(
-                    exec, data.getQuery(), includeCols, dataTypeMappingConfiguration);
+                    exec, data.getQuery(), includeCols, externalToKnime);
 
             final PMMLPreprocDiscretize pMMLPrepocDiscretize =
                 AutoBinnerUtility.createPMMLPrepocDiscretize(m_settings, exec, maxAndMin, includeCols);

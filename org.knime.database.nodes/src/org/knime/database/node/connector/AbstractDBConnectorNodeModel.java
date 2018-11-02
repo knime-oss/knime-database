@@ -71,6 +71,7 @@ import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingProvider;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
@@ -140,7 +141,8 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         }
         final DBSession session = registerSession();
         final DBType dbType = session.getDBType();
-        final DBTypeMappingProvider<? extends DBSource, ? extends DBDestination> typeRegistry = dbType.getRegistry();
+        final DBTypeMappingProvider<? extends DBSource, ? extends DBDestination> typeRegistry =
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(dbType);
 
         //TODO: AP-10498/AP-10500: Obtain data type mapping configurations from the Connector Node dialog component.
         final DataTypeMappingConfiguration<SQLType> knimeToExternal =

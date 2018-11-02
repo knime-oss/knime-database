@@ -27,7 +27,7 @@ import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -56,7 +56,7 @@ public class FillProperties extends DataRowMappingConfiguration {
     public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount)
         throws InvalidSettingsException {
         this(attributeValues, rowInput, rowCount, null,
-            DefaultDBTypeMappingProvider.getInstance().newDefaultKnimeToExternalMappingConfiguration());
+            DBTypeMappingRegistry.getDefault().newDefaultKnimeToExternalMappingConfiguration());
     }
 
     /**
@@ -66,13 +66,13 @@ public class FillProperties extends DataRowMappingConfiguration {
      * @param rowInput {@link RowInput} object
      * @param rowCount the size of the rows
      * @param columns the columns to work with
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
     public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount,
-        final String[] columns, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final String[] columns, final DataTypeMappingConfiguration<SQLType> knimeToExternal)
         throws InvalidSettingsException {
-        super(rowInput.getDataTableSpec(), columns, dataTypeMappingConfiguration);
+        super(rowInput.getDataTableSpec(), columns, knimeToExternal);
         m_attributeValues = attributeValues;
         m_rowInput = rowInput;
         m_rowCount = rowCount;

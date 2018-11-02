@@ -5,10 +5,7 @@
     <!--************************** DB Extensions **************************-->
 
    <extension point="org.knime.database.DBType">
-      <DBType
-            id="oracle"
-            name="Oracle"
-            registry="org.knime.database.extension.oracle.OracleTypeMappingRegistrySuplier"/>
+      <DBType id="oracle" name="Oracle"/>
    </extension>
 
     <extension point="org.knime.database.Agent">
@@ -221,6 +218,13 @@
       <NodeFactoryClassMapper
             classMapper="org.knime.database.extension.oracle.OracleConnectorNodeFactoryClassMapper">
       </NodeFactoryClassMapper>
+   </extension>
+   <extension
+         point="org.knime.database.DBTypeMappingProvider">
+      <DBTypeMappingProvider
+            dbTypeId="oracle2"
+            supplier="org.knime.database.extension.oracle.OracleTypeMappingRegistrySuplier">
+      </DBTypeMappingProvider>
    </extension>
 
 </plugin>

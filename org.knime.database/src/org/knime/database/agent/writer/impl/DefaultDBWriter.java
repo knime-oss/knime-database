@@ -124,13 +124,13 @@ public class DefaultDBWriter implements DBWriter {
      *
      * @param rowInput the {@link RowInput} object
      * @param rowCount the row count
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @return a new {@link FillProperties} object
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws InvalidSettingsException {
-        return new FillProperties(m_attributeValues, rowInput, rowCount, null, dataTypeMappingConfiguration);
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
+        return new FillProperties(m_attributeValues, rowInput, rowCount, null, knimeToExternal);
     }
 
     /**
@@ -139,13 +139,13 @@ public class DefaultDBWriter implements DBWriter {
      * @param rowInput the {@link RowInput} object
      * @param rowCount the row count
      * @param columns only where columns, or set and where columns combined
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @return a new {@link FillProperties} object
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws InvalidSettingsException {
-        return new FillProperties(m_attributeValues, rowInput, rowCount, columns, dataTypeMappingConfiguration);
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
+        return new FillProperties(m_attributeValues, rowInput, rowCount, columns, knimeToExternal);
     }
 
     @Override

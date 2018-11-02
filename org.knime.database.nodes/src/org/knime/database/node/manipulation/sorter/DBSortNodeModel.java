@@ -98,14 +98,14 @@ final class DBSortNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws Exception {
         exec.setMessage("Retrieving metadata from database");
 
         final SQLQuery newQuery =
             session.getAgent(DBSorter.class).createSorterQuery(data.getQuery(), m_columns, m_sortOrders);
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, dataTypeMappingConfiguration);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
     }
 
     @Override

@@ -92,7 +92,7 @@ final class DBFilterColumnNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws Exception {
 
         final String[] includeColumns = m_includedColumnSpec.applyTo(data.getKNIMETableSpec()).getIncludes();
@@ -106,7 +106,7 @@ final class DBFilterColumnNodeModel extends DBDataNodeModel {
                 new DBColumnFilterParameters(Arrays.asList(includeColumns), data.getQuery());
             newQuery = session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(params);
         }
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, dataTypeMappingConfiguration);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
     }
 
     @Override

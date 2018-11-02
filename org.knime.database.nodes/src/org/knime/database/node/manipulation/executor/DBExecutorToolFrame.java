@@ -128,11 +128,11 @@ public class DBExecutorToolFrame extends AbstractToolFrame {
      * Sets the {@code DBMetadataReader} object.
      *
      * @param metadataReader the latest {@link DBMetadataReader}
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      */
     public void setMetadataReader(final DBMetadataReader metadataReader,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
-        m_metadataBrowser.setMetadataReader(metadataReader, dataTypeMappingConfiguration);
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+        m_metadataBrowser.setMetadataReader(metadataReader, externalToKnime);
     }
 
     /**

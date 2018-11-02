@@ -142,7 +142,7 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws Exception {
 
         handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
@@ -151,7 +151,7 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
         handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
         try {
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                dataTypeMappingConfiguration);
+                externalToKnime);
         } catch (SQLException e) {
             throw new InvalidSettingsException("Error in the automatically built SQL statement: " + e.getMessage());
         }

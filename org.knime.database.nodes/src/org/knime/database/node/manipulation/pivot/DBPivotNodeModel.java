@@ -142,7 +142,7 @@ final class DBPivotNodeModel extends DBDataNodeModel {
     }
 
     private static Set<Object> readDistinctValuesFromDatabase(final ExecutionMonitor exec, final DBReader dbReader,
-        final SQLQuery valueQuery, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final SQLQuery valueQuery, final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final ReaderFunction<Set<Object>> function = rowOutput -> {
@@ -157,7 +157,7 @@ final class DBPivotNodeModel extends DBDataNodeModel {
             return values;
         };
 
-        return dbReader.read(function, exec, valueQuery, dataTypeMappingConfiguration);
+        return dbReader.read(function, exec, valueQuery, externalToKnime);
     }
 
     /**
@@ -185,15 +185,15 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws Exception {
         try {
             handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-            final SQLQuery newQuery = createQuery(exec, session, data, dataTypeMappingConfiguration);
+            final SQLQuery newQuery = createQuery(exec, session, data, externalToKnime);
 
             handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                dataTypeMappingConfiguration);
+                externalToKnime);
         } catch (SQLException | IOException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
@@ -266,13 +266,13 @@ final class DBPivotNodeModel extends DBDataNodeModel {
     }
 
     private SQLQuery createQuery(final ExecutionMonitor exec, final DBSession session, final DBDataObject data,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final SQLQuery sqlQuery = data.getQuery();
 
         final Map<DataColumnSpec, Set<Object>> pivotElements =
-                getPivotElements(exec, session, data, dataTypeMappingConfiguration);
+                getPivotElements(exec, session, data, externalToKnime);
 
         final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
@@ -288,7 +288,7 @@ final class DBPivotNodeModel extends DBDataNodeModel {
     }
 
     private Map<DataColumnSpec, Set<Object>> getPivotElements(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
@@ -308,7 +308,7 @@ final class DBPivotNodeModel extends DBDataNodeModel {
             final SQLQuery valueQuery = dmlDialect.createDistinctSelectFromQuery(sqlQuery, pivotColumn);
 
             final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery,
-                dataTypeMappingConfiguration);
+                externalToKnime);
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
             pivotElements.put(columnSpec, values);
 

@@ -83,10 +83,10 @@ public class DBInsertNodeModel extends DBManipulationNodeModel<InsertParameters>
     @Override
     protected InsertParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DMLStatusListener statusListener) {
 
-        return new InsertParameters(uiParameters, inputData, setColumns, dataTypeMappingConfiguration, statusListener);
+        return new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal, statusListener);
     }
 
     @Override

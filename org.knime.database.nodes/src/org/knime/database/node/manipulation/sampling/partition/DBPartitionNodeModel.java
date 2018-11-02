@@ -137,8 +137,7 @@ final class DBPartitionNodeModel extends DBNodeModel {
         final DBDataPortObject portObject = (DBDataPortObject)inObjects[0];
         final DBDataObject data = portObject.getData();
         final DBSession session = portObject.getDBSession();
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
-                portObject.getExternalToKnimeTypeMapping();
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = portObject.getExternalToKnimeTypeMapping();
 
         final SamplingMethod chosenSamplingMethod =
             SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
@@ -159,7 +158,7 @@ final class DBPartitionNodeModel extends DBNodeModel {
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
         final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(exec, parameters, dataTypeMappingConfiguration);
+                samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
 
         samplingResult.getWarningMessage().ifPresent(this::setWarningMessage);
 
@@ -171,13 +170,13 @@ final class DBPartitionNodeModel extends DBNodeModel {
 
         final DBMetadataReader metadataReaderAgent = session.getAgent(DBMetadataReader.class);
         final DBDataObject samplingData =
-                metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery(), dataTypeMappingConfiguration);
+                metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery(), externalToKnime);
 
         final SQLQuery otherPartition =
             session.getAgent(DBSetOperation.class).createMinusQuery(data.getQuery(), samplingResult.getQuery());
 
         final DBDataObject otherPartitionData =
-                metadataReaderAgent.getDBDataObject(exec, otherPartition, dataTypeMappingConfiguration);
+                metadataReaderAgent.getDBDataObject(exec, otherPartition, externalToKnime);
 
         return new PortObject[]{new DBDataPortObject(portObject, samplingData),
             new DBDataPortObject(portObject, otherPartitionData)};

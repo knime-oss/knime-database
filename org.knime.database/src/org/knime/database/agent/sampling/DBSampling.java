@@ -69,7 +69,7 @@ public interface DBSampling {
      *
      * @param exec the {@link ExecutionMonitor} from the node model
      * @param parameters the parameters for query generation
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the {@link DBSamplingResult} object that holds the created sampling query and an optional warning message
      * @throws CanceledExecutionException if the user cancels the execution
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
@@ -77,7 +77,7 @@ public interface DBSampling {
      * @throws IOException if there is a problem while reading from database
      */
     DBSamplingResult createSamplingQuery(ExecutionMonitor exec, DBSamplingParameters parameters,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
 }

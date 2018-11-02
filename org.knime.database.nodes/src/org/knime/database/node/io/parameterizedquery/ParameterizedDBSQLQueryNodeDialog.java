@@ -247,9 +247,9 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                 if (dbPortSpec != null) {
                     final DBSession session = dbPortSpec.getDBSession();
                     final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
-                    final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                    final DataTypeMappingConfiguration<SQLType> externalToKnime =
                             dbPortSpec.getExternalToKnimeTypeMapping();
-                    m_sqlEditor.setDBSession(session, dataTypeMappingConfiguration);
+                    m_sqlEditor.setDBSession(session, externalToKnime);
                     m_inputQuery = dbPortSpec.getData().getQuery().getQuery();
                     m_toolFrame.setSQLDialect(session.getDialect());
                     m_toolFrame.setMetadataReader(

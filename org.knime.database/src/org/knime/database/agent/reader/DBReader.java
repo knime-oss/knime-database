@@ -75,7 +75,7 @@ public interface DBReader {
      * @param readerFunction behavior that how reader should process the data
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param query the {@link SQLQuery} to execute
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return {@code R}, based on the exact ReaderFunction
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
@@ -83,7 +83,7 @@ public interface DBReader {
      * @throws IOException if an I/O error occurs
      */
     <R> R read(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
     /**

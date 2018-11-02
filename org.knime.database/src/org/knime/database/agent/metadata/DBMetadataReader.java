@@ -126,14 +126,14 @@ public interface DBMetadataReader {
      *
      * @param exec {@link ExecutionContext} to provide progress
      * @param query {@link SQLQuery} to retrieve the {@link DBDataObject} for
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if the database throws an error
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, SQLQuery query,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
 //    /**
@@ -156,14 +156,14 @@ public interface DBMetadataReader {
      * @param exec {@link ExecutionContext} to provide progress
      * @param table the name of the table to base the object on
      * @param schema the schema name to base the object on.
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException on database metadata analysis failure
      */
     DBDataObject getDBDataObject(ExecutionMonitor exec, String schema, String table,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**

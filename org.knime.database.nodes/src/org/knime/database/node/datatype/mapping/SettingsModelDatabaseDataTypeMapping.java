@@ -63,6 +63,7 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.datatype.mapping.DataTypeMappingRegistry;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
@@ -75,8 +76,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeMapping<SQLType> {
 
     private static final String DB_TYPE = "DBType";
-
-    private static final String TYPE_SETTINGS = "Type settings";
 
     private static final String DB_SETTINGS = "DB settings";
 
@@ -177,7 +176,7 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
     @Override
     protected DataTypeMappingRegistry<SQLType, ? extends DBSource, ? extends DBDestination>
         getDataTypeMappingRegistry() {
-        return m_dbType.orElse(DBType.DEFAULT).getRegistry();
+        return DBTypeMappingRegistry.getInstance().getDBTypeMapping(m_dbType.orElse(DBType.DEFAULT));
 //        return m_dbType.orElse(DBTypeRegistry.getInstance().getRegisteredDBType("oracle").get()).getRegistry();
     }
 

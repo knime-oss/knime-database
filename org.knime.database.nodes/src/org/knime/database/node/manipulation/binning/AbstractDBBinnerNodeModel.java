@@ -94,14 +94,14 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
      * @param session the {@link DBSession} object
      * @param data the {@link DBDataObject} object
      * @param pmmlPortObject the output {@link PMMLPortObject} object
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the output {@link DBDataObject} object
      * @throws InvalidSettingsException if settings are invalid
      * @throws CanceledExecutionException if user cancel the execution
      */
     protected DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final PMMLPortObject pmmlPortObject,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws InvalidSettingsException, CanceledExecutionException {
 
         final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
@@ -115,8 +115,7 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
             new DBBinnerParameters(data.getQuery(), includeCols, additionalCols, dataTableSpec, pmmlPortObject));
 
         try {
-            return session.getAgent(DBMetadataReader.class).getDBDataObject(
-                exec, newQuery, dataTypeMappingConfiguration);
+            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
         } catch (SQLException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage());
         }

@@ -63,6 +63,7 @@ import org.knime.database.agent.writer.DBWriterTestHelper;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.UIParameters;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -160,7 +161,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
                 new SQLQuery("SELECT * FROM " + delimitedTable),
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -203,7 +205,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
                 new SQLQuery("SELECT * FROM " + delimitedTable),
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -250,7 +253,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
                 new SQLQuery("SELECT * FROM " + delimitedTable),
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -316,7 +320,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
                 new SQLQuery("SELECT * FROM " + delimitedTable),
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -392,7 +397,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery(createCountQuery(delimitedTable, delimitedGroupBy, session));
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, query,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 

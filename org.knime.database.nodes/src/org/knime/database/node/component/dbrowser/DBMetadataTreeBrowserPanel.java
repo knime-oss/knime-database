@@ -161,7 +161,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private Runnable m_treeRefreshListener = m_defaultTreeRefreshListener;
 
-    private DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
+    private DataTypeMappingConfiguration<SQLType> m_externalToKnime;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -310,7 +310,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 DefaultMutableTreeNode errorNode = null;
                 Iterable<DBColumn> columns = null;
                 try {
-                    columns = table.fetchColumns(m_executionMonitor, m_dataTypeMappingConfiguration);
+                    columns = table.fetchColumns(m_executionMonitor, m_externalToKnime);
                 } catch (SQLException | CanceledExecutionException e) {
                     errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
                 }
@@ -622,7 +622,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     @Override
     public void setMetadataReader(final DBMetadataReader metadataReader,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
         if (metadataReader == null) {
             metadataNotAvailable();
         } else {
@@ -632,7 +632,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             }
             m_refreshButton.setEnabled(true);
         }
-        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
+        m_externalToKnime = externalToKnime;
         m_metadataReader = metadataReader;
     }
 

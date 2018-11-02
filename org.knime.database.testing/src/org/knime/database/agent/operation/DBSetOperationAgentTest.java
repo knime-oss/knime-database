@@ -41,6 +41,7 @@ import org.knime.database.agent.sampling.DBSamplingParameters;
 import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DBWriterTestHelper;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -167,7 +168,8 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
             new DBSamplingParameters(query, true, absoluteValue, 5, false, null, false, 0, false);
 
         final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-            session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+            DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+            .newDefaultExternalToKnimeMappingConfiguration());
 
         final SQLQuery samplingQuery = samplingResult.getQuery();
         return samplingQuery;

@@ -167,12 +167,11 @@ public class SQLTextEditor {
      * Sets the current session and {@link DataTypeMappingConfiguration}.
      *
      * @param session the session to set
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      */
-    public void setDBSession(final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+    public void setDBSession(final DBSession session, final DataTypeMappingConfiguration<SQLType> externalToKnime) {
         if (m_previewFragmentPanel != null) {
-            m_previewFragmentPanel.setDBSession(session, dataTypeMappingConfiguration);
+            m_previewFragmentPanel.setDBSession(session, externalToKnime);
         }
     }
 

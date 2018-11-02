@@ -89,7 +89,7 @@ final class DBSampleNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws Exception {
 
         final boolean useRandomSampling =
@@ -110,14 +110,14 @@ final class DBSampleNodeModel extends DBDataNodeModel {
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
         final DBSamplingResult result =
-                samplingAgent.createSamplingQuery(exec, parameters, dataTypeMappingConfiguration);
+                samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
 
         result.getWarningMessage().ifPresent(this::setWarningMessage);
 
         exec.setMessage("Retrieving result specification.");
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, result.getQuery(), dataTypeMappingConfiguration);
+            exec, result.getQuery(), externalToKnime);
     }
 
     private boolean isStratifiedMethod() {

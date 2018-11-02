@@ -83,9 +83,8 @@ public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
     @Override
     protected MergeParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
-        final DMLStatusListener statusListener) {
-        return new MergeParameters(uiParameters, inputData, setColumns, whereColumns, dataTypeMappingConfiguration,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
+        return new MergeParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal,
             statusListener);
     }
 

@@ -73,7 +73,6 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
 import org.knime.datatype.mapping.AbstractDataTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -87,7 +86,6 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
 public final class DefaultDBTypeMappingProvider
     extends AbstractDataTypeMappingRegistry<SQLType, DBSource, DBDestination>
     implements DBTypeMappingProvider<DBSource, DBDestination> {
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBTypeMappingProvider.class);
 
     private static final DefaultDBTypeMappingProvider INSTANCE = new DefaultDBTypeMappingProvider();
 
@@ -96,7 +94,7 @@ public final class DefaultDBTypeMappingProvider
      *
      * @return the only {@link DefaultDBTypeMappingProvider} instance.
      */
-    public static DefaultDBTypeMappingProvider getInstance() {
+    static DefaultDBTypeMappingProvider getInstance() {
         return INSTANCE;
     }
 

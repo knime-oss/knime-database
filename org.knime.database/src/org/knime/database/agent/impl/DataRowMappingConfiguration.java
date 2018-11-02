@@ -98,7 +98,7 @@ public class DataRowMappingConfiguration {
 
     private final ConsumptionPath[] m_consumptionPaths;
 
-    private final DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
+    private final DataTypeMappingConfiguration<SQLType> m_knimeToExternal;
 
     private final int[] m_uniqueCellIndices;
 
@@ -107,20 +107,20 @@ public class DataRowMappingConfiguration {
      *
      * @param dataTableSpec the specification of a tabular data structure.
      * @param columns the column names that specify the order of the cells within each row during the operation.
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules.
+     * @param knimeToExternal the configuration that contains the data type mapping rules.
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns.
      */
     public DataRowMappingConfiguration(final DataTableSpec dataTableSpec, final String[] columns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws InvalidSettingsException {
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         // Map the columns i.e. cells in rows
         final int[] cellIndices = columns != null ? getColumnsDataSpecMapping(columns, dataTableSpec)
             : IntStream.range(0, dataTableSpec.getNumColumns()).toArray();
         m_cellIndices = cellIndices;
         // Get only the required consumption paths; avoids errors due to missing mappings for columns that are not used.
-        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
+        m_knimeToExternal = knimeToExternal;
         final BitSet usedColumnIndices = createColumnBitSet(cellIndices);
         final ConsumptionPath[] consumptionPaths =
-            dataTypeMappingConfiguration.getConsumptionPathsFor(dataTableSpec, usedColumnIndices);
+            knimeToExternal.getConsumptionPathsFor(dataTableSpec, usedColumnIndices);
         // Map the consumption paths
         final int mappingLength = cellIndices.length;
         m_consumptionPaths = new ConsumptionPath[mappingLength];
@@ -177,7 +177,7 @@ public class DataRowMappingConfiguration {
      * @return the configuration that contains the data type mapping rules.
      */
     public DataTypeMappingConfiguration<SQLType> getDataTypeMappingConfiguration() {
-        return m_dataTypeMappingConfiguration;
+        return m_knimeToExternal;
     }
 
     /**

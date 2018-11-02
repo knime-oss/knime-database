@@ -102,7 +102,7 @@ public class DefaultDBReader implements DBReader {
 
     @Override
     public <R> R read(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         exec.checkCanceled();
@@ -110,7 +110,7 @@ public class DefaultDBReader implements DBReader {
         try (Connection connection = m_connectionProvider.getConnection(exec);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
-                DBRowOutput result = readResult(exec, rs, dataTypeMappingConfiguration, 0)) {
+                DBRowOutput result = readResult(exec, rs, externalToKnime, 0)) {
             return function.apply(result);
         }
     }
@@ -120,7 +120,7 @@ public class DefaultDBReader implements DBReader {
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param rs {@link ResultSet} to loop over
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @param startRowIndex the initial row index
      * @return {@link DBRowOutput} the result of the {@link SQLQuery}
      * @throws CanceledExecutionException if the user has canceled the operation
@@ -128,7 +128,7 @@ public class DefaultDBReader implements DBReader {
      * @throws SQLException if something happens while reading from the database
      */
     protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration, final long startRowIndex)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final long startRowIndex)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
         rs.setFetchSize(m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_FETCH_SIZE));
@@ -137,7 +137,7 @@ public class DefaultDBReader implements DBReader {
         final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
         final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
         final ProductionPath[] productionPaths =
-            dataTypeMappingConfiguration.getProductionPathsFor(externalDataTableSpec);
+            externalToKnime.getProductionPathsFor(externalDataTableSpec);
         final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
                 DBParameter.createDefault(productionPaths.length);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);

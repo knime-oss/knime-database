@@ -115,13 +115,12 @@ public abstract class DBDataNodeModel extends DBNodeModel {
      * @param exec {@link ExecutionContext} to provide progress
      * @param session the {@link DBSession} object
      * @param data the input {@link DBDataObject} object
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the output {@link DBDataObject} object
      * @throws Exception if data object cannot be created
      */
     protected abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
-        throws Exception;
+        DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception;
 
     @Override
     protected final PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {

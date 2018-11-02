@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.4"?>
 <plugin>
+   <extension-point id="DBType" name="DBType" schema="schema/DBType.exsd"/>
    <extension-point id="Driver" name="Driver" schema="schema/Driver.exsd"/>
    <extension-point id="Agent" name="Agent" schema="schema/Agent.exsd"/>
    <extension-point id="DataConverter" name="DataConverter" schema="schema/DataConverter.exsd"/>
    <extension-point id="AggregationFunction" name="AggregationFunction"
                     schema="schema/AggregationFunction.exsd"/>
    <extension-point id="SQLDialect" name="SQLDialect" schema="schema/SQLDialect.exsd"/>
-   <extension-point id="DBType" name="DBType" schema="schema/DBType.exsd"/>
+   <extension-point id="DBTypeMappingProvider" name="DBTypeMappingProvider" schema="schema/DBTypeMappingProvider.exsd"/>
 
    <!--************************** Agents **************************-->
 

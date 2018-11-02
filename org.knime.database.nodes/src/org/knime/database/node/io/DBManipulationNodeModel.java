@@ -128,12 +128,12 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      * @param inputData the {@link InputData} object
      * @param setColumns the UI selected set columns
      * @param whereColumns the UI selected where columns
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @param statusListener the instance of {@link DMLStatusListener} to handle result of database manipulation
      * @return the created {@link WriterParameters} to work with {@link DBWriter}
      */
     protected abstract P createParameters(UIParameters uiParameters, InputData inputData, String[] setColumns,
-        String[] whereColumns, DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
+        String[] whereColumns, DataTypeMappingConfiguration<SQLType> knimeToExternal,
         DMLStatusListener statusListener);
 
     /**
@@ -201,7 +201,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     }
 
     private DBDataObject createDbDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
         final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
@@ -209,7 +209,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final SQLQuery query = dialect.createSelectStatement(m_config.getTableSelector().getSchema(),
             m_config.getTableSelector().getTable());
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query, dataTypeMappingConfiguration);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query, externalToKnime);
     }
 
     private DataTableSpec withStatusAndWarningColumns(final DataTableSpec dataSpec) {
@@ -340,13 +340,13 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 final String[] includedSetColumns = m_config.isSetColumnsAllowed()
                     ? m_config.getSetColumns().applyTo(inSpec).getIncludes() : new String[0];
 
-                final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                final DataTypeMappingConfiguration<SQLType> knimeToExternal =
                     m_config.getInputTypeMapping().getDataTypeMappingConfiguration();
 
                 final DMLStatusListener statusListener = new StreamingDMLStatusListener(dataOutput, isShowStatus());
 
                 final P params = createParameters(uiParameters, inputData, includedSetColumns, includedWhereColumns,
-                    dataTypeMappingConfiguration, statusListener);
+                    knimeToExternal, statusListener);
 
                 final DMLResult result = executeWriter(session.getAgent(DBWriter.class), params, table, exec);
 

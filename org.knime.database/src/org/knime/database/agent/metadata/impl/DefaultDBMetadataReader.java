@@ -71,7 +71,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     private DBMetadata m_metadata;
 
     private static Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws InvalidSettingsException, SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
         final int columnCount = metaData.getColumnCount();
@@ -84,7 +84,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
         final DBTableSpec tableSpec = new DefaultDBTableSpec(dbCols);
         final DataTableSpec spec = DBMetaDataHelper.createKNIMETableSpec(tableSpec,
-            dataTypeMappingConfiguration.getProductionPathsFor(tableSpec.toExternalDataTableSpec()));
+            externalToKnime.getProductionPathsFor(tableSpec.toExternalDataTableSpec()));
         return new Pair<>(dbCols, spec);
     }
 
@@ -168,7 +168,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
         final SQLQuery forMetadataOnly = m_dialect.dataManipulation().forMetadataOnly(query);
@@ -177,7 +177,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
             exec.checkCanceled();
-            final Pair<DBColumn[], DataTableSpec> specs = getDBAndKNIMETableSpec(rs, dataTypeMappingConfiguration);
+            final Pair<DBColumn[], DataTableSpec> specs = getDBAndKNIMETableSpec(rs, externalToKnime);
             exec.checkCanceled();
             return new DBDataObject(query, specs.getSecond(), new DefaultDBTableSpec(specs.getFirst()));
         }
@@ -185,10 +185,10 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schema, final String table,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery query = m_dialect.dataManipulation().createSelectStatement(schema, table);
-        return getDBDataObject(exec, query, dataTypeMappingConfiguration);
+        return getDBDataObject(exec, query, externalToKnime);
     }
 
     /**

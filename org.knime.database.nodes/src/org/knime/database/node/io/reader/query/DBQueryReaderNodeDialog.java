@@ -163,16 +163,16 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
             m_toolFrame.updateFlowVariables(flowVariables);
 
             final DBSession session;
-            final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration;
+            final DataTypeMappingConfiguration<SQLType> externalToKnime;
             if (portObjectSpec != null) {
                 session = portObjectSpec.getDBSession();
-                dataTypeMappingConfiguration = portObjectSpec.getExternalToKnimeTypeMapping();
+                externalToKnime = portObjectSpec.getExternalToKnimeTypeMapping();
             } else {
                 session = null;
-                dataTypeMappingConfiguration = null;
+                externalToKnime = null;
             }
 
-            updateUIToolVariablesFromSession(session, dataTypeMappingConfiguration);
+            updateUIToolVariablesFromSession(session, externalToKnime);
 
             m_completionResolver.installAutoCompletionIntoEditor();
 
@@ -209,12 +209,12 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     }
 
     private void updateUIToolVariablesFromSession(final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) throws SQLException {
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) throws SQLException {
         if (session != null) {
             m_toolFrame.setSQLDialect(session.getDialect());
-            m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class), dataTypeMappingConfiguration);
+            m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class), externalToKnime);
             m_completionResolver.setDBSession(session);
-            m_sqlEditor.setDBSession(session, dataTypeMappingConfiguration);
+            m_sqlEditor.setDBSession(session, externalToKnime);
         } else {
             m_toolFrame.setSQLDialect(null);
             m_toolFrame.setMetadataReader(null, null);

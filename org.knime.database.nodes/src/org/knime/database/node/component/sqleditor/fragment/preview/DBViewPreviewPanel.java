@@ -99,7 +99,7 @@ public abstract class DBViewPreviewPanel extends JPanel {
 
     private DBSession m_session;
 
-    private DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
+    private DataTypeMappingConfiguration<SQLType> m_externalToKnime;
 
     private final JLabel m_progressLabel;
 
@@ -157,12 +157,11 @@ public abstract class DBViewPreviewPanel extends JPanel {
      * Sets the current session and {@link DataTypeMappingConfiguration}.
      *
      * @param session the current session or <code>null</code>
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      */
-    public void setDBSession(final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+    public void setDBSession(final DBSession session, final DataTypeMappingConfiguration<SQLType> externalToKnime) {
         m_session = session;
-        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
+        m_externalToKnime = externalToKnime;
     }
 
     /**
@@ -352,7 +351,7 @@ public abstract class DBViewPreviewPanel extends JPanel {
             };
 
             final DataTable readTable =
-                reader.read(function, new ExecutionMonitor(), limitQuery, m_dataTypeMappingConfiguration);
+                reader.read(function, new ExecutionMonitor(), limitQuery, m_externalToKnime);
             res.m_results = readTable;
         } catch (SQLException e) {
             res.m_query = limitQuery.getQuery();

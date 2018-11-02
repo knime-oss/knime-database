@@ -288,10 +288,10 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                 return container.getTable();
             };
 
-            final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration = getExternalToKnimeTypeMapping();
+            final DataTypeMappingConfiguration<SQLType> externalToKnime = getExternalToKnimeTypeMapping();
             final SQLQuery limitQuery =
                 dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
-            return reader.read(function, new ExecutionMonitor(), limitQuery, dataTypeMappingConfiguration);
+            return reader.read(function, new ExecutionMonitor(), limitQuery, externalToKnime);
 
         } catch (Throwable t) {
             LOGGER.error("Could not fetch data from database, reason: " + t.getMessage(), t);

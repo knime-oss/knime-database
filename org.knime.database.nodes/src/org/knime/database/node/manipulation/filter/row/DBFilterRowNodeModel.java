@@ -113,7 +113,7 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws Exception {
 
         final DBRowFilter rowFilterAgent = session.getAgent(DBRowFilter.class);
@@ -125,7 +125,7 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
             final SQLQuery newQuery = rowFilterAgent.createFilteredQuery(data.getQuery(), root, operatorRegistry);
 
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                dataTypeMappingConfiguration);
+                externalToKnime);
         } else {
             setWarningMessage("Filters were not specified. Returning an original query.");
             return data;

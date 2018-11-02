@@ -75,14 +75,14 @@ public interface DBColumnContainer extends DBSchemaObject {
      * Fetch and get columns.
      *
      * @param executionMonitor
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return an {@link Iterable} of {@link DBColumn} objects
      * @throws CanceledExecutionException
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException
      */
     Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**

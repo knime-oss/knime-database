@@ -166,10 +166,10 @@ public class DefaultDBSampling implements DBSampling {
 
     @Override
     public DBSamplingResult createSamplingQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        return parameters.isStratified() ? createStratifiedQuery(exec, parameters, dataTypeMappingConfiguration)
-            : createNormalQuery(exec, parameters, dataTypeMappingConfiguration);
+        return parameters.isStratified() ? createStratifiedQuery(exec, parameters, externalToKnime)
+            : createNormalQuery(exec, parameters, externalToKnime);
     }
 
     /**
@@ -177,7 +177,7 @@ public class DefaultDBSampling implements DBSampling {
      *
      * @param exec the execution monitor object
      * @param parameters the {@link DBSamplingParameters} object
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the {@link SQLQuery} with the new sampling query
      * @throws CanceledExecutionException if the user cancels the execution
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
@@ -185,7 +185,7 @@ public class DefaultDBSampling implements DBSampling {
      * @throws IOException if there is a problem while reading from database
      */
     protected DBSamplingResult createNormalQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final long valueToLimit;
@@ -193,7 +193,7 @@ public class DefaultDBSampling implements DBSampling {
         if (!parameters.isAbsolute()) {
             exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS, "Calculating number of rows.");
 
-            final int totalCount = getTotalCountFromDatabase(exec, parameters, dataTypeMappingConfiguration);
+            final int totalCount = getTotalCountFromDatabase(exec, parameters, externalToKnime);
             valueToLimit = Math.round(parameters.getRelativeFraction() / MAX_RELATIVE_FRACTION * totalCount);
 
             exec.setProgress(STATUS_CALCULATING_LIMITS, "Calculating limits.");
@@ -230,7 +230,7 @@ public class DefaultDBSampling implements DBSampling {
     }
 
     private int getTotalCountFromDatabase(final ExecutionMonitor exec, final DBSamplingParameters parameters,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         final SQLQuery countQuery = new SQLQuery(m_dialect.dataManipulation().selectCount().getPart() + " FROM ("
             + parameters.getQuery() + "\n) " + m_dialect.getTempTableName());
@@ -240,7 +240,7 @@ public class DefaultDBSampling implements DBSampling {
         };
 
         final int totalCount = m_session.getAgent(DBReader.class).read(counterFunction, exec, countQuery,
-            dataTypeMappingConfiguration);
+            externalToKnime);
         return totalCount;
     }
 
@@ -272,7 +272,7 @@ public class DefaultDBSampling implements DBSampling {
      *
      * @param exec the execution monitor object
      * @param parameters the {@link DBSamplingParameters} object
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the {@link SQLQuery} with the new sampling query
      * @throws CanceledExecutionException if the user cancels the execution
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
@@ -280,7 +280,7 @@ public class DefaultDBSampling implements DBSampling {
      * @throws SQLException if a database throws exception
      */
     protected DBSamplingResult createStratifiedQuery(final ExecutionMonitor exec, final DBSamplingParameters parameters,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
 
         exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS,
@@ -304,7 +304,7 @@ public class DefaultDBSampling implements DBSampling {
         };
 
         final int totalCount = getStratifiedTotalCountFromDatabase(exec, parameters.getQuery(), delimitedClassName,
-            tableName, classCounterFunction, dataTypeMappingConfiguration);
+            tableName, classCounterFunction, externalToKnime);
 
         exec.setProgress(STATUS_CALCULATING_LIMITS, "Stratified sampling: calculating limits.");
 
@@ -382,7 +382,7 @@ public class DefaultDBSampling implements DBSampling {
 
     private int getStratifiedTotalCountFromDatabase(final ExecutionMonitor exec, final SQLQuery query,
         final String quatedClassName, final String tableName, final ReaderFunction<Integer> classCounterFunction,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final StringBuilder builder =
@@ -394,7 +394,7 @@ public class DefaultDBSampling implements DBSampling {
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
         return m_session.getAgent(DBReader.class).read(classCounterFunction, exec, classNamesAndCountQuery,
-            dataTypeMappingConfiguration);
+            externalToKnime);
     }
 
     private static Comparator<Object> getComparator() {

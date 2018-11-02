@@ -83,10 +83,9 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
     @Override
     protected UpdateParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
-        final DMLStatusListener statusListener) {
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
 
-        return new UpdateParameters(uiParameters, inputData, setColumns, whereColumns, dataTypeMappingConfiguration,
+        return new UpdateParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal,
             statusListener);
     }
 

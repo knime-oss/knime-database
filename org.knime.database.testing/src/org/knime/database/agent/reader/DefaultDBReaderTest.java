@@ -57,7 +57,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.datatype.mapping.DBTypeMappingProvider;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
@@ -150,7 +150,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -189,7 +189,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -229,7 +229,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
 
             final SQLQuery query = createQueryForTest(session);
 
@@ -271,7 +271,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
@@ -326,7 +326,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
@@ -382,7 +382,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
@@ -440,7 +440,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
@@ -509,7 +509,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
@@ -561,7 +561,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final InputConfig inputConfig = new InputConfig(appendInputColumns, includeEmptyResults, retainAllColumns,
                 failIfException, inputDataBuilder.getDataTableSpec(), dataColumns);
 
-            final DBTypeMappingProvider typeMappingRegistry = DefaultDBTypeMappingProvider.getInstance();
+            final DBTypeMappingProvider typeMappingRegistry = DBTypeMappingRegistry.getDefault();
             final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration =
                 typeMappingRegistry.newDefaultKnimeToExternalMappingConfiguration();
             final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration =
@@ -616,7 +616,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
         createOutputDataTypeMappingConfiguration(final DBTypeMappingProvider typeMappingRegistry) {
         //AP-10372: it seams that UCanAccess crates a SMALLINT column instead of an INTEGER one
         return MSAccess.DB_TYPE.equals(getType())
-            ? DefaultDBTypeMappingProvider.getInstance().newExternalToKnimeMappingConfiguration(
+            ? DBTypeMappingRegistry.getDefault().newExternalToKnimeMappingConfiguration(
                 new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
                 new Pair<>(JDBCType.SMALLINT, IntCell.TYPE))
             : typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();

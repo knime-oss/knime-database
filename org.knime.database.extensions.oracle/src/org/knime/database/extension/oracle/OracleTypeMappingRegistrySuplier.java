@@ -25,7 +25,8 @@ import org.knime.database.datatype.mapping.DBTypeMappingProviderSupplier;
  * Oracle specific {@link DBTypeMappingProviderSupplier}.
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class OracleTypeMappingRegistrySuplier implements DBTypeMappingProviderSupplier<OracleSource, OracleDestination> {
+public class OracleTypeMappingRegistrySuplier
+    implements DBTypeMappingProviderSupplier<OracleSource, OracleDestination> {
 
     @Override
     public DBTypeMappingProvider<OracleSource, OracleDestination> get() {

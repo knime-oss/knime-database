@@ -77,7 +77,7 @@ final class DBRenameColumnRegexNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
                 throws Exception {
 
         final Pattern searchPattern = m_config.getSearchPattern();
@@ -96,7 +96,7 @@ final class DBRenameColumnRegexNodeModel extends DBDataNodeModel {
             originalColumnNames, columnRenames);
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, renamedQuery, dataTypeMappingConfiguration);
+            exec, renamedQuery, externalToKnime);
     }
 
     private Map<String, String> getRenamedColumns(final String[] originalColumnNames, final Pattern searchPattern,

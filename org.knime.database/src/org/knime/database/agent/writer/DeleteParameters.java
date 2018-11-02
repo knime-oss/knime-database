@@ -51,7 +51,7 @@ package org.knime.database.agent.writer;
 import java.sql.SQLType;
 
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -74,7 +74,7 @@ public class DeleteParameters extends WriterParameters {
     public DeleteParameters(final UIParameters uiParameters, final InputData inputData, final String[] whereColumns,
         final DMLStatusListener... listeners) {
         super(uiParameters, inputData,
-            DefaultDBTypeMappingProvider.getInstance().newDefaultKnimeToExternalMappingConfiguration(), listeners);
+            DBTypeMappingRegistry.getDefault().newDefaultKnimeToExternalMappingConfiguration(), listeners);
         m_whereColumns = whereColumns;
     }
 
@@ -84,13 +84,12 @@ public class DeleteParameters extends WriterParameters {
      * @param uiParameters the {@link UIParameters} object
      * @param inputData the {@link InputData} object
      * @param whereColumns the where columns for the delete statement
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
     public DeleteParameters(final UIParameters uiParameters, final InputData inputData, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
-        final DMLStatusListener... listeners) {
-        super(uiParameters, inputData, dataTypeMappingConfiguration, listeners);
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener... listeners) {
+        super(uiParameters, inputData, knimeToExternal, listeners);
         m_whereColumns = whereColumns;
     }
 

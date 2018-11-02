@@ -70,23 +70,21 @@ public class WriterParameters {
 
     private final List<DMLStatusListener> m_listeners;
 
-    private final DataTypeMappingConfiguration<SQLType> m_dataTypeMappingConfiguration;
+    private final DataTypeMappingConfiguration<SQLType> m_knimeToExternal;
 
     /**
      * Constructs a {@link WriterParameters} object.
      *
      * @param uiParameters the {@link UIParameters} object
      * @param inputData the {@link InputData} object
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
      */
     public WriterParameters(final UIParameters uiParameters, final InputData inputData,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration,
-        final DMLStatusListener... listeners) {
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener... listeners) {
         m_uiParameters = uiParameters;
         m_inputData = inputData;
-        m_dataTypeMappingConfiguration =
-            Objects.requireNonNull(dataTypeMappingConfiguration, "dataTypeMappingConfiguration");
+        m_knimeToExternal = Objects.requireNonNull(knimeToExternal, "knimeToExternal");
         m_listeners = Arrays.asList(listeners);
     }
 
@@ -123,7 +121,7 @@ public class WriterParameters {
      * @return the configuration that contains the data type mapping rules.
      */
     public DataTypeMappingConfiguration<SQLType> getDataTypeMappingConfiguration() {
-        return m_dataTypeMappingConfiguration;
+        return m_knimeToExternal;
     }
 
 }

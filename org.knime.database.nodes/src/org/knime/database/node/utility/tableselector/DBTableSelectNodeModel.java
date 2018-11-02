@@ -148,13 +148,13 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery selectTableStatement = m_enableCustomQuery ? generateCustomQuery(session)
             : session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, selectTableStatement, dataTypeMappingConfiguration);
+            exec, selectTableStatement, externalToKnime);
     }
 
     private SQLQuery generateCustomQuery(final DBSession session) throws InvalidSettingsException {

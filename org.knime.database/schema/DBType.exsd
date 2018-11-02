@@ -70,16 +70,6 @@
                </documentation>
             </annotation>
          </attribute>
-         <attribute name="registry" type="string" use="required">
-            <annotation>
-               <documentation>
-                  If no specific type mapping is needed use the org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistrySuplier class.
-               </documentation>
-               <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.datatype.mapping.DBTypeMappingRegistrySuplier"/>
-               </appinfo>
-            </annotation>
-         </attribute>
       </complexType>
    </element>
 

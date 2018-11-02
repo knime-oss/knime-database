@@ -76,14 +76,14 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
      *
      * @param session the {@link DBSession}
      * @param dataObject the {@link DBDataObject}
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      */
     public DBOperatorPanelParameters(final DBSession session, final DBDataObject dataObject,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
         m_session = session;
         m_dataObject = dataObject;
         m_possibleValuesReader = new DBPanelPossibleValuesReader(m_session, dataObject.getQuery(),
-            dataTypeMappingConfiguration, MAX_FETCH_SIZE);
+            externalToKnime, MAX_FETCH_SIZE);
     }
 
     /**

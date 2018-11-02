@@ -127,11 +127,11 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
      * Sets the {@link DBMetadataReader} object.
      *
      * @param metadataReader the latest instance of {@link DBMetadataReader}
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      */
     public void setMetadataReader(final DBMetadataReader metadataReader,
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration) {
-        m_metadataBrowser.setMetadataReader(metadataReader, dataTypeMappingConfiguration);
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+        m_metadataBrowser.setMetadataReader(metadataReader, externalToKnime);
     }
 
     @Override

@@ -158,11 +158,11 @@ public class DBReadNodeModel extends DBNodeModel {
 
                 final DBSession session = dbDataPortObject.getDBSession();
 
-                final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+                final DataTypeMappingConfiguration<SQLType> externalToKnime =
                     m_outputTypeMappingModel.getDataTypeMappingConfiguration();
 
                 session.getAgent(DBReader.class).read(function, exec, dbDataPortObject.getData().getQuery(),
-                    dataTypeMappingConfiguration);
+                    externalToKnime);
 
                 rowOutput.close();
             }

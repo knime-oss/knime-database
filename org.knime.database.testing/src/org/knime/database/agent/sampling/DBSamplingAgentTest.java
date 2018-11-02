@@ -32,6 +32,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DBWriterTestHelper;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.msaccess.MSAccess;
@@ -77,7 +78,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -113,7 +115,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -149,7 +152,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -185,7 +189,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -217,7 +222,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -256,7 +262,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
         }
     }
 
@@ -280,7 +287,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -321,7 +329,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -352,7 +361,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -386,7 +396,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -420,7 +431,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -454,7 +466,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-                session.getDBType().getRegistry().newDefaultExternalToKnimeMappingConfiguration());
+                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
+                .newDefaultExternalToKnimeMappingConfiguration());
 
             // then
             final String samplingQueryString = samplingResult.getQuery().toString();

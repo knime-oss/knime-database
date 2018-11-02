@@ -109,14 +109,14 @@ final class DBFilterRowNodeDialog extends NodeDialogPane {
         final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         final DBSession session = dbPortSpec.getDBSession();
         final DBDataObject dataObject = dbPortSpec.getData();
-        final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
+        final DataTypeMappingConfiguration<SQLType> externalToKnime =
                 dbPortSpec.getExternalToKnimeTypeMapping();
         try {
             m_dbType = DBTypeRegistry.getInstance()
                 .getRegisteredDBType(settings.getString(DBFilterRowNodeModel.KEY_DB_TYPE)).orElse(null);
 
             final DBOperatorPanelParameters parameters =
-                    new DBOperatorPanelParameters(session, dataObject, dataTypeMappingConfiguration);
+                    new DBOperatorPanelParameters(session, dataObject, externalToKnime);
 
             final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(m_dbType);
 

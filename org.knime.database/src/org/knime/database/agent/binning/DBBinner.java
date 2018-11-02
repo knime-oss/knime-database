@@ -82,7 +82,7 @@ public interface DBBinner {
      * @param exec the {@link ExecutionMonitor} from the node
      * @param query the input {@link SQLQuery} object
      * @param includeCols the included columns
-     * @param dataTypeMappingConfiguration the configuration that contains the data type mapping rules
+     * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the map of maxs and mins from database for included columns
      * @throws CanceledExecutionException if the user cancels the execution
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
@@ -90,7 +90,7 @@ public interface DBBinner {
      * @throws IOException if an I/O error occurs
      */
     Map<String, Pair<Double, Double>> createBinnerMaxMinMap(ExecutionMonitor exec, SQLQuery query, String[] includeCols,
-        DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration)
+        DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
 }

@@ -71,7 +71,7 @@ import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.util.Pair;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingProvider;
 import org.knime.datatype.mapping.AbstractDataTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -83,7 +83,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  */
 public final class OracleDBTypeMappingRegistry
     extends AbstractDataTypeMappingRegistry<SQLType, OracleSource, OracleDestination>
-    implements DBTypeMappingRegistry<OracleSource, OracleDestination> {
+    implements DBTypeMappingProvider<OracleSource, OracleDestination> {
 
     private static final OracleDBTypeMappingRegistry INSTANCE = new OracleDBTypeMappingRegistry();
 

@@ -27,7 +27,7 @@ import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -56,7 +56,7 @@ public class FillProperties extends DataRowMappingConfiguration {
     public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount)
         throws InvalidSettingsException {
         this(attributeValues, rowInput, rowCount, null,
-            DefaultDBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration());
+            DefaultDBTypeMappingProvider.getInstance().newDefaultKnimeToExternalMappingConfiguration());
     }
 
     /**

@@ -49,13 +49,13 @@
 package org.knime.database.datatype.mapping;
 
 /**
- * Supplier that returns the default {@link DBTypeMappingRegistry}.
+ * Supplier that returns the default {@link DBTypeMappingProvider}.
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DefaultDBTypeMappingRegistrySupplier implements DBTypeMappingRegistrySuplier<DBSource, DBDestination> {
+public class DefaultDBTypeMappingProviderSupplier implements DBTypeMappingProviderSupplier<DBSource, DBDestination> {
 
     @Override
-    public DBTypeMappingRegistry<DBSource, DBDestination> get() {
-        return DefaultDBTypeMappingRegistry.getInstance();
+    public DBTypeMappingProvider<DBSource, DBDestination> get() {
+        return DefaultDBTypeMappingProvider.getInstance();
     }
 }

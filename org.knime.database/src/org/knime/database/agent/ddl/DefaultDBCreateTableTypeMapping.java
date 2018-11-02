@@ -68,8 +68,8 @@ import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingProvider;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
 
 /**
  * Default implementation of {@link DBCreateTableTypeMapping}.
@@ -80,8 +80,8 @@ public class DefaultDBCreateTableTypeMapping implements DBCreateTableTypeMapping
 
     private final Map<JDBCType, String> m_types = new HashMap<>();
 
-    private final DBTypeMappingRegistry<DBSource, DBDestination> m_typeMappingRegistry =
-            DefaultDBTypeMappingRegistry.getInstance();
+    private final DBTypeMappingProvider<DBSource, DBDestination> m_typeMappingRegistry =
+            DefaultDBTypeMappingProvider.getInstance();
 
     private final Map<DataType, List<SQLType>> m_typeMap = new HashMap<>();
 

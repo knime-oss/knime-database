@@ -62,7 +62,7 @@ import org.knime.datatype.mapping.DataTypeMappingRegistry;
  * @param <D> db specific {@link DBDestination} implementation.
  * @author Noemi Balassa
  */
-public interface DBTypeMappingRegistry<S extends DBSource, D extends DBDestination>
+public interface DBTypeMappingProvider<S extends DBSource, D extends DBDestination>
     extends DataTypeMappingRegistry<SQLType, S, D> {
 
     /**

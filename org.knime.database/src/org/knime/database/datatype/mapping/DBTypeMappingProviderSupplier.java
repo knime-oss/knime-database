@@ -51,13 +51,13 @@ package org.knime.database.datatype.mapping;
 import java.util.function.Supplier;
 
 /**
- * {@link DBTypeMappingRegistry} supplier.
+ * {@link DBTypeMappingProvider} supplier.
  *
  * @param <S> db specific {@link DBSource} implementation.
  * @param <D> db specific {@link DBDestination} implementation.
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public interface DBTypeMappingRegistrySuplier<S extends DBSource, D extends DBDestination>
-    extends Supplier<DBTypeMappingRegistry<S, D>> {
+public interface DBTypeMappingProviderSupplier<S extends DBSource, D extends DBDestination>
+    extends Supplier<DBTypeMappingProvider<S, D>> {
 
 }

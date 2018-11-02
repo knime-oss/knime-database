@@ -51,7 +51,7 @@ package org.knime.database.agent.writer;
 import java.sql.SQLType;
 
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -74,7 +74,7 @@ public class InsertParameters extends WriterParameters {
     public InsertParameters(final UIParameters uiParameters, final InputData inputData, final String[] setColumns,
         final DMLStatusListener... listeners) {
         super(uiParameters, inputData,
-            DefaultDBTypeMappingRegistry.getInstance().newDefaultKnimeToExternalMappingConfiguration(), listeners);
+            DefaultDBTypeMappingProvider.getInstance().newDefaultKnimeToExternalMappingConfiguration(), listeners);
         m_setColumns = setColumns;
     }
 

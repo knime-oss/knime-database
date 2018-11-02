@@ -84,25 +84,25 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Noemi Balassa
  */
-public final class DefaultDBTypeMappingRegistry
+public final class DefaultDBTypeMappingProvider
     extends AbstractDataTypeMappingRegistry<SQLType, DBSource, DBDestination>
-    implements DBTypeMappingRegistry<DBSource, DBDestination> {
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBTypeMappingRegistry.class);
+    implements DBTypeMappingProvider<DBSource, DBDestination> {
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBTypeMappingProvider.class);
 
-    private static final DefaultDBTypeMappingRegistry INSTANCE = new DefaultDBTypeMappingRegistry();
+    private static final DefaultDBTypeMappingProvider INSTANCE = new DefaultDBTypeMappingProvider();
 
     /**
-     * Gets the singleton {@link DefaultDBTypeMappingRegistry} instance.
+     * Gets the singleton {@link DefaultDBTypeMappingProvider} instance.
      *
-     * @return the only {@link DefaultDBTypeMappingRegistry} instance.
+     * @return the only {@link DefaultDBTypeMappingProvider} instance.
      */
-    public static DefaultDBTypeMappingRegistry getInstance() {
+    public static DefaultDBTypeMappingProvider getInstance() {
         return INSTANCE;
     }
 
     private final DataTypeMappingConfiguration<SQLType> m_extendedDefaultExternalToKnimeMappingConfiguration;
 
-    private DefaultDBTypeMappingRegistry() {
+    private DefaultDBTypeMappingProvider() {
         final ConsumerRegistry<SQLType, DBDestination> consumerRegistry =
             MappingFramework.forDestinationType(DBDestination.class);
         setConsumerRegistry(consumerRegistry);

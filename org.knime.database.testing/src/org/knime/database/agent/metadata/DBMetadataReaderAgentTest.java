@@ -43,7 +43,7 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DefaultDBTypeMappingProvider;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -278,7 +278,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
                 session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
 
             final DataTypeMappingConfiguration<SQLType> dataTypeMappingConfiguration =
-                DefaultDBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
+                DefaultDBTypeMappingProvider.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration();
 
             // when
             final DBDataObject actual =

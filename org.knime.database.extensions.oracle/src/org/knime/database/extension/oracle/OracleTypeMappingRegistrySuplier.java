@@ -18,17 +18,17 @@
 
 package org.knime.database.extension.oracle;
 
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistrySuplier;
+import org.knime.database.datatype.mapping.DBTypeMappingProvider;
+import org.knime.database.datatype.mapping.DBTypeMappingProviderSupplier;
 
 /**
- * Oracle specific {@link DBTypeMappingRegistrySuplier}.
+ * Oracle specific {@link DBTypeMappingProviderSupplier}.
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class OracleTypeMappingRegistrySuplier implements DBTypeMappingRegistrySuplier<OracleSource, OracleDestination> {
+public class OracleTypeMappingRegistrySuplier implements DBTypeMappingProviderSupplier<OracleSource, OracleDestination> {
 
     @Override
-    public DBTypeMappingRegistry<OracleSource, OracleDestination> get() {
+    public DBTypeMappingProvider<OracleSource, OracleDestination> get() {
         return OracleDBTypeMappingRegistry.getInstance();
     }
 

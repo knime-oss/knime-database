@@ -54,11 +54,6 @@ import static org.apache.commons.lang3.StringUtils.stripToNull;
 
 import java.util.Objects;
 
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DefaultDBTypeMappingRegistry;
-
 /**
  * Type of database e.g. Oracle, MySQL, etc.
  *
@@ -69,16 +64,13 @@ public class DBType {
     /**
      * The singleton instance of the reserved "default" database type.
      */
-    public static final DBType DEFAULT =
-            new DBType("default", "Default", null, DefaultDBTypeMappingRegistry.getInstance());
+    public static final DBType DEFAULT = new DBType("default", "Default", null);
 
     private final String m_description;
 
     private final String m_id;
 
     private final String m_name;
-
-    private final DBTypeMappingRegistry<? extends DBSource, ? extends DBDestination> m_registry;
 
     /**
      * Constructs a {@link DBType}.
@@ -89,8 +81,7 @@ public class DBType {
      * @throws IllegalArgumentException if {@code id} or {@code name} is empty or whitespace only.
      * @throws NullPointerException if {@code id} or {@code name} is {@code null}.
      */
-    DBType(final String id, final String name, final String description,
-        final DBTypeMappingRegistry<? extends DBSource, ? extends DBDestination> registry) {
+    DBType(final String id, final String name, final String description) {
         final String strippedId = strip(requireNonNull(id, "id"));
         if (strippedId.isEmpty()) {
             throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
@@ -102,14 +93,6 @@ public class DBType {
         m_id = id;
         m_name = name;
         m_description = stripToNull(description);
-        m_registry = requireNonNull(registry, "registry");
-    }
-
-    /**
-     * @return the registry
-     */
-    public DBTypeMappingRegistry<? extends DBSource, ? extends DBDestination> getRegistry() {
-        return m_registry;
     }
 
     /**

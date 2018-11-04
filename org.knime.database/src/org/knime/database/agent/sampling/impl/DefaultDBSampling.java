@@ -62,6 +62,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 import org.knime.core.data.DataRow;
+import org.knime.core.data.LongValue;
 import org.knime.core.data.MissingCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -296,7 +297,7 @@ public class DefaultDBSampling implements DBSampling {
             while (rowOutput.hasNext()) {
                 final DataRow row = rowOutput.next();
                 final Object classVal = (row.getCell(0) instanceof MissingCell) ? null : row.getCell(0).toString();
-                final long countVal = Long.parseLong(row.getCell(1).toString());
+                final long countVal = ((LongValue)row.getCell(1)).getLongValue();
                 classNamesAndCount.put(classVal, countVal);
                 totalCount += countVal;
             }

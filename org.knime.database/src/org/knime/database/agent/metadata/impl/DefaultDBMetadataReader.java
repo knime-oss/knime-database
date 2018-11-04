@@ -159,13 +159,6 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
     }
 
-//    @Override
-//    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query)
-//        throws CanceledExecutionException, InvalidSettingsException, SQLException {
-//        return getDBDataObject(exec, query,
-//            DBTypeMappingRegistry.getInstance().getExtendedDefaultExternalToKnimeMappingConfiguration());
-//    }
-
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final SQLQuery query,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)

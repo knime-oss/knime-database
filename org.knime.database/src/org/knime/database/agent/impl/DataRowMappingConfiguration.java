@@ -176,7 +176,7 @@ public class DataRowMappingConfiguration {
      *
      * @return the configuration that contains the data type mapping rules.
      */
-    public DataTypeMappingConfiguration<SQLType> getDataTypeMappingConfiguration() {
+    public DataTypeMappingConfiguration<SQLType> getKnimeToExternal() {
         return m_knimeToExternal;
     }
 

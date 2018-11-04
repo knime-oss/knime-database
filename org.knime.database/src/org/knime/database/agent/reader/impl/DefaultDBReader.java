@@ -148,14 +148,14 @@ public class DefaultDBReader implements DBReader {
 
     @Override
     public OutputConfig createOutputConfig(final InputConfig inputConfig,
-        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
-        final DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, final SQLQuery query)
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final SQLQuery query)
         throws InvalidSettingsException, SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
         try (Connection connection = m_connectionProvider.getConnection(null);
                 PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
             final DataRowMappingConfiguration inputDataRowMappingConfiguration =
-                createDataRowMappingConfiguration(inputConfig, inputDataTypeMappingConfiguration);
+                createDataRowMappingConfiguration(inputConfig, knimeToExternal);
             // Fill the "?" parameters with NULL values
             int index = 1;
             for (final ConsumptionPath consumptionPath : inputDataRowMappingConfiguration.getConsumptionPaths()) {
@@ -167,8 +167,7 @@ public class DefaultDBReader implements DBReader {
                 final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(metaData);
                 final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
-                final ProductionPath[] productionPaths =
-                    outputDataTypeMappingConfiguration.getProductionPathsFor(externalDataTableSpec);
+                final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
                 DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
                 outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
                 final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
@@ -279,10 +278,10 @@ public class DefaultDBReader implements DBReader {
     }
 
     private static DataRowMappingConfiguration createDataRowMappingConfiguration(final InputConfig inputConfig,
-        final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration) throws InvalidSettingsException {
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         final List<String> columnNames = inputConfig.getDataColumns();
         return new DataRowMappingConfiguration(inputConfig.getInputDataSpec(),
-            columnNames.toArray(new String[columnNames.size()]), inputDataTypeMappingConfiguration);
+            columnNames.toArray(new String[columnNames.size()]), knimeToExternal);
     }
 
     private static long readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig,

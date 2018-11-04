@@ -105,6 +105,8 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
      * @param settingsModel the model of the dialog's settings.
      */
     public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel) {
+        //TODO: Should have the index of the db and table port object spec as member in order to load the
+        //required information in the loadSettings methods
         super(settingsModel);
         m_settingsModel = settingsModel;
         final JPanel panel = getComponentPanel();

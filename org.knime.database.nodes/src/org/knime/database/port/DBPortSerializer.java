@@ -62,6 +62,7 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
+import org.knime.database.DBType;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -180,13 +181,14 @@ public final class DBPortSerializer {
         final SettingsModelDatabaseDataTypeMapping knimeToExternalModel =
             createKnimeToExternalSettingsDataTypeMapping();
         knimeToExternalModel.setDataTypeMappingConfiguration(portObject.getKnimeToExternalTypeMapping());
-        knimeToExternalModel.setDBType(portObject.getDBSession().getDBType());
+        final DBType dbType = portObject.getDBSession().getDBType();
+        knimeToExternalModel.setDBType(dbType);
         knimeToExternalModel.saveSettingsTo(mappingSettings);
 
         final SettingsModelDatabaseDataTypeMapping externalToKnimeModel =
             createExternalToKnimeSettingsDataTypeMapping();
         externalToKnimeModel.setDataTypeMappingConfiguration(portObject.getExternalToKnimeTypeMapping());
-        externalToKnimeModel.setDBType(portObject.getDBSession().getDBType());
+        externalToKnimeModel.setDBType(dbType);
         externalToKnimeModel.saveSettingsTo(mappingSettings);
 
         out.putNextEntry(new ZipEntry(ZIP_DATA_TYPE_MAPPING));

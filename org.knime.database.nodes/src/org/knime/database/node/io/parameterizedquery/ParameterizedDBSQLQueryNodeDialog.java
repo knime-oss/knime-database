@@ -83,6 +83,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -157,12 +158,12 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
 
         // Input type mapping
         m_inputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createInputSettingsDataTypeMapping());
+            new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createKnimeToExternalMapping());
         addTypeMappingTab("Input Type Mapping", m_inputTypeMappingComponent);
 
         // Output type mapping
         m_outputTypeMappingComponent = new DialogComponentDataTypeMapping<>(
-            ParameterizedDBSQLQueryNodeModel.createOutputSettingsDataTypeMapping());
+            ParameterizedDBSQLQueryNodeModel.createExternalToKnimeMapping());
         addTypeMappingTab("Output Type Mapping", m_outputTypeMappingComponent);
     }
 
@@ -234,6 +235,12 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
             m_retainAllColumnsModel.loadSettingsFrom(settings);
             m_failIfExceptionModel.loadSettingsFrom(settings);
             m_inputTypeMappingComponent.setKnimeSourceTableSpecification(m_dataTableSpec);
+            if (dbPortSpec != null) {
+                ((SettingsModelDatabaseDataTypeMapping)m_inputTypeMappingComponent.getDataTypeMappingModel()).setDBType(
+                    dbPortSpec.getDBSession().getDBType());
+                ((SettingsModelDatabaseDataTypeMapping)m_outputTypeMappingComponent.getDataTypeMappingModel())
+                    .setDBType(dbPortSpec.getDBSession().getDBType());
+            }
             m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
             try {
                 m_sqlEditor.setText(settings.getString(ParameterizedDBSQLQueryNodeModel.CFG_SQL_STATEMENT,

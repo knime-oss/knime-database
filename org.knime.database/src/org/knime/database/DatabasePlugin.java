@@ -166,11 +166,6 @@ public class DatabasePlugin extends Plugin {
         reg.register(new DBCellValueConsumerFactory<>(Double.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
             ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
         }));
-//        reg.register(new DBCellValueConsumerFactory<>(Long.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
-//            ps.setLong(colIdx, v);
-//        }));reg.register(new DBCellValueConsumerFactory<>(Integer.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
-//            ps.setInt(colIdx, v);
-//        }));
         reg.register(new DBCellValueConsumerFactory<>(Double.class, JDBCType.DECIMAL, (ps, colIdx, v) -> {
             ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
         }));

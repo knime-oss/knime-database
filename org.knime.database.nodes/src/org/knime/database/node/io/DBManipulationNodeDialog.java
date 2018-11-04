@@ -70,7 +70,9 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.util.DBNodeDialogHelper;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
@@ -94,7 +96,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private final DialogComponentBoolean m_showStatuses;
 
-    private final DialogComponentDataTypeMapping<SQLType> m_inputTypeMappingComponent;
+    private final DialogComponentDataTypeMapping<SQLType> m_knimeToExternal;
 
     /**
      * Creates new dialog.
@@ -157,10 +159,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
-        final DialogComponentDataTypeMapping<SQLType> inputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(m_config.getInputTypeMapping());
-        m_inputTypeMappingComponent = inputTypeMappingComponent;
-        typeMappingBox.add(inputTypeMappingComponent.getComponentPanel());
+        m_knimeToExternal = new DialogComponentDataTypeMapping<>(m_config.getKnimeToExternalMapping());
+        typeMappingBox.add(m_knimeToExternal.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
         addTab("Type Mapping", typeMappingBox);
     }
@@ -169,7 +169,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DataTableSpec tableSpec = DBNodeDialogHelper.asDataTableSpec(specs[0]);
-
+        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], true);
         m_tableSelector.loadSettingsFrom(settings, specs);
 
         if (m_config.isWhereColumnsAllowed()) {
@@ -184,8 +184,10 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.loadSettingsFrom(settings, specs);
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
-        m_inputTypeMappingComponent.setKnimeSourceTableSpecification(tableSpec);
-        m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
+        ((SettingsModelDatabaseDataTypeMapping)m_knimeToExternal.getDataTypeMappingModel())
+            .setDBType(sessionSpec.getDBSession().getDBType());
+        m_knimeToExternal.setKnimeSourceTableSpecification(tableSpec);
+        m_knimeToExternal.loadSettingsFrom(settings, specs);
     }
 
     @Override
@@ -204,7 +206,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.saveSettingsTo(settings);
         m_failOnError.saveSettingsTo(settings);
         m_showStatuses.saveSettingsTo(settings);
-        m_inputTypeMappingComponent.saveSettingsTo(settings);
+        m_knimeToExternal.saveSettingsTo(settings);
     }
 
 }

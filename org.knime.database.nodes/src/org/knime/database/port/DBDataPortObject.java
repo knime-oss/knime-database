@@ -182,8 +182,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
     @Override
     public JComponent[] getViews() {
-        return new JComponent[]{tablePreviewView(), new DBDataSpecificationView(m_data), getDBSessionInfoView(),
-            new DBDataObjectView(m_data)};
+        return new JComponent[]{tablePreviewView(), new DBDataSpecificationView(m_data), new DBDataObjectView(m_data),
+            getDBSessionInfoView()};
     }
 
     private JPanel tablePreviewView() {

@@ -58,12 +58,16 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
@@ -86,8 +90,22 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
 
     private String m_query = DEFAULT_SQL_STATEMENT;
 
-    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
-        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+    private static final String CFG_DB_TYPE = "DBType";
+
+    private DBType m_dbType;
+
+
+    private final SettingsModelDatabaseDataTypeMapping m_externalToKnime =
+        getExternalToKnimeMappingModel();
+
+    /**
+     * Returns the external to KNIME {@link SettingsModelDatabaseDataTypeMapping}.
+     * @return the {@link SettingsModelDatabaseDataTypeMapping}
+     */
+    static SettingsModelDatabaseDataTypeMapping getExternalToKnimeMappingModel() {
+        return new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+    }
 
     /**
      * Constructs a {@link DBQueryReaderNodeModel}.
@@ -102,6 +120,10 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         if (StringUtils.isBlank(m_query)) {
             throw new InvalidSettingsException("Please enter a SQL statement");
+        }
+        if (inSpecs != null && inSpecs.length >= 1) {
+            final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
+            m_dbType = sessionSpec.getDBSession().getDBType();
         }
         return new PortObjectSpec[]{null};
     }
@@ -127,25 +149,37 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
         final String query = FlowVariableResolver.parse(m_query, this);
 
         final BufferedDataTable table = session.getAgent(DBReader.class).read(function, exec, new SQLQuery(query),
-            m_outputTypeMappingModel.getDataTypeMappingConfiguration());
+            m_externalToKnime.getDataTypeMappingConfiguration());
 
         return new PortObject[]{table};
     }
 
     @Override
+    protected void resetInternal() {
+        m_dbType = null;
+    }
+
+    @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         settings.addString(CFG_SQL_STATEMENT, m_query);
-        m_outputTypeMappingModel.saveSettingsTo(settings);
+        if (m_dbType != null) {
+            settings.addString(CFG_DB_TYPE, m_dbType.getId());
+        }
+        m_externalToKnime.saveSettingsTo(settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_outputTypeMappingModel.validateSettings(settings);
+        m_externalToKnime.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_query = settings.getString(CFG_SQL_STATEMENT);
-        m_outputTypeMappingModel.loadSettingsFrom(settings);
+        if (settings.containsKey(CFG_DB_TYPE)) {
+            m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(settings.getString(CFG_DB_TYPE)).orElse(null);
+            m_externalToKnime.setDBType(m_dbType);
+        }
+        m_externalToKnime.loadSettingsFrom(settings);
     }
 }

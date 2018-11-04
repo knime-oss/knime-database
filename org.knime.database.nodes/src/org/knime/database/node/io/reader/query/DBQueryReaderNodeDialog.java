@@ -75,10 +75,10 @@ import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.executor.DBExecutorToolFrame;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
@@ -94,7 +94,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
 
     private final AutoCompletionResolver m_completionResolver;
 
-    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
+    private final DialogComponentDataTypeMapping<SQLType> m_externalToKnime;
 
     /**
      * Constructor for {@code DBQueryReaderNodeDialog}.
@@ -124,11 +124,9 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         // Output type mapping
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
-        final DialogComponentDataTypeMapping<SQLType> outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
-                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
-        m_outputTypeMappingComponent = outputTypeMappingComponent;
-        typeMappingBox.add(outputTypeMappingComponent.getComponentPanel());
+        m_externalToKnime =
+            new DialogComponentDataTypeMapping<>(DBQueryReaderNodeModel.getExternalToKnimeMappingModel());
+        typeMappingBox.add(m_externalToKnime.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
         addTab("Type Mapping", typeMappingBox);
     }
@@ -143,17 +141,27 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
-        m_outputTypeMappingComponent.saveSettingsTo(settings);
+        m_externalToKnime.saveSettingsTo(settings);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSessionPortObjectSpec portObjectSpec = (DBSessionPortObjectSpec)specs[0];
+        final DBSessionPortObjectSpec dbPortSpec =  DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
+        final DBSession session;
+        final DataTypeMappingConfiguration<SQLType> externalToKnime;
+        if (dbPortSpec != null) {
+            session = dbPortSpec.getDBSession();
+            externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping();
+            ((SettingsModelDatabaseDataTypeMapping)m_externalToKnime.getDataTypeMappingModel())
+                .setDBType(dbPortSpec.getDBSession().getDBType());
+        } else {
+            session = null;
+            externalToKnime = null;
+        }
 
         try {
-            m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
-
+            m_externalToKnime.loadSettingsFrom(settings, specs);
             final String query = settings.getString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT,
                 DBQueryReaderNodeModel.DEFAULT_SQL_STATEMENT);
             final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
@@ -162,15 +170,6 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
 
             m_toolFrame.updateFlowVariables(flowVariables);
 
-            final DBSession session;
-            final DataTypeMappingConfiguration<SQLType> externalToKnime;
-            if (portObjectSpec != null) {
-                session = portObjectSpec.getDBSession();
-                externalToKnime = portObjectSpec.getExternalToKnimeTypeMapping();
-            } else {
-                session = null;
-                externalToKnime = null;
-            }
 
             updateUIToolVariablesFromSession(session, externalToKnime);
 

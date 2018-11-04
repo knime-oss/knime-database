@@ -90,16 +90,16 @@ public interface DBReader {
      * Creates an instance of {@code OutputConfig}.
      *
      * @param inputConfig the input parameters object for the {@link DBReader}
-     * @param inputDataTypeMappingConfiguration the configuration that contains the input data type mapping rules
-     * @param outputDataTypeMappingConfiguration the configuration that contains the output data type mapping rules
+     * @param knimeToExternal the configuration that contains the input data type mapping rules
+     * @param externalToKnime the configuration that contains the output data type mapping rules
      * @param query the SQL query to execute
      * @return the {@link OutputConfig} object to define output
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if database is not available or SQL query can't be executed
      */
     OutputConfig createOutputConfig(InputConfig inputConfig,
-        DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration,
-        DataTypeMappingConfiguration<SQLType> outputDataTypeMappingConfiguration, SQLQuery query)
+        DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        DataTypeMappingConfiguration<SQLType> externalToKnime, SQLQuery query)
         throws InvalidSettingsException, SQLException;
 
     /**
@@ -107,7 +107,7 @@ public interface DBReader {
      *
      * @param exec the current {@link ExecutionContext}
      * @param inputConfig the input parameters object for the {@link DBReader}
-     * @param inputDataTypeMappingConfiguration the configuration that contains the input data type mapping rules
+     * @param knimeToExternal the configuration that contains the input data type mapping rules
      * @param dataInput the input data for a parameterized SQL statement
      * @param outputConfig the output parameters object for the {@link DBReader}
      * @param dataOutput the data container for an output result
@@ -115,7 +115,7 @@ public interface DBReader {
      * @throws Exception if the operation is canceled or an error occurs
      */
     void read(ExecutionMonitor exec, InputConfig inputConfig,
-        DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration, RowInput dataInput,
+        DataTypeMappingConfiguration<SQLType> knimeToExternal, RowInput dataInput,
         OutputConfig outputConfig, RowOutput dataOutput, RowOutput errorOutput) throws Exception;
 
 }

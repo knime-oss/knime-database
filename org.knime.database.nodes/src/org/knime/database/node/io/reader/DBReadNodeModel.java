@@ -48,8 +48,6 @@
  */
 package org.knime.database.node.io.reader;
 
-import java.sql.SQLType;
-
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.BufferedDataTable;
@@ -74,13 +72,10 @@ import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * The {@code NodeModel} for the database reader node.
@@ -93,9 +88,6 @@ public class DBReadNodeModel extends DBNodeModel {
 
     private DataTableSpec m_dataTableSpec;
 
-    private final SettingsModelDatabaseDataTypeMapping m_outputTypeMappingModel =
-        new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-
     /**
      * Default Constructor.
      */
@@ -105,19 +97,13 @@ public class DBReadNodeModel extends DBNodeModel {
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
         final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
-
-        m_dataTableSpec = createDataTableSpecFromConfigRows(dbPortSpec.getData().getDBTableSpec());
+        final DBTableSpec tableSpec = dbPortSpec.getData().getDBTableSpec();
+        final ProductionPath[] productionPaths =
+                dbPortSpec.getExternalToKnimeTypeMapping().getProductionPathsFor(tableSpec.toExternalDataTableSpec());
+        m_dataTableSpec = DBMetaDataHelper.createKNIMETableSpec(tableSpec, productionPaths);
 
         return new PortObjectSpec[]{m_dataTableSpec};
-    }
-
-    private DataTableSpec createDataTableSpecFromConfigRows(final DBTableSpec tableSpec)
-        throws InvalidSettingsException {
-        final ProductionPath[] productionPaths = m_outputTypeMappingModel.getDataTypeMappingConfiguration()
-            .getProductionPathsFor(tableSpec.toExternalDataTableSpec());
-        return DBMetaDataHelper.createKNIMETableSpec(tableSpec, productionPaths);
     }
 
     @Override
@@ -126,7 +112,7 @@ public class DBReadNodeModel extends DBNodeModel {
         return createOperator();
     }
 
-    private StreamableOperator createOperator() {
+    private static StreamableOperator createOperator() {
         return new StreamableOperator() {
             @Override
             public void runFinal(final PortInput[] inputPorts, final PortOutput[] outputPorts,
@@ -158,11 +144,8 @@ public class DBReadNodeModel extends DBNodeModel {
 
                 final DBSession session = dbDataPortObject.getDBSession();
 
-                final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                    m_outputTypeMappingModel.getDataTypeMappingConfiguration();
-
                 session.getAgent(DBReader.class).read(function, exec, dbDataPortObject.getData().getQuery(),
-                    externalToKnime);
+                    dbDataPortObject.getExternalToKnimeTypeMapping());
 
                 rowOutput.close();
             }
@@ -181,17 +164,16 @@ public class DBReadNodeModel extends DBNodeModel {
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_outputTypeMappingModel.saveSettingsTo(settings);
+        //nothing to save
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_outputTypeMappingModel.validateSettings(settings);
+        //nothing to validate
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_outputTypeMappingModel.loadSettingsFrom(settings);
+        //nothing to load
     }
-
 }

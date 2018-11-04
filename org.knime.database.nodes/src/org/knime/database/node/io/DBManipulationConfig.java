@@ -87,7 +87,7 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     private final SettingsModelBoolean m_showStatusModel = new SettingsModelBoolean("showStatus", true);
 
-    private final SettingsModelDatabaseDataTypeMapping m_inputTypeMappingModel =
+    private final SettingsModelDatabaseDataTypeMapping m_knimeToExternal =
         new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
     /**
@@ -109,7 +109,7 @@ public class DBManipulationConfig implements DBNodeConfig {
         }
     }
 
-    private void setEnforceInclusion(final DataColumnSpecFilterConfiguration columnSpecConfig) {
+    private static void setEnforceInclusion(final DataColumnSpecFilterConfiguration columnSpecConfig) {
         columnSpecConfig.loadDefaults(new String[]{}, new String[]{}, EnforceOption.EnforceInclusion);
     }
 
@@ -172,8 +172,8 @@ public class DBManipulationConfig implements DBNodeConfig {
      *
      * @return a {@link SettingsModelDataTypeMapping} object.
      */
-    public SettingsModelDatabaseDataTypeMapping getInputTypeMapping() {
-        return m_inputTypeMappingModel;
+    public SettingsModelDatabaseDataTypeMapping getKnimeToExternalMapping() {
+        return m_knimeToExternal;
     }
 
     /**
@@ -200,7 +200,7 @@ public class DBManipulationConfig implements DBNodeConfig {
         m_failOnErrorModel.saveSettingsTo(settings);
         m_batchSizeModel.saveSettingsTo(settings);
         m_showStatusModel.saveSettingsTo(settings);
-        m_inputTypeMappingModel.saveSettingsTo(settings);
+        m_knimeToExternal.saveSettingsTo(settings);
 
         if (m_setColumnsAllowed) {
             m_setColumns.saveConfiguration(settings);
@@ -234,7 +234,7 @@ public class DBManipulationConfig implements DBNodeConfig {
         m_batchSizeModel.loadSettingsFrom(settings);
         m_failOnErrorModel.loadSettingsFrom(settings);
         m_showStatusModel.loadSettingsFrom(settings);
-        m_inputTypeMappingModel.loadSettingsFrom(settings);
+        m_knimeToExternal.loadSettingsFrom(settings);
 
         if (m_setColumnsAllowed) {
             m_setColumns.loadConfigurationInModel(settings);
@@ -244,5 +244,4 @@ public class DBManipulationConfig implements DBNodeConfig {
             m_whereColumns.loadConfigurationInModel(settings);
         }
     }
-
 }

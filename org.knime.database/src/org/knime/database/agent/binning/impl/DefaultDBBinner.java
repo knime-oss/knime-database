@@ -67,8 +67,8 @@ import org.dmg.pmml.IntervalDocument.Interval;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DoubleValue;
 import org.knime.core.data.MissingCell;
-import org.knime.core.data.def.DoubleCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -351,11 +351,11 @@ public class DefaultDBBinner implements DBBinner {
 
                     final int maxIndex = rowOutput.getKNIMETableSpec().findColumnIndex("max_" + includeCols[i]);
                     final DataCell maxCell = row.getCell(maxIndex);
-                    max = maxCell instanceof MissingCell ? 0 : ((DoubleCell)maxCell).getDoubleValue();
+                    max = maxCell instanceof MissingCell ? 0 : ((DoubleValue)maxCell).getDoubleValue();
 
                     final int minIndex = rowOutput.getKNIMETableSpec().findColumnIndex("min_" + includeCols[i]);
                     final DataCell minCell = row.getCell(minIndex);
-                    min = minCell instanceof MissingCell ? 0 : ((DoubleCell)minCell).getDoubleValue();
+                    min = minCell instanceof MissingCell ? 0 : ((DoubleValue)minCell).getDoubleValue();
 
                     maxMinMap.put(includeCols[i], new Pair<Double, Double>(min, max));
                 }

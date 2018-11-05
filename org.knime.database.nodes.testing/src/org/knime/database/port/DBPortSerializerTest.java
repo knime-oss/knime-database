@@ -37,6 +37,7 @@ import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.nio.file.Files;
 import java.sql.JDBCType;
+import java.sql.SQLException;
 import java.sql.SQLType;
 
 import org.apache.commons.io.FileUtils;
@@ -63,10 +64,14 @@ public class DBPortSerializerTest {
     @Before
     public void setUp() throws IOException {
         m_portFile = Files.createTempFile("db_port_", ".zip").toFile();
+
+        DBHelper.registerDefaultDBSession();
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws SQLException {
+        DBHelper.disposeDatabase();
+
         FileUtils.deleteQuietly(m_portFile);
     }
 
@@ -117,14 +122,7 @@ public class DBPortSerializerTest {
         // given
         final DBDataObject dataObject = getDBDataObject();
 
-        DBHelper.registerDefaultDBSession();
-
-        final DBDataPortObjectSpec portObject;
-        try {
-            portObject = DBDataPortObjectSpec.create(SESSION_PORT_OBJECT_SPEC, () -> dataObject);
-        } finally {
-            DBHelper.disposeDatabase();
-        }
+        final DBDataPortObjectSpec portObject = DBDataPortObjectSpec.create(SESSION_PORT_OBJECT_SPEC, () -> dataObject);
 
         final DBDataPortObjectSpec.Serializer serializer = new DBDataPortObjectSpec.Serializer();
 

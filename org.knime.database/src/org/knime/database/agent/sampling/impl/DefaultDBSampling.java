@@ -62,7 +62,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 import org.knime.core.data.DataRow;
-import org.knime.core.data.LongValue;
+import org.knime.core.data.DoubleValue;
 import org.knime.core.data.MissingCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -236,12 +236,11 @@ public class DefaultDBSampling implements DBSampling {
         final SQLQuery countQuery = new SQLQuery(m_dialect.dataManipulation().selectCount().getPart() + " FROM ("
             + parameters.getQuery() + "\n) " + m_dialect.getTempTableName());
 
-        final ReaderFunction<Integer> counterFunction = rowOutput -> {
-            return rowOutput.hasNext() ? Integer.parseInt(rowOutput.next().getCell(0).toString()) : 0;
-        };
+        final ReaderFunction<Integer> counterFunction =
+            rowOutput -> rowOutput.hasNext() ? (int)((DoubleValue)rowOutput.next().getCell(0)).getDoubleValue() : 0;
 
-        final int totalCount = m_session.getAgent(DBReader.class).read(counterFunction, exec, countQuery,
-            externalToKnime);
+        final int totalCount =
+            m_session.getAgent(DBReader.class).read(counterFunction, exec, countQuery, externalToKnime);
         return totalCount;
     }
 
@@ -297,7 +296,7 @@ public class DefaultDBSampling implements DBSampling {
             while (rowOutput.hasNext()) {
                 final DataRow row = rowOutput.next();
                 final Object classVal = (row.getCell(0) instanceof MissingCell) ? null : row.getCell(0).toString();
-                final long countVal = ((LongValue)row.getCell(1)).getLongValue();
+                final long countVal = (long)((DoubleValue)row.getCell(1)).getDoubleValue();
                 classNamesAndCount.put(classVal, countVal);
                 totalCount += countVal;
             }
@@ -346,7 +345,7 @@ public class DefaultDBSampling implements DBSampling {
 
         for (Map.Entry<Object, Long> classes : classValuesAndLimits.entrySet()) {
             final Object className = classes.getKey();
-            final long valueToLimit = classes.getValue().longValue();
+            final long valueToLimit = classes.getValue();
 
             if (valueToLimit > 0) {
 
@@ -374,7 +373,7 @@ public class DefaultDBSampling implements DBSampling {
 
     private static boolean isAllZeros(final Map<Object, Long> classValuesAndLimits) {
         for (Entry<Object, Long> classes : classValuesAndLimits.entrySet()) {
-            if (classes.getValue().longValue() > 0) {
+            if (classes.getValue() > 0) {
                 return false;
             }
         }

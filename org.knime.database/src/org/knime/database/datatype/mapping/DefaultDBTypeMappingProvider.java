@@ -134,9 +134,11 @@ public final class DefaultDBTypeMappingProvider
 
         // Default production paths
         final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths = new LinkedHashMap<>();
+        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.NULL, StringCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.VARCHAR, StringCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BOOLEAN, BooleanCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIT, BooleanCell.TYPE);
+        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.SMALLINT, IntCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.INTEGER, IntCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DOUBLE, DoubleCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.NUMERIC, DoubleCell.TYPE);
@@ -148,7 +150,7 @@ public final class DefaultDBTypeMappingProvider
         setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
 
         // Extended default external-to-KNIME mapping configuration
-        final DataTypeMappingConfiguration<SQLType> configuration =     //goes to db specific impl
+        final DataTypeMappingConfiguration<SQLType> configuration = //goes to db specific impl
             createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         defaultProductionPaths.values().forEach(configuration::addRule);
         final DataType stringDataType = StringCell.TYPE;
@@ -171,7 +173,6 @@ public final class DefaultDBTypeMappingProvider
     public DataTypeMappingConfiguration<SQLType> getExtendedDefaultExternalToKnimeMappingConfiguration() {
         return m_extendedDefaultExternalToKnimeMappingConfiguration;
     }
-
 
     /**
      * Creates a {@link DataTypeMappingConfiguration} with the specified mappings between database and KNIME types.

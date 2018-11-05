@@ -34,6 +34,8 @@ public class DefaultDBValidator implements DBValidator {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBValidator.class);
 
+    private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getDefault());
+
     private final Connection m_connection;
 
     private final DatabaseMetaData m_metaData;
@@ -107,8 +109,6 @@ public class DefaultDBValidator implements DBValidator {
         return m_metaData.getDatabaseProductName();
     }
 
-    private static final Calendar DEFAUL_CALENDAR = Calendar.getInstance(TimeZone.getDefault());
-
     @Override
     public Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter,
         final String... returnColumns) throws SQLException {
@@ -177,13 +177,13 @@ public class DefaultDBValidator implements DBValidator {
                         row[i] = rs.getFloat(columnName);
 
                     } else if (type == Date.class) {
-                        row[i] = rs.getDate(columnName, DEFAUL_CALENDAR);
+                        row[i] = rs.getDate(columnName, CALENDAR);
 
                     } else if (type == Timestamp.class) {
-                        row[i] = rs.getTimestamp(columnName, DEFAUL_CALENDAR);
+                        row[i] = rs.getTimestamp(columnName, CALENDAR);
 
                     } else if (type == Time.class) {
-                        row[i] = rs.getTime(columnName, DEFAUL_CALENDAR);
+                        row[i] = rs.getTime(columnName, CALENDAR);
 
                     } else {
                         row[i] = rs.getObject(columnName);

@@ -114,8 +114,9 @@ public class DatabasePlugin extends Plugin {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePlugin.class);
 
-    //we tread all local date and time cells as UTC when we write them to the db and when we read them back
-    private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+    //we tread all local date and time cells as UTC when we write them to the database and when we read them back
+    private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getDefault());
+    //private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
 
     private static DatabasePlugin plugin;
 
@@ -131,8 +132,7 @@ public class DatabasePlugin extends Plugin {
     private static void registerConsumers() {
         //for details see https://docs.oracle.com/javase/1.5.0/docs/guide/jdbc/getstart/mapping.html and
         //https://jcp.org/en/jsr/detail?id=221
-        final ConsumerRegistry<SQLType, DBDestination> reg =
-                MappingFramework.forDestinationType(DBDestination.class);
+        final ConsumerRegistry<SQLType, DBDestination> reg = MappingFramework.forDestinationType(DBDestination.class);
         reg.unregisterAllConsumers();
         //the following types are in the same order as the JDBCType values
         reg.register(new DBCellValueConsumerFactory<>(Boolean.class, JDBCType.BIT, (ps, colIdx, v) -> {
@@ -263,11 +263,10 @@ public class DatabasePlugin extends Plugin {
         }));
         //REF_CURSOR
         //TIME_WITH_TIMEZONE
-        reg.register(new DBCellValueConsumerFactory<>(ZonedDateTime.class, JDBCType.TIMESTAMP_WITH_TIMEZONE,
-            (ps, colIdx, v) -> {
+        reg.register(
+            new DBCellValueConsumerFactory<>(ZonedDateTime.class, JDBCType.TIMESTAMP_WITH_TIMEZONE, (ps, colIdx, v) -> {
                 ps.setObject(colIdx, v.toOffsetDateTime(), JDBCType.TIMESTAMP_WITH_TIMEZONE);
-            }
-        ));
+            }));
     }
 
     private static void registerProducers() {
@@ -275,6 +274,9 @@ public class DatabasePlugin extends Plugin {
         // Register the specific producers
         final ProducerRegistry<SQLType, DBSource> reg = MappingFramework.forSourceType(DBSource.class);
         reg.unregisterAllProducers();
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, String.class, (rs, columnIndex) -> {
+            return null;
+        }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BIT, Boolean.class, (rs, columnIndex) -> {
             final boolean value = rs.getBoolean(columnIndex);
             return rs.wasNull() ? null : value;
@@ -312,14 +314,14 @@ public class DatabasePlugin extends Plugin {
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
             return value == null ? null : value.doubleValue();
         }));
-//        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, columnIndex) -> {
-//            final long value = rs.getLong(columnIndex);
-//            return rs.wasNull() ? null : value;
-//        }));
-//        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
-//            final int value = rs.getInt(columnIndex);
-//            return rs.wasNull() ? null : value;
-//        }));
+        //        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, columnIndex) -> {
+        //            final long value = rs.getLong(columnIndex);
+        //            return rs.wasNull() ? null : value;
+        //        }));
+        //        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
+        //            final int value = rs.getInt(columnIndex);
+        //            return rs.wasNull() ? null : value;
+        //        }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.DECIMAL, Double.class, (rs, columnIndex) -> {
             final BigDecimal value = rs.getBigDecimal(columnIndex);
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
@@ -429,17 +431,16 @@ public class DatabasePlugin extends Plugin {
             }
         }));
         //REF_CURSOR
-//        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME_WITH_TIMEZONE, ZonedTime.class,
-//            (rs, columnIndex) -> {
-//            final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
-//            return odt == null ? null : odt.toZonedDateTime().;
-//        }));
+        //        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME_WITH_TIMEZONE, ZonedTime.class,
+        //            (rs, columnIndex) -> {
+        //            final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
+        //            return odt == null ? null : odt.toZonedDateTime().;
+        //        }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTime.class,
             (rs, columnIndex) -> {
                 final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
                 return odt == null ? null : odt.toZonedDateTime();
-            }
-        ));
+            }));
     }
 
     /**

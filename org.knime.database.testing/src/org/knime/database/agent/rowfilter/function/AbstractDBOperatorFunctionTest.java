@@ -24,6 +24,7 @@ import static org.knime.database.testing.framework.util.DataTableFromCSV.createD
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
@@ -67,9 +68,7 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
 @SuppressWarnings("javadoc")
 public abstract class AbstractDBOperatorFunctionTest extends AbstractParametrizedDBTest {
 
-    protected static SQLQuery getInitialQuery(final DBSQLDialect dialect) {
-        return new SQLQuery("SELECT * FROM " + dialect.delimit("row_filter"));
-    }
+    private static final AtomicInteger TABLE_COUNTER = new AtomicInteger();
 
     protected static Node newStringNode(final Operator operator, final String... values) {
         return newNode("string", StringCell.TYPE, operator, values);
@@ -107,15 +106,24 @@ public abstract class AbstractDBOperatorFunctionTest extends AbstractParametrize
         return new Node(condition);
     }
 
+    private final String m_tableName;
+
     public AbstractDBOperatorFunctionTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
+
+        //to avoid the SQLite's table already exists exception
+        m_tableName = "row_filter_" + TABLE_COUNTER.incrementAndGet();
+    }
+
+    protected SQLQuery getInitialQuery(final DBSQLDialect dialect) {
+        return new SQLQuery("SELECT * FROM " + dialect.delimit(m_tableName));
     }
 
     protected void prepareData(final DBSession session)
         throws InvalidSettingsException, IOException, SQLException, CanceledExecutionException, ExecutionException {
 
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-        final DefaultDBTable table = new DefaultDBTable("row_filter");
+        final DefaultDBTable table = new DefaultDBTable(m_tableName);
 
         final DBColumn[] columns =
             {new DBColumn("string", "VARCHAR(255)", false), new DBColumn("integer", "INTEGER", false),
@@ -149,7 +157,7 @@ public abstract class AbstractDBOperatorFunctionTest extends AbstractParametrize
         dbWriter.insert(executionMonitor, table, insertParameters);
 
         // check
-        final int actualRowNumbers = getValidator().queryRowNumbers("row_filter", "");
+        final int actualRowNumbers = getValidator().queryRowNumbers(m_tableName, "");
         Assert.assertThat(actualRowNumbers, Matchers.is(4));
     }
 

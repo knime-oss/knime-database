@@ -53,6 +53,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import org.knime.core.data.DataType;
+import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
@@ -89,6 +90,16 @@ public interface OperatorRegistry<F extends OperatorFunction<?, ?>> {
      */
     default void addDefaultOperator(final Operator key, final OperatorValue<F> value) {
         addOperator(OperatorKey.defaultKey(key), value);
+    }
+
+    /**
+     * Adds a function for the operator and boolean {@link DataType}.
+     *
+     * @param key the {@link Operator}
+     * @param value the operator's boolean {@link Function}
+     */
+    default void addBooleanOperator(final Operator key, final OperatorValue<F> value) {
+        addOperator(OperatorKey.key(BooleanCell.TYPE, key), value);
     }
 
     /**

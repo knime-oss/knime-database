@@ -75,6 +75,11 @@ public final class OperandValidations {
     public static final String ERROR_PREFIX_CANNOT_CONVERT_TO = "Problem with types, cannot convert to ";
 
     /**
+     * Error message if value can not be converter to the boolean type.
+     */
+    private static final String ERROR_CANNOT_CONVERT_TO_BOOLEAN = ERROR_PREFIX_CANNOT_CONVERT_TO + "boolean";
+
+    /**
      * Error message if value can not be converter to the integer type.
      */
     private static final String ERROR_CANNOT_CONVERT_TO_INTEGER = ERROR_PREFIX_CANNOT_CONVERT_TO + "integer";
@@ -113,6 +118,20 @@ public final class OperandValidations {
      */
     public static Optional<String> notBlankValue(final String value) {
         return value == null || StringUtils.isBlank(value) ? Optional.of(ERROR_COLUMN_EMPTY_VALUE) : Optional.empty();
+    }
+
+    /**
+     * Checks that value could be converted to {@link Boolean}.
+     *
+     * @param value the given value
+     * @return the error message or an {@link Optional}.empty() if no error
+     */
+    public static Optional<String> canParseBoolean(final String value) {
+        if (value != null && (value.trim().equalsIgnoreCase("true") || value.trim().equalsIgnoreCase("false"))) {
+            return Optional.empty();
+        } else {
+            return Optional.of(ERROR_CANNOT_CONVERT_TO_BOOLEAN);
+        }
     }
 
     /**

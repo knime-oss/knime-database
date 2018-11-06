@@ -48,6 +48,7 @@
  */
 package org.knime.core.node.rowfilter;
 
+import static org.knime.core.node.rowfilter.OperandValidations.canParseBoolean;
 import static org.knime.core.node.rowfilter.OperandValidations.canParseDate;
 import static org.knime.core.node.rowfilter.OperandValidations.canParseDateTime;
 import static org.knime.core.node.rowfilter.OperandValidations.canParseDouble;
@@ -60,6 +61,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import org.knime.core.data.DataType;
+import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
@@ -85,6 +87,10 @@ public interface OperatorValidation extends Function<OperatorParameters, Validat
     default void checkValue(final String value, final DataType type, final Consumer<String> errorConsumer) {
 
         notBlankValue(value).ifPresent(errorConsumer);
+
+        if (BooleanCell.TYPE.equals(type)) {
+            canParseBoolean(value).ifPresent(errorConsumer);
+        }
 
         if (IntCell.TYPE.equals(type)) {
             canParseInteger(value).ifPresent(errorConsumer);

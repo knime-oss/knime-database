@@ -60,6 +60,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.rowfilter.component.DefaultRowFilterElementFactory;
 import org.knime.core.node.rowfilter.component.RowFilterComponent;
 import org.knime.core.node.rowfilter.component.RowFilterConfig;
 import org.knime.core.node.rowfilter.component.RowFilterElementFactory;
@@ -83,7 +84,7 @@ final class DBFilterRowNodeDialog extends NodeDialogPane {
     private final RowFilterConfig m_config =
         new RowFilterConfig(DBFilterRowNodeModel.CFG_CONDITIONS, DBFilterRowNodeModel.GROUP_TYPES);
 
-    private final RowFilterElementFactory m_elementFactory = new DBFilterRowElementFactory();
+    private final RowFilterElementFactory m_elementFactory = new DefaultRowFilterElementFactory();
 
     private final RowFilterComponent m_rowFilter = new RowFilterComponent(m_config, m_elementFactory);
 

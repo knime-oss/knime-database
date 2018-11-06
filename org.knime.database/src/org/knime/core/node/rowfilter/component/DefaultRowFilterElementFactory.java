@@ -46,22 +46,21 @@
  * History
  *   Aug 13, 2018 (Viktor Buria): created
  */
-package org.knime.database.node.manipulation.filter.row;
+package org.knime.core.node.rowfilter.component;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.knime.core.node.rowfilter.component.RowFilterElementFactory;
 import org.knime.core.node.rowfilter.model.Condition;
 import org.knime.core.node.rowfilter.model.Group;
 import org.knime.core.node.rowfilter.model.Operation;
 import org.knime.database.agent.rowfilter.DBGroupTypes;
 
 /**
- * Database oriented implementation of the {@link RowFilterElementFactory} interface.
+ * Default implementation of the {@link RowFilterElementFactory} interface.
  *
  * @author Viktor Buria
  */
-public class DBFilterRowElementFactory implements RowFilterElementFactory {
+public class DefaultRowFilterElementFactory implements RowFilterElementFactory {
 
     private final AtomicInteger m_groupId = new AtomicInteger();
 

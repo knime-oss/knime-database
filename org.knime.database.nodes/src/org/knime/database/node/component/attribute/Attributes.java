@@ -53,6 +53,7 @@ import static org.knime.database.attribute.Attributes.getMatchingEntryKeys;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,9 +65,16 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
+import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
+import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.Attribute.InvalidValueAction;
+import org.knime.database.dialect.DBSQLDialectFactory;
+import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.Value;
 import org.knime.database.util.DerivableProperties.ValueType;
@@ -168,32 +176,6 @@ public final class Attributes {
     }
 
     /**
-     * Saves a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to values into a configuration object.
-     *
-     * @param attributeValues the attribute values to save.
-     * @param config the write-only configuration to save into.
-     * @throws NullPointerException if {@code attributeValues} or {@code config} is {@code null}.
-     */
-    public static void saveAttributeValues(final Map<String, ? extends Serializable> attributeValues,
-        final ConfigWO config) {
-        Objects.requireNonNull(attributeValues, "attributeValues");
-        Objects.requireNonNull(config, "config");
-        final Map<String, ConfigWO> typedConfigs = new HashMap<>(TYPE_CODECS.size());
-        attributeValues.forEach((id, value) -> {
-            for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
-                if (typeCodec.getType().isInstance(value)) {
-                    final String typeName = typeCodec.getTypeName();
-                    final ConfigWO typedConfig = typedConfigs.computeIfAbsent(typeName, config::addConfig);
-                    typeCodec.save(typedConfig, id, value);
-                    return;
-                }
-            }
-            throw new IllegalArgumentException(
-                "Unhandled attribute value type: " + (value == null ? null : value.getClass().getTypeName()));
-        });
-    }
-
-    /**
      * Loads a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to values from a configuration object.
      *
      * @param attributeValues the holder of attribute values to load into.
@@ -221,6 +203,32 @@ public final class Attributes {
     }
 
     /**
+     * Saves a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to values into a configuration object.
+     *
+     * @param attributeValues the attribute values to save.
+     * @param config the write-only configuration to save into.
+     * @throws NullPointerException if {@code attributeValues} or {@code config} is {@code null}.
+     */
+    public static void saveAttributeValues(final Map<String, ? extends Serializable> attributeValues,
+        final ConfigWO config) {
+        Objects.requireNonNull(attributeValues, "attributeValues");
+        Objects.requireNonNull(config, "config");
+        final Map<String, ConfigWO> typedConfigs = new HashMap<>(TYPE_CODECS.size());
+        attributeValues.forEach((id, value) -> {
+            for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
+                if (typeCodec.getType().isInstance(value)) {
+                    final String typeName = typeCodec.getTypeName();
+                    final ConfigWO typedConfig = typedConfigs.computeIfAbsent(typeName, config::addConfig);
+                    typeCodec.save(typedConfig, id, value);
+                    return;
+                }
+            }
+            throw new IllegalArgumentException(
+                "Unhandled attribute value type: " + (value == null ? null : value.getClass().getTypeName()));
+        });
+    }
+
+    /**
      * Validates raw attribute values without taking the definitions into account.
      *
      * @param attributeValues the holder of the attribute values to validate.
@@ -228,21 +236,31 @@ public final class Attributes {
      * @param variableContext the provider of the currently available variables.
      * @param includingExternalResources whether to validate property values whose derivation requires external
      *            resources.
+     * @param dbTypeId the ID of the database type.
+     * @param driverId the ID of the driver.
+     * @param dialectId the ID of the dialect.
      * @throws InvalidSettingsException if a required value is not available.
      * @see DerivableProperties#INCLUDING_EXTERNAL_RESOURCES
      */
     public static void validate(final Map<String, Serializable> attributeValues,
         final Map<String, Set<String>> reservedAttributeEntryKeys, final VariableContext variableContext,
-        final boolean includingExternalResources) throws InvalidSettingsException {
+        final boolean includingExternalResources, final String dbTypeId, final String driverId, final String dialectId)
+        throws InvalidSettingsException {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(reservedAttributeEntryKeys, "reservedAttributeEntryKeys");
         Objects.requireNonNull(variableContext, "variableContext");
         final Map<String, Set<String>> matchingEntryKeys =
             getMatchingEntryKeys(attributeValues, reservedAttributeEntryKeys);
         if (!matchingEntryKeys.isEmpty()) {
-            final StringBuilder messageBuilder = new StringBuilder("Attributes contain reserved entry keys:");
+            final Map<String, Attribute<?>> attributeIdToAttribute = gatherAttributes(dbTypeId, driverId, dialectId);
+            final StringBuilder messageBuilder =
+                new StringBuilder(matchingEntryKeys.size() == 1 ? "An attribute contains" : "Attributes contain")
+                    .append(" reserved entry keys:");
             for (final Map.Entry<String, Set<String>> entry : matchingEntryKeys.entrySet()) {
-                messageBuilder.append('\n').append(entry.getKey()).append(": ").append(entry.getValue());
+                final String attributeId = entry.getKey();
+                final Attribute<?> attribute = attributeIdToAttribute.get(attributeId);
+                final String attributeLabel = attribute == null ? "(ID: " + attributeId + ')' : attribute.getLabel();
+                messageBuilder.append('\n').append(attributeLabel).append(": ").append(entry.getValue());
             }
             throw new InvalidSettingsException(messageBuilder.toString());
         }
@@ -299,6 +317,45 @@ public final class Attributes {
     private static void addProperties(final ConfigWO config, final String key, final Properties value) {
         final ConfigWO propertiesConfig = config.addConfig(key);
         ((Map<String, String>)(Map)value).forEach(propertiesConfig::addString);
+    }
+
+    private static Map<String, Attribute<?>> gatherAttributes(final DBType dbType, final DBDriverWrapper driverWrapper,
+        final DBSQLDialectFactory dialectFactory) {
+        final Map<String, Attribute<?>> result = new HashMap<>();
+        if (dbType != null) {
+            DBAgentRegistry.getInstance().getFactories(dbType)
+                .forEach((agentType, factory) -> factory.getAttributes(agentType).getReadOnlyAndEditableAttributes()
+                    .forEach(attribute -> result.put(attribute.getId(), attribute)));
+        }
+        if (dialectFactory != null) {
+            dialectFactory.getAttributes().getReadOnlyAndEditableAttributes()
+                .forEach(attribute -> result.put(attribute.getId(), attribute));
+        }
+        if (driverWrapper != null) {
+            driverWrapper.getAttributes().getReadOnlyAndEditableAttributes()
+                .forEach(attribute -> result.put(attribute.getId(), attribute));
+        }
+        return result.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(result);
+    }
+
+    /**
+     * Gathers all the available editable and read-only attributes available for the given IDs. (Hidden attributes are
+     * not included.)
+     *
+     * @param dbTypeId the ID of the database type.
+     * @param driverId the ID of the driver.
+     * @param dialectId the ID of the dialect.
+     * @return a mapping of attribute IDs to attributes.
+     */
+    private static Map<String, Attribute<?>> gatherAttributes(final String dbTypeId, final String driverId,
+        final String dialectId) {
+        final DBType dbType =
+            dbTypeId == null ? null : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId).orElse(null);
+        final DBDriverWrapper driverWrapper =
+            driverId == null ? null : DBDriverRegistry.getInstance().getDriver(driverId).orElse(null);
+        final DBSQLDialectFactory dialectFactory = dbType == null || dialectId == null ? null
+            : DBSQLDialectRegistry.getInstance().getFactory(dbType, dialectId).orElse(null);
+        return gatherAttributes(dbType, driverWrapper, dialectFactory);
     }
 
     private static Properties getProperties(final ConfigRO config, final String key) throws InvalidSettingsException {

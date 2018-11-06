@@ -284,7 +284,7 @@ public class DBSessionSettings {
         }
 
         Attributes.validate(m_attributeValues, driverRegistry.getReservedDriverAttributeEntryKeys(driver),
-            variableContext, includingExternalResources);
+            variableContext, includingExternalResources, dbTypeId, driver, dialect);
     }
 
     /**

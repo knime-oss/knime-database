@@ -83,6 +83,11 @@ public final class DBOperators {
     public static final Operator LIKE = new Operator("like", "LIKE");
 
     /**
+     * The {@code rlike} operator (like with regex).
+     */
+    public static final Operator RLIKE = new Operator("rlike", "RLIKE");
+
+    /**
      * The {@code greater} operator.
      */
     public static final Operator GREATER = new Operator("greater", ">");

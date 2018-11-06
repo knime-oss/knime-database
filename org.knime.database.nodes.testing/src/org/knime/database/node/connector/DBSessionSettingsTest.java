@@ -43,7 +43,7 @@ public class DBSessionSettingsTest {
 
     private static DBSessionSettings createValidSessionSettings() {
         final DBSessionSettings sessionSettings = new DBSessionSettings();
-        sessionSettings.setDBType(TEST_DB_TYPE);
+        sessionSettings.setDBType(TEST_DB_TYPE.getId());
         sessionSettings.setDialect(TEST_DIALECT);
         sessionSettings.setDriver(TEST_DRIVER);
         sessionSettings.setDBUrl(TEST_JDBC_URL);

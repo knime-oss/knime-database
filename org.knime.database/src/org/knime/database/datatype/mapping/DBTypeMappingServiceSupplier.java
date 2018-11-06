@@ -44,43 +44,21 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 12, 2018 (Noemi_Balassa): created
+ *   Oct 28, 2018 (Tobias): created
  */
 package org.knime.database.datatype.mapping;
 
-import java.sql.SQLType;
-
-import org.knime.core.data.DataType;
-import org.knime.core.util.Pair;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingRegistry;
+import java.util.function.Supplier;
 
 /**
- * Database type mapping registry.
+ * {@link DBTypeMappingService} supplier.
  *
  * @param <S> db specific {@link DBSource} implementation.
  * @param <D> db specific {@link DBDestination} implementation.
- * @author Noemi Balassa
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public interface DBTypeMappingProvider<S extends DBSource, D extends DBDestination>
-    extends DataTypeMappingRegistry<SQLType, S, D> {
+@FunctionalInterface
+public interface DBTypeMappingServiceSupplier<S extends DBSource, D extends DBDestination>
+    extends Supplier<DBTypeMappingService<S, D>> {
 
-    /**
-     * Gets a {@link DataTypeMappingConfiguration} with the default, the external-*-string mappings between database and
-     * KNIME types.
-     * <p>
-     * The returned configuration is not to be changed.
-     * </p>
-     *
-     * @return a {@link DataTypeMappingConfiguration} object.
-     */
-    DataTypeMappingConfiguration<SQLType> getExtendedDefaultExternalToKnimeMappingConfiguration();
-
-    /**
-     * Creates a {@link DataTypeMappingConfiguration} with the specified mappings between database and KNIME types.
-     *
-     * @param mappings the external to KNIME type mappings to add to the configuration.
-     * @return a {@link DataTypeMappingConfiguration} object.
-     */
-    DataTypeMappingConfiguration<SQLType> newExternalToKnimeMappingConfiguration(Pair<SQLType, DataType>... mappings);
 }

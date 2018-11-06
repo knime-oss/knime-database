@@ -24,6 +24,7 @@ import static org.knime.database.testing.framework.util.DataTableFromCSV.createD
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
@@ -44,9 +45,12 @@ import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
 import org.knime.database.agent.writer.impl.ExecutionData;
 import org.knime.database.agent.writer.impl.FillProperties;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.mockito.AdditionalAnswers;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -105,7 +109,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false,
             new SQLCommand("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_attributeValues);
 
-        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
+        m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
@@ -135,7 +139,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
             new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
-        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
+        m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
@@ -170,7 +174,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
             new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
 
-        m_fillProperties = new FillProperties(m_attributeValues, m_rowInput, -1L);
+        m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
         final DefaultDatabaseWriterExecutor databaseWriterExecutor = new DefaultDatabaseWriterExecutor();
 
@@ -179,6 +183,11 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         // when
         databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
 
+    }
+
+    private DataTypeMappingConfiguration<SQLType> getKnimeToExternalMapping() {
+        return DBTypeMappingRegistry.getInstance().getDBTypeMapping(H2.DB_TYPE)
+            .newDefaultKnimeToExternalMappingConfiguration();
     }
 
 }

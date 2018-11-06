@@ -487,7 +487,7 @@ public class DataTypeMappingConfiguration<X> {
 
     private final DataTypeMappingDirection m_direction;
 
-    private final DataTypeMappingRegistry<X, ?, ?> m_mappingRegistry;
+    private final DataTypeMappingService<X, ?, ?> m_typeMappingService;
 
     private final List<Rule> m_nameRules = new ArrayList<>();
 
@@ -500,12 +500,12 @@ public class DataTypeMappingConfiguration<X> {
     /**
      * Constructs a {@link DataTypeMappingConfiguration}.
      *
-     * @param mappingRegistry the data type mapping registry that creates the configuration.
+     * @param typeMappingService the data type mapping service that creates the configuration.
      * @param direction the direction of the data type mapping.
      */
-    DataTypeMappingConfiguration(final DataTypeMappingRegistry<X, ?, ?> mappingRegistry,
+    DataTypeMappingConfiguration(final DataTypeMappingService<X, ?, ?> typeMappingService,
         final DataTypeMappingDirection direction) {
-        m_mappingRegistry = Objects.requireNonNull(mappingRegistry, "mappingRegistry");
+        m_typeMappingService = Objects.requireNonNull(typeMappingService, "typeMappingService");
         m_direction = Objects.requireNonNull(direction, "direction");
     }
 
@@ -763,7 +763,7 @@ public class DataTypeMappingConfiguration<X> {
         final Map<DataColumnSpec, Rule> invalidColumns) {
         ensureKnimeToExternal();
         final int columnCount = Objects.requireNonNull(tableSpec, "tableSpec").getNumColumns();
-        final ConsumerRegistry<X, ?> consumerRegistry = m_mappingRegistry.getConsumerRegistry();
+        final ConsumerRegistry<X, ?> consumerRegistry = m_typeMappingService.getConsumerRegistry();
         final ConsumptionPath[] result = new ConsumptionPath[columnCount];
         for (int i = 0; i < columnCount; i++) {
             // Get no paths for columns that are not needed.
@@ -841,7 +841,7 @@ public class DataTypeMappingConfiguration<X> {
         final Map<ExternalDataColumnSpec<X>, Rule> invalidColumns) {
         ensureExternalToKnime();
         final List<ExternalDataColumnSpec<X>> columns = Objects.requireNonNull(tableSpec, "tableSpec").getColumns();
-        final ProducerRegistry<X, ?> producerRegistry = m_mappingRegistry.getProducerRegistry();
+        final ProducerRegistry<X, ?> producerRegistry = m_typeMappingService.getProducerRegistry();
         final int columnCount = columns.size();
         final ProductionPath[] result = new ProductionPath[columnCount];
         for (int i = 0; i < columnCount; i++) {

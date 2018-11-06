@@ -51,7 +51,6 @@ package org.knime.database.node.datatype.mapping;
 import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.Objects;
-import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -65,7 +64,7 @@ import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.datatype.mapping.DataTypeMappingRegistry;
+import org.knime.datatype.mapping.DataTypeMappingService;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
 /**
@@ -81,7 +80,7 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     private static final String COLUMN_NAME_EXTERNAL_TYPE = "Database Type";
 
-    private Optional<DBType> m_dbType = Optional.empty();
+    private DBType m_dbType;
 
     private final String m_confKey;
 
@@ -114,15 +113,13 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
      * @param configName the identifier of the model's {@link Config} in node settings objects.
      * @param mappingDirection the direction of the data type mapping.
      * @param dbType {@link DBType} or <code>null</code>
-     * @param newNode new typemapping node
+     * @param newNode new type mapping node
      */
     public SettingsModelDatabaseDataTypeMapping(final String configName,
         final DataTypeMappingDirection mappingDirection, final DBType dbType, final boolean newNode) {
         super(configName, COLUMN_NAME_EXTERNAL_TYPE, mappingDirection, newNode);
         m_confKey = configName + "_" + DB_SETTINGS;
-        if (dbType != null) {
-            m_dbType = Optional.of(dbType);
-        }
+        m_dbType = dbType;
     }
 
     private SettingsModelDatabaseDataTypeMapping(final SettingsModelDatabaseDataTypeMapping original) {
@@ -137,7 +134,7 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
      * @param dbType {@link DBType} to use
      */
     public void setDBType(final DBType dbType) {
-        m_dbType = Optional.of(dbType);
+        m_dbType = dbType;
     }
 
     @Override
@@ -166,7 +163,8 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
         try {
             if (settings.containsKey(m_confKey)) {
                 nodeSettings = settings.getNodeSettings(m_confKey);
-                m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
+                m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null))
+                    .orElse(null);
             }
             super.loadSettingsForDialog(settings, specs);
         } catch (InvalidSettingsException e) {
@@ -178,7 +176,8 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         if (settings.containsKey(m_confKey)) {
             final NodeSettingsRO nodeSettings = settings.getNodeSettings(m_confKey);
-            m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null));
+            m_dbType =
+                DBTypeRegistry.getInstance().getRegisteredDBType(nodeSettings.getString(DB_TYPE, null)).orElse(null);
         }
         super.loadSettingsForModel(settings);
     }
@@ -190,9 +189,9 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
-        if (m_dbType.isPresent()) {
+        if (m_dbType != null) {
             final NodeSettingsWO dbSettings = settings.addNodeSettings(m_confKey);
-            dbSettings.addString(DB_TYPE, m_dbType.get().getId());
+            dbSettings.addString(DB_TYPE, m_dbType.getId());
         }
         super.saveSettingsForModel(settings);
     }
@@ -200,9 +199,8 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
     // D is present only for supporting the use of a type variable that refers to the real type across statements.
     @SuppressWarnings("unchecked")
     @Override
-    protected DataTypeMappingRegistry<SQLType, ? extends DBSource, ? extends DBDestination>
-        getDataTypeMappingRegistry() {
-        return DBTypeMappingRegistry.getInstance().getDBTypeMapping(m_dbType.orElse(DBType.DEFAULT));
+    protected DataTypeMappingService<SQLType, ? extends DBSource, ? extends DBDestination> getDataTypeMappingService() {
+        return DBTypeMappingRegistry.getInstance().getDBTypeMapping(m_dbType == null ? DBType.DEFAULT : m_dbType);
     }
 
 }

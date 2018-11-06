@@ -4,9 +4,7 @@ import static org.knime.database.TestResources.DB_WRITER_NO_CAT_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
-import java.sql.JDBCType;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -22,14 +20,10 @@ import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.LongCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
@@ -44,14 +38,11 @@ import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
-import org.knime.database.datatype.mapping.DBTypeMappingProvider;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.msaccess.MSAccess;
-import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
@@ -62,7 +53,6 @@ import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  *
@@ -101,8 +91,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final UIParameters uiParameters = new UIParameters(3, false);
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
-            final InsertParameters insertParameters =
-                new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
+            final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
+                new String[]{"userid", "username"}, getKnimeToExternalMapping());
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -155,8 +145,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
             final UIParameters uiParameters = new UIParameters(3, false);
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
-            final UpdateParameters updateParameters =
-                new UpdateParameters(uiParameters, inputData, new String[]{"username"}, new String[]{"userid"});
+            final UpdateParameters updateParameters = new UpdateParameters(uiParameters, inputData,
+                new String[]{"username"}, new String[]{"userid"}, getKnimeToExternalMapping());
 
             // when
             dbWriter.update(executionMonitor, table, updateParameters);
@@ -192,8 +182,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private static void createTableAndInsertData(final CloseableDBSession session,
-        final ExecutionMonitor executionMonitor, final DefaultDBTable table)
+    private void createTableAndInsertData(final CloseableDBSession session, final ExecutionMonitor executionMonitor,
+        final DefaultDBTable table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException, ExecutionException {
         final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
         final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
@@ -213,8 +203,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final UIParameters uiParameters = new UIParameters(3, false);
         final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
 
-        final InsertParameters insertParameters =
-            new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
+        final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
+            new String[]{"userid", "username"}, getKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
@@ -236,8 +226,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final UIParameters uiParameters = new UIParameters(2, false);
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
 
-            final DeleteParameters deleteParameters =
-                new DeleteParameters(uiParameters, inputData, new String[]{"username", "userid"});
+            final DeleteParameters deleteParameters = new DeleteParameters(uiParameters, inputData,
+                new String[]{"username", "userid"}, getKnimeToExternalMapping());
 
             // when
             dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -272,20 +262,16 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
             final UIParameters uiParameters = new UIParameters(2, false);
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
-            final MergeParameters mergeParameters =
-                new MergeParameters(uiParameters, inputData, new String[]{"username"}, new String[]{"userid"});
+            final MergeParameters mergeParameters = new MergeParameters(uiParameters, inputData,
+                new String[]{"username"}, new String[]{"userid"}, getKnimeToExternalMapping());
 
             // when
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            final Map<Integer, List<String>> readedData;
-            if (Postgres.DB_TYPE.equals(getType())) {
-                readedData = readData(session, executionMonitor,
-                    "SELECT \"userid\", \"username\" FROM \"user1\" ORDER BY \"userid\"");
-            } else {
-                readedData = readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
-            }
+            final Map<Integer, List<String>> readedData =
+                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
+
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
@@ -303,31 +289,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
-        final String correctedStmt = MySQL.DB_TYPE.equals(getType()) ? sqlSelectStmt.replace("\"", "`") : sqlSelectStmt;
+        final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
 
-        final SQLQuery sqlQuery = new SQLQuery(correctedStmt);
-
-        final DBDataObject dbDataOBject =
-            session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, sqlQuery,
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                .newDefaultExternalToKnimeMappingConfiguration());
+        final DBDataObject dbDataOBject = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
+            sqlQuery, getExternalToKnimeMapping());
 
         final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
 
         final Map<Integer, List<String>> readDataMap = new HashMap<>();
-
-        // TODO
-        // now these tests are running with fixed converters, it was an oracle problem
-        // with default numeric,
-        // need to change back when the database specific converters are ready
-
-        // original:
-        // for (int i=0;i < columnCount; i++) {
-        // //TODO decide if we using only the default
-        // converterFactories[i] =
-        // typeConverterRegistry.getConverters(columns[i].getColumnType())[0];
-        // readDataMap.put(i, new ArrayList<>());
-        // }
 
         readDataMap.put(0, new ArrayList<>());
         readDataMap.put(1, new ArrayList<>());
@@ -342,8 +311,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return readDataMap;
         };
 
-        return dbReader.read(function, executionMonitor, sqlQuery,
-            createOutputDataTypeMappingConfiguration(DBTypeMappingRegistry.getDefault()));
+        return dbReader.read(function, executionMonitor, sqlQuery, getExternalToKnimeMapping());
     }
 
     private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {
@@ -382,16 +350,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return m_rowInput;
         }
 
-    }
-
-    private DataTypeMappingConfiguration<SQLType>
-        createOutputDataTypeMappingConfiguration(final DBTypeMappingProvider typeMappingRegistry) {
-        //AP-10372: it seams that UCanAccess crates a SMALLINT column instead of an INTEGER one
-        return MSAccess.DB_TYPE.equals(getType())
-            ? DBTypeMappingRegistry.getDefault().newExternalToKnimeMappingConfiguration(
-                new Pair<>(JDBCType.VARCHAR, StringCell.TYPE), new Pair<>(JDBCType.INTEGER, LongCell.TYPE),
-                new Pair<>(JDBCType.SMALLINT, IntCell.TYPE))
-            : typeMappingRegistry.newDefaultExternalToKnimeMappingConfiguration();
     }
 
 }

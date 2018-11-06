@@ -375,7 +375,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                         final int columnIndex) {
                         final Collection<? extends ConverterFactory<Class<?>, ?>> factories =
-                            settingsModel.getDataTypeMappingRegistry().getKnimeMappings();
+                            settingsModel.getDataTypeMappingService().getKnimeMappings();
                         return createCellValues(factories, getValue());
                     }
                 });
@@ -425,7 +425,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                         final int columnIndex) {
                         final Collection<? extends ConverterFactory<Class<?>, ?>> factories =
-                            settingsModel.getDataTypeMappingRegistry().getExternalMappings();
+                            settingsModel.getDataTypeMappingService().getExternalMappings();
                         return createCellValues(factories, getValue());
                     }
                 });

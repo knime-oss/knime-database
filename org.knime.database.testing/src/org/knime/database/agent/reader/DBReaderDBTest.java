@@ -1,6 +1,5 @@
 package org.knime.database.agent.reader;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +16,7 @@ import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
@@ -36,9 +36,6 @@ public class DBReaderDBTest extends AbstractDBTest {
 
     @Mock
     private ExecutionMonitor m_executionMonitor;
-
-    @Mock
-    private Connection m_connection;
 
     @Mock
     private DBConnectionManager m_dbConnectionManager;
@@ -90,8 +87,8 @@ public class DBReaderDBTest extends AbstractDBTest {
         };
 
         // when
-        final List<String> dataRowList = dbReader.read(function, m_executionMonitor, sqlQuery,
-            DBTypeMappingRegistry.getDefault().newDefaultExternalToKnimeMappingConfiguration());
+        final List<String> dataRowList = dbReader.read(function, m_executionMonitor, sqlQuery, DBTypeMappingRegistry
+            .getInstance().getDBTypeMapping(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
 
         // then
 

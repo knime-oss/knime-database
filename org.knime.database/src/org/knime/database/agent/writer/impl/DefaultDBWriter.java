@@ -130,7 +130,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
-        return new FillProperties(m_attributeValues, rowInput, rowCount, null, knimeToExternal);
+        return new FillProperties(rowInput, rowCount, null, knimeToExternal);
     }
 
     /**
@@ -145,7 +145,7 @@ public class DefaultDBWriter implements DBWriter {
      */
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
-        return new FillProperties(m_attributeValues, rowInput, rowCount, columns, knimeToExternal);
+        return new FillProperties(rowInput, rowCount, columns, knimeToExternal);
     }
 
     @Override
@@ -296,6 +296,5 @@ public class DefaultDBWriter implements DBWriter {
             autoRollback.commit();
         }
     }
-
 
 }

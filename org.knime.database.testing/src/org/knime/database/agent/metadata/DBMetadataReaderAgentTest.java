@@ -24,7 +24,6 @@ import static org.junit.Assume.assumeThat;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,7 +42,6 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -63,7 +61,6 @@ import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DBTestHelper;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
@@ -232,8 +229,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             // when
             final DBDataObject actual =
                 metadataReader.getDBDataObject(EXECUTION_MONITOR, table.getSchemaName(), table.getName(),
-                    DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                    .newDefaultExternalToKnimeMappingConfiguration());
+                    getExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
@@ -257,8 +253,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBDataObject actual = metadataReader.getDBDataObject(EXECUTION_MONITOR, query,
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                .newDefaultExternalToKnimeMappingConfiguration());
+                getExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
@@ -279,12 +274,9 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery query =
                 session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
 
-            final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                    DBTypeMappingRegistry.getDefault().getExtendedDefaultExternalToKnimeMappingConfiguration();
-
             // when
             final DBDataObject actual =
-                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, externalToKnime);
+                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, getExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();

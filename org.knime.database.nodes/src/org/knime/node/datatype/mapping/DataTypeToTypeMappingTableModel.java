@@ -278,7 +278,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     final Collection<Object> valuesAlreadyPresent =
                         columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
                     final Collection<X> sourceTypes =
-                        settingsModel.getDataTypeMappingRegistry().getExternalSourceTypes();
+                        settingsModel.getDataTypeMappingService().getExternalSourceTypes();
                     // Space is left for the empty or erroneous current value.
                     final List<String> values = new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
                     final String currentValue = getValue();
@@ -326,7 +326,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     }
                     final X sourceType = settingsModel.convertStringToExternalType(sourceTypeName);
                     final Collection<ProductionPath> productionPaths =
-                        settingsModel.getDataTypeMappingRegistry().getProductionPathsFor(sourceType);
+                        settingsModel.getDataTypeMappingService().getProductionPathsFor(sourceType);
                     // Space is left for the empty or erroneous current value.
                     final List<ProductionPathCellValue> values = new ArrayList<>(productionPaths.size() + 1);
                     final ProductionPathCellValue currentValue = getValue();
@@ -388,7 +388,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     final Collection<Object> valuesAlreadyPresent =
                         columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
                     final Collection<DataType> sourceTypes =
-                        settingsModel.getDataTypeMappingRegistry().getKnimeSourceTypes();
+                        settingsModel.getDataTypeMappingService().getKnimeSourceTypes();
                     // Space is left for the empty or erroneous current value.
                     final List<DataTypeCellValue> values =
                         new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
@@ -446,7 +446,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         }
                     }
                     final Collection<ConsumptionPath> consumptionPaths =
-                        settingsModel.getDataTypeMappingRegistry().getConsumptionPathsFor(sourceType);
+                        settingsModel.getDataTypeMappingService().getConsumptionPathsFor(sourceType);
                     // Space is left for the empty or erroneous current value.
                     final List<ConsumptionPathCellValue> values = new ArrayList<>(consumptionPaths.size() + 1);
                     boolean found = currentValue == ConsumptionPathCellValue.EMPTY;

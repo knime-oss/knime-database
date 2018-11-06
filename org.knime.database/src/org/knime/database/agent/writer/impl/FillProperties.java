@@ -23,11 +23,9 @@ import java.sql.SQLType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
-import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -37,8 +35,6 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  */
 public class FillProperties extends DataRowMappingConfiguration {
 
-    private final AttributeValueRepository m_attributeValues;
-
     private final DBParameter<DBDestination, DBSource>[] m_dataTypeMappingParameters;
 
     private final RowInput m_rowInput;
@@ -46,34 +42,17 @@ public class FillProperties extends DataRowMappingConfiguration {
     private final long m_rowCount;
 
     /**
-     * Constructs a {@link FillProperties} object with empty converters and columns.
-     *
-     * @param attributeValues {@link AttributeValueRepository} object for the session
-     * @param rowInput {@link RowInput} object
-     * @param rowCount the size of the rows
-     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
-     */
-    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount)
-        throws InvalidSettingsException {
-        this(attributeValues, rowInput, rowCount, null,
-            DBTypeMappingRegistry.getDefault().newDefaultKnimeToExternalMappingConfiguration());
-    }
-
-    /**
      * Constructs a {@link FillProperties} object.
      *
-     * @param attributeValues {@link AttributeValueRepository} object for the session
      * @param rowInput {@link RowInput} object
      * @param rowCount the size of the rows
      * @param columns the columns to work with
      * @param knimeToExternal the configuration that contains the data type mapping rules
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
-    public FillProperties(final AttributeValueRepository attributeValues, final RowInput rowInput, final long rowCount,
-        final String[] columns, final DataTypeMappingConfiguration<SQLType> knimeToExternal)
-        throws InvalidSettingsException {
+    public FillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         super(rowInput.getDataTableSpec(), columns, knimeToExternal);
-        m_attributeValues = attributeValues;
         m_rowInput = rowInput;
         m_rowCount = rowCount;
         // Create the parameters for the mapped columns

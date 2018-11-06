@@ -18,8 +18,8 @@
 
 package org.knime.database.node.testing.framework;
 
-import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_TYPE_MAPPING;
-import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_TYPE_MAPPING;
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
 import java.sql.SQLException;
@@ -76,8 +76,8 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
      */
     protected static DBSessionPortObjectSpec createDBSessionPortObjectSpec() {
 
-        return new DBSessionPortObjectSpec(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING,
-            EXTERNAL_TO_KNIME_TYPE_MAPPING);
+        return new DBSessionPortObjectSpec(getSessionID(), KNIME_TO_EXTERNAL_MAPPING,
+            EXTERNAL_TO_KNIME_MAPPING);
     }
 
     /**
@@ -87,7 +87,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
      */
     protected static DBSessionPortObject createDBSessionPortObject() {
 
-        return new DBSessionPortObject(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING);
+        return new DBSessionPortObject(getSessionID(), KNIME_TO_EXTERNAL_MAPPING, EXTERNAL_TO_KNIME_MAPPING);
     }
 
     /**
@@ -100,8 +100,8 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
     protected static DBDataPortObjectSpec createDBDataPortObjectSpec(final DBDataObject dataObject)
         throws InvalidSettingsException {
 
-        return DBDataPortObjectSpec.create(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING,
-            EXTERNAL_TO_KNIME_TYPE_MAPPING, () -> dataObject);
+        return DBDataPortObjectSpec.create(getSessionID(), KNIME_TO_EXTERNAL_MAPPING,
+            EXTERNAL_TO_KNIME_MAPPING, () -> dataObject);
     }
 
     /**
@@ -112,7 +112,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
      */
     protected static DBDataPortObject createDBDataPortObject(final DBDataObject dataObject) {
 
-        return new DBDataPortObject(getSessionID(), KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING,
+        return new DBDataPortObject(getSessionID(), KNIME_TO_EXTERNAL_MAPPING, EXTERNAL_TO_KNIME_MAPPING,
             dataObject);
     }
 

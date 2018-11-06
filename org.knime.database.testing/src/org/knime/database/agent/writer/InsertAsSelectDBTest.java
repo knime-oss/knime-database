@@ -95,7 +95,7 @@ public class InsertAsSelectDBTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private static void createInsertAsSelectTables(final DBSession session)
+    private void createInsertAsSelectTables(final DBSession session)
         throws CanceledExecutionException, SQLException, InvalidSettingsException, ExecutionException {
         final DBColumn[] mainTableColumns = {new DBColumn("vendorid", "varchar(10)", true),
             new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
@@ -108,8 +108,8 @@ public class InsertAsSelectDBTest extends AbstractParametrizedDBTest {
             .withColumn("incomeamount", IntCell.TYPE);
         tableBuilder.addRow("vend1", "monday", 25);
         tableBuilder.addRow("vend2", "tursday", 40);
-        DBTestHelper.insertData(session, mainTable, tableBuilder.getRowInput(),
-            new String[]{"vendorid", "incomeday", "incomeamount"});
+        DBTestHelper.insertData(session, getKnimeToExternalMapping(), mainTable,
+            tableBuilder.getRowInput(), new String[]{"vendorid", "incomeday", "incomeamount"});
 
         final DefaultDBTable targetTable = new DefaultDBTable("users_cp", "");
         final DBColumn[] targetTableColumns =

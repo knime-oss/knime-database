@@ -22,6 +22,7 @@ import static org.knime.database.testing.framework.util.DataTableFromCSV.createD
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.concurrent.ExecutionException;
@@ -36,12 +37,12 @@ import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  *
  * @author Mor Kalla
  */
-@SuppressWarnings("javadoc")
 public final class DBWriterTestHelper {
 
     private DBWriterTestHelper() {
@@ -51,8 +52,9 @@ public final class DBWriterTestHelper {
     /**
      *
      * @param executionMonitor the {@link ExecutionMonitor} object
-     * @param table the {@link DefaultDBTable} object
      * @param dbWriter the {@link DBWriter} object
+     * @param knimeToExternal the configuration that contains the data type mapping rules
+     * @param table the {@link DefaultDBTable} object
      * @param path the file path to read from
      * @param batchSize the batch size
      * @param failOnError the fail on error option
@@ -62,14 +64,18 @@ public final class DBWriterTestHelper {
      * @throws ExecutionException if there is a problem while polling rows
      * @throws IOException if something happens while reading data
      */
-    public static void insertData(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
-        final DBWriter dbWriter, final String path, final int batchSize, final boolean failOnError)
+    public static void insertData(final ExecutionMonitor executionMonitor, final DBWriter dbWriter,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DefaultDBTable table, final String path,
+        final int batchSize, final boolean failOnError)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException, IOException {
+
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
         final InputData inputData = dataTableFromCSV.getInputDataForWriter();
         final UIParameters uiParameters = new UIParameters(batchSize, failOnError);
+
         final InsertParameters insertParameters =
-            new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
+            new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"}, knimeToExternal);
+
         dbWriter.insert(executionMonitor, table, insertParameters);
     }
 

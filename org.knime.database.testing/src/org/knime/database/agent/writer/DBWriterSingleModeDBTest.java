@@ -76,8 +76,8 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
             final InputData inputData = dataTableFromCSV.getInputDataForWriter();
             final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
-            final InsertParameters insertParameters =
-                new InsertParameters(uiParameters, inputData, new String[]{"userid", "username"});
+            final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
+                new String[]{"userid", "username"}, getKnimeToExternalMapping());
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -103,15 +103,15 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_SINGLE_CSV_PATH + "insert.csv",
-                BATCH_SIZE, FAIL_ON_ERROR);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                DB_WRITER_SINGLE_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
             final DataTableFromCSV dataTableFromCSV =
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "delete.csv");
             final InputData inputData = dataTableFromCSV.getInputDataForWriter();
             final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
-            final DeleteParameters deleteParameters =
-                new DeleteParameters(uiParameters, inputData, new String[]{"userid", "username"});
+            final DeleteParameters deleteParameters = new DeleteParameters(uiParameters, inputData,
+                new String[]{"userid", "username"}, getKnimeToExternalMapping());
 
             // when
             dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -135,16 +135,16 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_SINGLE_CSV_PATH + "insert.csv",
-                BATCH_SIZE, FAIL_ON_ERROR);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                DB_WRITER_SINGLE_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
             final DataTableFromCSV dataTableFromCSV =
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "update.csv");
             final InputData inputData = dataTableFromCSV.getInputDataForWriter();
             final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
 
-            final UpdateParameters updateParameters =
-                new UpdateParameters(uiParameters, inputData, new String[]{"username"}, new String[]{"userid"});
+            final UpdateParameters updateParameters = new UpdateParameters(uiParameters, inputData,
+                new String[]{"username"}, new String[]{"userid"}, getKnimeToExternalMapping());
 
             // when
             dbWriter.update(executionMonitor, table, updateParameters);
@@ -168,16 +168,16 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, DB_WRITER_SINGLE_CSV_PATH + "insert.csv",
-                BATCH_SIZE, FAIL_ON_ERROR);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                DB_WRITER_SINGLE_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
             final DataTableFromCSV dataTableFromCSV =
                 createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "merge.csv");
             final InputData inputData = dataTableFromCSV.getInputDataForWriter();
             final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
 
-            final MergeParameters mergeParameters =
-                new MergeParameters(uiParameters, inputData, new String[]{"username"}, new String[]{"userid"});
+            final MergeParameters mergeParameters = new MergeParameters(uiParameters, inputData,
+                new String[]{"username"}, new String[]{"userid"}, getKnimeToExternalMapping());
 
             // when
             dbWriter.merge(executionMonitor, table, mergeParameters);

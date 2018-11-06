@@ -60,17 +60,17 @@ import org.knime.database.DBTypeRegistry;
 import org.knime.database.util.ExtensionPoints;
 
 /**
- * {@link DBTypeMappingProvider} extension registry.
+ * {@link DBTypeMappingService} extension registry.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public final class DBTypeMappingRegistry {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTypeMappingRegistry.class);
 
-    private static final DBTypeMappingProvider<DBSource, DBDestination> DEFAULT_PROVIDER =
-            DefaultDBTypeMappingProvider.getInstance();
+    private static final DBTypeMappingService<DBSource, DBDestination> DEFAULT_TYPE_MAPPING_SERVICE =
+        DefaultDBTypeMappingService.getInstance();
 
-    private static final String EXTENSION_POINT_ID = "org.knime.database.DBTypeMappingProvider";
+    private static final String EXTENSION_POINT_ID = "org.knime.database.DBTypeMappingService";
 
     private static final String EXTENSION_POINT_DB_TYPE = "dbTypeId";
 
@@ -87,20 +87,12 @@ public final class DBTypeMappingRegistry {
         return INSTANCE;
     }
 
-    /**
-     * Returns the default {@link DBTypeMappingProvider}.
-     * @return the default {@link DBTypeMappingProvider}
-     */
-    public static DBTypeMappingProvider<DBSource, DBDestination> getDefault() {
-        return DEFAULT_PROVIDER;
-    }
-
-    private final Map<DBType, DBTypeMappingProvider<?, ?>> m_idToDBTypeMapping;
+    private final Map<DBType, DBTypeMappingService<?, ?>> m_idToDBTypeMapping;
 
     private DBTypeMappingRegistry() {
-        final Map<DBType, DBTypeMappingProvider<?, ?>> idToDBTypeMapping = new HashMap<>();
+        final Map<DBType, DBTypeMappingService<?, ?>> idToDBTypeMapping = new HashMap<>();
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_SUPPLIER_NAME,
-            DBTypeMappingProviderSupplier.class, (supplier, configuration) -> {
+            DBTypeMappingServiceSupplier.class, (supplier, configuration) -> {
                 final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
                 final String dbTypeId = StringUtils.stripToNull(configuration.getAttribute(EXTENSION_POINT_DB_TYPE));
                 if (dbTypeId == null) {
@@ -114,15 +106,15 @@ public final class DBTypeMappingRegistry {
                     return;
                 }
                 final DBType dbType = optionalDBType.get();
-                final DBTypeMappingProvider<?, ?> provider = (DBTypeMappingProvider<?, ?>)supplier.get();
-                final DBTypeMappingProvider<?, ?> registered = idToDBTypeMapping.put(dbType, provider);
+                final DBTypeMappingService<?, ?> typeMappingService = (DBTypeMappingService<?, ?>)supplier.get();
+                final DBTypeMappingService<?, ?> registered = idToDBTypeMapping.put(dbType, typeMappingService);
                 if (registered != null) {
                     LOGGER.warnWithFormat(
-                        "DBTypeMappingProvider has already been registere for DBType %s not only on extension %s.",
+                        "DBTypeMappingService has already been registered for DBType %s not only on extension %s.",
                         dbType, extensionNamespace);
                     return;
                 }
-                LOGGER.debugWithFormat("Register DBTypeProvider for database type %s in extension ", dbType,
+                LOGGER.debugWithFormat("Register DBTypeMappingService for database type %s in extension %s.", dbType,
                     extensionNamespace);
             });
         m_idToDBTypeMapping = Collections.unmodifiableMap(idToDBTypeMapping);
@@ -134,7 +126,7 @@ public final class DBTypeMappingRegistry {
      * @param id the ID of the {@link DBType} object to retrieve.
      * @return {@linkplain Optional optionally} the registered {@link DBType} or {@linkplain Optional#empty() empty}.
      */
-    public DBTypeMappingProvider<?, ?> getDBTypeMapping(final DBType id) {
-        return m_idToDBTypeMapping.getOrDefault(id, getDefault());
+    public DBTypeMappingService<?, ?> getDBTypeMapping(final DBType id) {
+        return m_idToDBTypeMapping.getOrDefault(id, DEFAULT_TYPE_MAPPING_SERVICE);
     }
 }

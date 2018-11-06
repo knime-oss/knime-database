@@ -73,20 +73,20 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
 
 /**
- * Abstract data type mapping registry.
+ * Abstract data type mapping service.
  * <p>
  * Concrete subclasses are encouraged to follow this pattern:
  * </p>
  *
  * <pre>
- * public final class MyDataTypeMappingRegistry extends DataTypeMappingRegistry&lt;MyType, MySource, MyDestination&gt; {
- *     private static final MyDataTypeMappingRegistry INSTANCE = new MyDataTypeMappingRegistry();
+ * public final class MyDataTypeMappingService extends DataTypeMappingService&lt;MyType, MySource, MyDestination&gt; {
+ *     private static final MyDataTypeMappingService INSTANCE = new MyDataTypeMappingService();
  *
- *     public static MyDataTypeMappingRegistry getInstance() {
+ *     public static MyDataTypeMappingService getInstance() {
  *         return INSTANCE;
  *     }
  *
- *     private MyDataTypeMappingRegistry() {...}
+ *     private MyDataTypeMappingService() {...}
  * }
  * </pre>
  *
@@ -95,10 +95,10 @@ import org.knime.core.util.Pair;
  * @param <D> the type that represents the external destination.
  * @author Noemi Balassa
  */
-public abstract class AbstractDataTypeMappingRegistry<X, S extends Source<X>, D extends Destination<X>>
-    implements DataTypeMappingRegistry<X, S, D> {
+public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D extends Destination<X>>
+    implements DataTypeMappingService<X, S, D> {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDataTypeMappingRegistry.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDataTypeMappingService.class);
 
     private ConsumerRegistry<X, D> m_consumerRegistry;
 
@@ -263,9 +263,8 @@ public abstract class AbstractDataTypeMappingRegistry<X, S extends Source<X>, D 
 
     @Override
     public DataTypeMappingConfiguration<X> newEmptyExternalToKnimeMappingConfiguration() {
-        final DataTypeMappingConfiguration<X> configuration =
-            createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        return configuration;
+
+        return createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
     }
 
     @Override
@@ -280,10 +279,8 @@ public abstract class AbstractDataTypeMappingRegistry<X, S extends Source<X>, D 
 
     @Override
     public DataTypeMappingConfiguration<X> newEmptyKnimeToExternalMappingConfiguration() {
-        final DataTypeMappingConfiguration<X> configuration =
-            createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
-        return configuration;
+        return createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
     }
 
     /**

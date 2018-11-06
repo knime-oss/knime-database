@@ -88,8 +88,8 @@ public class H2DatabaseJanitor extends AbstractDatabaseJanitor {
      * Creates a new janitor for H2.
      */
     public H2DatabaseJanitor() {
-        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, TEST_DB_TYPE, TEST_DIALECT, TEST_DRIVER,
-            DEFAULT_SCHEMA);
+        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, TEST_DB_TYPE.getId(), TEST_DIALECT,
+            TEST_DRIVER, DEFAULT_SCHEMA);
         try {
             m_tempDir = PathUtils.createTempDir("h2-tests");
         } catch (final IOException ex) {

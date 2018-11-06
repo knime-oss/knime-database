@@ -93,7 +93,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
 
     private void updateDialogSettings(final NodeSettingsWO settings) {
         final DBConnectorSettings connectorSettings = new DBConnectorSettings();
-        connectorSettings.setDBType(TEST_DB_TYPE);
+        connectorSettings.setDBType(TEST_DB_TYPE.getId());
         connectorSettings.setDialect(TEST_DIALECT);
         connectorSettings.setDriver(TEST_DRIVER);
         connectorSettings.setDBUrl(TEST_JDBC_URL);

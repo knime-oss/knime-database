@@ -146,8 +146,8 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
             new DefaultRowInput(dataTableFromCSV.getDataTableSpec(), dataTableFromCSV.getDataRows());
         final UIParameters uiParameters = new UIParameters(3, false);
 
-        final InsertParameters insertParameters =
-            new InsertParameters(uiParameters, new InputData(rowInput, -1L), new String[]{"name", "age"});
+        final InsertParameters insertParameters = new InsertParameters(uiParameters, new InputData(rowInput, -1L),
+            new String[]{"name", "age"}, getKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);

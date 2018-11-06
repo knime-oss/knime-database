@@ -3,7 +3,7 @@
 <schema targetNamespace="org.knime.database" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database" id="DBTypeMappingProvider" name="DBTypeMappingProvider"/>
+         <meta.schema plugin="org.knime.database" id="DBTypeMappingService" name="DBTypeMappingService"/>
       </appinfo>
       <documentation>
          This extension point enables plug-ins to register new database specific type mappings.
@@ -18,7 +18,7 @@
       </annotation>
       <complexType>
          <sequence>
-            <element ref="DBTypeMappingProvider" minOccurs="1" maxOccurs="unbounded"/>
+            <element ref="DBTypeMappingService" minOccurs="1" maxOccurs="unbounded"/>
          </sequence>
          <attribute name="point" type="string" use="required">
             <annotation>
@@ -47,7 +47,7 @@
       </complexType>
    </element>
 
-   <element name="DBTypeMappingProvider">
+   <element name="DBTypeMappingService">
       <complexType>
          <attribute name="dbTypeId" type="string" use="required">
             <annotation>
@@ -62,7 +62,7 @@
                   
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.database.datatype.mapping.DBTypeMappingProviderSupplier"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier"/>
                </appinfo>
             </annotation>
          </attribute>

@@ -117,7 +117,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DataTypeMappingConfiguration<SQLType> userConfiguration = m_config.getDataTypeMappingConfiguration();
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-            m_config.getDataTypeMappingRegistry().createMappingConfiguration(m_config.getDataTypeMappingDirection());
+            m_config.getDataTypeMappingService().createMappingConfiguration(m_config.getDataTypeMappingDirection());
 
         mergeTypeRulesIntoOutputConfig(inputConfiguration, userConfiguration, outputConfiguration);
         mergeNameRulesIntoOutputConfig(inputConfiguration, userConfiguration, outputConfiguration);

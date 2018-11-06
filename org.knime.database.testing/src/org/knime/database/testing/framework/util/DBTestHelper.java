@@ -19,6 +19,7 @@
 package org.knime.database.testing.framework.util;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.concurrent.ExecutionException;
 
 import org.knime.core.node.CanceledExecutionException;
@@ -35,6 +36,7 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Utility class to provide routine database testin goperations like creating table and inserting test data.
@@ -72,6 +74,7 @@ public final class DBTestHelper {
      * Inserts data into the table.
      *
      * @param session the {@link DBSession} object
+     * @param knimeToExternal the configuration that contains the data type mapping rules
      * @param table the name of table
      * @param rowInput the {@link RowInput} container with data for insert operation
      * @param setColumns columns to insert
@@ -80,12 +83,12 @@ public final class DBTestHelper {
      * @throws CanceledExecutionException if operation has been canceled by user
      * @throws ExecutionException
      */
-    public static void insertData(final DBSession session, final DefaultDBTable table, final RowInput rowInput,
-        final String[] setColumns)
+    public static void insertData(final DBSession session, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DefaultDBTable table, final RowInput rowInput, final String[] setColumns)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
 
         final InsertParameters insertParameters =
-            new InsertParameters(new UIParameters(10, true), new InputData(rowInput, -1L), setColumns);
+            new InsertParameters(new UIParameters(10, true), new InputData(rowInput, -1L), setColumns, knimeToExternal);
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);

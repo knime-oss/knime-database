@@ -430,7 +430,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
         final UIParameters uiParameters = new UIParameters(3, false);
 
         final InsertParameters insertParameters = new InsertParameters(uiParameters, new InputData(rowInput, -1L),
-            new String[]{"vendorid", "incomeday", "incomeamount"});
+            new String[]{"vendorid", "incomeday", "incomeamount"}, getKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);

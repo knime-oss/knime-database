@@ -74,7 +74,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.datatype.mapping.DataTypeMappingRegistry;
+import org.knime.datatype.mapping.DataTypeMappingService;
 
 /**
  * Model for data type mapping settings.
@@ -246,12 +246,12 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
     }
 
     /**
-     * Gets the data type mapping registry for the external type.
+     * Gets the data type mapping service for the external type.
      *
      * @param <D> the type that represents the external destination.
-     * @return a non-{@code null} {@link DataTypeMappingRegistry} object.
+     * @return a non-{@code null} {@link DataTypeMappingService} object.
      */
-    protected abstract <D extends Destination<X>> DataTypeMappingRegistry<X, ?, D> getDataTypeMappingRegistry();
+    protected abstract <D extends Destination<X>> DataTypeMappingService<X, ?, D> getDataTypeMappingService();
 
     @Override
     protected String getModelTypeID() {
@@ -265,7 +265,7 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
             if (settings.containsKey(m_configName)) {
                 final ConfigRO mappingSettings = settings.getConfig(m_configName);
                 final DataTypeMappingConfiguration<X> dataTypeMappingConfiguration =
-                    getDataTypeMappingRegistry().createMappingConfiguration(m_mappingDirection);
+                    getDataTypeMappingService().createMappingConfiguration(m_mappingDirection);
                 final boolean externalToKnime = m_mappingDirection == DataTypeMappingDirection.EXTERNAL_TO_KNIME;
                 loadTypeRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
                 loadNameRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
@@ -283,7 +283,7 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         final ConfigRO mappingSettings = settings.getConfig(m_configName);
         final DataTypeMappingConfiguration<X> dataTypeMappingConfiguration =
-            getDataTypeMappingRegistry().createMappingConfiguration(m_mappingDirection);
+            getDataTypeMappingService().createMappingConfiguration(m_mappingDirection);
         final boolean externalToKnime = m_mappingDirection == DataTypeMappingDirection.EXTERNAL_TO_KNIME;
         loadTypeRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
         loadNameRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
@@ -318,8 +318,8 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
      */
     private DataTypeMappingConfiguration<X> getDefaultDataTypeMappingConfiguration() {
         return getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
-            ? getDataTypeMappingRegistry().newDefaultExternalToKnimeMappingConfiguration()
-            : getDataTypeMappingRegistry().newDefaultKnimeToExternalMappingConfiguration();
+            ? getDataTypeMappingService().newDefaultExternalToKnimeMappingConfiguration()
+            : getDataTypeMappingService().newDefaultKnimeToExternalMappingConfiguration();
     }
 
     /**
@@ -329,8 +329,8 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
      */
     private DataTypeMappingConfiguration<X> getEmptyDataTypeMappingConfiguration() {
         return getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
-            ? getDataTypeMappingRegistry().newEmptyExternalToKnimeMappingConfiguration()
-            : getDataTypeMappingRegistry().newEmptyKnimeToExternalMappingConfiguration();
+            ? getDataTypeMappingService().newEmptyExternalToKnimeMappingConfiguration()
+            : getDataTypeMappingService().newEmptyKnimeToExternalMappingConfiguration();
     }
 
     private <D extends Destination<X>> void loadNameRules(final ConfigRO settings,
@@ -365,8 +365,8 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
                     }
                 }
             } else {
-                final DataTypeMappingRegistry<X, ?, D> mappingRegistry = getDataTypeMappingRegistry();
-                final ConsumerRegistry<X, D> consumerRegistry = mappingRegistry.getConsumerRegistry();
+                final DataTypeMappingService<X, ?, D> typeMappingService = getDataTypeMappingService();
+                final ConsumerRegistry<X, D> consumerRegistry = typeMappingService.getConsumerRegistry();
                 for (final String key : nameRuleSettings) {
                     final ConfigRO ruleSettings = nameRuleSettings.getConfig(key);
                     // Column name
@@ -402,7 +402,7 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
         if (settings.containsKey(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES)) {
             final ConfigRO typeRuleSettings = settings.getConfig(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES);
             if (externalToKnime) {
-                final ProducerRegistry<X, ?> producerRegistry = getDataTypeMappingRegistry().getProducerRegistry();
+                final ProducerRegistry<X, ?> producerRegistry = getDataTypeMappingService().getProducerRegistry();
                 for (final String key : typeRuleSettings) {
                     final ConfigRO ruleSettings = typeRuleSettings.getConfig(key);
                     // Production path
@@ -428,7 +428,7 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
                     }
                 }
             } else {
-                final ConsumerRegistry<X, ?> consumerRegistry = getDataTypeMappingRegistry().getConsumerRegistry();
+                final ConsumerRegistry<X, ?> consumerRegistry = getDataTypeMappingService().getConsumerRegistry();
                 for (final String key : typeRuleSettings) {
                     final ConfigRO ruleSettings = typeRuleSettings.getConfig(key);
                     // KNIME type

@@ -151,7 +151,8 @@ public abstract class AbstractDBOperatorFunctionTest extends AbstractParametrize
         final InputData data = dataTableFromCSV.getInputDataForWriter();
 
         final InsertParameters insertParameters = new InsertParameters(new UIParameters(10, true), data,
-            new String[]{"string", "integer", "long", "double", "date", "date_time", "time"});
+            new String[]{"string", "integer", "long", "double", "date", "date_time", "time"},
+            getKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);

@@ -44,20 +44,22 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 28, 2018 (Tobias): created
+ *   Jun 12, 2018 (Noemi_Balassa): created
  */
 package org.knime.database.datatype.mapping;
 
-import java.util.function.Supplier;
+import java.sql.SQLType;
+
+import org.knime.datatype.mapping.DataTypeMappingService;
 
 /**
- * {@link DBTypeMappingProvider} supplier.
+ * Database type mapping service.
  *
  * @param <S> db specific {@link DBSource} implementation.
  * @param <D> db specific {@link DBDestination} implementation.
- * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @author Noemi Balassa
  */
-public interface DBTypeMappingProviderSupplier<S extends DBSource, D extends DBDestination>
-    extends Supplier<DBTypeMappingProvider<S, D>> {
+public interface DBTypeMappingService<S extends DBSource, D extends DBDestination>
+    extends DataTypeMappingService<SQLType, S, D> {
 
 }

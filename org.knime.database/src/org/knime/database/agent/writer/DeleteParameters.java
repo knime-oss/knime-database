@@ -51,7 +51,6 @@ package org.knime.database.agent.writer;
 import java.sql.SQLType;
 
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -62,21 +61,6 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 public class DeleteParameters extends WriterParameters {
 
     private String[] m_whereColumns;
-
-    /**
-     * Constructs a {@link DeleteParameters} object with empty converters.
-     *
-     * @param uiParameters the {@link UIParameters} object
-     * @param inputData the {@link InputData} object
-     * @param whereColumns the where columns for the delete statement
-     * @param listeners {@link DMLStatusListener} that provides status information on a data manipulation operation
-     */
-    public DeleteParameters(final UIParameters uiParameters, final InputData inputData, final String[] whereColumns,
-        final DMLStatusListener... listeners) {
-        super(uiParameters, inputData,
-            DBTypeMappingRegistry.getDefault().newDefaultKnimeToExternalMappingConfiguration(), listeners);
-        m_whereColumns = whereColumns;
-    }
 
     /**
      * Constructs a {@link DeleteParameters} object.

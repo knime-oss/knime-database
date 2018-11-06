@@ -322,7 +322,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
     protected void validateSettingsBeforeSave() throws InvalidSettingsException {
         stopTableCellEditing();
         final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
-        final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingRegistry()
+        final DataTypeMappingConfiguration<X> configuration = settingsModel.getDataTypeMappingService()
             .createMappingConfiguration(settingsModel.getDataTypeMappingDirection());
         final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
         typeToTypeDataModel.addRowsTo(configuration);

@@ -20,8 +20,8 @@ package org.knime.database.node.datatype.mapping;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_TYPE_MAPPING;
-import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_TYPE_MAPPING;
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
 import java.sql.JDBCType;
@@ -119,7 +119,7 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
         final DataTypeMappingConfiguration<SQLType> typeMapping = dataPortSpec.getExternalToKnimeTypeMapping();
 
         assertThat(typeMapping.getNameRules(), Matchers.hasSize(1));
-        assertThat(typeMapping.getTypeRules(), Matchers.hasSize(EXTERNAL_TO_KNIME_TYPE_MAPPING.getTypeRules().size()));
+        assertThat(typeMapping.getTypeRules(), Matchers.hasSize(EXTERNAL_TO_KNIME_MAPPING.getTypeRules().size()));
 
         final DataTypeMappingConfiguration<SQLType>.Rule nameRule = typeMapping.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
@@ -152,7 +152,7 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
         final DataTypeMappingConfiguration<SQLType> typeMapping = dataPortObject.getExternalToKnimeTypeMapping();
 
         assertThat(typeMapping.getNameRules(), Matchers.hasSize(1));
-        assertThat(typeMapping.getTypeRules(), Matchers.hasSize(EXTERNAL_TO_KNIME_TYPE_MAPPING.getTypeRules().size()));
+        assertThat(typeMapping.getTypeRules(), Matchers.hasSize(EXTERNAL_TO_KNIME_MAPPING.getTypeRules().size()));
 
         final DataTypeMappingConfiguration<SQLType>.Rule nameRule = typeMapping.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
@@ -208,8 +208,8 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(TEST_SESSION_ID, KNIME_TO_EXTERNAL_TYPE_MAPPING,
-            EXTERNAL_TO_KNIME_TYPE_MAPPING, () -> getDBDataObject());
+        return DBDataPortObjectSpec.create(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING, EXTERNAL_TO_KNIME_MAPPING,
+            () -> getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

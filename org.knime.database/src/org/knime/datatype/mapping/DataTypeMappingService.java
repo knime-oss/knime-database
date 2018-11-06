@@ -60,14 +60,14 @@ import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.convert.map.Source;
 
 /**
- * Data type mapping registry interface.
+ * Data type mapping service interface.
  *
  * @param <X> the type whose instances describe the external data types.
  * @param <S> the type that represents the external source.
  * @param <D> the type that represents the external destination.
  * @author Noemi Balassa
  */
-public interface DataTypeMappingRegistry<X, S extends Source<X>, D extends Destination<X>> {
+public interface DataTypeMappingService<X, S extends Source<X>, D extends Destination<X>> {
 
     /**
      * Creates a new, empty {@link DataTypeMappingConfiguration}.

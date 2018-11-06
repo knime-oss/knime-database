@@ -41,7 +41,6 @@ import org.knime.database.agent.sampling.DBSamplingParameters;
 import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DBWriterTestHelper;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -97,7 +96,8 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users2", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                GENERAL_PATH + "insert.csv", 1, true);
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + session.getDialect().delimit("users2"));
 
@@ -134,7 +134,8 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users2", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                GENERAL_PATH + "insert.csv", 1, true);
 
             final SQLQuery query = getSamplingQuery(session,
                 new SQLQuery("SELECT * FROM " + session.getDialect().delimit("users2")), executionMonitor, 9);
@@ -159,7 +160,7 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private static SQLQuery getSamplingQuery(final CloseableDBSession session, final SQLQuery query,
+    private SQLQuery getSamplingQuery(final CloseableDBSession session, final SQLQuery query,
         final ExecutionMonitor executionMonitor, final int absoluteValue)
         throws CanceledExecutionException, SQLException, IOException, InvalidSettingsException {
         final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -167,12 +168,10 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
         final DBSamplingParameters parameters =
             new DBSamplingParameters(query, true, absoluteValue, 5, false, null, false, 0, false);
 
-        final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(executionMonitor, parameters,
-            DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-            .newDefaultExternalToKnimeMappingConfiguration());
+        final DBSamplingResult samplingResult =
+            samplingAgent.createSamplingQuery(executionMonitor, parameters, getExternalToKnimeMapping());
 
-        final SQLQuery samplingQuery = samplingResult.getQuery();
-        return samplingQuery;
+        return samplingResult.getQuery();
     }
 
     private static Comparator<Object[]> getComparator() {

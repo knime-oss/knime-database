@@ -24,8 +24,8 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_TYPE_MAPPING;
-import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_TYPE_MAPPING;
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
 import java.io.File;
@@ -57,7 +57,7 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 public class DBPortSerializerTest {
 
     private static final DBSessionPortObjectSpec SESSION_PORT_OBJECT_SPEC =
-        new DBSessionPortObjectSpec(TEST_SESSION_ID, KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING);
+        new DBSessionPortObjectSpec(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING, EXTERNAL_TO_KNIME_MAPPING);
 
     private File m_portFile;
 

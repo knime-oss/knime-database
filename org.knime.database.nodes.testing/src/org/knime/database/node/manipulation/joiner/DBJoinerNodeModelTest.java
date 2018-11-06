@@ -21,8 +21,8 @@ package org.knime.database.node.manipulation.joiner;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_TYPE_MAPPING;
-import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_TYPE_MAPPING;
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
 
 import java.sql.JDBCType;
@@ -119,7 +119,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
         // when
         closeConfigureDialog(settings,
             new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(TEST_SESSION_ID_OTHER,
-                KNIME_TO_EXTERNAL_TYPE_MAPPING, EXTERNAL_TO_KNIME_TYPE_MAPPING, () -> getDBDataObject())});
+                KNIME_TO_EXTERNAL_MAPPING, EXTERNAL_TO_KNIME_MAPPING, () -> getDBDataObject())});
     }
 
     @Test

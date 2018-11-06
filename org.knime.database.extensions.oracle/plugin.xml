@@ -220,10 +220,10 @@
       </NodeFactoryClassMapper>
    </extension>
    <extension
-         point="org.knime.database.DBTypeMappingProvider">
+         point="org.knime.database.DBTypeMappingService">
       <DBTypeMappingProvider
-            dbTypeId="oracle2"
-            supplier="org.knime.database.extension.oracle.OracleTypeMappingRegistrySuplier">
+            dbTypeId="oracle"
+            supplier="org.knime.database.extension.oracle.OracleTypeMappingServiceSupplier">
       </DBTypeMappingProvider>
    </extension>
 

@@ -66,9 +66,8 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.SetCell;
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DBTypeMappingProvider;
+import org.knime.database.DBType;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 
 /**
@@ -80,8 +79,8 @@ public class DefaultDBCreateTableTypeMapping implements DBCreateTableTypeMapping
 
     private final Map<JDBCType, String> m_types = new HashMap<>();
 
-    private final DBTypeMappingProvider<DBSource, DBDestination> m_typeMappingRegistry =
-            DBTypeMappingRegistry.getDefault();
+    private final DBTypeMappingService<?, ?> m_typeMappingService =
+        DBTypeMappingRegistry.getInstance().getDBTypeMapping(DBType.DEFAULT);
 
     private final Map<DataType, List<SQLType>> m_typeMap = new HashMap<>();
 
@@ -95,7 +94,7 @@ public class DefaultDBCreateTableTypeMapping implements DBCreateTableTypeMapping
         m_types.put(JDBCType.VARCHAR, "varchar(255)");
 
         for (final DataType knimeType : DataTypeRegistry.getInstance().availableDataTypes()) {
-            final List<SQLType> availableSQLTypes = m_typeMappingRegistry.getConsumptionPathsFor(knimeType).stream()
+            final List<SQLType> availableSQLTypes = m_typeMappingService.getConsumptionPathsFor(knimeType).stream()
                 .map(c -> (SQLType)c.m_consumerFactory.getDestinationType()).distinct().collect(Collectors.toList());
             if (!availableSQLTypes.isEmpty()) {
                 m_typeMap.put(knimeType, availableSQLTypes);
@@ -115,7 +114,7 @@ public class DefaultDBCreateTableTypeMapping implements DBCreateTableTypeMapping
 
     @Override
     public List<SQLType> getAllTypes() {
-        return m_types.entrySet().stream().map(v -> v.getKey()).collect(Collectors.toList());
+        return m_types.entrySet().stream().map(Map.Entry::getKey).collect(Collectors.toList());
     }
 
     @Override

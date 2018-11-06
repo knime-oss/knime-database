@@ -63,13 +63,11 @@ import org.knime.database.agent.writer.DBWriterTestHelper;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.UIParameters;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.sqlite.SQLite;
-import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -139,9 +137,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             }
         }
         origDataColumnSpecs.addAll(addDataColumnSpecs);
-        final DataTableSpec newDataTableSpec =
-            new DataTableSpec(origDataColumnSpecs.toArray(new DataColumnSpec[origDataColumnSpecs.size()]));
-        return newDataTableSpec;
+        return new DataTableSpec(origDataColumnSpecs.toArray(new DataColumnSpec[0]));
     }
 
     @Test
@@ -154,15 +150,14 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users1", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                GENERAL_PATH + "insert.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users1");
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable),
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                .newDefaultExternalToKnimeMappingConfiguration());
+                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -198,15 +193,14 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users2", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                GENERAL_PATH + "insert.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users2");
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable),
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                .newDefaultExternalToKnimeMappingConfiguration());
+                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -252,9 +246,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable),
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                .newDefaultExternalToKnimeMappingConfiguration());
+                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -319,9 +311,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable),
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                .newDefaultExternalToKnimeMappingConfiguration());
+                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -389,7 +379,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users1", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, table, dbWriter, GENERAL_PATH + "insert.csv", 1, true);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+                GENERAL_PATH + "insert.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users1");
             final String delimitedGroupBy =
@@ -397,8 +388,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery(createCountQuery(delimitedTable, delimitedGroupBy, session));
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, query,
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(session.getDBType())
-                .newDefaultExternalToKnimeMappingConfiguration());
+                getExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -426,8 +416,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         final DBSession session) {
         final DBType dbType = session.getDBType();
         if (!dbType.equals(Oracle.DB_TYPE)) {
-            return String.format("SELECT %s, COUNT(*) AS %s FROM %s GROUP BY %s",
-                delimitedGroupBy, session.getDialect().delimit("CNT"), delimitedTable, delimitedGroupBy);
+            return String.format("SELECT %s, COUNT(*) AS %s FROM %s GROUP BY %s", delimitedGroupBy,
+                session.getDialect().delimit("CNT"), delimitedTable, delimitedGroupBy);
         }
         return "SELECT " + delimitedGroupBy + ", COUNT(*) FROM " + delimitedTable + "  GROUP BY " + delimitedGroupBy;
     }
@@ -451,21 +441,16 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         structureManipulator.createTable(executionMonitor, tableParameters);
     }
 
-    private static void insertData(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
+    private void insertData(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final DBWriter dbWriter, final String path, final int batchSize, final boolean failOnError)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException, IOException {
         final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(path);
         final UIParameters uiParameters = new UIParameters(batchSize, failOnError);
         final InputData inputData = dataTableFromCSV.getInputDataForWriter();
-        final InsertParameters insertParameters =
-            new InsertParameters(uiParameters, inputData, new String[]{"userid", "username", "age"});
+        final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
+            new String[]{"userid", "username", "age"}, getKnimeToExternalMapping());
 
         dbWriter.insert(executionMonitor, table, insertParameters);
-    }
-
-    private static String createAggregationMethodColumnName(final String columnName,
-        final DBAggregationFunction function) {
-        return function.getColumnName() + "(" + columnName + ")";
     }
 
 }

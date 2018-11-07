@@ -281,13 +281,15 @@ public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
 
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final ConfigRO mappingSettings = settings.getConfig(m_configName);
-        final DataTypeMappingConfiguration<X> dataTypeMappingConfiguration =
-            getDataTypeMappingService().createMappingConfiguration(m_mappingDirection);
-        final boolean externalToKnime = m_mappingDirection == DataTypeMappingDirection.EXTERNAL_TO_KNIME;
-        loadTypeRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
-        loadNameRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
-        m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
+        if (settings.containsKey(m_configName)) {
+            final ConfigRO mappingSettings = settings.getConfig(m_configName);
+            final DataTypeMappingConfiguration<X> dataTypeMappingConfiguration =
+                getDataTypeMappingService().createMappingConfiguration(m_mappingDirection);
+            final boolean externalToKnime = m_mappingDirection == DataTypeMappingDirection.EXTERNAL_TO_KNIME;
+            loadTypeRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
+            loadNameRules(mappingSettings, dataTypeMappingConfiguration, externalToKnime);
+            m_dataTypeMappingConfiguration = dataTypeMappingConfiguration;
+        }
     }
 
     @Override

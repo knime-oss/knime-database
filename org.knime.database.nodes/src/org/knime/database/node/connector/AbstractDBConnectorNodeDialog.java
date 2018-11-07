@@ -51,10 +51,12 @@ package org.knime.database.node.connector;
 import static org.knime.database.node.util.SwingHelper.actionListener;
 
 import java.awt.GridBagLayout;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -69,6 +71,8 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
+import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentRegistry;
@@ -83,6 +87,9 @@ import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
 import org.knime.database.node.connector.domain.DBDialectUI;
 import org.knime.database.node.connector.domain.DBDriverUI;
 import org.knime.database.node.connector.domain.DBTypeUI;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
  * Abstract class for database connector nodes to extend.
@@ -117,6 +124,8 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
     private static final String TAB_ADVANCED = "Advanced";
 
+    private static final String TAB_EXTERNAL_TO_KNIME = "External to KNIME converters";
+
     private static final String ID_JDBC_PROPERTIES_ATTRIBUTE = DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES.getId();
 
     private static final Predicate<Attribute<?>> PREDICATE_JDBC_PROPERTIES_ATTRIBUTE =
@@ -134,6 +143,12 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
     private final AttributeTablePanel m_jdbcParametersPanel;
 
     private final AttributeTablePanel m_advancedPanel;
+
+    private final SettingsModelDatabaseDataTypeMapping m_externalToKnimeMappingConfig =
+        new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME, true);
+
+    private final DialogComponentDataTypeMapping<SQLType> m_externalToKnimeTypeMappingComponent;
 
     private final DisplayedAttributeRepository m_attributeRepository = new DisplayedAttributeRepository();
 
@@ -181,6 +196,9 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
         m_advancedPanel = createAdvancedPanel();
         addTab(TAB_ADVANCED, m_advancedPanel);
+
+        m_externalToKnimeTypeMappingComponent = createExternalToKnimeTypeMappingPanel();
+        addTab(TAB_EXTERNAL_TO_KNIME, m_externalToKnimeTypeMappingComponent.getComponentPanel());
     }
 
     /**
@@ -277,6 +295,12 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
             m_variableContext, m_agentAttributesBinding, m_dialectAttributesBinding, m_driverAttributesBinding);
     }
 
+    //********************** External to KNIME type mapping Tab **********************
+
+    private DialogComponentDataTypeMapping<SQLType> createExternalToKnimeTypeMappingPanel() {
+        return new DialogComponentDataTypeMapping<>(m_externalToKnimeMappingConfig);
+    }
+
     //********************** Save / Load Settings **********************
 
     @Override
@@ -292,6 +316,8 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         }
         m_settings.transferAttributeValuesIn(m_attributeRepository.getAllAttributes());
 
+        m_externalToKnimeTypeMappingComponent.saveSettingsTo(settings);
+        m_externalToKnimeMappingConfig.saveSettingsTo(settings);
         m_settings.saveSettingsTo(settings);
     }
 
@@ -309,6 +335,23 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
             if (!attributes.isEmpty()) {
                 m_settings.transferAttributeValuesOut(attributes);
             }
+
+            try {
+                final Optional<DBType> dbType =
+                    DBTypeRegistry.getInstance().getRegisteredDBType(getSettings().getDBType());
+                if (dbType.isPresent()) {
+                    m_externalToKnimeMappingConfig.setDBType(dbType.get());
+                }
+                m_externalToKnimeMappingConfig.loadSettingsFrom(settings);
+            } catch (InvalidSettingsException e) {
+                throw new NotConfigurableException(e.getMessage(), e);
+            }
+
+
+            m_externalToKnimeTypeMappingComponent.setInputDataTypeMappingConfiguration(m_externalToKnimeMappingConfig
+                .getDataTypeMappingService().newDefaultExternalToKnimeMappingConfiguration());
+            m_externalToKnimeTypeMappingComponent.updateComponent();
+
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException("Can't load settings", e);
         }

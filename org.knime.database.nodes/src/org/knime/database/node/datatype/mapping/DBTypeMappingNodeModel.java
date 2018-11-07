@@ -49,8 +49,6 @@
 package org.knime.database.node.datatype.mapping;
 
 import java.sql.SQLType;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -94,7 +92,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         m_config.setDBType(session.getDBType());
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-            getExternalToKnimeConfiguration(dbPortSpec.getExternalToKnimeTypeMapping());
+            m_config.getMergedExternalToKnimeConfiguration(dbPortSpec.getExternalToKnimeTypeMapping());
 
         return new PortObjectSpec[]{DBDataPortObjectSpec.create(session.getID(),
             dbPortSpec.getKnimeToExternalTypeMapping(), outputConfiguration, dbPortSpec::getData)};
@@ -105,93 +103,10 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DBDataPortObject dbPortObject = (DBDataPortObject)inObjects[0];
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-            getExternalToKnimeConfiguration(dbPortObject.getExternalToKnimeTypeMapping());
+            m_config.getMergedExternalToKnimeConfiguration(dbPortObject.getExternalToKnimeTypeMapping());
 
         return new PortObject[]{new DBDataPortObject(dbPortObject.getDBSession().getID(),
             dbPortObject.getKnimeToExternalTypeMapping(), outputConfiguration, dbPortObject.getData())};
-    }
-
-    private DataTypeMappingConfiguration<SQLType>
-        getExternalToKnimeConfiguration(final DataTypeMappingConfiguration<SQLType> inputConfiguration) {
-
-        final DataTypeMappingConfiguration<SQLType> userConfiguration = m_config.getDataTypeMappingConfiguration();
-
-        final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-            m_config.getDataTypeMappingService().createMappingConfiguration(m_config.getDataTypeMappingDirection());
-
-        mergeTypeRulesIntoOutputConfig(inputConfiguration, userConfiguration, outputConfiguration);
-        mergeNameRulesIntoOutputConfig(inputConfiguration, userConfiguration, outputConfiguration);
-        return outputConfiguration;
-    }
-
-    private static void mergeTypeRulesIntoOutputConfig(final DataTypeMappingConfiguration<SQLType> inputConfiguration,
-        final DataTypeMappingConfiguration<SQLType> userConfiguration,
-        final DataTypeMappingConfiguration<SQLType> outputConfiguration) {
-        final List<DataTypeMappingConfiguration<SQLType>.Rule> inputTypeRules = inputConfiguration.getTypeRules();
-
-        final List<DataTypeMappingConfiguration<SQLType>.Rule> userTypeRules = userConfiguration.getTypeRules();
-
-        final List<SQLType> addedRules = new ArrayList<>();
-
-        for (final DataTypeMappingConfiguration<SQLType>.Rule rule : inputTypeRules) {
-            if (userTypeRules.contains(rule)) {
-                addTypeRule(outputConfiguration, userTypeRules.get(userTypeRules.indexOf(rule)));
-                addedRules.add(rule.getExternalType());
-            } else {
-                addTypeRule(outputConfiguration, rule);
-            }
-        }
-
-        for (final DataTypeMappingConfiguration<SQLType>.Rule rule : userTypeRules) {
-            if (!addedRules.contains(rule.getExternalType())) {
-                addTypeRule(outputConfiguration, rule);
-            }
-        }
-    }
-
-    private static void mergeNameRulesIntoOutputConfig(final DataTypeMappingConfiguration<SQLType> inputConfiguration,
-        final DataTypeMappingConfiguration<SQLType> userConfiguration,
-        final DataTypeMappingConfiguration<SQLType> outputConfiguration) {
-        final List<DataTypeMappingConfiguration<SQLType>.Rule> inputNameRules = inputConfiguration.getNameRules();
-
-        final List<DataTypeMappingConfiguration<SQLType>.Rule> userNameRules =
-            userConfiguration.getNameRules();
-
-        final List<DataTypeMappingConfiguration<SQLType>.Rule> addedRules = new ArrayList<>();
-
-        for (final DataTypeMappingConfiguration<SQLType>.Rule rule : inputNameRules) {
-            if (userNameRules.contains(rule)) {
-                addNameRule(outputConfiguration, userNameRules.get(userNameRules.indexOf(rule)));
-                addedRules.add(rule);
-            } else {
-                addNameRule(outputConfiguration, rule);
-            }
-        }
-
-        for (final DataTypeMappingConfiguration<SQLType>.Rule rule : userNameRules) {
-            if (!addedRules.contains(rule)) {
-                addNameRule(outputConfiguration, rule);
-            }
-        }
-    }
-
-    private static void addNameRule(final DataTypeMappingConfiguration<SQLType> outputConfiguration,
-        final DataTypeMappingConfiguration<SQLType>.Rule rule) {
-        if (rule.isValid()) {
-            outputConfiguration.addRule(rule.getColumnName(), rule.isRegex(), rule.getConverterFactory());
-        } else {
-            outputConfiguration.addInvalidRule(rule.getColumnName(), rule.isRegex(), rule.getIntermediateType(),
-                rule.getKnimeType());
-        }
-    }
-
-    private static void addTypeRule(final DataTypeMappingConfiguration<SQLType> outputConfiguration,
-        final DataTypeMappingConfiguration<SQLType>.Rule rule) {
-        if (rule.isValid()) {
-            outputConfiguration.addRule(rule.getProductionPath());
-        } else {
-            outputConfiguration.addInvalidRule(rule.getExternalType(), rule.getIntermediateType(), rule.getKnimeType());
-        }
     }
 
     @Override

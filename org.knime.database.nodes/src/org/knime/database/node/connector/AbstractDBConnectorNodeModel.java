@@ -70,13 +70,14 @@ import org.knime.database.DBTypeRegistry;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
@@ -85,6 +86,7 @@ import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.knime.database.util.DerivableProperties;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Abstract class that all database connector node models should implement.
@@ -98,6 +100,10 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBConnectorNodeModel.class);
 
     private final S m_settings;
+
+    private final SettingsModelDatabaseDataTypeMapping m_externalToKnimeMappingConfig =
+        new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME, true);
 
     private DBSessionInformation m_sessionInfo;
 
@@ -142,13 +148,13 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         final DBSession session = registerSession();
         final DBType dbType = session.getDBType();
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> typeMappingService =
-                DBTypeMappingRegistry.getInstance().getDBTypeMapping(dbType);
+            DBTypeMappingRegistry.getInstance().getDBTypeMapping(dbType);
 
         //TODO: AP-10498/AP-10500: Obtain data type mapping configurations from the Connector Node dialog component.
         final DataTypeMappingConfiguration<SQLType> knimeToExternal =
                 typeMappingService.newDefaultKnimeToExternalMappingConfiguration();
-        final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                typeMappingService.newDefaultExternalToKnimeMappingConfiguration();
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = m_externalToKnimeMappingConfig
+            .getMergedExternalToKnimeConfiguration(typeMappingService.newDefaultExternalToKnimeMappingConfiguration());
 
         return new PortObject[]{new DBSessionPortObject(session.getID(), knimeToExternal, externalToKnime)};
     }
@@ -161,16 +167,22 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_settings.saveSettingsTo(settings);
+
+        final Optional<DBType> dbType = DBTypeRegistry.getInstance().getRegisteredDBType(m_settings.getDBType());
+        m_externalToKnimeMappingConfig.setDBType(dbType.isPresent() ? dbType.get() : DBType.DEFAULT);
+        m_externalToKnimeMappingConfig.saveSettingsTo(settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.validateSettings(settings, getVariableContext(), !DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        m_externalToKnimeMappingConfig.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.loadValidatedSettingsFrom(settings);
+        m_externalToKnimeMappingConfig.loadSettingsFrom(settings);
     }
 
     @Override

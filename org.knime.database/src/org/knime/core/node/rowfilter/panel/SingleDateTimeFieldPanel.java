@@ -48,6 +48,7 @@
  */
 package org.knime.core.node.rowfilter.panel;
 
+import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
@@ -70,6 +71,7 @@ public class SingleDateTimeFieldPanel extends JPanel implements OperatorPanel {
      * Constructs a {@link SingleDateTimeFieldPanel} object.
      */
     public SingleDateTimeFieldPanel() {
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         m_field = new DateTimeField(this, LocalDateCellFactory.TYPE);
     }
 

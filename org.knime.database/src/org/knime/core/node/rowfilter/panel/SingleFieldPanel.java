@@ -48,63 +48,45 @@
  */
 package org.knime.core.node.rowfilter.panel;
 
-import java.util.function.Consumer;
-
-import javax.swing.JPanel;
+import javax.swing.BoxLayout;
 import javax.swing.JTextField;
 
-import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
+import org.knime.core.node.rowfilter.ValidationResult;
 
 /**
  * Default panel with one filed for condition filters.
  *
  * @author Viktor Buria
  */
-public class SingleFieldPanel extends JPanel implements OperatorPanel {
+public class SingleFieldPanel extends AbstractFieldPanel {
 
     private static final long serialVersionUID = 7393915727761639765L;
 
-    private static final int DEFAULT_TEXT_FIELD_SIZE = 15;
-
-    private JTextField m_text = new JTextField();
-
-    private Consumer<String[]> m_onChangeConsumer;
+    private final JTextField m_textField;
 
     /**
      * Constructs a {@link SingleFieldPanel} object.
      */
     public SingleFieldPanel() {
-        m_text.setColumns(DEFAULT_TEXT_FIELD_SIZE);
-        add(m_text);
-
-        // Listen for changes in the text field.
-        m_text.getDocument().addDocumentListener(new TextFieldChangedListener(() -> {
-            if (m_onChangeConsumer != null) {
-                m_onChangeConsumer.accept(getValues());
-            }
-        }));
+        setLayout(new BoxLayout(this, BoxLayout.LINE_AXIS));
+        m_textField = createTextField();
+        add(m_textField);
     }
 
     @Override
     public void init(final OperatorPanelParameters parameters) {
         final String[] values = parameters.getValues();
-        m_text.setText(values == null ? "" : values[0]);
-    }
-
-    @Override
-    public JPanel getPanel() {
-        return this;
+        m_textField.setText(values == null || values.length == 0 ? "" : values[0]);
     }
 
     @Override
     public String[] getValues() {
-        return new String[]{m_text.getText()};
+        return new String[]{m_textField.getText()};
     }
 
     @Override
-    public void setOnValuesChanged(final Consumer<String[]> consumer) {
-        m_onChangeConsumer = consumer;
+    public void setValidationResult(final ValidationResult result) {
+        setValidationResult(result, m_textField, 0);
     }
-
 }

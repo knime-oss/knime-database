@@ -48,69 +48,57 @@
  */
 package org.knime.core.node.rowfilter.panel;
 
-import java.util.function.Consumer;
-
-import javax.swing.JPanel;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JTextField;
 
-import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorPanelParameters;
+import org.knime.core.node.rowfilter.ValidationResult;
 
 /**
  * Default panel with two fields for condition filters.
  *
  * @author Viktor Buria
  */
-public class TwoFieldsPanel extends JPanel implements OperatorPanel {
+public class TwoFieldsPanel extends AbstractFieldPanel {
 
     private static final long serialVersionUID = 5055834940172974499L;
 
-    private static final int DEFAULT_TEXT_FIELD_SIZE = 8;
+    private static final int STRUT_WIDTH = 5;
 
-    private JTextField m_firstText = new JTextField();
-
-    private JTextField m_secondText = new JTextField();
-
-    private Consumer<String[]> m_onChangedConsumer;
+    private final JTextField m_firstTextField;
+    private final JTextField m_secondTextField;
 
     /**
      * Constructs a {@link TwoFieldsPanel} object.
      */
     public TwoFieldsPanel() {
-        m_firstText.setColumns(DEFAULT_TEXT_FIELD_SIZE);
-        m_secondText.setColumns(DEFAULT_TEXT_FIELD_SIZE);
-        add(m_firstText);
-        add(m_secondText);
+        setLayout(new BoxLayout(this, BoxLayout.LINE_AXIS));
 
-        final TextFieldChangedListener anyChangeListener = new TextFieldChangedListener(() -> {
-            if (m_onChangedConsumer != null) {
-                m_onChangedConsumer.accept(getValues());
-            }
-        });
-        m_firstText.getDocument().addDocumentListener(anyChangeListener);
-        m_secondText.getDocument().addDocumentListener(anyChangeListener);
+        m_firstTextField = createTextField();
+        add(m_firstTextField);
+
+        add(Box.createHorizontalStrut(STRUT_WIDTH));
+
+        m_secondTextField = createTextField();
+        add(m_secondTextField);
     }
 
     @Override
     public void init(final OperatorPanelParameters parameters) {
         final String[] values = parameters.getValues();
-        m_firstText.setText(values == null || values.length == 0 ? "" : values[0]);
-        m_firstText.setText(values == null || values.length < 2 ? "" : values[1]);
-    }
-
-    @Override
-    public JPanel getPanel() {
-        return this;
+        m_firstTextField.setText(values == null || values.length == 0 ? "" : values[0]);
+        m_secondTextField.setText(values == null || values.length < 2 ? "" : values[1]);
     }
 
     @Override
     public String[] getValues() {
-        return new String[]{m_firstText.getText(), m_secondText.getText()};
+        return new String[]{m_firstTextField.getText(), m_secondTextField.getText()};
     }
 
     @Override
-    public void setOnValuesChanged(final Consumer<String[]> consumer) {
-        m_onChangedConsumer = consumer;
+    public void setValidationResult(final ValidationResult result) {
+        setValidationResult(result, m_firstTextField, 0);
+        setValidationResult(result, m_secondTextField, 1);
     }
-
 }

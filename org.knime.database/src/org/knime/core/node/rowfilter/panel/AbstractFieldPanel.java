@@ -73,11 +73,18 @@ abstract class AbstractFieldPanel extends JPanel implements OperatorPanel {
     private static final int DEFAULT_TEXT_FIELD_SIZE = 15;
 
     private Color m_originalTextColor;
+
     private Border m_originalBorder;
+
     private Border m_redBorder = BorderFactory.createLineBorder(Color.RED, 2);
 
     private Consumer<String[]> m_onChangeConsumer;
 
+    /**
+     * Creates a text field with predefined {@link KeyAdapter}.
+     *
+     * @return new {@link JTextField} object
+     */
     protected JTextField createTextField() {
         final JTextField textField = new JTextField(DEFAULT_TEXT_FIELD_SIZE);
         textField.addKeyListener(new KeyAdapter() {
@@ -114,7 +121,7 @@ abstract class AbstractFieldPanel extends JPanel implements OperatorPanel {
             m_originalBorder = textField.getBorder();
         }
 
-        if (containsErrors(result, param)) {
+        if (hasErrors(result, param)) {
             textField.setForeground(Color.RED);
             textField.setBorder(m_redBorder);
         } else {
@@ -123,8 +130,12 @@ abstract class AbstractFieldPanel extends JPanel implements OperatorPanel {
         }
     }
 
-    /** @return <code>true</code> if result contains errors for given parameter */
-    private static boolean containsErrors(final ValidationResult result, final int parameter) {
+    /**
+     * Checks if validation result has errors.
+     *
+     * @return <code>true</code> if result contains errors for given parameter
+     */
+    private static boolean hasErrors(final ValidationResult result, final int parameter) {
         for (OperandError error : result.getErrors()) {
             if (error.getIdx() == parameter) {
                 return true;

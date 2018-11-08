@@ -232,7 +232,6 @@ public final class Attributes {
      * Validates raw attribute values without taking the definitions into account.
      *
      * @param attributeValues the holder of the attribute values to validate.
-     * @param reservedAttributeEntryKeys the mapping of attribute identifiers to reserved entry key sets.
      * @param variableContext the provider of the currently available variables.
      * @param includingExternalResources whether to validate property values whose derivation requires external
      *            resources.
@@ -242,15 +241,13 @@ public final class Attributes {
      * @throws InvalidSettingsException if a required value is not available.
      * @see DerivableProperties#INCLUDING_EXTERNAL_RESOURCES
      */
-    public static void validate(final Map<String, Serializable> attributeValues,
-        final Map<String, Set<String>> reservedAttributeEntryKeys, final VariableContext variableContext,
+    public static void validate(final Map<String, Serializable> attributeValues, final VariableContext variableContext,
         final boolean includingExternalResources, final String dbTypeId, final String driverId, final String dialectId)
         throws InvalidSettingsException {
         Objects.requireNonNull(attributeValues, "attributeValues");
-        Objects.requireNonNull(reservedAttributeEntryKeys, "reservedAttributeEntryKeys");
         Objects.requireNonNull(variableContext, "variableContext");
-        final Map<String, Set<String>> matchingEntryKeys =
-            getMatchingEntryKeys(attributeValues, reservedAttributeEntryKeys);
+        final Map<String, Set<String>> matchingEntryKeys = getMatchingEntryKeys(attributeValues,
+            DBDriverRegistry.getInstance().getReservedDriverAttributeEntryKeys(driverId));
         if (!matchingEntryKeys.isEmpty()) {
             final Map<String, Attribute<?>> attributeIdToAttribute = gatherAttributes(dbTypeId, driverId, dialectId);
             final StringBuilder messageBuilder =

@@ -273,9 +273,8 @@ public class DBSessionSettings {
             throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialect));
         }
 
-        final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
         final String driver = m_driver;
-        if (StringUtils.isBlank(driver) || !driverRegistry.getDriver(driver).isPresent()) {
+        if (StringUtils.isBlank(driver) || !DBDriverRegistry.getInstance().getDriver(driver).isPresent()) {
             throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driver));
         }
 
@@ -283,8 +282,7 @@ public class DBSessionSettings {
             throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
         }
 
-        Attributes.validate(m_attributeValues, driverRegistry.getReservedDriverAttributeEntryKeys(driver),
-            variableContext, includingExternalResources, dbTypeId, driver, dialect);
+        Attributes.validate(m_attributeValues, variableContext, includingExternalResources, dbTypeId, driver, dialect);
     }
 
     /**

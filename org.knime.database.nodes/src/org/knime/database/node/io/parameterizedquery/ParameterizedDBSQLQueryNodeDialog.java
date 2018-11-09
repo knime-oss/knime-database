@@ -162,8 +162,8 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         addTypeMappingTab("Input Type Mapping", m_inputTypeMappingComponent);
 
         // Output type mapping
-        m_outputTypeMappingComponent = new DialogComponentDataTypeMapping<>(
-            ParameterizedDBSQLQueryNodeModel.createExternalToKnimeMapping());
+        m_outputTypeMappingComponent =
+            new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createExternalToKnimeMapping());
         addTypeMappingTab("Output Type Mapping", m_outputTypeMappingComponent);
     }
 
@@ -236,8 +236,8 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
             m_failIfExceptionModel.loadSettingsFrom(settings);
             m_inputTypeMappingComponent.setKnimeSourceTableSpecification(m_dataTableSpec);
             if (dbPortSpec != null) {
-                ((SettingsModelDatabaseDataTypeMapping)m_inputTypeMappingComponent.getDataTypeMappingModel()).setDBType(
-                    dbPortSpec.getDBSession().getDBType());
+                ((SettingsModelDatabaseDataTypeMapping)m_inputTypeMappingComponent.getDataTypeMappingModel())
+                    .setDBType(dbPortSpec.getDBSession().getDBType());
                 ((SettingsModelDatabaseDataTypeMapping)m_outputTypeMappingComponent.getDataTypeMappingModel())
                     .setDBType(dbPortSpec.getDBSession().getDBType());
             }
@@ -255,12 +255,18 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                     final DBSession session = dbPortSpec.getDBSession();
                     final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
                     final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                            dbPortSpec.getExternalToKnimeTypeMapping();
+                        dbPortSpec.getExternalToKnimeTypeMapping();
+
+                    if (m_sqlEditor.getText().equals(ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT)) {
+                        m_sqlEditor.setText(
+                            ParameterizedDBSQLQueryNodeModel.getDefaultSqlStatementWithAlias(session.getDialect()));
+                    }
+
                     m_sqlEditor.setDBSession(session, externalToKnime);
                     m_inputQuery = dbPortSpec.getData().getQuery().getQuery();
                     m_toolFrame.setSQLDialect(session.getDialect());
-                    m_toolFrame.setMetadataReader(
-                        session.getAgent(DBMetadataReader.class), dbPortSpec.getExternalToKnimeTypeMapping());
+                    m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class),
+                        dbPortSpec.getExternalToKnimeTypeMapping());
                     m_toolFrame.updateDBColumns(dbSpec);
                     m_toolFrame.updateMetadataBrowserUI();
 
@@ -300,8 +306,9 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObject[] input)
         throws NotConfigurableException {
         final DBDataPortObjectSpec dbPortSpec = input[1] == null ? null : ((DBDataPortObject)input[1]).getSpec();
+        final DataTableSpec tableSpec = input[0] == null ? null : ((DataTable)input[0]).getDataTableSpec();
 
-        final PortObjectSpec[] specs = new PortObjectSpec[]{((DataTable)input[0]).getDataTableSpec(), dbPortSpec};
+        final PortObjectSpec[] specs = new PortObjectSpec[]{tableSpec, dbPortSpec};
 
         loadSettingsFrom(settings, specs);
 

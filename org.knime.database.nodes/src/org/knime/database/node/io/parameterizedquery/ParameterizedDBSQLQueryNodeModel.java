@@ -88,6 +88,7 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.util.DBNodeModelHelper;
@@ -142,6 +143,16 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
      * A node settings key for the actual SQL query.
      */
     static final String CFG_SQL_STATEMENT = "sql_statement";
+
+    /**
+     * Gets the default SQL statement with table alias.
+     *
+     * @param dialect the {@link DBSQLDialect} object
+     * @return the default SQL statement with alias
+     */
+    public static String getDefaultSqlStatementWithAlias(final DBSQLDialect dialect) {
+        return "SELECT * FROM " + dialect.asTable(TABLE_PLACEHOLDER, "table");
+    }
 
     private final SettingsModelBoolean m_appendInputColumnsModel = createAppendInputColsModel();
 
@@ -245,8 +256,13 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         DataTableSpec outputTableSpec = null;
         if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE)) {
             try {
+
+                if (m_sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
+                    m_sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
+                }
+
                 final Pair<SQLQuery, List<String>> parsingResult =
-                        m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
+                    m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
                 m_dataColumns = parsingResult.getSecond();
                 final SQLQuery query = parsingResult.getFirst();
 
@@ -320,6 +336,10 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
             final String inputQuery = dataObject.getSpec().getData().getQuery().getQuery();
 
+            if (DEFAULT_SQL_STATEMENT.equals(m_sqlStatement)) {
+                m_sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
+            }
+
             final Pair<SQLQuery, List<String>> parsingResult =
                 m_statementParser.parseSQLStatement(m_sqlStatement, paramsSpec, inputQuery);
 
@@ -371,8 +391,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                     m_knimeToExternal.getDataTypeMappingConfiguration();
 
                 exec.setMessage("Execute query...");
-                reader.read(exec, inputConfig, knimeToExternal, dataInput, m_outputConfig, dataOutput,
-                    errorOutput);
+                reader.read(exec, inputConfig, knimeToExternal, dataInput, m_outputConfig, dataOutput, errorOutput);
 
                 // close output ports
                 dataOutput.close();
@@ -383,7 +402,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
     @Override
     protected void resetInternal() {
-        m_dataColumns =  null;
+        m_dataColumns = null;
         m_outputConfig = null;
         m_outputErrorSpec = null;
         m_dbType = null;

@@ -149,8 +149,13 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
             if (dbPortSpec != null) {
                 final DBSession session = dbPortSpec.getDBSession();
                 final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
+
+                if (m_sqlEditor.getText().equals(DBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT)) {
+                    m_sqlEditor.setText(DBSQLQueryNodeModel.getDefaultSqlStatementWithAlias(session.getDialect()));
+                }
+
                 final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                        dbPortSpec.getExternalToKnimeTypeMapping();
+                    dbPortSpec.getExternalToKnimeTypeMapping();
                 m_inQuery = dbPortSpec.getData().getQuery().getQuery();
                 m_sqlEditor.setDBSession(session, externalToKnime);
 

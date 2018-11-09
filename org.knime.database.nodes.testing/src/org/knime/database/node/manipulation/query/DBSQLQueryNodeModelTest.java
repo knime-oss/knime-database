@@ -72,7 +72,6 @@ public class DBSQLQueryNodeModelTest extends DBNodeModelTest<DBSQLQueryNodeModel
         openConfigureDialog(settings);
 
         // when
-        updateDialogSettings(settings);
         final PortObjectSpec[] portObjectSpec =
             closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
 
@@ -82,11 +81,8 @@ public class DBSQLQueryNodeModelTest extends DBNodeModelTest<DBSQLQueryNodeModel
         final DBDataPortObjectSpec dataPortSpec = DBDataPortObjectSpec.class.cast(portObjectSpec[0]);
 
         final String query = dataPortSpec.getData().getQuery().getQuery();
-        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE\n)"));
-    }
 
-    private void updateDialogSettings(final NodeSettings settings) {
-        // TBD
+        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE\n) AS \"table\""));
     }
 
     @Test
@@ -104,15 +100,15 @@ public class DBSQLQueryNodeModelTest extends DBNodeModelTest<DBSQLQueryNodeModel
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);
 
         final String query = dataPort.getData().getQuery().getQuery();
-        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE\n)"));
+        assertThat(query, Matchers.equalTo("SELECT * FROM (SELECT * FROM PUBLIC.USER_TABLE\n) AS \"table\""));
 
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
         return createDBDataPortObjectSpec(getDBDataObject());
     }
 
-    private DBDataObject getDBDataObject() {
+    private static DBDataObject getDBDataObject() {
         return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("USERID", IntCell.TYPE, JDBCType.INTEGER).with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
     }

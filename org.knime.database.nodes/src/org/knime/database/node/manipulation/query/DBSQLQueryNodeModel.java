@@ -59,6 +59,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -82,10 +83,24 @@ final class DBSQLQueryNodeModel extends DBDataNodeModel implements FlowVariableP
 
     private String m_query = DEFAULT_SQL_STATEMENT;
 
+    /**
+     * Gets the default SQL statement with table alias.
+     *
+     * @param dialect the {@link DBSQLDialect} object
+     * @return the default SQL statement with alias
+     */
+    public static String getDefaultSqlStatementWithAlias(final DBSQLDialect dialect) {
+        return "SELECT * FROM " + dialect.asTable(TABLE_PLACEHOLDER, "table");
+    }
+
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
-                throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
+
+        if (m_query.equals(DEFAULT_SQL_STATEMENT)) {
+            m_query = getDefaultSqlStatementWithAlias(session.getDialect());
+        }
+
         final SQLQuery newQuery = parseQuery(data.getQuery().getQuery());
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);

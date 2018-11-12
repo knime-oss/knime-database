@@ -92,7 +92,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         m_config.setDBType(session.getDBType());
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-            m_config.getMergedExternalToKnimeConfiguration(dbPortSpec.getExternalToKnimeTypeMapping());
+            m_config.getMergedConfiguration(dbPortSpec.getExternalToKnimeTypeMapping());
 
         return new PortObjectSpec[]{DBDataPortObjectSpec.create(session.getID(),
             dbPortSpec.getKnimeToExternalTypeMapping(), outputConfiguration, dbPortSpec::getData)};
@@ -103,7 +103,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DBDataPortObject dbPortObject = (DBDataPortObject)inObjects[0];
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-            m_config.getMergedExternalToKnimeConfiguration(dbPortObject.getExternalToKnimeTypeMapping());
+            m_config.getMergedConfiguration(dbPortObject.getExternalToKnimeTypeMapping());
 
         return new PortObject[]{new DBDataPortObject(dbPortObject.getDBSession().getID(),
             dbPortObject.getKnimeToExternalTypeMapping(), outputConfiguration, dbPortObject.getData())};

@@ -427,7 +427,12 @@ public class DataTypeMappingConfiguration<X> {
                 final DataTypeMappingConfiguration<X>.Rule rule = (DataTypeMappingConfiguration<X>.Rule)obj;
 
                 if (rule.getColumnName() == null && getColumnName() == null) {
-                    return rule.getExternalType().equals(getExternalType());
+
+                    if (m_direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+                        return rule.getExternalType().equals(getExternalType());
+                    } else if (m_direction == DataTypeMappingDirection.KNIME_TO_EXTERNAL) {
+                        return rule.getKnimeType().equals(getKnimeType());
+                    }
                 } else if (rule.getExternalType() == null && getExternalType() == null) {
                     return rule.getColumnName().equals(getColumnName()) && rule.isRegex() == isRegex();
                 }

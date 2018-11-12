@@ -37,9 +37,12 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.junit.rules.TemporaryFolder;
+import org.knime.core.data.convert.map.ConsumerRegistry;
+import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.def.IntCell;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
@@ -49,6 +52,7 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.node.TestConstants;
 import org.knime.database.node.testing.framework.NodeModelTest;
@@ -97,7 +101,8 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
 
         // when
         updateDialogSettings(settings);
-        updateTypeMappingSettings(settings);
+        updateExternalToKnimeTypeMappingSettings(settings);
+        updateKnimeToExternalTypeMappingSettings(settings);
         final PortObjectSpec[] actualPortSpec = closeConfigureDialog(settings, new PortObjectSpec[0]);
 
         // then
@@ -181,13 +186,15 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         final DBSessionID sessionID = dbPortObject.getSessionID();
         assertSessionIsPresent(sessionID);
 
-        final DataTypeMappingConfiguration<SQLType> typeMapping = dbPortObject.getExternalToKnimeTypeMapping();
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObject.getExternalToKnimeTypeMapping();
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObject.getKnimeToExternalTypeMapping();
 
-        assertThat(typeMapping.getNameRules(), Matchers.hasSize(1));
-        assertThat(typeMapping.getTypeRules(),
+        //then external to knime
+        assertThat(externalToKnime.getNameRules(), Matchers.hasSize(1));
+        assertThat(externalToKnime.getTypeRules(),
             Matchers.hasSize(TestConstants.EXTERNAL_TO_KNIME_MAPPING.getTypeRules().size()));
 
-        final DataTypeMappingConfiguration<SQLType>.Rule nameRule = typeMapping.getNameRules().get(0);
+        DataTypeMappingConfiguration<SQLType>.Rule nameRule = externalToKnime.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
         assertThat(nameRule.isRegex(), Matchers.is(false));
 
@@ -196,13 +203,29 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         final ProductionPath productionPath = productionPaths.stream()
             .filter(p -> p.getConverterFactory().getDestinationType().equals(LocalDateTimeCellFactory.TYPE)).findFirst()
             .get();
-        final DataTypeMappingConfiguration<SQLType>.Rule varcharTypeRule =
-            typeMapping.getTypeRules().stream().filter(r -> r.getExternalType() == JDBCType.VARCHAR).findFirst().get();
+        final DataTypeMappingConfiguration<SQLType>.Rule varcharTypeRule = externalToKnime.getTypeRules().stream()
+            .filter(r -> r.getExternalType() == JDBCType.VARCHAR).findFirst().get();
         assertThat(varcharTypeRule.getProductionPath(), Matchers.is(productionPath));
+
+        //then knime to external
+        assertThat(knimeToExternal.getTypeRules(),
+            Matchers.hasSize(TestConstants.KNIME_TO_EXTERNAL_MAPPING.getTypeRules().size()));
+        nameRule = knimeToExternal.getNameRules().get(0);
+        assertThat(nameRule.getColumnName(), Matchers.is("column3"));
+        assertThat(nameRule.isRegex(), Matchers.is(false));
+
+        final ConsumerRegistry<SQLType, DBDestination> consumerRegistry =
+            MappingFramework.forDestinationType(DBDestination.class);
+        final List<ConsumptionPath> consumptionPaths = consumerRegistry.getAvailableConsumptionPaths(IntCell.TYPE);
+        final ConsumptionPath consumptionPath = consumptionPaths.stream()
+            .filter(p -> p.getConsumerFactory().getDestinationType().equals(JDBCType.NUMERIC)).findFirst().get();
+        final DataTypeMappingConfiguration<SQLType>.Rule intTypeRule =
+            knimeToExternal.getTypeRules().stream().filter(r -> r.getKnimeType() == IntCell.TYPE).findFirst().get();
+        assertThat(intTypeRule.getConsumptionPath(), Matchers.is(consumptionPath));
 
     }
 
-    private static void updateTypeMappingSettings(final NodeSettingsWO settings) {
+    private static void updateExternalToKnimeTypeMappingSettings(final NodeSettingsWO settings) {
 
         final Config typeMappingConfig = settings.addConfig("external_to_knime_mapping");
         final Config typeToTypeMappings = typeMappingConfig.addConfig("type_to_type_mapping_rules");
@@ -236,6 +259,41 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         nameToTypeMapping.addString("mapping_path_end_src", "java.time.Duration");
         nameToTypeMapping.addString("mapping_path_end_dst", "Duration");
         nameToTypeMapping.addString("mapping_path_end_name", "Duration");
+        nameToTypeMapping.addConfig("mapping_path_end_config");
+    }
+
+    private static void updateKnimeToExternalTypeMappingSettings(final NodeSettingsWO settings) {
+
+        final Config typeMappingConfig = settings.addConfig("knime_to_external_mapping");
+        final Config typeToTypeMappings = typeMappingConfig.addConfig("type_to_type_mapping_rules");
+
+        final Config typeToTypeMapping = typeToTypeMappings.addConfig("type_to_type_mapping_rule_0");
+        typeToTypeMapping.addString("intermediate_type", "java.lang.Double");
+        typeToTypeMapping.addString("external_type", "NUMERIC");
+        final Config type = typeToTypeMapping.addConfig("type");
+        type.addString("cell_class", "org.knime.core.data.def.IntCell");
+        typeToTypeMapping.addString("consumption_path_converter",
+            "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DoubleValue,class java.lang.Double,Double)");
+        typeToTypeMapping.addString("consumption_path_converter_src", "org.knime.core.data.DoubleValue");
+        typeToTypeMapping.addString("consumption_path_converter_dst", "java.lang.Double");
+        typeToTypeMapping.addString("consumption_path_converter_name", "Double");
+        typeToTypeMapping.addConfig("consumption_path_converter_config");
+        typeToTypeMapping.addString("consumption_path_consumer", "java.lang.Double->NUMERIC");
+        typeToTypeMapping.addString("consumption_path_consumer_src", "java.lang.Double");
+        typeToTypeMapping.addString("consumption_path_consumer_dst", "NUMERIC");
+        typeToTypeMapping.addString("consumption_path_consumer_name", "NUMERIC");
+        typeToTypeMapping.addConfig("consumption_path_consumer_config");
+
+        final Config nameToTypeMappings = typeMappingConfig.addConfig("name_to_type_mapping_rules");
+        final Config nameToTypeMapping = nameToTypeMappings.addConfig("name_to_type_mapping_rule_0");
+        nameToTypeMapping.addString("name", "column3");
+        nameToTypeMapping.addBoolean("regex", false);
+        nameToTypeMapping.addString("intermediate_type", "java.lang.Boolean");
+        nameToTypeMapping.addString("external_type", "BIT");
+        nameToTypeMapping.addString("mapping_path_end", "java.lang.Boolean->BIT");
+        nameToTypeMapping.addString("mapping_path_end_src", "java.lang.Boolean");
+        nameToTypeMapping.addString("mapping_path_end_dst", "BIT");
+        nameToTypeMapping.addString("mapping_path_end_name", "BIT");
         nameToTypeMapping.addConfig("mapping_path_end_config");
     }
 

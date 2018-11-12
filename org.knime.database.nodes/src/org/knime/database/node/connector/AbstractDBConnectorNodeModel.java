@@ -105,6 +105,10 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
             DataTypeMappingDirection.EXTERNAL_TO_KNIME, true);
 
+    private final SettingsModelDatabaseDataTypeMapping m_knimeToExternalMappingConfig =
+        new SettingsModelDatabaseDataTypeMapping("knime_to_external_mapping",
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL, true);
+
     private DBSessionInformation m_sessionInfo;
 
     /**
@@ -151,10 +155,11 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
             DBTypeMappingRegistry.getInstance().getDBTypeMapping(dbType);
 
         //TODO: AP-10498/AP-10500: Obtain data type mapping configurations from the Connector Node dialog component.
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                typeMappingService.newDefaultKnimeToExternalMappingConfiguration();
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = m_knimeToExternalMappingConfig
+            .getMergedConfiguration(typeMappingService.newDefaultKnimeToExternalMappingConfiguration());
+        typeMappingService.newDefaultKnimeToExternalMappingConfiguration();
         final DataTypeMappingConfiguration<SQLType> externalToKnime = m_externalToKnimeMappingConfig
-            .getMergedExternalToKnimeConfiguration(typeMappingService.newDefaultExternalToKnimeMappingConfiguration());
+            .getMergedConfiguration(typeMappingService.newDefaultExternalToKnimeMappingConfiguration());
 
         return new PortObject[]{new DBSessionPortObject(session.getID(), knimeToExternal, externalToKnime)};
     }
@@ -168,21 +173,27 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_settings.saveSettingsTo(settings);
 
-        final Optional<DBType> dbType = DBTypeRegistry.getInstance().getRegisteredDBType(m_settings.getDBType());
-        m_externalToKnimeMappingConfig.setDBType(dbType.isPresent() ? dbType.get() : DBType.DEFAULT);
+        final Optional<DBType> optionalDBType =
+            DBTypeRegistry.getInstance().getRegisteredDBType(m_settings.getDBType());
+        final DBType dbType = optionalDBType.isPresent() ? optionalDBType.get() : DBType.DEFAULT;
+        m_externalToKnimeMappingConfig.setDBType(dbType);
         m_externalToKnimeMappingConfig.saveSettingsTo(settings);
+        m_knimeToExternalMappingConfig.setDBType(dbType);
+        m_knimeToExternalMappingConfig.saveSettingsTo(settings);
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.validateSettings(settings, getVariableContext(), !DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
         m_externalToKnimeMappingConfig.validateSettings(settings);
+        m_knimeToExternalMappingConfig.validateSettings(settings);
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_settings.loadValidatedSettingsFrom(settings);
         m_externalToKnimeMappingConfig.loadSettingsFrom(settings);
+        m_knimeToExternalMappingConfig.loadSettingsFrom(settings);
     }
 
     @Override

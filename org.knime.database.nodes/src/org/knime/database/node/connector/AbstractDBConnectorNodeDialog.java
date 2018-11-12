@@ -124,7 +124,9 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
     private static final String TAB_ADVANCED = "Advanced";
 
-    private static final String TAB_EXTERNAL_TO_KNIME = "External to KNIME converters";
+    private static final String TAB_EXTERNAL_TO_KNIME = "Database to KNIME converters";
+
+    private static final String TAB_KNIME_TO_EXTERNAL = "KNIME to Database converters";
 
     private static final String ID_JDBC_PROPERTIES_ATTRIBUTE = DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES.getId();
 
@@ -148,7 +150,13 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
             DataTypeMappingDirection.EXTERNAL_TO_KNIME, true);
 
+    private final SettingsModelDatabaseDataTypeMapping m_knimeToExternalMappingConfig =
+        new SettingsModelDatabaseDataTypeMapping("knime_to_external_mapping",
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL, true);
+
     private final DialogComponentDataTypeMapping<SQLType> m_externalToKnimeTypeMappingComponent;
+
+    private final DialogComponentDataTypeMapping<SQLType> m_knimeToExternalTypeMappingComponent;
 
     private final DisplayedAttributeRepository m_attributeRepository = new DisplayedAttributeRepository();
 
@@ -199,6 +207,9 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
         m_externalToKnimeTypeMappingComponent = createExternalToKnimeTypeMappingPanel();
         addTab(TAB_EXTERNAL_TO_KNIME, m_externalToKnimeTypeMappingComponent.getComponentPanel());
+
+        m_knimeToExternalTypeMappingComponent = createKnimeToExternalTypeMappingPanel();
+        addTab(TAB_KNIME_TO_EXTERNAL, m_knimeToExternalTypeMappingComponent.getComponentPanel());
     }
 
     /**
@@ -301,6 +312,12 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         return new DialogComponentDataTypeMapping<>(m_externalToKnimeMappingConfig);
     }
 
+    //********************** KNIME to external type mapping Tab **********************
+
+    private DialogComponentDataTypeMapping<SQLType> createKnimeToExternalTypeMappingPanel() {
+        return new DialogComponentDataTypeMapping<>(m_knimeToExternalMappingConfig);
+    }
+
     //********************** Save / Load Settings **********************
 
     @Override
@@ -318,6 +335,10 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
         m_externalToKnimeTypeMappingComponent.saveSettingsTo(settings);
         m_externalToKnimeMappingConfig.saveSettingsTo(settings);
+
+        m_knimeToExternalTypeMappingComponent.saveSettingsTo(settings);
+        m_knimeToExternalMappingConfig.saveSettingsTo(settings);
+
         m_settings.saveSettingsTo(settings);
     }
 
@@ -341,16 +362,21 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
                     DBTypeRegistry.getInstance().getRegisteredDBType(getSettings().getDBType());
                 if (dbType.isPresent()) {
                     m_externalToKnimeMappingConfig.setDBType(dbType.get());
+                    m_knimeToExternalMappingConfig.setDBType(dbType.get());
                 }
                 m_externalToKnimeMappingConfig.loadSettingsFrom(settings);
+                m_knimeToExternalMappingConfig.loadSettingsFrom(settings);
             } catch (InvalidSettingsException e) {
                 throw new NotConfigurableException(e.getMessage(), e);
             }
 
-
             m_externalToKnimeTypeMappingComponent.setInputDataTypeMappingConfiguration(m_externalToKnimeMappingConfig
                 .getDataTypeMappingService().newDefaultExternalToKnimeMappingConfiguration());
             m_externalToKnimeTypeMappingComponent.updateComponent();
+
+            m_knimeToExternalTypeMappingComponent.setInputDataTypeMappingConfiguration(m_knimeToExternalMappingConfig
+                .getDataTypeMappingService().newDefaultKnimeToExternalMappingConfiguration());
+            m_knimeToExternalTypeMappingComponent.updateComponent();
 
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException("Can't load settings", e);

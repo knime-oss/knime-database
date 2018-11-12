@@ -212,14 +212,22 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
      * @param inputConfiguration the {@link DataTypeMappingConfiguration} object
      *
      * @return the merged {@link DataTypeMappingConfiguration} object
+     * @throws InvalidSettingsException if type mapping directions are different
      */
-    public DataTypeMappingConfiguration<SQLType>
-        getMergedExternalToKnimeConfiguration(final DataTypeMappingConfiguration<SQLType> inputConfiguration) {
+    public DataTypeMappingConfiguration<SQLType> getMergedConfiguration(
+        final DataTypeMappingConfiguration<SQLType> inputConfiguration) throws InvalidSettingsException {
 
         final DataTypeMappingConfiguration<SQLType> userConfiguration = getDataTypeMappingConfiguration();
 
+        if (inputConfiguration.getDirection() != userConfiguration.getDirection()) {
+            throw new InvalidSettingsException("Input type mapping configuration and user configured type "
+                + "mapping configuration has different directions");
+        }
+
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-            getDataTypeMappingService().newEmptyExternalToKnimeMappingConfiguration();
+            userConfiguration.getDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
+                ? getDataTypeMappingService().newEmptyExternalToKnimeMappingConfiguration()
+                : getDataTypeMappingService().newEmptyKnimeToExternalMappingConfiguration();
 
         mergeTypeRulesIntoOutputConfig(inputConfiguration, userConfiguration, outputConfiguration);
         mergeNameRulesIntoOutputConfig(inputConfiguration, userConfiguration, outputConfiguration);
@@ -230,22 +238,21 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
         final DataTypeMappingConfiguration<SQLType> userConfiguration,
         final DataTypeMappingConfiguration<SQLType> outputConfiguration) {
         final List<DataTypeMappingConfiguration<SQLType>.Rule> inputTypeRules = inputConfiguration.getTypeRules();
-
         final List<DataTypeMappingConfiguration<SQLType>.Rule> userTypeRules = userConfiguration.getTypeRules();
 
-        final List<SQLType> addedRules = new ArrayList<>();
+        final List<DataTypeMappingConfiguration<SQLType>.Rule> addedRules = new ArrayList<>();
 
         for (final DataTypeMappingConfiguration<SQLType>.Rule rule : inputTypeRules) {
             if (userTypeRules.contains(rule)) {
                 addTypeRule(outputConfiguration, userTypeRules.get(userTypeRules.indexOf(rule)));
-                addedRules.add(rule.getExternalType());
+                addedRules.add(rule);
             } else {
                 addTypeRule(outputConfiguration, rule);
             }
         }
 
         for (final DataTypeMappingConfiguration<SQLType>.Rule rule : userTypeRules) {
-            if (!addedRules.contains(rule.getExternalType())) {
+            if (!addedRules.contains(rule)) {
                 addTypeRule(outputConfiguration, rule);
             }
         }
@@ -255,7 +262,6 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
         final DataTypeMappingConfiguration<SQLType> userConfiguration,
         final DataTypeMappingConfiguration<SQLType> outputConfiguration) {
         final List<DataTypeMappingConfiguration<SQLType>.Rule> inputNameRules = inputConfiguration.getNameRules();
-
         final List<DataTypeMappingConfiguration<SQLType>.Rule> userNameRules = userConfiguration.getNameRules();
 
         final List<DataTypeMappingConfiguration<SQLType>.Rule> addedRules = new ArrayList<>();
@@ -278,20 +284,41 @@ public class SettingsModelDatabaseDataTypeMapping extends SettingsModelDataTypeM
 
     private static void addNameRule(final DataTypeMappingConfiguration<SQLType> outputConfiguration,
         final DataTypeMappingConfiguration<SQLType>.Rule rule) {
-        if (rule.isValid()) {
-            outputConfiguration.addRule(rule.getColumnName(), rule.isRegex(), rule.getConverterFactory());
+
+        if (outputConfiguration.getDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            if (rule.isValid()) {
+                outputConfiguration.addRule(rule.getColumnName(), rule.isRegex(), rule.getConverterFactory());
+            } else {
+                outputConfiguration.addInvalidRule(rule.getColumnName(), rule.isRegex(), rule.getIntermediateType(),
+                    rule.getKnimeType());
+            }
         } else {
-            outputConfiguration.addInvalidRule(rule.getColumnName(), rule.isRegex(), rule.getIntermediateType(),
-                rule.getKnimeType());
+            if (rule.isValid()) {
+                outputConfiguration.addRule(rule.getColumnName(), rule.isRegex(), rule.getConsumerFactory());
+            } else {
+                outputConfiguration.addInvalidRule(rule.getColumnName(), rule.isRegex(), rule.getIntermediateType(),
+                    rule.getExternalType());
+            }
         }
     }
 
     private static void addTypeRule(final DataTypeMappingConfiguration<SQLType> outputConfiguration,
         final DataTypeMappingConfiguration<SQLType>.Rule rule) {
-        if (rule.isValid()) {
-            outputConfiguration.addRule(rule.getProductionPath());
+
+        if (outputConfiguration.getDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            if (rule.isValid()) {
+                outputConfiguration.addRule(rule.getProductionPath());
+            } else {
+                outputConfiguration.addInvalidRule(rule.getExternalType(), rule.getIntermediateType(),
+                    rule.getKnimeType());
+            }
         } else {
-            outputConfiguration.addInvalidRule(rule.getExternalType(), rule.getIntermediateType(), rule.getKnimeType());
+            if (rule.isValid()) {
+                outputConfiguration.addRule(rule.getKnimeType(), rule.getConsumptionPath());
+            } else {
+                outputConfiguration.addInvalidRule(rule.getKnimeType(), rule.getIntermediateType(),
+                    rule.getExternalType());
+            }
         }
     }
 

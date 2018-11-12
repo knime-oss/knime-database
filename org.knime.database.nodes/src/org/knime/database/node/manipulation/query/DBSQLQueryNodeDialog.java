@@ -51,6 +51,7 @@ package org.knime.database.node.manipulation.query;
 import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Collection;
@@ -58,7 +59,6 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
@@ -102,6 +102,7 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
      * Constructor for {@code DBSQLQueryNodeDialog}.
      */
     DBSQLQueryNodeDialog() {
+        getPanel().setPreferredSize(new Dimension(880, 500));
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
@@ -120,10 +121,10 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
 
         final JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         mainSplitPane.setLeftComponent(m_toolFrame.getToolFramePanel());
-        mainSplitPane.setRightComponent(m_sqlEditor.getEditorPanel());
-        mainPanel.add(new JScrollPane(mainSplitPane), BorderLayout.CENTER);
+        mainSplitPane.setRightComponent(m_sqlEditor.getEditorComponent());
+        mainPanel.add(mainSplitPane, BorderLayout.CENTER);
 
-        addTab("Settings", mainPanel);
+        addTab("Settings", mainPanel, false);
     }
 
     @Override
@@ -167,8 +168,7 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
                     throw new NotConfigurableException(exception.getMessage(), exception);
                 }
                 m_inQuery = dbPortSpec.getData().getQuery().getQuery();
-                m_sqlEditor.setDBSession(session);
-                m_sqlEditor.setDataTypeMapping(() -> externalToKnime);
+                m_sqlEditor.initialize(session, () -> externalToKnime);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
                 m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));

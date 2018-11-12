@@ -49,6 +49,7 @@
 package org.knime.database.node.io.reader.query;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.function.Consumer;
@@ -56,7 +57,6 @@ import java.util.function.Consumer;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
@@ -103,6 +103,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
      * Constructor for {@code DBQueryReaderNodeDialog}.
      */
     DBQueryReaderNodeDialog() {
+        getPanel().setPreferredSize(new Dimension(980, 600));
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
@@ -119,10 +120,10 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         final JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         mainSplitPane.setLeftComponent(m_toolFrame.getToolFramePanel());
 
-        mainSplitPane.setRightComponent(m_sqlEditor.getEditorPanel()); //rightPanel
-        mainPanel.add(new JScrollPane(mainSplitPane), BorderLayout.CENTER);
+        mainSplitPane.setRightComponent(m_sqlEditor.getEditorComponent());
+        mainPanel.add(mainSplitPane, BorderLayout.CENTER);
 
-        addTab("Settings", mainPanel);
+        addTab("Settings", mainPanel, false);
 
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
@@ -134,7 +135,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     @Override
     public boolean closeOnESC() {
         // Do not close the dialog when ESC is pressed.
-        // Allows the SQ editor to use ESC to cancel the code completion assistant.
+        // Allows the SQL editor to use ESC to cancel the code completion assistant.
         return false;
     }
 
@@ -220,15 +221,14 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
             m_toolFrame.setSQLDialect(session.getDialect());
             m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
             m_completionResolver.setDBSession(session);
-            m_sqlEditor.setDBSession(session);
+            m_sqlEditor.initialize(session, externalToKnimeSupplier);
         } else {
             m_toolFrame.setSQLDialect(null);
             m_toolFrame.setMetadataReader(null);
             m_completionResolver.setDBSession(null);
-            m_sqlEditor.setDBSession(null);
+            m_sqlEditor.initialize(null, null);
         }
         m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
-        m_sqlEditor.setDataTypeMapping(externalToKnimeSupplier);
 
         m_completionResolver.refreshCommonCompletions();
     }

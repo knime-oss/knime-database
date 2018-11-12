@@ -262,7 +262,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
                 panel.removeAll();
 
-                if (errorHappened(errorMessage)) {
+                if (errorMessage != null) {
                     final JTextArea textArea = new JTextArea(errorMessage);
                     textArea.setLineWrap(true);
                     textArea.setEnabled(false);
@@ -287,10 +287,6 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
                 panel.repaint();
                 panel.revalidate();
-            }
-
-            private boolean errorHappened(final String errorMessage) {
-                return errorMessage != null;
             }
         }.execute();
     }

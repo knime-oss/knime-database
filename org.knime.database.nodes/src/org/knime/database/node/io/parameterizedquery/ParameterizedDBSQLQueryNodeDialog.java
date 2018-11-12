@@ -49,6 +49,7 @@
 package org.knime.database.node.io.parameterizedquery;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Collection;
@@ -59,7 +60,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
@@ -131,6 +131,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
      * Constructor for {@code ParameterizedDBSQLQueryNodeDialog}.
      */
     public ParameterizedDBSQLQueryNodeDialog() {
+        getPanel().setPreferredSize(new Dimension(980, 600));
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
         m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
@@ -153,11 +154,11 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
 
         final JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         mainSplitPane.setLeftComponent(m_toolFrame.getToolFramePanel());
-        mainSplitPane.setRightComponent(m_sqlEditor.getEditorPanel());
-        mainPanel.add(new JScrollPane(mainSplitPane), BorderLayout.CENTER);
+        mainSplitPane.setRightComponent(m_sqlEditor.getEditorComponent());
+        mainPanel.add(mainSplitPane, BorderLayout.CENTER);
         mainPanel.add(createOptionsPanel(), BorderLayout.SOUTH);
 
-        addTab("DB Looper", mainPanel);
+        addTab("DB Looper", mainPanel, false);
 
         // Input type mapping
         m_externalToKnimeComponent =
@@ -281,8 +282,8 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                         m_sqlEditor.setText(
                             ParameterizedDBSQLQueryNodeModel.getDefaultSqlStatementWithAlias(session.getDialect()));
                     }
-                    m_sqlEditor.setDBSession(session);
-                    m_sqlEditor.setDataTypeMapping(externalToKnimeSupplier);
+
+                    m_sqlEditor.initialize(session, externalToKnimeSupplier);
                     m_inputQuery = dbPortSpec.getData().getQuery().getQuery();
                     m_toolFrame.setSQLDialect(session.getDialect());
                     m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));

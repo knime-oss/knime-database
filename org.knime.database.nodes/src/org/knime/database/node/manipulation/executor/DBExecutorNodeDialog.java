@@ -114,7 +114,7 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
 
         final JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         mainSplitPane.setLeftComponent(m_toolFrame.getToolFramePanel());
-        mainSplitPane.setRightComponent(m_sqlEditor.getEditorPanel());
+        mainSplitPane.setRightComponent(m_sqlEditor.getEditorComponent());
         mainPanel.add(new JScrollPane(mainSplitPane), BorderLayout.CENTER);
         mainPanel.add(createOptionsPanel(), BorderLayout.SOUTH);
 
@@ -163,8 +163,7 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
                     throw new NotConfigurableException(exception.getMessage(), exception);
                 }
                 updateUIToolVariablesFromSession(session, externalToKnime);
-                m_sqlEditor.setDBSession(session);
-                m_sqlEditor.setDataTypeMapping(() -> externalToKnime);
+                m_sqlEditor.initialize(session, () -> externalToKnime);
             } else {
                 updateUIToolVariablesToNull();
             }

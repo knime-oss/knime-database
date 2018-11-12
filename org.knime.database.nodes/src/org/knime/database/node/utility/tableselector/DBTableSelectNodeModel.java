@@ -111,6 +111,41 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
      */
     public static final String DEFAULT_SQL_STATEMENT = "SELECT * FROM " + TABLE_PLACEHOLDER;
 
+    /**
+     * Creates a {@code SELECT [...] FROM }<em>{@code table}</em> SQL query.
+     *
+     * @param custom the indicator of custom query input from the user.
+     * @param schema the schema {@code table} is in.
+     * @param table the table to select from.
+     * @param query the custom query to be used if {@code custom} is {@code true}. (Ignored if {@code custom} is
+     *            {@code false}.)
+     * @param session the current database session.
+     * @param flowVariableProvider the access provider to flow variables.
+     * @return an {@link SQLQuery} object.
+     * @throws InvalidSettingsException if {@code table} is blank.
+     */
+    protected static SQLQuery createSelectFromTableStatement(final boolean custom, final String schema,
+        final String table, final String query, final DBSession session,
+        final FlowVariableProvider flowVariableProvider) throws InvalidSettingsException {
+        return custom ? generateCustomQuery(schema, table, query, session, flowVariableProvider)
+            : session.getDialect().dataManipulation().createSelectStatement(schema, table);
+    }
+
+    private static SQLQuery generateCustomQuery(final String schema, final String table, final String query,
+        final DBSession session, final FlowVariableProvider flowVariableProvider) throws InvalidSettingsException {
+        String customQuery = query;
+        if (query.contains(TABLE_PLACEHOLDER)) {
+            if (StringUtils.isBlank(table)) {
+                throw new InvalidSettingsException(MESSAGE_CANNOT_REPLACE_TABLE_PLACEHOLDER);
+            }
+            customQuery =
+                customQuery.trim().replaceAll(TABLE_PLACEHOLDER, session.getDialect().createFullName(schema, table));
+        }
+        customQuery = FlowVariableResolver.parse(customQuery, flowVariableProvider);
+        return new SQLQuery(
+            customQuery.endsWith(";") ? customQuery.substring(0, customQuery.length() - 1) : customQuery);
+    }
+
     private final SettingsModelDBMetadata m_model = createModel();
 
     private String m_query = DEFAULT_SQL_STATEMENT;
@@ -151,28 +186,12 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
         final DataTypeMappingConfigurationData externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final SQLQuery selectTableStatement = m_enableCustomQuery ? generateCustomQuery(session)
-            : session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
+        final SQLQuery selectTableStatement = createSelectFromTableStatement(m_enableCustomQuery, m_model.getSchema(),
+            m_model.getTable(), m_query, session, this);
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement,
             externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
-    }
-
-    private SQLQuery generateCustomQuery(final DBSession session) throws InvalidSettingsException {
-        String query = m_query;
-        if (query.contains(TABLE_PLACEHOLDER)) {
-
-            if (StringUtils.isBlank(m_model.getTable())) {
-                throw new InvalidSettingsException(MESSAGE_CANNOT_REPLACE_TABLE_PLACEHOLDER);
-
-            } else {
-                query = query.trim().replaceAll(TABLE_PLACEHOLDER,
-                    session.getDialect().createFullName(m_model.getSchema(), m_model.getTable()));
-            }
-        }
-        query = FlowVariableResolver.parse(query, this);
-        return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
     }
 
     @Override

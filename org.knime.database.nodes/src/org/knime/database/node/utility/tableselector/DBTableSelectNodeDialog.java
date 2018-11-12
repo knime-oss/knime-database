@@ -57,9 +57,11 @@ import java.util.Collection;
 
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
+import javax.swing.JSplitPane;
 import javax.swing.border.EmptyBorder;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
@@ -88,7 +90,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectNodeDialog extends NodeDialogPane {
+public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVariableProvider {
 
     private final FlowVariableFragment m_flowVariables;
 
@@ -124,7 +126,11 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
         customQueryEnabledPanel.add(m_customQueryEnabled, BorderLayout.WEST);
         tableSelectorPanelExtPanel.add(customQueryEnabledPanel, BorderLayout.SOUTH);
 
-        m_sqlEditor = new SQLTextEditor(false, null, new Dimension(600, 300));
+        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+            return DBTableSelectNodeModel.createSelectFromTableStatement(m_customQueryEnabled.isSelected(),
+                m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable(), editedQuery, session,
+                DBTableSelectNodeDialog.this);
+        });
         m_customQueryEnabled.addChangeListener(ev -> {
             if (m_customQueryEnabled.isSelected()) {
                 if (StringUtils.isBlank(m_sqlEditor.getText())) {
@@ -140,21 +146,49 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
         m_flowVariables = new FlowVariableFragment(m_sqlEditor::replaceSelection);
         m_completionResolver.registerAutoCompletable(m_flowVariables);
         m_queryInputPanel = new JPanel(new BorderLayout());
-        m_queryInputPanel.add(m_flowVariables.createPanel(new Dimension(200, 300)), BorderLayout.WEST);
-        m_queryInputPanel.add(m_sqlEditor.getEditorPanel(), BorderLayout.CENTER);
-        m_queryInputPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+        final JSplitPane queryInputSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        queryInputSplitPane.setLeftComponent(m_flowVariables.createPanel(new Dimension(200, 300)));
+        queryInputSplitPane.setRightComponent(m_sqlEditor.getEditorComponent());
+        m_queryInputPanel.add(queryInputSplitPane, BorderLayout.CENTER);
         m_queryInputPanel.setVisible(false);
 
-        m_mainPanel = new JPanel(new BorderLayout(0, 5));
+        m_mainPanel = new JPanel(new BorderLayout());
         m_mainPanel.add(tableSelectorPanelExtPanel, BorderLayout.NORTH);
         m_mainPanel.add(m_queryInputPanel, BorderLayout.CENTER);
 
-        addTab("Settings", m_mainPanel);
+        addTab("Settings", m_mainPanel, false);
     }
 
     @Override
     public boolean closeOnESC() {
         return false;
+    }
+
+    @Override
+    public double peekFlowVariableDouble(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getDoubleValue();
+        }
+        return 0;
+    }
+
+    @Override
+    public int peekFlowVariableInt(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getIntValue();
+        }
+        return 0;
+    }
+
+    @Override
+    public String peekFlowVariableString(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getStringValue();
+        }
+        return null;
     }
 
     @Override
@@ -190,8 +224,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
                 final DataTypeMappingConfiguration<SQLType> externalToKnime =
                     sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-                m_sqlEditor.setDBSession(session);
-                m_sqlEditor.setDataTypeMapping(() -> externalToKnime);
+                m_sqlEditor.initialize(session, () -> externalToKnime);
                 final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
@@ -208,24 +241,19 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
         m_tableSelectorPanel.updateUI();
         m_completionResolver.installAutoCompletionIntoEditor();
 
-        final boolean enableCustomerQueryCB =
-            settings.getBoolean(DBTableSelectNodeModel.CFG_CUSTOM_QUERY_ENABLE, false);
-        m_customQueryEnabled.setSelected(enableCustomerQueryCB);
-        if (enableCustomerQueryCB) {
+        final boolean customQueryEnabled = settings.getBoolean(DBTableSelectNodeModel.CFG_CUSTOM_QUERY_ENABLE, false);
+        m_customQueryEnabled.setSelected(customQueryEnabled);
+        if (customQueryEnabled) {
             showCustomQuery();
         }
     }
 
     private void showCustomQuery() {
         m_queryInputPanel.setVisible(true);
-        m_mainPanel.revalidate();
-        m_mainPanel.repaint();
     }
 
     private void hideCustomQuery() {
         m_queryInputPanel.setVisible(false);
-        m_mainPanel.revalidate();
-        m_mainPanel.repaint();
     }
 
 }

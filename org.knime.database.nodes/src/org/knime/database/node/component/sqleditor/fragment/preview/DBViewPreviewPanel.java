@@ -53,25 +53,29 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.sql.SQLException;
+import java.util.Objects;
 import java.util.concurrent.ExecutionException;
+import java.util.function.BiConsumer;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.ScrollPaneConstants;
-import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTable;
 import org.knime.core.data.container.DataContainer;
 import org.knime.core.internal.CorePlugin;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.tableview.TableView;
 import org.knime.core.util.SwingWorkerWithContext;
@@ -80,60 +84,34 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * A panel that provides previewing the results of a query string.
  *
  * @author Gal Rubinstein
  */
-public abstract class DBViewPreviewPanel extends JPanel {
-
-    private static final long serialVersionUID = 1L;
-
-    private static final String EVALUATE_BUTTON_LABEL = "Evaluate";
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBViewPreviewPanel.class);
-
-    private final PreviewQueryProvider m_queryStringProvider;
-
-    private DBSession m_session;
-
-    private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
-
-    private final JLabel m_progressLabel;
-
-    private final JPanel m_centerPanel;
-
-    private final JButton m_evalButton;
-
-    private boolean m_opened = false;
+public class DBViewPreviewPanel extends JPanel {
 
     /**
-     * A Constructor for {@link DBViewPreviewPanel}.
+     * A preview panel event.
      *
-     * @param previewQueryProvider provider for query string
-     *
+     * @author Noemi Balassa
      */
-    public DBViewPreviewPanel(final PreviewQueryProvider previewQueryProvider) {
-        this(previewQueryProvider, true);
-    }
-
-    /**
-     * A Constructor for {@link DBViewPreviewPanel}.
-     *
-     * @param previewQueryProvider provider for query String
-     * @param isDoubleBuffered is the underlying {@link JPanel} uses double buffer.
-     */
-    public DBViewPreviewPanel(final PreviewQueryProvider previewQueryProvider, final boolean isDoubleBuffered) {
-        super(new BorderLayout(), isDoubleBuffered);
-        m_queryStringProvider = previewQueryProvider;
-        m_progressLabel = new JLabel("");
-        m_evalButton = new JButton(EVALUATE_BUTTON_LABEL);
-        m_evalButton.setToolTipText(EVALUATE_BUTTON_LABEL);
-        m_centerPanel = createEvalPanel();
-        add(m_centerPanel, BorderLayout.CENTER);
-        initTitlePanel();
-        setBorder(new EmptyBorder(10, 10, 10, 10));
+    public enum Event {
+            /**
+             * The preview panel has just been (re-)initialized.
+             */
+            CLOSED,
+            /**
+             * The preview panel has just been opened with content updated for the first time since the last
+             * initialization.
+             */
+            OPENED,
+            /**
+             * The contents of the already open preview panel have just been updated.
+             */
+            UPDATED,
     }
 
     /**
@@ -144,114 +122,106 @@ public abstract class DBViewPreviewPanel extends JPanel {
     public interface PreviewQueryProvider {
 
         /**
-         * Getter, or request, for the query to preview.
+         * Gets the query to be previewed.
          *
-         * @param session the current active DB Session
-         * @return the current query text
+         * @param session the current database session.
+         * @return a {@link SQLQuery} object.
+         * @throws InvalidSettingsException if the query is not available due to invalid settings.
          */
-        SQLQuery getQuery(DBSession session);
+        SQLQuery getQuery(DBSession session) throws InvalidSettingsException;
     }
 
+    private static class DataPreviewResults {
+
+        private String m_query = null;
+
+        private String m_errorMessage = null;
+
+        private DataTable m_results = null;
+
+    }
+
+    private static final long serialVersionUID = 1L;
+
+    private static final String BUTTON_TEXT_EVALUATE = "Evaluate";
+
+    private static final String LABEL_PREVIEW = "Preview";
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBViewPreviewPanel.class);
+
+    private final PreviewQueryProvider m_queryStringProvider;
+
+    private static JLabel setBoldFont(final JLabel label) {
+        final Font originalFont = label.getFont();
+        label.setFont(originalFont.deriveFont(originalFont.getStyle() | Font.BOLD));
+        return label;
+    }
+
+    private static JPanel createOutcomePanel() {
+        final JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(new EmptyBorder(0, 5, 5, 5));
+        panel.setVisible(false);
+        return panel;
+    }
+
+    private static JTextArea wrapText(final String text) {
+        final JTextArea textArea = new JTextArea(text);
+        textArea.setEditable(false);
+        textArea.setLineWrap(true);
+        textArea.setOpaque(false);
+        return textArea;
+    }
+
+    private final JButton m_evalButton;
+
+    private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
+
+    private final BiConsumer<Event, DBViewPreviewPanel> m_onEvent;
+
+    private boolean m_open = false;
+
+    private final JPanel m_outcomePanel;
+
+    private final JLabel m_progressLabel;
+
+    private DBSession m_session;
+
+    private Font m_statementFont;
+
+    private final JPanel m_titlePanel;
+
     /**
-     * Sets the current session.
+     * A Constructor for {@link DBViewPreviewPanel}.
      *
-     * @param session the current session or <code>null</code>
+     * @param previewQueryProvider the provider of the query string.
+     * @param onEvent the action to be called when a preview event occurs.
      */
-    public void setDBSession(final DBSession session) {
-        m_session = session;
+    public DBViewPreviewPanel(final PreviewQueryProvider previewQueryProvider,
+        final BiConsumer<Event, DBViewPreviewPanel> onEvent) {
+        this(previewQueryProvider, onEvent, true);
     }
 
     /**
-     * Sets the external to KNIME mapping configuration supplier.
+     * A Constructor for {@link DBViewPreviewPanel}.
      *
-     * @param externalToKnimeSupplier the type mapping configuration supplier that contains the data type mapping rules
+     * @param previewQueryProvider provider for query String
+     * @param onEvent the action to be called when the preview panel is being shown. The {@code boolean} argument is
+     *            {@code true} when evaluation is initiated the first time, {@code false} afterwards.
+     * @param isDoubleBuffered is the underlying {@link JPanel} uses double buffer.
      */
-    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
-        m_externalToKnimeSupplier = externalToKnimeSupplier;
-    }
-
-    /**
-     * Called when preview panel is being shown.
-     */
-    public abstract void onPreviewShow();
-
-    private void initTitlePanel() {
-        m_evalButton.addActionListener(ev -> {
-            loadDataTable();
-            if (!m_opened) {
-                m_centerPanel.setVisible(true);
-                onPreviewShow();
-                m_opened = true;
-            }
-        });
-
-        m_progressLabel.setPreferredSize(new Dimension(200, 20));
-        m_progressLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        final JPanel titlePanel = new JPanel(new BorderLayout());
-        titlePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
-        titlePanel.add(new JLabel("Evaluate Statement"), BorderLayout.WEST);
-        titlePanel.add(m_progressLabel, BorderLayout.CENTER);
-        titlePanel.add(m_evalButton, BorderLayout.EAST);
-        add(titlePanel, BorderLayout.NORTH);
-    }
-
-    private static JPanel createErrorPanel(final String query, final String errorMessage) {
-        final JPanel errorPanel = new JPanel(new GridBagLayout());
-        final GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.gridy = 0;
-        c.weightx = 1;
-        c.weighty = 1;
-        c.ipadx = 1;
-        c.anchor = GridBagConstraints.LINE_START;
-        c.fill = GridBagConstraints.BOTH;
-        //errorPanel.setPreferredSize(new Dimension(700, 250));
-        //statement panel part
-        final JLabel stmtTitle = new JLabel("Parsed Statement");
-        final Font titleFont = stmtTitle.getFont().deriveFont(stmtTitle.getFont().getStyle() | Font.BOLD);
-        stmtTitle.setFont(titleFont);
-        errorPanel.add(stmtTitle, c);
-        c.gridy = 1;
-        c.weighty = 3;
-        final JLabel errorStatementLabel = new JLabel(wrapText(query));
-        errorStatementLabel.setPreferredSize(new Dimension(450, 100));
-        final JScrollPane stmtScrollPane = new JScrollPane(errorStatementLabel);
-        stmtScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        stmtScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        stmtScrollPane.setBorder(BorderFactory.createEmptyBorder());
-        stmtScrollPane.setPreferredSize(new Dimension(450, 250));
-        errorPanel.add(stmtScrollPane, c);
-
-        //error message part
-        final JLabel errMessageTitle = new JLabel("Error Message");
-        errMessageTitle.setFont(titleFont);
-        final JLabel errMessageLabel = new JLabel(wrapText(errorMessage));
-        errMessageLabel.setForeground(Color.RED);
-        errMessageLabel.setPreferredSize(new Dimension(450, 100));
-        final JPanel errMessageLabelPanel = new JPanel(new BorderLayout());
-        errMessageLabelPanel.add(errMessageLabel, BorderLayout.CENTER);
-        errMessageLabelPanel.setPreferredSize(new Dimension(450, 250));
-        c.gridy = 0;
-        c.gridx = 1;
-        c.weighty = 1;
-        errorPanel.add(errMessageTitle, c);
-        final JScrollPane errScrollPane = new JScrollPane(errMessageLabel);
-        errScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        errScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        errScrollPane.setBorder(BorderFactory.createEmptyBorder());
-        errScrollPane.setPreferredSize(new Dimension(450, 250));
-        c.gridy = 1;
-        c.weighty = 3;
-        errorPanel.add(errScrollPane, c);
-        return errorPanel;
-    }
-
-    private static JPanel createEvalPanel() {
-        final JPanel evalPanel = new JPanel(new BorderLayout());
-        evalPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
-        //evalPanel.setPreferredSize(new Dimension(700, 100));
-        evalPanel.setVisible(false);
-        return evalPanel;
+    public DBViewPreviewPanel(final PreviewQueryProvider previewQueryProvider,
+        final BiConsumer<Event, DBViewPreviewPanel> onEvent, final boolean isDoubleBuffered) {
+        super(isDoubleBuffered);
+        setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
+        m_queryStringProvider = previewQueryProvider;
+        m_progressLabel = new JLabel(LABEL_PREVIEW);
+        m_evalButton = new JButton(BUTTON_TEXT_EVALUATE);
+        m_evalButton.setToolTipText(BUTTON_TEXT_EVALUATE);
+        m_titlePanel = createTitlePanel();
+        add(m_titlePanel);
+        m_outcomePanel = createOutcomePanel();
+        add(m_outcomePanel);
+        m_onEvent = onEvent;
     }
 
     /**
@@ -269,17 +239,153 @@ public abstract class DBViewPreviewPanel extends JPanel {
      */
     public void enableEvaluation() {
         m_evalButton.setEnabled(true);
-        m_evalButton.setToolTipText(EVALUATE_BUTTON_LABEL);
+        m_evalButton.setToolTipText(BUTTON_TEXT_EVALUATE);
     }
 
-    private static String wrapText(final String text) {
-        return String.format("<html><p>%s</p><html>", text);
+    @Override
+    public Dimension getMaximumSize() {
+        return new Dimension(super.getMaximumSize().width, getPreferredSize().height);
+    }
+
+    @Override
+    public Dimension getMinimumSize() {
+        return m_titlePanel.getMinimumSize();
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return m_open ? super.getPreferredSize() : getMinimumSize();
+    }
+
+    /**
+     * Initializes this preview panel with the current session and {@link DataTypeMappingConfiguration}.
+     *
+     * @param session the current session or {@code null}.
+     * @param externalToKnimeSupplier the type mapping configuration supplier that contains the data type mapping rules.
+     */
+    public void initialize(final DBSession session,
+        final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_session = session;
+        m_externalToKnimeSupplier = externalToKnimeSupplier;
+        final JPanel outcomePanel = m_outcomePanel;
+        outcomePanel.removeAll();
+        outcomePanel.setVisible(false);
+        m_progressLabel.setText(LABEL_PREVIEW);
+        m_open = false;
+        final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
+        if (eventConsumer != null) {
+            eventConsumer.accept(Event.CLOSED, this);
+        }
+    }
+
+    /**
+     * Sets the font of displayed erroneous statements.
+     *
+     * @param font the new font of erroneous statements.
+     * @throws NullPointerException if {@code font} is {@code null}.
+     */
+    public void setStatementFont(final Font font) {
+        m_statementFont = Objects.requireNonNull(font, "font");
+    }
+
+    /**
+     * Gets whether this preview panel is open.
+     *
+     * @return {@code true} iff this preview panel is open.
+     */
+    public boolean isOpen() {
+        return m_open;
+    }
+
+    private JPanel createErrorPanel(final String query, final String errorMessage) {
+        final boolean validStatement = !StringUtils.isBlank(query);
+        final JPanel errorPanel = new JPanel(new GridLayout(1, validStatement ? 2 : 1, 5, 0));
+        if (validStatement) {
+            // Statement panel
+            final JPanel statementPanel = new JPanel(new BorderLayout());
+            statementPanel.add(setBoldFont(new JLabel("Parsed Statement")), BorderLayout.NORTH);
+            final JTextArea statementTextArea = wrapText(query);
+            final Font statementFont = m_statementFont;
+            if (statementFont != null) {
+                statementTextArea.setFont(statementFont);
+            }
+            statementPanel.add(new JScrollPane(statementTextArea), BorderLayout.CENTER);
+            errorPanel.add(statementPanel);
+        }
+
+        // Error message
+        final JPanel messagePanel = new JPanel(new BorderLayout());
+        final JLabel messageLabel = new JLabel("Error Message");
+        final Font labelFont = messageLabel.getFont();
+        messagePanel.add(setBoldFont(messageLabel), BorderLayout.NORTH);
+        final JTextArea messageTextArea = wrapText(errorMessage);
+        messageTextArea.setFont(labelFont);
+        messageTextArea.setForeground(Color.RED);
+        messagePanel.add(new JScrollPane(messageTextArea), BorderLayout.CENTER);
+        errorPanel.add(messagePanel);
+        return errorPanel;
+    }
+
+    private JPanel createTitlePanel() {
+        m_evalButton.addActionListener(event -> {
+            loadDataTable();
+            final boolean opening = !m_open;
+            if (opening) {
+                m_outcomePanel.setVisible(true);
+                m_open = true;
+            }
+            final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
+            if (eventConsumer != null) {
+                eventConsumer.accept(opening ? Event.OPENED : Event.UPDATED, this);
+            }
+        });
+
+        m_progressLabel.setPreferredSize(new Dimension(200, 20));
+        final JPanel titlePanel = new JPanel(new BorderLayout()) {
+            private static final long serialVersionUID = -1705087786473546054L;
+
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(super.getMaximumSize().width, getPreferredSize().height);
+            }
+        };
+        titlePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+        titlePanel.add(m_progressLabel, BorderLayout.WEST);
+        titlePanel.add(m_evalButton, BorderLayout.EAST);
+        return titlePanel;
+    }
+
+    private DataPreviewResults getDataTable(final int cacheNoRows) throws Exception {
+        final DataPreviewResults results = new DataPreviewResults();
+        try {
+            final SQLQuery limitQuery = m_session.getDialect().dataManipulation()
+                .createLimitQuery(m_queryStringProvider.getQuery(m_session), cacheNoRows);
+            try {
+                final DBReader reader = m_session.getAgent(DBReader.class);
+                final ReaderFunction<DataTable> function = rowOutput -> {
+                    final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
+                    long counter = 0;
+                    while (rowOutput.hasNext() && counter < cacheNoRows) {
+                        container.addRowToTable(rowOutput.next());
+                        counter++;
+                    }
+                    container.close();
+                    return container.getTable();
+                };
+                results.m_results =
+                    reader.read(function, new ExecutionMonitor(), limitQuery, m_externalToKnimeSupplier.get());
+            } catch (final SQLException e) {
+                results.m_query = limitQuery.getQuery();
+                results.m_errorMessage = e.getMessage();
+            }
+        } catch (final InvalidSettingsException e) {
+            results.m_errorMessage = e.getMessage();
+        }
+        return results;
     }
 
     private void loadDataTable() {
-        m_progressLabel.setText("Fetching 10 rows from database...");
-        m_progressLabel.revalidate();
-        m_progressLabel.repaint();
+        m_progressLabel.setText("Fetching 10 rows from the database...");
         new SwingWorkerWithContext<DataPreviewResults, Void>() {
 
             @Override
@@ -295,24 +401,22 @@ public abstract class DBViewPreviewPanel extends JPanel {
                 } catch (ExecutionException | InterruptedException e) {
                     LOGGER.warn("Error during fetching data from database, reason: " + e.getMessage(), e);
                     results = new DataPreviewResults();
-                    results.m_query = m_queryStringProvider.getQuery(m_session).getQuery();
+                    try {
+                        results.m_query = m_queryStringProvider.getQuery(m_session).getQuery();
+                    } catch (final InvalidSettingsException settingsException) {
+                        LOGGER.warn("Settings error during query creation: " + settingsException.getMessage(),
+                            settingsException);
+                    }
                     results.m_errorMessage = "Error during fetching data from database";
                 }
+                final JPanel outcomePanel = m_outcomePanel;
                 if (results.m_results == null) {
-                    m_centerPanel.removeAll();
-                    m_centerPanel.add(createErrorPanel(results.m_query, results.m_errorMessage), BorderLayout.CENTER);
-                    // m_centerPanel.setPreferredSize(new Dimension(700, 130));
-                    m_centerPanel.revalidate();
-                    m_centerPanel.repaint();
+                    outcomePanel.removeAll();
+                    outcomePanel.add(createErrorPanel(results.m_query, results.m_errorMessage), BorderLayout.CENTER);
+                    m_progressLabel.setText("Preview error:");
                 } else {
-                    @SuppressWarnings("serial")
-                    final TableView tableView = new TableView(results.m_results) {
-                        @Override
-                        public String getName() {
-                            return "Query Preview";
-                        }
-                    };
-
+                    final TableView tableView = new TableView(results.m_results);
+                    tableView.setName("Query Preview");
                     tableView.setWrapColumnHeader(CorePlugin.getInstance().isWrapColumnHeaderInTableViews());
                     tableView.getContentModel().setSortingAllowed(true);
                     tableView.registerNavigationActions();
@@ -322,54 +426,13 @@ public abstract class DBViewPreviewPanel extends JPanel {
                     tableView.setHorizontalScrollBar(new JScrollBar(Adjustable.HORIZONTAL));
                     tableView.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
                     tableView.setBorder(BorderFactory.createLineBorder(Color.BLACK, 1));
-                    m_centerPanel.removeAll();
-                    m_centerPanel.add(tableView, BorderLayout.CENTER);
-                    m_centerPanel.setName(tableView.getName());
-                    m_centerPanel.revalidate();
-                    m_centerPanel.updateUI();
+                    outcomePanel.removeAll();
+                    outcomePanel.add(tableView, BorderLayout.CENTER);
+                    m_progressLabel.setText("Preview results:");
                 }
-                m_progressLabel.setText("Done");
-                m_progressLabel.revalidate();
-                m_progressLabel.repaint();
             }
 
         }.execute();
-    }
-
-    private DataPreviewResults getDataTable(final int cacheNoRows) throws Exception {
-        final DataPreviewResults res = new DataPreviewResults();
-        final SQLQuery limitQuery = m_session.getDialect().dataManipulation()
-            .createLimitQuery(m_queryStringProvider.getQuery(m_session), cacheNoRows);
-        try {
-            final DBReader reader = m_session.getAgent(DBReader.class);
-            final ReaderFunction<DataTable> function = rowOutput -> {
-                final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
-
-                long counter = 0;
-                while (rowOutput.hasNext() && counter < cacheNoRows) {
-                    container.addRowToTable(rowOutput.next());
-                    counter++;
-                }
-                container.close();
-
-                return container.getTable();
-            };
-
-            res.m_results = reader.read(function, new ExecutionMonitor(), limitQuery, m_externalToKnimeSupplier.get());
-        } catch (SQLException e) {
-            res.m_query = limitQuery.getQuery();
-            res.m_errorMessage = e.getMessage();
-        }
-        return res;
-    }
-
-    private static class DataPreviewResults {
-
-        private String m_query = null;
-
-        private String m_errorMessage = null;
-
-        private DataTable m_results = null;
     }
 
 }

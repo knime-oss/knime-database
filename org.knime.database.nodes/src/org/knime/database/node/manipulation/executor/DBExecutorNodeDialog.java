@@ -65,11 +65,14 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Dialog class for database sql executor node.
@@ -147,8 +150,19 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
             m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
 
             if (sessionSpec != null) {
-                updateUIToolVariablesFromSession(sessionSpec);
-                m_sqlEditor.setDBSession(sessionSpec.getDBSession(), sessionSpec.getExternalToKnimeTypeMapping());
+                try {
+                    updateUIToolVariablesFromSession(sessionSpec);
+                } catch (final InvalidSettingsException exception) {
+                    throw new NotConfigurableException(exception.getMessage(), exception);
+                }
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
+                try {
+                    m_sqlEditor.setDBSession(sessionSpec.getDBSession(), sessionSpec.getExternalToKnimeTypeMapping()
+                        .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+                } catch (final InvalidSettingsException exception) {
+                    throw new NotConfigurableException(exception.getMessage(), exception);
+                }
             } else {
                 updateUIToolVariablesToNull();
             }
@@ -174,12 +188,14 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
     }
 
     private void updateUIToolVariablesFromSession(final DBSessionPortObjectSpec sessionPortObjectSpec)
-        throws SQLException {
+        throws InvalidSettingsException, SQLException {
         final DBSession session = sessionPortObjectSpec.getDBSession();
 
         m_toolFrame.setSQLDialect(session.getDialect());
-        m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class),
-            sessionPortObjectSpec.getExternalToKnimeTypeMapping());
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class), sessionPortObjectSpec
+            .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
         m_toolFrame.updateMetadataBrowserUI();
 
         m_completionResolver.setDBSession(session);

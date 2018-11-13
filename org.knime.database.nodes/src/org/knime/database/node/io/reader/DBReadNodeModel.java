@@ -71,11 +71,14 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * The {@code NodeModel} for the database reader node.
@@ -99,8 +102,11 @@ public class DBReadNodeModel extends DBNodeModel {
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
         final DBTableSpec tableSpec = dbPortSpec.getData().getDBTableSpec();
-        final ProductionPath[] productionPaths =
-                dbPortSpec.getExternalToKnimeTypeMapping().getProductionPathsFor(tableSpec.toExternalDataTableSpec());
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
+        final ProductionPath[] productionPaths = dbPortSpec.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
+            .getProductionPathsFor(tableSpec.toExternalDataTableSpec());
         m_dataTableSpec = DBMetaDataHelper.createKNIMETableSpec(tableSpec, productionPaths);
 
         return new PortObjectSpec[]{m_dataTableSpec};
@@ -144,8 +150,11 @@ public class DBReadNodeModel extends DBNodeModel {
 
                 final DBSession session = dbDataPortObject.getDBSession();
 
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
                 session.getAgent(DBReader.class).read(function, exec, dbDataPortObject.getData().getQuery(),
-                    dbDataPortObject.getExternalToKnimeTypeMapping());
+                    dbDataPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
+                        DataTypeMappingDirection.EXTERNAL_TO_KNIME));
 
                 rowOutput.close();
             }

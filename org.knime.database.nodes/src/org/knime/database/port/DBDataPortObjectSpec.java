@@ -49,7 +49,6 @@
 package org.knime.database.port;
 
 import java.io.IOException;
-import java.sql.SQLType;
 import java.util.Objects;
 
 import javax.swing.JComponent;
@@ -69,7 +68,7 @@ import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * {@link PortObjectSpec} implementation that contains {@link DBSessionInformation} to connect to a database and a
@@ -106,9 +105,8 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
      * @throws InvalidSettingsException if settings are invalid
      */
     public static DBDataPortObjectSpec create(final DBSessionID sessionID,
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBDataObjectSupplier dataSupplier)
-        throws InvalidSettingsException {
+        final DataTypeMappingConfigurationData knimeToExternal, final DataTypeMappingConfigurationData externalToKnime,
+        final DBDataObjectSupplier dataSupplier) throws InvalidSettingsException {
         Objects.requireNonNull(dataSupplier, "dataSupplier");
 
         final DBSession session = DBSessionCache.getInstance().find(sessionID);
@@ -225,8 +223,8 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param data the {@linkplain DBDataObject database object}
      */
-    DBDataPortObjectSpec(final DBSessionID sessionID, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBDataObject data) {
+    DBDataPortObjectSpec(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime, final DBDataObject data) {
         super(sessionID, knimeToExternal, externalToKnime);
         m_data = Objects.requireNonNull(data, "data");
     }

@@ -24,8 +24,9 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
-import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING;
-import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING;
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING_DATA;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING_DATA;
+import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
 import java.io.File;
@@ -38,7 +39,6 @@ import java.lang.reflect.Constructor;
 import java.nio.file.Files;
 import java.sql.JDBCType;
 import java.sql.SQLException;
-import java.sql.SQLType;
 
 import org.apache.commons.io.FileUtils;
 import org.junit.After;
@@ -49,15 +49,18 @@ import org.knime.core.data.def.IntCell;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.DBDataObject;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 @SuppressWarnings("javadoc")
 public class DBPortSerializerTest {
 
     private static final DBSessionPortObjectSpec SESSION_PORT_OBJECT_SPEC =
-        new DBSessionPortObjectSpec(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING, EXTERNAL_TO_KNIME_MAPPING);
+        new DBSessionPortObjectSpec(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA);
 
     private File m_portFile;
 
@@ -108,13 +111,17 @@ public class DBPortSerializerTest {
 
         assertThat(portObject.getSessionID(), equalTo(TEST_SESSION_ID));
 
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal = portObject.getKnimeToExternalTypeMapping();
+        final DataTypeMappingConfigurationData knimeToExternal = portObject.getKnimeToExternalTypeMapping();
         assertThat(knimeToExternal, notNullValue());
-        assertThat(knimeToExternal.getTypeRules(), not(empty()));
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(TEST_DB_TYPE);
+        assertThat(knimeToExternal.resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL).getTypeRules(),
+            not(empty()));
 
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = portObject.getExternalToKnimeTypeMapping();
+        final DataTypeMappingConfigurationData externalToKnime = portObject.getExternalToKnimeTypeMapping();
         assertThat(externalToKnime, notNullValue());
-        assertThat(externalToKnime.getTypeRules(), not(empty()));
+        assertThat(externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME).getTypeRules(),
+            not(empty()));
     }
 
     @Test
@@ -154,13 +161,17 @@ public class DBPortSerializerTest {
 
         assertThat(portObject.getSessionID(), equalTo(TEST_SESSION_ID));
 
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal = portObject.getKnimeToExternalTypeMapping();
+        final DataTypeMappingConfigurationData knimeToExternal = portObject.getKnimeToExternalTypeMapping();
         assertThat(knimeToExternal, notNullValue());
-        assertThat(knimeToExternal.getTypeRules(), not(empty()));
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(TEST_DB_TYPE);
+        assertThat(knimeToExternal.resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL).getTypeRules(),
+            not(empty()));
 
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = portObject.getExternalToKnimeTypeMapping();
+        final DataTypeMappingConfigurationData externalToKnime = portObject.getExternalToKnimeTypeMapping();
         assertThat(externalToKnime, notNullValue());
-        assertThat(externalToKnime.getTypeRules(), not(empty()));
+        assertThat(externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME).getTypeRules(),
+            not(empty()));
 
         final DBDataObject dataObject = portObject.getData();
         assertThat(dataObject, notNullValue());

@@ -58,8 +58,11 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.pmml.PMMLPortObject;
 import org.knime.database.DBDataObject;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;
 import org.knime.database.port.DBDataPortObject;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database apply-binner node.
@@ -87,8 +90,10 @@ public final class DBBinnerApplyNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBDataPortObject dbSpec = (DBDataPortObject)inData[1];
 
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSpec.getDBSession().getDBType());
         final DBDataObject newData = createDBDataObject(exec, dbSpec.getDBSession(), dbSpec.getData(), pmmlPortObject,
-            dbSpec.getExternalToKnimeTypeMapping());
+            dbSpec.getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
 
         return new PortObject[]{new DBDataPortObject(dbSpec, newData)};
     }

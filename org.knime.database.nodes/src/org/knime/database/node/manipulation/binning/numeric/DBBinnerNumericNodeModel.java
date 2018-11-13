@@ -69,11 +69,14 @@ import org.knime.core.util.binning.numeric.Bin;
 import org.knime.core.util.binning.numeric.DBNumericBinnerConfig;
 import org.knime.core.util.binning.numeric.PMMLBinningTranslator;
 import org.knime.database.DBDataObject;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database numeric-binner node.
@@ -108,9 +111,11 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
             AutoBinnerUtility.createNewDataTableSpec(data.getKNIMETableSpec(), m_config.getColumnToAppended());
         final PMMLPortObject outPMMLPortObject = createPMMLPortObject(data.getKNIMETableSpec(), outDataTableSpec);
 
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(dbPortSpec,
-            () -> createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject,
-                dbPortSpec.getExternalToKnimeTypeMapping()));
+            () -> createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject, dbPortSpec
+                .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
 
         return new PortObjectSpec[]{newDataSpec, outPMMLPortObject.getSpec()};
     }
@@ -128,8 +133,10 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
         final DataTableSpec outDataTableSpec =
             AutoBinnerUtility.createNewDataTableSpec(data.getKNIMETableSpec(), m_config.getColumnToAppended());
         final PMMLPortObject outPMMLPortObject = createPMMLPortObject(data.getKNIMETableSpec(), outDataTableSpec);
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         final DBDataObject newData = createDBDataObject(new ExecutionMonitor(), session, data, outPMMLPortObject,
-            dbSpec.getExternalToKnimeTypeMapping());
+            dbSpec.getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
 
         return new PortObject[]{new DBDataPortObject(dbSpec, newData), outPMMLPortObject};
     }

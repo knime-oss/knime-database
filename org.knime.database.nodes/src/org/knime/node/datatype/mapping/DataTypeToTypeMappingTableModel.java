@@ -56,7 +56,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.function.Supplier;
 
 import javax.swing.table.TableModel;
 
@@ -67,6 +67,7 @@ import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingService;
 
 /**
  * {@link TableModel} implementation for tables that contain data-type-to-data-type mappings.
@@ -82,9 +83,11 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
      * Constructs a {@link DataTypeToTypeMappingTableModel}.
      *
      * @param settingsModel the model of the data type mapping settings.
+     * @param mappingServiceSupplier a function that returns a data type mapping service.
      */
-    public DataTypeToTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel) {
-        super(Objects.requireNonNull(settingsModel, "settingsModel"),
+    public DataTypeToTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel,
+        final Supplier<DataTypeMappingService<X, ?, ?>> mappingServiceSupplier) {
+        super(Objects.requireNonNull(settingsModel, "settingsModel"), mappingServiceSupplier,
             settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME
                 ? settingsModel.getExternalTypeColumnName() : COLUMN_NAME_KNIME_TYPE,
             COLUMN_NAME_MAPPING);
@@ -92,15 +95,9 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
 
     @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
-
         final DataTypeMappingTableRowType rowType = getRowType(rowIndex);
-
-        if (columnIndex == 0
-            && (rowType == DataTypeMappingTableRowType.INPUT || rowType == DataTypeMappingTableRowType.CHANGED)) {
-            return false;
-        }
-
-        return super.isCellEditable(rowIndex, columnIndex);
+        return (columnIndex != 0 || rowType == DataTypeMappingTableRowType.NEW)
+            && super.isCellEditable(rowIndex, columnIndex);
     }
 
     @Override
@@ -126,83 +123,6 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 addRow(t, DataTypeMappingTableRowType.NEW);
             }
         });
-
-    }
-
-    @Override
-    protected void resetRowValue(final DataTypeMappingTableRowModel row) throws InvalidSettingsException {
-
-        final List<DataTypeMappingConfiguration<X>.Rule> rules = getInputDataTypeMappingConfiguration().getTypeRules();
-
-        if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-            final ProductionPath productionPath = findProductionPath(row);
-            final DataTypeMappingConfiguration<X>.Rule rule =
-                getInputDataTypeMappingConfiguration().new Rule(productionPath);
-
-            final DataTypeMappingConfiguration<X>.Rule inputRule =
-                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
-
-            row.setValueAt(new ProductionPathCellValue(inputRule.getProductionPath()), 1);
-        } else {
-            final DataType knimeType = findKnimeType(row);
-            final ConsumptionPath consumptionPath = findConsumptionPath(row);
-
-            final DataTypeMappingConfiguration<X>.Rule rule =
-                getInputDataTypeMappingConfiguration().new Rule(knimeType, consumptionPath);
-
-            final DataTypeMappingConfiguration<X>.Rule inputRule =
-                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
-
-            row.setValueAt(new ConsumptionPathCellValue(inputRule.getConsumptionPath()), 1);
-        }
-
-    }
-
-    @Override
-    protected void changeRowStatus(final DataTypeMappingTableRowModel row) throws InvalidSettingsException {
-
-        if (DataTypeMappingTableRowType.NEW != row.getRowType()) {
-            final List<DataTypeMappingConfiguration<X>.Rule> rules =
-                getInputDataTypeMappingConfiguration().getTypeRules();
-
-            if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-                final ProductionPath productionPath = findProductionPath(row);
-                final DataTypeMappingConfiguration<X>.Rule rule =
-                    getInputDataTypeMappingConfiguration().new Rule(productionPath);
-
-                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
-                    rules.stream().filter(r -> r.equals(rule)).findFirst();
-
-                if (inputRule.isPresent()) {
-                    final ProductionPath inputProductionPath = inputRule.get().getProductionPath();
-                    if (inputProductionPath.equals(rule.getProductionPath())) {
-                        row.setRowType(DataTypeMappingTableRowType.INPUT);
-                    } else {
-                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
-                    }
-                }
-            } else {
-                final DataType knimeType = findKnimeType(row);
-                final ConsumptionPath consumptionPath = findConsumptionPath(row);
-
-                final DataTypeMappingConfiguration<X>.Rule rule =
-                    getInputDataTypeMappingConfiguration().new Rule(knimeType, consumptionPath);
-
-                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
-                    rules.stream().filter(r -> r.equals(rule)).findFirst();
-
-                if (inputRule.isPresent()) {
-                    final DataType inputKnimeType = inputRule.get().getKnimeType();
-                    final ConsumptionPath inputConsumptionPath = inputRule.get().getConsumptionPath();
-                    if (inputKnimeType.equals(rule.getKnimeType())
-                        && inputConsumptionPath.equals(rule.getConsumptionPath())) {
-                        row.setRowType(DataTypeMappingTableRowType.INPUT);
-                    } else {
-                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
-                    }
-                }
-            }
-        }
     }
 
     @Override
@@ -218,44 +138,6 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
         }
     }
 
-    private ProductionPath findProductionPath(final DataTypeMappingTableRowModel row) throws InvalidSettingsException {
-        final String externalTypeValue = (String)row.getValueAt(0);
-        if (StringUtils.isBlank(externalTypeValue)) {
-            throw new InvalidSettingsException(getColumnName(0) + " must not be empty.");
-        }
-        final ProductionPathCellValue cellValue = (ProductionPathCellValue)row.getValueAt(1);
-        if (cellValue == ProductionPathCellValue.EMPTY) {
-            throw new InvalidSettingsException(getColumnName(1) + " must not be empty.");
-        }
-        final ProductionPath productionPath = cellValue.getProductionPath();
-        if (productionPath == null) {
-            throw new InvalidSettingsException(getColumnName(1) + " contains invalid value.");
-        }
-        return productionPath;
-    }
-
-    private DataType findKnimeType(final DataTypeMappingTableRowModel row) throws InvalidSettingsException {
-        final DataTypeCellValue dataTypeValue = (DataTypeCellValue)row.getValueAt(0);
-        if (dataTypeValue == DataTypeCellValue.EMPTY) {
-            throw new InvalidSettingsException(getColumnName(0) + " must not be empty.");
-        }
-        final DataType knimeType = dataTypeValue.getDataType();
-        return knimeType;
-    }
-
-    private ConsumptionPath findConsumptionPath(final DataTypeMappingTableRowModel row)
-        throws InvalidSettingsException {
-        final ConsumptionPathCellValue cellValue = (ConsumptionPathCellValue)row.getValueAt(1);
-        if (cellValue == ConsumptionPathCellValue.EMPTY) {
-            throw new InvalidSettingsException(getColumnName(1) + " must not be empty.");
-        }
-        final ConsumptionPath consumptionPath = cellValue.getConsumptionPath();
-        if (consumptionPath == null) {
-            throw new InvalidSettingsException(getColumnName(1) + " contains invalid value.");
-        }
-        return consumptionPath;
-    }
-
     @Override
     DataTypeMappingTableRowModel createRow(final DataTypeMappingTableRowType rowType,
         final DataTypeMappingConfiguration<X>.Rule rule) {
@@ -263,9 +145,70 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
             ? createExternalToKnimeRow(rowType, rule) : createKnimeToExternalRow(rowType, rule);
     }
 
+    @Override
+    void resetRowValue(final DataTypeMappingTableRowModel row) {
+        final List<DataTypeMappingConfiguration<X>.Rule> rules = getInputDataTypeMappingConfiguration().getTypeRules();
+        if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            final ProductionPath productionPath = findProductionPath(row);
+            final DataTypeMappingConfiguration<X>.Rule rule =
+                getInputDataTypeMappingConfiguration().new Rule(productionPath);
+            final DataTypeMappingConfiguration<X>.Rule inputRule =
+                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
+            row.setValueAt(new ProductionPathCellValue(inputRule.getProductionPath()), 1);
+        } else {
+            final DataType knimeType = findKnimeType(row);
+            final ConsumptionPath consumptionPath = findConsumptionPath(row);
+            final DataTypeMappingConfiguration<X>.Rule rule =
+                getInputDataTypeMappingConfiguration().new Rule(knimeType, consumptionPath);
+            final DataTypeMappingConfiguration<X>.Rule inputRule =
+                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
+            row.setValueAt(new ConsumptionPathCellValue(inputRule.getConsumptionPath()), 1);
+        }
+    }
+
+    @Override
+    void updateRowStatus(final DataTypeMappingTableRowModel row) {
+        if (DataTypeMappingTableRowType.NEW != row.getRowType()) {
+            final List<DataTypeMappingConfiguration<X>.Rule> rules =
+                getInputDataTypeMappingConfiguration().getTypeRules();
+            if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+                final ProductionPath productionPath = findProductionPath(row);
+                final DataTypeMappingConfiguration<X>.Rule rule =
+                    getInputDataTypeMappingConfiguration().new Rule(productionPath);
+                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
+                    rules.stream().filter(r -> r.equals(rule)).findFirst();
+                if (inputRule.isPresent()) {
+                    final ProductionPath inputProductionPath = inputRule.get().getProductionPath();
+                    if (inputProductionPath.equals(rule.getProductionPath())) {
+                        row.setRowType(DataTypeMappingTableRowType.INPUT);
+                    } else {
+                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
+                    }
+                }
+            } else {
+                final DataType knimeType = findKnimeType(row);
+                final ConsumptionPath consumptionPath = findConsumptionPath(row);
+                final DataTypeMappingConfiguration<X>.Rule rule =
+                    getInputDataTypeMappingConfiguration().new Rule(knimeType, consumptionPath);
+                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
+                    rules.stream().filter(r -> r.equals(rule)).findFirst();
+                if (inputRule.isPresent()) {
+                    final DataType inputKnimeType = inputRule.get().getKnimeType();
+                    final ConsumptionPath inputConsumptionPath = inputRule.get().getConsumptionPath();
+                    if (inputKnimeType.equals(rule.getKnimeType())
+                        && inputConsumptionPath.equals(rule.getConsumptionPath())) {
+                        row.setRowType(DataTypeMappingTableRowType.INPUT);
+                    } else {
+                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
+                    }
+                }
+            }
+        }
+    }
+
     private DataTypeMappingTableRowModel createExternalToKnimeRow(final DataTypeMappingTableRowType rowType,
         final DataTypeMappingConfiguration<X>.Rule rule) {
-        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
+        final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
         final DataTypeMappingTableRowModel row =
             new DataTypeMappingTableRowModel(rowType, new DataTypeMappingTableCellModel<String>(String.class) {
                 private static final long serialVersionUID = 0L;
@@ -277,8 +220,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
                     final Collection<Object> valuesAlreadyPresent =
                         columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
-                    final Collection<X> sourceTypes =
-                        settingsModel.getDataTypeMappingService().getExternalSourceTypes();
+                    final Collection<X> sourceTypes = mappingService.getExternalSourceTypes();
                     // Space is left for the empty or erroneous current value.
                     final List<String> values = new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
                     final String currentValue = getValue();
@@ -287,7 +229,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         values.add("");
                     }
                     for (final X sourceType : sourceTypes) {
-                        final String value = settingsModel.convertExternalTypeToString(sourceType);
+                        final String value = mappingService.convertExternalTypeToString(sourceType);
                         if (!valuesAlreadyPresent.contains(value)) {
                             if (Objects.equals(currentValue, value)) {
                                 found = true;
@@ -324,9 +266,8 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     if (StringUtils.isBlank(sourceTypeName)) {
                         return Collections.emptyList();
                     }
-                    final X sourceType = settingsModel.convertStringToExternalType(sourceTypeName);
-                    final Collection<ProductionPath> productionPaths =
-                        settingsModel.getDataTypeMappingService().getProductionPathsFor(sourceType);
+                    final X sourceType = mappingService.convertStringToExternalType(sourceTypeName);
+                    final Collection<ProductionPath> productionPaths = mappingService.getProductionPathsFor(sourceType);
                     // Space is left for the empty or erroneous current value.
                     final List<ProductionPathCellValue> values = new ArrayList<>(productionPaths.size() + 1);
                     final ProductionPathCellValue currentValue = getValue();
@@ -353,7 +294,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
         } else {
             final X externalType = rule.getExternalType();
             if (externalType != null) {
-                row.setValueAt(settingsModel.convertExternalTypeToString(externalType), 0);
+                row.setValueAt(mappingService.convertExternalTypeToString(externalType), 0);
             }
             final ProductionPath productionPath = rule.getProductionPath();
             if (productionPath == null) {
@@ -375,7 +316,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
 
     private DataTypeMappingTableRowModel createKnimeToExternalRow(final DataTypeMappingTableRowType rowType,
         final DataTypeMappingConfiguration<X>.Rule rule) {
-        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
+        final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
         final DataTypeMappingTableRowModel row = new DataTypeMappingTableRowModel(rowType,
             new DataTypeMappingTableCellModel<DataTypeCellValue>(DataTypeCellValue.class) {
                 private static final long serialVersionUID = 0L;
@@ -387,8 +328,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
                     final Collection<Object> valuesAlreadyPresent =
                         columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
-                    final Collection<DataType> sourceTypes =
-                        settingsModel.getDataTypeMappingService().getKnimeSourceTypes();
+                    final Collection<DataType> sourceTypes = mappingService.getKnimeSourceTypes();
                     // Space is left for the empty or erroneous current value.
                     final List<DataTypeCellValue> values =
                         new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
@@ -446,7 +386,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         }
                     }
                     final Collection<ConsumptionPath> consumptionPaths =
-                        settingsModel.getDataTypeMappingService().getConsumptionPathsFor(sourceType);
+                        mappingService.getConsumptionPathsFor(sourceType);
                     // Space is left for the empty or erroneous current value.
                     final List<ConsumptionPathCellValue> values = new ArrayList<>(consumptionPaths.size() + 1);
                     boolean found = currentValue == ConsumptionPathCellValue.EMPTY;
@@ -481,7 +421,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 } else {
                     final Class<?> intermediateType = rule.getIntermediateType();
                     final String text = "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName())
-                        + " \u2192 " + settingsModel.convertExternalTypeToString(externalType);
+                        + " \u2192 " + mappingService.convertExternalTypeToString(externalType);
                     row.setValueAt(new ConsumptionPathCellValue(text), 1);
                 }
             } else {
@@ -491,13 +431,50 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
         return row;
     }
 
+    private ConsumptionPath findConsumptionPath(final DataTypeMappingTableRowModel row) {
+        final ConsumptionPathCellValue cellValue = (ConsumptionPathCellValue)row.getValueAt(1);
+        if (cellValue == ConsumptionPathCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(1) + " must not be empty.");
+        }
+        final ConsumptionPath consumptionPath = cellValue.getConsumptionPath();
+        if (consumptionPath == null) {
+            throw new IllegalStateException(getColumnName(1) + " contains invalid value.");
+        }
+        return consumptionPath;
+    }
+
+    private DataType findKnimeType(final DataTypeMappingTableRowModel row) {
+        final DataTypeCellValue dataTypeValue = (DataTypeCellValue)row.getValueAt(0);
+        if (dataTypeValue == DataTypeCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(0) + " must not be empty.");
+        }
+        final DataType knimeType = dataTypeValue.getDataType();
+        return knimeType;
+    }
+
+    private ProductionPath findProductionPath(final DataTypeMappingTableRowModel row) {
+        final String externalTypeValue = (String)row.getValueAt(0);
+        if (StringUtils.isBlank(externalTypeValue)) {
+            throw new IllegalStateException(getColumnName(0) + " must not be empty.");
+        }
+        final ProductionPathCellValue cellValue = (ProductionPathCellValue)row.getValueAt(1);
+        if (cellValue == ProductionPathCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(1) + " must not be empty.");
+        }
+        final ProductionPath productionPath = cellValue.getProductionPath();
+        if (productionPath == null) {
+            throw new IllegalStateException(getColumnName(1) + " contains invalid value.");
+        }
+        return productionPath;
+    }
+
     @Override
-    protected void validateDuplications(final List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException {
-
-        final Set<String> distinctKeys = rows.stream().map(r -> r.getValueAt(0).toString()).collect(Collectors.toSet());
-
-        if (distinctKeys.size() < rows.size()) {
-            throw new InvalidSettingsException("Table has key duplications.");
+    void validateDuplications(final List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException {
+        final Set<String> keys = new HashSet<>(rows.size());
+        for (final DataTypeMappingTableRowModel row : rows) {
+            if (!keys.add(String.valueOf(row.getValueAt(0)))) {
+                throw new InvalidSettingsException("There are duplicated data type to type mapping keys.");
+            }
         }
     }
 

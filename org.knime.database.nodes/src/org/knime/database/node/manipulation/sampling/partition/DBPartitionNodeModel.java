@@ -63,6 +63,8 @@ import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.DBSamplingParameters;
 import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.manipulation.sampling.DBSampleNodeConfig;
@@ -73,6 +75,7 @@ import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database partition node.
@@ -137,7 +140,10 @@ final class DBPartitionNodeModel extends DBNodeModel {
         final DBDataPortObject portObject = (DBDataPortObject)inObjects[0];
         final DBDataObject data = portObject.getData();
         final DBSession session = portObject.getDBSession();
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = portObject.getExternalToKnimeTypeMapping();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = portObject.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
         final SamplingMethod chosenSamplingMethod =
             SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
@@ -157,8 +163,7 @@ final class DBPartitionNodeModel extends DBNodeModel {
             isStratifiedMethod(chosenSamplingMethod), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
-        final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
+        final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
 
         samplingResult.getWarningMessage().ifPresent(this::setWarningMessage);
 
@@ -170,13 +175,13 @@ final class DBPartitionNodeModel extends DBNodeModel {
 
         final DBMetadataReader metadataReaderAgent = session.getAgent(DBMetadataReader.class);
         final DBDataObject samplingData =
-                metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery(), externalToKnime);
+            metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery(), externalToKnime);
 
         final SQLQuery otherPartition =
             session.getAgent(DBSetOperation.class).createMinusQuery(data.getQuery(), samplingResult.getQuery());
 
         final DBDataObject otherPartitionData =
-                metadataReaderAgent.getDBDataObject(exec, otherPartition, externalToKnime);
+            metadataReaderAgent.getDBDataObject(exec, otherPartition, externalToKnime);
 
         return new PortObject[]{new DBDataPortObject(portObject, samplingData),
             new DBDataPortObject(portObject, otherPartitionData)};

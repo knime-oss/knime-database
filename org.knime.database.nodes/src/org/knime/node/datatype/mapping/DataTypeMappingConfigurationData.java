@@ -1,0 +1,422 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   Nov 12, 2018 (Noemi_Balassa): created
+ */
+package org.knime.node.datatype.mapping;
+
+import static java.util.Objects.requireNonNull;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.knime.core.data.DataType;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
+import org.knime.core.data.convert.map.CellValueConsumerFactory;
+import org.knime.core.data.convert.map.ConsumerRegistry;
+import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.Destination;
+import org.knime.core.data.convert.map.ProducerRegistry;
+import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.convert.util.SerializeUtil;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
+import org.knime.core.node.NodeSettings;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.config.ConfigRO;
+import org.knime.core.node.config.ConfigWO;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingService;
+
+/**
+ * Raw data of a {@link DataTypeMappingConfiguration}. Instances of this type are immutable.
+ *
+ * @author Noemi Balassa
+ */
+public final class DataTypeMappingConfigurationData {
+
+    private static final DataTypeMappingConfigurationData EMPTY = new DataTypeMappingConfigurationData();
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DataTypeMappingConfigurationData.class);
+
+    private static final String SETTINGS_KEY_CONSUMPTION_PATH = "consumption_path";
+
+    private static final String SETTINGS_KEY_EXTERNAL_TYPE = "external_type";
+
+    private static final String SETTINGS_KEY_INTERMEDIATE_TYPE = "intermediate_type";
+
+    private static final String SETTINGS_KEY_NAME = "name";
+
+    private static final String SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULE = "name_to_type_mapping_rule_";
+
+    private static final String SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULES = "name_to_type_mapping_rules";
+
+    private static final String SETTINGS_KEY_MAPPING_PATH_END = "mapping_path_end";
+
+    private static final String SETTINGS_KEY_PRODUCTION_PATH = "production_path";
+
+    private static final String SETTINGS_KEY_REGEX = "regex";
+
+    private static final String SETTINGS_KEY_ROOT = "data_type_mapping";
+
+    private static final String SETTINGS_KEY_TYPE = "type";
+
+    private static final String SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULE = "type_to_type_mapping_rule_";
+
+    private static final String SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES = "type_to_type_mapping_rules";
+
+    /**
+     * Gets an empty {@link DataTypeMappingConfigurationData}.
+     *
+     * @return a {@link DataTypeMappingConfigurationData} object.
+     */
+    public static DataTypeMappingConfigurationData empty() {
+        return EMPTY;
+    }
+
+    /**
+     * Creates a {@link DataTypeMappingConfigurationData} from a {@link DataTypeMappingConfiguration}.
+     *
+     * @param <X> the type whose instances describe the external data types the configuration contains mappings to or
+     *            from.
+     * @param configuration the data type mapping configuration whose data to extract.
+     * @return a {@link DataTypeMappingConfigurationData} object.
+     */
+    public static <X> DataTypeMappingConfigurationData from(final DataTypeMappingConfiguration<X> configuration) {
+        return new DataTypeMappingConfigurationData(configuration);
+    }
+
+    /**
+     * Creates a {@link DataTypeMappingConfigurationData} from a node settings data object.
+     *
+     * @param settings the node setting to get the type mapping data from.
+     * @return a {@link DataTypeMappingConfigurationData} object.
+     */
+    public static DataTypeMappingConfigurationData from(final NodeSettingsRO settings) {
+        return new DataTypeMappingConfigurationData(settings);
+    }
+
+    private static <X, D extends Destination<X>> void loadNameRules(final ConfigRO settings,
+        final DataTypeMappingConfiguration<X> configuration, final boolean externalToKnime)
+        throws InvalidSettingsException {
+        if (settings.containsKey(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULES)) {
+            final ConfigRO nameRuleSettings = settings.getConfig(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULES);
+            if (externalToKnime) {
+                for (final String key : nameRuleSettings) {
+                    final ConfigRO ruleSettings = nameRuleSettings.getConfig(key);
+                    // Column name
+                    final String columnName = ruleSettings.getString(SETTINGS_KEY_NAME);
+                    // Regular expression flag
+                    final boolean regex = ruleSettings.getBoolean(SETTINGS_KEY_REGEX);
+                    // Converter factory (Java to KNIME converter)
+                    final Optional<JavaToDataCellConverterFactory<?>> factory =
+                        SerializeUtil.loadJavaToDataCellConverterFactory(ruleSettings, SETTINGS_KEY_MAPPING_PATH_END);
+                    // Rule
+                    if (factory.isPresent()) {
+                        configuration.addRule(columnName, regex, factory.get());
+                    } else {
+                        try {
+                            // Intermediate type
+                            final Class<?> intermediateType =
+                                Class.forName(ruleSettings.getString(SETTINGS_KEY_INTERMEDIATE_TYPE));
+                            // KNIME type
+                            final DataType knimeType = DataType.load(ruleSettings.getConfig(SETTINGS_KEY_TYPE));
+                            configuration.addInvalidRule(columnName, regex, intermediateType, knimeType);
+                        } catch (final ClassNotFoundException exception) {
+                            LOGGER.warn("Intermediate type not found.", exception);
+                        }
+                    }
+                }
+            } else {
+                final DataTypeMappingService<X, ?, D> mappingService = configuration.getMappingService();
+                final ConsumerRegistry<X, D> consumerRegistry = mappingService.getConsumerRegistry();
+                for (final String key : nameRuleSettings) {
+                    final ConfigRO ruleSettings = nameRuleSettings.getConfig(key);
+                    // Column name
+                    final String columnName = ruleSettings.getString(SETTINGS_KEY_NAME);
+                    // Regular expression flag
+                    final boolean regex = ruleSettings.getBoolean(SETTINGS_KEY_REGEX);
+                    // Converter factory (Java consumer)
+                    final Optional<CellValueConsumerFactory<D, ?, X, ?>> factory =
+                        consumerRegistry.getFactory(ruleSettings.getString(SETTINGS_KEY_MAPPING_PATH_END));
+                    // Rule
+                    if (factory.isPresent()) {
+                        configuration.addRule(columnName, regex, factory.get());
+                    } else {
+                        try {
+                            // Intermediate type
+                            final Class<?> intermediateType =
+                                Class.forName(ruleSettings.getString(SETTINGS_KEY_INTERMEDIATE_TYPE));
+                            // External type
+                            final X externalType = mappingService
+                                .convertStringToExternalType(ruleSettings.getString(SETTINGS_KEY_EXTERNAL_TYPE));
+                            configuration.addInvalidRule(columnName, regex, intermediateType, externalType);
+                        } catch (final ClassNotFoundException exception) {
+                            LOGGER.warn("Intermediate type not found.", exception);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static <X> void loadTypeRules(final ConfigRO settings, final DataTypeMappingConfiguration<X> configuration,
+        final boolean externalToKnime) throws InvalidSettingsException {
+        if (settings.containsKey(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES)) {
+            final DataTypeMappingService<X, ?, ?> mappingService = configuration.getMappingService();
+            final ConfigRO typeRuleSettings = settings.getConfig(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES);
+            if (externalToKnime) {
+                final ProducerRegistry<X, ?> producerRegistry = mappingService.getProducerRegistry();
+                for (final String key : typeRuleSettings) {
+                    final ConfigRO ruleSettings = typeRuleSettings.getConfig(key);
+                    // Production path
+                    final Optional<ProductionPath> productionPath =
+                        SerializeUtil.loadProductionPath(ruleSettings, producerRegistry, SETTINGS_KEY_PRODUCTION_PATH);
+                    // Rule
+                    if (productionPath.isPresent()) {
+                        configuration.addRule(productionPath.get());
+                    } else {
+                        try {
+                            // External type
+                            final X externalType = mappingService
+                                .convertStringToExternalType(ruleSettings.getString(SETTINGS_KEY_EXTERNAL_TYPE));
+                            // Intermediate type
+                            final Class<?> intermediateType =
+                                Class.forName(ruleSettings.getString(SETTINGS_KEY_INTERMEDIATE_TYPE));
+                            // KNIME type
+                            final DataType knimeType = DataType.load(ruleSettings.getConfig(SETTINGS_KEY_TYPE));
+                            configuration.addInvalidRule(externalType, intermediateType, knimeType);
+                        } catch (final ClassNotFoundException exception) {
+                            LOGGER.warn("Intermediate type not found.", exception);
+                        }
+                    }
+                }
+            } else {
+                final ConsumerRegistry<X, ?> consumerRegistry = mappingService.getConsumerRegistry();
+                for (final String key : typeRuleSettings) {
+                    final ConfigRO ruleSettings = typeRuleSettings.getConfig(key);
+                    // KNIME type
+                    final DataType knimeType = DataType.load(ruleSettings.getConfig(SETTINGS_KEY_TYPE));
+                    // Consumption path
+                    final Optional<ConsumptionPath> consumptionPath = SerializeUtil.loadConsumptionPath(ruleSettings,
+                        consumerRegistry, SETTINGS_KEY_CONSUMPTION_PATH);
+                    // Rule
+                    if (consumptionPath.isPresent()) {
+                        configuration.addRule(knimeType, consumptionPath.get());
+                    } else {
+                        try {
+                            // Intermediate type
+                            final Class<?> intermediateType =
+                                Class.forName(ruleSettings.getString(SETTINGS_KEY_INTERMEDIATE_TYPE));
+                            // External type
+                            final X externalType = mappingService
+                                .convertStringToExternalType(ruleSettings.getString(SETTINGS_KEY_EXTERNAL_TYPE));
+                            configuration.addInvalidRule(knimeType, intermediateType, externalType);
+                        } catch (final ClassNotFoundException exception) {
+                            LOGGER.warn("Intermediate type not found.", exception);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static <X> void saveNameRules(final ConfigWO settings, final DataTypeMappingConfiguration<X> configuration,
+        final boolean externalToKnime) {
+        final List<DataTypeMappingConfiguration<X>.Rule> rules = configuration.getNameRules();
+        if (!rules.isEmpty()) {
+            final ConfigWO nameRuleSettings = settings.addConfig(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULES);
+            int i = 0;
+            if (externalToKnime) {
+                for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
+                    final ConfigWO ruleSettings =
+                        nameRuleSettings.addConfig(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULE + i++);
+                    // Column name
+                    ruleSettings.addString(SETTINGS_KEY_NAME, rule.getColumnName());
+                    // Regular expression flag
+                    ruleSettings.addBoolean(SETTINGS_KEY_REGEX, rule.isRegex());
+                    // Intermediate type
+                    ruleSettings.addString(SETTINGS_KEY_INTERMEDIATE_TYPE, rule.getIntermediateType().getName());
+                    // KNIME type
+                    rule.getKnimeType().save(ruleSettings.addConfig(SETTINGS_KEY_TYPE));
+                    // Converter factory
+                    SerializeUtil.storeConverterFactory(rule.getConverterFactory(), ruleSettings,
+                        SETTINGS_KEY_MAPPING_PATH_END);
+                }
+            } else {
+                final DataTypeMappingService<X, ?, ?> mappingService = configuration.getMappingService();
+                for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
+                    final ConfigWO ruleSettings =
+                        nameRuleSettings.addConfig(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULE + i++);
+                    // Column name
+                    ruleSettings.addString(SETTINGS_KEY_NAME, rule.getColumnName());
+                    // Regular expression flag
+                    ruleSettings.addBoolean(SETTINGS_KEY_REGEX, rule.isRegex());
+                    // Intermediate type
+                    ruleSettings.addString(SETTINGS_KEY_INTERMEDIATE_TYPE, rule.getIntermediateType().getName());
+                    // External type
+                    ruleSettings.addString(SETTINGS_KEY_EXTERNAL_TYPE,
+                        mappingService.convertExternalTypeToString(rule.getExternalType()));
+                    // Converter factory
+                    SerializeUtil.storeConverterFactory(rule.getConsumerFactory(), ruleSettings,
+                        SETTINGS_KEY_MAPPING_PATH_END);
+                }
+            }
+        }
+    }
+
+    private static <X> void saveTypeRules(final ConfigWO settings, final DataTypeMappingConfiguration<X> configuration,
+        final boolean externalToKnime) {
+        final List<DataTypeMappingConfiguration<X>.Rule> rules = configuration.getTypeRules();
+        if (!rules.isEmpty()) {
+            final DataTypeMappingService<X, ?, ?> mappingService = configuration.getMappingService();
+            final ConfigWO typeRuleSettings = settings.addConfig(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES);
+            int i = 0;
+            if (externalToKnime) {
+                for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
+                    final ConfigWO ruleSettings =
+                        typeRuleSettings.addConfig(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULE + i++);
+                    // External type
+                    ruleSettings.addString(SETTINGS_KEY_EXTERNAL_TYPE,
+                        mappingService.convertExternalTypeToString(rule.getExternalType()));
+                    // Intermediate type
+                    ruleSettings.addString(SETTINGS_KEY_INTERMEDIATE_TYPE, rule.getIntermediateType().getName());
+                    // KNIME type
+                    rule.getKnimeType().save(ruleSettings.addConfig(SETTINGS_KEY_TYPE));
+                    // Production path
+                    SerializeUtil.storeProductionPath(rule.getProductionPath(), ruleSettings,
+                        SETTINGS_KEY_PRODUCTION_PATH);
+                }
+            } else {
+                for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
+                    final ConfigWO ruleSettings =
+                        typeRuleSettings.addConfig(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULE + i++);
+                    // KNIME type
+                    rule.getKnimeType().save(ruleSettings.addConfig(SETTINGS_KEY_TYPE));
+                    // Intermediate type
+                    ruleSettings.addString(SETTINGS_KEY_INTERMEDIATE_TYPE, rule.getIntermediateType().getName());
+                    // External type
+                    ruleSettings.addString(SETTINGS_KEY_EXTERNAL_TYPE,
+                        mappingService.convertExternalTypeToString(rule.getExternalType()));
+                    // Consumption path
+                    SerializeUtil.storeConsumptionPath(rule.getConsumptionPath(), ruleSettings,
+                        SETTINGS_KEY_CONSUMPTION_PATH);
+                }
+            }
+        }
+    }
+
+    private final NodeSettings m_data;
+
+    private DataTypeMappingConfigurationData() {
+        m_data = null;
+    }
+
+    private <X> DataTypeMappingConfigurationData(final DataTypeMappingConfiguration<X> configuration) {
+        final boolean externalToKnime =
+            requireNonNull(configuration, "configuration").getDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME;
+        final NodeSettings data = new NodeSettings(SETTINGS_KEY_ROOT);
+        m_data = data;
+        saveNameRules(data, configuration, externalToKnime);
+        saveTypeRules(data, configuration, externalToKnime);
+    }
+
+    private DataTypeMappingConfigurationData(final NodeSettingsRO settings) {
+        requireNonNull(settings, "settings");
+        final NodeSettings data = new NodeSettings(SETTINGS_KEY_ROOT);
+        m_data = data;
+        try {
+            if (settings.containsKey(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULES)) {
+                settings.getConfig(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULES)
+                    .copyTo(data.addConfig(SETTINGS_KEY_NAME_TO_TYPE_MAPPING_RULES));
+            }
+            if (settings.containsKey(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES)) {
+                settings.getConfig(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES)
+                    .copyTo(data.addConfig(SETTINGS_KEY_TYPE_TO_TYPE_MAPPING_RULES));
+            }
+        } catch (final InvalidSettingsException exception) {
+            LOGGER.coding(exception.getMessage(), exception);
+        }
+    }
+
+    /**
+     * Creates a resolved data type mapping configuration from this configuration data.
+     *
+     * @param <X> the type whose instances describe the external data types the configuration contains mappings to or
+     *            from.
+     * @param mappingService the data type mapping service to use for creating and resolving the mapping configuration.
+     * @param mappingDirection the direction of the data type mapping.
+     * @return a {@link DataTypeMappingConfiguration} object.
+     * @throws InvalidSettingsException if this data cannot be loaded.
+     */
+    public <X> DataTypeMappingConfiguration<X> resolve(final DataTypeMappingService<X, ?, ?> mappingService,
+        final DataTypeMappingDirection mappingDirection) throws InvalidSettingsException {
+        final DataTypeMappingConfiguration<X> dataTypeMappingConfiguration =
+            requireNonNull(mappingService, "mappingService").createMappingConfiguration(mappingDirection);
+        final boolean externalToKnime = mappingDirection == DataTypeMappingDirection.EXTERNAL_TO_KNIME;
+        final NodeSettings data = m_data;
+        if (data != null) {
+            loadNameRules(data, dataTypeMappingConfiguration, externalToKnime);
+            loadTypeRules(data, dataTypeMappingConfiguration, externalToKnime);
+        }
+        return dataTypeMappingConfiguration;
+    }
+
+    /**
+     * Copies this data type mapping configuration data into a node setting data object.
+     *
+     * @param settings the node setting to copy the type mapping data into.
+     */
+    public void copyTo(final NodeSettingsWO settings) {
+        final NodeSettings data = m_data;
+        if (data != null) {
+            m_data.copyTo(settings);
+        }
+    }
+
+}

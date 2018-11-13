@@ -66,7 +66,6 @@ import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
 
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.SharedIcons;
 
 /**
@@ -147,11 +146,7 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
                 if (icon == SharedIcons.DELETE_TRASH.get()) {
                     model.removeRow(rowAtPoint(point));
                 } else if (icon == SharedIcons.RESET.get()) {
-                    try {
-                        model.resetRow(rowIndex);
-                    } catch (InvalidSettingsException e) {
-                        throw new IllegalStateException(e);
-                    }
+                    model.resetRow(rowIndex);
                 }
 
             }

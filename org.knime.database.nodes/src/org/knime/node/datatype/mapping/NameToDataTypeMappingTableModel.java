@@ -56,9 +56,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
-import java.util.stream.Collectors;
 
 import javax.swing.table.TableModel;
 
@@ -70,6 +70,7 @@ import org.knime.core.data.convert.map.CellValueConsumerFactory;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingService;
 
 /**
  * {@link TableModel} implementation for tables that contain name-to-data-type mappings.
@@ -78,6 +79,37 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * @author Noemi Balassa
  */
 public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableModel<X> {
+    private static class RowKey {
+        private final String m_columnName;
+
+        private final boolean m_regex;
+
+        /**
+         * Constructs a {@link RowKey}.
+         *
+         * @param columnName the name of the column
+         * @param regex if the column name is a regex
+         */
+        RowKey(final String columnName, final boolean regex) {
+            m_columnName = columnName;
+            m_regex = regex;
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            if (!(other instanceof RowKey)) {
+                return false;
+            }
+            final RowKey otherRowKey = (RowKey)other;
+            return Objects.equals(m_columnName, otherRowKey.m_columnName)
+                && Objects.equals(m_regex, otherRowKey.m_regex);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(m_columnName, m_regex);
+        }
+    }
 
     /**
      * The name for columns that contain column name literals or patterns.
@@ -148,22 +180,18 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
      * Constructs a {@link NameToDataTypeMappingTableModel}.
      *
      * @param settingsModel the model of the data type mapping settings.
+     * @param mappingServiceSupplier a function that returns a data type mapping service.
      */
-    public NameToDataTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel) {
-        super(settingsModel, COLUMN_NAME_COLUMN_NAME, COLUMN_NAME_REGEX, COLUMN_NAME_MAPPING);
+    public NameToDataTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel,
+        final Supplier<DataTypeMappingService<X, ?, ?>> mappingServiceSupplier) {
+        super(settingsModel, mappingServiceSupplier, COLUMN_NAME_COLUMN_NAME, COLUMN_NAME_REGEX, COLUMN_NAME_MAPPING);
     }
 
     @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
-
         final DataTypeMappingTableRowType rowType = getRowType(rowIndex);
-
-        if ((columnIndex == 0 || columnIndex == 1)
-            && (rowType == DataTypeMappingTableRowType.INPUT || rowType == DataTypeMappingTableRowType.CHANGED)) {
-            return false;
-        }
-
-        return super.isCellEditable(rowIndex, columnIndex);
+        return (columnIndex != 0 && columnIndex != 1 || rowType == DataTypeMappingTableRowType.NEW)
+            && super.isCellEditable(rowIndex, columnIndex);
     }
 
     @Override
@@ -206,89 +234,6 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
     }
 
     @Override
-    protected void resetRowValue(final DataTypeMappingTableRowModel row) throws InvalidSettingsException {
-
-        final List<DataTypeMappingConfiguration<X>.Rule> rules = getInputDataTypeMappingConfiguration().getNameRules();
-
-        final String columnName = findColumnName(row);
-        final ConverterFactory<Class<?>, ?> factory = findFactory(row);
-        final boolean regex = findRegex(row, columnName);
-
-        if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-            final DataTypeMappingConfiguration<X>.Rule rule = getInputDataTypeMappingConfiguration().new Rule(
-                columnName, regex, (JavaToDataCellConverterFactory<?>)factory);
-
-            final DataTypeMappingConfiguration<X>.Rule inputRule =
-                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
-
-            row.setValueAt(new ConverterFactoryCellValue(inputRule.getConverterFactory()), 2);
-        } else {
-
-            @SuppressWarnings("unchecked")
-            final CellValueConsumerFactory<?, ?, X, ?> consumerFactory = (CellValueConsumerFactory<?, ?, X, ?>)factory;
-            final DataTypeMappingConfiguration<X>.Rule rule =
-                getInputDataTypeMappingConfiguration().new Rule(columnName, regex, consumerFactory);
-
-            final DataTypeMappingConfiguration<X>.Rule inputRule =
-                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
-
-            row.setValueAt(new ConverterFactoryCellValue(inputRule.getConsumerFactory()), 2);
-        }
-
-    }
-
-    @Override
-    protected void changeRowStatus(final DataTypeMappingTableRowModel row) throws InvalidSettingsException {
-
-        if (DataTypeMappingTableRowType.NEW != row.getRowType()) {
-            final List<DataTypeMappingConfiguration<X>.Rule> rules =
-                getInputDataTypeMappingConfiguration().getNameRules();
-
-            final String columnName = findColumnName(row);
-            final ConverterFactory<Class<?>, ?> factory = findFactory(row);
-            final boolean regex = findRegex(row, columnName);
-
-            if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-                final DataTypeMappingConfiguration<X>.Rule rule = getInputDataTypeMappingConfiguration().new Rule(
-                    columnName, regex, (JavaToDataCellConverterFactory<?>)factory);
-
-                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
-                    rules.stream().filter(r -> r.equals(rule)).findFirst();
-
-                if (inputRule.isPresent()) {
-                    final JavaToDataCellConverterFactory<?> inputFactory = inputRule.get().getConverterFactory();
-
-                    if (inputFactory.equals(rule.getConverterFactory())) {
-                        row.setRowType(DataTypeMappingTableRowType.INPUT);
-                    } else {
-                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
-                    }
-                }
-            } else {
-                @SuppressWarnings("unchecked")
-                final CellValueConsumerFactory<?, ?, X, ?> consumerFactory =
-                    (CellValueConsumerFactory<?, ?, X, ?>)factory;
-                final DataTypeMappingConfiguration<X>.Rule rule =
-                    getInputDataTypeMappingConfiguration().new Rule(columnName, regex, consumerFactory);
-
-                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
-                    rules.stream().filter(r -> r.equals(rule)).findFirst();
-
-                if (inputRule.isPresent()) {
-                    final CellValueConsumerFactory<?, ?, X, ?> inputConsumerFactory =
-                        inputRule.get().getConsumerFactory();
-                    if (inputConsumerFactory.equals(rule.getConsumerFactory())) {
-                        row.setRowType(DataTypeMappingTableRowType.INPUT);
-                    } else {
-                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
-                    }
-                }
-
-            }
-        }
-    }
-
-    @Override
     void addRule(final DataTypeMappingTableRowModel row, final DataTypeMappingConfiguration<X> configuration)
         throws InvalidSettingsException {
         final String columnName = findColumnName(row);
@@ -301,40 +246,6 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
             final CellValueConsumerFactory<?, ?, X, ?> consumerFactory = (CellValueConsumerFactory<?, ?, X, ?>)factory;
             configuration.addRule(columnName, regex, consumerFactory);
         }
-    }
-
-    private String findColumnName(final DataTypeMappingTableRowModel row) throws InvalidSettingsException {
-        final String columnName = (String)row.getValueAt(0);
-        if (StringUtils.isBlank(columnName)) {
-            throw new InvalidSettingsException(getColumnName(0) + " must not be empty.");
-        }
-        return columnName;
-    }
-
-    private ConverterFactory<Class<?>, ?> findFactory(final DataTypeMappingTableRowModel row)
-        throws InvalidSettingsException {
-        final ConverterFactoryCellValue cellValue = (ConverterFactoryCellValue)row.getValueAt(2);
-        if (cellValue == ConverterFactoryCellValue.EMPTY) {
-            throw new InvalidSettingsException(getColumnName(2) + " must not be empty.");
-        }
-        final ConverterFactory<Class<?>, ?> factory = cellValue.getFactory();
-        if (factory == null) {
-            throw new InvalidSettingsException(getColumnName(2) + " contains invalid value.");
-        }
-        return factory;
-    }
-
-    private boolean findRegex(final DataTypeMappingTableRowModel row, final String columnName)
-        throws InvalidSettingsException {
-        final boolean regex = (Boolean)row.getValueAt(1);
-        if (regex) {
-            try {
-                Pattern.compile(columnName);
-            } catch (final PatternSyntaxException exception) {
-                throw new InvalidSettingsException(getColumnName(0) + ": " + exception.getMessage());
-            }
-        }
-        return regex;
     }
 
     @Override
@@ -353,9 +264,79 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
         return COLUMN_INDEX_REGEX;
     }
 
+    @Override
+    void resetRowValue(final DataTypeMappingTableRowModel row) {
+        final List<DataTypeMappingConfiguration<X>.Rule> rules = getInputDataTypeMappingConfiguration().getNameRules();
+        final String columnName = findColumnName(row);
+        final ConverterFactory<Class<?>, ?> factory = findFactory(row);
+        final boolean regex = findRegex(row, columnName);
+        if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            final DataTypeMappingConfiguration<X>.Rule rule = getInputDataTypeMappingConfiguration().new Rule(
+                columnName, regex, (JavaToDataCellConverterFactory<?>)factory);
+            final DataTypeMappingConfiguration<X>.Rule inputRule =
+                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
+            row.setValueAt(new ConverterFactoryCellValue(inputRule.getConverterFactory()), 2);
+        } else {
+            @SuppressWarnings("unchecked")
+            final CellValueConsumerFactory<?, ?, X, ?> consumerFactory = (CellValueConsumerFactory<?, ?, X, ?>)factory;
+            final DataTypeMappingConfiguration<X>.Rule rule =
+                getInputDataTypeMappingConfiguration().new Rule(columnName, regex, consumerFactory);
+            final DataTypeMappingConfiguration<X>.Rule inputRule =
+                rules.stream().filter(r -> r.equals(rule)).findFirst().get();
+            row.setValueAt(new ConverterFactoryCellValue(inputRule.getConsumerFactory()), 2);
+        }
+
+    }
+
+    @Override
+    void updateRowStatus(final DataTypeMappingTableRowModel row) {
+        if (DataTypeMappingTableRowType.NEW != row.getRowType()) {
+            final List<DataTypeMappingConfiguration<X>.Rule> rules =
+                getInputDataTypeMappingConfiguration().getNameRules();
+            final String columnName = findColumnName(row);
+            final ConverterFactory<Class<?>, ?> factory = findFactory(row);
+            final boolean regex = findRegex(row, columnName);
+            if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+                final DataTypeMappingConfiguration<X>.Rule rule = getInputDataTypeMappingConfiguration().new Rule(
+                    columnName, regex, (JavaToDataCellConverterFactory<?>)factory);
+                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
+                    rules.stream().filter(r -> r.equals(rule)).findFirst();
+
+                if (inputRule.isPresent()) {
+                    final JavaToDataCellConverterFactory<?> inputFactory = inputRule.get().getConverterFactory();
+
+                    if (inputFactory.equals(rule.getConverterFactory())) {
+                        row.setRowType(DataTypeMappingTableRowType.INPUT);
+                    } else {
+                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
+                    }
+                }
+            } else {
+                @SuppressWarnings("unchecked")
+                final CellValueConsumerFactory<?, ?, X, ?> consumerFactory =
+                    (CellValueConsumerFactory<?, ?, X, ?>)factory;
+                final DataTypeMappingConfiguration<X>.Rule rule =
+                    getInputDataTypeMappingConfiguration().new Rule(columnName, regex, consumerFactory);
+                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
+                    rules.stream().filter(r -> r.equals(rule)).findFirst();
+
+                if (inputRule.isPresent()) {
+                    final CellValueConsumerFactory<?, ?, X, ?> inputConsumerFactory =
+                        inputRule.get().getConsumerFactory();
+                    if (inputConsumerFactory.equals(rule.getConsumerFactory())) {
+                        row.setRowType(DataTypeMappingTableRowType.INPUT);
+                    } else {
+                        row.setRowType(DataTypeMappingTableRowType.CHANGED);
+                    }
+                }
+
+            }
+        }
+    }
+
     private DataTypeMappingTableRowModel createExternalToKnimeRow(final DataTypeMappingTableRowType rowType,
         final DataTypeMappingConfiguration<X>.Rule rule) {
-        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
+        final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
         final DataTypeMappingTableRowModel row =
             new DataTypeMappingTableRowModel(rowType, new DataTypeMappingTableCellModel<String>(String.class) {
                 private static final long serialVersionUID = 0L;
@@ -375,7 +356,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                         final int columnIndex) {
                         final Collection<? extends ConverterFactory<Class<?>, ?>> factories =
-                            settingsModel.getDataTypeMappingService().getKnimeMappings();
+                            mappingService.getKnimeMappings();
                         return createCellValues(factories, getValue());
                     }
                 });
@@ -405,7 +386,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
 
     private DataTypeMappingTableRowModel createKnimeToExternalRow(final DataTypeMappingTableRowType rowType,
         final DataTypeMappingConfiguration<X>.Rule rule) {
-        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
+        final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
         final DataTypeMappingTableRowModel row =
             new DataTypeMappingTableRowModel(rowType, new DataTypeMappingTableCellModel<String>(String.class) {
                 private static final long serialVersionUID = 0L;
@@ -425,7 +406,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
                         final int columnIndex) {
                         final Collection<? extends ConverterFactory<Class<?>, ?>> factories =
-                            settingsModel.getDataTypeMappingService().getExternalMappings();
+                            mappingService.getExternalMappings();
                         return createCellValues(factories, getValue());
                     }
                 });
@@ -443,7 +424,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 } else {
                     final Class<?> intermediateType = rule.getIntermediateType();
                     final String text = "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName())
-                        + " \u2192 " + settingsModel.convertExternalTypeToString(externalType);
+                        + " \u2192 " + mappingService.convertExternalTypeToString(externalType);
                     row.setValueAt(new ConverterFactoryCellValue(text), 2);
                 }
             } else {
@@ -453,49 +434,46 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
         return row;
     }
 
-    @Override
-    protected void validateDuplications(final List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException {
-
-        final Set<RowKey> distinctKeys = rows.stream()
-            .map(r -> new RowKey(r.getValueAt(0).toString(), (boolean)r.getValueAt(1))).collect(Collectors.toSet());
-
-        if (distinctKeys.size() < rows.size()) {
-            throw new InvalidSettingsException("Table has key duplications.");
+    private String findColumnName(final DataTypeMappingTableRowModel row) {
+        final String columnName = (String)row.getValueAt(0);
+        if (StringUtils.isBlank(columnName)) {
+            throw new IllegalStateException(getColumnName(0) + " must not be empty.");
         }
-
+        return columnName;
     }
 
-    private static class RowKey {
+    private ConverterFactory<Class<?>, ?> findFactory(final DataTypeMappingTableRowModel row) {
+        final ConverterFactoryCellValue cellValue = (ConverterFactoryCellValue)row.getValueAt(2);
+        if (cellValue == ConverterFactoryCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(2) + " must not be empty.");
+        }
+        final ConverterFactory<Class<?>, ?> factory = cellValue.getFactory();
+        if (factory == null) {
+            throw new IllegalStateException(getColumnName(2) + " contains invalid value.");
+        }
+        return factory;
+    }
 
-        private final String m_columnName;
-
-        private final boolean m_regex;
-
-        @Override
-        public boolean equals(final Object other) {
-            if (!(other instanceof RowKey)) {
-                return false;
+    private boolean findRegex(final DataTypeMappingTableRowModel row, final String columnName) {
+        final boolean regex = (Boolean)row.getValueAt(1);
+        if (regex) {
+            try {
+                Pattern.compile(columnName);
+            } catch (final PatternSyntaxException exception) {
+                throw new IllegalStateException(getColumnName(0) + ": " + exception.getMessage());
             }
-            final RowKey castOther = (RowKey)other;
-            return Objects.equals(m_columnName, castOther.m_columnName) && Objects.equals(m_regex, castOther.m_regex);
         }
+        return regex;
+    }
 
-        @Override
-        public int hashCode() {
-            return Objects.hash(m_columnName, m_regex);
+    @Override
+    void validateDuplications(final List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException {
+        final Set<RowKey> keys = new HashSet<>(rows.size());
+        for (final DataTypeMappingTableRowModel row : rows) {
+            if (!keys.add(new RowKey(String.valueOf(row.getValueAt(0)), (boolean)row.getValueAt(1)))) {
+                throw new InvalidSettingsException("There are duplicated data type to type mapping keys.");
+            }
         }
-
-        /**
-         * Constructs a {@link RowKey}.
-         *
-         * @param columnName the name of the column
-         * @param regex if the column name is a regex
-         */
-        RowKey(final String columnName, final boolean regex) {
-            m_columnName = columnName;
-            m_regex = regex;
-        }
-
     }
 
 }

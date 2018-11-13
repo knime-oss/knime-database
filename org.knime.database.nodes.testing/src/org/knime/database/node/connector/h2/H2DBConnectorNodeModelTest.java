@@ -48,6 +48,8 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeModel;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorSettings;
@@ -57,6 +59,7 @@ import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionID;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 @SuppressWarnings("javadoc")
 public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeModel> {
@@ -200,8 +203,12 @@ public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeM
         final DBSessionID sessionID = dbPortObject.getSessionID();
         assertSessionIsPresent(sessionID);
 
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObject.getExternalToKnimeTypeMapping();
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObject.getKnimeToExternalTypeMapping();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortObject.getDBSession().getDBType());
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObject.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObject.getKnimeToExternalTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
         //then external to knime
         assertThat(externalToKnime.getNameRules(), Matchers.hasSize(1));

@@ -69,8 +69,9 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
@@ -184,8 +185,9 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.loadSettingsFrom(settings, specs);
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
-        ((SettingsModelDatabaseDataTypeMapping)m_knimeToExternal.getDataTypeMappingModel())
-            .setDBType(sessionSpec.getDBSession().getDBType());
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
+        m_knimeToExternal.setMappingService(mappingService);
         m_knimeToExternal.setKnimeSourceTableSpecification(tableSpec);
         m_knimeToExternal.loadSettingsFrom(settings, specs);
     }

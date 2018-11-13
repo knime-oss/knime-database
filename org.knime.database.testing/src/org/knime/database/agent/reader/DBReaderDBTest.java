@@ -88,7 +88,7 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         // when
         final List<String> dataRowList = dbReader.read(function, m_executionMonitor, sqlQuery, DBTypeMappingRegistry
-            .getInstance().getDBTypeMapping(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
+            .getInstance().getDBTypeMappingService(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
 
         // then
 

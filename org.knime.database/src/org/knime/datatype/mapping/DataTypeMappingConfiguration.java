@@ -48,6 +48,8 @@
  */
 package org.knime.datatype.mapping;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collections;
@@ -67,8 +69,10 @@ import org.knime.core.data.convert.map.CellValueConsumerFactory;
 import org.knime.core.data.convert.map.CellValueProducerFactory;
 import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.Destination;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.convert.map.Source;
 import org.knime.core.node.InvalidSettingsException;
 
 /**
@@ -113,9 +117,9 @@ public class DataTypeMappingConfiguration<X> {
          */
         public Rule(final DataType knimeType, final Class<?> intermediateType, final X externalType) {
             ensureKnimeToExternal();
-            m_knimeType = Objects.requireNonNull(knimeType, "knimeType");
-            m_intermediateType = Objects.requireNonNull(intermediateType, "intermediateType");
-            m_externalType = Objects.requireNonNull(externalType, "externalType");
+            m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+            m_externalType = requireNonNull(externalType, "externalType");
             m_columnName = null;
             m_consumerFactory = null;
             m_consumptionPath = null;
@@ -134,8 +138,8 @@ public class DataTypeMappingConfiguration<X> {
          */
         public Rule(final DataType knimeType, final ConsumptionPath consumptionPath) {
             ensureKnimeToExternal();
-            m_knimeType = Objects.requireNonNull(knimeType, "knimeType");
-            m_consumptionPath = Objects.requireNonNull(consumptionPath, "consumptionPath");
+            m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_consumptionPath = requireNonNull(consumptionPath, "consumptionPath");
             @SuppressWarnings("unchecked") // This must be true.
             final CellValueConsumerFactory<?, ?, X, ?> consumerFactory =
                 (CellValueConsumerFactory<?, ?, X, ?>)consumptionPath.m_consumerFactory;
@@ -156,7 +160,7 @@ public class DataTypeMappingConfiguration<X> {
          */
         public Rule(final ProductionPath productionPath) {
             ensureExternalToKnime();
-            m_productionPath = Objects.requireNonNull(productionPath, "productionPath");
+            m_productionPath = requireNonNull(productionPath, "productionPath");
             @SuppressWarnings("unchecked") // This must be true.
             final CellValueProducerFactory<?, X, ?, ?> producerFactory =
                 (CellValueProducerFactory<?, X, ?, ?>)productionPath.m_producerFactory;
@@ -173,6 +177,24 @@ public class DataTypeMappingConfiguration<X> {
         }
 
         /**
+         * Constructs a copy of a {@link Rule}.
+         *
+         * @param rule the rule to copy.
+         */
+        public Rule(final Rule rule) {
+            m_columnName = requireNonNull(rule, "rule").m_columnName;
+            m_consumerFactory = rule.m_consumerFactory;
+            m_consumptionPath = rule.m_consumptionPath;
+            m_converterFactory = rule.m_converterFactory;
+            m_externalType = rule.m_externalType;
+            m_intermediateType = rule.m_intermediateType;
+            m_knimeType = rule.m_knimeType;
+            m_productionPath = rule.m_productionPath;
+            m_pattern = rule.m_pattern;
+            m_valid = rule.m_valid;
+        }
+
+        /**
          * Constructs a {@link Rule}.
          *
          * @param columnName the name of the column(s) the rule applies to.
@@ -183,9 +205,9 @@ public class DataTypeMappingConfiguration<X> {
         public Rule(final String columnName, final boolean regex,
             final CellValueConsumerFactory<?, ?, X, ?> consumerFactory) {
             ensureKnimeToExternal();
-            m_columnName = Objects.requireNonNull(columnName, "columnName");
+            m_columnName = requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_consumerFactory = Objects.requireNonNull(consumerFactory, "consumerFactory");
+            m_consumerFactory = requireNonNull(consumerFactory, "consumerFactory");
             m_externalType = consumerFactory.getDestinationType();
             m_intermediateType = consumerFactory.getSourceType();
             m_consumptionPath = null;
@@ -205,9 +227,9 @@ public class DataTypeMappingConfiguration<X> {
         public Rule(final String columnName, final boolean regex,
             final JavaToDataCellConverterFactory<?> converterFactory) {
             ensureExternalToKnime();
-            m_columnName = Objects.requireNonNull(columnName, "columnName");
+            m_columnName = requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_converterFactory = Objects.requireNonNull(converterFactory, "converterFactory");
+            m_converterFactory = requireNonNull(converterFactory, "converterFactory");
             m_intermediateType = converterFactory.getSourceType();
             m_knimeType = converterFactory.getDestinationType();
             m_consumerFactory = null;
@@ -228,10 +250,10 @@ public class DataTypeMappingConfiguration<X> {
         public Rule(final String columnName, final boolean regex, final Class<?> intermediateType,
             final DataType knimeType) {
             ensureExternalToKnime();
-            m_columnName = Objects.requireNonNull(columnName, "columnName");
+            m_columnName = requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_intermediateType = Objects.requireNonNull(intermediateType, "intermediateType");
-            m_knimeType = Objects.requireNonNull(knimeType, "knimeType");
+            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+            m_knimeType = requireNonNull(knimeType, "knimeType");
             m_consumerFactory = null;
             m_consumptionPath = null;
             m_converterFactory = null;
@@ -251,10 +273,10 @@ public class DataTypeMappingConfiguration<X> {
         public Rule(final String columnName, final boolean regex, final Class<?> intermediateType,
             final X externalType) {
             ensureKnimeToExternal();
-            m_columnName = Objects.requireNonNull(columnName, "columnName");
+            m_columnName = requireNonNull(columnName, "columnName");
             m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_intermediateType = Objects.requireNonNull(intermediateType, "intermediateType");
-            m_externalType = Objects.requireNonNull(externalType, "externalType");
+            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+            m_externalType = requireNonNull(externalType, "externalType");
             m_consumerFactory = null;
             m_consumptionPath = null;
             m_converterFactory = null;
@@ -272,9 +294,9 @@ public class DataTypeMappingConfiguration<X> {
          */
         public Rule(final X externalType, final Class<?> intermediateType, final DataType knimeType) {
             ensureExternalToKnime();
-            m_externalType = Objects.requireNonNull(externalType, "externalType");
-            m_intermediateType = Objects.requireNonNull(intermediateType, "intermediateType");
-            m_knimeType = Objects.requireNonNull(knimeType, "knimeType");
+            m_externalType = requireNonNull(externalType, "externalType");
+            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+            m_knimeType = requireNonNull(knimeType, "knimeType");
             m_columnName = null;
             m_consumerFactory = null;
             m_consumptionPath = null;
@@ -282,6 +304,24 @@ public class DataTypeMappingConfiguration<X> {
             m_pattern = null;
             m_productionPath = null;
             m_valid = false;
+        }
+
+        @Override
+        public boolean equals(final Object obj) {
+            if (obj instanceof DataTypeMappingConfiguration.Rule) {
+                @SuppressWarnings("unchecked")
+                final Rule rule = (Rule)obj;
+                if (rule.getColumnName() == null && getColumnName() == null) {
+                    if (m_direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+                        return rule.getExternalType().equals(getExternalType());
+                    } else if (m_direction == DataTypeMappingDirection.KNIME_TO_EXTERNAL) {
+                        return rule.getKnimeType().equals(getKnimeType());
+                    }
+                } else if (rule.getExternalType() == null && getExternalType() == null) {
+                    return rule.getColumnName().equals(getColumnName()) && rule.isRegex() == isRegex();
+                }
+            }
+            return false;
         }
 
         /**
@@ -363,6 +403,13 @@ public class DataTypeMappingConfiguration<X> {
             return m_productionPath;
         }
 
+        @Override
+        public int hashCode() {
+            return m_columnName == null
+                ? Objects.hash(m_direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME ? m_externalType : m_knimeType)
+                : Objects.hash(m_columnName, m_pattern != null);
+        }
+
         /**
          * Gets whether the {@linkplain #getColumnName() column name} is a regular expression or not.
          *
@@ -388,7 +435,7 @@ public class DataTypeMappingConfiguration<X> {
          * @return {@code true} iff this rule is applicable to the column specification.
          */
         boolean isApplicableTo(final DataColumnSpec knimeColumnSpec) {
-            return isApplicableTo(Objects.requireNonNull(knimeColumnSpec, "knimeColumnSpec").getName(),
+            return isApplicableTo(requireNonNull(knimeColumnSpec, "knimeColumnSpec").getName(),
                 knimeColumnSpec.getType(), null);
         }
 
@@ -399,7 +446,7 @@ public class DataTypeMappingConfiguration<X> {
          * @return {@code true} iff this rule is applicable to the column specification.
          */
         boolean isApplicableTo(final ExternalDataColumnSpec<X> externalColumnSpec) {
-            return isApplicableTo(Objects.requireNonNull(externalColumnSpec, "externalColumnSpec").getName(),
+            return isApplicableTo(requireNonNull(externalColumnSpec, "externalColumnSpec").getName(),
                 externalColumnSpec.getType(), null);
         }
 
@@ -419,31 +466,6 @@ public class DataTypeMappingConfiguration<X> {
             return columnName != null
                 && (m_pattern == null ? m_columnName.equals(columnName) : m_pattern.matcher(columnName).matches());
         }
-
-        @Override
-        public boolean equals(final Object obj) {
-            if (obj instanceof DataTypeMappingConfiguration.Rule) {
-                @SuppressWarnings("unchecked")
-                final DataTypeMappingConfiguration<X>.Rule rule = (DataTypeMappingConfiguration<X>.Rule)obj;
-
-                if (rule.getColumnName() == null && getColumnName() == null) {
-
-                    if (m_direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-                        return rule.getExternalType().equals(getExternalType());
-                    } else if (m_direction == DataTypeMappingDirection.KNIME_TO_EXTERNAL) {
-                        return rule.getKnimeType().equals(getKnimeType());
-                    }
-                } else if (rule.getExternalType() == null && getExternalType() == null) {
-                    return rule.getColumnName().equals(getColumnName()) && rule.isRegex() == isRegex();
-                }
-            }
-            return false;
-        }
-
-        @Override
-        public int hashCode() {
-            return super.hashCode();
-        }
     }
 
     /**
@@ -455,7 +477,7 @@ public class DataTypeMappingConfiguration<X> {
      */
     public static void ensureMappingDirection(final DataTypeMappingDirection actualDirection,
         final DataTypeMappingDirection expectedDirection) {
-        if (Objects.requireNonNull(actualDirection, "actualDirection") != Objects.requireNonNull(expectedDirection,
+        if (requireNonNull(actualDirection, "actualDirection") != requireNonNull(expectedDirection,
             "expectedDirection")) {
             throw new UnsupportedOperationException(expectedDirection == DataTypeMappingDirection.EXTERNAL_TO_KNIME
                 ? "This operation is only supported from external to KNIME data type mapping."
@@ -465,7 +487,7 @@ public class DataTypeMappingConfiguration<X> {
 
     private static String
         createMissingInputMappingMessage(final Map<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> columns) {
-        final boolean plural = Objects.requireNonNull(columns, "columns").size() > 1;
+        final boolean plural = requireNonNull(columns, "columns").size() > 1;
         final StringBuilder buffer =
             new StringBuilder("Input data type mapping").append(plural ? "s are" : " is").append(" missing for column");
         if (plural) {
@@ -490,9 +512,26 @@ public class DataTypeMappingConfiguration<X> {
         return buffer.toString();
     }
 
+    private static <X> void mergeRules(final List<DataTypeMappingConfiguration<X>.Rule> rules,
+        final List<DataTypeMappingConfiguration<X>.Rule> rulesToMerge, final DataTypeMappingConfiguration<X> result,
+        final List<DataTypeMappingConfiguration<X>.Rule> resultRules) {
+        final Map<DataTypeMappingConfiguration<X>.Rule, DataTypeMappingConfiguration<X>.Rule> rulesToReplaceOrAdd;
+        if (!rulesToMerge.isEmpty()) {
+            rulesToReplaceOrAdd = new LinkedHashMap<>(rulesToMerge.size());
+            rulesToMerge.forEach(rule -> rulesToReplaceOrAdd.put(rule, rule));
+        } else {
+            rulesToReplaceOrAdd = Collections.emptyMap();
+        }
+        for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
+            final DataTypeMappingConfiguration<X>.Rule ruleToMerge = rulesToReplaceOrAdd.remove(rule);
+            resultRules.add(result.new Rule(ruleToMerge == null ? rule : ruleToMerge));
+        }
+        rulesToReplaceOrAdd.keySet().forEach(resultRules::add);
+    }
+
     private final DataTypeMappingDirection m_direction;
 
-    private final DataTypeMappingService<X, ?, ?> m_typeMappingService;
+    private final DataTypeMappingService<X, ?, ?> m_mappingService;
 
     private final List<Rule> m_nameRules = new ArrayList<>();
 
@@ -505,13 +544,13 @@ public class DataTypeMappingConfiguration<X> {
     /**
      * Constructs a {@link DataTypeMappingConfiguration}.
      *
-     * @param typeMappingService the data type mapping service that creates the configuration.
+     * @param mappingService the data type mapping service that creates the configuration.
      * @param direction the direction of the data type mapping.
      */
-    DataTypeMappingConfiguration(final DataTypeMappingService<X, ?, ?> typeMappingService,
+    DataTypeMappingConfiguration(final DataTypeMappingService<X, ?, ?> mappingService,
         final DataTypeMappingDirection direction) {
-        m_typeMappingService = Objects.requireNonNull(typeMappingService, "typeMappingService");
-        m_direction = Objects.requireNonNull(direction, "direction");
+        m_mappingService = requireNonNull(mappingService, "mappingService");
+        m_direction = requireNonNull(direction, "direction");
     }
 
     /**
@@ -644,7 +683,7 @@ public class DataTypeMappingConfiguration<X> {
     public ConsumptionPath[] getConsumptionPathsFor(final DataTableSpec tableSpec) throws InvalidSettingsException {
         ensureKnimeToExternal();
         final Map<DataColumnSpec, Rule> invalidColumns =
-            new LinkedHashMap<>(Objects.requireNonNull(tableSpec, "tableSpec").getNumColumns());
+            new LinkedHashMap<>(requireNonNull(tableSpec, "tableSpec").getNumColumns());
         final ConsumptionPath[] consumptionPaths = consumptionPathsFor(tableSpec, null, invalidColumns);
         if (invalidColumns.isEmpty()) {
             return consumptionPaths;
@@ -665,9 +704,9 @@ public class DataTypeMappingConfiguration<X> {
         throws InvalidSettingsException {
         ensureKnimeToExternal();
         final Map<DataColumnSpec, Rule> invalidColumns =
-            new LinkedHashMap<>(Objects.requireNonNull(tableSpec, "tableSpec").getNumColumns());
+            new LinkedHashMap<>(requireNonNull(tableSpec, "tableSpec").getNumColumns());
         final ConsumptionPath[] consumptionPaths = consumptionPathsFor(tableSpec,
-            Objects.requireNonNull(requiredColumnIndices, "requiredColumnIndices"), invalidColumns);
+            requireNonNull(requiredColumnIndices, "requiredColumnIndices"), invalidColumns);
         if (invalidColumns.isEmpty()) {
             return consumptionPaths;
         }
@@ -681,6 +720,19 @@ public class DataTypeMappingConfiguration<X> {
      */
     public DataTypeMappingDirection getDirection() {
         return m_direction;
+    }
+
+    /**
+     * Gets the data type mapping service that is being used by this configuration.
+     *
+     * @param <S> the type that represents the external source.
+     * @param <D> the type that represents the external destination.
+     * @return a {@link DataTypeMappingService} object.
+     */
+    @SuppressWarnings("unchecked") // The source and destination types are unspecified.
+    // The type parameters can be used when getting a service to denote the same (not known) type.
+    public <S extends Source<X>, D extends Destination<X>> DataTypeMappingService<X, S, D> getMappingService() {
+        return (DataTypeMappingService<X, S, D>)m_mappingService;
     }
 
     /**
@@ -703,7 +755,7 @@ public class DataTypeMappingConfiguration<X> {
         throws InvalidSettingsException {
         ensureExternalToKnime();
         final Map<ExternalDataColumnSpec<X>, Rule> invalidColumns =
-            new LinkedHashMap<>(Objects.requireNonNull(tableSpec, "tableSpec").getColumns().size());
+            new LinkedHashMap<>(requireNonNull(tableSpec, "tableSpec").getColumns().size());
         final ProductionPath[] productionPaths = productionPathsFor(tableSpec, invalidColumns);
         if (invalidColumns.isEmpty()) {
             return productionPaths;
@@ -721,27 +773,26 @@ public class DataTypeMappingConfiguration<X> {
     }
 
     /**
-     * Overrides rules from the given configuration.
+     * Creates a data type mapping configuration that contains this configuration's rules merged with the argument's.
      *
-     * @param configuration the given {@link DataTypeMappingConfiguration} object
+     * @param configuration the data type mapping configuration whose rules to merge with this configuration's.
+     * @return a {@link DataTypeMappingConfiguration} object.
      */
-    public void overrideRules(final DataTypeMappingConfiguration<X> configuration) {
-
-        final List<DataTypeMappingConfiguration<X>.Rule> rules = configuration.getTypeRules();
-        if (isExternalToKnime()) {
-            for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
-                addInvalidRule(rule.getExternalType(), rule.getIntermediateType(), rule.getKnimeType());
-            }
-        } else {
-            for (final DataTypeMappingConfiguration<X>.Rule rule : rules) {
-                addInvalidRule(rule.getKnimeType(), rule.getIntermediateType(), rule.getExternalType());
-            }
+    public DataTypeMappingConfiguration<X> with(final DataTypeMappingConfiguration<X> configuration) {
+        final DataTypeMappingDirection direction = getDirection();
+        if (direction != requireNonNull(configuration, "configuration").getDirection()) {
+            throw new IllegalArgumentException(
+                "configuration has different direction: " + configuration.getDirection());
         }
-
-    }
-
-    private boolean isExternalToKnime() {
-        return DataTypeMappingDirection.EXTERNAL_TO_KNIME == m_direction;
+        if (getMappingService() != configuration.getMappingService()) {
+            throw new IllegalArgumentException("configuration has a different data type mapping service.");
+        }
+        final DataTypeMappingConfiguration<X> result = getMappingService().createMappingConfiguration(direction);
+        // Name rules
+        mergeRules(getNameRules(), configuration.getNameRules(), result, result.m_nameRules);
+        // Type rules
+        mergeRules(getTypeRules(), configuration.getTypeRules(), result, result.m_typeRules);
+        return result;
     }
 
     /**
@@ -767,8 +818,8 @@ public class DataTypeMappingConfiguration<X> {
     private ConsumptionPath[] consumptionPathsFor(final DataTableSpec tableSpec, final BitSet requiredColumnIndices,
         final Map<DataColumnSpec, Rule> invalidColumns) {
         ensureKnimeToExternal();
-        final int columnCount = Objects.requireNonNull(tableSpec, "tableSpec").getNumColumns();
-        final ConsumerRegistry<X, ?> consumerRegistry = m_typeMappingService.getConsumerRegistry();
+        final int columnCount = requireNonNull(tableSpec, "tableSpec").getNumColumns();
+        final ConsumerRegistry<X, ?> consumerRegistry = m_mappingService.getConsumerRegistry();
         final ConsumptionPath[] result = new ConsumptionPath[columnCount];
         for (int i = 0; i < columnCount; i++) {
             // Get no paths for columns that are not needed.
@@ -817,7 +868,7 @@ public class DataTypeMappingConfiguration<X> {
     }
 
     private String createMissingOutputMappingMessage(final Map<ExternalDataColumnSpec<X>, Rule> columns) {
-        final boolean plural = Objects.requireNonNull(columns, "columns").size() > 1;
+        final boolean plural = requireNonNull(columns, "columns").size() > 1;
         final StringBuilder buffer = new StringBuilder("Output data type mapping").append(plural ? "s are" : " is")
             .append(" missing for column");
         if (plural) {
@@ -845,8 +896,8 @@ public class DataTypeMappingConfiguration<X> {
     private ProductionPath[] productionPathsFor(final ExternalDataTableSpec<X> tableSpec,
         final Map<ExternalDataColumnSpec<X>, Rule> invalidColumns) {
         ensureExternalToKnime();
-        final List<ExternalDataColumnSpec<X>> columns = Objects.requireNonNull(tableSpec, "tableSpec").getColumns();
-        final ProducerRegistry<X, ?> producerRegistry = m_typeMappingService.getProducerRegistry();
+        final List<ExternalDataColumnSpec<X>> columns = requireNonNull(tableSpec, "tableSpec").getColumns();
+        final ProducerRegistry<X, ?> producerRegistry = m_mappingService.getProducerRegistry();
         final int columnCount = columns.size();
         final ProductionPath[] result = new ProductionPath[columnCount];
         for (int i = 0; i < columnCount; i++) {

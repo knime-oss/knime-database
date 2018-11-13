@@ -56,6 +56,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 import javax.swing.Icon;
 import javax.swing.table.AbstractTableModel;
@@ -63,10 +64,13 @@ import javax.swing.table.TableModel;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
+import org.knime.core.data.convert.map.Destination;
+import org.knime.core.data.convert.map.Source;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.SharedIcons;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.datatype.mapping.DataTypeMappingService;
 
 /**
  * {@link TableModel} implementation for tables that contain data-type-to-data-type mappings.
@@ -278,11 +282,6 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         return value;
     }
 
-    /**
-     * The index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
-     */
-    private final int m_lastColumnColumnIndex;
-
     private final String[] m_columnHeaderNames;
 
     private final int m_columnCount;
@@ -290,6 +289,13 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     private Collection<X> m_externalSourceColumnTypes;
 
     private Collection<DataType> m_knimeSourceColumnTypes;
+
+    /**
+     * The index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
+     */
+    private final int m_lastColumnColumnIndex;
+
+    private final Supplier<DataTypeMappingService<X, ?, ?>> m_mappingServiceSupplier;
 
     private final List<DataTypeMappingTableRowModel> m_rows = new ArrayList<>();
 
@@ -303,10 +309,13 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * Constructs a {@link DataTypeMappingTableModel}.
      *
      * @param settingsModel the model of the data type mapping settings.
+     * @param mappingServiceSupplier a function that returns a data type mapping service.
      * @param columnNames the names of the columns before the last, <em>add/delete rows</em> column.
      */
-    DataTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel, final String... columnNames) {
+    DataTypeMappingTableModel(final SettingsModelDataTypeMapping<X> settingsModel,
+        final Supplier<DataTypeMappingService<X, ?, ?>> mappingServiceSupplier, final String... columnNames) {
         m_settingsModel = Objects.requireNonNull(settingsModel, "settingsModel");
+        m_mappingServiceSupplier = Objects.requireNonNull(mappingServiceSupplier, "mappingServiceSupplier");
         int columnCount = columnNames.length;
         for (int i = 0; i < columnCount; i++) {
             requireNonBlank(columnNames[i], "columnNames[" + i + ']');
@@ -319,16 +328,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
-     * Gets the input data type configuration.
-     *
-     * @return a {@link DataTypeMappingConfiguration} object
-     */
-    public DataTypeMappingConfiguration<X> getInputDataTypeMappingConfiguration() {
-        return m_inputDataTypeMappingConfiguration;
-    }
-
-    /**
-     * Sets the configuration that contains the input data type mapping rules.
+     * Sets the received configuration that contains the data type mapping rules.
      *
      * @param inputDataTypeMappingConfiguration the {@link DataTypeMappingConfiguration} object to set.
      */
@@ -523,49 +523,31 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     /**
      * Resets the row status based on to the input configuration.
      *
-     * @param rowIndex the index of the row to reset
-     * @throws InvalidSettingsException if settings are invalid
+     * @param rowIndex the index of the row to reset.
      */
-    public void resetRow(final int rowIndex) throws InvalidSettingsException {
+    public void resetRow(final int rowIndex) {
         final DataTypeMappingTableRowModel row = m_rows.get(rowIndex);
         row.setRowType(DataTypeMappingTableRowType.INPUT);
         resetRowValue(row);
         fireTableRowsUpdated(rowIndex, rowIndex);
     }
 
-    /**
-     * Resets the row status based on to the input configuration.
-     *
-     * @param row the {@link DataTypeMappingTableRowModel} to reset
-     * @throws InvalidSettingsException if settings are invalid
-     */
-    protected abstract void resetRowValue(DataTypeMappingTableRowModel row) throws InvalidSettingsException;
-
     @Override
     public void setValueAt(final Object value, final int rowIndex, final int columnIndex) {
-
-        final DataTypeMappingTableRowModel currentRow = m_rows.get(rowIndex);
-        currentRow.setValueAt(value, columnIndex);
-
-        if (m_inputDataTypeMappingConfiguration != null) {
-            try {
-                changeRowStatus(currentRow);
-            } catch (InvalidSettingsException e) {
-                throw new IllegalStateException(e);
-            }
-
-        }
-
+        final DataTypeMappingTableRowModel row = m_rows.get(rowIndex);
+        row.setValueAt(value, columnIndex);
+        updateRowStatus(row);
         fireTableRowsUpdated(rowIndex, rowIndex);
     }
 
     /**
-     * Changes the row status based on to the input configuration.
+     * Gets the received data type mapping configuration. (Not to be mutated.)
      *
-     * @param row the {@link DataTypeMappingTableRowModel} to change
-     * @throws InvalidSettingsException if settings are invalid
+     * @return a {@link DataTypeMappingConfiguration} object
      */
-    protected abstract void changeRowStatus(DataTypeMappingTableRowModel row) throws InvalidSettingsException;
+    protected DataTypeMappingConfiguration<X> getInputDataTypeMappingConfiguration() {
+        return m_inputDataTypeMappingConfiguration;
+    }
 
     /**
      * Appends a new row that is created from a type mapping rule to the end of the tabular data, without firing any
@@ -639,6 +621,24 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
+     * Gets the data type mapping service for this model to use.
+     *
+     * @param <S> the type that represents the external source.
+     * @param <D> the type that represents the external destination.
+     * @return a {@link DataTypeMappingService} object.
+     * @throws IllegalStateException if no data type mapping service is available.
+     */
+    @SuppressWarnings("unchecked") // The source and destination types are unspecified.
+    // The type parameters can be used when getting a service to denote the same (not known) type.
+    <S extends Source<X>, D extends Destination<X>> DataTypeMappingService<X, S, D> getMappingService() {
+        final DataTypeMappingService<X, S, D> service = (DataTypeMappingService<X, S, D>)m_mappingServiceSupplier.get();
+        if (service == null) {
+            throw new IllegalStateException("Data type mapping service is not available.");
+        }
+        return service;
+    }
+
+    /**
      * Gets the source table's column names.
      *
      * @return the ordered collection of column names. May be {@code null}.
@@ -646,6 +646,14 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     Collection<String> getSourceColumnNames() {
         return m_sourceColumnNames;
     }
+
+    /**
+     * Resets the row status based on to the input configuration.
+     *
+     * @param row the {@link DataTypeMappingTableRowModel} to reset
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    abstract void resetRowValue(DataTypeMappingTableRowModel row);
 
     /**
      * Sets the external source table's column types.
@@ -677,5 +685,12 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     void setSourceColumnNames(final Collection<String> sourceColumnNames) {
         m_sourceColumnNames = sourceColumnNames;
     }
+
+    /**
+     * Updates the row status based on to the input configuration.
+     *
+     * @param row the {@link DataTypeMappingTableRowModel} whose status to update.
+     */
+    abstract void updateRowStatus(DataTypeMappingTableRowModel row);
 
 }

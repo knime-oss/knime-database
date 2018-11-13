@@ -32,6 +32,7 @@ import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 import org.knime.database.session.DBSessionID;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Constants holder for the Node model testing.
@@ -74,13 +75,25 @@ public final class TestConstants {
      * The default mappings between the KNIME and JDBC types.
      */
     public static final DataTypeMappingConfiguration<SQLType> KNIME_TO_EXTERNAL_MAPPING = DBTypeMappingRegistry
-        .getInstance().getDBTypeMapping(TEST_DB_TYPE).newDefaultKnimeToExternalMappingConfiguration();
+        .getInstance().getDBTypeMappingService(TEST_DB_TYPE).newDefaultKnimeToExternalMappingConfiguration();
+
+    /**
+     * The raw data of the default mappings between the KNIME and JDBC types.
+     */
+    public static final DataTypeMappingConfigurationData KNIME_TO_EXTERNAL_MAPPING_DATA =
+        DataTypeMappingConfigurationData.from(KNIME_TO_EXTERNAL_MAPPING);
 
     /**
      * The default mappings between the JDBC and KNIME types.
      */
     public static final DataTypeMappingConfiguration<SQLType> EXTERNAL_TO_KNIME_MAPPING = DBTypeMappingRegistry
-        .getInstance().getDBTypeMapping(TEST_DB_TYPE).newDefaultExternalToKnimeMappingConfiguration();
+        .getInstance().getDBTypeMappingService(TEST_DB_TYPE).newDefaultExternalToKnimeMappingConfiguration();
+
+    /**
+     * The default mappings between the JDBC and KNIME types.
+     */
+    public static final DataTypeMappingConfigurationData EXTERNAL_TO_KNIME_MAPPING_DATA =
+        DataTypeMappingConfigurationData.from(EXTERNAL_TO_KNIME_MAPPING);
 
     /**
      * A {@link VariableContext} implementation with empty credentials and flow variables.

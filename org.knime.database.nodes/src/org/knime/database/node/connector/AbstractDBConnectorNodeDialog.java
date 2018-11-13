@@ -56,7 +56,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -71,13 +70,14 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
-import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
@@ -129,7 +129,7 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
     private static final String TAB_KNIME_TO_EXTERNAL = "Output Type Mapping";
 
     private static final String ID_JDBC_PROPERTIES_ATTRIBUTE =
-            DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId();
+        DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId();
 
     private static final Predicate<Attribute<?>> PREDICATE_JDBC_PROPERTIES_ATTRIBUTE =
         attribute -> attribute != null && ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId());
@@ -149,11 +149,11 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
     private final SettingsModelDatabaseDataTypeMapping m_externalToKnimeMappingConfig =
         new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
-            DataTypeMappingDirection.EXTERNAL_TO_KNIME, true);
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     private final SettingsModelDatabaseDataTypeMapping m_knimeToExternalMappingConfig =
         new SettingsModelDatabaseDataTypeMapping("knime_to_external_mapping",
-            DataTypeMappingDirection.KNIME_TO_EXTERNAL, true);
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
     private final DialogComponentDataTypeMapping<SQLType> m_externalToKnimeTypeMappingComponent;
 
@@ -359,24 +359,23 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
             }
 
             try {
-                final Optional<DBType> dbType =
-                    DBTypeRegistry.getInstance().getRegisteredDBType(getSettings().getDBType());
-                if (dbType.isPresent()) {
-                    m_externalToKnimeMappingConfig.setDBType(dbType.get());
-                    m_knimeToExternalMappingConfig.setDBType(dbType.get());
-                }
                 m_externalToKnimeMappingConfig.loadSettingsFrom(settings);
                 m_knimeToExternalMappingConfig.loadSettingsFrom(settings);
             } catch (InvalidSettingsException e) {
                 throw new NotConfigurableException(e.getMessage(), e);
             }
 
-            m_externalToKnimeTypeMappingComponent.setInputDataTypeMappingConfiguration(m_externalToKnimeMappingConfig
-                .getDataTypeMappingService().newDefaultExternalToKnimeMappingConfiguration());
+            final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(
+                    DBTypeRegistry.getInstance().getRegisteredDBType(getSettings().getDBType()).orElse(null));
+            m_externalToKnimeTypeMappingComponent.setMappingService(mappingService);
+            m_externalToKnimeTypeMappingComponent
+                .setInputDataTypeMappingConfiguration(mappingService.newDefaultExternalToKnimeMappingConfiguration());
             m_externalToKnimeTypeMappingComponent.updateComponent();
 
-            m_knimeToExternalTypeMappingComponent.setInputDataTypeMappingConfiguration(m_knimeToExternalMappingConfig
-                .getDataTypeMappingService().newDefaultKnimeToExternalMappingConfiguration());
+            m_knimeToExternalTypeMappingComponent.setMappingService(mappingService);
+            m_knimeToExternalTypeMappingComponent
+                .setInputDataTypeMappingConfiguration(mappingService.newDefaultKnimeToExternalMappingConfiguration());
             m_knimeToExternalTypeMappingComponent.updateComponent();
 
         } catch (InvalidSettingsException e) {

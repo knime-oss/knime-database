@@ -107,7 +107,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         settings.addBoolean("showStatus", true);
         final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
             new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
     }
 

@@ -92,7 +92,7 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
         m_validator = m_database.getValidator();
 
         final DBTypeMappingService<?, ?> typeMappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMapping(getType());
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(getType());
 
         m_externalToKnimeMapping = typeMappingService.newDefaultExternalToKnimeMappingConfiguration();
 

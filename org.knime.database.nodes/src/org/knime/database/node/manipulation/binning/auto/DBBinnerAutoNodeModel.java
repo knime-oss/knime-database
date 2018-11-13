@@ -70,12 +70,15 @@ import org.knime.core.util.binning.auto.EqualityMethod;
 import org.knime.core.util.binning.auto.pmml.PMMLPreprocDiscretize;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.binning.DBBinner;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database auto-binner node.
@@ -104,8 +107,10 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBDataObject data = dbPortSpec.getData();
         final DBSession session = dbPortSpec.getDBSession();
-        final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                dbPortSpec.getExternalToKnimeTypeMapping();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
         final boolean multipleColumns =
             m_settings.getFilterConfiguration().applyTo(data.getKNIMETableSpec()).getIncludes().length > 1;
@@ -122,9 +127,8 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
             throw new InvalidSettingsException(e);
         }
 
-        final DBDataPortObjectSpec newDataSpec =
-            DBDataPortObjectSpec.create(dbPortSpec, () ->
-            createDBDataObject(exec, session, data, pmmlPortObject, dbPortSpec.getExternalToKnimeTypeMapping()));
+        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(dbPortSpec,
+            () -> createDBDataObject(exec, session, data, pmmlPortObject, externalToKnime));
 
         return new PortObjectSpec[]{newDataSpec, ppmlSpec};
     }
@@ -138,18 +142,20 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
         final DBSession session = dbSpec.getDBSession();
         final DBDataObject data = dbSpec.getData();
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbSpec.getExternalToKnimeTypeMapping();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        final DataTypeMappingConfiguration<SQLType> externalToKnime =
+            dbSpec.getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
         final PMMLPortObject pmmlPortObject = createPMMLPortObject(exec, session, data, externalToKnime);
-        final DBDataObject newData =
-                createDBDataObject(exec, session, data, pmmlPortObject, dbSpec.getExternalToKnimeTypeMapping());
+        final DBDataObject newData = createDBDataObject(exec, session, data, pmmlPortObject, externalToKnime);
 
         return new PortObject[]{new DBDataPortObject(dbSpec, newData), pmmlPortObject};
     }
 
     private PMMLPortObject createPMMLPortObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
-                throws InvalidSettingsException, CanceledExecutionException, IOException {
+        throws InvalidSettingsException, CanceledExecutionException, IOException {
 
         try {
             final DataTableSpec dataTableSpec = data.getKNIMETableSpec();
@@ -157,9 +163,8 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
             if (m_settings.getFilterConfiguration().applyTo(dataTableSpec).getIncludes().length == 0) {
                 setWarningMessage("No binning columns selected. Return input query.");
             }
-            final Map<String, Pair<Double, Double>> maxAndMin = includeCols.length == 0 ? new HashMap<>()
-                : session.getAgent(DBBinner.class).createBinnerMaxMinMap(
-                    exec, data.getQuery(), includeCols, externalToKnime);
+            final Map<String, Pair<Double, Double>> maxAndMin = includeCols.length == 0 ? new HashMap<>() : session
+                .getAgent(DBBinner.class).createBinnerMaxMinMap(exec, data.getQuery(), includeCols, externalToKnime);
 
             final PMMLPreprocDiscretize pMMLPrepocDiscretize =
                 AutoBinnerUtility.createPMMLPrepocDiscretize(m_settings, exec, maxAndMin, includeCols);

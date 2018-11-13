@@ -58,16 +58,14 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.database.DBType;
-import org.knime.database.DBTypeRegistry;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
-import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
@@ -89,11 +87,6 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
     public static final String DEFAULT_SQL_STATEMENT = "";
 
     private String m_query = DEFAULT_SQL_STATEMENT;
-
-    private static final String CFG_DB_TYPE = "DBType";
-
-    private DBType m_dbType;
-
 
     private final SettingsModelDatabaseDataTypeMapping m_externalToKnime =
         getExternalToKnimeMappingModel();
@@ -121,10 +114,6 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
         if (StringUtils.isBlank(m_query)) {
             throw new InvalidSettingsException("Please enter a SQL statement");
         }
-        if (inSpecs != null && inSpecs.length >= 1) {
-            final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
-            m_dbType = sessionSpec.getDBSession().getDBType();
-        }
         return new PortObjectSpec[]{null};
     }
 
@@ -148,23 +137,17 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
         exec.setMessage("Execute query...");
         final String query = FlowVariableResolver.parse(m_query, this);
 
+        final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         final BufferedDataTable table = session.getAgent(DBReader.class).read(function, exec, new SQLQuery(query),
-            m_externalToKnime.getDataTypeMappingConfiguration());
+            m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 
         return new PortObject[]{table};
     }
 
     @Override
-    protected void resetInternal() {
-        m_dbType = null;
-    }
-
-    @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         settings.addString(CFG_SQL_STATEMENT, m_query);
-        if (m_dbType != null) {
-            settings.addString(CFG_DB_TYPE, m_dbType.getId());
-        }
         m_externalToKnime.saveSettingsTo(settings);
     }
 
@@ -176,10 +159,6 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_query = settings.getString(CFG_SQL_STATEMENT);
-        if (settings.containsKey(CFG_DB_TYPE)) {
-            m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(settings.getString(CFG_DB_TYPE)).orElse(null);
-            m_externalToKnime.setDBType(m_dbType);
-        }
         m_externalToKnime.loadSettingsFrom(settings);
     }
 }

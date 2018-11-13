@@ -45,7 +45,6 @@
  */
 package org.knime.database.node.manipulation.columnrename.regex;
 
-import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -62,9 +61,12 @@ import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.columnrename.DBColumnRename;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Node model class for the database column rename regex node.
@@ -77,8 +79,7 @@ final class DBRenameColumnRegexNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
-                throws Exception {
+        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
 
         final Pattern searchPattern = m_config.getSearchPattern();
         final String replaceString = m_config.getReplaceString();
@@ -95,8 +96,10 @@ final class DBRenameColumnRegexNodeModel extends DBDataNodeModel {
         final SQLQuery renamedQuery = session.getAgent(DBColumnRename.class).createRenamedQuery(data.getQuery(),
             originalColumnNames, columnRenames);
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, renamedQuery, externalToKnime);
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, renamedQuery,
+            externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
     }
 
     private Map<String, String> getRenamedColumns(final String[] originalColumnNames, final Pattern searchPattern,

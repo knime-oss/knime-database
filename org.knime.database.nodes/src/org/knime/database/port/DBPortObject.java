@@ -48,12 +48,11 @@
  */
 package org.knime.database.port;
 
-import java.sql.SQLType;
-
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Generic database port interface.
@@ -96,13 +95,13 @@ public interface DBPortObject {
      *
      * @return the {@link DataTypeMappingConfiguration} object to set.
      */
-    DataTypeMappingConfiguration<SQLType> getKnimeToExternalTypeMapping();
+    DataTypeMappingConfigurationData getKnimeToExternalTypeMapping();
 
     /**
      * Gets the configuration that contains the external to KNIME data type mapping rules.
      *
      * @return the {@link DataTypeMappingConfiguration} object to set.
      */
-    DataTypeMappingConfiguration<SQLType> getExternalToKnimeTypeMapping();
+    DataTypeMappingConfigurationData getExternalToKnimeTypeMapping();
 
 }

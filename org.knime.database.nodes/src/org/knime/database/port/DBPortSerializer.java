@@ -49,7 +49,6 @@
 package org.knime.database.port;
 
 import java.io.IOException;
-import java.sql.SQLType;
 import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
 
@@ -62,10 +61,9 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
-import org.knime.database.DBType;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * A database port data serializer for {@link DBSessionPortObjectSpec} objects.
@@ -102,8 +100,8 @@ public final class DBPortSerializer {
          * @return the function result
          * @throws IOException if cannot create a database port
          */
-        R apply(ModelContentRO model, DataTypeMappingConfiguration<SQLType> knimeToExternal,
-            DataTypeMappingConfiguration<SQLType> externalToKnime) throws IOException;
+        R apply(ModelContentRO model, DataTypeMappingConfigurationData knimeToExternal,
+            DataTypeMappingConfigurationData externalToKnime) throws IOException;
     }
 
     /**
@@ -119,8 +117,8 @@ public final class DBPortSerializer {
     public static <P> P loadPortObject(final PortObjectSpecZipInputStream in, final DBPortTriFunction<P> portFunction)
         throws IOException {
         ModelContentRO model = null;
-        DataTypeMappingConfiguration<SQLType> knimeToExternal = null;
-        DataTypeMappingConfiguration<SQLType> externalToKnime = null;
+        DataTypeMappingConfigurationData knimeToExternal = null;
+        DataTypeMappingConfigurationData externalToKnime = null;
 
         ZipEntry ze;
         while ((ze = in.getNextEntry()) != null) {
@@ -144,14 +142,14 @@ public final class DBPortSerializer {
         return portFunction.apply(model, knimeToExternal, externalToKnime);
     }
 
-    private static DataTypeMappingConfiguration<SQLType> loadTypeMappingConfig(final NodeSettingsRO settings,
+    private static DataTypeMappingConfigurationData loadTypeMappingConfig(final NodeSettingsRO settings,
         final SettingsModelDatabaseDataTypeMapping typeMappingModel) throws IOException {
         try {
             typeMappingModel.loadSettingsFrom(settings);
         } catch (InvalidSettingsException e) {
             throw new IOException(e);
         }
-        return typeMappingModel.getDataTypeMappingConfiguration();
+        return typeMappingModel.getDataTypeMappingConfigurationData();
     }
 
     /**
@@ -180,15 +178,12 @@ public final class DBPortSerializer {
 
         final SettingsModelDatabaseDataTypeMapping knimeToExternalModel =
             createKnimeToExternalSettingsDataTypeMapping();
-        knimeToExternalModel.setDataTypeMappingConfiguration(portObject.getKnimeToExternalTypeMapping());
-        final DBType dbType = portObject.getDBSession().getDBType();
-        knimeToExternalModel.setDBType(dbType);
+        knimeToExternalModel.setDataTypeMappingConfigurationData(portObject.getKnimeToExternalTypeMapping());
         knimeToExternalModel.saveSettingsTo(mappingSettings);
 
         final SettingsModelDatabaseDataTypeMapping externalToKnimeModel =
             createExternalToKnimeSettingsDataTypeMapping();
-        externalToKnimeModel.setDataTypeMappingConfiguration(portObject.getExternalToKnimeTypeMapping());
-        externalToKnimeModel.setDBType(dbType);
+        externalToKnimeModel.setDataTypeMappingConfigurationData(portObject.getExternalToKnimeTypeMapping());
         externalToKnimeModel.saveSettingsTo(mappingSettings);
 
         out.putNextEntry(new ZipEntry(ZIP_DATA_TYPE_MAPPING));

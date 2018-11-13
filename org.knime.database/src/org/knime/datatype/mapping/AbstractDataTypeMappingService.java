@@ -262,12 +262,6 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
     }
 
     @Override
-    public DataTypeMappingConfiguration<X> newEmptyExternalToKnimeMappingConfiguration() {
-
-        return createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-    }
-
-    @Override
     public DataTypeMappingConfiguration<X> newDefaultKnimeToExternalMappingConfiguration() {
         final DataTypeMappingConfiguration<X> configuration =
             createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
@@ -275,12 +269,6 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
             configuration.addRule(entry.getKey().getFirst(), entry.getValue());
         }
         return configuration;
-    }
-
-    @Override
-    public DataTypeMappingConfiguration<X> newEmptyKnimeToExternalMappingConfiguration() {
-
-        return createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
     }
 
     /**

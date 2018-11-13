@@ -73,12 +73,15 @@ import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * The database query node dialog.
@@ -154,14 +157,20 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
                     m_sqlEditor.setText(DBSQLQueryNodeModel.getDefaultSqlStatementWithAlias(session.getDialect()));
                 }
 
-                final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                    dbPortSpec.getExternalToKnimeTypeMapping();
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+                final DataTypeMappingConfiguration<SQLType> externalToKnime;
+                try {
+                    externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                        DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+                } catch (final InvalidSettingsException exception) {
+                    throw new NotConfigurableException(exception.getMessage(), exception);
+                }
                 m_inQuery = dbPortSpec.getData().getQuery().getQuery();
                 m_sqlEditor.setDBSession(session, externalToKnime);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
-                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class),
-                    dbPortSpec.getExternalToKnimeTypeMapping());
+                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class), externalToKnime);
                 m_toolFrame.updateMetadataBrowserUI();
                 m_toolFrame.updateDBColumns(dbSpec);
 

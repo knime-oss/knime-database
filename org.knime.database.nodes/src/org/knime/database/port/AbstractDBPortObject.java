@@ -48,14 +48,13 @@
  */
 package org.knime.database.port;
 
-import java.sql.SQLType;
 import java.util.Objects;
 
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Abstract class for database session port objects.
@@ -66,9 +65,9 @@ public abstract class AbstractDBPortObject implements DBPortObject {
 
     private final DBSessionID m_sessionID;
 
-    private final DataTypeMappingConfiguration<SQLType> m_knimeToExternalTypeMapping;
+    private final DataTypeMappingConfigurationData m_knimeToExternalTypeMapping;
 
-    private final DataTypeMappingConfiguration<SQLType> m_externalToKnimeTypeMapping;
+    private final DataTypeMappingConfigurationData m_externalToKnimeTypeMapping;
 
     /**
      * Constructs an new {@link AbstractDBPortObject} object by copying data from another.
@@ -87,9 +86,8 @@ public abstract class AbstractDBPortObject implements DBPortObject {
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      */
-    public AbstractDBPortObject(final DBSessionID sessionID,
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+    public AbstractDBPortObject(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime) {
 
         m_sessionID = Objects.requireNonNull(sessionID, "sessionID");
         m_knimeToExternalTypeMapping = Objects.requireNonNull(knimeToExternal, "knimeToExternal");
@@ -117,12 +115,12 @@ public abstract class AbstractDBPortObject implements DBPortObject {
     }
 
     @Override
-    public DataTypeMappingConfiguration<SQLType> getKnimeToExternalTypeMapping() {
+    public DataTypeMappingConfigurationData getKnimeToExternalTypeMapping() {
         return m_knimeToExternalTypeMapping;
     }
 
     @Override
-    public DataTypeMappingConfiguration<SQLType> getExternalToKnimeTypeMapping() {
+    public DataTypeMappingConfigurationData getExternalToKnimeTypeMapping() {
         return m_externalToKnimeTypeMapping;
     }
 

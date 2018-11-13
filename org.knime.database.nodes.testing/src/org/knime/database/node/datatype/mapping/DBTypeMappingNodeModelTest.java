@@ -21,7 +21,9 @@ package org.knime.database.node.datatype.mapping;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.junit.Assert.assertThat;
 import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING;
-import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING;
+import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING_DATA;
+import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING_DATA;
+import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
 import java.sql.JDBCType;
@@ -46,12 +48,15 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBDataObject;
 import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  *
@@ -116,7 +121,10 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
         assertThat(portObjectSpec[0], Matchers.instanceOf(DBDataPortObjectSpec.class));
         final DBDataPortObjectSpec dataPortSpec = DBDataPortObjectSpec.class.cast(portObjectSpec[0]);
 
-        final DataTypeMappingConfiguration<SQLType> typeMapping = dataPortSpec.getExternalToKnimeTypeMapping();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(TEST_DB_TYPE);
+        final DataTypeMappingConfiguration<SQLType> typeMapping = dataPortSpec.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
         assertThat(typeMapping.getNameRules(), Matchers.hasSize(1));
         assertThat(typeMapping.getTypeRules(), Matchers.hasSize(EXTERNAL_TO_KNIME_MAPPING.getTypeRules().size()));
@@ -149,7 +157,10 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
         assertThat(portObjects[0], Matchers.instanceOf(DBDataPortObject.class));
 
         final DBDataPortObject dataPortObject = DBDataPortObject.class.cast(portObjects[0]);
-        final DataTypeMappingConfiguration<SQLType> typeMapping = dataPortObject.getExternalToKnimeTypeMapping();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(TEST_DB_TYPE);
+        final DataTypeMappingConfiguration<SQLType> typeMapping = dataPortObject.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
         assertThat(typeMapping.getNameRules(), Matchers.hasSize(1));
         assertThat(typeMapping.getTypeRules(), Matchers.hasSize(EXTERNAL_TO_KNIME_MAPPING.getTypeRules().size()));
@@ -208,8 +219,8 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING, EXTERNAL_TO_KNIME_MAPPING,
-            () -> getDBDataObject());
+        return DBDataPortObjectSpec.create(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING_DATA,
+            EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

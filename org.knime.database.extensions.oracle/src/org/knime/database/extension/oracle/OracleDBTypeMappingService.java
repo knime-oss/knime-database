@@ -55,6 +55,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.knime.core.data.DataType;
@@ -144,7 +145,19 @@ public final class OracleDBTypeMappingService
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIME, LocalTimeCellFactory.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
         setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
+    }
 
+    @Override
+    public String convertExternalTypeToString(final SQLType externalType) {
+        if (Objects.requireNonNull(externalType, "externalType") instanceof JDBCType) {
+            return externalType.getName();
+        }
+        throw new IllegalArgumentException("externalType must be an instance of " + JDBCType.class.getTypeName());
+    }
+
+    @Override
+    public SQLType convertStringToExternalType(final String string) {
+        return JDBCType.valueOf(Objects.requireNonNull(string, "string"));
     }
 
 }

@@ -77,6 +77,8 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
@@ -89,6 +91,8 @@ import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Node model class for database pivot node.
@@ -185,15 +189,18 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
-                throws Exception {
+        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
         try {
             handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-            final SQLQuery newQuery = createQuery(exec, session, data, externalToKnime);
+            final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+            final DataTypeMappingConfiguration<SQLType> externalToKnimeMappingConfiguration =
+                externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+            final SQLQuery newQuery = createQuery(exec, session, data, externalToKnimeMappingConfiguration);
 
             handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                externalToKnime);
+                externalToKnimeMappingConfiguration);
         } catch (SQLException | IOException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
@@ -271,8 +278,7 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
         final SQLQuery sqlQuery = data.getQuery();
 
-        final Map<DataColumnSpec, Set<Object>> pivotElements =
-                getPivotElements(exec, session, data, externalToKnime);
+        final Map<DataColumnSpec, Set<Object>> pivotElements = getPivotElements(exec, session, data, externalToKnime);
 
         final List<String> groupByColumns = m_config.getGroupByCols().getIncludeList();
         final List<Pair<String, DBAggregationFunction>> aggregationValues = getAggregationValues(exec);
@@ -307,8 +313,7 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
             final SQLQuery valueQuery = dmlDialect.createDistinctSelectFromQuery(sqlQuery, pivotColumn);
 
-            final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery,
-                externalToKnime);
+            final Set<Object> values = readDistinctValuesFromDatabase(exec, dbReader, valueQuery, externalToKnime);
             final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec(pivotColumn);
             pivotElements.put(columnSpec, values);
 

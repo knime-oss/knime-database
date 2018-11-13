@@ -56,7 +56,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -87,10 +86,12 @@ import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database and a
@@ -158,8 +159,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param data {@link DBDataObject}
      */
-    public DBDataPortObject(final DBSessionID sessionID, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBDataObject data) {
+    public DBDataPortObject(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime, final DBDataObject data) {
         super(sessionID, knimeToExternal, externalToKnime);
 
         m_data = Objects.requireNonNull(data, "data");
@@ -311,11 +312,12 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
             return container.getTable();
         };
 
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = getExternalToKnimeTypeMapping();
+        final DataTypeMappingConfigurationData externalToKnime = getExternalToKnimeTypeMapping();
         final SQLQuery limitQuery =
             dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
-        return reader.read(function, new ExecutionMonitor(), limitQuery, externalToKnime);
-
+        return reader.read(function, new ExecutionMonitor(), limitQuery,
+            externalToKnime.resolve(DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSession.getDBType()),
+                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
     }
 
 }

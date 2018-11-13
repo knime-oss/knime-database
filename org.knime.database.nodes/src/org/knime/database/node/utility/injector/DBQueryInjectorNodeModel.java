@@ -56,10 +56,13 @@ import org.knime.core.node.port.flowvariable.FlowVariablePortObject;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * This is the model implementation of "SQL Inject" node.
@@ -116,9 +119,12 @@ public class DBQueryInjectorNodeModel extends DBNodeModel {
 
         final DBSessionPortObject sessionSpec = (DBSessionPortObject)inData[0];
         final DBSession session = sessionSpec.getDBSession();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         // Attach the SQL query
-        final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, new SQLQuery(sql), sessionSpec.getExternalToKnimeTypeMapping());
+        final DBDataObject data =
+            session.getAgent(DBMetadataReader.class).getDBDataObject(exec, new SQLQuery(sql), sessionSpec
+                .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
 
         return new PortObject[]{new DBDataPortObject(sessionSpec, data)};
     }

@@ -69,10 +69,13 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.agent.rowfilter.panel.DBOperatorPanelParameters;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Database row filter dialog pane.
@@ -110,14 +113,21 @@ final class DBFilterRowNodeDialog extends NodeDialogPane {
         final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         final DBSession session = dbPortSpec.getDBSession();
         final DBDataObject dataObject = dbPortSpec.getData();
-        final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                dbPortSpec.getExternalToKnimeTypeMapping();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        final DataTypeMappingConfiguration<SQLType> externalToKnime;
+        try {
+            externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        } catch (final InvalidSettingsException exception) {
+            throw new NotConfigurableException(exception.getMessage(), exception);
+        }
         try {
             m_dbType = DBTypeRegistry.getInstance()
                 .getRegisteredDBType(settings.getString(DBFilterRowNodeModel.KEY_DB_TYPE)).orElse(null);
 
             final DBOperatorPanelParameters parameters =
-                    new DBOperatorPanelParameters(session, dataObject, externalToKnime);
+                new DBOperatorPanelParameters(session, dataObject, externalToKnime);
 
             final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(m_dbType);
 

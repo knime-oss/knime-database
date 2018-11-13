@@ -68,6 +68,8 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorPanel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
@@ -79,6 +81,7 @@ import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * A node dialog for the <em>database table selector</em> node.
@@ -169,8 +172,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
         throws NotConfigurableException {
         final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
 
-        m_sqlEditor.setText(settings.getString(DBTableSelectNodeModel.CFG_SQL_STATEMENT,
-            DBTableSelectNodeModel.DEFAULT_SQL_STATEMENT));
+        m_sqlEditor.setText(
+            settings.getString(DBTableSelectNodeModel.CFG_SQL_STATEMENT, DBTableSelectNodeModel.DEFAULT_SQL_STATEMENT));
 
         final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
         m_flowVariables.updateFlowVariables(flowVariables);
@@ -182,8 +185,11 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
             m_tableSelectorPanel.updateUI();
             if (sessionSpec != null) {
                 final DBSession session = sessionSpec.getDBSession();
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
                 final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                        sessionSpec.getExternalToKnimeTypeMapping();
+                    sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                        DataTypeMappingDirection.EXTERNAL_TO_KNIME);
                 m_sqlEditor.setDBSession(session, externalToKnime);
                 final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_completionResolver.setDBSession(session);

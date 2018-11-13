@@ -186,7 +186,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
     }
 
     private DataTypeMappingConfiguration<SQLType> getKnimeToExternalMapping() {
-        return DBTypeMappingRegistry.getInstance().getDBTypeMapping(H2.DB_TYPE)
+        return DBTypeMappingRegistry.getInstance().getDBTypeMappingService(H2.DB_TYPE)
             .newDefaultKnimeToExternalMappingConfiguration();
     }
 

@@ -45,8 +45,6 @@
  */
 package org.knime.database.node.connector.tablewriter;
 
-import java.sql.SQLType;
-
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -58,12 +56,15 @@ import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Node model representing a connection table writer.
@@ -111,8 +112,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
-                throws Exception {
+        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
 
         final DefaultDBTable table = new DefaultDBTable(m_tableSelectModel.getTable(), m_tableSelectModel.getSchema());
 
@@ -141,8 +141,10 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
             }
         }
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, table.getSchemaName(), table.getName(), externalToKnime);
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, table.getSchemaName(), table.getName(),
+            externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
     }
 
     @Override

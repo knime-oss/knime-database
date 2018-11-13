@@ -48,7 +48,6 @@
  */
 package org.knime.database.node.manipulation.filter.column;
 
-import java.sql.SQLType;
 import java.util.Arrays;
 
 import org.knime.core.node.ExecutionMonitor;
@@ -61,10 +60,13 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.DBColumnFilterParameters;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Database column filter node model.
@@ -92,8 +94,7 @@ final class DBFilterColumnNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
-                throws Exception {
+        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
 
         final String[] includeColumns = m_includedColumnSpec.applyTo(data.getKNIMETableSpec()).getIncludes();
 
@@ -106,7 +107,10 @@ final class DBFilterColumnNodeModel extends DBDataNodeModel {
                 new DBColumnFilterParameters(Arrays.asList(includeColumns), data.getQuery());
             newQuery = session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(params);
         }
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
+            externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
     }
 
     @Override

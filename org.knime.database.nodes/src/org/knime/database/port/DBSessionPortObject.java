@@ -49,7 +49,6 @@
 package org.knime.database.port;
 
 import java.io.IOException;
-import java.sql.SQLType;
 
 import javax.swing.JComponent;
 
@@ -63,7 +62,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.PortTypeRegistry;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * {@link PortObject} implementation that contains {@link DBSessionInformation} to connect to a database.
@@ -114,9 +113,8 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      */
-    public DBSessionPortObject(final DBSessionID sessionID, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
-
+    public DBSessionPortObject(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime) {
         super(sessionID, knimeToExternal, externalToKnime);
     }
 

@@ -55,7 +55,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         // when
         final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
             new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, "SELECT * FROM PUBLIC.USER_TABLE");
         final PortObjectSpec[] portObjectSpec =
@@ -75,7 +75,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         openConfigureDialog(settings);
         final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
             new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        assertThat(typeMappingSettingsModel.getDataTypeMappingConfiguration(), notNullValue());
+        assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
 
         // expect 

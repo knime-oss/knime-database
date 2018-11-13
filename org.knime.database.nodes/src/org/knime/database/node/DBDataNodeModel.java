@@ -48,8 +48,6 @@
  */
 package org.knime.database.node;
 
-import java.sql.SQLType;
-
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -61,7 +59,7 @@ import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Abstract class that all database nodes that expect a {@link DBDataPortObject} as input and that return a
@@ -100,9 +98,9 @@ public abstract class DBDataNodeModel extends DBNodeModel {
 
         final DBSession session = portSpec.getDBSession();
 
-        final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(portSpec,
-            () -> createDataObject(new ExecutionMonitor(), session, portSpec.getData(),
-                portSpec.getExternalToKnimeTypeMapping()));
+        final DBDataPortObjectSpec newPortSpec =
+            DBDataPortObjectSpec.create(portSpec, () -> createDataObject(new ExecutionMonitor(), session,
+                portSpec.getData(), portSpec.getExternalToKnimeTypeMapping()));
 
         m_dataObject = newPortSpec == null ? null : newPortSpec.getData();
 
@@ -120,7 +118,7 @@ public abstract class DBDataNodeModel extends DBNodeModel {
      * @throws Exception if data object cannot be created
      */
     protected abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data,
-        DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception;
+        DataTypeMappingConfigurationData externalToKnime) throws Exception;
 
     @Override
     protected final PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
@@ -142,14 +140,12 @@ public abstract class DBDataNodeModel extends DBNodeModel {
         throws Exception {
         final DBSession session = portObject.getDBSession();
 
-        final DBDataObject data =
-            m_dataObject == null ? createDataObject(
-                exec, session, portObject.getData(), portObject.getExternalToKnimeTypeMapping())
-                : m_dataObject;
+        final DBDataObject data = m_dataObject == null
+            ? createDataObject(exec, session, portObject.getData(), portObject.getExternalToKnimeTypeMapping())
+            : m_dataObject;
 
         return new DBDataPortObject(portObject, data);
     }
-
 
     @Override
     protected void resetInternal() {

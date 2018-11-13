@@ -87,6 +87,7 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.knime.database.util.DerivableProperties;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Abstract class that all database connector node models should implement.
@@ -103,11 +104,11 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     private final SettingsModelDatabaseDataTypeMapping m_externalToKnimeMappingConfig =
         new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
-            DataTypeMappingDirection.EXTERNAL_TO_KNIME, true);
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     private final SettingsModelDatabaseDataTypeMapping m_knimeToExternalMappingConfig =
         new SettingsModelDatabaseDataTypeMapping("knime_to_external_mapping",
-            DataTypeMappingDirection.KNIME_TO_EXTERNAL, true);
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
     private DBSessionInformation m_sessionInfo;
 
@@ -151,15 +152,19 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         }
         final DBSession session = registerSession();
         final DBType dbType = session.getDBType();
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> typeMappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMapping(dbType);
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
 
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal = m_knimeToExternalMappingConfig
-            .getMergedConfiguration(typeMappingService.newDefaultKnimeToExternalMappingConfiguration());
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = m_externalToKnimeMappingConfig
-            .getMergedConfiguration(typeMappingService.newDefaultExternalToKnimeMappingConfiguration());
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal =
+            mappingService.newDefaultKnimeToExternalMappingConfiguration()
+                .with(m_knimeToExternalMappingConfig.getDataTypeMappingConfiguration(mappingService));
+        final DataTypeMappingConfiguration<SQLType> externalToKnime =
+            mappingService.newDefaultExternalToKnimeMappingConfiguration()
+                .with(m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService));
 
-        return new PortObject[]{new DBSessionPortObject(session.getID(), knimeToExternal, externalToKnime)};
+        return new PortObject[]{
+            new DBSessionPortObject(session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
+                DataTypeMappingConfigurationData.from(externalToKnime))};
     }
 
     @Override
@@ -170,13 +175,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_settings.saveSettingsTo(settings);
-
-        final Optional<DBType> optionalDBType =
-            DBTypeRegistry.getInstance().getRegisteredDBType(m_settings.getDBType());
-        final DBType dbType = optionalDBType.isPresent() ? optionalDBType.get() : DBType.DEFAULT;
-        m_externalToKnimeMappingConfig.setDBType(dbType);
         m_externalToKnimeMappingConfig.saveSettingsTo(settings);
-        m_knimeToExternalMappingConfig.setDBType(dbType);
         m_knimeToExternalMappingConfig.saveSettingsTo(settings);
     }
 

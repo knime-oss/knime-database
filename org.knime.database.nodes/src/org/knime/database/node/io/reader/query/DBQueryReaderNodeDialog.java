@@ -71,14 +71,16 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.manipulation.executor.DBExecutorToolFrame;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
@@ -147,14 +149,20 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSessionPortObjectSpec dbPortSpec =  DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
+        final DBSessionPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
         final DBSession session;
         final DataTypeMappingConfiguration<SQLType> externalToKnime;
         if (dbPortSpec != null) {
             session = dbPortSpec.getDBSession();
-            externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping();
-            ((SettingsModelDatabaseDataTypeMapping)m_externalToKnime.getDataTypeMappingModel())
-                .setDBType(dbPortSpec.getDBSession().getDBType());
+            final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+            try {
+                externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+            } catch (final InvalidSettingsException exception) {
+                throw new NotConfigurableException(exception.getMessage(), exception);
+            }
+            m_externalToKnime.setMappingService(mappingService);
         } else {
             session = null;
             externalToKnime = null;
@@ -170,13 +178,12 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
 
             m_toolFrame.updateFlowVariables(flowVariables);
 
-
             updateUIToolVariablesFromSession(session, externalToKnime);
 
             m_completionResolver.installAutoCompletionIntoEditor();
 
-        } catch (SQLException e) {
-            throw new NotConfigurableException(e.getMessage());
+        } catch (final SQLException e) {
+            throw new NotConfigurableException(e.getMessage(), e);
         }
     }
 

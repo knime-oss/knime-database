@@ -70,12 +70,15 @@ import org.knime.database.agent.joiner.DBJoinerQueryParameters;
 import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database joiner node.
@@ -178,8 +181,10 @@ final class DBJoinNodeModel extends DBNodeModel {
             getQueryAgentParameters(leftDBDataObject, rightDBDataObject, columnMappings);
         final SQLQuery newQuery = joinerAgent.createJoinQuery(queryParameters);
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, newQuery, inSpecLeft.getExternalToKnimeTypeMapping());
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, inSpecLeft
+            .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
     }
 
     private DBJoinerColumnMappingParameters getColumnMapingParameters(final DataTableSpec leftSpec,

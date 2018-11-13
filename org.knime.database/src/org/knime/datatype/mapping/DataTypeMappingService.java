@@ -70,6 +70,23 @@ import org.knime.core.data.convert.map.Source;
 public interface DataTypeMappingService<X, S extends Source<X>, D extends Destination<X>> {
 
     /**
+     * Converts an instance of the type whose instances describe the external data types into a string that can be
+     * converted back by {@link #convertStringToExternalType(String)}.
+     *
+     * @param externalType the object to convert to a string.
+     * @return a string.
+     */
+    String convertExternalTypeToString(X externalType);
+
+    /**
+     * Converts the argument string into an instance of the type whose instances describe the external data types.
+     *
+     * @param string the string to convert into an object.
+     * @return an object that describes an external data type.
+     */
+    X convertStringToExternalType(String string);
+
+    /**
      * Creates a new, empty {@link DataTypeMappingConfiguration}.
      *
      * @param direction the direction of the data type mapping.
@@ -143,24 +160,10 @@ public interface DataTypeMappingService<X, S extends Source<X>, D extends Destin
     DataTypeMappingConfiguration<X> newDefaultExternalToKnimeMappingConfiguration();
 
     /**
-     * Creates a {@link DataTypeMappingConfiguration} with the empty mappings between the external and KNIME types.
-     *
-     * @return a {@link DataTypeMappingConfiguration} object.
-     */
-    DataTypeMappingConfiguration<X> newEmptyExternalToKnimeMappingConfiguration();
-
-    /**
      * Creates a {@link DataTypeMappingConfiguration} with the default mappings between the KNIME and external types.
      *
      * @return a {@link DataTypeMappingConfiguration} object.
      */
     DataTypeMappingConfiguration<X> newDefaultKnimeToExternalMappingConfiguration();
-
-    /**
-     * Creates a {@link DataTypeMappingConfiguration} with the empty mappings between the KNIME and external types.
-     *
-     * @return a {@link DataTypeMappingConfiguration} object.
-     */
-    DataTypeMappingConfiguration<X> newEmptyKnimeToExternalMappingConfiguration();
 
 }

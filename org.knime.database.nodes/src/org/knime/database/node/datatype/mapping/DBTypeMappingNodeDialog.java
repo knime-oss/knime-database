@@ -56,6 +56,8 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBTableSpec;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -69,7 +71,7 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
 
     private final SettingsModelDatabaseDataTypeMapping m_config = new SettingsModelDatabaseDataTypeMapping(
-        "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME, true);
+        "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent =
         new DialogComponentDataTypeMapping<>(m_config);
@@ -86,8 +88,15 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
         throws NotConfigurableException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
 
-        m_config.setDBType(dbPortSpec.getDBSession().getDBType());
-        m_outputTypeMappingComponent.setInputDataTypeMappingConfiguration(dbPortSpec.getExternalToKnimeTypeMapping());
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
+        m_outputTypeMappingComponent.setMappingService(mappingService);
+        try {
+            m_outputTypeMappingComponent.setInputDataTypeMappingConfiguration(dbPortSpec.getExternalToKnimeTypeMapping()
+                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        } catch (final InvalidSettingsException exception) {
+            throw new NotConfigurableException(exception.getMessage(), exception);
+        }
 
         try {
             m_config.loadSettingsFrom(settings);

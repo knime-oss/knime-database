@@ -94,6 +94,8 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.WriterParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
@@ -104,6 +106,7 @@ import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Node model class for database manipulation nodes.
@@ -139,8 +142,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      * @return the created {@link WriterParameters} to work with {@link DBWriter}
      */
     protected abstract P createParameters(UIParameters uiParameters, InputData inputData, String[] setColumns,
-        String[] whereColumns, DataTypeMappingConfiguration<SQLType> knimeToExternal,
-        DMLStatusListener statusListener);
+        String[] whereColumns, DataTypeMappingConfiguration<SQLType> knimeToExternal, DMLStatusListener statusListener);
 
     /**
      * Executes {@link DBWriter} with the specific method.
@@ -197,10 +199,11 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         m_dataOutputSpec = isShowStatus() ? withStatusAndWarningColumns(tableSpec) : tableSpec;
 
-
-        m_dataPortOutputSpec = DBDataPortObjectSpec.create(sessionSpec, () ->
-            createDbDataObject(new ExecutionMonitor(), session, sessionSpec.getExternalToKnimeTypeMapping()));
-
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        m_dataPortOutputSpec = DBDataPortObjectSpec.create(sessionSpec,
+            () -> createDbDataObject(new ExecutionMonitor(), session, sessionSpec.getExternalToKnimeTypeMapping()
+                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
 
         return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }
@@ -349,8 +352,10 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 final String[] includedSetColumns = m_config.isSetColumnsAllowed()
                     ? m_config.getSetColumns().applyTo(inSpec).getIncludes() : new String[0];
 
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
                 final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                    m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration();
+                    m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService);
 
                 final DMLStatusListener statusListener = new StreamingDMLStatusListener(dataOutput, isShowStatus());
 
@@ -361,9 +366,9 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
                 addExistingWarningsToNode(result);
 
-                final DBDataObject data =
-                    m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData() : createDbDataObject(
-                        exec, session, sessionPortObject.getExternalToKnimeTypeMapping());
+                final DBDataObject data = m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData()
+                    : createDbDataObject(exec, session, sessionPortObject.getExternalToKnimeTypeMapping()
+                        .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
 
                 dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));
 
@@ -402,7 +407,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         if (settings.containsKey(CFG_DB_TYPE)) {
             m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(settings.getString(CFG_DB_TYPE)).orElse(null);
-            m_config.getKnimeToExternalMapping().setDBType(m_dbType);
         }
         m_config.loadValidatedSettingsFrom(settings);
     }

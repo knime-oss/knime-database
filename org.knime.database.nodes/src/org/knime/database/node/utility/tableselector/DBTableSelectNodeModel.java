@@ -52,7 +52,6 @@ package org.knime.database.node.utility.tableselector;
 import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
 import java.sql.SQLException;
-import java.sql.SQLType;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
@@ -69,6 +68,8 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.util.DBNodeModelHelper;
@@ -77,7 +78,8 @@ import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * A node model for the <em>database table selector</em> node.
@@ -142,19 +144,19 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
 
         final DBSession session = sessionSpec.getDBSession();
 
-        return new PortObjectSpec[]{
-            DBDataPortObjectSpec.create(sessionSpec, () ->
-                createDBDataObject(new ExecutionMonitor(), session, sessionSpec.getExternalToKnimeTypeMapping()))};
+        return new PortObjectSpec[]{DBDataPortObjectSpec.create(sessionSpec,
+            () -> createDBDataObject(new ExecutionMonitor(), session, sessionSpec.getExternalToKnimeTypeMapping()))};
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime)
+        final DataTypeMappingConfigurationData externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery selectTableStatement = m_enableCustomQuery ? generateCustomQuery(session)
             : session.getDialect().dataManipulation().createSelectStatement(m_model.getSchema(), m_model.getTable());
-
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(
-            exec, selectTableStatement, externalToKnime);
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement,
+            externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
     }
 
     private SQLQuery generateCustomQuery(final DBSession session) throws InvalidSettingsException {

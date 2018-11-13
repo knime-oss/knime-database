@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="h2_connector.png" type="Source"
-    xmlns="http://knime.org/node/v2.10"
+    xmlns="http://knime.org/node/v3.1"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10">
+    xsi:schemaLocation="http://knime.org/node/v3.1 http://knime.org/node/v3.1.xsd">
     <name>H2 Connector</name>
     <shortDescription>Create a database connection to H2.</shortDescription>
     <fullDescription>
@@ -30,20 +30,43 @@
             </option>
         </tab>
         <tab name="JDBC Parameters">
-            <option name="">
-                <p>
-                    This tab allows you to explicitly define the JDBC driver properties.
-                </p>
+            <description>
+                This tab allows you define JDBC driver connection parameter. The value of a parameter can be a 
+                constant, variable, credential user, credential password or KNIME URL.
                 For more information about the supported driver properties see the 
                     <a href="http://www.h2database.com/html/tutorial.html#connecting_using_jdbc">H2 documentation</a>.
-            </option>
+             </description>
+            <option name=""></option>
         </tab>
         <tab name="Advanced">
-            <option name="">
-                <p>
-                    This tab allows you to explicitly define the KNIME's Database Framework
-                    properties.
-                </p>
+            <description>
+                This tab allows you to define KNIME framework properties such as connection handling,
+                advanced SQL dialect settings or logging options.
+            </description>
+            <option name=""></option>
+        </tab>
+        <tab name="Input Type Mapping">
+            <description>
+                This tab allows you to define rules to map from database types to KNIME types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and database type will be mapped
+                to the specified KNIME type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given database type will be mapped to the specified KNIME type.
+            </option>
+        </tab>
+        <tab name="Output Type Mapping">
+            <description>
+                This tab allows you to define rules to map from KNIME types to database types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and KNIME type will be mapped
+                to the specified database type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given KNIME type will be mapped to the specified database type.
             </option>
         </tab>
     </fullDescription>

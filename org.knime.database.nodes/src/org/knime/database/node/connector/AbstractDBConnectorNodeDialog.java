@@ -77,7 +77,7 @@ import org.knime.database.VariableContext;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
@@ -124,11 +124,12 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
     private static final String TAB_ADVANCED = "Advanced";
 
-    private static final String TAB_EXTERNAL_TO_KNIME = "Database to KNIME converters";
+    private static final String TAB_EXTERNAL_TO_KNIME = "Input Type Mapping";
 
-    private static final String TAB_KNIME_TO_EXTERNAL = "KNIME to Database converters";
+    private static final String TAB_KNIME_TO_EXTERNAL = "Output Type Mapping";
 
-    private static final String ID_JDBC_PROPERTIES_ATTRIBUTE = DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES.getId();
+    private static final String ID_JDBC_PROPERTIES_ATTRIBUTE =
+            DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId();
 
     private static final Predicate<Attribute<?>> PREDICATE_JDBC_PROPERTIES_ATTRIBUTE =
         attribute -> attribute != null && ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId());

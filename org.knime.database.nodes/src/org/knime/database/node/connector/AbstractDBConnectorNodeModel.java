@@ -154,10 +154,8 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> typeMappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMapping(dbType);
 
-        //TODO: AP-10498/AP-10500: Obtain data type mapping configurations from the Connector Node dialog component.
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = m_knimeToExternalMappingConfig
             .getMergedConfiguration(typeMappingService.newDefaultKnimeToExternalMappingConfiguration());
-        typeMappingService.newDefaultKnimeToExternalMappingConfiguration();
         final DataTypeMappingConfiguration<SQLType> externalToKnime = m_externalToKnimeMappingConfig
             .getMergedConfiguration(typeMappingService.newDefaultExternalToKnimeMappingConfiguration());
 

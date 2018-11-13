@@ -50,6 +50,7 @@ package org.knime.database.node.datatype.mapping;
 
 import java.sql.SQLType;
 
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -57,6 +58,8 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.database.DBDataObject;
+import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
@@ -94,8 +97,10 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
             m_config.getMergedConfiguration(dbPortSpec.getExternalToKnimeTypeMapping());
 
+        final DBDataObject newDBDataObject = applyMappingToInputData(dbPortSpec, outputConfiguration);
+
         return new PortObjectSpec[]{DBDataPortObjectSpec.create(session.getID(),
-            dbPortSpec.getKnimeToExternalTypeMapping(), outputConfiguration, dbPortSpec::getData)};
+            dbPortSpec.getKnimeToExternalTypeMapping(), outputConfiguration, () -> newDBDataObject)};
     }
 
     @Override
@@ -105,8 +110,20 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DataTypeMappingConfiguration<SQLType> outputConfiguration =
             m_config.getMergedConfiguration(dbPortObject.getExternalToKnimeTypeMapping());
 
+        final DBDataObject newDBDataObject = applyMappingToInputData(dbPortObject.getSpec(), outputConfiguration);
+
         return new PortObject[]{new DBDataPortObject(dbPortObject.getDBSession().getID(),
-            dbPortObject.getKnimeToExternalTypeMapping(), outputConfiguration, dbPortObject.getData())};
+            dbPortObject.getKnimeToExternalTypeMapping(), outputConfiguration, newDBDataObject)};
+    }
+
+    private static DBDataObject applyMappingToInputData(final DBDataPortObjectSpec dbPortSpec,
+        final DataTypeMappingConfiguration<SQLType> outputConfiguration) throws InvalidSettingsException {
+        final DBDataObject dataObject = dbPortSpec.getData();
+        final DataTableSpec newKNIMEspec = DBMetaDataHelper.createKNIMETableSpec(dataObject.getDBTableSpec(),
+            outputConfiguration.getProductionPathsFor(dataObject.getDBTableSpec().toExternalDataTableSpec()));
+        final DBDataObject newDBDataObject =
+                new DBDataObject(dataObject.getQuery(), newKNIMEspec, dataObject.getDBTableSpec());
+        return newDBDataObject;
     }
 
     @Override

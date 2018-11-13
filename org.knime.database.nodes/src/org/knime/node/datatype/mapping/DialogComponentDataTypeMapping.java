@@ -122,7 +122,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         final JPanel nameToTypeMappingPanel =
             new FixedSizePanel(TABLE_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
         nameToTypeMappingPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by name"));
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by Name"));
         m_nameToTypeTableModel = new NameToDataTypeMappingTableModel<>(settingsModel);
         final NameToDataTypeMappingTable<X> nameToTypeMappingTable =
             new NameToDataTypeMappingTable<>(m_nameToTypeTableModel);
@@ -136,7 +136,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         final JPanel typeToTypeMappingPanel =
             new FixedSizePanel(TABLE_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
         typeToTypeMappingPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by type"));
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by Type"));
         m_typeToTypeTableModel = new DataTypeToTypeMappingTableModel<>(settingsModel);
         final DataTypeToTypeMappingTable<X> typeToTypeMappingTable =
             new DataTypeToTypeMappingTable<>(m_typeToTypeTableModel);

@@ -358,25 +358,18 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
                 m_settings.transferAttributeValuesOut(attributes);
             }
 
-            try {
-                m_externalToKnimeMappingConfig.loadSettingsFrom(settings);
-                m_knimeToExternalMappingConfig.loadSettingsFrom(settings);
-            } catch (InvalidSettingsException e) {
-                throw new NotConfigurableException(e.getMessage(), e);
-            }
-
             final DBTypeMappingService<?, ?> mappingService =
                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(
                     DBTypeRegistry.getInstance().getRegisteredDBType(getSettings().getDBType()).orElse(null));
             m_externalToKnimeTypeMappingComponent.setMappingService(mappingService);
             m_externalToKnimeTypeMappingComponent
                 .setInputDataTypeMappingConfiguration(mappingService.newDefaultExternalToKnimeMappingConfiguration());
-            m_externalToKnimeTypeMappingComponent.updateComponent();
+            m_externalToKnimeTypeMappingComponent.loadSettingsFrom(settings, specs);
 
             m_knimeToExternalTypeMappingComponent.setMappingService(mappingService);
             m_knimeToExternalTypeMappingComponent
                 .setInputDataTypeMappingConfiguration(mappingService.newDefaultKnimeToExternalMappingConfiguration());
-            m_knimeToExternalTypeMappingComponent.updateComponent();
+            m_knimeToExternalTypeMappingComponent.loadSettingsFrom(settings, specs);
 
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException("Can't load settings", e);

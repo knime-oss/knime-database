@@ -47,25 +47,11 @@ public class PostgreSQLDBConnectorNodeModelTest extends NodeModelTest<PostgreSQL
     }
 
     @Test
-    public void canCreateNode_andThrowException() throws Throwable {
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database name is not defined.");
-
-        // when
-        final PortObjectSpec[] configuredPortObjectsSpec = createNodeWithoutInputPorts();
-
-        // then
-        assertThat(configuredPortObjectsSpec, arrayWithSize(1));
-        assertThat(configuredPortObjectsSpec[0], nullValue());
-    }
-
-    @Test
     public void canConfigureNode() throws Throwable {
         // given
         try {
             createNodeWithoutInputPorts();
-        } catch (InvalidSettingsException e) {
+        } catch (final InvalidSettingsException e) {
             // ignore: handle exception
         }
         final NodeSettings settings = new NodeSettings("node_settings");
@@ -80,7 +66,7 @@ public class PostgreSQLDBConnectorNodeModelTest extends NodeModelTest<PostgreSQL
         assertThat(actualPortSpec[0], nullValue());
     }
 
-    private void updateDialogSettings(final NodeSettingsWO settings) {
+    private static void updateDialogSettings(final NodeSettingsWO settings) {
         final PostgreSQLDBConnectorSettings connectorSettings = new PostgreSQLDBConnectorSettings();
 
         connectorSettings.setDatabaseName("testdb");

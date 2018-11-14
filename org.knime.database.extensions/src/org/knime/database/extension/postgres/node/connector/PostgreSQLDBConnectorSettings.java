@@ -96,4 +96,9 @@ public class PostgreSQLDBConnectorSettings extends ServerDBConnectorSettings {
         return DB_TYPE.getId();
     }
 
+    @Override
+    public boolean isDatabaseNameMandatory() {
+        return false;
+    }
+
 }

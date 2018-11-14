@@ -184,7 +184,7 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
 
         // database name
         final String databaseName = StringUtils.trim(m_databaseName.getSelectedString());
-        if (StringUtils.isEmpty(databaseName)) {
+        if (settings.isDatabaseNameMandatory() && StringUtils.isEmpty(databaseName)) {
             throw new InvalidSettingsException(DATABASE_NAME_IS_NOT_DEFINED);
         }
         settings.setDatabaseName(databaseName);

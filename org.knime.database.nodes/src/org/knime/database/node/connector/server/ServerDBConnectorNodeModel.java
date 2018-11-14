@@ -105,7 +105,7 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
         if (port < 0 || port > DATABASE_PORT_MAX_VALUE) {
             throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
         }
-        if (StringUtils.isBlank(getSettings().getDatabaseName())) {
+        if (getSettings().isDatabaseNameMandatory() && StringUtils.isBlank(getSettings().getDatabaseName())) {
             throw new InvalidSettingsException(DATABASE_NAME_IS_NOT_DEFINED);
         }
         return super.configure(inSpecs);

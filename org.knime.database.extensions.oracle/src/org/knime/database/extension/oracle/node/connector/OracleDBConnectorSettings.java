@@ -104,4 +104,9 @@ public class OracleDBConnectorSettings extends ServerDBConnectorSettings {
         return DB_TYPE.getId();
     }
 
+    @Override
+    public boolean isDatabaseNameMandatory() {
+        return true;
+    }
+
 }

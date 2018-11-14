@@ -206,6 +206,13 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
         m_databaseName = databaseName;
     }
 
+    /**
+     * Gets if database name is mandatory or not.
+     *
+     * @return {@code true} if database name is mandatory
+     */
+    public abstract boolean isDatabaseNameMandatory();
+
     //************************* Save, Validate & Load Settings *************************
 
     @Override

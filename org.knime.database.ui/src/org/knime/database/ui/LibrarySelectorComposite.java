@@ -160,8 +160,7 @@ public class LibrarySelectorComposite extends Composite {
     protected void createComposite(final Composite parent) {
         final Label filesLabel = new Label(parent, SWT.NONE);
         filesLabel.setText("Classpath");
-        filesLabel
-            .setToolTipText(".jar or .zip archives and directories whose non-recursive child archives to include.");
+        filesLabel.setToolTipText("Driver files and directories whose non-recursive child archives to include.");
 
         final GridData filesLabelGridData = new GridData();
         filesLabelGridData.horizontalSpan = NUMBER_OF_GRIDLAYOUT_COLUMNS;
@@ -243,7 +242,8 @@ public class LibrarySelectorComposite extends Composite {
 
     private String selectArchive() {
         final FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
-        dialog.setFilterExtensions(new String[]{"*.jar", "*.zip"});
+        dialog.setFilterNames(new String[]{"*.jar", "*.zip", "*.dll", "All Files (*.*)"});
+        dialog.setFilterExtensions(new String[]{"*.jar", "*.zip", "*.dll", "*.*"});
         if (m_lastDirectoryPath != null) {
             if (Files.isDirectory(Paths.get(m_lastDirectoryPath), LinkOption.NOFOLLOW_LINKS)) {
                 dialog.setFilterPath(m_lastDirectoryPath);

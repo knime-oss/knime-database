@@ -77,8 +77,6 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
@@ -91,8 +89,6 @@ import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Node model class for database pivot node.
@@ -189,18 +185,13 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
         try {
             handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-            final DBTypeMappingService<?, ?> mappingService =
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-            final DataTypeMappingConfiguration<SQLType> externalToKnimeMappingConfiguration =
-                externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-            final SQLQuery newQuery = createQuery(exec, session, data, externalToKnimeMappingConfiguration);
+            final SQLQuery newQuery = createQuery(exec, session, data, externalToKnime);
 
             handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
-            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                externalToKnimeMappingConfiguration);
+            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
         } catch (SQLException | IOException e) {
             throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }

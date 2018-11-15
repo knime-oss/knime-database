@@ -47,6 +47,7 @@ package org.knime.database.node.manipulation.query;
 
 import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER;
 
+import java.sql.SQLType;
 import java.util.regex.Matcher;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
@@ -58,13 +59,10 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The node model for Database Query node.
@@ -97,7 +95,7 @@ final class DBSQLQueryNodeModel extends DBDataNodeModel implements FlowVariableP
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
 
         if (m_query.equals(DEFAULT_SQL_STATEMENT)) {
             m_query = getDefaultSqlStatementWithAlias(session.getDialect());
@@ -105,10 +103,7 @@ final class DBSQLQueryNodeModel extends DBDataNodeModel implements FlowVariableP
 
         final SQLQuery newQuery = parseQuery(data.getQuery().getQuery());
 
-        final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-            externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
     }
 
     /**

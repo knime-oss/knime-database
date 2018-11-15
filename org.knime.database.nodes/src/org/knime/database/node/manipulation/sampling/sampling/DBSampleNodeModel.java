@@ -58,8 +58,6 @@ import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.DBSamplingParameters;
 import org.knime.database.agent.sampling.DBSamplingResult;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.manipulation.sampling.DBSampleNodeConfig;
 import org.knime.database.node.manipulation.sampling.method.CountMethod;
@@ -67,8 +65,6 @@ import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Node model class for database sampling node.
@@ -93,7 +89,7 @@ final class DBSampleNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
 
         final boolean useRandomSampling =
             SamplingMethod.RANDOM == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
@@ -112,19 +108,13 @@ final class DBSampleNodeModel extends DBDataNodeModel {
             isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
 
-        final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        final DataTypeMappingConfiguration<SQLType> externalToKnimeMappingConfiguration =
-            externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        final DBSamplingResult result =
-            samplingAgent.createSamplingQuery(exec, parameters, externalToKnimeMappingConfiguration);
+        final DBSamplingResult result = samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
 
         result.getWarningMessage().ifPresent(this::setWarningMessage);
 
         exec.setMessage("Retrieving result specification.");
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery(),
-            externalToKnimeMappingConfiguration);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery(), externalToKnime);
     }
 
     private boolean isStratifiedMethod() {

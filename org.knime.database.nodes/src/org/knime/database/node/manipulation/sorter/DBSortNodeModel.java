@@ -45,6 +45,8 @@
  */
 package org.knime.database.node.manipulation.sorter;
 
+import java.sql.SQLType;
+
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -54,14 +56,11 @@ import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sorter.DBSorter;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.SortOrder;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The node model for Database Sorter node.
@@ -99,16 +98,13 @@ final class DBSortNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
         exec.setMessage("Retrieving metadata from database");
 
         final SQLQuery newQuery =
             session.getAgent(DBSorter.class).createSorterQuery(data.getQuery(), m_columns, m_sortOrders);
 
-        final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-            externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
     }
 
     @Override

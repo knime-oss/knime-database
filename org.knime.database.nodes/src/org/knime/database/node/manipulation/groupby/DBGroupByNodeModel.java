@@ -46,6 +46,7 @@
 package org.knime.database.node.manipulation.groupby;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -62,8 +63,6 @@ import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
@@ -80,8 +79,7 @@ import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggreg
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Node model class for database group by node.
@@ -144,17 +142,14 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
 
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfigurationData externalToKnime) throws Exception {
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
 
         handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
         final SQLQuery newQuery = createQuery(data.getQuery(), session.getDialect().dataManipulation());
 
         handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
-        final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         try {
-            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery,
-                externalToKnime.resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
         } catch (SQLException e) {
             throw new InvalidSettingsException("Error in the automatically built SQL statement: " + e.getMessage());
         }

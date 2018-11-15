@@ -25,6 +25,7 @@ import static org.junit.Assert.assertThat;
 
 import java.sql.SQLType;
 
+import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -148,6 +149,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         typeMappingSettingsModel.saveSettingsTo(settings);
     }
 
+    @Ignore("TODO AP-10501: Enable again after the node uses the incoming type mapping.")
     @Test
     @SuppressWarnings("boxing")
     public void canExecuteNode() throws Throwable {

@@ -118,9 +118,9 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
     private final SettingsModelBoolean m_failIfExceptionModel =
         ParameterizedDBSQLQueryNodeModel.createFailIfExceptionModel();
 
-    private final DialogComponentDataTypeMapping<SQLType> m_inputTypeMappingComponent;
+    private final DialogComponentDataTypeMapping<SQLType> m_knimeToExternalTypeMappingComponent;
 
-    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent;
+    private final DialogComponentDataTypeMapping<SQLType> m_externalToKnimeTypeMappingComponent;
 
     private String m_inputQuery = null;
 
@@ -159,14 +159,14 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         addTab("DB Looper", mainPanel);
 
         // Input type mapping
-        m_inputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createKnimeToExternalMapping());
-        addTypeMappingTab("Input Type Mapping", m_inputTypeMappingComponent);
+        m_externalToKnimeTypeMappingComponent =
+            new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createExternalToKnimeMapping());
+        addTypeMappingTab("Input Type Mapping", m_externalToKnimeTypeMappingComponent);
 
         // Output type mapping
-        m_outputTypeMappingComponent =
-            new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createExternalToKnimeMapping());
-        addTypeMappingTab("Output Type Mapping", m_outputTypeMappingComponent);
+        m_knimeToExternalTypeMappingComponent =
+                new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createKnimeToExternalMapping());
+        addTypeMappingTab("Output Type Mapping", m_knimeToExternalTypeMappingComponent);
     }
 
     private JPanel createOptionsPanel() {
@@ -218,8 +218,8 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         m_includeEmptyResultsModel.saveSettingsTo(settings);
         m_retainAllColumnsModel.saveSettingsTo(settings);
         m_failIfExceptionModel.saveSettingsTo(settings);
-        m_inputTypeMappingComponent.saveSettingsTo(settings);
-        m_outputTypeMappingComponent.saveSettingsTo(settings);
+        m_knimeToExternalTypeMappingComponent.saveSettingsTo(settings);
+        m_externalToKnimeTypeMappingComponent.saveSettingsTo(settings);
         settings.addString(ParameterizedDBSQLQueryNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
     }
 
@@ -236,17 +236,21 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
             m_includeEmptyResultsModel.loadSettingsFrom(settings);
             m_retainAllColumnsModel.loadSettingsFrom(settings);
             m_failIfExceptionModel.loadSettingsFrom(settings);
-            m_inputTypeMappingComponent.setKnimeSourceTableSpecification(m_dataTableSpec);
+            m_knimeToExternalTypeMappingComponent.setKnimeSourceTableSpecification(m_dataTableSpec);
             final DBTypeMappingService<?, ?> mappingService;
             if (dbPortSpec != null) {
                 mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
-                m_inputTypeMappingComponent.setMappingService(mappingService);
-                m_outputTypeMappingComponent.setMappingService(mappingService);
+                m_knimeToExternalTypeMappingComponent.setMappingService(mappingService);
+                m_knimeToExternalTypeMappingComponent.setInputDataTypeMappingConfiguration(
+                    mappingService.newDefaultKnimeToExternalMappingConfiguration());
+                m_externalToKnimeTypeMappingComponent.setMappingService(mappingService);
+                m_externalToKnimeTypeMappingComponent.setInputDataTypeMappingConfiguration(
+                    mappingService.newDefaultExternalToKnimeMappingConfiguration());
             } else {
                 mappingService = null;
             }
-            m_inputTypeMappingComponent.loadSettingsFrom(settings, specs);
+            m_knimeToExternalTypeMappingComponent.loadSettingsFrom(settings, specs);
             try {
                 m_sqlEditor.setText(settings.getString(ParameterizedDBSQLQueryNodeModel.CFG_SQL_STATEMENT,
                     ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT));
@@ -278,7 +282,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                     m_completionResolver.setDBSession(session);
                     m_completionResolver.refreshCommonCompletions();
 
-                    m_outputTypeMappingComponent
+                    m_externalToKnimeTypeMappingComponent
                         .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
                 } else {
                     m_toolFrame.setMetadataReader(null, null);
@@ -287,12 +291,12 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                     m_completionResolver.setDBSession(null);
                     m_completionResolver.refreshToDefaultCompletions();
 
-                    m_outputTypeMappingComponent.setExternalSourceTableSpecification(null);
+                    m_externalToKnimeTypeMappingComponent.setExternalSourceTableSpecification(null);
                 }
 
                 m_completionResolver.installAutoCompletionIntoEditor();
 
-                m_outputTypeMappingComponent.loadSettingsFrom(settings, specs);
+                m_externalToKnimeTypeMappingComponent.loadSettingsFrom(settings, specs);
             } catch (SQLException e) {
                 throw new NotConfigurableException(e.getMessage());
             }
@@ -302,8 +306,8 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
             m_retainAllColumnsModel.setBooleanValue(ParameterizedDBSQLQueryNodeModel.DEFAULT_RETAIN_ALL_COLUMNS);
             m_failIfExceptionModel.setBooleanValue(ParameterizedDBSQLQueryNodeModel.DEFAULT_FAIL_IF_EXCEPTION);
             // null -> default mappings.
-            m_inputTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
-            m_outputTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
+            m_knimeToExternalTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
+            m_externalToKnimeTypeMappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
         }
     }
 

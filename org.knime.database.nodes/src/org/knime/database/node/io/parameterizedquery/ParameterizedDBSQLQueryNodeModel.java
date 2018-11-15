@@ -287,10 +287,12 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-            m_knimeToExternal.getDataTypeMappingConfiguration(mappingService);
+                mappingService.newDefaultKnimeToExternalMappingConfiguration().with(
+                    m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
 
         final DataTypeMappingConfiguration<SQLType> externalToKnime =
-            m_externalToKnime.getDataTypeMappingConfiguration(mappingService);
+                mappingService.newDefaultExternalToKnimeMappingConfiguration().with(
+                    m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 
         final DBReader reader = session.getAgent(DBReader.class);
 
@@ -385,7 +387,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
                 final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                    m_knimeToExternal.getDataTypeMappingConfiguration(mappingService);
+                        mappingService.newDefaultKnimeToExternalMappingConfiguration().with(
+                            m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
 
                 exec.setMessage("Execute query...");
                 reader.read(exec, inputConfig, knimeToExternal, dataInput, m_outputConfig, dataOutput, errorOutput);

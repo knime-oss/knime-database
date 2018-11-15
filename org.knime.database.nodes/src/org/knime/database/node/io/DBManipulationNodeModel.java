@@ -348,7 +348,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
                 final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                    m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService);
+                        mappingService.newDefaultKnimeToExternalMappingConfiguration().with(
+                    m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService));
 
                 final DMLStatusListener statusListener = new StreamingDMLStatusListener(dataOutput, isShowStatus());
 

@@ -163,6 +163,8 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
                 throw new NotConfigurableException(exception.getMessage(), exception);
             }
             m_externalToKnime.setMappingService(mappingService);
+            m_externalToKnime.setInputDataTypeMappingConfiguration(
+                mappingService.newDefaultExternalToKnimeMappingConfiguration());
         } else {
             session = null;
             externalToKnime = null;

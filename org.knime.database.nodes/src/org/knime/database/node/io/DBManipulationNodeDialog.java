@@ -188,6 +188,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
         m_knimeToExternal.setMappingService(mappingService);
+        m_knimeToExternal.setInputDataTypeMappingConfiguration(
+            mappingService.newDefaultKnimeToExternalMappingConfiguration());
         m_knimeToExternal.setKnimeSourceTableSpecification(tableSpec);
         m_knimeToExternal.loadSettingsFrom(settings, specs);
     }

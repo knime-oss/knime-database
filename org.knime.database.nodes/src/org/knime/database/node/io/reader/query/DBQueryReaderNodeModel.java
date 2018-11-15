@@ -45,6 +45,8 @@
  */
 package org.knime.database.node.io.reader.query;
 
+import java.sql.SQLType;
+
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.base.util.flowvariable.FlowVariableResolver;
@@ -67,6 +69,7 @@ import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
@@ -139,8 +142,12 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
 
         final DBTypeMappingService<?, ?> mappingService =
                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        final BufferedDataTable table = session.getAgent(DBReader.class).read(function, exec, new SQLQuery(query),
+        final DataTypeMappingConfiguration<SQLType> externalToKnime =
+                mappingService.newDefaultExternalToKnimeMappingConfiguration().with(
             m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+
+        final BufferedDataTable table = session.getAgent(DBReader.class).read(function, exec, new SQLQuery(query),
+            externalToKnime);
 
         return new PortObject[]{table};
     }

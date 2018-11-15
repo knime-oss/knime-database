@@ -84,8 +84,6 @@ import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.node.util.filter.NameFilterConfiguration.FilterResult;
 import org.knime.database.DBDataObject;
-import org.knime.database.DBType;
-import org.knime.database.DBTypeRegistry;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.writer.DBWriter;
@@ -119,10 +117,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBManipulationNodeModel.class);
 
     private final DBManipulationConfig m_config;
-
-    private static final String CFG_DB_TYPE = "DBType";
-
-    private DBType m_dbType;
 
     private final String m_typeName;
 
@@ -187,7 +181,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[1]);
 
         final DBSession session = sessionSpec.getDBSession();
-        m_dbType = session.getDBType();
 
         //TODO AP-9266: add supports manipulation checking here.
 
@@ -386,16 +379,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
     }
 
     @Override
-    protected void resetInternal() {
-        m_dbType = null;
-    }
-
-    @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
         m_config.saveSettingsTo(settings);
-        if (m_dbType != null) {
-            settings.addString(CFG_DB_TYPE, m_dbType.getId());
-        }
     }
 
     @Override
@@ -405,9 +390,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        if (settings.containsKey(CFG_DB_TYPE)) {
-            m_dbType = DBTypeRegistry.getInstance().getRegisteredDBType(settings.getString(CFG_DB_TYPE)).orElse(null);
-        }
         m_config.loadValidatedSettingsFrom(settings);
     }
 

@@ -2,7 +2,7 @@
 <knimeNode icon="./db_reader.png" type="Source"
     xmlns="http://knime.org/node/v2.8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
-    <name>DB Reader</name>
+    <name>DB Reader (Labs)</name>
     <shortDescription>
         Executes the input query and retrieves the result into a KNIME data table.
     </shortDescription>

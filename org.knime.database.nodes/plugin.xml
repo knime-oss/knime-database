@@ -160,7 +160,7 @@
             icon="icons/category_database.png"
             level-id="db"
             locked="true"
-            name="DB"
+            name="DB (Labs)"
             path="/labs">
       </category>
       <category

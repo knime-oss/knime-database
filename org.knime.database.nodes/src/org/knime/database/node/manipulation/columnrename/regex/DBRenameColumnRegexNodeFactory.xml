@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
 <knimeNode icon="db_column_rename_regex.png" type="Manipulator">
-    <name>DB Column Rename (Regex)</name>
+    <name>DB Column Rename (Regex) (Labs)</name>
 
     <shortDescription>Renames all columns based on regular expression
         search

@@ -3,7 +3,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd"
     icon="./db_writer.png">
-    <name>DB Writer</name>
+    <name>DB Writer (Labs)</name>
     <shortDescription>
         Inserts the selected rows in the database based on
         the selected columns from the input table.

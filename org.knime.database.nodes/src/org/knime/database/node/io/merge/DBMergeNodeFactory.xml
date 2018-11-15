@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
 <knimeNode type="Sink" icon="./db_merge.png">
-    <name>DB Merge</name>
+    <name>DB Merge (Labs)</name>
 
     <shortDescription>
         Merge the selected rows in the database with the

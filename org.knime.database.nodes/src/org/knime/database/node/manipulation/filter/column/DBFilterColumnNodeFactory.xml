@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
 <knimeNode icon="./db_column_filter.png" type="Manipulator">
-    <name>DB Column Filter</name>
+    <name>DB Column Filter (Labs)</name>
     
     <shortDescription>
         The DB Column Filter allows columns to be excluded from the input

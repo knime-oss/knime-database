@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
 <knimeNode icon="./db_sql_executor.png" type="Manipulator">
-    <name>DB SQL Executor</name>
+    <name>DB SQL Executor (Labs)</name>
 
     <shortDescription>
         The Database Executor allows to execute any custom

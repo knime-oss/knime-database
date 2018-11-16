@@ -75,7 +75,7 @@ public class DBTableDropNodeDialog extends NodeDialogPane {
         m_config.getTableName(), 0, false, "DB Table Selector", "Select a table", "Database Metadata Browser");
 
     private final DialogComponentBoolean m_cascadeComp = new DialogComponentBoolean(m_config.getCascade(),
-        "<html>cascade <b>(WARNING: This might drop dependent objects!)</b></html>");
+        "<html>cascade <b>(WARNING: This will remove dependent objects if supported by the database)</b></html>");
 
     private final DialogComponentBoolean m_failIfNotExistsComp =
         new DialogComponentBoolean(m_config.getFailIfNotExists(), "Fail if table does not exist");

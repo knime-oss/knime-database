@@ -2,7 +2,7 @@
 <knimeNode icon="./db_table_creator.png" type="Source" xmlns="http://knime.org/node/v2.8"
 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
-    <name>DB Create Table (Labs)</name>
+    <name>DB Table Creator (Labs)</name>
 
     <shortDescription>
         This node allows a user to create a new database table either manually or based on the data table spec of an
@@ -36,10 +36,10 @@ xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd"
             <option name="Create temporary table">If checked, a temporary table is created.
             The scope of the created table and time it exists depends on the database specific handling of temporary
             tables.</option>
-            <option name="Create table if it does not exist">If checked, the table is only created when it doesn't
-            exist in the database. If the table exists and the option isn't enabled the node will fail with a database
-            specific error message. If supported by the database the node creates a <i>CREATE TABLE IF NOT EXISTS</i>
-            statement otherwise the node executes a query first to check if the table exists.
+            <option name="Fail if table exists">If checked and the table already exists the node will fail with a 
+            database specific error message. Otherwise the node will either execute a 
+            <i>CREATE TABLE IF NOT EXISTS</i> statement if supported by the database or issue a query prior creation 
+            of the table to check if it already exists.
             </option>
             <option name="Use dynamic settings">If checked, the dynamic settings are enabled and the dynamic settings
             tabs are visible.

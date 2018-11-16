@@ -164,7 +164,7 @@
             path="/labs">
       </category>
       <category
-            icon="icons/folder.gif"
+            icon="icons/category_reader.png"
             level-id="io"
             locked="true"
             name="Read/Write"
@@ -178,14 +178,14 @@
             path="/labs/db">
       </category>
       <category
-            icon="icons/folder.gif"
+            icon="icons/category_connector.png"
             level-id="connector"
             locked="true"
             name="Connector"
             path="/labs/db">
       </category>
       <category
-            icon="icons/folder.gif"
+            icon="icons/category_misc.png"
             level-id="utility"
             locked="true"
             name="Utility"

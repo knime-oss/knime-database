@@ -81,6 +81,7 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
      */
     public DBTypeMappingNodeDialog() {
         addDialogComponent(m_outputTypeMappingComponent);
+        setDefaultTabTitle("Input Type Mapping");
     }
 
     @Override

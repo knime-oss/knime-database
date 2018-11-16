@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<knimeNode icon="db_type_mapping.png" type="Manipulator"
+<knimeNode icon="type-mapper.png" type="Manipulator"
     xmlns="http://knime.org/node/v2.8"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
@@ -22,7 +22,13 @@
             existing
             type mapping rules.
         </intro>
-
+        <option name="Mapping by Name">
+            Columns that match the given name (or regular expression) and database type will be mapped
+            to the specified KNIME type.
+        </option>
+        <option name="Mapping by Type">
+            Columns that match the given database type will be mapped to the specified KNIME type.
+        </option>
     </fullDescription>
 
     <ports>

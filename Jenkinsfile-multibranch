@@ -46,9 +46,9 @@ node {
         stage('Validation & Compilation') {
             // Run compilation and source code validation
             if (isUnix()) {
-                sh "'${mvnHome}/bin/mvn' clean compile ${VALIDATION_ENABLE}"
+                sh "'${mvnHome}/bin/mvn' clean compile -T 1C ${VALIDATION_ENABLE}"
             } else {
-                bat(/"${mvnHome}\bin\mvn" clean compile "${VALIDATION_ENABLE}"/)
+                bat(/"${mvnHome}\bin\mvn" clean compile -T 1C "${VALIDATION_ENABLE}"/)
             }
         }
 

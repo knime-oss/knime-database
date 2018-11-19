@@ -59,7 +59,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
@@ -109,27 +108,6 @@ public class DataTypeMappingConfiguration<X> {
         private final boolean m_valid;
 
         /**
-         * Constructs an invalid {@link Rule}.
-         *
-         * @param knimeType the object that represents the KNIME type to map from.
-         * @param intermediateType the object that represents the intermediate Java type.
-         * @param externalType the object that represents the external type to map to.
-         */
-        public Rule(final DataType knimeType, final Class<?> intermediateType, final X externalType) {
-            ensureKnimeToExternal();
-            m_knimeType = requireNonNull(knimeType, "knimeType");
-            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
-            m_externalType = requireNonNull(externalType, "externalType");
-            m_columnName = null;
-            m_consumerFactory = null;
-            m_consumptionPath = null;
-            m_converterFactory = null;
-            m_pattern = null;
-            m_productionPath = null;
-            m_valid = false;
-        }
-
-        /**
          * Constructs a {@link Rule}.
          *
          * @param knimeType the object that represents the KNIME type to map from.
@@ -147,8 +125,35 @@ public class DataTypeMappingConfiguration<X> {
             m_externalType = consumerFactory.getDestinationType();
             m_intermediateType = consumerFactory.getSourceType();
             m_columnName = null;
-            m_converterFactory = null;
             m_pattern = null;
+            m_converterFactory = null;
+            m_productionPath = null;
+            m_valid = true;
+        }
+
+        /**
+         * Constructs a {@link Rule}.
+         *
+         * @param columnName the name of the column(s) the rule applies to.
+         * @param regex indicates whether {@code columnName} is a regular expression or not.
+         * @param knimeType the object that represents the KNIME type to map from.
+         * @param consumptionPath the consumption path to be taken to write data from the KNIME data cell to an external
+         *            destination.
+         */
+        public Rule(final String columnName, final boolean regex, final DataType knimeType,
+            final ConsumptionPath consumptionPath) {
+            ensureKnimeToExternal();
+            m_columnName = requireNonNull(columnName, "columnName");
+            m_pattern = regex ? Pattern.compile(columnName) : null;
+            m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_consumptionPath = requireNonNull(consumptionPath, "consumptionPath");
+            @SuppressWarnings("unchecked") // This must be true.
+            final CellValueConsumerFactory<?, ?, X, ?> consumerFactory =
+                (CellValueConsumerFactory<?, ?, X, ?>)consumptionPath.m_consumerFactory;
+            m_consumerFactory = consumerFactory;
+            m_externalType = consumerFactory.getDestinationType();
+            m_intermediateType = consumerFactory.getSourceType();
+            m_converterFactory = null;
             m_productionPath = null;
             m_valid = true;
         }
@@ -169,10 +174,35 @@ public class DataTypeMappingConfiguration<X> {
             final JavaToDataCellConverterFactory<?> converterFactory = productionPath.m_converterFactory;
             m_knimeType = converterFactory.getDestinationType();
             m_converterFactory = converterFactory;
-            m_columnName = null;
             m_consumerFactory = null;
             m_consumptionPath = null;
+            m_columnName = null;
             m_pattern = null;
+            m_valid = true;
+        }
+
+        /**
+         * Constructs a {@link Rule}.
+         *
+         * @param columnName the name of the column(s) the rule applies to.
+         * @param regex indicates whether {@code columnName} is a regular expression or not.
+         * @param productionPath the production path to be taken to write the external data into a KNIME data cell.
+         */
+        public Rule(final String columnName, final boolean regex, final ProductionPath productionPath) {
+            ensureExternalToKnime();
+            m_columnName = requireNonNull(columnName, "columnName");
+            m_pattern = regex ? Pattern.compile(columnName) : null;
+            m_productionPath = requireNonNull(productionPath, "productionPath");
+            @SuppressWarnings("unchecked") // This must be true.
+            final CellValueProducerFactory<?, X, ?, ?> producerFactory =
+                (CellValueProducerFactory<?, X, ?, ?>)productionPath.m_producerFactory;
+            m_externalType = producerFactory.getSourceType();
+            m_intermediateType = producerFactory.getDestinationType();
+            final JavaToDataCellConverterFactory<?> converterFactory = productionPath.m_converterFactory;
+            m_knimeType = converterFactory.getDestinationType();
+            m_converterFactory = converterFactory;
+            m_consumerFactory = null;
+            m_consumptionPath = null;
             m_valid = true;
         }
 
@@ -195,69 +225,25 @@ public class DataTypeMappingConfiguration<X> {
         }
 
         /**
-         * Constructs a {@link Rule}.
-         *
-         * @param columnName the name of the column(s) the rule applies to.
-         * @param regex indicates whether {@code columnName} is a regular expression or not.
-         * @param consumerFactory the factory of the object that consumes a Java value and performs its mapping to an
-         *            external type and destination.
-         */
-        public Rule(final String columnName, final boolean regex,
-            final CellValueConsumerFactory<?, ?, X, ?> consumerFactory) {
-            ensureKnimeToExternal();
-            m_columnName = requireNonNull(columnName, "columnName");
-            m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_consumerFactory = requireNonNull(consumerFactory, "consumerFactory");
-            m_externalType = consumerFactory.getDestinationType();
-            m_intermediateType = consumerFactory.getSourceType();
-            m_consumptionPath = null;
-            m_converterFactory = null;
-            m_knimeType = null;
-            m_productionPath = null;
-            m_valid = true;
-        }
-
-        /**
-         * Constructs a {@link Rule}.
-         *
-         * @param columnName the name of the column(s) the rule applies to.
-         * @param regex indicates whether {@code columnName} is a regular expression or not.
-         * @param converterFactory the factory of the object that converts a Java value into a {@link DataCell}.
-         */
-        public Rule(final String columnName, final boolean regex,
-            final JavaToDataCellConverterFactory<?> converterFactory) {
-            ensureExternalToKnime();
-            m_columnName = requireNonNull(columnName, "columnName");
-            m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_converterFactory = requireNonNull(converterFactory, "converterFactory");
-            m_intermediateType = converterFactory.getSourceType();
-            m_knimeType = converterFactory.getDestinationType();
-            m_consumerFactory = null;
-            m_consumptionPath = null;
-            m_externalType = null;
-            m_productionPath = null;
-            m_valid = true;
-        }
-
-        /**
          * Constructs an invalid {@link Rule}.
          *
          * @param columnName the name of the column(s) the rule applies to.
          * @param regex indicates whether {@code columnName} is a regular expression or not.
+         * @param knimeType the object that represents the KNIME type to map from.
          * @param intermediateType the object that represents the intermediate Java type.
-         * @param knimeType the object that represents the KNIME type to map to.
+         * @param externalType the object that represents the external type to map to.
          */
-        public Rule(final String columnName, final boolean regex, final Class<?> intermediateType,
-            final DataType knimeType) {
-            ensureExternalToKnime();
-            m_columnName = requireNonNull(columnName, "columnName");
-            m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+        public Rule(final String columnName, final boolean regex, final DataType knimeType,
+            final Class<?> intermediateType, final X externalType) {
+            ensureKnimeToExternal();
             m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+            m_externalType = requireNonNull(externalType, "externalType");
+            m_columnName = columnName;
+            m_pattern = regex ? Pattern.compile(columnName) : null;
             m_consumerFactory = null;
             m_consumptionPath = null;
             m_converterFactory = null;
-            m_externalType = null;
             m_productionPath = null;
             m_valid = false;
         }
@@ -267,20 +253,21 @@ public class DataTypeMappingConfiguration<X> {
          *
          * @param columnName the name of the column(s) the rule applies to.
          * @param regex indicates whether {@code columnName} is a regular expression or not.
+         * @param externalType the object that represents the external type to map from.
          * @param intermediateType the object that represents the intermediate Java type.
-         * @param externalType the object that represents the external type to map to.
+         * @param knimeType the object that represents the KNIME type to map to.
          */
-        public Rule(final String columnName, final boolean regex, final Class<?> intermediateType,
-            final X externalType) {
-            ensureKnimeToExternal();
-            m_columnName = requireNonNull(columnName, "columnName");
-            m_pattern = regex ? Pattern.compile(columnName) : null;
-            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+        public Rule(final String columnName, final boolean regex, final X externalType, final Class<?> intermediateType,
+            final DataType knimeType) {
+            ensureExternalToKnime();
             m_externalType = requireNonNull(externalType, "externalType");
+            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+            m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_columnName = columnName;
+            m_pattern = regex ? Pattern.compile(columnName) : null;
             m_consumerFactory = null;
             m_consumptionPath = null;
             m_converterFactory = null;
-            m_knimeType = null;
             m_productionPath = null;
             m_valid = false;
         }
@@ -306,19 +293,39 @@ public class DataTypeMappingConfiguration<X> {
             m_valid = false;
         }
 
+        /**
+         * Constructs an invalid {@link Rule}.
+         *
+         * @param knimeType the object that represents the KNIME type to map from.
+         * @param intermediateType the object that represents the intermediate Java type.
+         * @param externalType the object that represents the external type to map to.
+         */
+        public Rule(final DataType knimeType, final Class<?> intermediateType, final X externalType) {
+            ensureKnimeToExternal();
+            m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
+            m_externalType = requireNonNull(externalType, "externalType");
+            m_columnName = null;
+            m_consumerFactory = null;
+            m_consumptionPath = null;
+            m_converterFactory = null;
+            m_pattern = null;
+            m_productionPath = null;
+            m_valid = false;
+        }
+
         @Override
         public boolean equals(final Object obj) {
             if (obj instanceof DataTypeMappingConfiguration.Rule) {
                 @SuppressWarnings("unchecked")
                 final Rule rule = (Rule)obj;
-                if (rule.getColumnName() == null && getColumnName() == null) {
+                if (rule.getColumnName() == null && getColumnName() == null
+                    || rule.getColumnName().equals(getColumnName()) && rule.isRegex() == isRegex()) {
                     if (m_direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
                         return rule.getExternalType().equals(getExternalType());
                     } else if (m_direction == DataTypeMappingDirection.KNIME_TO_EXTERNAL) {
                         return rule.getKnimeType().equals(getKnimeType());
                     }
-                } else if (rule.getExternalType() == null && getExternalType() == null) {
-                    return rule.getColumnName().equals(getColumnName()) && rule.isRegex() == isRegex();
                 }
             }
             return false;
@@ -405,9 +412,9 @@ public class DataTypeMappingConfiguration<X> {
 
         @Override
         public int hashCode() {
-            return m_columnName == null
-                ? Objects.hash(m_direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME ? m_externalType : m_knimeType)
-                : Objects.hash(m_columnName, m_pattern != null);
+            final Object type =
+                m_direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME ? m_externalType : m_knimeType;
+            return m_columnName == null ? Objects.hash(type) : Objects.hash(m_columnName, m_pattern != null, type);
         }
 
         /**
@@ -452,13 +459,13 @@ public class DataTypeMappingConfiguration<X> {
 
         private boolean isApplicableTo(final String columnName, final X externalType, final DataType knimeType) {
             ensureExternalToKnime();
-            return (m_columnName == null ? externalType.equals(m_externalType) : isApplicableToColumnName(columnName))
+            return (m_columnName == null || isApplicableToColumnName(columnName)) && externalType.equals(m_externalType)
                 && (knimeType == null || knimeType == m_knimeType);
         }
 
         private boolean isApplicableTo(final String columnName, final DataType knimeType, final X externalType) {
             ensureKnimeToExternal();
-            return (m_columnName == null ? knimeType == m_knimeType : isApplicableToColumnName(columnName))
+            return (m_columnName == null || isApplicableToColumnName(columnName)) && knimeType == m_knimeType
                 && (externalType == null || externalType.equals(m_externalType));
         }
 
@@ -556,47 +563,34 @@ public class DataTypeMappingConfiguration<X> {
     /**
      * Adds a new invalid rule to this configuration from a KNIME type to an external type.
      *
+     * @param columnName the name of the column(s) the rule applies to.
+     * @param regex indicates whether {@code columnName} is a regular expression or not.
      * @param knimeType the object that represents the KNIME type to map from.
      * @param intermediateType the object that represents the intermediate Java type.
      * @param externalType the object that represents the external type to map to.
      * @return this configuration.
      */
-    public DataTypeMappingConfiguration<X> addInvalidRule(final DataType knimeType, final Class<?> intermediateType,
-        final X externalType) {
+    public DataTypeMappingConfiguration<X> addInvalidRule(final String columnName, final boolean regex,
+        final DataType knimeType, final Class<?> intermediateType, final X externalType) {
         ensureKnimeToExternal();
-        m_typeRules.add(new Rule(knimeType, intermediateType, externalType));
+        m_typeRules.add(new Rule(columnName, regex, knimeType, intermediateType, externalType));
         return this;
     }
 
     /**
-     * Adds a new rule to this configuration from an external table column name to an external type.
+     * Adds a new invalid rule to this configuration from a KNIME type to an external type.
      *
      * @param columnName the name of the column(s) the rule applies to.
      * @param regex indicates whether {@code columnName} is a regular expression or not.
+     * @param externalType the object that represents the external type to map from.
      * @param intermediateType the object that represents the intermediate Java type.
      * @param knimeType the object that represents the KNIME type to map to.
      * @return this configuration.
      */
     public DataTypeMappingConfiguration<X> addInvalidRule(final String columnName, final boolean regex,
-        final Class<?> intermediateType, final DataType knimeType) {
-        ensureExternalToKnime();
-        m_nameRules.add(new Rule(columnName, regex, intermediateType, knimeType));
-        return this;
-    }
-
-    /**
-     * Adds a new rule to this configuration from a KNIME table column name to an external type.
-     *
-     * @param columnName the name of the column(s) the rule applies to.
-     * @param regex indicates whether {@code columnName} is a regular expression or not.
-     * @param intermediateType the object that represents the intermediate Java type.
-     * @param externalType the object that represents the external type to map to.
-     * @return this configuration.
-     */
-    public DataTypeMappingConfiguration<X> addInvalidRule(final String columnName, final boolean regex,
-        final Class<?> intermediateType, final X externalType) {
+        final X externalType, final Class<?> intermediateType, final DataType knimeType) {
         ensureKnimeToExternal();
-        m_nameRules.add(new Rule(columnName, regex, intermediateType, externalType));
+        m_typeRules.add(new Rule(columnName, regex, externalType, intermediateType, knimeType));
         return this;
     }
 
@@ -612,6 +606,21 @@ public class DataTypeMappingConfiguration<X> {
         final DataType knimeType) {
         ensureExternalToKnime();
         m_typeRules.add(new Rule(externalType, intermediateType, knimeType));
+        return this;
+    }
+
+    /**
+     * Adds a new invalid rule to this configuration from an external type to a KNIME type.
+     *
+     * @param knimeType the object that represents the KNIME type to map from.
+     * @param intermediateType the object that represents the intermediate Java type.
+     * @param externalType the object that represents the external type to map to.
+     * @return this configuration.
+     */
+    public DataTypeMappingConfiguration<X> addInvalidRule(final DataType knimeType, final Class<?> intermediateType,
+        final X externalType) {
+        ensureKnimeToExternal();
+        m_typeRules.add(new Rule(knimeType, intermediateType, externalType));
         return this;
     }
 
@@ -646,14 +655,15 @@ public class DataTypeMappingConfiguration<X> {
      *
      * @param columnName the name of the column(s) the rule applies to.
      * @param regex indicates whether {@code columnName} is a regular expression or not.
-     * @param consumerFactory the factory of the object that consumes a Java value and performs its mapping to an
-     *            external type and destination.
+     * @param knimeType the object that represents the KNIME type to map from.
+     * @param consumptionPath the consumption path to be taken to write data from the KNIME data cell to an external
+     *            destination.
      * @return this configuration.
      */
     public DataTypeMappingConfiguration<X> addRule(final String columnName, final boolean regex,
-        final CellValueConsumerFactory<?, ?, X, ?> consumerFactory) {
+        final DataType knimeType, final ConsumptionPath consumptionPath) {
         ensureKnimeToExternal();
-        m_nameRules.add(new Rule(columnName, regex, consumerFactory));
+        m_nameRules.add(new Rule(columnName, regex, knimeType, consumptionPath));
         return this;
     }
 
@@ -662,13 +672,13 @@ public class DataTypeMappingConfiguration<X> {
      *
      * @param columnName the name of the column(s) the rule applies to.
      * @param regex indicates whether {@code columnName} is a regular expression or not.
-     * @param converterFactory the factory of the object that converts a Java value into a {@link DataCell}.
+     * @param productionPath the production path to be taken to write the external data into a KNIME data cell.
      * @return this configuration.
      */
     public DataTypeMappingConfiguration<X> addRule(final String columnName, final boolean regex,
-        final JavaToDataCellConverterFactory<?> converterFactory) {
+        final ProductionPath productionPath) {
         ensureExternalToKnime();
-        m_nameRules.add(new Rule(columnName, regex, converterFactory));
+        m_nameRules.add(new Rule(columnName, regex, productionPath));
         return this;
     }
 

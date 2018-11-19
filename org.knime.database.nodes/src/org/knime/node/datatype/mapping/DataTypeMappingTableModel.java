@@ -63,14 +63,18 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.Destination;
+import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.convert.map.Source;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.SharedIcons;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.datatype.mapping.DataTypeMappingService;
+import org.knime.datatype.mapping.ExternalDataColumnSpec;
 
 /**
  * {@link TableModel} implementation for tables that contain data-type-to-data-type mappings.
@@ -286,9 +290,9 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     private final int m_columnCount;
 
-    private Collection<X> m_externalSourceColumnTypes;
+    private Collection<ExternalDataColumnSpec<X>> m_externalSourceColumns;
 
-    private Collection<DataType> m_knimeSourceColumnTypes;
+    private Collection<DataColumnSpec> m_knimeSourceColumns;
 
     /**
      * The index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
@@ -603,21 +607,30 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
-     * Gets the external source table's column types.
+     * Gets the source table's column names.
      *
-     * @return the collection of column types. May be {@code null}.
+     * @return the collection of column names. May be {@code null}.
      */
-    Collection<X> getExternalSourceColumnTypes() {
-        return m_externalSourceColumnTypes;
+    Collection<String> getSourceColumnNames() {
+        return m_sourceColumnNames;
     }
 
     /**
-     * Gets the KNIME source table's column types.
+     * Gets the external source table's columns.
      *
      * @return the collection of column types. May be {@code null}.
      */
-    Collection<DataType> getKnimeSourceColumnTypes() {
-        return m_knimeSourceColumnTypes;
+    Collection<ExternalDataColumnSpec<X>> getExternalSourceColumnSpecs() {
+        return m_externalSourceColumns;
+    }
+
+    /**
+     * Gets the KNIME source table's columns.
+     *
+     * @return the collection of column types. May be {@code null}.
+     */
+    Collection<DataColumnSpec> getKnimeSourceColumnSpecs() {
+        return m_knimeSourceColumns;
     }
 
     /**
@@ -639,15 +652,6 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
-     * Gets the source table's column names.
-     *
-     * @return the ordered collection of column names. May be {@code null}.
-     */
-    Collection<String> getSourceColumnNames() {
-        return m_sourceColumnNames;
-    }
-
-    /**
      * Resets the row status based on to the input configuration.
      *
      * @param row the {@link DataTypeMappingTableRowModel} to reset
@@ -656,34 +660,34 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     abstract void resetRowValue(DataTypeMappingTableRowModel row);
 
     /**
-     * Sets the external source table's column types.
-     *
-     * @param externalSourceColumnTypes the collection of column types. May be {@code null}.
-     */
-    void setExternalSourceColumnTypes(final Collection<X> externalSourceColumnTypes) {
-        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
-            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        m_externalSourceColumnTypes = externalSourceColumnTypes;
-    }
-
-    /**
-     * Sets the KNIME source table's column types.
-     *
-     * @param knimeSourceColumnTypes the collection of column types. May be {@code null}.
-     */
-    void setKnimeSourceColumnTypes(final Collection<DataType> knimeSourceColumnTypes) {
-        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
-            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        m_knimeSourceColumnTypes = knimeSourceColumnTypes;
-    }
-
-    /**
      * Sets the source table's column names.
      *
-     * @param sourceColumnNames the ordered collection of column names. May be {@code null}.
+     * @param sourceColumnNames the collection of column names. May be {@code null}.
      */
     void setSourceColumnNames(final Collection<String> sourceColumnNames) {
         m_sourceColumnNames = sourceColumnNames;
+    }
+
+    /**
+     * Sets the external source table's columns.
+     *
+     * @param externalSourceColumns the collection of columns. May be {@code null}.
+     */
+    void setExternalSourceColumnSpecs(final Collection<ExternalDataColumnSpec<X>> externalSourceColumns) {
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        m_externalSourceColumns = externalSourceColumns;
+    }
+
+    /**
+     * Sets the KNIME source table's columns.
+     *
+     * @param knimeSourceColumns the collection of columns. May be {@code null}.
+     */
+    void setKnimeSourceColumnSpecs(final Collection<DataColumnSpec> knimeSourceColumns) {
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        m_knimeSourceColumns = knimeSourceColumns;
     }
 
     /**
@@ -692,5 +696,165 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @param row the {@link DataTypeMappingTableRowModel} whose status to update.
      */
     abstract void updateRowStatus(DataTypeMappingTableRowModel row);
+
+    /**
+     * Gets the index of the type mapping column.
+     *
+     * @return a column index; {@code -1} if there is no mapping column in this table.
+     */
+    abstract int getMappingColumnIndex();
+
+    /**
+     * Gets the index of the source type column.
+     *
+     * @return a column index; {@code -1} if there is no source type column in this table.
+     */
+    abstract int getSourceTypeColumnIndex();
+
+    /**
+     * Finds consumption path from row.
+     *
+     * @param row the given row object
+     * @return the consumption paths if any
+     */
+    protected ConsumptionPath findConsumptionPath(final DataTypeMappingTableRowModel row) {
+        final ConsumptionPathCellValue cellValue = (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
+        if (cellValue == ConsumptionPathCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " must not be empty.");
+        }
+        final ConsumptionPath consumptionPath = cellValue.getConsumptionPath();
+        if (consumptionPath == null) {
+            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " contains invalid value.");
+        }
+        return consumptionPath;
+    }
+
+    /**
+     * Finds consumption path from row.
+     *
+     * @param row the given row object
+     * @return the production paths if any
+     */
+    protected ProductionPath findProductionPath(final DataTypeMappingTableRowModel row) {
+        final String externalTypeValue = (String)row.getValueAt(getSourceTypeColumnIndex());
+        if (StringUtils.isBlank(externalTypeValue)) {
+            throw new IllegalStateException(getColumnName(getSourceTypeColumnIndex()) + " must not be empty.");
+        }
+        final ProductionPathCellValue cellValue = (ProductionPathCellValue)row.getValueAt(getMappingColumnIndex());
+        if (cellValue == ProductionPathCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " must not be empty.");
+        }
+        final ProductionPath productionPath = cellValue.getProductionPath();
+        if (productionPath == null) {
+            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " contains invalid value.");
+        }
+        return productionPath;
+    }
+
+    /**
+     * Finds KNIME type from row.
+     *
+     * @param row the given row object
+     * @return the KNIME type if any
+     */
+    protected DataType findKnimeType(final DataTypeMappingTableRowModel row) {
+        final DataTypeCellValue dataTypeValue = (DataTypeCellValue)row.getValueAt(getSourceTypeColumnIndex());
+        if (dataTypeValue == DataTypeCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(getSourceTypeColumnIndex()) + " must not be empty.");
+        }
+        final DataType knimeType = dataTypeValue.getDataType();
+        return knimeType;
+    }
+
+    /**
+     * Gets cell model for consumption path type mapping column.
+     *
+     * @return the cell model
+     */
+    protected DataTypeMappingTableCellModel<ConsumptionPathCellValue> getTypeMappingConsumptionPathCell() {
+        return new DataTypeMappingTableCellModel<ConsumptionPathCellValue>(ConsumptionPathCellValue.class) {
+            private static final long serialVersionUID = 0L;
+
+            @Override
+            protected List<ConsumptionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                final DataTypeMappingTableRowModel row, final int rowIndex, final int columnIndex) {
+                final DataTypeCellValue sourceValue = (DataTypeCellValue)row.getValueAt(getSourceTypeColumnIndex());
+                final DataType sourceType = sourceValue.getDataType();
+                final ConsumptionPathCellValue currentValue = getValue();
+                if (sourceType == null) {
+                    if (StringUtils.isBlank(sourceValue.toString()) || currentValue == ConsumptionPathCellValue.EMPTY) {
+                        return Collections.emptyList();
+                    } else {
+                        final List<ConsumptionPathCellValue> values = new ArrayList<>(2);
+                        values.add(ConsumptionPathCellValue.EMPTY);
+                        values.add(currentValue);
+                        return values;
+                    }
+                }
+                final Collection<ConsumptionPath> consumptionPaths =
+                    getMappingService().getConsumptionPathsFor(sourceType);
+                // Space is left for the empty or erroneous current value.
+                final List<ConsumptionPathCellValue> values = new ArrayList<>(consumptionPaths.size() + 1);
+                boolean found = currentValue == ConsumptionPathCellValue.EMPTY;
+                if (found) {
+                    values.add(currentValue);
+                }
+                for (final ConsumptionPath consumptionPath : consumptionPaths) {
+                    final ConsumptionPathCellValue value = new ConsumptionPathCellValue(consumptionPath);
+                    if (Objects.equals(currentValue, value)) {
+                        found = true;
+                    }
+                    values.add(value);
+                }
+                values.sort(LIST_COMPARATOR);
+                if (!found) {
+                    values.add(currentValue);
+                }
+                return values;
+            }
+        };
+    }
+
+    /**
+     * Gets cell model for production path type mapping column.
+     *
+     * @return the cell model
+     */
+    protected DataTypeMappingTableCellModel<ProductionPathCellValue> getTypeMappingProductionPathCell() {
+        return new DataTypeMappingTableCellModel<ProductionPathCellValue>(ProductionPathCellValue.class) {
+            private static final long serialVersionUID = 0L;
+
+            @Override
+            protected List<ProductionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                final DataTypeMappingTableRowModel row, final int rowIndex, final int columnIndex) {
+                final String sourceTypeName = (String)row.getValueAt(getSourceTypeColumnIndex());
+                if (StringUtils.isBlank(sourceTypeName)) {
+                    return Collections.emptyList();
+                }
+                final X sourceType = getMappingService().convertStringToExternalType(sourceTypeName);
+                final Collection<ProductionPath> productionPaths =
+                    getMappingService().getProductionPathsFor(sourceType);
+                // Space is left for the empty or erroneous current value.
+                final List<ProductionPathCellValue> values = new ArrayList<>(productionPaths.size() + 1);
+                final ProductionPathCellValue currentValue = getValue();
+                boolean found = currentValue == ProductionPathCellValue.EMPTY;
+                if (found) {
+                    values.add(currentValue);
+                }
+                for (final ProductionPath productionPath : productionPaths) {
+                    final ProductionPathCellValue value = new ProductionPathCellValue(productionPath);
+                    if (Objects.equals(currentValue, value)) {
+                        found = true;
+                    }
+                    values.add(value);
+                }
+                values.sort(LIST_COMPARATOR);
+                if (!found) {
+                    values.add(currentValue);
+                }
+                return values;
+            }
+        };
+    }
 
 }

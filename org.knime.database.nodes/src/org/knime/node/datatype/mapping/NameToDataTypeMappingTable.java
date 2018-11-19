@@ -61,6 +61,8 @@ public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X>
 
     private static final int COLUMN_WIDTH_REGEX = 45;
 
+    private static final int COLUMN_WIDTH_SOURCE_TYPE = 170;
+
     /**
      * Constructs a {@link NameToDataTypeMappingTable}.
      *
@@ -74,6 +76,14 @@ public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X>
             column.setMaxWidth(COLUMN_WIDTH_REGEX);
             column.setMinWidth(COLUMN_WIDTH_REGEX);
             column.setPreferredWidth(COLUMN_WIDTH_REGEX);
+        }
+        final int sourceTypeColumnIndex =
+            ((NameToDataTypeMappingTableModel<X>)getTableModel()).getSourceTypeColumnIndex();
+        if (sourceTypeColumnIndex > -1) {
+            final TableColumn column = getColumnModel().getColumn(sourceTypeColumnIndex);
+            column.setMaxWidth(COLUMN_WIDTH_SOURCE_TYPE);
+            column.setMinWidth(COLUMN_WIDTH_SOURCE_TYPE);
+            column.setPreferredWidth(COLUMN_WIDTH_SOURCE_TYPE);
         }
     }
 

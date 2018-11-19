@@ -67,7 +67,6 @@ import javax.swing.border.EmptyBorder;
 
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DataType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NotConfigurableException;
@@ -95,9 +94,11 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private static final int TABLE_PANEL_WIDTH = 840;
 
-    private Collection<X> m_externalSourceColumnTypes;
+    private Collection<String> m_sourceColumnNames;
 
-    private Collection<DataType> m_knimeSourceColumnTypes;
+    private Collection<ExternalDataColumnSpec<X>> m_externalSourceColumns;
+
+    private Collection<DataColumnSpec> m_knimeSourceColumns;
 
     private DataTypeMappingService<X, ?, ?> m_mappingService;
 
@@ -106,8 +107,6 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
     private final DataTypeToTypeMappingTable<X> m_typeToTypeMappingTable;
 
     private final SettingsModelDataTypeMapping<X> m_settingsModel;
-
-    private Collection<String> m_sourceColumnNames;
 
     private DataTypeMappingConfiguration<X> m_inputDataTypeMappingConfiguration;
 
@@ -167,18 +166,18 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
     public void setExternalSourceTableSpecification(final ExternalDataTableSpec<X> tableSpecification) {
         if (tableSpecification == null) {
             setSourceColumnNames(null);
-            setExternalSourceColumnTypes(null);
+            setExternalSourceColumns(null);
         } else {
             final List<ExternalDataColumnSpec<X>> columnSpecifications = tableSpecification.getColumns();
             final int columnCount = columnSpecifications.size();
             final Collection<String> columnNames = new LinkedHashSet<>(columnCount);
-            final Collection<X> columnTypes = new HashSet<>(columnCount);
+            final Collection<ExternalDataColumnSpec<X>> columns = new HashSet<>(columnCount);
             for (final ExternalDataColumnSpec<X> columnSpecification : columnSpecifications) {
                 columnNames.add(columnSpecification.getName());
-                columnTypes.add(columnSpecification.getType());
+                columns.add(columnSpecification);
             }
             setSourceColumnNames(columnNames);
-            setExternalSourceColumnTypes(columnTypes);
+            setExternalSourceColumns(columns);
         }
     }
 
@@ -190,18 +189,18 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
     public void setKnimeSourceTableSpecification(final DataTableSpec tableSpecification) {
         if (tableSpecification == null) {
             setSourceColumnNames(null);
-            setKnimeSourceColumnTypes(null);
+            setKnimeSourceColumns(null);
         } else {
             final int columnCount = tableSpecification.getNumColumns();
             final Collection<String> columnNames = new LinkedHashSet<>(columnCount);
-            final Collection<DataType> columnTypes = new HashSet<>(columnCount);
+            final Collection<DataColumnSpec> columns = new HashSet<>(columnCount);
             for (int i = 0; i < columnCount; i++) {
                 final DataColumnSpec columnSpecification = tableSpecification.getColumnSpec(i);
                 columnNames.add(columnSpecification.getName());
-                columnTypes.add(columnSpecification.getType());
+                columns.add(columnSpecification);
             }
             setSourceColumnNames(columnNames);
-            setKnimeSourceColumnTypes(columnTypes);
+            setKnimeSourceColumns(columns);
         }
     }
 
@@ -263,11 +262,11 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
                 typeToTypeDataModel.setRowsFrom(inputConfiguration, configuration);
                 typeToTypeDataModel.setSourceColumnNames(m_sourceColumnNames);
                 if (m_settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-                    nameToTypeDataModel.setExternalSourceColumnTypes(m_externalSourceColumnTypes);
-                    typeToTypeDataModel.setExternalSourceColumnTypes(m_externalSourceColumnTypes);
+                    nameToTypeDataModel.setExternalSourceColumnSpecs(m_externalSourceColumns);
+                    typeToTypeDataModel.setExternalSourceColumnSpecs(m_externalSourceColumns);
                 } else {
-                    nameToTypeDataModel.setKnimeSourceColumnTypes(m_knimeSourceColumnTypes);
-                    typeToTypeDataModel.setKnimeSourceColumnTypes(m_knimeSourceColumnTypes);
+                    nameToTypeDataModel.setKnimeSourceColumnSpecs(m_knimeSourceColumns);
+                    typeToTypeDataModel.setKnimeSourceColumnSpecs(m_knimeSourceColumns);
                 }
             } catch (final InvalidSettingsException exception) {
                 LOGGER.error("Could not update the data type mapping dialog component.", exception);
@@ -290,27 +289,28 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
     }
 
     /**
-     * Sets the external source table's column types.
+     * Sets the external source table's columns.
      *
      * @param <T> the type of the argument collection.
-     * @param externalSourceColumnTypes the collection of column types. May be {@code null}.
+     * @param externalSourceColumns the collection of column types. May be {@code null}.
      */
-    protected <T extends Collection<X>> void setExternalSourceColumnTypes(final T externalSourceColumnTypes) {
+    protected <T extends Collection<ExternalDataColumnSpec<X>>> void
+        setExternalSourceColumns(final T externalSourceColumns) {
         DataTypeMappingConfiguration.ensureMappingDirection(m_settingsModel.getDataTypeMappingDirection(),
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        m_externalSourceColumnTypes = externalSourceColumnTypes;
+        m_externalSourceColumns = externalSourceColumns;
     }
 
     /**
-     * Sets the KNIME source table's column types.
+     * Sets the KNIME source table's columns.
      *
      * @param <T> the type of the argument collection.
-     * @param knimeSourceColumnTypes the collection of column types. May be {@code null}.
+     * @param knimeSourceColumns the collection of column types. May be {@code null}.
      */
-    protected <T extends Collection<DataType>> void setKnimeSourceColumnTypes(final T knimeSourceColumnTypes) {
+    protected <T extends Collection<DataColumnSpec>> void setKnimeSourceColumns(final T knimeSourceColumns) {
         DataTypeMappingConfiguration.ensureMappingDirection(m_settingsModel.getDataTypeMappingDirection(),
             DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        m_knimeSourceColumnTypes = knimeSourceColumnTypes;
+        m_knimeSourceColumns = knimeSourceColumns;
     }
 
     /**

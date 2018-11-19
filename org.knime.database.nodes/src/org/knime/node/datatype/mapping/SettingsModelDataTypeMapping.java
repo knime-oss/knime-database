@@ -52,7 +52,6 @@ import static java.util.Objects.requireNonNull;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -70,8 +69,6 @@ import org.knime.datatype.mapping.DataTypeMappingService;
  * @author Noemi Balassa
  */
 public abstract class SettingsModelDataTypeMapping<X> extends SettingsModel {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(SettingsModelDataTypeMapping.class);
 
     private final String m_configName;
 

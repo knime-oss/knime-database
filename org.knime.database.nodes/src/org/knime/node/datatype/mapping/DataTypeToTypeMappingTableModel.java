@@ -79,6 +79,16 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
 
     private static final long serialVersionUID = -8158308888664271752L;
 
+    @Override
+    int getSourceTypeColumnIndex() {
+        return 0;
+    }
+
+    @Override
+    int getMappingColumnIndex() {
+        return 1;
+    }
+
     /**
      * Constructs a {@link DataTypeToTypeMappingTableModel}.
      *
@@ -209,86 +219,10 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
     private DataTypeMappingTableRowModel createExternalToKnimeRow(final DataTypeMappingTableRowType rowType,
         final DataTypeMappingConfiguration<X>.Rule rule) {
         final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
-        final DataTypeMappingTableRowModel row =
-            new DataTypeMappingTableRowModel(rowType, new DataTypeMappingTableCellModel<String>(String.class) {
-                private static final long serialVersionUID = 0L;
 
-                @Override
-                protected List<String> getValues(final DataTypeMappingTableModel<?> table,
-                    @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
-                    final int columnIndex) {
-                    final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
-                    final Collection<Object> valuesAlreadyPresent =
-                        columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
-                    final Collection<X> sourceTypes = mappingService.getExternalSourceTypes();
-                    // Space is left for the empty or erroneous current value.
-                    final List<String> values = new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
-                    final String currentValue = getValue();
-                    boolean found = StringUtils.isBlank(currentValue);
-                    if (found) {
-                        values.add("");
-                    }
-                    for (final X sourceType : sourceTypes) {
-                        final String value = mappingService.convertExternalTypeToString(sourceType);
-                        if (!valuesAlreadyPresent.contains(value)) {
-                            if (Objects.equals(currentValue, value)) {
-                                found = true;
-                            }
-                            values.add(value);
-                        } else if (!found && Objects.equals(currentValue, value)) {
-                            found = true;
-                            values.add(value);
-                        }
-                    }
-                    values.sort(LIST_COMPARATOR);
-                    if (!found) {
-                        values.add(currentValue);
-                    }
-                    return values;
-                }
+        final DataTypeMappingTableRowModel row = new DataTypeMappingTableRowModel(rowType,
+            getExternalSourceTypeColumnCell(mappingService), getTypeMappingProductionPathCell());
 
-                @Override
-                void setValue(final Object value, @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
-                    final boolean valueChanging = !Objects.equals(getValue(), value);
-                    super.setValue(value, row);
-                    if (valueChanging) {
-                        row.setValueAt(ProductionPathCellValue.EMPTY, 1);
-                    }
-                }
-            }, new DataTypeMappingTableCellModel<ProductionPathCellValue>(ProductionPathCellValue.class) {
-                private static final long serialVersionUID = 0L;
-
-                @Override
-                protected List<ProductionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
-                    @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
-                    final int columnIndex) {
-                    final String sourceTypeName = (String)row.getValueAt(0);
-                    if (StringUtils.isBlank(sourceTypeName)) {
-                        return Collections.emptyList();
-                    }
-                    final X sourceType = mappingService.convertStringToExternalType(sourceTypeName);
-                    final Collection<ProductionPath> productionPaths = mappingService.getProductionPathsFor(sourceType);
-                    // Space is left for the empty or erroneous current value.
-                    final List<ProductionPathCellValue> values = new ArrayList<>(productionPaths.size() + 1);
-                    final ProductionPathCellValue currentValue = getValue();
-                    boolean found = currentValue == ProductionPathCellValue.EMPTY;
-                    if (found) {
-                        values.add(currentValue);
-                    }
-                    for (final ProductionPath productionPath : productionPaths) {
-                        final ProductionPathCellValue value = new ProductionPathCellValue(productionPath);
-                        if (Objects.equals(currentValue, value)) {
-                            found = true;
-                        }
-                        values.add(value);
-                    }
-                    values.sort(LIST_COMPARATOR);
-                    if (!found) {
-                        values.add(currentValue);
-                    }
-                    return values;
-                }
-            });
         if (rule == null) {
             row.setValueAt(ProductionPathCellValue.EMPTY, 1);
         } else {
@@ -314,99 +248,61 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
         return row;
     }
 
-    private DataTypeMappingTableRowModel createKnimeToExternalRow(final DataTypeMappingTableRowType rowType,
-        final DataTypeMappingConfiguration<X>.Rule rule) {
-        final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
-        final DataTypeMappingTableRowModel row = new DataTypeMappingTableRowModel(rowType,
-            new DataTypeMappingTableCellModel<DataTypeCellValue>(DataTypeCellValue.class) {
-                private static final long serialVersionUID = 0L;
+    private DataTypeMappingTableCellModel<String>
+        getExternalSourceTypeColumnCell(final DataTypeMappingService<X, ?, ?> mappingService) {
+        return new DataTypeMappingTableCellModel<String>(String.class) {
+            private static final long serialVersionUID = 0L;
 
-                @Override
-                protected List<DataTypeCellValue> getValues(final DataTypeMappingTableModel<?> table,
-                    @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
-                    final int columnIndex) {
-                    final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
-                    final Collection<Object> valuesAlreadyPresent =
-                        columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
-                    final Collection<DataType> sourceTypes = mappingService.getKnimeSourceTypes();
-                    // Space is left for the empty or erroneous current value.
-                    final List<DataTypeCellValue> values =
-                        new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
-                    final DataTypeCellValue currentValue = getValue();
-                    boolean found = currentValue == DataTypeCellValue.EMPTY;
-                    if (found) {
-                        values.add(currentValue);
-                    }
-                    for (final DataType sourceType : sourceTypes) {
-                        final DataTypeCellValue value = new DataTypeCellValue(sourceType);
-                        if (!valuesAlreadyPresent.contains(value)) {
-                            if (Objects.equals(currentValue, value)) {
-                                found = true;
-                            }
-                            values.add(value);
-                        } else if (!found && Objects.equals(currentValue, value)) {
-                            found = true;
-                            values.add(value);
-                        }
-                    }
-                    values.sort(LIST_COMPARATOR);
-                    if (!found) {
-                        values.add(currentValue);
-                    }
-                    return values;
+            @Override
+            protected List<String> getValues(final DataTypeMappingTableModel<?> table,
+                final DataTypeMappingTableRowModel row, final int rowIndex, final int columnIndex) {
+                final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
+                final Collection<Object> valuesAlreadyPresent =
+                    columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
+                final Collection<X> sourceTypes = mappingService.getExternalSourceTypes();
+                // Space is left for the empty or erroneous current value.
+                final List<String> values = new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
+                final String currentValue = getValue();
+                boolean found = StringUtils.isBlank(currentValue);
+                if (found) {
+                    values.add("");
                 }
-
-                @Override
-                void setValue(final Object value, @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
-                    final boolean valueChanging = !Objects.equals(getValue(), value);
-                    super.setValue(value, row);
-                    if (valueChanging) {
-                        row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
-                    }
-                }
-            }, new DataTypeMappingTableCellModel<ConsumptionPathCellValue>(ConsumptionPathCellValue.class) {
-                private static final long serialVersionUID = 0L;
-
-                @Override
-                protected List<ConsumptionPathCellValue> getValues(final DataTypeMappingTableModel<?> table,
-                    @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row, final int rowIndex,
-                    final int columnIndex) {
-                    final DataTypeCellValue sourceValue = (DataTypeCellValue)row.getValueAt(0);
-                    final DataType sourceType = sourceValue.getDataType();
-                    final ConsumptionPathCellValue currentValue = getValue();
-                    if (sourceType == null) {
-                        if (StringUtils.isBlank(sourceValue.toString())
-                            || currentValue == ConsumptionPathCellValue.EMPTY) {
-                            return Collections.emptyList();
-                        } else {
-                            final List<ConsumptionPathCellValue> values = new ArrayList<>(2);
-                            values.add(ConsumptionPathCellValue.EMPTY);
-                            values.add(currentValue);
-                            return values;
-                        }
-                    }
-                    final Collection<ConsumptionPath> consumptionPaths =
-                        mappingService.getConsumptionPathsFor(sourceType);
-                    // Space is left for the empty or erroneous current value.
-                    final List<ConsumptionPathCellValue> values = new ArrayList<>(consumptionPaths.size() + 1);
-                    boolean found = currentValue == ConsumptionPathCellValue.EMPTY;
-                    if (found) {
-                        values.add(currentValue);
-                    }
-                    for (final ConsumptionPath consumptionPath : consumptionPaths) {
-                        final ConsumptionPathCellValue value = new ConsumptionPathCellValue(consumptionPath);
+                for (final X sourceType : sourceTypes) {
+                    final String value = mappingService.convertExternalTypeToString(sourceType);
+                    if (!valuesAlreadyPresent.contains(value)) {
                         if (Objects.equals(currentValue, value)) {
                             found = true;
                         }
                         values.add(value);
+                    } else if (!found && Objects.equals(currentValue, value)) {
+                        found = true;
+                        values.add(value);
                     }
-                    values.sort(LIST_COMPARATOR);
-                    if (!found) {
-                        values.add(currentValue);
-                    }
-                    return values;
                 }
-            });
+                values.sort(LIST_COMPARATOR);
+                if (!found) {
+                    values.add(currentValue);
+                }
+                return values;
+            }
+
+            @Override
+            void setValue(final Object value, final DataTypeMappingTableRowModel row) {
+                final boolean valueChanging = !Objects.equals(getValue(), value);
+                super.setValue(value, row);
+                if (valueChanging) {
+                    row.setValueAt(ProductionPathCellValue.EMPTY, 1);
+                }
+            }
+        };
+    }
+
+    private DataTypeMappingTableRowModel createKnimeToExternalRow(final DataTypeMappingTableRowType rowType,
+        final DataTypeMappingConfiguration<X>.Rule rule) {
+        final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
+        final DataTypeMappingTableRowModel row = new DataTypeMappingTableRowModel(rowType,
+            getKNIMESourceTypeColumnCell(mappingService), getTypeMappingConsumptionPathCell());
+
         if (rule == null) {
             row.setValueAt(DataTypeCellValue.EMPTY, 0);
             row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
@@ -431,41 +327,54 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
         return row;
     }
 
-    private ConsumptionPath findConsumptionPath(final DataTypeMappingTableRowModel row) {
-        final ConsumptionPathCellValue cellValue = (ConsumptionPathCellValue)row.getValueAt(1);
-        if (cellValue == ConsumptionPathCellValue.EMPTY) {
-            throw new IllegalStateException(getColumnName(1) + " must not be empty.");
-        }
-        final ConsumptionPath consumptionPath = cellValue.getConsumptionPath();
-        if (consumptionPath == null) {
-            throw new IllegalStateException(getColumnName(1) + " contains invalid value.");
-        }
-        return consumptionPath;
-    }
+    private DataTypeMappingTableCellModel<DataTypeCellValue>
+        getKNIMESourceTypeColumnCell(final DataTypeMappingService<X, ?, ?> mappingService) {
+        return new DataTypeMappingTableCellModel<DataTypeCellValue>(DataTypeCellValue.class) {
+            private static final long serialVersionUID = 0L;
 
-    private DataType findKnimeType(final DataTypeMappingTableRowModel row) {
-        final DataTypeCellValue dataTypeValue = (DataTypeCellValue)row.getValueAt(0);
-        if (dataTypeValue == DataTypeCellValue.EMPTY) {
-            throw new IllegalStateException(getColumnName(0) + " must not be empty.");
-        }
-        final DataType knimeType = dataTypeValue.getDataType();
-        return knimeType;
-    }
+            @Override
+            protected List<DataTypeCellValue> getValues(final DataTypeMappingTableModel<?> table,
+                final DataTypeMappingTableRowModel row, final int rowIndex, final int columnIndex) {
+                final List<Object> columnValues = table.getValuesOfColumnAt(rowIndex, columnIndex);
+                final Collection<Object> valuesAlreadyPresent =
+                    columnValues.isEmpty() ? Collections.emptySet() : new HashSet<>(columnValues);
+                final Collection<DataType> sourceTypes = mappingService.getKnimeSourceTypes();
+                // Space is left for the empty or erroneous current value.
+                final List<DataTypeCellValue> values =
+                    new ArrayList<>(sourceTypes.size() - valuesAlreadyPresent.size() + 1);
+                final DataTypeCellValue currentValue = getValue();
+                boolean found = currentValue == DataTypeCellValue.EMPTY;
+                if (found) {
+                    values.add(currentValue);
+                }
+                for (final DataType sourceType : sourceTypes) {
+                    final DataTypeCellValue value = new DataTypeCellValue(sourceType);
+                    if (!valuesAlreadyPresent.contains(value)) {
+                        if (Objects.equals(currentValue, value)) {
+                            found = true;
+                        }
+                        values.add(value);
+                    } else if (!found && Objects.equals(currentValue, value)) {
+                        found = true;
+                        values.add(value);
+                    }
+                }
+                values.sort(LIST_COMPARATOR);
+                if (!found) {
+                    values.add(currentValue);
+                }
+                return values;
+            }
 
-    private ProductionPath findProductionPath(final DataTypeMappingTableRowModel row) {
-        final String externalTypeValue = (String)row.getValueAt(0);
-        if (StringUtils.isBlank(externalTypeValue)) {
-            throw new IllegalStateException(getColumnName(0) + " must not be empty.");
-        }
-        final ProductionPathCellValue cellValue = (ProductionPathCellValue)row.getValueAt(1);
-        if (cellValue == ProductionPathCellValue.EMPTY) {
-            throw new IllegalStateException(getColumnName(1) + " must not be empty.");
-        }
-        final ProductionPath productionPath = cellValue.getProductionPath();
-        if (productionPath == null) {
-            throw new IllegalStateException(getColumnName(1) + " contains invalid value.");
-        }
-        return productionPath;
+            @Override
+            void setValue(final Object value, final DataTypeMappingTableRowModel row) {
+                final boolean valueChanging = !Objects.equals(getValue(), value);
+                super.setValue(value, row);
+                if (valueChanging) {
+                    row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
+                }
+            }
+        };
     }
 
     @Override

@@ -113,7 +113,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         assertThat(actualPortSpec[0], nullValue());
     }
 
-    private void updateDialogSettings(final NodeSettingsWO settings) {
+    private static void updateDialogSettings(final NodeSettingsWO settings) {
         final DBConnectorSettings connectorSettings = new DBConnectorSettings();
         connectorSettings.setDBType(TEST_DB_TYPE.getId());
         connectorSettings.setDialect(TEST_DIALECT);
@@ -204,6 +204,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         DataTypeMappingConfiguration<SQLType>.Rule nameRule = externalToKnime.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
         assertThat(nameRule.isRegex(), Matchers.is(false));
+        assertThat(nameRule.getExternalType(), Matchers.is(JDBCType.VARCHAR));
 
         final ProducerRegistry<SQLType, DBSource> producerRegistry = MappingFramework.forSourceType(DBSource.class);
         final List<ProductionPath> productionPaths = producerRegistry.getAvailableProductionPaths(JDBCType.VARCHAR);
@@ -220,6 +221,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         nameRule = knimeToExternal.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
         assertThat(nameRule.isRegex(), Matchers.is(false));
+        assertThat(nameRule.getKnimeType(), Matchers.is(IntCell.TYPE));
 
         final ConsumerRegistry<SQLType, DBDestination> consumerRegistry =
             MappingFramework.forDestinationType(DBDestination.class);
@@ -258,15 +260,21 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         final Config nameToTypeMapping = nameToTypeMappings.addConfig("name_to_type_mapping_rule_0");
         nameToTypeMapping.addString("name", "column3");
         nameToTypeMapping.addBoolean("regex", false);
-        nameToTypeMapping.addString("intermediate_type", "java.time.Duration");
+        nameToTypeMapping.addString("external_type", "VARCHAR");
+        nameToTypeMapping.addString("intermediate_type", "java.lang.String");
         final Config nameType = nameToTypeMapping.addConfig("type");
-        nameType.addString("cell_class", "org.knime.core.data.time.duration.DurationCell");
-        nameToTypeMapping.addString("mapping_path_end",
-            "org.knime.core.data.time.duration.DurationCellFactory.create(class java.time.Duration)");
-        nameToTypeMapping.addString("mapping_path_end_src", "java.time.Duration");
-        nameToTypeMapping.addString("mapping_path_end_dst", "Duration");
-        nameToTypeMapping.addString("mapping_path_end_name", "Duration");
-        nameToTypeMapping.addConfig("mapping_path_end_config");
+        nameType.addString("cell_class", "org.knime.core.data.time.localdatetime.LocalDateTimeCell");
+        nameToTypeMapping.addString("production_path_converter",
+            "org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory.createCell(class java.lang.String)");
+        nameToTypeMapping.addString("production_path_converter_src", "java.lang.String");
+        nameToTypeMapping.addString("production_path_converter_dst", "Local Date Time");
+        nameToTypeMapping.addString("production_path_converter_name", "String (yyyy-MM-dd'T'HH:mm:ss)");
+        nameToTypeMapping.addConfig("production_path_converter_config");
+        nameToTypeMapping.addString("production_path_producer", "VARCHAR->java.lang.String");
+        nameToTypeMapping.addString("production_path_producer_src", "VARCHAR");
+        nameToTypeMapping.addString("production_path_producer_dst", "java.lang.String");
+        nameToTypeMapping.addString("production_path_producer_name", "java.lang.String");
+        nameToTypeMapping.addConfig("production_path_producer_config");
     }
 
     private static void updateKnimeToExternalTypeMappingSettings(final NodeSettingsWO settings) {
@@ -295,13 +303,21 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         final Config nameToTypeMapping = nameToTypeMappings.addConfig("name_to_type_mapping_rule_0");
         nameToTypeMapping.addString("name", "column3");
         nameToTypeMapping.addBoolean("regex", false);
-        nameToTypeMapping.addString("intermediate_type", "java.lang.Boolean");
-        nameToTypeMapping.addString("external_type", "BIT");
-        nameToTypeMapping.addString("mapping_path_end", "java.lang.Boolean->BIT");
-        nameToTypeMapping.addString("mapping_path_end_src", "java.lang.Boolean");
-        nameToTypeMapping.addString("mapping_path_end_dst", "BIT");
-        nameToTypeMapping.addString("mapping_path_end_name", "BIT");
-        nameToTypeMapping.addConfig("mapping_path_end_config");
+        nameToTypeMapping.addString("intermediate_type", "java.lang.Double");
+        nameToTypeMapping.addString("external_type", "NUMERIC");
+        final Config nameType = nameToTypeMapping.addConfig("type");
+        nameType.addString("cell_class", "org.knime.core.data.def.IntCell");
+        nameToTypeMapping.addString("consumption_path_converter",
+            "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DoubleValue,class java.lang.Double,Double)");
+        nameToTypeMapping.addString("consumption_path_converter_src", "org.knime.core.data.DoubleValue");
+        nameToTypeMapping.addString("consumption_path_converter_dst", "java.lang.Double");
+        nameToTypeMapping.addString("consumption_path_converter_name", "Double");
+        nameToTypeMapping.addConfig("consumption_path_converter_config");
+        nameToTypeMapping.addString("consumption_path_consumer", "java.lang.Double->NUMERIC");
+        nameToTypeMapping.addString("consumption_path_consumer_src", "java.lang.Double");
+        nameToTypeMapping.addString("consumption_path_consumer_dst", "NUMERIC");
+        nameToTypeMapping.addString("consumption_path_consumer_name", "NUMERIC");
+        nameToTypeMapping.addConfig("consumption_path_consumer_config");
     }
 
 }

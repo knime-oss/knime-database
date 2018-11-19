@@ -132,6 +132,7 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
         final DataTypeMappingConfiguration<SQLType>.Rule nameRule = typeMapping.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
         assertThat(nameRule.isRegex(), Matchers.is(true));
+        assertThat(nameRule.getExternalType(), Matchers.is(JDBCType.VARCHAR));
 
         final ProducerRegistry<SQLType, DBSource> producerRegistry = MappingFramework.forSourceType(DBSource.class);
         final List<ProductionPath> productionPaths = producerRegistry.getAvailableProductionPaths(JDBCType.VARCHAR);
@@ -206,16 +207,21 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
         final Config nameToTypeMapping = nameToTypeMappings.addConfig("name_to_type_mapping_rule_0");
         nameToTypeMapping.addString("name", "column3");
         nameToTypeMapping.addBoolean("regex", true);
-        nameToTypeMapping.addString("intermediate_type", "java.time.Duration");
+        nameToTypeMapping.addString("external_type", "VARCHAR");
+        nameToTypeMapping.addString("intermediate_type", "java.lang.String");
         final Config nameType = nameToTypeMapping.addConfig("type");
-        nameType.addString("cell_class", "org.knime.core.data.time.duration.DurationCell");
-        nameToTypeMapping.addString("mapping_path_end",
-            "org.knime.core.data.time.duration.DurationCellFactory.create(class java.time.Duration)");
-        nameToTypeMapping.addString("mapping_path_end_src", "java.time.Duration");
-        nameToTypeMapping.addString("mapping_path_end_dst", "Duration");
-        nameToTypeMapping.addString("mapping_path_end_name", "Duration");
-        nameToTypeMapping.addConfig("mapping_path_end_config");
-
+        nameType.addString("cell_class", "org.knime.core.data.time.localdatetime.LocalDateTimeCell");
+        nameToTypeMapping.addString("production_path_converter",
+            "org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory.createCell(class java.lang.String)");
+        nameToTypeMapping.addString("production_path_converter_src", "java.lang.String");
+        nameToTypeMapping.addString("production_path_converter_dst", "Local Date Time");
+        nameToTypeMapping.addString("production_path_converter_name", "String (yyyy-MM-dd'T'HH:mm:ss)");
+        nameToTypeMapping.addConfig("production_path_converter_config");
+        nameToTypeMapping.addString("production_path_producer", "VARCHAR->java.lang.String");
+        nameToTypeMapping.addString("production_path_producer_src", "VARCHAR");
+        nameToTypeMapping.addString("production_path_producer_dst", "java.lang.String");
+        nameToTypeMapping.addString("production_path_producer_name", "java.lang.String");
+        nameToTypeMapping.addConfig("production_path_producer_config");
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {

@@ -195,7 +195,6 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
         setRowHeight(getRowHeight() + ADDITIONAL_ROW_HEIGHT);
         setDefaultRenderer(String.class, new RowCellRenderer());
         setDefaultRenderer(ProductionPathCellValue.class, new RowCellRenderer());
-        setDefaultRenderer(ConverterFactoryCellValue.class, new RowCellRenderer());
         setDefaultRenderer(ConsumptionPathCellValue.class, new RowCellRenderer());
         final int iconColumnIndex = m_dataModel.getLastColumnIndex();
         if (iconColumnIndex > -1) {

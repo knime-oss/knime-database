@@ -50,21 +50,10 @@ package org.knime.database.extension.mysql;
 
 import java.sql.JDBCType;
 import java.sql.SQLType;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.knime.core.data.DataType;
-import org.knime.core.data.convert.datacell.JavaToDataCellConverterRegistry;
-import org.knime.core.data.convert.map.CellValueProducerFactory;
-import org.knime.core.data.convert.map.ConsumerRegistry;
-import org.knime.core.data.convert.map.ConsumptionPath;
-import org.knime.core.data.convert.map.MappingFramework;
-import org.knime.core.data.convert.map.ProducerRegistry;
-import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
@@ -73,7 +62,6 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
-import org.knime.core.util.Pair;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
@@ -97,48 +85,31 @@ public final class MySQLTypeMappingService extends AbstractDBDataTypeMappingServ
     }
 
     private MySQLTypeMappingService() {
-        final ConsumerRegistry<SQLType, DBDestination> consumerRegistry =
-            MappingFramework.forDestinationType(DBDestination.class);
-        setConsumerRegistry(consumerRegistry);
-        final ProducerRegistry<SQLType, DBSource> producerRegistry = MappingFramework.forSourceType(DBSource.class);
-        setProducerRegistry(producerRegistry);
-        // External source types
-        setExternalSourceTypes(producerRegistry.getAllSourceTypes());
-        // KNIME source types are lazily prepared. See getKnimeSourceTypes()
-        // External destination type consumer factories
-        setConsumerFactories(Collections.unmodifiableCollection(consumerRegistry.getAllConverterFactories()));
-        // KNIME destination type converter factories
-        final JavaToDataCellConverterRegistry javaToKnimeTypeConverterRegistry =
-            JavaToDataCellConverterRegistry.getInstance();
-        setConverterFactories(Collections.unmodifiableCollection(
-            producerRegistry.getAllConverterFactories().stream().map(CellValueProducerFactory::getDestinationType)
-                .map(javaToKnimeTypeConverterRegistry::getFactoriesForSourceType).flatMap(Collection::stream)
-                .collect(Collectors.toCollection(LinkedHashSet::new))));
+        super(DBSource.class, DBDestination.class);
 
         // Default consumption paths
-        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths = new LinkedHashMap<>();
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, StringCell.TYPE, JDBCType.VARCHAR);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, BooleanCell.TYPE, JDBCType.BIT);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, IntCell.TYPE, JDBCType.INTEGER);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LongCell.TYPE, JDBCType.BIGINT);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, DoubleCell.TYPE, JDBCType.DOUBLE);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LocalDateCellFactory.TYPE, JDBCType.DATE);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LocalTimeCellFactory.TYPE, JDBCType.TIME);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LocalDateTimeCellFactory.TYPE,
-            JDBCType.TIMESTAMP);
-        setDefaultConsumptionPaths(Collections.unmodifiableMap(defaultConsumptionPaths));
+        final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>();
+        defaultConsumptionMap.put(StringCell.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(BooleanCell.TYPE, JDBCType.BIT);
+        defaultConsumptionMap.put(IntCell.TYPE, JDBCType.INTEGER);
+        defaultConsumptionMap.put(LongCell.TYPE, JDBCType.BIGINT);
+        defaultConsumptionMap.put(DoubleCell.TYPE, JDBCType.DOUBLE);
+        defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.DATE);
+        defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIME);
+        defaultConsumptionMap.put(LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
+        setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
         // Default production paths
-        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths = new LinkedHashMap<>();
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.VARCHAR, StringCell.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIT, BooleanCell.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.INTEGER, IntCell.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DOUBLE, DoubleCell.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIGINT, LongCell.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DATE, LocalDateCellFactory.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIME, LocalTimeCellFactory.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
-        setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
+        final Map<SQLType, DataType> defaultProductionMap = new LinkedHashMap<>();
+        defaultProductionMap.put(JDBCType.VARCHAR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.BIT, BooleanCell.TYPE);
+        defaultProductionMap.put(JDBCType.INTEGER, IntCell.TYPE);
+        defaultProductionMap.put(JDBCType.DOUBLE, DoubleCell.TYPE);
+        defaultProductionMap.put(JDBCType.BIGINT, LongCell.TYPE);
+        defaultProductionMap.put(JDBCType.DATE, LocalDateCellFactory.TYPE);
+        defaultProductionMap.put(JDBCType.TIME, LocalTimeCellFactory.TYPE);
+        defaultProductionMap.put(JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
+        setDefaultProductionPathsFrom(defaultProductionMap);
 
         addColumnType(JDBCType.TIMESTAMP, "datetime");
     }

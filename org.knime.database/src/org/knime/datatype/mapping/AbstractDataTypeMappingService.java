@@ -170,7 +170,7 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
     }
 
     /**
-     * Sets the default production Paths.
+     * Sets the default production paths.
      *
      * @param defaultProductionPaths the defaultProductionPaths to set
      */

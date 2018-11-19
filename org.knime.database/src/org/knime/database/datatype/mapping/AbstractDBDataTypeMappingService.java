@@ -50,15 +50,28 @@ package org.knime.database.datatype.mapping;
 
 import java.sql.JDBCType;
 import java.sql.SQLType;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.knime.core.data.DataType;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterRegistry;
+import org.knime.core.data.convert.map.CellValueProducerFactory;
+import org.knime.core.data.convert.map.ConsumerRegistry;
+import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.MappingFramework;
+import org.knime.core.data.convert.map.ProducerRegistry;
+import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.util.Pair;
 import org.knime.datatype.mapping.AbstractDataTypeMappingService;
 
@@ -72,15 +85,37 @@ import org.knime.datatype.mapping.AbstractDataTypeMappingService;
 public class AbstractDBDataTypeMappingService<S extends DBSource, D extends DBDestination>
     extends AbstractDataTypeMappingService<SQLType, S, D> implements DBTypeMappingService<S, D> {
 
-    private final Map<SQLType, String> m_columnTypes = new HashMap<>();
+    private static final Map<SQLType, String> DEFAULT_COLUMN_TYPES = Collections.unmodifiableMap(Stream
+        .of(JDBCType.values()).collect(Collectors.toMap(Function.identity(), type -> type.getName().toLowerCase())));
+
+    private final Map<SQLType, String> m_columnTypes = new HashMap<>(DEFAULT_COLUMN_TYPES);
 
     /**
      * Constructs AbstractDBDataTypeMappingService with default column types.
+     *
+     * @param sourceClass the {@linkplain DBSource database source} class
+     * @param destinationClass the {@linkplain DBDestination database destination} class
      */
-    public AbstractDBDataTypeMappingService() {
-        for (JDBCType type : JDBCType.values()) {
-            m_columnTypes.put(type, type.getName().toLowerCase());
-        }
+    public AbstractDBDataTypeMappingService(final Class<S> sourceClass, final Class<D> destinationClass) {
+
+        final ConsumerRegistry<SQLType, D> consumerRegistry = MappingFramework.forDestinationType(destinationClass);
+        setConsumerRegistry(consumerRegistry);
+
+        final ProducerRegistry<SQLType, S> producerRegistry = MappingFramework.forSourceType(sourceClass);
+        setProducerRegistry(producerRegistry);
+        // External source types
+        setExternalSourceTypes(producerRegistry.getAllSourceTypes());
+        // KNIME source types are lazily prepared. See getKnimeSourceTypes()
+        // External destination type consumer factories
+        setConsumerFactories(Collections.unmodifiableCollection(consumerRegistry.getAllConverterFactories()));
+        // KNIME destination type converter factories
+        final JavaToDataCellConverterRegistry javaToKnimeTypeConverterRegistry =
+            JavaToDataCellConverterRegistry.getInstance();
+        setConverterFactories(Collections.unmodifiableCollection(
+            producerRegistry.getAllConverterFactories().stream().map(CellValueProducerFactory::getDestinationType)
+                .map(javaToKnimeTypeConverterRegistry::getFactoriesForSourceType).flatMap(Collection::stream)
+                .collect(Collectors.toCollection(LinkedHashSet::new))));
+
         addColumnType(JDBCType.VARCHAR, "varchar(255)");
     }
 
@@ -130,6 +165,35 @@ public class AbstractDBDataTypeMappingService<S extends DBSource, D extends DBDe
     @Override
     public SQLType convertStringToExternalType(final String string) {
         return JDBCType.valueOf(Objects.requireNonNull(string, "string"));
+    }
+
+    /**
+     * Sets the default consumptions paths from consumption type mapping.
+     *
+     * @param consumptionMap the default consumption type mapping to set
+     */
+    protected void setDefaultConsumptionPathsFrom(final Map<DataType, SQLType> consumptionMap) {
+        final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths = new LinkedHashMap<>();
+        final ConsumerRegistry<SQLType, D> consumerRegistry = getConsumerRegistry();
+        consumptionMap.forEach((dataType, sqlType) -> {
+            addConsumptionPath(consumerRegistry, defaultConsumptionPaths, dataType, sqlType);
+        });
+        setDefaultConsumptionPaths(Collections.unmodifiableMap(defaultConsumptionPaths));
+
+    }
+
+    /**
+     * Sets the default production paths from production type mapping .
+     *
+     * @param productionMap the default production type mapping to set
+     */
+    protected void setDefaultProductionPathsFrom(final Map<SQLType, DataType> productionMap) {
+        final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths = new LinkedHashMap<>();
+        final ProducerRegistry<SQLType, S> producerRegistry = getProducerRegistry();
+        productionMap.forEach((sqlType, dataType) -> {
+            addProductionPath(producerRegistry, defaultProductionPaths, sqlType, dataType);
+        });
+        setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
     }
 
 }

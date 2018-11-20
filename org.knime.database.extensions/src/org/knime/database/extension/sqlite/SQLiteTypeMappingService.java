@@ -59,19 +59,21 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
+import org.knime.core.data.time.period.PeriodCellFactory;
+import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
 import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 
 /**
  * Database type mapping service for SQLite database.
  *
  * @author Mor Kalla
  */
-public final class SQLiteTypeMappingService extends AbstractDBDataTypeMappingService<DBSource, DBDestination> {
+public final class SQLiteTypeMappingService extends AbstractDBDataTypeMappingService<SQLiteSource, DBDestination> {
 
     private static final SQLiteTypeMappingService INSTANCE = new SQLiteTypeMappingService();
 
@@ -85,7 +87,7 @@ public final class SQLiteTypeMappingService extends AbstractDBDataTypeMappingSer
     }
 
     private SQLiteTypeMappingService() {
-        super(DBSource.class, DBDestination.class);
+        super(SQLiteSource.class, DBDestination.class);
 
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>();
@@ -97,6 +99,9 @@ public final class SQLiteTypeMappingService extends AbstractDBDataTypeMappingSer
         defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.DATE);
         defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIME);
         defaultConsumptionMap.put(LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
+        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
+        defaultConsumptionMap.put(DurationCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(PeriodCellFactory.TYPE, JDBCType.VARCHAR);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
         // Default production paths
@@ -111,7 +116,11 @@ public final class SQLiteTypeMappingService extends AbstractDBDataTypeMappingSer
         defaultProductionMap.put(JDBCType.DATE, LocalDateCellFactory.TYPE);
         defaultProductionMap.put(JDBCType.TIME, LocalTimeCellFactory.TYPE);
         defaultProductionMap.put(JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
+        defaultProductionMap.put(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTimeCellFactory.TYPE);
         setDefaultProductionPathsFrom(defaultProductionMap);
+
+        // SQL type to database column type mapping
+        addColumnType(JDBCType.TIMESTAMP_WITH_TIMEZONE, "timestamp with time zone");
     }
 
 }

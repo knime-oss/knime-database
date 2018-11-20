@@ -59,17 +59,21 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
+import org.knime.core.data.time.period.PeriodCellFactory;
+import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
+import org.knime.database.datatype.mapping.DBDestination;
 
 /**
  * Database type mapping service.
  *
  * @author Noemi Balassa
  */
-public final class OracleTypeMappingService extends AbstractDBDataTypeMappingService<OracleSource, OracleDestination> {
+public final class OracleTypeMappingService extends AbstractDBDataTypeMappingService<OracleSource, DBDestination> {
 
     private static final OracleTypeMappingService INSTANCE = new OracleTypeMappingService();
 
@@ -83,7 +87,7 @@ public final class OracleTypeMappingService extends AbstractDBDataTypeMappingSer
     }
 
     private OracleTypeMappingService() {
-        super(OracleSource.class, OracleDestination.class);
+        super(OracleSource.class, DBDestination.class);
 
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>();
@@ -95,23 +99,20 @@ public final class OracleTypeMappingService extends AbstractDBDataTypeMappingSer
         defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.DATE);
         defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIME);
         defaultConsumptionMap.put(LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
+        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(DurationCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(PeriodCellFactory.TYPE, JDBCType.VARCHAR);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
         // Default production paths
         final Map<SQLType, DataType> defaultProductionMap = new LinkedHashMap<>();
         defaultProductionMap.put(JDBCType.VARCHAR, StringCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BOOLEAN, BooleanCell.TYPE);
-        defaultProductionMap.put(JDBCType.BIT, BooleanCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.INTEGER, IntCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DOUBLE, DoubleCell.TYPE);
         defaultProductionMap.put(JDBCType.NUMERIC, DoubleCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIGINT, LongCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DECIMAL, DoubleCell.TYPE);
         defaultProductionMap.put(JDBCType.DATE, LocalDateCellFactory.TYPE);
-        defaultProductionMap.put(JDBCType.TIME, LocalTimeCellFactory.TYPE);
         defaultProductionMap.put(JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
         setDefaultProductionPathsFrom(defaultProductionMap);
 
+        // SQL type to database column type mapping
         addColumnType(JDBCType.BIT, "number(1)");
         addColumnType(JDBCType.DOUBLE, "double precision");
         addColumnType(JDBCType.TIME, "timestamp");

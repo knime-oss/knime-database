@@ -24,7 +24,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * H2 specific {@link DBTypeMappingServiceSupplier}.
+ * H2 data type mapping service supplier.
  *
  * @author Mor Kalla
  */

@@ -59,19 +59,20 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
+import org.knime.core.data.time.period.PeriodCellFactory;
+import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 
 /**
  * Database type mapping service for MySQL database.
  *
  * @author Mor Kalla
  */
-public final class MySQLTypeMappingService extends AbstractDBDataTypeMappingService<DBSource, DBDestination> {
+public final class MySQLTypeMappingService extends AbstractDBDataTypeMappingService<MySQLSource, MySQLDestination> {
 
     private static final MySQLTypeMappingService INSTANCE = new MySQLTypeMappingService();
 
@@ -85,7 +86,7 @@ public final class MySQLTypeMappingService extends AbstractDBDataTypeMappingServ
     }
 
     private MySQLTypeMappingService() {
-        super(DBSource.class, DBDestination.class);
+        super(MySQLSource.class, MySQLDestination.class);
 
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>();
@@ -97,6 +98,9 @@ public final class MySQLTypeMappingService extends AbstractDBDataTypeMappingServ
         defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.DATE);
         defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIME);
         defaultConsumptionMap.put(LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
+        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(DurationCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(PeriodCellFactory.TYPE, JDBCType.VARCHAR);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
         // Default production paths
@@ -111,6 +115,7 @@ public final class MySQLTypeMappingService extends AbstractDBDataTypeMappingServ
         defaultProductionMap.put(JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
         setDefaultProductionPathsFrom(defaultProductionMap);
 
+        // SQL type to database column type mapping
         addColumnType(JDBCType.TIMESTAMP, "datetime");
     }
 

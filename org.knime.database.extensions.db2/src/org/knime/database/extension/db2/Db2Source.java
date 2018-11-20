@@ -44,28 +44,27 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Sep 30, 2018 (Tobias): created
+ *   Oct 14, 2018 (Viktor Buria): created
  */
-package org.knime.database.extension.oracle;
+package org.knime.database.extension.db2;
 
-import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
-import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
 
 /**
- * Oracle database destination where to write cell values to.
+ * Oracle database source where to read cell values from.
  *
- * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @author Viktor Buria
  */
-public class OracleDestination extends DBDestination {
+public class Db2Source extends DBSource {
 
     /**
-     * Constructs a {@link OracleDestination}.
+     * Constructs a {@link Db2Source}.
      *
-     *  @param ps the {@link PreparedStatement} to write to the db
+     * @param rs the {@link ResultSet} to read from the database
      */
-    public OracleDestination(final PreparedStatement ps) {
-        super(ps);
+    public Db2Source(final ResultSet rs) {
+        super(rs);
     }
-
 }

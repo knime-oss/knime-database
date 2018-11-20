@@ -19,19 +19,18 @@
 package org.knime.database.extension.sqlite;
 
 import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * SQLite specific {@link DBTypeMappingServiceSupplier}.
+ * SQLite data type mapping service supplier.
  *
  * @author Mor Kalla
  */
-public class SQLiteTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
+public class SQLiteTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<SQLiteSource, DBDestination> {
 
     @Override
-    public DBTypeMappingService<DBSource, DBDestination> get() {
+    public DBTypeMappingService<SQLiteSource, DBDestination> get() {
         return SQLiteTypeMappingService.getInstance();
     }
 

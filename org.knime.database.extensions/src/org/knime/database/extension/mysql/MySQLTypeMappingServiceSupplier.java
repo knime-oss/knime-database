@@ -18,20 +18,18 @@
 
 package org.knime.database.extension.mysql;
 
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * MySQL specific {@link DBTypeMappingServiceSupplier}.
+ * MySQL data type mapping service supplier.
  *
  * @author Mor Kalla
  */
-public class MySQLTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
+public class MySQLTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<MySQLSource, MySQLDestination> {
 
     @Override
-    public DBTypeMappingService<DBSource, DBDestination> get() {
+    public DBTypeMappingService<MySQLSource, MySQLDestination> get() {
         return MySQLTypeMappingService.getInstance();
     }
 

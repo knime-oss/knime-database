@@ -51,6 +51,9 @@ package org.knime.database.agent.metadata;
 import java.sql.JDBCType;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.SQLType;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
@@ -67,8 +70,12 @@ import org.knime.database.model.impl.DefaultDBColumn;
  */
 public final class DBMetaDataHelper {
 
-    private DBMetaDataHelper() {
-        throw new UnsupportedOperationException();
+    private static final Map<String, SQLType> COLUMN_TYPE_MAPPER = new HashMap<>();
+    static {
+        // SQLite
+        COLUMN_TYPE_MAPPER.put("TIMESTAMP WITH TIME ZONE", JDBCType.TIMESTAMP_WITH_TIMEZONE);
+        // Oracle
+        COLUMN_TYPE_MAPPER.put("DATE", JDBCType.DATE);
     }
 
     /**
@@ -111,7 +118,7 @@ public final class DBMetaDataHelper {
 
     /**
      * Creates an array of database columns from the provided metadata.
-     *`
+     *
      * @param metaData the {@link ResultSetMetaData} object
      * @return array of {@link DBColumn}
      * @throws SQLException if metadata is not available
@@ -120,11 +127,36 @@ public final class DBMetaDataHelper {
         final int length = metaData.getColumnCount();
         final DBColumn[] cols = new DBColumn[length];
         for (int i = 0; i < length; i++) {
-            final String colName = metaData.getColumnLabel(i + 1);
-            final String typeName = metaData.getColumnTypeName(i + 1);
-            final JDBCType columnType = JDBCType.valueOf(metaData.getColumnType(i + 1));
-            cols[i] = new DefaultDBColumn(colName, columnType, typeName);
+            final int dbColIdx = i + 1;
+            final String columnName = metaData.getColumnLabel(dbColIdx);
+            final String typeName = metaData.getColumnTypeName(dbColIdx);
+
+            final SQLType columnType;
+            if (isSQLite(metaData)) {
+                columnType = COLUMN_TYPE_MAPPER.containsKey(typeName) ? COLUMN_TYPE_MAPPER.get(typeName)
+                    : JDBCType.valueOf(typeName);
+
+            } else if (isOracle(metaData)) {
+                columnType = COLUMN_TYPE_MAPPER.containsKey(typeName) ? COLUMN_TYPE_MAPPER.get(typeName)
+                    : JDBCType.valueOf(metaData.getColumnType(dbColIdx));
+            } else {
+                columnType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
+            }
+            cols[i] = new DefaultDBColumn(columnName, columnType, typeName);
         }
         return cols;
     }
+
+    private static boolean isSQLite(final ResultSetMetaData metaData) {
+        return metaData.getClass().getName().startsWith("org.sqlite.");
+    }
+
+    private static boolean isOracle(final ResultSetMetaData metaData) {
+        return metaData.getClass().getName().startsWith("oracle.jdbc.driver.");
+    }
+
+    private DBMetaDataHelper() {
+        throw new UnsupportedOperationException();
+    }
+
 }

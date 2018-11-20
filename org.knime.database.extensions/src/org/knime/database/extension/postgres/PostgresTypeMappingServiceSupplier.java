@@ -24,7 +24,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * PostgreSQL specific {@link DBTypeMappingServiceSupplier}.
+ * PostgreSQL data type mapping service supplier.
  *
  * @author Mor Kalla
  */

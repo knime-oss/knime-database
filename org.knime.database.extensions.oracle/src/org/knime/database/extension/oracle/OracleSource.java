@@ -63,7 +63,7 @@ public class OracleSource extends DBSource {
     /**
      * Constructs a {@link OracleSource}.
      *
-     * @param rs the {@link ResultSet} to read from the db
+     * @param rs the {@link ResultSet} to read from the database
      */
     public OracleSource(final ResultSet rs) {
         super(rs);

@@ -68,8 +68,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
-import java.util.Calendar;
-import java.util.TimeZone;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -113,10 +111,6 @@ import org.w3c.dom.Document;
 public class DatabasePlugin extends Plugin {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePlugin.class);
-
-    //we tread all local date and time cells as UTC when we write them to the database and when we read them back
-    private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getDefault());
-    //private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
 
     private static DatabasePlugin plugin;
 
@@ -179,25 +173,13 @@ public class DatabasePlugin extends Plugin {
             ps.setString(colIdx, v);
         }));
         reg.register(new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.DATE, (ps, colIdx, v) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            ps.setDate(colIdx, Date.valueOf(v), CALENDAR);
-            //This should work according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //ps.setObject(colIdx, v, JDBCType.DATE);
+            ps.setDate(colIdx, Date.valueOf(v));
         }));
         reg.register(new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, colIdx, v) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            ps.setTime(colIdx, Time.valueOf(v), CALENDAR);
-            //This should work according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //ps.setObject(colIdx, v, JDBCType.TIME);
+            ps.setTime(colIdx, Time.valueOf(v));
         }));
         reg.register(new DBCellValueConsumerFactory<>(LocalDateTime.class, JDBCType.TIMESTAMP, (ps, colIdx, v) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            ps.setTimestamp(colIdx, Timestamp.valueOf(v), CALENDAR);
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //ps.setObject(colIdx, v, JDBCType.TIMESTAMP);
+            ps.setTimestamp(colIdx, Timestamp.valueOf(v));
         }));
         reg.register(new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BINARY, (ps, colIdx, v) -> {
             ps.setBytes(colIdx, IOUtils.toByteArray(v));
@@ -265,7 +247,8 @@ public class DatabasePlugin extends Plugin {
         //TIME_WITH_TIMEZONE
         reg.register(
             new DBCellValueConsumerFactory<>(ZonedDateTime.class, JDBCType.TIMESTAMP_WITH_TIMEZONE, (ps, colIdx, v) -> {
-                ps.setObject(colIdx, v.toOffsetDateTime(), JDBCType.TIMESTAMP_WITH_TIMEZONE);
+                //ps.setObject(colIdx, v.toOffsetDateTime(), JDBCType.TIMESTAMP_WITH_TIMEZONE);
+                ps.setObject(colIdx, v.toOffsetDateTime());
             }));
     }
 
@@ -314,14 +297,6 @@ public class DatabasePlugin extends Plugin {
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
             return value == null ? null : value.doubleValue();
         }));
-        //        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, columnIndex) -> {
-        //            final long value = rs.getLong(columnIndex);
-        //            return rs.wasNull() ? null : value;
-        //        }));
-        //        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
-        //            final int value = rs.getInt(columnIndex);
-        //            return rs.wasNull() ? null : value;
-        //        }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.DECIMAL, Double.class, (rs, columnIndex) -> {
             final BigDecimal value = rs.getBigDecimal(columnIndex);
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
@@ -339,28 +314,16 @@ public class DatabasePlugin extends Plugin {
             }
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.DATE, LocalDate.class, (rs, columnIndex) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            final Date value = rs.getDate(columnIndex, CALENDAR);
+            final Date value = rs.getDate(columnIndex);
             return value == null ? null : value.toLocalDate();
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //return rs.getObject(columnIndex, LocalDate.class);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME, LocalTime.class, (rs, columnIndex) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            final Time value = rs.getTime(columnIndex, CALENDAR);
+            final Time value = rs.getTime(columnIndex);
             return value == null ? null : value.toLocalTime();
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //return rs.getObject(columnIndex, LocalTime.class);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDateTime.class, (rs, columnIndex) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            final Timestamp value = rs.getTimestamp(columnIndex, CALENDAR);
+            final Timestamp value = rs.getTimestamp(columnIndex);
             return value == null ? null : value.toLocalDateTime();
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //return rs.getObject(columnIndex, LocalDateTime.class);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BINARY, InputStream.class, (rs, columnIndex) -> {
             final byte[] bytes = rs.getBytes(columnIndex);

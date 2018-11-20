@@ -137,10 +137,8 @@ public abstract class AbstractDBOperatorFunctionTest extends AbstractParametrize
                     MSAccess.DB_TYPE.equals(getType()) || MSSQLServer.DB_TYPE.equals(getType())
                         || MySQL.DB_TYPE.equals(getType()) ? "DATETIME" : "TIMESTAMP",
                     false),
-                new DBColumn("time",
-                    MSAccess.DB_TYPE.equals(getType()) ? "DATETIME"
-                        : MSAccess.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType()) ? "TIMESTAMP" : "TIME",
-                    false)};
+                new DBColumn("time", MSAccess.DB_TYPE.equals(getType()) ? "DATETIME"
+                    : Oracle.DB_TYPE.equals(getType()) ? "TIMESTAMP" : "TIME", false)};
 
         final CreateTableParameters tableParams =
             CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();

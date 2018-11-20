@@ -59,9 +59,11 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
+import org.knime.core.data.time.period.PeriodCellFactory;
 
 /**
  * Database type mapping service.
@@ -94,6 +96,8 @@ public final class DefaultDBTypeMappingService extends AbstractDBDataTypeMapping
         defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.DATE);
         defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIME);
         defaultConsumptionMap.put(LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
+        defaultConsumptionMap.put(DurationCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(PeriodCellFactory.TYPE, JDBCType.VARCHAR);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
         // Default production paths

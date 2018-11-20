@@ -24,7 +24,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * Microsoft SQL Server specific {@link DBTypeMappingServiceSupplier}.
+ * Microsoft SQL Server data type mapping service supplier.
  *
  * @author Mor Kalla
  */

@@ -19,19 +19,18 @@
 package org.knime.database.extension.db2;
 
 import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * DB2 specific {@link DBTypeMappingServiceSupplier}.
+ * DB2 data type mapping service supplier.
  *
  * @author Mor Kalla
  */
-public class Db2TypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
+public class Db2TypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<Db2Source, DBDestination> {
 
     @Override
-    public DBTypeMappingService<DBSource, DBDestination> get() {
+    public DBTypeMappingService<Db2Source, DBDestination> get() {
         return Db2TypeMappingService.getInstance();
     }
 

@@ -18,20 +18,19 @@
 
 package org.knime.database.extension.msaccess;
 
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * MSAccess specific {@link DBTypeMappingServiceSupplier}.
+ * MSAccess data type mapping service supplier.
  *
  * @author Mor Kalla
  */
-public class MSAccessTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
+public class MSAccessTypeMappingServiceSupplier
+    implements DBTypeMappingServiceSupplier<MSAccessSource, MSAccessDestination> {
 
     @Override
-    public DBTypeMappingService<DBSource, DBDestination> get() {
+    public DBTypeMappingService<MSAccessSource, MSAccessDestination> get() {
         return MSAccessTypeMappingService.getInstance();
     }
 

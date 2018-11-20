@@ -48,13 +48,13 @@
  */
 package org.knime.database.extension.oracle;
 
-import java.math.BigDecimal;
 import java.sql.JDBCType;
 import java.sql.SQLType;
+import java.sql.Time;
+import java.time.LocalTime;
 
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.InstanceScope;
-import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
@@ -62,9 +62,7 @@ import org.knime.core.node.rowfilter.registry.OperatorValue;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
-import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
-import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorFunctionBetween;
 import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorUnaryFunction;
@@ -90,61 +88,34 @@ public class OraclePlugin extends Plugin {
         return plugin;
     }
 
-    private static void registerConsumers() {
-        final DBCellValueConsumerFactory<Double, OracleDestination, OracleSource> numericDoubleConsumer =
-                new DBCellValueConsumerFactory<>(Double.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
-                    ps.setBigDecimal(colIdx, BigDecimal.valueOf(v));
-                });
-        final DBCellValueConsumerFactory<Long, OracleDestination, OracleSource> numericLongConsumer =
-                new DBCellValueConsumerFactory<>(Long.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
-                    ps.setLong(colIdx, v);
-                });
-        final DBCellValueConsumerFactory<Integer, OracleDestination, OracleSource> numericIntegerConsumer =
-                new DBCellValueConsumerFactory<>(Integer.class, JDBCType.NUMERIC, (ps, colIdx, v) -> {
-                    ps.setInt(colIdx, v);
-                });
-
-        final ConsumerRegistry<SQLType, OracleDestination> consumerRegistry =
-                MappingFramework.forDestinationType(OracleDestination.class);
-
-        consumerRegistry.setParent(DBDestination.class);
-
-        consumerRegistry.unregisterAllConsumers().register(numericIntegerConsumer).register(numericLongConsumer)
-            .register(numericDoubleConsumer);
-    }
-
     private static void registerProducers() {
-        final DBCellValueProducerFactory<Double, OracleDestination, OracleSource> doubleNumericProducer =
-                new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Double.class, (rs, columnIndex) -> {
-                    final BigDecimal value = rs.getBigDecimal(columnIndex);
-                    return value == null ? null : value.doubleValue();
-                });
-        final DBCellValueProducerFactory<Long, OracleDestination, OracleSource> longNumericProducer =
-            new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, columnIndex) -> {
-                final long value = rs.getLong(columnIndex);
-                return rs.wasNull() ? null : value;
-            });
-        final DBCellValueProducerFactory<Integer, OracleDestination, OracleSource> integerNumericProducer =
-                new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
-                    final int value = rs.getInt(columnIndex);
-                    return rs.wasNull() ? null : value;
-                });
+        // Register Oracle specific producers
+        final ProducerRegistry<SQLType, OracleSource> reg = MappingFramework.forSourceType(OracleSource.class);
+        reg.setParent(DBSource.class);
+        reg.unregisterAllProducers();
 
-        // Register the specific producers
-        final ProducerRegistry<SQLType, OracleSource> producerRegistry =
-                MappingFramework.forSourceType(OracleSource.class);
-
-        producerRegistry.setParent(DBSource.class);
-
-        producerRegistry.unregisterAllProducers().register(integerNumericProducer).register(longNumericProducer)
-            .register(doubleNumericProducer);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Boolean.class, (rs, columnIndex) -> {
+            final boolean value = rs.getBoolean(columnIndex);
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, columnIndex) -> {
+            final long value = rs.getLong(columnIndex);
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
+            final int value = rs.getInt(columnIndex);
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalTime.class, (rs, columnIndex) -> {
+            final Time value = rs.getTime(columnIndex);
+            return value == null ? null : value.toLocalTime();
+        }));
     }
 
     /**
      * Registers the mappings from Java types to database types.
      */
     private static void registerTypeMappings() {
-        registerConsumers();
         registerProducers();
     }
 

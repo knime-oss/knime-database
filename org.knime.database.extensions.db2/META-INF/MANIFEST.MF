@@ -3,6 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: KNIME IBM DB2 database extension
 Bundle-SymbolicName: org.knime.database.extensions.db2;singleton:=true
 Bundle-Version: 3.7.0.qualifier
+Bundle-Activator: org.knime.database.extension.db2.Db2Plugin
 Bundle-Vendor: KNIME GmbH, Konstanz, Germany
 Export-Package: org.knime.database.extension.db2,
   org.knime.database.extension.db2.dialect

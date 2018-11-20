@@ -40,24 +40,33 @@ import javax.json.JsonValue;
 import org.hamcrest.CoreMatchers;
 import org.hamcrest.Matchers;
 import org.junit.Assert;
-import org.junit.Assume;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterRegistry;
 import org.knime.core.data.def.BooleanCell;
+import org.knime.core.data.def.BooleanCell.BooleanCellFactory;
 import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.IntCell.IntCellFactory;
 import org.knime.core.data.def.LongCell;
+import org.knime.core.data.def.LongCell.LongCellFactory;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.data.json.JSONCell;
 import org.knime.core.data.json.JSONCellFactory;
 import org.knime.core.data.time.duration.DurationCell;
+import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.localdate.LocalDateCell;
+import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCell;
 import org.knime.core.data.time.localtime.LocalTimeCell;
+import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.data.time.period.PeriodCell;
+import org.knime.core.data.time.period.PeriodCellFactory;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell;
+import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.core.data.uri.URIContent;
 import org.knime.core.data.uri.URIDataCell;
 import org.knime.core.data.vector.bitvector.DenseBitVector;
@@ -83,10 +92,14 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.msaccess.MSAccess;
+import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
+import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -138,16 +151,12 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
 
     @Test
     public void stringTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DataTableFromCSV dataTableFromCSV = createDataTableMockFromCSV(TYPE_MAPPING_CSV_PATH + "string.csv");
             final DefaultDBTable table = new DefaultDBTable("stringtypetest", "");
-
-            final DataTypeMappingConfiguration<SQLType> defaultExternalToKnime = DBTypeMappingRegistry.getInstance()
-                .getDBTypeMappingService(session.getDBType()).newDefaultExternalToKnimeMappingConfiguration();
 
             final DBType dbType = session.getDBType();
 
@@ -178,19 +187,16 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
                 return list;
             };
 
-            final List<String> values = dbReader.read(readerFunction, executionMonitor, query, defaultExternalToKnime);
+            final List<String> values =
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems("aaa", "bbb"));
         }
     }
 
-    //TODO investigate oracle problems with int
     @Test
     public void intTypeTest() throws Exception {
-
-        Assume.assumeFalse(Oracle.DB_TYPE == getType());
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -228,20 +234,15 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<Integer> values =
-                dbReader.read(readerFunction, executionMonitor, query, DBTypeMappingRegistry.getInstance()
-                    .getDBTypeMappingService(session.getDBType()).newDefaultExternalToKnimeMappingConfiguration());
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(1, 2));
         }
     }
 
-    //TODO investigate oracle problems with long
     @Test
     public void longTypeTest() throws Exception {
-
-        Assume.assumeFalse(Oracle.DB_TYPE == getType());
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -279,8 +280,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<Long> values =
-                dbReader.read(readerFunction, executionMonitor, query, DBTypeMappingRegistry.getInstance()
-                    .getDBTypeMappingService(session.getDBType()).newDefaultExternalToKnimeMappingConfiguration());
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(5987L, 147811L));
@@ -289,7 +289,6 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
 
     @Test
     public void doubleTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -327,19 +326,15 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<Double> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(1.0, 2.5));
         }
     }
 
-    //TODO investigate msaccess, oracle and db2 problems with boolean
     @Test
     public void booleanTypeTest() throws Exception {
-
-        Assume.assumeFalse(MSAccess.DB_TYPE == getType() || Oracle.DB_TYPE == getType() || Db2.DB_TYPE == getType());
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -377,17 +372,22 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<Boolean> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
-            Assert.assertThat(values.size(), CoreMatchers.is(3));
-            Assert.assertThat(values, CoreMatchers.hasItems(true, false, true));
+            if (MSAccess.DB_TYPE.equals(dbType)) {
+                // It seams that the UCanAccess driver doesn't support the nullable boolean type.
+                // FIXME: Optional: investigate that issue and try to find proper boolean type if any.
+                Assert.assertThat(values.size(), CoreMatchers.is(4));
+                Assert.assertThat(values, CoreMatchers.hasItems(false, true, false, true));
+            } else {
+                Assert.assertThat(values.size(), CoreMatchers.is(3));
+                Assert.assertThat(values, CoreMatchers.hasItems(true, false, true));
+            }
         }
     }
 
     @Test
-    @Ignore
     public void localDateTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -425,7 +425,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<LocalDate> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(LocalDate.of(2018, 10, 10), LocalDate.of(2018, 10, 11)));
@@ -433,9 +433,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    @Ignore
     public void localTimeTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -473,7 +471,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<LocalTime> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(LocalTime.of(5, 5), LocalTime.of(23, 59)));
@@ -482,7 +480,6 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
 
     @Test
     public void localDateTimeTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -521,7 +518,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<LocalDateTime> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values,
@@ -530,9 +527,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    @Ignore
     public void zonedDateTimeTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -571,12 +566,12 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<ZonedDateTime> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             final ZonedDateTime firstValue =
-                ZonedDateTime.of(2018, 10, 10, 05, 05, 0, 0, ZoneId.ofOffset("0", ZoneOffset.ofHours(0)));
+                ZonedDateTime.of(2018, 10, 10, 05, 05, 0, 0, ZoneId.ofOffset("", ZoneOffset.ofHours(0)));
             final ZonedDateTime secondValue =
-                ZonedDateTime.of(2018, 10, 11, 23, 59, 0, 0, ZoneId.ofOffset("0", ZoneOffset.ofHours(1)));
+                ZonedDateTime.of(2018, 10, 11, 23, 59, 0, 0, ZoneId.ofOffset("", ZoneOffset.ofHours(1)));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(firstValue, secondValue));
@@ -584,9 +579,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    @Ignore
     public void durationTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -625,7 +618,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<Duration> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(Duration.ofMinutes(3), Duration.ofSeconds(15)));
@@ -633,9 +626,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    @Ignore
     public void periodTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -673,7 +664,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<Period> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(3));
             Assert.assertThat(values,
@@ -684,7 +675,6 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     @Test
     @Ignore
     public void bitVectorTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -723,7 +713,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<DenseBitVector> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(new DenseBitVector(new long[]{0b010101}, 6),
@@ -734,7 +724,6 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     @Test
     @Ignore
     public void byteVectorTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -773,7 +762,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<DenseByteVector> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values, CoreMatchers.hasItems(
@@ -785,7 +774,6 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     @Test
     @Ignore
     public void uriTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -823,7 +811,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<URIContent> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
             Assert.assertThat(values,
@@ -834,7 +822,6 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
     @Test
     @Ignore
     public void jsonTypeTest() throws Exception {
-
         //given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
@@ -872,7 +859,7 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             final List<JsonValue> values =
-                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(dbType));
+                dbReader.read(readerFunction, executionMonitor, query, getExternalToKnimeTypeMapping(session));
 
             Assert.assertThat(values.size(), CoreMatchers.is(2));
 
@@ -885,14 +872,95 @@ public class TypeMappingTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private static DataTypeMappingConfiguration<SQLType> getExternalToKnimeTypeMapping(final DBType type) {
-        return DBTypeMappingRegistry.getInstance().getDBTypeMappingService(type)
-            .newDefaultExternalToKnimeMappingConfiguration();
+    //-------------------- Type Mapping --------------------//
+
+    private static final JavaToDataCellConverterFactory<Boolean> BOOLEAN_TO_BOOLEAN_CELL =
+        JavaToDataCellConverterRegistry.getInstance().getConverterFactories(Boolean.class, BooleanCellFactory.TYPE)
+            .iterator().next();
+
+    private static final JavaToDataCellConverterFactory<Integer> INTEGER_TO_INT_CELL = JavaToDataCellConverterRegistry
+        .getInstance().getConverterFactories(Integer.class, IntCellFactory.TYPE).iterator().next();
+
+    private static final JavaToDataCellConverterFactory<Long> LONG_TO_LONG_CELL = JavaToDataCellConverterRegistry
+        .getInstance().getConverterFactories(Long.class, LongCellFactory.TYPE).iterator().next();
+
+    private static final JavaToDataCellConverterFactory<LocalDate> LOCAL_DATE_TO_DATE_CELL =
+        JavaToDataCellConverterRegistry.getInstance().getConverterFactories(LocalDate.class, LocalDateCellFactory.TYPE)
+            .iterator().next();
+
+    private static final JavaToDataCellConverterFactory<LocalTime> LOCAL_TIME_TO_TIME_CELL =
+        JavaToDataCellConverterRegistry.getInstance().getConverterFactories(LocalTime.class, LocalTimeCellFactory.TYPE)
+            .iterator().next();
+
+    private static final JavaToDataCellConverterFactory<String> STRING_TO_DATE_CELL = JavaToDataCellConverterRegistry
+        .getInstance().getConverterFactories(String.class, LocalDateCellFactory.TYPE).iterator().next();
+
+    private static final JavaToDataCellConverterFactory<String> STRING_TO_TIME_CELL = JavaToDataCellConverterRegistry
+        .getInstance().getConverterFactories(String.class, LocalTimeCellFactory.TYPE).iterator().next();
+
+    private static final JavaToDataCellConverterFactory<String> STRING_TO_ZONED_DATE_TIME_CELL =
+        JavaToDataCellConverterRegistry.getInstance().getConverterFactories(String.class, ZonedDateTimeCellFactory.TYPE)
+            .iterator().next();
+
+    private static final JavaToDataCellConverterFactory<String> STRING_TO_DURATION_CELL =
+        JavaToDataCellConverterRegistry.getInstance().getConverterFactories(String.class, DurationCellFactory.TYPE)
+            .iterator().next();
+
+    private static final JavaToDataCellConverterFactory<String> STRING_TO_PERIOD_CELL = JavaToDataCellConverterRegistry
+        .getInstance().getConverterFactories(String.class, PeriodCellFactory.TYPE).iterator().next();
+
+    private static DataTypeMappingConfiguration<SQLType> getExternalToKnimeTypeMapping(final DBSession session) {
+
+        final DBType type = session.getDBType();
+
+        final DataTypeMappingConfiguration<SQLType> defaultTypeMapping = DBTypeMappingRegistry.getInstance()
+            .getDBTypeMappingService(type).newDefaultExternalToKnimeMappingConfiguration();
+
+        // Common input rules 
+        defaultTypeMapping.addRule("duration", false, STRING_TO_DURATION_CELL).addRule("period", false,
+            STRING_TO_PERIOD_CELL);
+
+        // Database specific input rules
+        if (MSAccess.DB_TYPE.equals(type)) {
+            return defaultTypeMapping.addRule("date", false, LOCAL_DATE_TO_DATE_CELL)
+                .addRule("time", false, LOCAL_TIME_TO_TIME_CELL)
+                .addRule("zoneddatetime", false, STRING_TO_ZONED_DATE_TIME_CELL);
+
+        } else if (MySQL.DB_TYPE.equals(type)) {
+            return defaultTypeMapping.addRule("zoneddatetime", false, STRING_TO_ZONED_DATE_TIME_CELL);
+
+        } else if (Postgres.DB_TYPE.equals(type)) {
+            return defaultTypeMapping.addRule("zoneddatetime", false, STRING_TO_ZONED_DATE_TIME_CELL);
+
+        } else if (MSSQLServer.DB_TYPE.equals(type)) {
+
+            if (isJTDSDriver(session)) {
+                defaultTypeMapping.addRule("date", false, STRING_TO_DATE_CELL).addRule("time", false,
+                    STRING_TO_TIME_CELL);
+            }
+            return defaultTypeMapping.addRule("zoneddatetime", false, STRING_TO_ZONED_DATE_TIME_CELL);
+
+        } else if (Oracle.DB_TYPE.equals(type)) {
+            return defaultTypeMapping.addRule("boolean", false, BOOLEAN_TO_BOOLEAN_CELL)
+                .addRule("int", false, INTEGER_TO_INT_CELL).addRule("long", false, LONG_TO_LONG_CELL)
+                .addRule("time", false, LOCAL_TIME_TO_TIME_CELL)
+                .addRule("zoneddatetime", false, STRING_TO_ZONED_DATE_TIME_CELL);
+
+        } else if (Db2.DB_TYPE.equals(type)) {
+            return defaultTypeMapping.addRule("zoneddatetime", false, STRING_TO_ZONED_DATE_TIME_CELL);
+        }
+        return defaultTypeMapping;
     }
 
     private static DataTypeMappingConfiguration<SQLType> getKnimeToExternalTypeMapping(final DBType type) {
         return DBTypeMappingRegistry.getInstance().getDBTypeMappingService(type)
             .newDefaultKnimeToExternalMappingConfiguration();
+    }
+
+    private static boolean isJTDSDriver(final DBSession session) {
+
+        return session.getSessionInformation().getDriverDefinition().getDriverClass()
+            .startsWith("net.sourceforge.jtds.jdbc.");
     }
 
 }

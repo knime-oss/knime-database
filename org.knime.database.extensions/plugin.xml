@@ -372,4 +372,40 @@
             classMapper="org.knime.database.extension.DatabaseConnectorNodeFactoryClassMapper">
       </NodeFactoryClassMapper>
    </extension>
+   
+      <extension
+         point="org.knime.database.DBTypeMappingService">
+         <!-- H2 -->
+      <DBTypeMappingProvider
+            dbTypeId="h2"
+            supplier="org.knime.database.extension.h2.H2TypeMappingServiceSupplier">
+      </DBTypeMappingProvider>
+      <!-- SQLite -->
+      <DBTypeMappingProvider
+            dbTypeId="sqlite"
+            supplier="org.knime.database.extension.sqlite.SQLiteTypeMappingServiceSupplier">
+      </DBTypeMappingProvider>
+      <!-- MySQL-->
+      <DBTypeMappingProvider
+            dbTypeId="mysql"
+            supplier="org.knime.database.extension.mysql.MySQLTypeMappingServiceSupplier">
+      </DBTypeMappingProvider>
+      <!-- MS Access -->
+      <DBTypeMappingProvider
+            dbTypeId="msaccess"
+            supplier="org.knime.database.extension.msaccess.MSAccessTypeMappingServiceSupplier">
+      </DBTypeMappingProvider>
+      <!-- Postgres -->
+      <DBTypeMappingProvider
+            dbTypeId="postgres"
+            supplier="org.knime.database.extension.postgres.PostgresTypeMappingServiceSupplier">
+      </DBTypeMappingProvider>
+      <!-- MSSQL Server -->
+      <DBTypeMappingProvider
+            dbTypeId="mssqlserver"
+            supplier="org.knime.database.extension.mssql.MSSQLServerTypeMappingServiceSupplier">
+      </DBTypeMappingProvider>
+   </extension>
+   
+   
 </plugin>

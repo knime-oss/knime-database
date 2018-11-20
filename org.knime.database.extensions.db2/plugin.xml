@@ -22,5 +22,13 @@
    <extension point="org.knime.database.SQLDialect">
       <SQLDialect dbTypes="db2" factory="org.knime.database.extension.db2.dialect.Db2DBSQLDialect$Factory"/>
    </extension>
+   
+      <extension
+         point="org.knime.database.DBTypeMappingService">
+      <DBTypeMappingProvider
+            dbTypeId="db2"
+            supplier="org.knime.database.extension.db2.Db2TypeMappingServiceSupplier">
+      </DBTypeMappingProvider>
+   </extension>
 
 </plugin>

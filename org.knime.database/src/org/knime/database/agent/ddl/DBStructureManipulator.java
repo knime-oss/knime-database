@@ -66,13 +66,6 @@ import org.knime.database.model.impl.DefaultDBTable;
 public interface DBStructureManipulator {
 
     /**
-     * Gets the database create table type mapping.
-     *
-     * @return the {@link DBCreateTableTypeMapping} object
-     */
-    DBCreateTableTypeMapping getDBCreateTableTypeMapping();
-
-    /**
      * Drops a database table.
      *
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation

@@ -2,7 +2,7 @@
  * This source code, its documentation and all appendant files
  * are protected by copyright law. All rights reserved.
  *
- * Copyright by KNIME.com, Zurich, Switzerland
+ * Copyright by KNIME AG, Zurich, Switzerland
  *
  * You may not modify, publish, transmit, transfer or sell, reproduce,
  * create derivative works from, distribute, perform, display, or in
@@ -16,28 +16,23 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.oracle.agent;
+package org.knime.database.extension.msaccess;
 
-import java.sql.JDBCType;
-
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
-import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * Oracle implementation of the {@link DBCreateTableTypeMapping} interface.
+ * MSAccess specific {@link DBTypeMappingServiceSupplier}.
  *
  * @author Mor Kalla
  */
-public class OracleDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class MSAccessTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
 
-    /**
-     * Constructs a {@link OracleDBCreateTableTypeMapping}.
-     */
-    public OracleDBCreateTableTypeMapping() {
-        addType(JDBCType.BOOLEAN, "number(1)");
-        addType(JDBCType.DOUBLE, "double precision");
-        addType(JDBCType.TIME, "timestamp");
-        addType(JDBCType.NUMERIC, "number(18)");
+    @Override
+    public DBTypeMappingService<DBSource, DBDestination> get() {
+        return MSAccessTypeMappingService.getInstance();
     }
 
 }

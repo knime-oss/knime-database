@@ -44,9 +44,9 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Jun 12, 2018 (Noemi_Balassa): created
+ *   Nov 14, 2018 (Mor Kalla): created
  */
-package org.knime.database.extension.oracle;
+package org.knime.database.extension.sqlite;
 
 import java.sql.JDBCType;
 import java.sql.SQLType;
@@ -55,7 +55,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.knime.core.data.DataType;
@@ -75,35 +74,33 @@ import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.util.Pair;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.datatype.mapping.AbstractDataTypeMappingService;
+import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
 
 /**
- * Database type mapping service.
+ * Database type mapping service for SQLite database.
  *
- * @author Noemi Balassa
+ * @author Mor Kalla
  */
-public final class OracleDBTypeMappingService
-    extends AbstractDataTypeMappingService<SQLType, OracleSource, OracleDestination>
-    implements DBTypeMappingService<OracleSource, OracleDestination> {
+public final class SQLiteTypeMappingService extends AbstractDBDataTypeMappingService<DBSource, DBDestination> {
 
-    private static final OracleDBTypeMappingService INSTANCE = new OracleDBTypeMappingService();
+    private static final SQLiteTypeMappingService INSTANCE = new SQLiteTypeMappingService();
 
     /**
-     * Gets the singleton {@link OracleDBTypeMappingService} instance.
+     * Gets the singleton {@link SQLiteTypeMappingService} instance.
      *
-     * @return the only {@link OracleDBTypeMappingService} instance.
+     * @return the only {@link SQLiteTypeMappingService} instance.
      */
-    public static OracleDBTypeMappingService getInstance() {
+    public static SQLiteTypeMappingService getInstance() {
         return INSTANCE;
     }
 
-    private OracleDBTypeMappingService() {
-        final ConsumerRegistry<SQLType, OracleDestination> consumerRegistry =
-            MappingFramework.forDestinationType(OracleDestination.class);
+    private SQLiteTypeMappingService() {
+        final ConsumerRegistry<SQLType, DBDestination> consumerRegistry =
+            MappingFramework.forDestinationType(DBDestination.class);
         setConsumerRegistry(consumerRegistry);
-        final ProducerRegistry<SQLType, OracleSource> producerRegistry =
-            MappingFramework.forSourceType(OracleSource.class);
+        final ProducerRegistry<SQLType, DBSource> producerRegistry = MappingFramework.forSourceType(DBSource.class);
         setProducerRegistry(producerRegistry);
         // External source types
         setExternalSourceTypes(producerRegistry.getAllSourceTypes());
@@ -121,10 +118,10 @@ public final class OracleDBTypeMappingService
         // Default consumption paths
         final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths = new LinkedHashMap<>();
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, StringCell.TYPE, JDBCType.VARCHAR);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, BooleanCell.TYPE, JDBCType.BIT);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, IntCell.TYPE, JDBCType.NUMERIC);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LongCell.TYPE, JDBCType.NUMERIC);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, DoubleCell.TYPE, JDBCType.NUMERIC);
+        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, BooleanCell.TYPE, JDBCType.BOOLEAN);
+        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, IntCell.TYPE, JDBCType.INTEGER);
+        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LongCell.TYPE, JDBCType.BIGINT);
+        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, DoubleCell.TYPE, JDBCType.DOUBLE);
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LocalDateCellFactory.TYPE, JDBCType.DATE);
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LocalTimeCellFactory.TYPE, JDBCType.TIME);
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LocalDateTimeCellFactory.TYPE,
@@ -133,31 +130,17 @@ public final class OracleDBTypeMappingService
 
         // Default production paths
         final Map<Pair<SQLType, DataType>, ProductionPath> defaultProductionPaths = new LinkedHashMap<>();
+        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.NULL, StringCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.VARCHAR, StringCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BOOLEAN, BooleanCell.TYPE);
+        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BOOLEAN, BooleanCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIT, BooleanCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.INTEGER, IntCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DOUBLE, DoubleCell.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.NUMERIC, DoubleCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIGINT, LongCell.TYPE);
-        //        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DECIMAL, DoubleCell.TYPE);
+        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.INTEGER, IntCell.TYPE);
+        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DOUBLE, DoubleCell.TYPE);
+        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIGINT, LongCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.DATE, LocalDateCellFactory.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIME, LocalTimeCellFactory.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
         setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
-    }
-
-    @Override
-    public String convertExternalTypeToString(final SQLType externalType) {
-        if (Objects.requireNonNull(externalType, "externalType") instanceof JDBCType) {
-            return externalType.getName();
-        }
-        throw new IllegalArgumentException("externalType must be an instance of " + JDBCType.class.getTypeName());
-    }
-
-    @Override
-    public SQLType convertStringToExternalType(final String string) {
-        return JDBCType.valueOf(Objects.requireNonNull(string, "string"));
     }
 
 }

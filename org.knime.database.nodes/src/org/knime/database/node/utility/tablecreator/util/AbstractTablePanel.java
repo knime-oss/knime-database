@@ -68,7 +68,7 @@ import javax.swing.table.TableModel;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.session.DBSession;
 
 /**
@@ -483,16 +483,15 @@ abstract class AbstractTablePanel extends JPanel {
     }
 
     /**
-     * Actions invoked during load with {@link DBCreateTableTypeMapping}.
+     * Actions invoked during load with {@link DBTypeMappingService}.
      *
-     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} instance
+     * @param dbTypeMappingService the {@link DBTypeMappingService} instance
      * @param dbType the name of the database type from {@link DBSession}
      *
      */
-    //DBCreateTableTypeMapping
-    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
+    public void onLoadAndSetDBTypeMappingService(final DBTypeMappingService<?, ?> dbTypeMappingService,
         final String dbType) {
-        getConfig().getSQLTypeEditorContainer().loadSettingsForSqlEditor(dbCreateTableTypeMapping, dbType);
+        getConfig().getSQLTypeEditorContainer().loadSettingsForSqlEditor(dbTypeMappingService, dbType);
         onLoad();
     }
 

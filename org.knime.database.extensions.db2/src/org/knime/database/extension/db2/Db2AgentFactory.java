@@ -26,7 +26,6 @@ import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.extension.db2.agent.Db2DBCreateTableTypeMapping;
 import org.knime.database.extension.db2.agent.Db2DBSampling;
 import org.knime.database.session.DBSession;
 
@@ -55,7 +54,7 @@ public class Db2AgentFactory extends AbstractDBAgentFactory {
         putCreator(DBStructureManipulator.class, parameters -> {
             final DBSession session = parameters.getSession();
             return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect(), new Db2DBCreateTableTypeMapping());
+                session.getDialect());
         });
     }
 

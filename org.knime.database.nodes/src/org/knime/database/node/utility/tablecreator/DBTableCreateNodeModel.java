@@ -14,6 +14,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -51,10 +52,8 @@ public class DBTableCreateNodeModel extends DBNodeModel {
 
         final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
 
-        final DBStructureManipulator structureManipulator =
-            sessionSpec.getDBSession().getAgent(DBStructureManipulator.class);
-
-        m_config.setDBCreateTableTypeMapping(structureManipulator.getDBCreateTableTypeMapping());
+        m_config.setDBTypeMappingService(
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType()));
         final Optional<String> columnChangeMessage = m_config.updateSQLTypes();
 
         columnChangeMessage.ifPresent(this::setWarningMessage);

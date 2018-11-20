@@ -18,20 +18,19 @@
 
 package org.knime.database.extension.oracle;
 
-import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
  * Oracle specific {@link DBTypeMappingServiceSupplier}.
- * 
+ *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class OracleTypeMappingServiceSupplier
-    implements DBTypeMappingServiceSupplier<OracleSource, OracleDestination> {
+public class OracleTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<OracleSource, OracleDestination> {
 
     @Override
     public DBTypeMappingService<OracleSource, OracleDestination> get() {
-        return OracleDBTypeMappingService.getInstance();
+        return OracleTypeMappingService.getInstance();
     }
 
 }

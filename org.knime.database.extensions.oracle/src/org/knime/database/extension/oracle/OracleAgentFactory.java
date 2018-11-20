@@ -27,7 +27,6 @@ import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.extension.oracle.agent.OracleDBCreateTableTypeMapping;
 import org.knime.database.extension.oracle.agent.OracleDBMetadataReader;
 import org.knime.database.extension.oracle.agent.OracleDBSampling;
 import org.knime.database.session.DBSession;
@@ -60,7 +59,7 @@ public class OracleAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBStructureManipulator.class, parameters -> {
             final DBSession session = parameters.getSession();
             return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect(), new OracleDBCreateTableTypeMapping());
+                session.getDialect());
         });
     }
 }

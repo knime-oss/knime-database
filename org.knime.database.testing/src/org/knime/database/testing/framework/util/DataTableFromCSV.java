@@ -35,9 +35,18 @@ import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.json.JSONCell;
+import org.knime.core.data.json.JSONCellFactory;
+import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
+import org.knime.core.data.time.period.PeriodCellFactory;
+import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
+import org.knime.core.data.uri.URIDataCell;
+import org.knime.core.data.uri.UriCellFactory;
+import org.knime.core.data.vector.bitvector.DenseBitVectorCell;
+import org.knime.core.data.vector.bytevector.DenseByteVectorCell;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.impl.DefaultRowInput;
 
@@ -129,21 +138,49 @@ public final class DataTableFromCSV {
                 columnType = DoubleCell.TYPE;
                 factoryType = new DoubleCell.DoubleCellFactory();
                 break;
+            case "boolean":
+                columnType = BooleanCell.TYPE;
+                factoryType = new BooleanCell.BooleanCellFactory();
+                break;
             case "date":
                 columnType = LocalDateCellFactory.TYPE;
                 factoryType = new LocalDateCellFactory();
-                break;
-            case "datetime":
-                columnType = LocalDateTimeCellFactory.TYPE;
-                factoryType = new LocalDateTimeCellFactory();
                 break;
             case "time":
                 columnType = LocalTimeCellFactory.TYPE;
                 factoryType = new LocalTimeCellFactory();
                 break;
-            case "boolean":
-                columnType = BooleanCell.TYPE;
-                factoryType = new BooleanCell.BooleanCellFactory();
+            case "datetime":
+                columnType = LocalDateTimeCellFactory.TYPE;
+                factoryType = new LocalDateTimeCellFactory();
+                break;
+            case "zoneddatetime":
+                columnType = ZonedDateTimeCellFactory.TYPE;
+                factoryType = new ZonedDateTimeCellFactory();
+                break;
+            case "duration":
+                columnType = DurationCellFactory.TYPE;
+                factoryType = new DurationCellFactory();
+                break;
+            case "period":
+                columnType = PeriodCellFactory.TYPE;
+                factoryType = new PeriodCellFactory();
+                break;
+            case "bitvector":
+                columnType = DenseBitVectorCell.TYPE;
+                factoryType = new DenseBitVectorCell.Factory();
+                break;
+            case "bytevector":
+                columnType = DenseByteVectorCell.TYPE;
+                factoryType = new DenseByteVectorCell.Factory();
+                break;
+            case "uri":
+                columnType = URIDataCell.TYPE;
+                factoryType = new UriCellFactory();
+                break;
+            case "json":
+                columnType = JSONCell.TYPE;
+                factoryType = new JSONCellFactory();
                 break;
             default:
                 break;

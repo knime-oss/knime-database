@@ -49,7 +49,9 @@
 package org.knime.database.datatype.mapping;
 
 import java.sql.SQLType;
+import java.util.List;
 
+import org.knime.core.data.DataType;
 import org.knime.datatype.mapping.DataTypeMappingService;
 
 /**
@@ -61,5 +63,36 @@ import org.knime.datatype.mapping.DataTypeMappingService;
  */
 public interface DBTypeMappingService<S extends DBSource, D extends DBDestination>
     extends DataTypeMappingService<SQLType, S, D> {
+
+    /**
+     * Gets the column type for database by KNIME type.
+     *
+     * @param sqlType {@link SQLType} object
+     * @return the column type name for database
+     */
+    String getColumnType(SQLType sqlType);
+
+    /**
+     * Gets the default SQL type by KNIME type.
+     *
+     * @param type {@link DataType} object
+     * @return the {@link SQLType} object
+     */
+    SQLType getDefaultSQLTypeFor(DataType type);
+
+    /**
+     * Gets the default SQL type.
+     *
+     * @return the {@link SQLType} object
+     */
+    SQLType getDefaultSQLType();
+
+    /**
+     * Gets the SQL types by KNIME type.
+     *
+     * @param type {@link DataType} object
+     * @return the list of {@link SQLType} objects
+     */
+    List<SQLType> getSQLTypes(DataType type);
 
 }

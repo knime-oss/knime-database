@@ -47,6 +47,10 @@ public final class TestResources {
 
     public static final String GENERAL_PATH = CSV_DIR + FUNCTIONAL + GENERAL;
 
+    public static final String TYPE_MAPPING = "type_mapping/";
+
+    public static final String TYPE_MAPPING_CSV_PATH = CSV_DIR + FUNCTIONAL + TYPE_MAPPING;
+
     public static final DBType DATABASE_TYPE_1 = DBTypeRegistry.getInstance().getUnregisteredDBType("DBTYPE_1");
 
     public static final DBType DATABASE_TYPE_2 = DBTypeRegistry.getInstance().getUnregisteredDBType("DBTYPE_2");

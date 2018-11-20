@@ -49,6 +49,7 @@ package org.knime.database.node.utility.tablecreator.util;
 import java.awt.event.ActionEvent;
 import java.sql.SQLType;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -64,8 +65,14 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
+import org.knime.base.data.aggregation.dialogutil.type.DataTypeNameSorter;
+import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.core.data.DataTypeRegistry;
+import org.knime.core.data.collection.ListCell;
+import org.knime.core.data.collection.SetCell;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 
 /**
  * Panel used to map columns to SQL data types based on the KNIME data type of the columns.
@@ -84,7 +91,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
 
     private KNIMETypeCellEditor m_knimeTypeEditor;
 
-    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
+    private DBTypeMappingService<?, ?> m_dbTypeMappingService;
 
     /**
      * Creates a new instance of KnimeBasedMappingPanel.
@@ -162,9 +169,9 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
                 setEnabledAddButton(false);
             }
 
-            final SQLType sqlType = m_dbCreateTableTypeMapping.getDefaultType();
+            final SQLType sqlType = m_dbTypeMappingService.getDefaultSQLType();
             return new KNIMEBasedMappingElement(dataType,
-                new SQLTypeUI(sqlType, m_dbCreateTableTypeMapping.getType(sqlType)));
+                new SQLTypeUI(sqlType, m_dbTypeMappingService.getColumnType(sqlType)));
         }
 
         return null;
@@ -174,7 +181,7 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
     public void onLoad() {
         super.onLoad();
 
-        m_knimeTypeEditor.setKNIMETypes(m_dbCreateTableTypeMapping.getKNIMETypeList(getConfig().getTableSpec()));
+        m_knimeTypeEditor.setKNIMETypes(getKNIMETypes(getConfig().getTableSpec(), m_dbTypeMappingService));
         m_knimeTypeEditor.removeAllFromHash();
         for (RowElement elem : getTableModel().getElements()) {
             final DataType dt = ((KNIMEBasedMappingElement)elem).getKnimeType();
@@ -186,17 +193,46 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
         }
     }
 
-    @Override
-    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
-        final String dbType) {
-        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
-        setTypeConverterUtilToTableModel(m_dbCreateTableTypeMapping);
-        m_knimeTypeEditor.setKNIMETypes(m_dbCreateTableTypeMapping.getKNIMETypeList(getConfig().getTableSpec()));
-        super.onLoadAndSetDBCreateTableTypeMapping(dbCreateTableTypeMapping, dbType);
+    private static List<DataType> getKNIMETypes(final DataTableSpec spec,
+        final DBTypeMappingService<?, ?> dbTypeMappingService) {
+
+        Collection<DataType> basicTypes = DataTypeRegistry.getInstance().availableDataTypes();
+        if (dbTypeMappingService != null) {
+            basicTypes = dbTypeMappingService.getKnimeSourceTypes();
+        }
+
+        final Set<DataType> types = new HashSet<>(basicTypes);
+        for (DataType type : basicTypes) {
+            types.add(ListCell.getCollectionType(type));
+            types.add(SetCell.getCollectionType(type));
+        }
+        //also add the types from the input spec if available
+        if (spec != null) {
+            for (DataColumnSpec colSpec : spec) {
+                final DataType type = colSpec.getType();
+                types.add(type);
+                if (!type.isCollectionType()) {
+                    types.add(ListCell.getCollectionType(type));
+                    types.add(SetCell.getCollectionType(type));
+                }
+            }
+        }
+        final List<DataType> typeList = new ArrayList<>(types);
+        typeList.sort(DataTypeNameSorter.getInstance());
+        return typeList;
     }
 
-    private void setTypeConverterUtilToTableModel(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
-        ((KNIMEBasedMappingPanelTableModel)getTableModel()).setDBCreateTableTypeMapping(dbCreateTableTypeMapping);
+    @Override
+    public void onLoadAndSetDBTypeMappingService(final DBTypeMappingService<?, ?> dbTypeMappingService,
+        final String dbType) {
+        m_dbTypeMappingService = dbTypeMappingService;
+        setTypeConverterUtilToTableModel(m_dbTypeMappingService);
+        m_knimeTypeEditor.setKNIMETypes(getKNIMETypes(getConfig().getTableSpec(), dbTypeMappingService));
+        super.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType);
+    }
+
+    private void setTypeConverterUtilToTableModel(final DBTypeMappingService<?, ?> dbTypeMappingService) {
+        ((KNIMEBasedMappingPanelTableModel)getTableModel()).setDBCreateTableTypeMapping(dbTypeMappingService);
     }
 
     @Override

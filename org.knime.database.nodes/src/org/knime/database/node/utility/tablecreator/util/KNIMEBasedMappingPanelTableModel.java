@@ -50,7 +50,7 @@ import java.sql.SQLType;
 import java.util.List;
 
 import org.knime.core.data.DataType;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 
 /**
  * Table model for KNIME based mapping panel.
@@ -61,7 +61,7 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
 
     private static final long serialVersionUID = -9162709744442352718L;
 
-    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
+    private DBTypeMappingService<?, ?> m_dbTypeMappingService;
 
     /**
      * Creates new instances for KNIMEBasedMappingPanelTableModel.
@@ -85,8 +85,8 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
             case KNIMEBasedMappingElement.COLUMN_IDX_KNIME_TYPE:
                 final DataType knimeType = (DataType)value;
                 elem.setKnimeType(knimeType);
-                final SQLType sqlType = m_dbCreateTableTypeMapping.getDefaultSQLTypeFromKnimeType(knimeType);
-                final SQLTypeUI sqlTypeUI = new SQLTypeUI(sqlType, m_dbCreateTableTypeMapping.getType(sqlType));
+                final SQLType sqlType = m_dbTypeMappingService.getDefaultSQLTypeFor(knimeType);
+                final SQLTypeUI sqlTypeUI = new SQLTypeUI(sqlType, m_dbTypeMappingService.getColumnType(sqlType));
                 setValueAt(sqlTypeUI, rowIndex, KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE);
                 break;
             case KNIMEBasedMappingElement.COLUMN_IDX_SQL_TYPE:
@@ -108,10 +108,10 @@ public class KNIMEBasedMappingPanelTableModel extends TableCreatorTableModel {
     /**
      * Sets the {@code DBTypeConverterRegistry} object.
      *
-     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} instance
+     * @param dbTypeMappingService the {@link DBTypeMappingService} instance
      */
-    public void setDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
-        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
+    public void setDBCreateTableTypeMapping(final DBTypeMappingService<?, ?> dbTypeMappingService) {
+        m_dbTypeMappingService = dbTypeMappingService;
     }
 
     @Override

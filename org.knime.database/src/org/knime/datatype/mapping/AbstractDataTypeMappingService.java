@@ -143,12 +143,30 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
     }
 
     /**
+     * Gets the default consumptions paths.
+     *
+     * @return the default consumptions paths
+     */
+    protected Map<Pair<DataType, X>, ConsumptionPath> getDefaultConsumptionPaths() {
+        return m_defaultConsumptionPaths;
+    }
+
+    /**
      * Sets the default consumptions paths.
      *
      * @param defaultConsumptionPaths the defaultConsumptionPaths to set
      */
     protected void setDefaultConsumptionPaths(final Map<Pair<DataType, X>, ConsumptionPath> defaultConsumptionPaths) {
         m_defaultConsumptionPaths = defaultConsumptionPaths;
+    }
+
+    /**
+     * Gets the default production paths.
+     *
+     * @return the default production paths
+     */
+    protected Map<Pair<X, DataType>, ProductionPath> getDefaultProductionPaths() {
+        return m_defaultProductionPaths;
     }
 
     /**
@@ -354,4 +372,5 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
             LOGGER.error("Default production path is not available: " + externalType + " -> " + knimeType);
         }
     }
+
 }

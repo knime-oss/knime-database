@@ -63,8 +63,8 @@ public class MySQLAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBStructureManipulator.class, parameters -> {
             final DBSession session = parameters.getSession();
             return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect(), new MySQLDBCreateTableTypeMapping());
-        });        
+                session.getDialect());
+        });
     }
 
 }

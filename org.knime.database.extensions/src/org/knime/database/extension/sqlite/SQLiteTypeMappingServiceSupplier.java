@@ -2,7 +2,7 @@
  * This source code, its documentation and all appendant files
  * are protected by copyright law. All rights reserved.
  *
- * Copyright by KNIME.com, Zurich, Switzerland
+ * Copyright by KNIME AG, Zurich, Switzerland
  *
  * You may not modify, publish, transmit, transfer or sell, reproduce,
  * create derivative works from, distribute, perform, display, or in
@@ -16,25 +16,23 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.postgres.agent;
+package org.knime.database.extension.sqlite;
 
-import java.sql.JDBCType;
-
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
-import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * PostgreSQL implementation of the {@link DBCreateTableTypeMapping} interface.
+ * SQLite specific {@link DBTypeMappingServiceSupplier}.
  *
  * @author Mor Kalla
  */
-public class PostgresDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class SQLiteTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
 
-    /**
-     * Constructs a {@link PostgresDBCreateTableTypeMapping}.
-     */
-    public PostgresDBCreateTableTypeMapping() {
-        addType(JDBCType.DOUBLE, "double precision");
+    @Override
+    public DBTypeMappingService<DBSource, DBDestination> get() {
+        return SQLiteTypeMappingService.getInstance();
     }
 
 }

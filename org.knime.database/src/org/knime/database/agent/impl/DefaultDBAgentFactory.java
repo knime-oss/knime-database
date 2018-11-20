@@ -28,7 +28,6 @@ import org.knime.database.agent.columnfilter.impl.DefaultDBColumnFilter;
 import org.knime.database.agent.columnrename.DBColumnRename;
 import org.knime.database.agent.columnrename.impl.DefaultDBColumnRename;
 import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DefaultDBJoiner;
@@ -76,7 +75,7 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBStructureManipulator.class, parameters -> {
             final DBSession session = parameters.getSession();
             return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect(), new DefaultDBCreateTableTypeMapping());
+                session.getDialect());
         });
         putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);
         putCreator(DBWriter.class, parameters -> {

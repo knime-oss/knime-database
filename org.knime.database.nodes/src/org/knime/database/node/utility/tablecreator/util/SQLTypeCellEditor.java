@@ -48,7 +48,9 @@ package org.knime.database.node.utility.tablecreator.util;
 
 import java.awt.Component;
 import java.awt.event.ActionEvent;
+import java.sql.JDBCType;
 import java.sql.SQLType;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -67,8 +69,9 @@ import javax.swing.event.PopupMenuListener;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
+import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.node.util.StringHistory;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 
 /**
  * Cell editor used the SQL data type in the table.
@@ -82,6 +85,8 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     private static final int STRING_HISTORY_MAX_ENTRY = 50;
 
     private static final String STRING_HISTORY_DELIMITER = "|";
+
+    private static final List<SQLType> ALL_SQL_TYPE = Arrays.stream(JDBCType.values()).collect(Collectors.toList());
 
     /** Value that describes the case when no related column need for the cell editor. */
     static final int NO_RELATED_COLUMN = -1;
@@ -281,13 +286,13 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * Loads SQL data types from StringHistory.
      *
      * @param key identifier used to get the corresponding StringHistory
-     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} object
+     * @param dbTypeMappingService the {@link DBTypeMappingService} object
      */
-    void loadSettings(final String key, final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
+    void loadSettings(final String key, final DBTypeMappingService<?, ?> dbTypeMappingService) {
         m_dbIdentifier = key;
         m_comboBoxModels.clear();
         loadItemsFromStringHistoryToModel();
-        loadItemsToModel(dbCreateTableTypeMapping);
+        loadItemsToModel(dbTypeMappingService);
     }
 
     private void loadItemsFromStringHistoryToModel() {
@@ -299,15 +304,15 @@ class SQLTypeCellEditor extends DefaultCellEditor {
         }
     }
 
-    private void loadItemsToModel(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
+    private void loadItemsToModel(final DBTypeMappingService<?, ?> dbTypeMappingService) {
         if (m_relatedColumn == NO_RELATED_COLUMN) {
-            final List<SQLTypeUI> sqlTypesUI =
-                mapSQLTypeToSQLTypeUI(dbCreateTableTypeMapping, dbCreateTableTypeMapping.getAllTypes());
+            final List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(dbTypeMappingService, ALL_SQL_TYPE);
             createNewModelOrAddItemsToExisting(DEFAULT_MODEL_KEY, sqlTypesUI);
         } else {
-            for (Entry<DataType, List<SQLType>> entry : dbCreateTableTypeMapping.getTypesMap().entrySet()) {
-                final List<SQLTypeUI> sqlTypesUI = mapSQLTypeToSQLTypeUI(dbCreateTableTypeMapping, entry.getValue());
-                final String dataKey = entry.getKey().toString();
+            for (final DataType knimeType : DataTypeRegistry.getInstance().availableDataTypes()) {
+                final List<SQLTypeUI> sqlTypesUI =
+                    mapSQLTypeToSQLTypeUI(dbTypeMappingService, dbTypeMappingService.getSQLTypes(knimeType));
+                final String dataKey = knimeType.toString();
                 createNewModelOrAddItemsToExisting(dataKey, sqlTypesUI);
             }
         }
@@ -339,9 +344,9 @@ class SQLTypeCellEditor extends DefaultCellEditor {
      * @param sqlTypes the given {@link SQLType}s
      * @return the {@link SQLTypeUI}s from the given {@link SQLType}s
      */
-    private static List<SQLTypeUI> mapSQLTypeToSQLTypeUI(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
+    private static List<SQLTypeUI> mapSQLTypeToSQLTypeUI(final DBTypeMappingService<?, ?> dbTypeMappingService,
         final List<SQLType> sqlTypes) {
-        return sqlTypes.stream().map(type -> new SQLTypeUI(type, dbCreateTableTypeMapping.getType(type)))
+        return sqlTypes.stream().map(type -> new SQLTypeUI(type, dbTypeMappingService.getColumnType(type)))
             .collect(Collectors.toList());
     }
 

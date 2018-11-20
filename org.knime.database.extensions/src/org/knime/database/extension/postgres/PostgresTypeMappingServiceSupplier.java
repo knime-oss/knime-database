@@ -16,25 +16,23 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.mysql;
+package org.knime.database.extension.postgres;
 
-import java.sql.JDBCType;
-
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
-import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * MySQL implementation of the {@link DBCreateTableTypeMapping} interface.
- * 
- * @author Viktor Buria
+ * PostgreSQL specific {@link DBTypeMappingServiceSupplier}.
+ *
+ * @author Mor Kalla
  */
-public class MySQLDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class PostgresTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
 
-    /**
-     * Constructs a {@link MySQLDBCreateTableTypeMapping} object.
-     */
-    public MySQLDBCreateTableTypeMapping() {
-        addType(JDBCType.TIMESTAMP, "datetime");
+    @Override
+    public DBTypeMappingService<DBSource, DBDestination> get() {
+        return PostgresTypeMappingService.getInstance();
     }
 
 }

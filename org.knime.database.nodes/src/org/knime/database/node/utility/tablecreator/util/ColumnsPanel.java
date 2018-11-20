@@ -66,7 +66,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBColumn;
 
 /**
@@ -87,7 +87,7 @@ public class ColumnsPanel extends AbstractTablePanel {
 
     private SQLTypeCellEditor m_sqlTypeEditor;
 
-    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
+    private DBTypeMappingService<?, ?> m_dbTypeMappingService;
 
     /**
      * Creates a new instance of ColumnsPanel.
@@ -236,8 +236,8 @@ public class ColumnsPanel extends AbstractTablePanel {
     @Override
     protected RowElement createRowElement() {
 
-        final SQLType sqlType = m_dbCreateTableTypeMapping.getDefaultType();
-        final String sqlTypeString = m_dbCreateTableTypeMapping.getType(sqlType);
+        final SQLType sqlType = m_dbTypeMappingService.getDefaultSQLType();
+        final String sqlTypeString = m_dbTypeMappingService.getColumnType(sqlType);
 
         return new ColumnElement(getNewIdentifierForColumn(ColumnElement.COLUMN_IDX_COLUMN_NAME),
             new SQLTypeUI(sqlType, sqlTypeString));
@@ -254,10 +254,10 @@ public class ColumnsPanel extends AbstractTablePanel {
     }
 
     @Override
-    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
+    public void onLoadAndSetDBTypeMappingService(final DBTypeMappingService<?, ?> dbTypeMappingService,
         final String dbType) {
-        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
-        super.onLoadAndSetDBCreateTableTypeMapping(dbCreateTableTypeMapping, dbType);
+        m_dbTypeMappingService = dbTypeMappingService;
+        super.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType);
     }
 
     @Override

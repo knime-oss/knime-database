@@ -69,7 +69,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 
@@ -147,7 +147,7 @@ public class DBTableCreatorConfiguration {
 
     private DataTableSpec m_tableSpec;
 
-    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
+    private DBTypeMappingService<?, ?> m_dbTypeMappingService;
 
     private SQLTypeEditorContainer m_sqlTypeEditorContainer;
 
@@ -374,12 +374,12 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
-     * Sets {@code DBCreateTableTypeMapping}.
+     * Sets {@code DBTypeMappingService<DBSource, DBDestination> }.
      *
-     * @param dbCreateTableTypeMapping the {@link DBCreateTableTypeMapping} object
+     * @param dbTypeMappingService the {@link DBTypeMappingService} object
      */
-    public void setDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping) {
-        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
+    public void setDBTypeMappingService(final DBTypeMappingService<?, ?> dbTypeMappingService) {
+        m_dbTypeMappingService = dbTypeMappingService;
     }
 
     /**
@@ -588,7 +588,7 @@ public class DBTableCreatorConfiguration {
             final DataColumnSpec colSpec = spec.getColumnSpec(colIdx);
             final String name = colSpec.getName();
             boolean isMatched = false;
-            SQLTypeUI sqlType = null;
+            SQLTypeUI sqlTypeUI = null;
             boolean notNull = false;
 
             if (useDynamicSettings()) {
@@ -598,7 +598,7 @@ public class DBTableCreatorConfiguration {
                         PatternUtil.compile(elem.getNamePattern(), elem.isRegex(), Pattern.CASE_INSENSITIVE);
                     final Matcher matcher = pattern.matcher(name);
                     if (matcher.matches()) {
-                        sqlType = elem.getSqlType();
+                        sqlTypeUI = elem.getSqlType();
                         notNull = elem.isNotNull();
                         isMatched = true;
                         break;
@@ -611,7 +611,7 @@ public class DBTableCreatorConfiguration {
                         final DataType colType = colSpec.getType();
                         final DataType elementType = elem.getKnimeType();
                         if (elementType.equals(colType)) {
-                            sqlType = elem.getSqlType();
+                            sqlTypeUI = elem.getSqlType();
                             notNull = elem.isNotNull();
                             isMatched = true;
                             break;
@@ -621,12 +621,12 @@ public class DBTableCreatorConfiguration {
             }
 
             if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                final SQLType type = m_dbCreateTableTypeMapping.getDefaultSQLTypeFromKnimeType(colSpec.getType());
-                final String sqlTypeString = m_dbCreateTableTypeMapping.getType(type);
-                sqlType = new SQLTypeUI(type, sqlTypeString);
+                final SQLType sqlType = m_dbTypeMappingService.getDefaultSQLTypeFor(colSpec.getType());
+                final String columnType = m_dbTypeMappingService.getColumnType(sqlType);
+                sqlTypeUI = new SQLTypeUI(sqlType, columnType);
             }
 
-            final ColumnElement elem = new ColumnElement(name, colSpec.getType(), sqlType, notNull);
+            final ColumnElement elem = new ColumnElement(name, colSpec.getType(), sqlTypeUI, notNull);
             columnElements.add(elem);
         }
 
@@ -700,7 +700,7 @@ public class DBTableCreatorConfiguration {
             if (!sqlTypeUI.isManuallyAdded()) {
                 final SQLType type = sqlTypeUI.getSqlType().get();
                 final String oldType = sqlTypeUI.toString();
-                final String newType = m_dbCreateTableTypeMapping.getType(type);
+                final String newType = m_dbTypeMappingService.getColumnType(type);
 
                 if (!oldType.equals(newType)) {
                     columnElement.setSqlType(new SQLTypeUI(type, newType));

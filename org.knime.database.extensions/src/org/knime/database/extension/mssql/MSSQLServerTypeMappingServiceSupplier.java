@@ -2,7 +2,7 @@
  * This source code, its documentation and all appendant files
  * are protected by copyright law. All rights reserved.
  *
- * Copyright by KNIME.com, Zurich, Switzerland
+ * Copyright by KNIME AG, Zurich, Switzerland
  *
  * You may not modify, publish, transmit, transfer or sell, reproduce,
  * create derivative works from, distribute, perform, display, or in
@@ -18,25 +18,21 @@
 
 package org.knime.database.extension.mssql;
 
-import java.sql.JDBCType;
-
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
-import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * MSSQL implementation of the {@link DBCreateTableTypeMapping} interface.
+ * Microsoft SQL Server specific {@link DBTypeMappingServiceSupplier}.
  *
  * @author Mor Kalla
  */
-public class MSSQLDBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class MSSQLServerTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
 
-    /**
-     * Constructs a {@link MSSQLDBCreateTableTypeMapping}.
-     */
-    public MSSQLDBCreateTableTypeMapping() {
-        addType(JDBCType.BOOLEAN, "bit");
-        addType(JDBCType.DOUBLE, "double precision");
-        addType(JDBCType.TIMESTAMP, "datetime");
+    @Override
+    public DBTypeMappingService<DBSource, DBDestination> get() {
+        return MSSQLServerTypeMappingService.getInstance();
     }
 
 }

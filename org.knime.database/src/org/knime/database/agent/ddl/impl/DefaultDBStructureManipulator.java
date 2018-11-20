@@ -60,7 +60,6 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -87,8 +86,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private final DBSQLDialect m_dialect;
 
-    private final DBCreateTableTypeMapping m_createTypeMapping;
-
     /**
      * Constructor for {@link DefaultDBStructureManipulator}.
      *
@@ -96,20 +93,12 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      *            user settings.
      * @param connectionProvider the provider of DB connections.
      * @param dialect the {@link DBSQLDialect} interface to create an SQL statements.
-     * @param createTypeMapping the {@link DBCreateTableTypeMapping} interface for table creation types
      */
     public DefaultDBStructureManipulator(final AttributeValueRepository attributeValues,
-        final ConnectionProvider connectionProvider, final DBSQLDialect dialect,
-        final DBCreateTableTypeMapping createTypeMapping) {
+        final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
         m_attributeValues = requireNonNull(attributeValues, "attributeValues");
         m_connectionProvider = requireNonNull(connectionProvider, "connectionProvider");
         m_dialect = requireNonNull(dialect, "dialect");
-        m_createTypeMapping = requireNonNull(createTypeMapping, "createTypeMapping");
-    }
-
-    @Override
-    public DBCreateTableTypeMapping getDBCreateTableTypeMapping() {
-        return m_createTypeMapping;
     }
 
     @Override

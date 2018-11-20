@@ -50,7 +50,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 
 /**
  * Container for the SQL type editor.
@@ -89,12 +89,12 @@ public class SQLTypeEditorContainer {
     /**
      * A helper method to load settings of SQLTypeCellEditor from StringHistory.
      *
-     * @param dbCreateTableTypeMapping {@link DBCreateTableTypeMapping} object
+     * @param dbTypeMappingService {@link DBTypeMappingService} object
      * @param dbType the type of the database
      */
-    public void loadSettingsForSqlEditor(final DBCreateTableTypeMapping dbCreateTableTypeMapping, final String dbType) {
+    public void loadSettingsForSqlEditor(final DBTypeMappingService<?, ?> dbTypeMappingService, final String dbType) {
         for (Entry<String, SQLTypeCellEditor> entry : m_sqlCellEditorMap.entrySet()) {
-            entry.getValue().loadSettings(entry.getKey() + "_" + dbType, dbCreateTableTypeMapping);
+            entry.getValue().loadSettings(entry.getKey() + "_" + dbType, dbTypeMappingService);
         }
     }
 

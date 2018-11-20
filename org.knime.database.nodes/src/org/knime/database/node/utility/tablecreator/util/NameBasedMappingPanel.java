@@ -61,7 +61,7 @@ import javax.swing.JPopupMenu;
 import javax.swing.table.TableColumnModel;
 
 import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 
 /**
  * Panel used to map columns to SQL data types based on the name of the columns.
@@ -80,7 +80,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
     private SQLTypeCellEditor m_sqlTypeEditor;
 
-    private DBCreateTableTypeMapping m_dbCreateTableTypeMapping;
+    private DBTypeMappingService<?, ?> m_dbTypeMappingService;
 
     /**
      * Creates a new instance of NameBasedMappingPanel.
@@ -141,19 +141,19 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
 
     @Override
     protected RowElement createRowElement() {
-        final SQLType defaultType = m_dbCreateTableTypeMapping.getDefaultType();
-        final String defaultTypeString = m_dbCreateTableTypeMapping.getType(defaultType);
+        final SQLType defaultSQLType = m_dbTypeMappingService.getDefaultSQLType();
+        final String columnType = m_dbTypeMappingService.getColumnType(defaultSQLType);
 
         return new NameBasedMappingElement(NameBasedMappingElement.DEFAULT_NAME_PATTERN,
-            NameBasedMappingElement.DEFAULT_IS_REGEX, new SQLTypeUI(defaultType, defaultTypeString),
+            NameBasedMappingElement.DEFAULT_IS_REGEX, new SQLTypeUI(defaultSQLType, columnType),
             NameBasedMappingElement.DEFAULT_NOT_NULL);
     }
 
     @Override
-    public void onLoadAndSetDBCreateTableTypeMapping(final DBCreateTableTypeMapping dbCreateTableTypeMapping,
+    public void onLoadAndSetDBTypeMappingService(final DBTypeMappingService<?, ?> dbTypeMappingService,
         final String dbType) {
-        m_dbCreateTableTypeMapping = dbCreateTableTypeMapping;
-        super.onLoadAndSetDBCreateTableTypeMapping(dbCreateTableTypeMapping, dbType);
+        m_dbTypeMappingService = dbTypeMappingService;
+        super.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType);
     }
 
     @Override

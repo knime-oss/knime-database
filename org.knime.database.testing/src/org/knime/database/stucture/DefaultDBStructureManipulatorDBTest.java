@@ -17,7 +17,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -75,8 +74,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-        return new DefaultDBStructureManipulator(m_attributeValues, connectionProvider, m_dialect,
-            new DefaultDBCreateTableTypeMapping());
+        return new DefaultDBStructureManipulator(m_attributeValues, connectionProvider, m_dialect);
     }
 
     @Test

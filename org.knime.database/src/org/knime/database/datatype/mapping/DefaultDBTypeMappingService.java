@@ -55,7 +55,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.knime.core.data.DataType;
@@ -75,15 +74,13 @@ import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.util.Pair;
-import org.knime.datatype.mapping.AbstractDataTypeMappingService;
 
 /**
  * Database type mapping service.
  *
  * @author Noemi Balassa
  */
-public final class DefaultDBTypeMappingService extends AbstractDataTypeMappingService<SQLType, DBSource, DBDestination>
-    implements DBTypeMappingService<DBSource, DBDestination> {
+public final class DefaultDBTypeMappingService extends AbstractDBDataTypeMappingService<DBSource, DBDestination> {
 
     private static final DefaultDBTypeMappingService INSTANCE = new DefaultDBTypeMappingService();
 
@@ -118,7 +115,7 @@ public final class DefaultDBTypeMappingService extends AbstractDataTypeMappingSe
         // Default consumption paths
         final Map<Pair<DataType, SQLType>, ConsumptionPath> defaultConsumptionPaths = new LinkedHashMap<>();
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, StringCell.TYPE, JDBCType.VARCHAR);
-        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, BooleanCell.TYPE, JDBCType.BOOLEAN);
+        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, BooleanCell.TYPE, JDBCType.BIT);
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, IntCell.TYPE, JDBCType.INTEGER);
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, LongCell.TYPE, JDBCType.BIGINT);
         addConsumptionPath(consumerRegistry, defaultConsumptionPaths, DoubleCell.TYPE, JDBCType.DOUBLE);
@@ -133,7 +130,6 @@ public final class DefaultDBTypeMappingService extends AbstractDataTypeMappingSe
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.NULL, StringCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.CHAR, StringCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.VARCHAR, StringCell.TYPE);
-        addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BOOLEAN, BooleanCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.BIT, BooleanCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.SMALLINT, IntCell.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.INTEGER, IntCell.TYPE);
@@ -145,19 +141,6 @@ public final class DefaultDBTypeMappingService extends AbstractDataTypeMappingSe
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIME, LocalTimeCellFactory.TYPE);
         addProductionPath(producerRegistry, defaultProductionPaths, JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
         setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
-    }
-
-    @Override
-    public String convertExternalTypeToString(final SQLType externalType) {
-        if (Objects.requireNonNull(externalType, "externalType") instanceof JDBCType) {
-            return externalType.getName();
-        }
-        throw new IllegalArgumentException("externalType must be an instance of " + JDBCType.class.getTypeName());
-    }
-
-    @Override
-    public SQLType convertStringToExternalType(final String string) {
-        return JDBCType.valueOf(Objects.requireNonNull(string, "string"));
     }
 
 }

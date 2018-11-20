@@ -2,7 +2,7 @@
  * This source code, its documentation and all appendant files
  * are protected by copyright law. All rights reserved.
  *
- * Copyright by KNIME.com, Zurich, Switzerland
+ * Copyright by KNIME AG, Zurich, Switzerland
  *
  * You may not modify, publish, transmit, transfer or sell, reproduce,
  * create derivative works from, distribute, perform, display, or in
@@ -16,25 +16,23 @@
  * ---------------------------------------------------------------------
  */
 
-package org.knime.database.extension.db2.agent;
+package org.knime.database.extension.mysql;
 
-import java.sql.JDBCType;
-
-import org.knime.database.agent.ddl.DBCreateTableTypeMapping;
-import org.knime.database.agent.ddl.DefaultDBCreateTableTypeMapping;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
 /**
- * IMB Db2 implementation of the {@link DBCreateTableTypeMapping} interface.
+ * MySQL specific {@link DBTypeMappingServiceSupplier}.
  *
  * @author Mor Kalla
  */
-public class Db2DBCreateTableTypeMapping extends DefaultDBCreateTableTypeMapping {
+public class MySQLTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
 
-    /**
-     * Constructs a {@link Db2DBCreateTableTypeMapping}.
-     */
-    public Db2DBCreateTableTypeMapping() {
-        addType(JDBCType.BOOLEAN, "smallint");
+    @Override
+    public DBTypeMappingService<DBSource, DBDestination> get() {
+        return MySQLTypeMappingService.getInstance();
     }
 
 }

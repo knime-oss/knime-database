@@ -58,11 +58,15 @@ import java.sql.SQLType;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -83,9 +87,9 @@ import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.util.SharedIcons;
+import org.knime.core.util.Pair;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.datatype.converter.registry.impl.DefaultDBTypeConverterRegistry;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
@@ -97,8 +101,8 @@ import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
 import org.knime.database.node.component.dbrowser.filter.search.TableSearchFilter;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The metadata tree browser. This panel contains the metadata tree browser and a refresh button to refresh the content
@@ -122,7 +126,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private static final DBObject LABEL_UNKNOWN = createDBObject("UNKNOWN");
 
-    private final Map<SQLType, DataType> m_dataTypeMapping = new HashMap<>();
+    private final Map<SQLType, DataType> m_dataTypeMapping = new ConcurrentHashMap<>();
 
     private final JTree m_tree;
 
@@ -161,7 +165,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private Runnable m_treeRefreshListener = m_defaultTreeRefreshListener;
 
-    private DataTypeMappingConfiguration<SQLType> m_externalToKnime;
+    private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
@@ -197,6 +201,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         final Consumer<DBObject> selectionHandler) {
 
         super(new BorderLayout());
+
         m_executionMonitor = Objects.requireNonNull(executionMonitor, "executionMonitor");
         m_selectionFilter = Objects.requireNonNull(selectionFilter, "selectionFilter");
         m_selectedElementFilter = Objects.requireNonNull(selectedElementFilter, "selectedElementFilter");
@@ -245,7 +250,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private JTree createTree() {
         final JTree tree = new JTree(m_root);
-        ToolTipManager.sharedInstance().registerComponent(tree);
         tree.setRootVisible(false);
         tree.setToggleClickCount(0);
         tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
@@ -253,6 +257,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
         tree.addMouseListener(
             new DoubleOrSingleClickMouseAdapter(this::isOverNode, this::doubleClick, this::singleClick));
+
+        ToolTipManager.sharedInstance().registerComponent(tree);
 
         return tree;
     }
@@ -308,9 +314,13 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             protected Void doInBackgroundWithContext() throws Exception {
                 final DBColumnContainer table = (DBColumnContainer)node.getUserObject();
                 DefaultMutableTreeNode errorNode = null;
-                Iterable<DBColumn> columns = null;
+                Iterable<Pair<DBColumn, DataType>> columns = null;
                 try {
-                    columns = table.fetchColumns(m_executionMonitor, m_externalToKnime);
+                    columns = table.fetchColumns(m_executionMonitor, m_externalToKnimeSupplier.get());
+
+                    m_dataTypeMapping.clear();
+                    columns.forEach(
+                        column -> m_dataTypeMapping.put(column.getFirst().getColumnType(), column.getSecond()));
                 } catch (SQLException | CanceledExecutionException e) {
                     errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
                 }
@@ -326,7 +336,9 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 }
 
                 if (columns != null) {
-                    final Iterable<DBColumn> columnsToAdd = columns;
+                    final Iterable<DBColumn> columnsToAdd = StreamSupport
+                        .stream(Spliterators.spliteratorUnknownSize(columns.iterator(), Spliterator.ORDERED), false)
+                        .map(Pair::getFirst).collect(Collectors.toList());
                     SwingUtilities.invokeLater(() -> {
                         node.remove(infoNode);
                         addColumnsToNode(node, columnsToAdd);
@@ -356,8 +368,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
         m_tree.collapsePath(new TreePath(m_root));
         m_root.removeAllChildren();
-        m_dataTypeMapping.clear();
-        m_dataTypeMapping.putAll(DefaultDBTypeConverterRegistry.getInstance().getSQLTypesMapWithDefaultDataTypes());
+
         ((DefaultTreeModel)m_tree.getModel()).reload(m_root);
 
         final Optional<DBMetadata> dbmetadata = m_metadataReader.getMetadata();
@@ -621,8 +632,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     @Override
-    public void setMetadataReader(final DBMetadataReader metadataReader,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+    public void setMetadataReader(final DBMetadataReader metadataReader) {
         if (metadataReader == null) {
             metadataNotAvailable();
         } else {
@@ -632,8 +642,12 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             }
             m_refreshButton.setEnabled(true);
         }
-        m_externalToKnime = externalToKnime;
         m_metadataReader = metadataReader;
+    }
+
+    @Override
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_externalToKnimeSupplier = externalToKnimeSupplier;
     }
 
     /**

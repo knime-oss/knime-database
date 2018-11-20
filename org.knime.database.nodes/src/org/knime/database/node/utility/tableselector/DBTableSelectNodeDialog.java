@@ -190,7 +190,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane {
                 final DataTypeMappingConfiguration<SQLType> externalToKnime =
                     sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-                m_sqlEditor.setDBSession(session, externalToKnime);
+                m_sqlEditor.setDBSession(session);
+                m_sqlEditor.setDataTypeMapping(() -> externalToKnime);
                 final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();

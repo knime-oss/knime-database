@@ -50,7 +50,6 @@ package org.knime.database.node.component.sqleditor;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.sql.SQLType;
 
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -74,12 +73,10 @@ import org.fife.ui.rtextarea.SearchResult;
 import org.knime.database.SQLQuery;
 import org.knime.database.node.component.sqleditor.fragment.preview.DBViewPreviewPanel;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The SQL text editor with an integrated find &amp; replace tool bar.
  *
- * @author Viktor Buria
  * @author Gal Rubinstein
  */
 public class SQLTextEditor {
@@ -164,14 +161,24 @@ public class SQLTextEditor {
     }
 
     /**
-     * Sets the current session and {@link DataTypeMappingConfiguration}.
+     * Sets the current session.
      *
      * @param session the session to set
-     * @param externalToKnime the configuration that contains the data type mapping rules
      */
-    public void setDBSession(final DBSession session, final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+    public void setDBSession(final DBSession session) {
         if (m_previewFragmentPanel != null) {
-            m_previewFragmentPanel.setDBSession(session, externalToKnime);
+            m_previewFragmentPanel.setDBSession(session);
+        }
+    }
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     */
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        if (m_previewFragmentPanel != null) {
+            m_previewFragmentPanel.setDataTypeMapping(externalToKnimeSupplier);
         }
     }
 

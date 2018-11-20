@@ -167,17 +167,20 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
                     throw new NotConfigurableException(exception.getMessage(), exception);
                 }
                 m_inQuery = dbPortSpec.getData().getQuery().getQuery();
-                m_sqlEditor.setDBSession(session, externalToKnime);
+                m_sqlEditor.setDBSession(session);
+                m_sqlEditor.setDataTypeMapping(() -> externalToKnime);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
-                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class), externalToKnime);
+                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
+                m_toolFrame.setDataTypeMapping(() -> externalToKnime);
                 m_toolFrame.updateMetadataBrowserUI();
                 m_toolFrame.updateDBColumns(dbSpec);
 
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
             } else {
-                m_toolFrame.setMetadataReader(null, null);
+                m_toolFrame.setMetadataReader(null);
+                m_toolFrame.setDataTypeMapping(null);
                 m_toolFrame.updateDBColumns(null);
 
                 m_completionResolver.setDBSession(null);

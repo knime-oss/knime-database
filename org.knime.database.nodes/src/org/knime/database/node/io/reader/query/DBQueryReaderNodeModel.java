@@ -91,15 +91,15 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
 
     private String m_query = DEFAULT_SQL_STATEMENT;
 
-    private final SettingsModelDatabaseDataTypeMapping m_externalToKnime =
-        getExternalToKnimeMappingModel();
+    private final SettingsModelDatabaseDataTypeMapping m_externalToKnime = createExternalToKnimeMappingModel();
 
     /**
      * Returns the external to KNIME {@link SettingsModelDatabaseDataTypeMapping}.
+     *
      * @return the {@link SettingsModelDatabaseDataTypeMapping}
      */
-    static SettingsModelDatabaseDataTypeMapping getExternalToKnimeMappingModel() {
-        return new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+    static SettingsModelDatabaseDataTypeMapping createExternalToKnimeMappingModel() {
+        return new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
     }
 
@@ -141,13 +141,14 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
         final String query = FlowVariableResolver.parse(m_query, this);
 
         final DBTypeMappingService<?, ?> mappingService =
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                mappingService.newDefaultExternalToKnimeMappingConfiguration().with(
-            m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
-        final BufferedDataTable table = session.getAgent(DBReader.class).read(function, exec, new SQLQuery(query),
-            externalToKnime);
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = sessionSpec.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
+            .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+
+        final BufferedDataTable table =
+            session.getAgent(DBReader.class).read(function, exec, new SQLQuery(query), externalToKnime);
 
         return new PortObject[]{table};
     }

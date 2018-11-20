@@ -19,7 +19,6 @@ package org.knime.database.agent.metadata.impl;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
-import java.sql.JDBCType;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -47,7 +46,6 @@ import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
-import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.model.impl.DefaultDBView;
@@ -71,17 +69,9 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     private DBMetadata m_metadata;
 
     private static Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime)
-        throws InvalidSettingsException, SQLException {
+        final DataTypeMappingConfiguration<SQLType> externalToKnime) throws InvalidSettingsException, SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
-        final int columnCount = metaData.getColumnCount();
-        final DBColumn[] dbCols = new DBColumn[columnCount];
-        for (int i = 0; i < columnCount; i++) {
-            final int dbColIdx = i + 1;
-            final SQLType sqlType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-            final String columnName = metaData.getColumnLabel(dbColIdx);
-            dbCols[i] = new DefaultDBColumn(columnName, sqlType, metaData.getColumnTypeName(dbColIdx));
-        }
+        final DBColumn[] dbCols = DBMetaDataHelper.createDBTableSpec(metaData);
         final DBTableSpec tableSpec = new DefaultDBTableSpec(dbCols);
         final DataTableSpec spec = DBMetaDataHelper.createKNIMETableSpec(tableSpec,
             externalToKnime.getProductionPathsFor(tableSpec.toExternalDataTableSpec()));

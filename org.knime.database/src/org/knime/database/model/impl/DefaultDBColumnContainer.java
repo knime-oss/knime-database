@@ -21,10 +21,15 @@ package org.knime.database.model.impl;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBColumn;
@@ -46,19 +51,19 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     private final String m_schemaName;
 
     /**
-     * Constructor for {@link DefaultDBColumnContainer}.
+     * Constructs a {@link DefaultDBColumnContainer} object.
      *
-     * @param tableName
+     * @param tableName a database table name
      */
     public DefaultDBColumnContainer(final String tableName) {
         this(tableName, null);
     }
 
     /**
-     * Constructor for {@link DefaultDBColumnContainer}.
+     * Constructs a {@link DefaultDBColumnContainer} object with database schema.
      *
-     * @param tableName
-     * @param schemaName
+     * @param tableName a name of database table
+     * @param schemaName a database schema name
      */
     public DefaultDBColumnContainer(final String tableName, final String schemaName) {
         m_tableName = tableName;
@@ -98,13 +103,19 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     }
 
     @Override
-    public Iterable<DBColumn> fetchColumns(final ExecutionMonitor executionMonitor,
+    public Iterable<Pair<DBColumn, DataType>> fetchColumns(final ExecutionMonitor executionMonitor,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        DBDataObject dbDataObject = null;
-        dbDataObject = m_metadataReader.getDBDataObject(executionMonitor, m_schemaName, m_tableName, externalToKnime);
-        m_columns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
-        return m_columns;
+        final DBDataObject dbDataObject =
+            m_metadataReader.getDBDataObject(executionMonitor, m_schemaName, m_tableName, externalToKnime);
+
+        final List<DBColumn> dbColumns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
+        m_columns = dbColumns;
+
+        final DataTableSpec knimeTableSpec = dbDataObject.getKNIMETableSpec();
+        return dbColumns.stream().map(
+            column -> new Pair<>(column, knimeTableSpec.getColumnSpec(column.getName()).getType()))
+            .collect(Collectors.toList());
     }
 
 }

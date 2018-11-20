@@ -48,11 +48,9 @@
  */
 package org.knime.database.node.component.dbrowser;
 
-import java.sql.SQLType;
-
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 
 /**
  * This interface contains a public API for the database meta-data browser component.
@@ -72,9 +70,15 @@ public interface DBMetadataBrowser {
      * Sets the {@code DBMetadataReader}.
      *
      * @param metadataReader the instance of {@link DBMetadataReader}
-     * @param externalToKnime the configuration that contains the data type mapping rules
      */
-    void setMetadataReader(DBMetadataReader metadataReader, DataTypeMappingConfiguration<SQLType> externalToKnime);
+    void setMetadataReader(DBMetadataReader metadataReader);
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     */
+    void setDataTypeMapping(DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier);
 
     /**
      * Clears previously selected element.

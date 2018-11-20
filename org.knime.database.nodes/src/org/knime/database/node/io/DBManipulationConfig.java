@@ -87,8 +87,8 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     private final SettingsModelBoolean m_showStatusModel = new SettingsModelBoolean("showStatus", true);
 
-    private final SettingsModelDatabaseDataTypeMapping m_knimeToExternal =
-        new SettingsModelDatabaseDataTypeMapping("input_type_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+    private final SettingsModelDatabaseDataTypeMapping m_knimeToExternal = new SettingsModelDatabaseDataTypeMapping(
+        "knime_to_external_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
     /**
      * Constructor for DBManipulationConfig.
@@ -168,7 +168,7 @@ public class DBManipulationConfig implements DBNodeConfig {
     }
 
     /**
-     * Gets the settings model of input type mapping.
+     * Gets the settings model of KNIME to external type mapping.
      *
      * @return a {@link SettingsModelDataTypeMapping} object.
      */
@@ -214,6 +214,7 @@ public class DBManipulationConfig implements DBNodeConfig {
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableSelectorModel.validateSettings(settings);
+        m_knimeToExternal.validateSettings(settings);
 
         final SettingsModelDBMetadata tableSelectorClone = m_tableSelectorModel.createCloneWithValidatedValue(settings);
         final String table = tableSelectorClone.getTable();
@@ -229,7 +230,6 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     @Override
     public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_tableSelectorModel.loadSettingsFrom(settings);
         m_tableSelectorModel.loadSettingsFrom(settings);
         m_batchSizeModel.loadSettingsFrom(settings);
         m_failOnErrorModel.loadSettingsFrom(settings);

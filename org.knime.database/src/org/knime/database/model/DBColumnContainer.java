@@ -51,9 +51,11 @@ package org.knime.database.model;
 import java.sql.SQLException;
 import java.sql.SQLType;
 
+import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.util.Pair;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -66,7 +68,7 @@ public interface DBColumnContainer extends DBSchemaObject {
     /**
      * Get the columns that have already fetched before or null.
      *
-     * @param executionMonitor
+     * @param executionMonitor the {@link ExecutionMonitor}
      * @return an Iterable of {@link DBColumn}
      */
     Iterable<DBColumn> getStoredColumns(ExecutionMonitor executionMonitor);
@@ -74,14 +76,14 @@ public interface DBColumnContainer extends DBSchemaObject {
     /**
      * Fetch and get columns.
      *
-     * @param executionMonitor
+     * @param executionMonitor the {@link ExecutionMonitor}
      * @param externalToKnime the configuration that contains the data type mapping rules
-     * @return an {@link Iterable} of {@link DBColumn} objects
-     * @throws CanceledExecutionException
+     * @return an {@link Iterable} {@link Pair} of the {@link DBColumn} and the {@link DataType} objects
+     * @throws CanceledExecutionException  if the operation was canceled by the use
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
-     * @throws SQLException
+     * @throws SQLException if a database throws exception
      */
-    Iterable<DBColumn> fetchColumns(ExecutionMonitor executionMonitor,
+    Iterable<Pair<DBColumn, DataType>> fetchColumns(ExecutionMonitor executionMonitor,
         DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 

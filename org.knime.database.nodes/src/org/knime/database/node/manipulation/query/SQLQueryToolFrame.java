@@ -49,7 +49,6 @@
 package org.knime.database.node.manipulation.query;
 
 import java.awt.Dimension;
-import java.sql.SQLType;
 import java.util.Collection;
 import java.util.function.Consumer;
 
@@ -62,11 +61,11 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.component.sqleditor.AbstractToolFrame;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.component.sqleditor.fragment.DBColumnFragment;
 import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
 import org.knime.database.node.component.sqleditor.fragment.MetadataBrowserFragment;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The tool-frame for the <em>database query</em> dialog.
@@ -147,11 +146,18 @@ public class SQLQueryToolFrame extends AbstractToolFrame {
      * Sets the {@code DBMetadataReader} object.
      *
      * @param metadataReader the latest {@link DBMetadataReader}
-     * @param externalToKnime the configuration that contains the data type mapping rules
      */
-    public void setMetadataReader(final DBMetadataReader metadataReader,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
-        m_metadataBrowser.setMetadataReader(metadataReader, externalToKnime);
+    public void setMetadataReader(final DBMetadataReader metadataReader) {
+        m_metadataBrowser.setMetadataReader(metadataReader);
+    }
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     */
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_metadataBrowser.setDataTypeMapping(externalToKnimeSupplier);
     }
 
     /**

@@ -94,6 +94,7 @@ import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMap
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -189,7 +190,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
      * @return data type mapping for input settings.
      */
     static SettingsModelDatabaseDataTypeMapping createKnimeToExternalMapping() {
-        return new SettingsModelDatabaseDataTypeMapping("input_type_mapping",
+        return new SettingsModelDatabaseDataTypeMapping("knime_to_external_mapping",
             DataTypeMappingDirection.KNIME_TO_EXTERNAL);
     }
 
@@ -199,7 +200,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
      * @return data type mapping for output settings.
      */
     static SettingsModelDatabaseDataTypeMapping createExternalToKnimeMapping() {
-        return new SettingsModelDatabaseDataTypeMapping("output_type_mapping",
+        return new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
     }
 
@@ -261,7 +262,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                 m_dataColumns = parsingResult.getSecond();
                 final SQLQuery query = parsingResult.getFirst();
 
-                m_outputConfig = createOutputConfig(session, tableSpec, query);
+                m_outputConfig = createOutputConfig(dbPortSpec, tableSpec, query);
 
                 outputTableSpec = m_outputConfig.getOutputDataSpec();
             } catch (SQLException e) {
@@ -277,8 +278,9 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return new DataTableSpec[]{outputTableSpec, m_outputErrorSpec};
     }
 
-    private OutputConfig createOutputConfig(final DBSession session, final DataTableSpec paramsSpec,
+    private OutputConfig createOutputConfig(final DBPortObject dbPortObjet, final DataTableSpec paramsSpec,
         final SQLQuery query) throws InvalidSettingsException, SQLException {
+        final DBSession session = dbPortObjet.getDBSession();
 
         final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
             m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
@@ -286,16 +288,16 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                mappingService.newDefaultKnimeToExternalMappingConfiguration().with(
-                    m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
 
-        final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                mappingService.newDefaultExternalToKnimeMappingConfiguration().with(
-                    m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObjet.getKnimeToExternalTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
+            .with(m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
+
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObjet.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
+            .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 
         final DBReader reader = session.getAgent(DBReader.class);
-
         return reader.createOutputConfig(inputConfig, knimeToExternal, externalToKnime, query);
     }
 
@@ -342,7 +344,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
             final SQLQuery query = parsingResult.getFirst();
 
-            m_outputConfig = createOutputConfig(session, paramsSpec, query);
+            m_outputConfig = createOutputConfig(dataObject, paramsSpec, query);
         }
 
         final BufferedDataTableRowOutput dataOutput =
@@ -372,7 +374,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
                 final PortObjectInput dbDataPortInput = (PortObjectInput)inputPorts[1]; // database data input port
 
-                final DBSession session = ((DBDataPortObject)dbDataPortInput.getPortObject()).getDBSession();
+                final DBDataPortObject dbDataPortObject = (DBDataPortObject)dbDataPortInput.getPortObject();
+                final DBSession session = dbDataPortObject.getDBSession();
 
                 final RowOutput dataOutput = (RowOutput)outputPorts[0]; // data output port
 
@@ -386,9 +389,10 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-                final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                        mappingService.newDefaultKnimeToExternalMappingConfiguration().with(
-                            m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
+
+                final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbDataPortObject
+                    .getKnimeToExternalTypeMapping().resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
+                    .with(m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
 
                 exec.setMessage("Execute query...");
                 reader.read(exec, inputConfig, knimeToExternal, dataInput, m_outputConfig, dataOutput, errorOutput);

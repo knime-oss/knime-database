@@ -74,6 +74,8 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 
 /**
@@ -97,7 +99,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private final DialogComponentBoolean m_showStatuses;
 
-    private final DialogComponentDataTypeMapping<SQLType> m_knimeToExternal;
+    private final DialogComponentDataTypeMapping<SQLType> m_knimeToExternalComponent;
 
     /**
      * Creates new dialog.
@@ -109,6 +111,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
     public DBManipulationNodeDialog(final DBManipulationConfig config, final String typeName) {
 
         m_config = config;
+        m_knimeToExternalComponent = new DialogComponentDataTypeMapping<>(config.getKnimeToExternalMapping());
+
         m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, false,
             "Table to " + typeName.toLowerCase(), "Select a table", "Database Metadata Browser");
         m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
@@ -160,8 +164,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
-        m_knimeToExternal = new DialogComponentDataTypeMapping<>(m_config.getKnimeToExternalMapping());
-        typeMappingBox.add(m_knimeToExternal.getComponentPanel());
+        typeMappingBox.add(m_knimeToExternalComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
         addTab("Type Mapping", typeMappingBox);
     }
@@ -171,6 +174,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         throws NotConfigurableException {
         final DataTableSpec tableSpec = DBNodeDialogHelper.asDataTableSpec(specs[0]);
         final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], true);
+
         m_tableSelector.loadSettingsFrom(settings, specs);
 
         if (m_config.isWhereColumnsAllowed()) {
@@ -185,13 +189,20 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.loadSettingsFrom(settings, specs);
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
+
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
-        m_knimeToExternal.setMappingService(mappingService);
-        m_knimeToExternal.setInputDataTypeMappingConfiguration(
-            mappingService.newDefaultKnimeToExternalMappingConfiguration());
-        m_knimeToExternal.setKnimeSourceTableSpecification(tableSpec);
-        m_knimeToExternal.loadSettingsFrom(settings, specs);
+        m_knimeToExternalComponent.setMappingService(mappingService);
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal;
+        try {
+            knimeToExternal = sessionSpec.getKnimeToExternalTypeMapping().resolve(mappingService,
+                DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        } catch (final InvalidSettingsException e) {
+            throw new NotConfigurableException(e.getMessage(), e);
+        }
+        m_knimeToExternalComponent.setInputDataTypeMappingConfiguration(knimeToExternal);
+        m_knimeToExternalComponent.setKnimeSourceTableSpecification(tableSpec);
+        m_knimeToExternalComponent.loadSettingsFrom(settings, specs);
     }
 
     @Override
@@ -210,7 +221,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.saveSettingsTo(settings);
         m_failOnError.saveSettingsTo(settings);
         m_showStatuses.saveSettingsTo(settings);
-        m_knimeToExternal.saveSettingsTo(settings);
+        m_knimeToExternalComponent.saveSettingsTo(settings);
     }
 
 }

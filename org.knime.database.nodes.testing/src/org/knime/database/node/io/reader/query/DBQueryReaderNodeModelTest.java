@@ -9,7 +9,6 @@ import static org.junit.Assert.assertThat;
 import java.sql.SQLType;
 
 import org.hamcrest.Matchers;
-import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -29,7 +28,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
 @SuppressWarnings("javadoc")
-public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeModel> {
+public class DBQueryReaderNodeModelTest extends DBNodeModelTest<DBQueryReaderNodeModel> {
 
     @Rule
     public final ExpectedException m_thrown = ExpectedException.none();
@@ -55,7 +54,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
 
         // when
         final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
-            new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+            new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, "SELECT * FROM PUBLIC.USER_TABLE");
@@ -75,7 +74,7 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
         final NodeSettings settings = new NodeSettings("node_settings");
         openConfigureDialog(settings);
         final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
-            new SettingsModelDatabaseDataTypeMapping("output_type_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+            new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
 
@@ -88,7 +87,6 @@ public class DBQueryReaderNodeTest extends DBNodeModelTest<DBQueryReaderNodeMode
 
     }
 
-    @Ignore("TODO AP-10501: Enable again after the node uses the incoming type mapping.")
     @Test
     public void canExecuteNode() throws Throwable {
         // given

@@ -105,6 +105,7 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
  * Node model class for database manipulation nodes.
@@ -194,9 +195,18 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        m_dataPortOutputSpec = DBDataPortObjectSpec.create(sessionSpec,
-            () -> createDbDataObject(new ExecutionMonitor(), session, sessionSpec.getExternalToKnimeTypeMapping()
-                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
+
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = sessionSpec.getKnimeToExternalTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
+            .with(m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService));
+
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = sessionSpec.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+
+        m_dataPortOutputSpec =
+            DBDataPortObjectSpec.create(session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
+                DataTypeMappingConfigurationData.from(externalToKnime),
+                () -> createDbDataObject(new ExecutionMonitor(), session, externalToKnime));
 
         return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }
@@ -347,9 +357,10 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-                final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                        mappingService.newDefaultKnimeToExternalMappingConfiguration().with(
-                    m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService));
+
+                final DataTypeMappingConfiguration<SQLType> knimeToExternal = sessionPortObject
+                    .getKnimeToExternalTypeMapping().resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
+                    .with(m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService));
 
                 final DMLStatusListener statusListener = new StreamingDMLStatusListener(dataOutput, isShowStatus());
 

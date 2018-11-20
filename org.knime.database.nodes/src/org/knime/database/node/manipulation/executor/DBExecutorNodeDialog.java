@@ -163,7 +163,8 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
                     throw new NotConfigurableException(exception.getMessage(), exception);
                 }
                 updateUIToolVariablesFromSession(session, externalToKnime);
-                m_sqlEditor.setDBSession(session, externalToKnime);
+                m_sqlEditor.setDBSession(session);
+                m_sqlEditor.setDataTypeMapping(() -> externalToKnime);
             } else {
                 updateUIToolVariablesToNull();
             }
@@ -191,7 +192,8 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
     private void updateUIToolVariablesFromSession(final DBSession session,
         final DataTypeMappingConfiguration<SQLType> externalToKnime) throws SQLException {
         m_toolFrame.setSQLDialect(session.getDialect());
-        m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class), externalToKnime);
+        m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
+        m_toolFrame.setDataTypeMapping(() -> externalToKnime);
         m_toolFrame.updateMetadataBrowserUI();
 
         m_completionResolver.setDBSession(session);
@@ -199,7 +201,8 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
     }
 
     private void updateUIToolVariablesToNull() throws SQLException {
-        m_toolFrame.setMetadataReader(null, null);
+        m_toolFrame.setMetadataReader(null);
+        m_toolFrame.setDataTypeMapping(null);
 
         m_completionResolver.setDBSession(null);
         m_completionResolver.refreshToDefaultCompletions();

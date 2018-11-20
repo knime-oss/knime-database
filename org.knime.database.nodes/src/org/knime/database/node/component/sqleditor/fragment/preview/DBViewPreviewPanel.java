@@ -56,7 +56,6 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.util.concurrent.ExecutionException;
 
 import javax.swing.BorderFactory;
@@ -79,8 +78,8 @@ import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * A panel that provides previewing the results of a query string.
@@ -99,7 +98,7 @@ public abstract class DBViewPreviewPanel extends JPanel {
 
     private DBSession m_session;
 
-    private DataTypeMappingConfiguration<SQLType> m_externalToKnime;
+    private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
     private final JLabel m_progressLabel;
 
@@ -154,18 +153,25 @@ public abstract class DBViewPreviewPanel extends JPanel {
     }
 
     /**
-     * Sets the current session and {@link DataTypeMappingConfiguration}.
+     * Sets the current session.
      *
      * @param session the current session or <code>null</code>
-     * @param externalToKnime the configuration that contains the data type mapping rules
      */
-    public void setDBSession(final DBSession session, final DataTypeMappingConfiguration<SQLType> externalToKnime) {
+    public void setDBSession(final DBSession session) {
         m_session = session;
-        m_externalToKnime = externalToKnime;
     }
 
     /**
-     * Called when preview panel is being showen.
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the type mapping configuration supplier that contains the data type mapping rules
+     */
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_externalToKnimeSupplier = externalToKnimeSupplier;
+    }
+
+    /**
+     * Called when preview panel is being shown.
      */
     public abstract void onPreviewShow();
 
@@ -207,9 +213,9 @@ public abstract class DBViewPreviewPanel extends JPanel {
         errorPanel.add(stmtTitle, c);
         c.gridy = 1;
         c.weighty = 3;
-        final JLabel errorStatmentLabel = new JLabel(wrapText(query));
-        errorStatmentLabel.setPreferredSize(new Dimension(450, 100));
-        final JScrollPane stmtScrollPane = new JScrollPane(errorStatmentLabel);
+        final JLabel errorStatementLabel = new JLabel(wrapText(query));
+        errorStatementLabel.setPreferredSize(new Dimension(450, 100));
+        final JScrollPane stmtScrollPane = new JScrollPane(errorStatementLabel);
         stmtScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         stmtScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
         stmtScrollPane.setBorder(BorderFactory.createEmptyBorder());
@@ -267,8 +273,7 @@ public abstract class DBViewPreviewPanel extends JPanel {
     }
 
     private static String wrapText(final String text) {
-        return String.format(
-            "<html><p>%s</p><html>", text);
+        return String.format("<html><p>%s</p><html>", text);
     }
 
     private void loadDataTable() {
@@ -333,8 +338,8 @@ public abstract class DBViewPreviewPanel extends JPanel {
 
     private DataPreviewResults getDataTable(final int cacheNoRows) throws Exception {
         final DataPreviewResults res = new DataPreviewResults();
-        final SQLQuery limitQuery = m_session.getDialect().dataManipulation().createLimitQuery(
-            m_queryStringProvider.getQuery(m_session), cacheNoRows);
+        final SQLQuery limitQuery = m_session.getDialect().dataManipulation()
+            .createLimitQuery(m_queryStringProvider.getQuery(m_session), cacheNoRows);
         try {
             final DBReader reader = m_session.getAgent(DBReader.class);
             final ReaderFunction<DataTable> function = rowOutput -> {
@@ -350,9 +355,7 @@ public abstract class DBViewPreviewPanel extends JPanel {
                 return container.getTable();
             };
 
-            final DataTable readTable =
-                reader.read(function, new ExecutionMonitor(), limitQuery, m_externalToKnime);
-            res.m_results = readTable;
+            res.m_results = reader.read(function, new ExecutionMonitor(), limitQuery, m_externalToKnimeSupplier.get());
         } catch (SQLException e) {
             res.m_query = limitQuery.getQuery();
             res.m_errorMessage = e.getMessage();

@@ -50,7 +50,6 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.sql.SQLType;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -78,9 +77,9 @@ import org.knime.database.node.component.dbrowser.DBMetadataTreeBrowserPanel;
 import org.knime.database.node.component.dbrowser.DBSearchFilterPanel;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableAndColumnFilter;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletable;
 import org.knime.database.node.component.sqleditor.completion.CompletionType;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * The fragment of tool-frame window to show a database metadata information like schemas, tables, views, and columns.
@@ -104,7 +103,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
     private DBSearchFilterPanel m_searchFilter;
 
     /**
-     * Constructs the {@code MetadataBrowserFragment}.
+     * Constructs the {@link MetadataBrowserFragment}.
      *
      * @param onValueSelection the function to be called on selecting value and triggered by double-click
      * @param onMetadataRefresh the function to be called on the metadata browser's <em>Refresh</em> button click.
@@ -124,14 +123,21 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
     }
 
     /**
-     * Sets the {@link DBMetadataReader} object.
+     * Sets the {@code DBMetadataReader} object.
      *
-     * @param metadataReader the latest instance of {@link DBMetadataReader}
-     * @param externalToKnime the configuration that contains the data type mapping rules
+     * @param metadataReader the latest {@link DBMetadataReader}
      */
-    public void setMetadataReader(final DBMetadataReader metadataReader,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) {
-        m_metadataBrowser.setMetadataReader(metadataReader, externalToKnime);
+    public void setMetadataReader(final DBMetadataReader metadataReader) {
+        m_metadataBrowser.setMetadataReader(metadataReader);
+    }
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     */
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_metadataBrowser.setDataTypeMapping(externalToKnimeSupplier);
     }
 
     @Override

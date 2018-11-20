@@ -136,14 +136,13 @@ public class DefaultDBReader implements DBReader {
         final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
         final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
         final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
-        final ProductionPath[] productionPaths =
-            externalToKnime.getProductionPathsFor(externalDataTableSpec);
+        final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
         final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
-                DBParameter.createDefault(productionPaths.length);
+            DBParameter.createDefault(productionPaths.length);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
-        final DBRowOutput dbRowoutput = new DefaultDBRowOutput(knimeTableSpec, dbColSpec, rs, productionPaths,
+
+        return new DefaultDBRowOutput(knimeTableSpec, dbColSpec, rs, productionPaths,
             dataTypeMappingParameters, startRowIndex);
-        return dbRowoutput;
     }
 
     @Override
@@ -164,13 +163,12 @@ public class DefaultDBReader implements DBReader {
             }
             try (ResultSet rs = statement.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
-                final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(metaData);
-                final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
+                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
+                final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColumns);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
                 final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
                 DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
                 outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
-                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
                 return new OutputConfig(query, outputDataSpec, dbColumns, productionPaths);
             }
         }
@@ -187,7 +185,7 @@ public class DefaultDBReader implements DBReader {
                 // Every input column is added only once, even if they will be used multiple times as parameters.
                 // The input columns are listed in the order they are first encountered in the mapping.
                 final Set<String> uniqueColumnNames = new LinkedHashSet<>();
-                inputConfig.getDataColumns().forEach(uniqueColumnNames::add);
+                uniqueColumnNames.addAll(inputConfig.getDataColumns());
                 final DataColumnSpec[] inColSpecs = new DataColumnSpec[uniqueColumnNames.size()];
                 int i = 0;
                 final DataTableSpec dataTableSpec = inputConfig.getInputDataSpec();
@@ -224,11 +222,11 @@ public class DefaultDBReader implements DBReader {
         final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
         final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
         final DBParameter<DBDestination, DBSource>[] inputDataTypeMappingParameters =
-                DBParameter.createDefault(consumptionPaths.length);
+            DBParameter.createDefault(consumptionPaths.length);
         // Production (output) paths
         final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
         final DBParameter<DBDestination, DBSource>[] outputDataTypeMappingParameters =
-                DBParameter.createDefault(productionPaths.length);
+            DBParameter.createDefault(productionPaths.length);
         try (Connection connection = m_connectionProvider.getConnection(exec);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
@@ -281,7 +279,7 @@ public class DefaultDBReader implements DBReader {
         final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         final List<String> columnNames = inputConfig.getDataColumns();
         return new DataRowMappingConfiguration(inputConfig.getInputDataSpec(),
-            columnNames.toArray(new String[columnNames.size()]), knimeToExternal);
+            columnNames.toArray(new String[0]), knimeToExternal);
     }
 
     private static long readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig,

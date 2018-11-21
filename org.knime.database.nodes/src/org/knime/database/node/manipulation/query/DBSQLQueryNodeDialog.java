@@ -144,6 +144,7 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
         throws NotConfigurableException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
         try {
+            m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
             m_sqlEditor.setText(
                 settings.getString(DBSQLQueryNodeModel.CFG_SQL_STATEMENT, DBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT));
 
@@ -179,6 +180,7 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
             } else {
+                m_sqlEditor.initialize(null, null);
                 m_toolFrame.setMetadataReader(null);
                 m_toolFrame.setDataTypeMapping(null);
                 m_toolFrame.updateDBColumns(null);
@@ -188,6 +190,7 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
             }
 
             m_completionResolver.installAutoCompletionIntoEditor();
+            m_sqlEditor.enableEvaluation();
         } catch (SQLException e) {
             throw new NotConfigurableException(e.getMessage());
         }

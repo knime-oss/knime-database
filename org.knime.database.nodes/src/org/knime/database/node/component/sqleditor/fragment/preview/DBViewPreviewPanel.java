@@ -238,8 +238,10 @@ public class DBViewPreviewPanel extends JPanel {
      * Enable the evaluation button and reset its tooltip.
      */
     public void enableEvaluation() {
-        m_evalButton.setEnabled(true);
-        m_evalButton.setToolTipText(BUTTON_TEXT_EVALUATE);
+        if (m_session != null && m_externalToKnimeSupplier != null) {
+            m_evalButton.setEnabled(true);
+            m_evalButton.setToolTipText(BUTTON_TEXT_EVALUATE);
+        }
     }
 
     @Override

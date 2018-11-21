@@ -206,6 +206,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
         throws NotConfigurableException {
         final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
 
+        m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
         m_sqlEditor.setText(
             settings.getString(DBTableSelectNodeModel.CFG_SQL_STATEMENT, DBTableSelectNodeModel.DEFAULT_SQL_STATEMENT));
 
@@ -230,6 +231,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
                 m_completionResolver.refreshCommonCompletions();
                 m_tableSelectorPanel.updateMetadataReader(metadataReader);
             } else {
+                m_sqlEditor.initialize(null, null);
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
                 m_tableSelectorPanel.updateMetadataReader(null);
@@ -246,6 +248,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
         if (customQueryEnabled) {
             showCustomQuery();
         }
+        m_sqlEditor.enableEvaluation();
     }
 
     private void showCustomQuery() {

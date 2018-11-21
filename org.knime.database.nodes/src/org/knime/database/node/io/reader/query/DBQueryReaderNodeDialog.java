@@ -149,8 +149,10 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DBSessionPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
-        final DBSession session;
 
+        m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
+
+        final DBSession session;
         final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier;
         if (dbPortSpec != null) {
             session = dbPortSpec.getDBSession();
@@ -176,7 +178,19 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         }
         m_externalToKnimeComponent.loadSettingsFrom(settings, specs);
         try {
-            updateUIToolVariablesFromSession(session, externalToKnimeSupplier);
+            if (session != null) {
+                m_toolFrame.setSQLDialect(session.getDialect());
+                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
+                m_completionResolver.setDBSession(session);
+                m_sqlEditor.initialize(session, externalToKnimeSupplier);
+            } else {
+                m_toolFrame.setSQLDialect(null);
+                m_toolFrame.setMetadataReader(null);
+                m_completionResolver.setDBSession(null);
+                m_sqlEditor.initialize(null, null);
+            }
+            m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
+            m_completionResolver.refreshCommonCompletions();
         } catch (final SQLException e) {
             throw new NotConfigurableException(e.getMessage(), e);
         }
@@ -186,6 +200,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
 
         m_completionResolver.installAutoCompletionIntoEditor();
+        m_sqlEditor.enableEvaluation();
     }
 
     @Override
@@ -213,24 +228,6 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
             return variable.getIntValue();
         }
         return 0;
-    }
-
-    private void updateUIToolVariablesFromSession(final DBSession session,
-        final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) throws SQLException {
-        if (session != null) {
-            m_toolFrame.setSQLDialect(session.getDialect());
-            m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
-            m_completionResolver.setDBSession(session);
-            m_sqlEditor.initialize(session, externalToKnimeSupplier);
-        } else {
-            m_toolFrame.setSQLDialect(null);
-            m_toolFrame.setMetadataReader(null);
-            m_completionResolver.setDBSession(null);
-            m_sqlEditor.initialize(null, null);
-        }
-        m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
-
-        m_completionResolver.refreshCommonCompletions();
     }
 
 }

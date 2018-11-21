@@ -126,7 +126,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
         customQueryEnabledPanel.add(m_customQueryEnabled, BorderLayout.WEST);
         tableSelectorPanelExtPanel.add(customQueryEnabledPanel, BorderLayout.SOUTH);
 
-        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+        m_sqlEditor = new SQLTextEditor((editedQuery, session) -> {
             return DBTableSelectNodeModel.createSelectFromTableStatement(m_customQueryEnabled.isSelected(),
                 m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable(), editedQuery, session,
                 DBTableSelectNodeDialog.this);

@@ -134,7 +134,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         getPanel().setPreferredSize(new Dimension(980, 600));
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
-        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+        m_sqlEditor = new SQLTextEditor((editedQuery, session) -> {
             final String quertyWithoutPlaceholder =
                 editedQuery.replaceAll(DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER, "(" + m_inputQuery + ")");
             final String query =

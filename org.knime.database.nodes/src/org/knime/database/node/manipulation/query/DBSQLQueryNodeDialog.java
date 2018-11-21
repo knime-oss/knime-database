@@ -106,7 +106,7 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
-        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+        m_sqlEditor = new SQLTextEditor((editedQuery, session) -> {
             //code copied from model
             String query =
                 editedQuery.trim().replaceAll(TABLE_PLACEHOLDER, "(" + Matcher.quoteReplacement(m_inQuery) + ")");

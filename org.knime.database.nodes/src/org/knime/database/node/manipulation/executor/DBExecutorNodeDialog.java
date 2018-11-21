@@ -104,7 +104,7 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
-        m_sqlEditor = new SQLTextEditor(true, null);
+        m_sqlEditor = new SQLTextEditor(null);
 
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 

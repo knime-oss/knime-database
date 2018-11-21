@@ -52,26 +52,16 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Insets;
 
-import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
-import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.EtchedBorder;
 
-import org.fife.rsta.ui.search.ReplaceToolBar;
-import org.fife.rsta.ui.search.SearchEvent;
-import org.fife.rsta.ui.search.SearchListener;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
-import org.fife.ui.rtextarea.RTextArea;
 import org.fife.ui.rtextarea.RTextScrollPane;
-import org.fife.ui.rtextarea.SearchContext;
-import org.fife.ui.rtextarea.SearchEngine;
-import org.fife.ui.rtextarea.SearchResult;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 import org.knime.database.node.component.sqleditor.fragment.preview.DBViewPreviewPanel;
@@ -105,105 +95,6 @@ public class SQLTextEditor {
 
     }
 
-    /**
-     * The advanced SQL editor with a syntaxes highlighting and integrated find &amp; replace tool bar.
-     *
-     * @author Viktor Buria
-     */
-    private static class SearchToolBarPanel extends JPanel implements SearchListener {
-
-        private static final long serialVersionUID = 110086244721382437L;
-
-        private final RTextArea m_textArea;
-
-        private final ReplaceToolBar m_replaceToolBar;
-
-        private final JLabel m_statusLabel;
-
-        SearchToolBarPanel(final RTextArea textArea) {
-
-            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
-            m_textArea = textArea;
-
-            m_replaceToolBar = new ReplaceToolBar(this);
-            add(m_replaceToolBar);
-
-            // Workaround for the "Mark All" check-box to enable by default.
-            final SearchContext context = m_replaceToolBar.getSearchContext();
-            context.setMarkAll(false);
-            context.setMarkAll(true);
-
-            m_statusLabel = new JLabel();
-            add(createSearchStatusPanel(m_statusLabel));
-        }
-
-        private static JPanel createSearchStatusPanel(final JLabel statusLabel) {
-            final JPanel panel = new JPanel();
-            panel.setLayout(new BorderLayout());
-            panel.add(new JLabel(" "), BorderLayout.LINE_START);
-            panel.add(statusLabel, BorderLayout.CENTER);
-            return panel;
-        }
-
-        /**
-         * Listens for events from our search dialogs and actually does the dirty work.
-         */
-        @Override
-        public void searchEvent(final SearchEvent e) {
-
-            final SearchEvent.Type type = e.getType();
-            final SearchContext context = e.getSearchContext();
-            final SearchResult result;
-
-            switch (type) {
-                case MARK_ALL:
-                    result = SearchEngine.markAll(m_textArea, context);
-                    break;
-                case FIND:
-                    result = SearchEngine.find(m_textArea, context);
-                    if (!result.wasFound()) {
-                        UIManager.getLookAndFeel().provideErrorFeedback(m_textArea);
-                    }
-                    break;
-                case REPLACE:
-                    result = SearchEngine.replace(m_textArea, context);
-                    if (!result.wasFound()) {
-                        UIManager.getLookAndFeel().provideErrorFeedback(m_textArea);
-                    }
-                    break;
-                case REPLACE_ALL:
-                    result = SearchEngine.replaceAll(m_textArea, context);
-                    JOptionPane.showMessageDialog(null, result.getCount() + " occurrences replaced.");
-                    break;
-                default:
-                    result = null;
-                    break;
-            }
-
-            String text = "Text not found";
-            if (result != null) {
-                if (result.wasFound()) {
-                    text = "Text found; occurrences marked: " + result.getMarkedCount();
-                } else if (type == SearchEvent.Type.MARK_ALL) {
-                    if (result.getMarkedCount() > 0) {
-                        text = "Occurrences marked: " + result.getMarkedCount();
-                    } else {
-                        text = "";
-                    }
-                }
-            }
-
-            m_statusLabel.setText(text);
-        }
-
-        @Override
-        public String getSelectedText() {
-            return m_textArea.getSelectedText();
-        }
-
-    }
-
     private static final EmptyBorder EMPTY_BORDER = new EmptyBorder(5, 5, 5, 5);
 
     private static final Dimension DEFAULT_PREFERRED_SIZE = new Dimension(550, 400);
@@ -219,32 +110,27 @@ public class SQLTextEditor {
     private JSplitPane m_editorAndPreviewSplitPane;
 
     /**
-     * Constructor for {@linkplain SQLTextEditor} that allows showing/hiding of the filter section.
+     * Constructs a {@linkplain SQLTextEditor}.
      *
-     * @param showFilter if {@code true} filter section will be shown, {@code false} otherwise.
      * @param previewPanelQueryResolver if not {@code null} query preview will be shown and this resolver will be used,
      *            if {@code null} no query preview will be shown.
      */
-    public SQLTextEditor(final boolean showFilter, final PreviewPanelQueryResolver previewPanelQueryResolver) {
+    public SQLTextEditor(final PreviewPanelQueryResolver previewPanelQueryResolver) {
         m_editor = createEditor();
-        m_editorComponent =
-            createEditorComponent(m_editor, showFilter, previewPanelQueryResolver != null, DEFAULT_PREFERRED_SIZE);
+        m_editorComponent = createEditorComponent(m_editor, previewPanelQueryResolver != null, DEFAULT_PREFERRED_SIZE);
         m_previewResolver = previewPanelQueryResolver;
     }
 
     /**
-     * Constructor for {@linkplain SQLTextEditor} that allows showing/hiding of the filter section.
+     * Constructs a {@linkplain SQLTextEditor}.
      *
-     * @param showFilter if {@code true} filter section will be shown, {@code false} otherwise.
      * @param previewPanelQueryResolver if not {@code null} query preview will be shown and this resolver will be used,
      *            if {@code null} no query preview will be shown.
      * @param preferredSize externally define the preferred size of this component
      */
-    public SQLTextEditor(final boolean showFilter, final PreviewPanelQueryResolver previewPanelQueryResolver,
-        final Dimension preferredSize) {
+    public SQLTextEditor(final PreviewPanelQueryResolver previewPanelQueryResolver, final Dimension preferredSize) {
         m_editor = createEditor();
-        m_editorComponent =
-            createEditorComponent(m_editor, showFilter, previewPanelQueryResolver != null, preferredSize);
+        m_editorComponent = createEditorComponent(m_editor, previewPanelQueryResolver != null, preferredSize);
         m_previewResolver = previewPanelQueryResolver;
     }
 
@@ -345,8 +231,8 @@ public class SQLTextEditor {
         return editor;
     }
 
-    private JComponent createEditorComponent(final RSyntaxTextArea editor, final boolean showFilter,
-        final boolean showPreviewPanel, final Dimension preferredSize) {
+    private JComponent createEditorComponent(final RSyntaxTextArea editor, final boolean showPreviewPanel,
+        final Dimension preferredSize) {
         final JPanel sqlEditorPanel = new JPanel(new BorderLayout()) {
             private static final long serialVersionUID = -6301630309225730179L;
 
@@ -417,9 +303,6 @@ public class SQLTextEditor {
             editorAndPreviewSplitPane.setResizeWeight(1.);
             m_editorAndPreviewSplitPane = editorAndPreviewSplitPane;
             return editorAndPreviewSplitPane;
-        } else if (showFilter) {
-            final SearchToolBarPanel searchPanel = new SearchToolBarPanel(editor);
-            sqlEditorPanel.add(searchPanel, BorderLayout.SOUTH);
         }
         return sqlEditorPanel;
     }

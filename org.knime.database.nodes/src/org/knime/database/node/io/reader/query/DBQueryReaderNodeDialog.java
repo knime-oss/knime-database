@@ -107,7 +107,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
 
-        m_sqlEditor = new SQLTextEditor(false, (editedQuery, session) -> {
+        m_sqlEditor = new SQLTextEditor((editedQuery, session) -> {
             final String query = FlowVariableResolver.parse(editedQuery, DBQueryReaderNodeDialog.this);
             return new SQLQuery(query.endsWith(";") ? query.substring(0, query.length() - 1) : query);
         });

@@ -89,7 +89,8 @@ public class TreePanelActions {
     public static DefaultMutableTreeNode createTreeNode(final AbstractElement element) {
         final boolean isGroup = element instanceof Group;
         return new DefaultMutableTreeNode(
-            isGroup ? new TreeGroup((Group)element) : new TreeCondition((Condition)element));
+            isGroup ? new TreeGroup((Group)element) : new TreeCondition((Condition)element),
+            isGroup);
     }
 
     /**
@@ -177,20 +178,36 @@ public class TreePanelActions {
             final DefaultMutableTreeNode newGroup = createTreeNode(m_config.getElementFactory().createGroup());
 
             final DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
-            newGroup.add(node);
 
             if (parent == null) {
                 final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
                 model.setRoot(newGroup);
             } else {
-                parent.add(newGroup);
+                final int childIndex = parent.getIndex(node);
+                parent.insert(newGroup, childIndex);
             }
+            newGroup.add(node); // do this after parent.getIndex!
 
             validateAllTreeNodes();
 
             refreshTreeAndExpandRows();
 
             selectTreeNode(newGroup);
+        }
+    }
+
+    /**
+     * Validates if {@link #ungroup(DefaultMutableTreeNode)} is supported by given node.
+     *
+     * @param node the group node to validate
+     * @return <code>true</code> if node can be ungrouped
+     */
+    public boolean supportsUngroup(final DefaultMutableTreeNode node) {
+        if (node != null && node.getUserObject() instanceof TreeGroup) {
+            final DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
+            return parent != null || node.getChildCount() == 1;
+        } else {
+            return false;
         }
     }
 
@@ -203,20 +220,41 @@ public class TreePanelActions {
         if (node != null && node.getUserObject() instanceof TreeGroup) {
 
             final DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
+            final TreeNode selected;
 
-            @SuppressWarnings("unchecked")
-            final Enumeration<MutableTreeNode> children = node.children();
-            final List<MutableTreeNode> list = new ArrayList<>();
-            while (children.hasMoreElements()) {
-                list.add(children.nextElement());
+            if (parent == null) {
+                final DefaultTreeModel model = (DefaultTreeModel)m_tree.getModel();
+                final DefaultMutableTreeNode firstChild = (DefaultMutableTreeNode)node.getFirstChild();
+                firstChild.setParent(null);
+                model.setRoot(firstChild);
+                selected = firstChild;
+
+            } else {
+                // collect children
+                @SuppressWarnings("unchecked")
+                final Enumeration<MutableTreeNode> itertator = node.children();
+                final List<MutableTreeNode> children = new ArrayList<>();
+                while (itertator.hasMoreElements()) {
+                    children.add(itertator.nextElement());
+                }
+
+                // insert children into parent, this will also remove them from node
+                int childIndex = parent.getIndex(node);
+                for (MutableTreeNode child : children) {
+                    parent.insert(child, childIndex);
+                    childIndex++;
+                }
+
+                // finally remove the node
+                parent.remove(node);
+                selected = children.isEmpty() ? parent : children.get(0);
             }
-            list.forEach(parent::add);
-
-            parent.remove(node);
 
             validateAllTreeNodes();
 
             refreshTreeAndExpandRows();
+
+            selectTreeNode(selected);
         }
     }
 
@@ -226,33 +264,30 @@ public class TreePanelActions {
      * @param node the element for removal
      */
     public void delete(final DefaultMutableTreeNode node) {
+        DefaultMutableTreeNode parent = null;
+        int childIndex = -1;
+
         if (node != null) {
             if (node.isRoot()) {
                 resetTree();
             } else {
-                removeElementsRecursively(node);
+                parent = ((DefaultMutableTreeNode)node.getParent());
+                childIndex = parent.getIndex(node);
+                parent.remove(node);
             }
         }
 
         validateAllTreeNodes();
 
         refreshTreeAndExpandRows();
-    }
 
-    private void removeElementsRecursively(final DefaultMutableTreeNode node) {
-        DefaultMutableTreeNode parent = (DefaultMutableTreeNode)node.getParent();
-
-        parent.remove(node);
-
-        DefaultMutableTreeNode currentNode;
-        while (parent.getChildCount() == 0) {
-            if (parent.getParent() == null) {
-                resetTree();
-                return;
+        if (parent != null) {
+            if (parent.getChildCount() == 0) {
+                selectTreeNode(parent);
+            } else if (childIndex >= parent.getChildCount()) {
+                selectTreeNode(parent.getChildAt(childIndex - 1));
             } else {
-                currentNode = parent;
-                parent = (DefaultMutableTreeNode)parent.getParent();
-                parent.remove(currentNode);
+                selectTreeNode(parent.getChildAt(childIndex));
             }
         }
     }
@@ -316,7 +351,7 @@ public class TreePanelActions {
     }
 
     private void resetTree() {
-        m_tree.setModel(new DefaultTreeModel(null));
+        m_tree.setModel(new DefaultTreeModel(null, true));
         refreshTreeAndExpandRows();
     }
 

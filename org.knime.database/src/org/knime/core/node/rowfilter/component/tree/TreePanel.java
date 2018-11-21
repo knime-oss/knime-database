@@ -112,7 +112,7 @@ public class TreePanel extends JPanel {
     public TreePanel(final TreePanelConfig config) {
         m_config = Objects.requireNonNull(config, "config");
 
-        m_tree = new JTree(new DefaultTreeModel(null));
+        m_tree = new JTree(new DefaultTreeModel(null, true));
 
         m_panelActions = new TreePanelActions(config, m_tree);
 
@@ -151,7 +151,7 @@ public class TreePanel extends JPanel {
      * @param root the root element
      */
     public void setRoot(final DefaultMutableTreeNode root) {
-        m_tree.setModel(new DefaultTreeModel(root));
+        m_tree.setModel(new DefaultTreeModel(root, true));
 
         // Add new condition if the dialog has been opened for the first time.
         if (root == null) {
@@ -217,7 +217,7 @@ public class TreePanel extends JPanel {
 
             m_groupButton.setEnabled(!isGroup);
 
-            m_ungroupButton.setEnabled(isGroup && !node.isRoot());
+            m_ungroupButton.setEnabled(m_panelActions.supportsUngroup(node));
 
             if (isGroup) {
                 m_config.getSelectGroupListener().ifPresent(consumer -> consumer.accept(asTreeGroup(node)));

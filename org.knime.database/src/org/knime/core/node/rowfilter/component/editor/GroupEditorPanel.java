@@ -161,7 +161,7 @@ public class GroupEditorPanel extends JPanel {
     public void display(final TreeGroupHandler group) {
         m_group = Objects.requireNonNull(group, "group");
 
-        m_ungroupButton.setEnabled(!m_group.isRoot());
+        m_ungroupButton.setEnabled(m_group.supportsUngroup());
 
         final Enumeration<AbstractButton> buttons = m_buttonGroup.getElements();
         while (buttons.hasMoreElements()) {

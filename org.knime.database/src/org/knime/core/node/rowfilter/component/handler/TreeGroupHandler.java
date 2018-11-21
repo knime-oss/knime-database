@@ -76,6 +76,15 @@ public class TreeGroupHandler extends TreeElementHandler<Group, TreeGroup> {
     }
 
     /**
+     * Validates if {@link #ungroup()} is supported by this group.
+     *
+     * @return <code>true</code> if this group can be ungrouped
+     */
+    public boolean supportsUngroup() {
+        return getPanelActions().supportsUngroup(getTreeNode());
+    }
+
+    /**
      * Removes the wrapped group from a tree and assign all children to the parent element.
      */
     public void ungroup() {

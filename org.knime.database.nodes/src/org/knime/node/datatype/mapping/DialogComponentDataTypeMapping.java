@@ -348,14 +348,18 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         if (mappingService == null) {
             throw new InvalidSettingsException("Data type mapping service is not available.");
         }
-        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
-        final DataTypeMappingConfiguration<X> configuration =
-            mappingService.createMappingConfiguration(settingsModel.getDataTypeMappingDirection());
-        final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
-        typeToTypeDataModel.addRowsTo(configuration);
-        final DataTypeMappingTableModel<X> nameToTypeDataModel = m_nameToTypeMappingTable.getTableModel();
-        nameToTypeDataModel.addRowsTo(configuration);
-        settingsModel.setDataTypeMappingConfiguration(configuration);
+        try {
+            final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
+            final DataTypeMappingConfiguration<X> configuration =
+                mappingService.createMappingConfiguration(settingsModel.getDataTypeMappingDirection());
+            final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
+            typeToTypeDataModel.addRowsTo(configuration);
+            final DataTypeMappingTableModel<X> nameToTypeDataModel = m_nameToTypeMappingTable.getTableModel();
+            nameToTypeDataModel.addRowsTo(configuration);
+            settingsModel.setDataTypeMappingConfiguration(configuration);
+        } catch (IllegalStateException e) {
+            throw new InvalidSettingsException(e.getMessage(), e);
+        }
     }
 
     private DataTypeMappingService<X, ?, ?> getMappingService() {

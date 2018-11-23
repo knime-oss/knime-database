@@ -85,10 +85,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
-
             // when
-            final String[] keywords = metadataReader.getSQLKeywords();
+            final String[] keywords = session.getSQLKeywords();
 
             // then
             Assert.assertThat(keywords, Matchers.notNullValue());
@@ -101,10 +99,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
-
             // when
-            final String[] functions = metadataReader.getFunctions();
+            final String[] functions = session.getSQLFunctions();
 
             // then
             Assert.assertThat(functions, Matchers.notNullValue());
@@ -227,9 +223,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
             // when
-            final DBDataObject actual =
-                metadataReader.getDBDataObject(EXECUTION_MONITOR, table.getSchemaName(), table.getName(),
-                    getExternalToKnimeMapping());
+            final DBDataObject actual = metadataReader.getDBDataObject(EXECUTION_MONITOR, table.getSchemaName(),
+                table.getName(), getExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
@@ -250,10 +245,9 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery query =
                 session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
 
-
             // when
-            final DBDataObject actual = metadataReader.getDBDataObject(EXECUTION_MONITOR, query,
-                getExternalToKnimeMapping());
+            final DBDataObject actual =
+                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, getExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();

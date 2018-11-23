@@ -83,6 +83,20 @@ public interface DBSession extends DBTypeProvider {
     DBAggregationFunctionSet getAggregationFunctions();
 
     /**
+     * Gets the SQL keywords from database.
+     *
+     * @return the array of SQL keywords
+     */
+    String[] getSQLKeywords();
+
+    /**
+     * Gets all type of SQL functions from database.
+     *
+     * @return the array of SQL functions
+     */
+    String[] getSQLFunctions();
+
+    /**
      * Gets the settings {@linkplain Attribute attribute} {@linkplain AttributeValueRepository values}.
      *
      * @return a {@linkplain AttributeValueRepository repository} of {@linkplain Attribute attribute} values.
@@ -126,4 +140,5 @@ public interface DBSession extends DBTypeProvider {
      * @throws IllegalStateException if this session is invalid.
      */
     void validate() throws IllegalStateException;
+
 }

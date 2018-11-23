@@ -90,28 +90,6 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         m_metadata = null;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws SQLException if a database error occurs.
-     */
-    @Override
-    public String[] getSQLKeywords() throws SQLException {
-        try (Connection connection = m_connectionProvider.getConnection(null)) {
-            return connection.getMetaData().getSQLKeywords().split(",");
-        }
-    }
-
-    @Override
-    public String[] getFunctions() throws SQLException {
-        try (Connection connection = m_connectionProvider.getConnection(null)) {
-            final DatabaseMetaData metaData = connection.getMetaData();
-            return (metaData.getNumericFunctions() + metaData.getStringFunctions() + metaData.getSystemFunctions()
-                + metaData.getTimeDateFunctions()).split(",");
-
-        }
-    }
-
     @Override
     public String getDatabaseName(final ExecutionMonitor exec) throws SQLException, CanceledExecutionException {
         try (Connection connection = m_connectionProvider.getConnection(exec);) {

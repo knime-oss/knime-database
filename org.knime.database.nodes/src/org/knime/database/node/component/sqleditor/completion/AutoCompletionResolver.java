@@ -67,7 +67,6 @@ import org.fife.ui.autocomplete.DefaultCompletionProvider;
 import org.fife.ui.autocomplete.TemplateCompletion;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.knime.core.node.port.database.aggregation.AggregationFunction;
-import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.SQLKeywords;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.session.DBSession;
@@ -157,13 +156,11 @@ public class AutoCompletionResolver {
             supplier.createAutoCompletions(m_completionProvider).forEach(m_completions::put);
         }
 
-        final DBMetadataReader metadataReader = m_session.getAgent(DBMetadataReader.class);
-
         m_completions.remove(CompletionType.SQL_KEYWORD);
-        addSQLKeywords(metadataReader);
+        addSQLKeywords(m_session.getSQLKeywords());
 
         m_completions.remove(CompletionType.SQL_FUNCTION);
-        addSQLFunctions(metadataReader, m_session.getAggregationFunctions());
+        addSQLFunctions(m_session.getSQLFunctions(), m_session.getAggregationFunctions());
 
         addAllCompletionsToProvider();
     }
@@ -202,15 +199,15 @@ public class AutoCompletionResolver {
 
     //----------------------- Add auto-completions -----------------------//
 
-    private void addSQLKeywords(final DBMetadataReader metadataReader) throws SQLException {
+    private void addSQLKeywords(final String[] sqlKeywords) throws SQLException {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_KEYWORD, key -> new HashSet<>());
 
         //TODO: AP-9205: Revisit SQLKeywords implementation.
         final Set<String> keywords = new HashSet<>(Arrays.asList(SQLKeywords.getSQLKeywords("DUMMY")));
 
-        if (metadataReader != null) {
-            Arrays.stream(metadataReader.getSQLKeywords()).map(String::toUpperCase).forEach(keywords::add);
+        if (sqlKeywords != null) {
+            Arrays.stream(sqlKeywords).map(String::toUpperCase).forEach(keywords::add);
         }
 
         keywords.stream().map(s -> new BasicCompletion(m_completionProvider, s)).forEach(completion -> {
@@ -219,15 +216,15 @@ public class AutoCompletionResolver {
         });
     }
 
-    private void addSQLFunctions(final DBMetadataReader metadataReader,
-        final DBAggregationFunctionSet aggregationFunctionSet) throws SQLException {
+    private void addSQLFunctions(final String[] sqlFunctions, final DBAggregationFunctionSet aggregationFunctionSet)
+        throws SQLException {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_FUNCTION, key -> new HashSet<>());
 
         //TODO: AP-9205: Revisit SQLKeywords implementation.
         final Set<String> functions = new HashSet<>(Arrays.asList(SQLKeywords.getFunctions("DUMMY")));
-        if (metadataReader != null) {
-            Arrays.stream(metadataReader.getFunctions()).map(String::toUpperCase).forEach(functions::add);
+        if (sqlFunctions != null) {
+            Arrays.stream(sqlFunctions).map(String::toUpperCase).forEach(functions::add);
         }
 
         if (aggregationFunctionSet != null) {

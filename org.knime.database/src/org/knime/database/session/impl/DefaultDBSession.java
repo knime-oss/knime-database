@@ -50,7 +50,9 @@ package org.knime.database.session.impl;
 
 import java.io.Serializable;
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
 import java.util.Objects;
@@ -91,7 +93,10 @@ import org.knime.database.session.DBSessionReference;
  * @author Tobias Koetter
  */
 public class DefaultDBSession implements CloseableDBSession {
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBSession.class);
+
+    private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
     private final Map<Class<?>, Object> m_agents = new ConcurrentHashMap<>();
 
@@ -103,9 +108,13 @@ public class DefaultDBSession implements CloseableDBSession {
 
     private final DBSQLDialect m_dialect;
 
-    private volatile boolean m_initialized;
-
     private final DBSessionInformation m_sessionInfo;
+
+    private final String[] m_sqlKeywords;
+
+    private final String[] m_sqlFunctions;
+
+    private volatile boolean m_initialized;
 
     /**
      * Constructs a {@link DefaultDBSession}.
@@ -141,6 +150,18 @@ public class DefaultDBSession implements CloseableDBSession {
         m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameters(),
             attributeValueRepositoryBuilder.build(), driverWrapper, variableContext);
 
+        String[] sqlKeywords;
+        String[] sqlFunctions;
+        try (Connection connection = m_connectionManager.getConnection(null)) {
+            sqlKeywords = fetchSQLKeywords(connection);
+            sqlFunctions = fetchSQLFunctions(connection);
+        } catch (SQLException e) {
+            sqlKeywords = EMPTY_STRING_ARRAY;
+            sqlFunctions = EMPTY_STRING_ARRAY;
+        }
+        m_sqlKeywords = sqlKeywords;
+        m_sqlFunctions = sqlFunctions;
+
         final DBType dbType = sessionInfo.getDBType();
 
         final String dialectId = sessionInfo.getDialectId();
@@ -162,8 +183,7 @@ public class DefaultDBSession implements CloseableDBSession {
         m_initialized = true;
 
         LOGGER.debugWithFormat("Database session information:%s", sessionInfo);
-        LOGGER.debugWithFormat("Attribute details of database session %s:\n%s", sessionInfo.getID(),
-            m_attributeValues);
+        LOGGER.debugWithFormat("Attribute details of database session %s:\n%s", sessionInfo.getID(), m_attributeValues);
     }
 
     @Override
@@ -182,6 +202,16 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public DBAggregationFunctionSet getAggregationFunctions() {
         return m_aggregationFunctions;
+    }
+
+    @Override
+    public String[] getSQLKeywords() {
+        return m_sqlKeywords;
+    }
+
+    @Override
+    public String[] getSQLFunctions() {
+        return m_sqlFunctions;
     }
 
     @Override
@@ -256,6 +286,26 @@ public class DefaultDBSession implements CloseableDBSession {
         return m_initialized;
     }
 
+    private static String[] fetchSQLKeywords(final Connection connection) {
+        try {
+            return connection.getMetaData().getSQLKeywords().split(",");
+        } catch (Exception e) {
+            LOGGER.warn("Couldn't fetch SQL keywords from database. ", e);
+            return EMPTY_STRING_ARRAY;
+        }
+    }
+
+    private static String[] fetchSQLFunctions(final Connection connection) {
+        try {
+            final DatabaseMetaData metaData = connection.getMetaData();
+            return (metaData.getNumericFunctions() + "," + metaData.getStringFunctions() + ","
+                    + metaData.getSystemFunctions() + "," + metaData.getTimeDateFunctions()).split(",");
+        } catch (Exception e) {
+            LOGGER.warn("Couldn't fetch SQL functions from database. ", e);
+            return EMPTY_STRING_ARRAY;
+        }
+    }
+
     private <T> T createAgent(final Class<T> type) {
         final DBAgentFactory factory = DBAgentRegistry.getInstance().getFactory(m_sessionInfo.getDBType(), type);
         if (factory == null) {
@@ -264,4 +314,5 @@ public class DefaultDBSession implements CloseableDBSession {
         }
         return factory.createAgent(new DBAgentFactoryParameters<>(type, this));
     }
+
 }

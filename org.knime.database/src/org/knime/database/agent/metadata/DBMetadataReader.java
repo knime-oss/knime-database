@@ -72,23 +72,6 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 public interface DBMetadataReader {
 
     /**
-     * Gets the SQL keywords from database.
-     *
-     * @return the array of SQL keywords
-     *
-     * @throws SQLException if the database throws an error
-     */
-    String[] getSQLKeywords() throws SQLException;
-
-    /**
-     * Gets all type of functions from database.
-     *
-     * @return the array of SQL functions
-     * @throws SQLException on database metadata analysis failure
-     */
-    String[] getFunctions() throws SQLException;
-
-    /**
      * Gets the underlying database name.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
@@ -168,6 +151,5 @@ public interface DBMetadataReader {
      * @throws CanceledExecutionException if operation has been canceled
      */
     DBMetadata refreshMetadata(ExecutionMonitor executionMonitor) throws SQLException, CanceledExecutionException;
-
 
 }

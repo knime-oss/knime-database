@@ -150,14 +150,14 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users1", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users1");
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
+                new SQLQuery("SELECT * FROM " + delimitedTable), createExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -193,14 +193,14 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users2", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users2");
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
+                new SQLQuery("SELECT * FROM " + delimitedTable), createExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -246,7 +246,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
+                new SQLQuery("SELECT * FROM " + delimitedTable), createExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -311,7 +311,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM " + delimitedTable);
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-                new SQLQuery("SELECT * FROM " + delimitedTable), getExternalToKnimeMapping());
+                new SQLQuery("SELECT * FROM " + delimitedTable), createExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -379,7 +379,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final DefaultDBTable table = new DefaultDBTable("users1", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users1");
@@ -388,7 +388,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
             final SQLQuery query = new SQLQuery(createCountQuery(delimitedTable, delimitedGroupBy, session));
             final DBDataObject data = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor, query,
-                getExternalToKnimeMapping());
+                createExternalToKnimeMapping());
 
             final DataTableSpec inSpec = data.getKNIMETableSpec();
 
@@ -448,7 +448,7 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         final UIParameters uiParameters = new UIParameters(batchSize, failOnError);
         final InputData inputData = dataTableFromCSV.getInputDataForWriter();
         final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
-            new String[]{"userid", "username", "age"}, getKnimeToExternalMapping());
+            new String[]{"userid", "username", "age"}, createKnimeToExternalMapping());
 
         dbWriter.insert(executionMonitor, table, insertParameters);
     }

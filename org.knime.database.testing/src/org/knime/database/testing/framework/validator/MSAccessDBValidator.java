@@ -48,7 +48,7 @@ public class MSAccessDBValidator extends DefaultDBValidator {
     }
 
     @Override
-    protected String quoteIdentifier(final String identifier) {
+    protected String delimit(final String identifier) {
         return String.format("`%s`", identifier);
     }
 

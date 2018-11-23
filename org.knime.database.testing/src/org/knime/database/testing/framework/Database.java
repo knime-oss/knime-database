@@ -9,7 +9,7 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.driver.DBDriverWrapper;
 
 /**
- * Wrapper for a database.
+ * Database as an abstraction for the database integration testing framework.
  *
  * @author Viktor Buria
  */
@@ -41,7 +41,7 @@ public interface Database<V extends DBValidator> {
     V getValidator();
 
     /**
-     * Create database connection and wrap it to the ConnectionProvider
+     * Creates database connection and wrap it into {@link ConnectionProvider}.
      *
      * @return {@link ConnectionProvider}
      * @throws SQLException
@@ -49,7 +49,7 @@ public interface Database<V extends DBValidator> {
     ConnectionProvider connectionProvider() throws SQLException;
 
     /**
-     * Create database connection
+     * Creates database connection.
      *
      * @return {@link Connection}
      * @throws SQLException
@@ -57,16 +57,17 @@ public interface Database<V extends DBValidator> {
     Connection connect() throws SQLException;
 
     /**
-     * Rest state of database
+     * Removes all test data from a database.
      *
-     * @throws SQLException
+     * @throws SQLException if database throw an exception
      */
+
     void reset() throws SQLException;
 
     /**
-     * Dispose database
+     * Disposes database.
      *
-     * @throws SQLException
+     * @throws SQLException if database throw an exception
      */
     void dispose() throws SQLException;
 

@@ -169,7 +169,7 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
         final InputData inputData = dataTableFromCSV.getInputDataForWriter();
 
         final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
-            new String[]{"vendorid", "incomeday", "incomeamount"}, getKnimeToExternalMapping());
+            new String[]{"vendorid", "incomeday", "incomeamount"}, createKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);

@@ -260,7 +260,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
         InputData inputData = dataTableFromCSV.getInputDataForWriter();
 
         InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
-            new String[]{"customer_id", "customer_name", "customer_country"}, getKnimeToExternalMapping());
+            new String[]{"customer_id", "customer_name", "customer_country"}, createKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
@@ -277,7 +277,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
         dataTableFromCSV = createDataTableMockFromCSV(DB_STATEMENT_GENERATION_CSV_PATH + "order.csv");
         inputData = dataTableFromCSV.getInputDataForWriter();
         insertParameters = new InsertParameters(uiParameters, inputData,
-            new String[]{"order_id", "customer_id", "order_amount"}, getKnimeToExternalMapping());
+            new String[]{"order_id", "customer_id", "order_amount"}, createKnimeToExternalMapping());
 
         dbWriter.insert(executionMonitor, table, insertParameters);
         actualRowNumbers = getValidator().queryRowNumbers("orders", "");

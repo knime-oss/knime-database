@@ -224,7 +224,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBDataObject actual = metadataReader.getDBDataObject(EXECUTION_MONITOR, table.getSchemaName(),
-                table.getName(), getExternalToKnimeMapping());
+                table.getName(), createExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
@@ -247,7 +247,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBDataObject actual =
-                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, getExternalToKnimeMapping());
+                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, createExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
@@ -270,7 +270,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             // when
             final DBDataObject actual =
-                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, getExternalToKnimeMapping());
+                metadataReader.getDBDataObject(EXECUTION_MONITOR, query, createExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();

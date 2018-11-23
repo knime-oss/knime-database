@@ -28,14 +28,12 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 import org.knime.database.DBType;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.testing.framework.DBValidator.Column;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
- * Abstract class for any database integration test suite. Any defined test case would be executed against all available
- * databases.
+ * Abstract class for any database integration test which should be executed against all registered databases.
  * 
  * @author Viktor Buria
  */
@@ -76,10 +74,6 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
 
     private final DBValidator m_validator;
 
-    private final DataTypeMappingConfiguration<SQLType> m_externalToKnimeMapping;
-
-    private final DataTypeMappingConfiguration<SQLType> m_knimeToExternalMapping;
-
     /**
      * Constructor for class AbstractParametrizedDBTest.
      *
@@ -90,13 +84,6 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
         m_database = database;
         m_type = database.getType();
         m_validator = m_database.getValidator();
-
-        final DBTypeMappingService<?, ?> typeMappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(getType());
-
-        m_externalToKnimeMapping = typeMappingService.newDefaultExternalToKnimeMappingConfiguration();
-
-        m_knimeToExternalMapping = typeMappingService.newDefaultKnimeToExternalMappingConfiguration();
     }
 
     /**
@@ -121,19 +108,26 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
     }
 
     /**
-     * @return the external to KNIME type mapping configuration
+     * @return new instance of external to KNIME type mapping configuration
      */
-    protected DataTypeMappingConfiguration<SQLType> getExternalToKnimeMapping() {
-        return m_externalToKnimeMapping;
+    protected DataTypeMappingConfiguration<SQLType> createExternalToKnimeMapping() {
+        return DBTypeMappingRegistry.getInstance().getDBTypeMappingService(getType())
+            .newDefaultExternalToKnimeMappingConfiguration();
     }
 
     /**
-     * @return the KNIME to external type mapping configuration
+     * @return new instance of KNIME to external type mapping configuration
      */
-    protected DataTypeMappingConfiguration<SQLType> getKnimeToExternalMapping() {
-        return m_knimeToExternalMapping;
+    protected DataTypeMappingConfiguration<SQLType> createKnimeToExternalMapping() {
+        return DBTypeMappingRegistry.getInstance().getDBTypeMappingService(getType())
+            .newDefaultKnimeToExternalMappingConfiguration();
     }
 
+    /**
+     * Removes all test data from a database.
+     *
+     * @throws SQLException if database throw an exception
+     */
     @After
     public void resetDatabase() throws SQLException {
         if (m_database != null) {

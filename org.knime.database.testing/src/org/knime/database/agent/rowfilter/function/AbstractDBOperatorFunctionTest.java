@@ -150,7 +150,7 @@ public abstract class AbstractDBOperatorFunctionTest extends AbstractParametrize
 
         final InsertParameters insertParameters = new InsertParameters(new UIParameters(10, true), data,
             new String[]{"string", "integer", "long", "double", "date", "date_time", "time"},
-            getKnimeToExternalMapping());
+            createKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);

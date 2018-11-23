@@ -42,7 +42,7 @@ public class MySQLDBValidator extends DefaultDBValidator {
     @Override
     public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
 
-        final String query = String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), whereClause);
+        final String query = String.format("SELECT * FROM %s %s", delimit(tableName), whereClause);
 
         try (Statement stmt = getConnection().createStatement(); ResultSet rs = stmt.executeQuery(query)) {
             int count = 0;
@@ -54,7 +54,7 @@ public class MySQLDBValidator extends DefaultDBValidator {
     }
 
     @Override
-    protected String quoteIdentifier(final String identifier) {
+    protected String delimit(final String identifier) {
         return "`" + identifier + "`";
     }
 

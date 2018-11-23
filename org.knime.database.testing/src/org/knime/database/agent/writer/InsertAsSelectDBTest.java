@@ -108,7 +108,7 @@ public class InsertAsSelectDBTest extends AbstractParametrizedDBTest {
             .withColumn("incomeamount", IntCell.TYPE);
         tableBuilder.addRow("vend1", "monday", 25);
         tableBuilder.addRow("vend2", "tursday", 40);
-        DBTestHelper.insertData(session, getKnimeToExternalMapping(), mainTable,
+        DBTestHelper.insertData(session, createKnimeToExternalMapping(), mainTable,
             tableBuilder.getRowInput(), new String[]{"vendorid", "incomeday", "incomeamount"});
 
         final DefaultDBTable targetTable = new DefaultDBTable("users_cp", "");

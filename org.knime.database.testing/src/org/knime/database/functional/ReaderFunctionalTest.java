@@ -77,7 +77,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             // when
             final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
-                sqlQuery, getExternalToKnimeMapping());
+                sqlQuery, createExternalToKnimeMapping());
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
@@ -107,7 +107,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             // when
             final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
-                sqlQuery, getExternalToKnimeMapping());
+                sqlQuery, createExternalToKnimeMapping());
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
@@ -135,7 +135,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             // when
             final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
-                sqlQuery, getExternalToKnimeMapping());
+                sqlQuery, createExternalToKnimeMapping());
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.

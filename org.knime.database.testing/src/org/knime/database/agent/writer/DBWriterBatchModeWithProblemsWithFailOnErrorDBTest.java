@@ -91,7 +91,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             final InputData inputData = dataTableFromCSV.getInputDataForWriter();
             final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
             final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
-                new String[]{"username", "userid"}, getKnimeToExternalMapping());
+                new String[]{"username", "userid"}, createKnimeToExternalMapping());
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -122,7 +122,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             final InputData inputData = dataTableFromCSV.getInputDataForWriter();
             final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
             final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
-                new String[]{"username", "asd", "userid"}, getKnimeToExternalMapping());
+                new String[]{"username", "asd", "userid"}, createKnimeToExternalMapping());
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -141,7 +141,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
                 DB_WRITER_BATCH_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
             final DataTableFromCSV dataTableFromCSV =
@@ -159,7 +159,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             Mockito.when(m_rowInput.poll()).thenReturn(dataRowList.get(0)).thenThrow(InterruptedException.class);
 
             final DeleteParameters deleteParameters = new DeleteParameters(uiParameters, m_inputData,
-                new String[]{"userid", "username"}, getKnimeToExternalMapping());
+                new String[]{"userid", "username"}, createKnimeToExternalMapping());
             // when
             try {
                 dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -182,7 +182,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, getKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
                 DB_WRITER_BATCH_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
 
             final DataTableFromCSV dataTableFromCSV =
@@ -194,7 +194,7 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
                 .checkCanceled();
 
             final UpdateParameters updateParameters = new UpdateParameters(uiParameters, inputData,
-                new String[]{"username"}, new String[]{"userid"}, getKnimeToExternalMapping());
+                new String[]{"username"}, new String[]{"userid"}, createKnimeToExternalMapping());
 
             // when
             try {

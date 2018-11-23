@@ -9,6 +9,7 @@ import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.sql.Statement;
 import java.sql.Time;
 import java.sql.Timestamp;
@@ -17,13 +18,17 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.knime.core.node.NodeLogger;
+import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.extension.h2.H2DriverLocator;
+import org.knime.database.model.DBColumn;
 import org.knime.database.testing.framework.DBValidator;
 
 /**
@@ -70,7 +75,7 @@ public class DefaultDBValidator implements DBValidator {
 
     @Override
     public Boolean hasTable(final String tableName) throws SQLException {
-        final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + quoteIdentifier(tableName));
+        final String sql = forMetadataOnly("SELECT 1 as tmpcol FROM " + delimit(tableName));
         try (Statement statement = m_connection.createStatement(); ResultSet rs = statement.executeQuery(sql)) {
             return TRUE;
         } catch (final Exception e) {
@@ -79,12 +84,12 @@ public class DefaultDBValidator implements DBValidator {
 
     }
 
-    private String forMetadataOnly(final String sql) {
+    private static String forMetadataOnly(final String sql) {
         final String tempTable = "tempTable_" + ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
         return "SELECT * FROM (" + sql + ") " + tempTable + " WHERE (1 = 0)";
     }
 
-    protected String quoteIdentifier(final String identifier) {
+    protected String delimit(final String identifier) {
         return "\"" + identifier + "\"";
     }
 
@@ -101,7 +106,7 @@ public class DefaultDBValidator implements DBValidator {
 
     @Override
     public int queryRowNumbers(final String tableName, final String whereClause) throws SQLException {
-        return queryRowNumbers(String.format("SELECT * FROM %s %s", quoteIdentifier(tableName), whereClause));
+        return queryRowNumbers(String.format("SELECT * FROM %s %s", delimit(tableName), whereClause));
     }
 
     @Override
@@ -221,7 +226,7 @@ public class DefaultDBValidator implements DBValidator {
         });
     }
 
-    private List<String> getResultSetColumns(final ResultSet rs) throws SQLException {
+    private static List<String> getResultSetColumns(final ResultSet rs) throws SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
         final List<String> dbColumns = new ArrayList<>();
         for (int i = 1; i <= metaData.getColumnCount(); i++) {
@@ -230,7 +235,7 @@ public class DefaultDBValidator implements DBValidator {
         return dbColumns;
     }
 
-    private Object convertToProperType(final Object value) {
+    private static Object convertToProperType(final Object value) {
         Object result = value;
         if (value instanceof Number) {
             final Number number = (Number)value;
@@ -243,7 +248,7 @@ public class DefaultDBValidator implements DBValidator {
         return result;
     }
 
-    private String findColumn(final List<String> dbColumns, final String column) {
+    private static String findColumn(final List<String> dbColumns, final String column) {
         return dbColumns.stream().filter(dbColumn -> dbColumn.equalsIgnoreCase(column)).findFirst()
             .orElseThrow(() -> new IllegalArgumentException(column));
     }
@@ -255,6 +260,18 @@ public class DefaultDBValidator implements DBValidator {
         try (Statement statement = getConnection().createStatement(); ResultSet rs = statement.executeQuery(query)) {
             return function.apply(rs);
         }
+    }
+
+    @Override
+    public Map<String, SQLType> getColumnTypeMappingFor(final String query) throws SQLException {
+        Objects.requireNonNull(query, "query");
+
+        return executeQuery(forMetadataOnly(query), rs -> {
+            final DBColumn[] columns = DBMetaDataHelper.createDBTableSpec(rs.getMetaData());
+
+            return Stream.of(columns)
+                .collect(Collectors.toMap(column -> column.getName().toLowerCase(), DBColumn::getColumnType));
+        });
     }
 
 }

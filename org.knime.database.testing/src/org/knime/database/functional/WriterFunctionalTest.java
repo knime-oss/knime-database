@@ -92,7 +92,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final UIParameters uiParameters = new UIParameters(3, false);
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
             final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
-                new String[]{"userid", "username"}, getKnimeToExternalMapping());
+                new String[]{"userid", "username"}, createKnimeToExternalMapping());
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -146,7 +146,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final UIParameters uiParameters = new UIParameters(3, false);
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
             final UpdateParameters updateParameters = new UpdateParameters(uiParameters, inputData,
-                new String[]{"username"}, new String[]{"userid"}, getKnimeToExternalMapping());
+                new String[]{"username"}, new String[]{"userid"}, createKnimeToExternalMapping());
 
             // when
             dbWriter.update(executionMonitor, table, updateParameters);
@@ -204,7 +204,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
 
         final InsertParameters insertParameters = new InsertParameters(uiParameters, inputData,
-            new String[]{"userid", "username"}, getKnimeToExternalMapping());
+            new String[]{"userid", "username"}, createKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);
@@ -227,7 +227,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
 
             final DeleteParameters deleteParameters = new DeleteParameters(uiParameters, inputData,
-                new String[]{"username", "userid"}, getKnimeToExternalMapping());
+                new String[]{"username", "userid"}, createKnimeToExternalMapping());
 
             // when
             dbWriter.delete(executionMonitor, table, deleteParameters);
@@ -263,7 +263,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final UIParameters uiParameters = new UIParameters(2, false);
             final InputData inputData = new InputData(executeParameters.getRowInput(), -1L);
             final MergeParameters mergeParameters = new MergeParameters(uiParameters, inputData,
-                new String[]{"username"}, new String[]{"userid"}, getKnimeToExternalMapping());
+                new String[]{"username"}, new String[]{"userid"}, createKnimeToExternalMapping());
 
             // when
             dbWriter.merge(executionMonitor, table, mergeParameters);
@@ -292,7 +292,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
 
         final DBDataObject dbDataOBject = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
-            sqlQuery, getExternalToKnimeMapping());
+            sqlQuery, createExternalToKnimeMapping());
 
         final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
 
@@ -311,7 +311,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return readDataMap;
         };
 
-        return dbReader.read(function, executionMonitor, sqlQuery, getExternalToKnimeMapping());
+        return dbReader.read(function, executionMonitor, sqlQuery, createExternalToKnimeMapping());
     }
 
     private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {

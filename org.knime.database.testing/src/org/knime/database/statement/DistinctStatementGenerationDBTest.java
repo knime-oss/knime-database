@@ -147,7 +147,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
         final UIParameters uiParameters = new UIParameters(3, false);
 
         final InsertParameters insertParameters = new InsertParameters(uiParameters, new InputData(rowInput, -1L),
-            new String[]{"name", "age"}, getKnimeToExternalMapping());
+            new String[]{"name", "age"}, createKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
         dbWriter.insert(executionMonitor, table, insertParameters);

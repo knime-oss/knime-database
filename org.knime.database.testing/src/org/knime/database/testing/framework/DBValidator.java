@@ -22,7 +22,9 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Comparator;
+import java.util.Map;
 
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
@@ -115,6 +117,15 @@ public interface DBValidator {
      * @throws SQLException if database throw an exception
      */
     <R> R executeQuery(String query, DefaultDBValidator.ResultSetFunction<R> resultParser) throws SQLException;
+
+    /**
+     * Returns mapping between column names and column types from the given SQL query.
+     * 
+     * @param query the SQL query as source
+     * @return a {@link Map} of column names and column SQL types.
+     * @throws SQLException
+     */
+    Map<String, SQLType> getColumnTypeMappingFor(String query) throws SQLException;
 
     /**
      * Validates the columns from database.

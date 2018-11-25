@@ -52,8 +52,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 
 /**
@@ -62,29 +64,29 @@ import org.knime.database.function.aggregation.DBAggregationFunctionSet;
  * @author Noemi Balassa
  */
 public class DefaultDBAggregationFunctionSet implements DBAggregationFunctionSet {
-    private final Map<String, DBAggregationFunction> m_functions;
+    private final Map<String, DBAggregationFunctionFactory> m_factories;
 
     /**
      * Constructs a {@link DefaultDBAggregationFunctionSet} object.
      *
-     * @param functions the ID-function mapping to be stored in the object.
+     * @param factories the ID-function mapping to be stored in the object.
      */
-    public DefaultDBAggregationFunctionSet(final Map<String, DBAggregationFunction> functions) {
-        m_functions = Collections.unmodifiableMap(Objects.requireNonNull(functions, "functions"));
+    public DefaultDBAggregationFunctionSet(final Map<String, DBAggregationFunctionFactory> factories) {
+        m_factories = Collections.unmodifiableMap(Objects.requireNonNull(factories, "factories"));
     }
 
     @Override
     public Collection<DBAggregationFunction> getFunctions() {
-        return m_functions.values();
+        return m_factories.values().stream().map(f -> f.createInstance()).collect(Collectors.toList());
     }
 
     @Override
     public DBAggregationFunction getFunction(final String id) {
-        DBAggregationFunction function = m_functions.get(id);
-        if (function == null) {
-            function = new InvalidDBAggregationFunction(id,
+        final DBAggregationFunctionFactory factory = m_factories.get(id);
+        if (factory == null) {
+            return new InvalidDBAggregationFunction(id,
                 "The function '" + id + "' is not supported by the current database.", null);
         }
-        return function;
+        return factory.createInstance();
     }
 }

@@ -27,7 +27,6 @@ import org.eclipse.core.runtime.IConfigurationElement;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypes;
-import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.DBAggregationFunctionRegistry;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
@@ -120,12 +119,9 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
 
     @Override
     public DBAggregationFunctionSet getAggregationFunctions(final DBType dbType) {
-        final Map<String, DBAggregationFunctionFactory> factories = m_dbTypeToFactories.getOrDefault(dbType,
-            m_dbTypeToFactories.getOrDefault(DBType.DEFAULT, Collections.emptyMap()));
-        final Map<String, DBAggregationFunction> functionMap = new HashMap<>(factories.size());
-        for (DBAggregationFunctionFactory factory : factories.values()) {
-            functionMap.put(factory.getId(), factory.createInstance());
-        }
-        return new DefaultDBAggregationFunctionSet(functionMap);
+        final Map<String, DBAggregationFunctionFactory> factories = Collections.unmodifiableMap(
+            m_dbTypeToFactories.getOrDefault(dbType, m_dbTypeToFactories.getOrDefault(DBType.DEFAULT,
+                Collections.emptyMap())));
+        return new DefaultDBAggregationFunctionSet(factories);
     }
 }

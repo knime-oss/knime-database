@@ -53,7 +53,6 @@ import java.awt.Dimension;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Collection;
-import java.util.List;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -63,7 +62,6 @@ import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
-import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.data.DataTable;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.DataAwareNodeDialogPane;
@@ -75,11 +73,8 @@ import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.database.DatabaseQueryConnectionSettings;
 import org.knime.core.node.workflow.FlowVariable;
-import org.knime.core.util.Pair;
 import org.knime.database.DBTableSpec;
-import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -123,8 +118,6 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
 
     private final DialogComponentDataTypeMapping<SQLType> m_externalToKnimeComponent;
 
-    private String m_inputQuery = null;
-
     private DataTableSpec m_dataTableSpec = null; //for preview panel
 
     /**
@@ -134,18 +127,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         getPanel().setPreferredSize(new Dimension(980, 600));
         final JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
-        m_sqlEditor = new SQLTextEditor((editedQuery, session) -> {
-            final String quertyWithoutPlaceholder =
-                editedQuery.replaceAll(DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER, "(" + m_inputQuery + ")");
-            final String query =
-                FlowVariableResolver.parse(quertyWithoutPlaceholder, ParameterizedDBSQLQueryNodeDialog.this);
-
-            final Pair<SQLQuery, List<String>> parsingResult =
-                new SQLStatementParser(ParameterizedDBSQLQueryNodeDialog.this).parseSQLStatement(query, m_dataTableSpec,
-                    m_inputQuery);
-
-            return parsingResult.getFirst();
-        });
+        m_sqlEditor = new SQLTextEditor(null);
 
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
 
@@ -284,7 +266,6 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                     }
 
                     m_sqlEditor.initialize(session, externalToKnimeSupplier);
-                    m_inputQuery = dbPortSpec.getData().getQuery().getQuery();
                     m_toolFrame.setSQLDialect(session.getDialect());
                     m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
                     m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);

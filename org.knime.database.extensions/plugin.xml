@@ -376,35 +376,35 @@
       <extension
          point="org.knime.database.DBTypeMappingService">
          <!-- H2 -->
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="h2"
             supplier="org.knime.database.extension.h2.H2TypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
       <!-- SQLite -->
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="sqlite"
             supplier="org.knime.database.extension.sqlite.SQLiteTypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
       <!-- MySQL-->
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="mysql"
             supplier="org.knime.database.extension.mysql.MySQLTypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
       <!-- MS Access -->
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="msaccess"
             supplier="org.knime.database.extension.msaccess.MSAccessTypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
       <!-- Postgres -->
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="postgres"
             supplier="org.knime.database.extension.postgres.PostgresTypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
       <!-- MSSQL Server -->
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="mssqlserver"
             supplier="org.knime.database.extension.mssql.MSSQLServerTypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
    </extension>
    
    

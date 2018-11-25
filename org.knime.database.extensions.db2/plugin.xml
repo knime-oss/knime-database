@@ -25,10 +25,10 @@
    
       <extension
          point="org.knime.database.DBTypeMappingService">
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="db2"
             supplier="org.knime.database.extension.db2.Db2TypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
    </extension>
 
 </plugin>

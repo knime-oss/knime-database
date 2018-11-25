@@ -221,10 +221,10 @@
    </extension>
    <extension
          point="org.knime.database.DBTypeMappingService">
-      <DBTypeMappingProvider
+      <DBTypeMappingService
             dbTypeId="oracle"
             supplier="org.knime.database.extension.oracle.OracleTypeMappingServiceSupplier">
-      </DBTypeMappingProvider>
+      </DBTypeMappingService>
    </extension>
 
 </plugin>

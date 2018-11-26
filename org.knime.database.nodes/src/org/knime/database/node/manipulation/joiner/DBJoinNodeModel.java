@@ -73,6 +73,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -123,7 +124,8 @@ final class DBJoinNodeModel extends DBNodeModel {
         final DBSession session = leftPortObjectSpec.getDBSession();
 
         return new PortObjectSpec[]{DBDataPortObjectSpec.create(leftPortObjectSpec,
-            () -> createDataObject(new ExecutionMonitor(), session, leftPortObjectSpec, rightPortObjectSpec))};
+            () -> createDataObject(new ConfigureExecutionMonitor(session), session, leftPortObjectSpec,
+                rightPortObjectSpec))};
     }
 
     private void validateJoinColumns(final DataTableSpec leftSpec, final DataTableSpec rightSpec)

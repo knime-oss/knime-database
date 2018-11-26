@@ -73,6 +73,7 @@ import org.knime.database.agent.binning.DBBinner;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -116,7 +117,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
             m_settings.getFilterConfiguration().applyTo(data.getKNIMETableSpec()).getIncludes().length > 1;
         validateSupportsCase(session, multipleColumns);
 
-        final ExecutionMonitor exec = new ExecutionMonitor();
+        final ExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
         PMMLPortObjectSpec ppmlSpec = null;
         final PMMLPortObject pmmlPortObject;

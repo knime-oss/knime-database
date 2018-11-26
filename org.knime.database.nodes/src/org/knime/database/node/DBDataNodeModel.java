@@ -59,6 +59,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -104,7 +105,7 @@ public abstract class DBDataNodeModel extends DBNodeModel {
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(portSpec,
-            () -> createDataObject(new ExecutionMonitor(), session, portSpec.getData(), portSpec
+            () -> createDataObject(new ConfigureExecutionMonitor(session), session, portSpec.getData(), portSpec
                 .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
 
         m_dataObject = newPortSpec == null ? null : newPortSpec.getData();

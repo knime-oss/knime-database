@@ -146,12 +146,12 @@ public class DefaultDBReader implements DBReader {
     }
 
     @Override
-    public OutputConfig createOutputConfig(final InputConfig inputConfig,
+    public OutputConfig createOutputConfig(final ExecutionMonitor exec, final InputConfig inputConfig,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
-        try (Connection connection = m_connectionProvider.getConnection(null);
+        try (Connection connection = m_connectionProvider.getConnection(exec);
                 PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
             final DataRowMappingConfiguration inputDataRowMappingConfiguration =
                 createDataRowMappingConfiguration(inputConfig, knimeToExternal);

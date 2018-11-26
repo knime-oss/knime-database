@@ -72,6 +72,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -179,8 +180,9 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
 
         final DBSession session = sessionSpec.getDBSession();
 
-        return new PortObjectSpec[]{DBDataPortObjectSpec.create(sessionSpec,
-            () -> createDBDataObject(new ExecutionMonitor(), session, sessionSpec.getExternalToKnimeTypeMapping()))};
+        return new PortObjectSpec[]{
+            DBDataPortObjectSpec.create(sessionSpec, () -> createDBDataObject(new ConfigureExecutionMonitor(session),
+                session, sessionSpec.getExternalToKnimeTypeMapping()))};
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,

@@ -62,6 +62,7 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
@@ -92,6 +93,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -263,7 +265,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                 m_dataColumns = parsingResult.getSecond();
                 final SQLQuery query = parsingResult.getFirst();
 
-                m_outputConfig = createOutputConfig(dbPortSpec, tableSpec, query);
+                m_outputConfig =
+                    createOutputConfig(new ConfigureExecutionMonitor(session), dbPortSpec, tableSpec, query);
 
                 outputTableSpec = m_outputConfig.getOutputDataSpec();
             } catch (SQLException e) {
@@ -279,8 +282,9 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return new DataTableSpec[]{outputTableSpec, m_outputErrorSpec};
     }
 
-    private OutputConfig createOutputConfig(final DBPortObject dbPortObjet, final DataTableSpec paramsSpec,
-        final SQLQuery query) throws CanceledExecutionException, InvalidSettingsException, SQLException {
+    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final DBPortObject dbPortObjet,
+        final DataTableSpec paramsSpec, final SQLQuery query)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final DBSession session = dbPortObjet.getDBSession();
 
         final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
@@ -299,7 +303,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 
         final DBReader reader = session.getAgent(DBReader.class);
-        return reader.createOutputConfig(inputConfig, knimeToExternal, externalToKnime, query);
+        return reader.createOutputConfig(exec, inputConfig, knimeToExternal, externalToKnime, query);
     }
 
     private static DataTableSpec createErrorDataTableSpec(final DataTableSpec inputDataSpec) {
@@ -345,7 +349,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
             final SQLQuery query = parsingResult.getFirst();
 
-            m_outputConfig = createOutputConfig(dataObject, paramsSpec, query);
+            m_outputConfig = createOutputConfig(exec, dataObject, paramsSpec, query);
         }
 
         final BufferedDataTableRowOutput dataOutput =

@@ -97,6 +97,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -206,7 +207,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         m_dataPortOutputSpec =
             DBDataPortObjectSpec.create(session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
                 DataTypeMappingConfigurationData.from(externalToKnime),
-                () -> createDbDataObject(new ExecutionMonitor(), session, externalToKnime));
+                () -> createDbDataObject(new ConfigureExecutionMonitor(session), session, externalToKnime));
 
         return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }

@@ -158,6 +158,8 @@ public abstract class DBConnectionManagerAttributes {
 
     private static final int DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT = 5;
 
+    private static final int MINIMUM_METADATA_IN_CONFIGURE_TIMEOUT = 1;
+
     private static final int DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD = 1_000;
 
     private static final int MAXIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD = 5_000;
@@ -205,7 +207,8 @@ public abstract class DBConnectionManagerAttributes {
             builder.add(Accessibility.EDITABLE, "knime.db.connection.metadata.configure.timeout",
                 DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT, "Retrieve in configure timeout",
                 "Time interval in seconds to wait before canceling a metadata retrieval in configure method."
-                    + "<p><strong>Valid range:</strong> [1,)</p>");
+                    + "<p><strong>Valid range:</strong> [" + MINIMUM_METADATA_IN_CONFIGURE_TIMEOUT + ",)</p>",
+                value -> value >= MINIMUM_METADATA_IN_CONFIGURE_TIMEOUT);
 
         // JDBC logger
         ATTRIBUTE_JDBC_LOGGER_ENABLED =

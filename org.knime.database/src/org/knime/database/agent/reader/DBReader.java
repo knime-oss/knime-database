@@ -89,6 +89,7 @@ public interface DBReader {
     /**
      * Creates an instance of {@code OutputConfig}.
      *
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @param inputConfig the input parameters object for the {@link DBReader}
      * @param knimeToExternal the configuration that contains the input data type mapping rules
      * @param externalToKnime the configuration that contains the output data type mapping rules
@@ -98,7 +99,7 @@ public interface DBReader {
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if database is not available or SQL query can't be executed
      */
-    OutputConfig createOutputConfig(InputConfig inputConfig,
+    OutputConfig createOutputConfig(ExecutionMonitor exec, InputConfig inputConfig,
         DataTypeMappingConfiguration<SQLType> knimeToExternal,
         DataTypeMappingConfiguration<SQLType> externalToKnime, SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;

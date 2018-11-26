@@ -116,7 +116,7 @@ public final class OracleTypeMappingService extends AbstractDBDataTypeMappingSer
         addColumnType(JDBCType.BIT, "number(1)");
         addColumnType(JDBCType.DOUBLE, "double precision");
         addColumnType(JDBCType.TIME, "timestamp");
-        addColumnType(JDBCType.BIGINT, "number(18)");
+        addColumnType(JDBCType.BIGINT, "number(19)");
     }
 
 }

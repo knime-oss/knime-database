@@ -52,10 +52,11 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Objects;
 
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.connection.impl.monitored.MonitoredConnection;
 import org.knime.database.connection.transaction.TransactionConnection;
 import org.knime.database.connection.transaction.impl.TransactionalConnection;
@@ -85,9 +86,10 @@ public abstract class TransactionDBSession implements CloseableDBSession {
         public Connection getConnection(final ExecutionMonitor monitor) throws SQLException {
             // The monitor may be different each time the method is called.
             return monitor != null
-                && m_attributeValues.get(DBConnectionManager.ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)
+                && m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)
                     ? new MonitoredConnection(m_transactionalConnection, monitor,
-                        m_attributeValues.get(DBConnectionManager.ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD))
+                        m_attributeValues
+                            .get(DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD))
                     : m_transactionalConnection;
         }
     }
@@ -104,8 +106,12 @@ public abstract class TransactionDBSession implements CloseableDBSession {
      */
     public TransactionDBSession(final DBSession session) throws SQLException {
         m_session = session;
-        final TransactionalConnection connection =
-            new TransactionalConnection(m_session.getConnectionProvider().getConnection(null));
+        final TransactionalConnection connection;
+        try {
+            connection = new TransactionalConnection(m_session.getConnectionProvider().getConnection(null));
+        } catch (final CanceledExecutionException canceledException) {
+            throw new RuntimeException(canceledException.getMessage(), canceledException);
+        }
         try {
             m_connectionProvider = new TransactionalConnectionProvider(session.getAttributeValues(), connection);
         } catch (Error | RuntimeException error) {

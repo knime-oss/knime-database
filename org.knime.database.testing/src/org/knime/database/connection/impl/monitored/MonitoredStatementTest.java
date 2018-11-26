@@ -101,7 +101,7 @@ public class MonitoredStatementTest extends AbstractTest {
         });
         try (Statement statement = new MonitoredStatement(m_connection, m_statement)) {
             when(m_connection.prepareForCancellation(statement))
-                .then(invocation -> new StatementCanceler(invocation.getArgument(0), m_monitor, 1_000));
+                .then(invocation -> new JdbcCanceler((Statement)invocation.getArgument(0), m_monitor, 1_000));
             final Thread executorThread = new StatementExecutorThread(statement);
             doAnswer(invocation -> {
                 executorThread.interrupt();

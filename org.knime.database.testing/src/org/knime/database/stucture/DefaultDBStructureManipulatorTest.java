@@ -82,7 +82,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     private SQLCommand m_command;
 
     @Before
-    public void setUp() throws SQLException {
+    public void setUp() throws CanceledExecutionException, SQLException {
         m_createTableParameters = CreateTableParameters.builder(new DefaultDBTable("dummy"),
             new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBUniqueConstraint[0]).build();
         when(m_connectionProvider.getConnection(m_executionMonitor)).thenReturn(m_connection);

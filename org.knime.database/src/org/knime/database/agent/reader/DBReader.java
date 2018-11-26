@@ -94,13 +94,14 @@ public interface DBReader {
      * @param externalToKnime the configuration that contains the output data type mapping rules
      * @param query the SQL query to execute
      * @return the {@link OutputConfig} object to define output
+     * @throws CanceledExecutionException if the operation has been canceled
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if database is not available or SQL query can't be executed
      */
     OutputConfig createOutputConfig(InputConfig inputConfig,
         DataTypeMappingConfiguration<SQLType> knimeToExternal,
         DataTypeMappingConfiguration<SQLType> externalToKnime, SQLQuery query)
-        throws InvalidSettingsException, SQLException;
+        throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
      * Reads data in loop for each input row from the <em>dataInput</em>.

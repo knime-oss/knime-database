@@ -141,15 +141,15 @@ public class DefaultDBReader implements DBReader {
             DBParameter.createDefault(productionPaths.length);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
-        return new DefaultDBRowOutput(knimeTableSpec, dbColSpec, rs, productionPaths,
-            dataTypeMappingParameters, startRowIndex);
+        return new DefaultDBRowOutput(knimeTableSpec, dbColSpec, rs, productionPaths, dataTypeMappingParameters,
+            startRowIndex);
     }
 
     @Override
     public OutputConfig createOutputConfig(final InputConfig inputConfig,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final SQLQuery query)
-        throws InvalidSettingsException, SQLException {
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
         try (Connection connection = m_connectionProvider.getConnection(null);
                 PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
@@ -278,8 +278,8 @@ public class DefaultDBReader implements DBReader {
     private static DataRowMappingConfiguration createDataRowMappingConfiguration(final InputConfig inputConfig,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         final List<String> columnNames = inputConfig.getDataColumns();
-        return new DataRowMappingConfiguration(inputConfig.getInputDataSpec(),
-            columnNames.toArray(new String[0]), knimeToExternal);
+        return new DataRowMappingConfiguration(inputConfig.getInputDataSpec(), columnNames.toArray(new String[0]),
+            knimeToExternal);
     }
 
     private static long readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig,

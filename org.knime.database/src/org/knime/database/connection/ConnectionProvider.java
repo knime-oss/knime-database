@@ -51,6 +51,7 @@ package org.knime.database.connection;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 
 /**
@@ -67,8 +68,9 @@ public interface ConnectionProvider {
      * @param monitor the execution monitor to be assigned to the connection. Optional, may be {@code null} if not
      *            available.
      * @return a {@link Connection} to the database.
+     * @throws CanceledExecutionException if the execution has been cancelled.
      * @throws SQLException if a database error occurs.
      */
-    Connection getConnection(ExecutionMonitor monitor) throws SQLException;
+    Connection getConnection(ExecutionMonitor monitor) throws CanceledExecutionException, SQLException;
 
 }

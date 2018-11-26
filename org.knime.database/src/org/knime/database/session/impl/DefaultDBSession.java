@@ -60,6 +60,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBType;
@@ -155,7 +156,7 @@ public class DefaultDBSession implements CloseableDBSession {
         try (Connection connection = m_connectionManager.getConnection(null)) {
             sqlKeywords = fetchSQLKeywords(connection);
             sqlFunctions = fetchSQLFunctions(connection);
-        } catch (SQLException e) {
+        } catch (CanceledExecutionException | SQLException e) {
             sqlKeywords = EMPTY_STRING_ARRAY;
             sqlFunctions = EMPTY_STRING_ARRAY;
         }

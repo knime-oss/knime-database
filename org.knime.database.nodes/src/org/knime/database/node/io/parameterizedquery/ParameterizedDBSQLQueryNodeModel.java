@@ -60,6 +60,7 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
@@ -279,7 +280,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
     }
 
     private OutputConfig createOutputConfig(final DBPortObject dbPortObjet, final DataTableSpec paramsSpec,
-        final SQLQuery query) throws InvalidSettingsException, SQLException {
+        final SQLQuery query) throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final DBSession session = dbPortObjet.getDBSession();
 
         final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),

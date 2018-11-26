@@ -310,7 +310,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     }
 
     private static DefaultDBTable createView(final CloseableDBSession session, final String viewName,
-        final DefaultDBTable tableToClone) throws SQLException {
+        final DefaultDBTable tableToClone) throws CanceledExecutionException, SQLException {
 
         final DefaultDBTable view = new DefaultDBTable(viewName);
         try (Connection conn = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);

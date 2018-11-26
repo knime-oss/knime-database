@@ -50,10 +50,12 @@ package org.knime.database.connection.impl.monitored;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadFactory;
@@ -64,25 +66,54 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 
 /**
- * A representation of a JDBC SQL statement cancellation task that ceases to poll monitoring events when closed.
+ * A representation of a JDBC operation cancellation task that ceases to poll monitoring events when closed.
  *
  * @author Noemi Balassa
  */
 // Needs to be public for testing reasons.
-public class StatementCanceler implements AutoCloseable {
-    private static class Canceler implements Runnable {
-        // Immutable exception not to waste resources.
-        private static final RuntimeException TASK_CANCELER = new RuntimeException("Canceled.", null, false, false) {
-            private static final long serialVersionUID = 5421125246363688371L;
-        };
+public class JdbcCanceler implements AutoCloseable {
+    private static class ConnectionAcquisitionCanceler implements Runnable {
+        private static final NodeLogger LOGGER = NodeLogger.getLogger(ConnectionAcquisitionCanceler.class);
 
-        private static final NodeLogger LOGGER = NodeLogger.getLogger(Canceler.class);
+        private final Future<Connection> m_connectionFuture;
+
+        private final ExecutionMonitor m_monitor;
+
+        private final Thread m_executingThread;
+
+        ConnectionAcquisitionCanceler(final Future<Connection> connectionFuture, final ExecutionMonitor monitor) {
+            m_connectionFuture = Objects.requireNonNull(connectionFuture, "connectionFuture");
+            m_monitor = Objects.requireNonNull(monitor, "monitor");
+            m_executingThread = Thread.currentThread();
+        }
+
+        @Override
+        public void run() {
+            try {
+                m_monitor.checkCanceled();
+            } catch (final CanceledExecutionException exception) {
+                try {
+                    LOGGER.debug("Canceling the connection acquisition.");
+                    if (m_connectionFuture.cancel(true)) {
+                        m_executingThread.interrupt();
+                    }
+                    LOGGER.debug("The connection acquisition has been canceled.");
+                } catch (Error | RuntimeException error) {
+                    LOGGER.error("Connection acquisition could not be canceled: " + error, error);
+                }
+                throw TASK_CANCELER;
+            }
+        }
+    }
+
+    private static class StatementCanceler implements Runnable {
+        private static final NodeLogger LOGGER = NodeLogger.getLogger(StatementCanceler.class);
 
         private final ExecutionMonitor m_monitor;
 
         private final Statement m_statement;
 
-        Canceler(final Statement statement, final ExecutionMonitor monitor) {
+        StatementCanceler(final Statement statement, final ExecutionMonitor monitor) {
             m_statement = Objects.requireNonNull(statement, "statement");
             m_monitor = Objects.requireNonNull(monitor, "monitor");
         }
@@ -104,45 +135,66 @@ public class StatementCanceler implements AutoCloseable {
         }
     }
 
-    private static class StatementCancelerThreadFactory implements ThreadFactory {
-        private static final ThreadGroup THREAD_GROUP = new ThreadGroup("KNIME JDBC Statement Cancellation");
+    private static class JdbcCancelerThreadFactory implements ThreadFactory {
+        private static final ThreadGroup THREAD_GROUP = new ThreadGroup("KNIME JDBC Cancellation");
 
         private final AtomicInteger m_threadNumber = new AtomicInteger(1);
 
-        StatementCancelerThreadFactory() {
+        JdbcCancelerThreadFactory() {
             // Visibility.
         }
 
         @Override
         public Thread newThread(final Runnable r) {
             final Thread thread =
-                new Thread(THREAD_GROUP, r, "KNIME-Statement-Canceler-" + m_threadNumber.getAndIncrement(), 0);
+                new Thread(THREAD_GROUP, r, "KNIME-JDBC-Canceler-" + m_threadNumber.getAndIncrement(), 0);
             thread.setDaemon(true);
             thread.setPriority(Thread.NORM_PRIORITY);
             return thread;
         }
     }
 
+    /**
+     * Immutable exception not to waste resources.
+     */
+    static final RuntimeException TASK_CANCELER = new RuntimeException("Canceled.", null, false, false) {
+        private static final long serialVersionUID = 5421125246363688371L;
+    };
+
     private static final int SIZE_SCHEDULED_THREAD_POOL_CORE = 4;
 
-    private static final ScheduledExecutorService STATEMENT_CANCELER_EXECUTOR =
-        Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE, new StatementCancelerThreadFactory());
+    private static final ScheduledExecutorService CANCELER_EXECUTOR =
+        Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE, new JdbcCancelerThreadFactory());
 
-    private final Canceler m_canceler;
+    private final Runnable m_canceler;
 
     private final ScheduledFuture<?> m_future;
 
     /**
-     * Constructs a {link StatementCanceler}.
+     * Constructs a {link JdbcCanceler}.
+     *
+     * @param connectionFuture the SQL {@link Connection} acquisition's {@link Future}.
+     * @param monitor the {@link ExecutionMonitor}.
+     * @param pollingPeriod the time interval in milliseconds that defines, how frequently to check the cancellation
+     *            state.
+     */
+    public JdbcCanceler(final Future<Connection> connectionFuture, final ExecutionMonitor monitor,
+        final int pollingPeriod) {
+        m_canceler = new ConnectionAcquisitionCanceler(connectionFuture, monitor);
+        m_future = CANCELER_EXECUTOR.scheduleAtFixedRate(m_canceler, 0L, pollingPeriod, MILLISECONDS);
+    }
+
+    /**
+     * Constructs a {link JdbcCanceler}.
      *
      * @param statement the SQL {@link Statement}.
      * @param monitor the {@link ExecutionMonitor}.
      * @param pollingPeriod the time interval in milliseconds that defines, how frequently to check the cancellation
      *            state.
      */
-    StatementCanceler(final Statement statement, final ExecutionMonitor monitor, final int pollingPeriod) {
-        m_canceler = new Canceler(statement, monitor);
-        m_future = STATEMENT_CANCELER_EXECUTOR.scheduleAtFixedRate(m_canceler, 0L, pollingPeriod, MILLISECONDS);
+    JdbcCanceler(final Statement statement, final ExecutionMonitor monitor, final int pollingPeriod) {
+        m_canceler = new StatementCanceler(statement, monitor);
+        m_future = CANCELER_EXECUTOR.scheduleAtFixedRate(m_canceler, 0L, pollingPeriod, MILLISECONDS);
     }
 
     @Override

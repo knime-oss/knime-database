@@ -61,7 +61,7 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
 public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTest {
 
     private static void assertSelectCount(final CloseableDBSession session, final SQLQuery distinctQuery,
-        final int expectedCount) throws SQLException {
+        final int expectedCount) throws CanceledExecutionException, SQLException {
         final String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
         try (Connection connection = session.getConnectionProvider().getConnection(null);
                 Statement stmt = connection.createStatement();

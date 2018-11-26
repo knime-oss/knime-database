@@ -117,12 +117,12 @@ public class MonitoredConnection extends AbstractConnectionWrapper {
      * Prepares for the argument statement being canceled through this connection's monitor.
      *
      * @param statement the statement to be canceled in response to a cancellation event.
-     * @return a {@link StatementCanceler} object.
+     * @return a {@link JdbcCanceler} object.
      */
     // Needs to be protected for testing reasons.
-    protected StatementCanceler prepareForCancellation(final Statement statement) {
+    protected JdbcCanceler prepareForCancellation(final Statement statement) {
         Objects.requireNonNull(statement, "statement");
-        return new StatementCanceler(statement, m_monitor, m_pollingPeriod);
+        return new JdbcCanceler(statement, m_monitor, m_pollingPeriod);
     }
 
     /**

@@ -104,7 +104,13 @@ public abstract class DBConnectionManagerAttributes {
     /**
      * Attribute that enables or disables retrieving metadata in configure method for database nodes.
      */
-    public static final Attribute<Boolean> ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE;
+    public static final Attribute<Boolean> ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED;
+
+    /**
+     * Attribute that defines a time interval in seconds to wait before canceling a metadata retrieval in configure
+     * method.
+     */
+    public static final Attribute<Integer> ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT;
 
     /**
      * Attribute that enables or disables logger for JDBC operations.
@@ -148,6 +154,10 @@ public abstract class DBConnectionManagerAttributes {
 
     private static final String DEFAULT_VALIDATION_QUERY = "";
 
+    private static final boolean DEFAULT_METADATA_IN_CONFIGURE_ENABLED = true;
+
+    private static final int DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT = 5;
+
     private static final int DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD = 1_000;
 
     private static final int MAXIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD = 5_000;
@@ -184,9 +194,18 @@ public abstract class DBConnectionManagerAttributes {
             "The query to be executed for validating that a connection is ready for use."
                 + "<br>If no query is specified KNIME calls the Connection.isValid() method to validate the connection."
                 + "<br>Only errors are checked, no result is required.");
-        ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE = builder.add(Accessibility.EDITABLE,
-            "knime.db.connection.metadata.retrieve.configure", true, "Retrieve metadata in configure",
-            "Enables or disables retrieving metadata in configure method for database nodes.");
+
+        // Metadata
+        ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED =
+            builder.setGroup(new AttributeGroup("knime.db.connection.metadata.configure", "Metadata")).add(
+                Accessibility.EDITABLE, "knime.db.connection.metadata.configure.enabled",
+                DEFAULT_METADATA_IN_CONFIGURE_ENABLED, "Retrieve in configure",
+                "Enables or disables retrieving metadata in configure method for database nodes.");
+        ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT =
+            builder.add(Accessibility.EDITABLE, "knime.db.connection.metadata.configure.timeout",
+                DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT, "Retrieve in configure timeout",
+                "Time interval in seconds to wait before canceling a metadata retrieval in configure method."
+                    + "<p><strong>Valid range:</strong> [1,)</p>");
 
         // JDBC logger
         ATTRIBUTE_JDBC_LOGGER_ENABLED =

@@ -111,7 +111,7 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
 
         final DBSession session = DBSessionCache.getInstance().find(sessionID);
 
-        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE)) {
+        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
             try {
                 final DBDataObject data = dataSupplier.get();
                 if (data != null) {

@@ -251,7 +251,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
 
         DataTableSpec outputTableSpec = null;
-        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_RETRIEVE_METADATA_IN_CONFIGURE)) {
+        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
             try {
 
                 if (m_sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {

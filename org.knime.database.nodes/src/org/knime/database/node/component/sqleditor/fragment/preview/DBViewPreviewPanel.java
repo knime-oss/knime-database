@@ -225,7 +225,6 @@ public class DBViewPreviewPanel extends JPanel {
         m_queryStringProvider = previewQueryProvider;
         m_progressLabel = new JLabel(LABEL_PREVIEW);
         m_evalButton = new JButton(BUTTON_TEXT_EVALUATE);
-        m_evalButton.setToolTipText(BUTTON_TEXT_EVALUATE);
         m_titlePanel = createTitlePanel();
         add(m_titlePanel);
         m_outcomePanel = createOutcomePanel();
@@ -267,7 +266,7 @@ public class DBViewPreviewPanel extends JPanel {
     public void enableEvaluation() {
         if (m_session != null && m_externalToKnimeSupplier != null) {
             m_evalButton.setEnabled(true);
-            m_evalButton.setToolTipText(BUTTON_TEXT_EVALUATE);
+            m_evalButton.setToolTipText(null);
         }
     }
 
@@ -295,17 +294,6 @@ public class DBViewPreviewPanel extends JPanel {
     public void initialize(final DBSession session,
         final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
         cancelEvaluation();
-        if (m_open) {
-            m_outcomePanel.setVisible(false);
-            removeOutcomePanelContent();
-            m_progressLabel.setText(LABEL_PREVIEW);
-            m_evalButton.setText(BUTTON_TEXT_EVALUATE);
-            m_open = false;
-            final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
-            if (eventConsumer != null) {
-                eventConsumer.accept(Event.CLOSED, this);
-            }
-        }
         m_session = session;
         m_externalToKnimeSupplier = externalToKnimeSupplier;
     }
@@ -337,6 +325,17 @@ public class DBViewPreviewPanel extends JPanel {
         final ExecutionMonitor monitor = m_executionMonitor.getAndSet(null);
         if (monitor != null) {
             monitor.getProgressMonitor().setExecuteCanceled();
+        }
+        if (m_open) {
+            m_outcomePanel.setVisible(false);
+            removeOutcomePanelContent();
+            m_progressLabel.setText(LABEL_PREVIEW);
+            m_evalButton.setText(BUTTON_TEXT_EVALUATE);
+            m_open = false;
+            final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
+            if (eventConsumer != null) {
+                eventConsumer.accept(Event.CLOSED, this);
+            }
         }
     }
 
@@ -416,6 +415,10 @@ public class DBViewPreviewPanel extends JPanel {
 
             @Override
             protected void doneWithContext() {
+                if (m_executionMonitor.get() != monitor) {
+                    // This is no longer the current operation. (It has been canceled.)
+                    return;
+                }
                 DataPreviewResults results;
                 try {
                     results = super.get();
@@ -451,6 +454,12 @@ public class DBViewPreviewPanel extends JPanel {
                     m_outcomePanel.add(tableView, BorderLayout.CENTER);
                     m_progressLabel.setText("Preview results:");
                 }
+                // Only remove the monitor of this load operation.
+                // Not in a finally block to allow canceling if an exception slips through.
+                if (!m_executionMonitor.compareAndSet(monitor, null)) {
+                    // This should never happen.
+                    LOGGER.warn("The execution monitor has been replaced on a thred other than the EDT.");
+                }
             }
 
             private DataPreviewResults getDataTable(final int cacheNoRows) {
@@ -472,18 +481,27 @@ public class DBViewPreviewPanel extends JPanel {
                         };
                         results.m_results = reader.read(function, monitor, limitQuery, m_externalToKnimeSupplier.get());
                     } catch (final CanceledExecutionException canceledException) {
+                        if (LOGGER.isDebugEnabled()) {
+                            LOGGER.debug("Preview data retrieval: " + canceledException.getMessage(),
+                                canceledException);
+                        }
                         results.m_query = limitQuery.getQuery();
                         results.m_errorMessage = "The preview evaluation has been canceled";
                     } catch (IOException | SQLException e) {
+                        if (LOGGER.isDebugEnabled()) {
+                            LOGGER.debug("Preview data retrieval: " + e.getMessage(), e);
+                        }
                         results.m_query = limitQuery.getQuery();
                         results.m_errorMessage = e.getMessage();
+                    } catch (Error | RuntimeException error) {
+                        if (LOGGER.isDebugEnabled()) {
+                            LOGGER.debug("Preview data retrieval: " + error.getMessage(), error);
+                        }
+                        throw error;
                     }
                 } catch (final InvalidSettingsException e) {
                     results.m_errorMessage = e.getMessage();
                 }
-                // Only remove the monitor of this load operation.
-                // Not in a finally block to allow canceling if an exception slips through.
-                m_executionMonitor.compareAndSet(monitor, null);
                 return results;
             }
         }.execute();

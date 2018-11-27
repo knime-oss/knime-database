@@ -153,32 +153,44 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         addTypeMappingTab("Output Type Mapping", m_knimeToExternalComponent);
     }
 
-    private JPanel createOptionsPanel() {
-        final JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLoweredBevelBorder(),
-            BorderFactory.createTitledBorder("Options")));
-
-        final Box optionsBox = Box.createHorizontalBox();
-        optionsBox.add(new DialogComponentBoolean(m_appendInputColsModel, "Append input columns").getComponentPanel());
-        optionsBox
-            .add(new DialogComponentBoolean(m_includeEmptyResultsModel, "Include empty results").getComponentPanel());
-        optionsBox.add(new DialogComponentBoolean(m_retainAllColumnsModel, "Retain all columns").getComponentPanel());
-        optionsBox.add(new DialogComponentBoolean(m_failIfExceptionModel, "Fail on error").getComponentPanel());
-
-        panel.add(optionsBox, BorderLayout.CENTER);
-        m_appendInputColsModel.addChangeListener(l -> {
-            m_includeEmptyResultsModel.setEnabled(m_appendInputColsModel.getBooleanValue());
-            m_retainAllColumnsModel.setEnabled(m_appendInputColsModel.getBooleanValue());
-        });
-
-        return panel;
-    }
-
     @Override
     public boolean closeOnESC() {
         // Do not close the dialog when ESC is pressed.
         // Allows the SQ editor to use ESC to cancel the code completion assistant.
         return false;
+    }
+
+    @Override
+    public void onClose() {
+        m_sqlEditor.cancelExecutingOperations();
+        super.onClose();
+    }
+
+    @Override
+    public String peekFlowVariableString(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getStringValue();
+        }
+        return null;
+    }
+
+    @Override
+    public double peekFlowVariableDouble(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getDoubleValue();
+        }
+        return 0;
+    }
+
+    @Override
+    public int peekFlowVariableInt(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getIntValue();
+        }
+        return 0;
     }
 
     /**
@@ -318,30 +330,25 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         m_sqlEditor.enableEvaluation();
     }
 
-    @Override
-    public String peekFlowVariableString(final String name) {
-        final FlowVariable variable = getAvailableFlowVariables().get(name);
-        if (variable != null) {
-            return variable.getStringValue();
-        }
-        return null;
+    private JPanel createOptionsPanel() {
+        final JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLoweredBevelBorder(),
+            BorderFactory.createTitledBorder("Options")));
+
+        final Box optionsBox = Box.createHorizontalBox();
+        optionsBox.add(new DialogComponentBoolean(m_appendInputColsModel, "Append input columns").getComponentPanel());
+        optionsBox
+            .add(new DialogComponentBoolean(m_includeEmptyResultsModel, "Include empty results").getComponentPanel());
+        optionsBox.add(new DialogComponentBoolean(m_retainAllColumnsModel, "Retain all columns").getComponentPanel());
+        optionsBox.add(new DialogComponentBoolean(m_failIfExceptionModel, "Fail on error").getComponentPanel());
+
+        panel.add(optionsBox, BorderLayout.CENTER);
+        m_appendInputColsModel.addChangeListener(l -> {
+            m_includeEmptyResultsModel.setEnabled(m_appendInputColsModel.getBooleanValue());
+            m_retainAllColumnsModel.setEnabled(m_appendInputColsModel.getBooleanValue());
+        });
+
+        return panel;
     }
 
-    @Override
-    public double peekFlowVariableDouble(final String name) {
-        final FlowVariable variable = getAvailableFlowVariables().get(name);
-        if (variable != null) {
-            return variable.getDoubleValue();
-        }
-        return 0;
-    }
-
-    @Override
-    public int peekFlowVariableInt(final String name) {
-        final FlowVariable variable = getAvailableFlowVariables().get(name);
-        if (variable != null) {
-            return variable.getIntValue();
-        }
-        return 0;
-    }
 }

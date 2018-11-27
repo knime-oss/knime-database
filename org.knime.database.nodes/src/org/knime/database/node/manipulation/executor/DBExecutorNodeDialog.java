@@ -121,24 +121,15 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
         addTab("Config", mainPanel);
     }
 
-    private JPanel createOptionsPanel() {
-        final JPanel borderedPanel = new JPanel(new BorderLayout());
-        borderedPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLoweredBevelBorder(),
-            BorderFactory.createTitledBorder("Options")));
+    @Override
+    public boolean closeOnESC() {
+        return false;
+    }
 
-        final JPanel panel = new JPanel(new FlowLayout());
-        panel.add(new DialogComponentBoolean(m_multipleStatement, LABEL_MULTIPLE_STATEMENT).getComponentPanel());
-
-        panel.add(new JLabel(LABEL_STATEMENT_SEPARATOR));
-        panel.add(m_separator);
-
-        borderedPanel.add(panel, BorderLayout.CENTER);
-
-        m_multipleStatement.addChangeListener(l -> {
-            m_separator.setEnabled(m_multipleStatement.getBooleanValue());
-        });
-
-        return panel;
+    @Override
+    public void onClose() {
+        m_sqlEditor.cancelExecutingOperations();
+        super.onClose();
     }
 
     @Override
@@ -214,9 +205,24 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
         m_multipleStatement.saveSettingsTo(settings);
     }
 
-    @Override
-    public boolean closeOnESC() {
-        return false;
+    private JPanel createOptionsPanel() {
+        final JPanel borderedPanel = new JPanel(new BorderLayout());
+        borderedPanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLoweredBevelBorder(),
+            BorderFactory.createTitledBorder("Options")));
+
+        final JPanel panel = new JPanel(new FlowLayout());
+        panel.add(new DialogComponentBoolean(m_multipleStatement, LABEL_MULTIPLE_STATEMENT).getComponentPanel());
+
+        panel.add(new JLabel(LABEL_STATEMENT_SEPARATOR));
+        panel.add(m_separator);
+
+        borderedPanel.add(panel, BorderLayout.CENTER);
+
+        m_multipleStatement.addChangeListener(l -> {
+            m_separator.setEnabled(m_multipleStatement.getBooleanValue());
+        });
+
+        return panel;
     }
 
 }

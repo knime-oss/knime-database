@@ -140,6 +140,39 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     }
 
     @Override
+    public void onClose() {
+        m_sqlEditor.cancelExecutingOperations();
+        super.onClose();
+    }
+
+    @Override
+    public String peekFlowVariableString(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getStringValue();
+        }
+        return null;
+    }
+
+    @Override
+    public double peekFlowVariableDouble(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getDoubleValue();
+        }
+        return 0;
+    }
+
+    @Override
+    public int peekFlowVariableInt(final String name) {
+        final FlowVariable variable = getAvailableFlowVariables().get(name);
+        if (variable != null) {
+            return variable.getIntValue();
+        }
+        return 0;
+    }
+
+    @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, m_sqlEditor.getText());
         m_externalToKnimeComponent.saveSettingsTo(settings);
@@ -201,33 +234,6 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
 
         m_completionResolver.installAutoCompletionIntoEditor();
         m_sqlEditor.enableEvaluation();
-    }
-
-    @Override
-    public String peekFlowVariableString(final String name) {
-        final FlowVariable variable = getAvailableFlowVariables().get(name);
-        if (variable != null) {
-            return variable.getStringValue();
-        }
-        return null;
-    }
-
-    @Override
-    public double peekFlowVariableDouble(final String name) {
-        final FlowVariable variable = getAvailableFlowVariables().get(name);
-        if (variable != null) {
-            return variable.getDoubleValue();
-        }
-        return 0;
-    }
-
-    @Override
-    public int peekFlowVariableInt(final String name) {
-        final FlowVariable variable = getAvailableFlowVariables().get(name);
-        if (variable != null) {
-            return variable.getIntValue();
-        }
-        return 0;
     }
 
 }

@@ -165,6 +165,12 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
     }
 
     @Override
+    public void onClose() {
+        m_sqlEditor.cancelExecutingOperations();
+        super.onClose();
+    }
+
+    @Override
     public double peekFlowVariableDouble(final String name) {
         final FlowVariable variable = getAvailableFlowVariables().get(name);
         if (variable != null) {
@@ -193,7 +199,6 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-
         m_model.setValues(m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable());
         m_model.saveSettingsTo(settings);
 

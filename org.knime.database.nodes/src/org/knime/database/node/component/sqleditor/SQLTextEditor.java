@@ -135,6 +135,15 @@ public class SQLTextEditor {
     }
 
     /**
+     * Cancels all operations currently being executed in this editor.
+     */
+    public void cancelExecutingOperations() {
+        if (m_previewPanel != null) {
+            m_previewPanel.cancelEvaluation();
+        }
+    }
+
+    /**
      * Gets the editor component.
      *
      * @return the SQLEditor's {@link JComponent}

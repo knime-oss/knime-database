@@ -54,9 +54,12 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 
 import javax.swing.BorderFactory;
@@ -68,12 +71,14 @@ import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTable;
 import org.knime.core.data.container.DataContainer;
 import org.knime.core.internal.CorePlugin;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
@@ -143,6 +148,8 @@ public class DBViewPreviewPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
+    private static final String BUTTON_TEXT_CANCEL = "Cancel";
+
     private static final String BUTTON_TEXT_EVALUATE = "Evaluate";
 
     private static final String LABEL_PREVIEW = "Preview";
@@ -173,6 +180,8 @@ public class DBViewPreviewPanel extends JPanel {
     }
 
     private final JButton m_evalButton;
+
+    private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
 
     private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
@@ -225,6 +234,24 @@ public class DBViewPreviewPanel extends JPanel {
     }
 
     /**
+     * Cancels the current evaluation operation.
+     */
+    public void cancelEvaluation() {
+        if (SwingUtilities.isEventDispatchThread()) {
+            cancelEvaluationOnEDT();
+        } else {
+            try {
+                SwingUtilities.invokeAndWait(this::cancelEvaluationOnEDT);
+            } catch (final InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            } catch (final InvocationTargetException exception) {
+                final Throwable cause = exception.getCause();
+                LOGGER.error("Evaluation cancellation error.", cause == null ? exception : cause);
+            }
+        }
+    }
+
+    /**
      * Disable the evaluation button and add a tooltip message.
      *
      * @param message the tooltip message
@@ -267,17 +294,20 @@ public class DBViewPreviewPanel extends JPanel {
      */
     public void initialize(final DBSession session,
         final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        cancelEvaluation();
+        if (m_open) {
+            m_outcomePanel.setVisible(false);
+            removeOutcomePanelContent();
+            m_progressLabel.setText(LABEL_PREVIEW);
+            m_evalButton.setText(BUTTON_TEXT_EVALUATE);
+            m_open = false;
+            final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
+            if (eventConsumer != null) {
+                eventConsumer.accept(Event.CLOSED, this);
+            }
+        }
         m_session = session;
         m_externalToKnimeSupplier = externalToKnimeSupplier;
-        final JPanel outcomePanel = m_outcomePanel;
-        outcomePanel.removeAll();
-        outcomePanel.setVisible(false);
-        m_progressLabel.setText(LABEL_PREVIEW);
-        m_open = false;
-        final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
-        if (eventConsumer != null) {
-            eventConsumer.accept(Event.CLOSED, this);
-        }
     }
 
     /**
@@ -297,6 +327,17 @@ public class DBViewPreviewPanel extends JPanel {
      */
     public boolean isOpen() {
         return m_open;
+    }
+
+    // Must be executed on the event dispatch thread.
+    private void cancelEvaluationOnEDT() {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            throw new UnsupportedOperationException("Must be run on the EDT.");
+        }
+        final ExecutionMonitor monitor = m_executionMonitor.getAndSet(null);
+        if (monitor != null) {
+            monitor.getProgressMonitor().setExecuteCanceled();
+        }
     }
 
     private JPanel createErrorPanel(final String query, final String errorMessage) {
@@ -330,15 +371,20 @@ public class DBViewPreviewPanel extends JPanel {
 
     private JPanel createTitlePanel() {
         m_evalButton.addActionListener(event -> {
-            loadDataTable();
-            final boolean opening = !m_open;
-            if (opening) {
-                m_outcomePanel.setVisible(true);
-                m_open = true;
-            }
-            final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
-            if (eventConsumer != null) {
-                eventConsumer.accept(opening ? Event.OPENED : Event.UPDATED, this);
+            final ExecutionMonitor monitor = new ExecutionMonitor();
+            if (m_executionMonitor.compareAndSet(null, monitor)) {
+                loadDataTable(monitor);
+                final boolean opening = !m_open;
+                if (opening) {
+                    m_outcomePanel.setVisible(true);
+                    m_open = true;
+                }
+                final BiConsumer<Event, DBViewPreviewPanel> eventConsumer = m_onEvent;
+                if (eventConsumer != null) {
+                    eventConsumer.accept(opening ? Event.OPENED : Event.UPDATED, this);
+                }
+            } else {
+                cancelEvaluationOnEDT();
             }
         });
 
@@ -357,39 +403,12 @@ public class DBViewPreviewPanel extends JPanel {
         return titlePanel;
     }
 
-    private DataPreviewResults getDataTable(final int cacheNoRows) throws Exception {
-        final DataPreviewResults results = new DataPreviewResults();
-        try {
-            final SQLQuery limitQuery = m_session.getDialect().dataManipulation()
-                .createLimitQuery(m_queryStringProvider.getQuery(m_session), cacheNoRows);
-            try {
-                final DBReader reader = m_session.getAgent(DBReader.class);
-                final ReaderFunction<DataTable> function = rowOutput -> {
-                    final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
-                    long counter = 0;
-                    while (rowOutput.hasNext() && counter < cacheNoRows) {
-                        container.addRowToTable(rowOutput.next());
-                        counter++;
-                    }
-                    container.close();
-                    return container.getTable();
-                };
-                results.m_results =
-                    reader.read(function, new ExecutionMonitor(), limitQuery, m_externalToKnimeSupplier.get());
-            } catch (final SQLException e) {
-                results.m_query = limitQuery.getQuery();
-                results.m_errorMessage = e.getMessage();
-            }
-        } catch (final InvalidSettingsException e) {
-            results.m_errorMessage = e.getMessage();
-        }
-        return results;
-    }
-
-    private void loadDataTable() {
+    private void loadDataTable(final ExecutionMonitor monitor) {
+        Objects.requireNonNull(monitor, "monitor");
+        removeOutcomePanelContent();
+        m_evalButton.setText(BUTTON_TEXT_CANCEL);
         m_progressLabel.setText("Fetching 10 rows from the database...");
         new SwingWorkerWithContext<DataPreviewResults, Void>() {
-
             @Override
             protected DataPreviewResults doInBackgroundWithContext() throws Exception {
                 return getDataTable(10);
@@ -401,7 +420,7 @@ public class DBViewPreviewPanel extends JPanel {
                 try {
                     results = super.get();
                 } catch (ExecutionException | InterruptedException e) {
-                    LOGGER.warn("Error during fetching data from database, reason: " + e.getMessage(), e);
+                    LOGGER.warn("Error during fetching data from the database: " + e.getMessage(), e);
                     results = new DataPreviewResults();
                     try {
                         results.m_query = m_queryStringProvider.getQuery(m_session).getQuery();
@@ -409,12 +428,12 @@ public class DBViewPreviewPanel extends JPanel {
                         LOGGER.warn("Settings error during query creation: " + settingsException.getMessage(),
                             settingsException);
                     }
-                    results.m_errorMessage = "Error during fetching data from database";
+                    results.m_errorMessage = "Error during fetching data from the database";
                 }
-                final JPanel outcomePanel = m_outcomePanel;
+                m_evalButton.setText(BUTTON_TEXT_EVALUATE);
                 if (results.m_results == null) {
-                    outcomePanel.removeAll();
-                    outcomePanel.add(createErrorPanel(results.m_query, results.m_errorMessage), BorderLayout.CENTER);
+                    removeOutcomePanelContent();
+                    m_outcomePanel.add(createErrorPanel(results.m_query, results.m_errorMessage), BorderLayout.CENTER);
                     m_progressLabel.setText("Preview error:");
                 } else {
                     final TableView tableView = new TableView(results.m_results);
@@ -428,13 +447,52 @@ public class DBViewPreviewPanel extends JPanel {
                     tableView.setHorizontalScrollBar(new JScrollBar(Adjustable.HORIZONTAL));
                     tableView.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
                     tableView.setBorder(BorderFactory.createLineBorder(Color.BLACK, 1));
-                    outcomePanel.removeAll();
-                    outcomePanel.add(tableView, BorderLayout.CENTER);
+                    removeOutcomePanelContent();
+                    m_outcomePanel.add(tableView, BorderLayout.CENTER);
                     m_progressLabel.setText("Preview results:");
                 }
             }
 
+            private DataPreviewResults getDataTable(final int cacheNoRows) {
+                final DataPreviewResults results = new DataPreviewResults();
+                try {
+                    final SQLQuery limitQuery = m_session.getDialect().dataManipulation()
+                        .createLimitQuery(m_queryStringProvider.getQuery(m_session), cacheNoRows);
+                    try {
+                        final DBReader reader = m_session.getAgent(DBReader.class);
+                        final ReaderFunction<DataTable> function = rowOutput -> {
+                            final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
+                            long counter = 0;
+                            while (rowOutput.hasNext() && counter < cacheNoRows) {
+                                container.addRowToTable(rowOutput.next());
+                                counter++;
+                            }
+                            container.close();
+                            return container.getTable();
+                        };
+                        results.m_results = reader.read(function, monitor, limitQuery, m_externalToKnimeSupplier.get());
+                    } catch (final CanceledExecutionException canceledException) {
+                        results.m_query = limitQuery.getQuery();
+                        results.m_errorMessage = "The preview evaluation has been canceled";
+                    } catch (IOException | SQLException e) {
+                        results.m_query = limitQuery.getQuery();
+                        results.m_errorMessage = e.getMessage();
+                    }
+                } catch (final InvalidSettingsException e) {
+                    results.m_errorMessage = e.getMessage();
+                }
+                // Only remove the monitor of this load operation.
+                // Not in a finally block to allow canceling if an exception slips through.
+                m_executionMonitor.compareAndSet(monitor, null);
+                return results;
+            }
         }.execute();
+    }
+
+    private void removeOutcomePanelContent() {
+        final JPanel outcomePanel = m_outcomePanel;
+        outcomePanel.removeAll();
+        outcomePanel.repaint();
     }
 
 }

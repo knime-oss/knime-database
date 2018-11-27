@@ -258,7 +258,8 @@ public class DatabasePlugin extends Plugin {
         final ProducerRegistry<SQLType, DBSource> reg = MappingFramework.forSourceType(DBSource.class);
         reg.unregisterAllProducers();
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, String.class, (rs, columnIndex) -> {
-            return null;
+            final Object value = rs.getObject(columnIndex);
+            return value == null ? null : value.toString();
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BIT, Boolean.class, (rs, columnIndex) -> {
             final boolean value = rs.getBoolean(columnIndex);
@@ -303,13 +304,18 @@ public class DatabasePlugin extends Plugin {
             return value == null ? null : value.doubleValue();
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.CHAR, String.class, (rs, columnIndex) -> {
+            //if missing it will anyway return null
             return rs.getString(columnIndex);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.VARCHAR, String.class, (rs, columnIndex) -> {
+            //if missing it will anyway return null
             return rs.getString(columnIndex);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGVARCHAR, String.class, (rs, columnIndex) -> {
             try (Reader stream = rs.getCharacterStream(columnIndex)) {
+                if (stream == null) {
+                    return null;
+                }
                 return IOUtils.toString(stream);
             }
         }));
@@ -327,15 +333,15 @@ public class DatabasePlugin extends Plugin {
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BINARY, InputStream.class, (rs, columnIndex) -> {
             final byte[] bytes = rs.getBytes(columnIndex);
-            return rs.wasNull() ? null : new ByteArrayInputStream(bytes);
+            return bytes == null ? null : new ByteArrayInputStream(bytes);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.VARBINARY, InputStream.class, (rs, columnIndex) -> {
             final byte[] bytes = rs.getBytes(columnIndex);
-            return rs.wasNull() ? null : new ByteArrayInputStream(bytes);
+            return bytes == null ? null : new ByteArrayInputStream(bytes);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGVARBINARY, InputStream.class, (rs, columnIndex) -> {
-            final InputStream value = rs.getBinaryStream(columnIndex);
-            return rs.wasNull() ? null : value;
+            //if missing it will anyway return null
+            return rs.getBinaryStream(columnIndex);
         }));
         //NULL
         //OTHER
@@ -345,11 +351,11 @@ public class DatabasePlugin extends Plugin {
         //ARRAY
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BLOB, InputStream.class, (rs, columnIndex) -> {
             final Blob blob = rs.getBlob(columnIndex);
-            return blob == null ? null : blob.getBinaryStream();
+            return blob == null || rs.wasNull() ? null : blob.getBinaryStream();
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.CLOB, String.class, (rs, columnIndex) -> {
             final Clob clob = rs.getClob(columnIndex);
-            if (clob == null) {
+            if (clob == null || rs.wasNull()) {
                 return null;
             }
             try (Reader stream = clob.getCharacterStream()) {
@@ -364,9 +370,11 @@ public class DatabasePlugin extends Plugin {
         }));
         //ROWID
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NCHAR, String.class, (rs, columnIndex) -> {
+            //if missing it will anyway return null
             return rs.getNString(columnIndex);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NVARCHAR, String.class, (rs, columnIndex) -> {
+            //if missing it will anyway return null
             return rs.getNString(columnIndex);
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGNVARCHAR, String.class, (rs, columnIndex) -> {
@@ -376,7 +384,7 @@ public class DatabasePlugin extends Plugin {
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NCLOB, String.class, (rs, columnIndex) -> {
             final NClob clob = rs.getNClob(columnIndex);
-            if (clob == null) {
+            if (clob == null || rs.wasNull()) {
                 return null;
             }
             try (Reader stream = clob.getCharacterStream()) {
@@ -385,7 +393,7 @@ public class DatabasePlugin extends Plugin {
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.SQLXML, Document.class, (rs, columnIndex) -> {
             final SQLXML xml = rs.getSQLXML(columnIndex);
-            if (xml == null) {
+            if (xml == null || rs.wasNull()) {
                 return null;
             }
             try (InputStream binaryStream = xml.getBinaryStream()) {
@@ -402,7 +410,7 @@ public class DatabasePlugin extends Plugin {
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTime.class,
             (rs, columnIndex) -> {
                 final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
-                return odt == null ? null : odt.toZonedDateTime();
+                return odt == null || rs.wasNull() ? null : odt.toZonedDateTime();
             }));
     }
 

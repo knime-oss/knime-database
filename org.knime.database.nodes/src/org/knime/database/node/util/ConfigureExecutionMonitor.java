@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.util;
 
+import java.util.Objects;
+
 import org.knime.core.node.NodeModel;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.session.DBSession;
@@ -67,7 +69,8 @@ public class ConfigureExecutionMonitor extends TimeoutExecutionMonitor {
      */
     public ConfigureExecutionMonitor(final DBSession session) {
 
-        super(session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT));
+        super(Objects.requireNonNull(session, "session").getAttributeValues()
+            .get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT), "Timeout in configure()");
     }
 
 }

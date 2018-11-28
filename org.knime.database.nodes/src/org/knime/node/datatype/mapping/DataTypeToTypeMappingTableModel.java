@@ -381,7 +381,7 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
     void validateDuplications(final List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException {
         final Set<String> keys = new HashSet<>(rows.size());
         for (final DataTypeMappingTableRowModel row : rows) {
-            if (!keys.add(String.valueOf(row.getValueAt(0)))) {
+            if (!isRowEmpty(row) && !keys.add(String.valueOf(row.getValueAt(0)))) {
                 throw new InvalidSettingsException("There are duplicated data type to type mapping keys.");
             }
         }

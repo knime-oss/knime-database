@@ -633,23 +633,32 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
         final Set<RowKey> keys = new HashSet<>(rows.size());
         for (final DataTypeMappingTableRowModel row : rows) {
 
-            final String columnName = String.valueOf(row.getValueAt(COLUMN_INDEX_COLUMN_NAME));
-            final boolean isRegex = (boolean)row.getValueAt(COLUMN_INDEX_REGEX);
+            if (!isRowEmpty(row)) {
+                final String columnName = String.valueOf(row.getValueAt(COLUMN_INDEX_COLUMN_NAME));
+                final boolean isRegex = (boolean)row.getValueAt(COLUMN_INDEX_REGEX);
 
-            if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-                if (!keys
-                    .add(new RowKey(columnName, isRegex, String.valueOf(row.getValueAt(COLUMN_INDEX_SOURCE_TYPE))))) {
-                    throw new InvalidSettingsException("There are duplicated name and data type to type mapping keys.");
-                }
-            } else {
-                if (!keys.add(new RowKey(columnName, isRegex,
-                    ((DataTypeCellValue)row.getValueAt(COLUMN_INDEX_SOURCE_TYPE)).getDataType()))) {
-                    throw new InvalidSettingsException("There are duplicated name and data type to type mapping keys.");
-                }
+                if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+                    if (!keys.add(
+                        new RowKey(columnName, isRegex, String.valueOf(row.getValueAt(COLUMN_INDEX_SOURCE_TYPE))))) {
+                        throw new InvalidSettingsException(
+                            "There are duplicated name and data type to type mapping keys.");
+                    }
+                } else {
+                    if (!keys.add(new RowKey(columnName, isRegex,
+                        ((DataTypeCellValue)row.getValueAt(COLUMN_INDEX_SOURCE_TYPE)).getDataType()))) {
+                        throw new InvalidSettingsException(
+                            "There are duplicated name and data type to type mapping keys.");
+                    }
 
+                }
             }
-
         }
+    }
+
+    @Override
+    boolean isRowEmpty(final DataTypeMappingTableRowModel row) {
+        final String columnName = (String)row.getValueAt(COLUMN_INDEX_COLUMN_NAME);
+        return (columnName == null || columnName.isEmpty()) && super.isRowEmpty(row);
     }
 
 }

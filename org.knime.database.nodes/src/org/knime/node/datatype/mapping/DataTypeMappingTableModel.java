@@ -371,10 +371,33 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         validateDuplications(m_rows);
 
         for (final DataTypeMappingTableRowModel row : m_rows) {
-            if (row.getRowType() == DataTypeMappingTableRowType.CHANGED
-                || row.getRowType() == DataTypeMappingTableRowType.NEW) {
+            if (!isRowEmpty(row) && (row.getRowType() == DataTypeMappingTableRowType.CHANGED
+                || row.getRowType() == DataTypeMappingTableRowType.NEW)) {
                 addRule(row, configuration);
             }
+        }
+    }
+
+    /**
+     * Checks if the row is empty or not.
+     *
+     * @param row the given {@link DataTypeMappingTableRowModel} to check
+     * @return if the row is empty or not
+     */
+    boolean isRowEmpty(final DataTypeMappingTableRowModel row) {
+        if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            final String externalType = (String)row.getValueAt(getSourceTypeColumnIndex());
+            final ProductionPathCellValue productionPathCell =
+                (ProductionPathCellValue)row.getValueAt(getMappingColumnIndex());
+
+            return (externalType == null || externalType.isEmpty())
+                && productionPathCell == ProductionPathCellValue.EMPTY;
+        } else {
+            final DataTypeCellValue dataTypeCell = (DataTypeCellValue)row.getValueAt(getSourceTypeColumnIndex());
+            final ConsumptionPathCellValue consumptionPathCell =
+                (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
+
+            return dataTypeCell == DataTypeCellValue.EMPTY && consumptionPathCell == ConsumptionPathCellValue.EMPTY;
         }
     }
 

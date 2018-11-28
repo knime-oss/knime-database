@@ -2,7 +2,7 @@
 <?eclipse version="3.4"?>
 <plugin>
    <extension-point id="NodeMigrationRule" name="NodeMigrationRule" schema="schema/NodeMigrationRule.exsd"/>
-   <extension point="org.eclipse.ui.popupMenus">
+<!--   <extension point="org.eclipse.ui.popupMenus">
       <objectContribution
             adaptable="false"
             id="org.knime.workbench.explorer.view"
@@ -16,4 +16,5 @@
          </action>
       </objectContribution>
    </extension>
+   -->
 </plugin>

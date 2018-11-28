@@ -48,16 +48,17 @@
  */
 package org.knime.database.util;
 
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Map.Entry;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.DefaultNodeProgressMonitor;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.NodeLogger;
-import org.knime.core.util.Pair;
 
 /**
  * An execution monitor with auto-cancellation triggered by timeout event.
@@ -66,73 +67,79 @@ import org.knime.core.util.Pair;
  */
 public class TimeoutExecutionMonitor extends ExecutionMonitor {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(TimeoutExecutionMonitor.class);
+    private static final int SIZE_SCHEDULED_THREAD_POOL_CORE = 4;
 
-    private static final int MILLISECONDS_IN_SECOND = 1000;
+    private static final ScheduledExecutorService CANCELER_EXECUTOR =
+        Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE, new CancelerThreadFactory());
 
-    private static final long TIMEOUT_WATCHER_SLEEP_INTERVAL_MS = 200;
+    private static class CancelerThreadFactory implements ThreadFactory {
+        private static final ThreadGroup THREAD_GROUP = new ThreadGroup("Cancellation by Timeout");
 
-    private static final String TIMEOUT_WATCHER_THREAD_NAME = TimeoutExecutionMonitor.class.getSimpleName();
+        private final AtomicInteger m_threadNumber = new AtomicInteger(1);
 
-    private static final Map<TimeoutNodeProgressMonitor, Pair<Long, Integer>> MONITORS = new LinkedHashMap<>();
-
-    // The timeout tracker thread
-    private static final Thread TIMEOUT_WATCHER_THREAD = new Thread(() -> {
-        while (true) {
-            try {
-                Thread.sleep(TIMEOUT_WATCHER_SLEEP_INTERVAL_MS);
-            } catch (InterruptedException e) {
-                LOGGER.warn(TIMEOUT_WATCHER_THREAD_NAME + " thread was interrupted.");
-                // ignore
-            }
-            final Iterator<Entry<TimeoutNodeProgressMonitor, Pair<Long, Integer>>> iterator =
-                MONITORS.entrySet().iterator();
-
-            while (iterator.hasNext()) {
-                final Entry<TimeoutNodeProgressMonitor, Pair<Long, Integer>> entry = iterator.next();
-                final long startTime = entry.getValue().getFirst();
-                final long timeoutInterval = entry.getValue().getSecond() * MILLISECONDS_IN_SECOND;
-
-                if (System.currentTimeMillis() > startTime + timeoutInterval) {
-
-                    final TimeoutNodeProgressMonitor monitor = entry.getKey();
-                    monitor.m_timeout = true;
-                    iterator.remove();
-                }
-            }
+        CancelerThreadFactory() {
+            // Visibility.
         }
-    }, TIMEOUT_WATCHER_THREAD_NAME);
-    static {
-        TIMEOUT_WATCHER_THREAD.setDaemon(true);
-        TIMEOUT_WATCHER_THREAD.start();
+
+        @Override
+        public Thread newThread(final Runnable r) {
+            final Thread thread =
+                new Thread(THREAD_GROUP, r, "Cancellation-by-Timeout-" + m_threadNumber.getAndIncrement(), 0);
+            thread.setDaemon(true);
+            thread.setPriority(Thread.NORM_PRIORITY);
+            return thread;
+        }
     }
 
     private static final class TimeoutNodeProgressMonitor extends DefaultNodeProgressMonitor {
 
-        private final String m_timeoutMessage;
+        private final Runnable m_canceler;
 
-        private volatile boolean m_timeout;
+        private final ScheduledFuture<?> m_future;
+
+        private final String m_timeoutMessage;
 
         /**
          * Constructs a {@link TimeoutNodeProgressMonitor} object.
          *
-         * @param timeoutInterval a time interval in seconds before an execution monitor cancellation
+         * @param timeoutDelay a time interval in milliseconds before an execution monitor cancellation
+         *
          * @param timeoutMessage an error message to be display when timeout happens
          */
-        TimeoutNodeProgressMonitor(final int timeoutInterval, final String timeoutMessage) {
-            MONITORS.put(this, new Pair<Long, Integer>(System.currentTimeMillis(), timeoutInterval));
+        TimeoutNodeProgressMonitor(final long timeoutDelay, final String timeoutMessage) {
+            m_canceler = this::setExecuteCanceled;
+            m_future = CANCELER_EXECUTOR.schedule(m_canceler, timeoutDelay, MILLISECONDS);
             m_timeoutMessage = timeoutMessage;
         }
 
         @Override
         public void checkCanceled() throws CanceledExecutionException {
-            if (m_timeout) {
+            if (isCanceled()) {
+                // To prevent the appearance of the "AWT blocker activation interrupted: java.lang.InterruptedException"
+                //   issue an interrupted status of the current thread is cleared by this method.
+                Thread.interrupted();
+
                 throw new CanceledExecutionException(m_timeoutMessage);
             }
-            super.checkCanceled();
+        }
+
+        @Override
+        public boolean isCanceled() {
+            return super.isCanceled();
+        }
+
+        /**
+         * Removes timeout from a monitor.
+         */
+        public void removeTimeout() {
+            synchronized (m_canceler) {
+                m_future.cancel(false);
+            }
         }
 
     }
+
+    private final TimeoutNodeProgressMonitor m_progressMonitor;
 
     /**
      * Constructs a {@link TimeoutExecutionMonitor} object with a default timeout error message.
@@ -140,17 +147,35 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
      * @param timeoutInterval a time interval in seconds before an execution monitor cancellation
      */
     public TimeoutExecutionMonitor(final int timeoutInterval) {
-        super(new TimeoutNodeProgressMonitor(timeoutInterval, "Timeout"));
+        this(timeoutInterval, "Timeout");
     }
 
     /**
      * Constructs a {@link TimeoutExecutionMonitor} object.
      *
-     * @param timeoutInterval a time interval in seconds before an execution monitor cancellation
+     * @param timeoutDelay a time interval in milliseconds before an execution monitor cancellation
      * @param timeoutMessage an error message to be display when timeout happens
      */
-    public TimeoutExecutionMonitor(final int timeoutInterval, final String timeoutMessage) {
-        super(new TimeoutNodeProgressMonitor(timeoutInterval, timeoutMessage));
+    public TimeoutExecutionMonitor(final int timeoutDelay, final String timeoutMessage) {
+        super(new TimeoutNodeProgressMonitor(timeoutDelay, timeoutMessage));
+
+        m_progressMonitor = ((TimeoutNodeProgressMonitor)getProgressMonitor());
+    }
+
+    /**
+     * Checks canceled state.
+     *
+     * @return <code>true</code> if the execution has been canceled.
+     */
+    public boolean isCanceled() {
+        return m_progressMonitor.isCanceled();
+    }
+
+    /**
+     * Removes timeout from a monitor.
+     */
+    public void removeTimeout() {
+        m_progressMonitor.removeTimeout();
     }
 
 }

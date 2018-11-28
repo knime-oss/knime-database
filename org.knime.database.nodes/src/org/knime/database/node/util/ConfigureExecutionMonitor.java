@@ -62,6 +62,8 @@ import org.knime.database.util.TimeoutExecutionMonitor;
  */
 public class ConfigureExecutionMonitor extends TimeoutExecutionMonitor {
 
+    private static final int MILLISECONDS_IN_SECOND = 1000;
+
     /**
      * Constructs a {@link ConfigureExecutionMonitor} object.
      *
@@ -69,8 +71,10 @@ public class ConfigureExecutionMonitor extends TimeoutExecutionMonitor {
      */
     public ConfigureExecutionMonitor(final DBSession session) {
 
-        super(Objects.requireNonNull(session, "session").getAttributeValues()
-            .get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT), "Timeout in configure()");
+        super(
+            Objects.requireNonNull(session, "session").getAttributeValues()
+                .get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT) * MILLISECONDS_IN_SECOND,
+            "Configure() method running time exceeded a limit and execution was aborted.");
     }
 
 }

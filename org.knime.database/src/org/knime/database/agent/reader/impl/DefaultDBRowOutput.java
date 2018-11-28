@@ -139,7 +139,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
             result = MappingFramework.map(RowKey.createRowKey(m_rowIndex++), m_dbSource, m_paths, m_parameters, null);
         } catch (final Exception exception) {
             LOGGER.error("Exception reading data row: " + exception.getMessage(), exception);
-            throw new IllegalStateException(exception);
+            throw new IllegalStateException(exception.getMessage(), exception);
         }
         // Advance only if successful
         m_beforeNext = false;

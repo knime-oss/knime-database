@@ -50,15 +50,17 @@ package org.knime.database.port;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.Window;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -66,6 +68,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 import org.knime.core.data.DataTable;
 import org.knime.core.data.container.DataContainer;
@@ -101,19 +105,6 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  */
 public class DBDataPortObject extends AbstractDBPortObject implements PortObject {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDataPortObject.class);
-
-    /**
-     * Database port type.
-     */
-    public static final PortType TYPE = PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class);
-
-    /**
-     * Database type for optional ports.
-     */
-    public static final PortType TYPE_OPTIONAL =
-        PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class, true);
-
     /**
      * A serializer for {@link DBSessionPortObject}s.
      *
@@ -138,7 +129,276 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
         }
     }
 
+    private class PreviewPanel extends JPanel implements WindowListener {
+
+        private static final long serialVersionUID = -3226620917581090775L;
+
+        private static final String BUTTON_TEXT_CACHE_ROWS = "Cache no. of rows: ";
+
+        private static final String BUTTON_TEXT_CANCEL = "Cancel the caching of rows";
+
+        private final JTextField m_cacheRows;
+
+        private final JButton m_fetchButton = new JButton(BUTTON_TEXT_CACHE_ROWS);
+
+        private final JPanel m_upperPanel;
+
+        private Window m_window;
+
+        PreviewPanel() {
+            super(new BorderLayout());
+            @SuppressWarnings("serial")
+            final BufferedDataTableView dataView = new BufferedDataTableView(null) {
+                @Override
+                public String getName() {
+                    return "Table Preview";
+                }
+            };
+            final JPanel upperPanel = new JPanel(new FlowLayout());
+            final JTextField cacheRows = new JTextField("100");
+            cacheRows.setMinimumSize(new Dimension(50, 20));
+            cacheRows.setPreferredSize(new Dimension(50, 20));
+            m_cacheRows = cacheRows;
+            upperPanel.add(m_fetchButton);
+            upperPanel.add(cacheRows);
+            m_upperPanel = upperPanel;
+            setName(dataView.getName());
+            add(upperPanel, BorderLayout.NORTH);
+            add(dataView, BorderLayout.CENTER);
+            //store the NodeContext to explicitly set the NodeContext when the fetch rows button is pressed
+            final NodeContext nodeContext = NodeContext.getContext();
+            m_fetchButton.addActionListener(event -> {
+                final ExecutionMonitor monitor = new ExecutionMonitor();
+                if (m_executionMonitor.compareAndSet(null, monitor)) {
+                    addWindowListener();
+                    // explicitly set the NodeContext to get the current workflow user that is used in Kerberos secured
+                    // db connection
+                    NodeContext.pushContext(nodeContext);
+                    boolean loadingInProgress = false;
+                    try {
+                        loadingInProgress = loadTablePreview(monitor);
+                    } finally {
+                        //remove the previously set NodeContext
+                        NodeContext.removeLastContext();
+                        if (!loadingInProgress) {
+                            m_executionMonitor.compareAndSet(monitor, null);
+                        }
+                    }
+                } else {
+                    cancelFetching();
+                }
+            });
+        }
+
+        @Override
+        public void windowActivated(final WindowEvent event) {
+        }
+
+        @Override
+        public void windowClosed(final WindowEvent event) {
+        }
+
+        @Override
+        public void windowClosing(final WindowEvent event) {
+            cancelFetching();
+        }
+
+        @Override
+        public void windowDeactivated(final WindowEvent event) {
+        }
+
+        @Override
+        public void windowDeiconified(final WindowEvent event) {
+        }
+
+        @Override
+        public void windowIconified(final WindowEvent event) {
+        }
+
+        @Override
+        public void windowOpened(final WindowEvent event) {
+        }
+
+        private void addWindowListener() {
+            if (!SwingUtilities.isEventDispatchThread()) {
+                throw new UnsupportedOperationException("Must be run on the EDT.");
+            }
+            if (m_window == null) {
+                final Window window = findParentWindow();
+                if (window != null) {
+                    window.addWindowListener(this);
+                    m_window = window;
+                }
+            } else {
+                // This logic could possibly also be implemented using an AncestorListener.
+                final Window window = findParentWindow();
+                if (window == null) {
+                    LOGGER.debug("There is no window. The listener is going to be removed.");
+                    m_window.removeWindowListener(this);
+                    m_window = null;
+                } else if (window != m_window) {
+                    LOGGER.debug("The window has changed. The listener is going to be moved.");
+                    m_window.removeWindowListener(this);
+                    // For consistency.
+                    m_window = null;
+                    window.addWindowListener(this);
+                    m_window = window;
+                }
+            }
+        }
+
+        private void cancelFetching() {
+            if (!SwingUtilities.isEventDispatchThread()) {
+                throw new UnsupportedOperationException("Must be run on the EDT.");
+            }
+            final ExecutionMonitor monitor = m_executionMonitor.getAndSet(null);
+            if (monitor != null) {
+                monitor.getProgressMonitor().setExecuteCanceled();
+            }
+            removeOutcomeContent();
+            m_fetchButton.setText(BUTTON_TEXT_CACHE_ROWS);
+            m_cacheRows.setEnabled(true);
+        }
+
+        private Window findParentWindow() {
+            for (Container parent = getParent(); parent != null; parent = parent.getParent()) {
+                if (parent instanceof Window) {
+                    return (Window)parent;
+                }
+            }
+            return null;
+        }
+
+        private boolean loadTablePreview(final ExecutionMonitor monitor) {
+            Objects.requireNonNull(monitor, "monitor");
+            if (m_window == null) {
+                return false;
+            }
+            int value = 100;
+            try {
+                value = Integer.parseInt(m_cacheRows.getText().trim());
+            } catch (final NumberFormatException ignored) {
+                m_cacheRows.setText(Integer.toString(value));
+            }
+            removeOutcomeContent();
+            final int rowLimit = value;
+            m_fetchButton.setText(BUTTON_TEXT_CANCEL);
+            m_cacheRows.setEnabled(false);
+            final JLabel fetchingLabel = new JLabel("Fetching " + rowLimit + " rows from the database...");
+            fetchingLabel.setHorizontalAlignment(SwingConstants.CENTER);
+            fetchingLabel.setVerticalAlignment(SwingConstants.TOP);
+            add(fetchingLabel, BorderLayout.CENTER);
+            new SwingWorkerWithContext<DataTable, Void>() {
+                @Override
+                protected DataTable doInBackgroundWithContext() throws Exception {
+                    return getDataTable(rowLimit);
+                }
+
+                @Override
+                protected void doneWithContext() {
+                    if (m_executionMonitor.get() != monitor) {
+                        // This is no longer the current operation. (It has been canceled.)
+                        return;
+                    }
+                    DataTable dt = null;
+                    String errorMessage = null;
+                    try {
+                        dt = super.get();
+                    } catch (InterruptedException | ExecutionException e) {
+                        errorMessage = "Error during fetching data from the database: " + e.getMessage();
+                        LOGGER.warn(errorMessage, e);
+                    }
+
+                    removeOutcomeContent();
+                    m_fetchButton.setText(BUTTON_TEXT_CACHE_ROWS);
+                    m_cacheRows.setEnabled(true);
+                    if (errorMessage != null) {
+                        final JTextArea textArea = new JTextArea(errorMessage);
+                        textArea.setEditable(false);
+                        textArea.setForeground(Color.RED);
+                        textArea.setLineWrap(true);
+                        textArea.setOpaque(false);
+                        add(textArea, BorderLayout.CENTER);
+                    } else {
+                        final BufferedDataTableView dataView = new BufferedDataTableView(dt) {
+                            private static final long serialVersionUID = -5277482218273475032L;
+
+                            @Override
+                            public String getName() {
+                                return "Table Preview";
+                            }
+                        };
+                        dataView.setName("Table Preview");
+                        add(dataView, BorderLayout.CENTER);
+                        setName(dataView.getName());
+                    }
+                    // Only remove the monitor of this load operation.
+                    // Not in a finally block to allow canceling if an exception slips through.
+                    if (!m_executionMonitor.compareAndSet(monitor, null)) {
+                        // This should never happen.
+                        LOGGER.warn("The execution monitor has been replaced on a thred other than the EDT.");
+                    }
+                }
+
+                private DataTable getDataTable(final int cacheNoRows)
+                    throws CanceledExecutionException, InvalidSettingsException, IOException, SQLException {
+                    final DBSession dbSession = getDBSession();
+                    final SQLQuery limitQuery =
+                        dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
+                    final DBReader reader = dbSession.getAgent(DBReader.class);
+                    final ReaderFunction<DataTable> function = rowOutput -> {
+                        final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
+                        int counter = 0;
+                        while (rowOutput.hasNext() && counter < cacheNoRows) {
+                            container.addRowToTable(rowOutput.next());
+                            counter++;
+                        }
+                        container.close();
+                        return container.getTable();
+                    };
+                    final DataTypeMappingConfigurationData externalToKnime = getExternalToKnimeTypeMapping();
+                    try {
+                        return reader.read(function, monitor, limitQuery,
+                            externalToKnime.resolve(
+                                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSession.getDBType()),
+                                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+                    } catch (CanceledExecutionException | Error | InvalidSettingsException | IOException
+                            | RuntimeException | SQLException error) {
+                        if (LOGGER.isDebugEnabled()) {
+                            LOGGER.debug("Preview data retrieval: " + error.getMessage(), error);
+                        }
+                        throw error;
+                    }
+                }
+            }.execute();
+            return true;
+        }
+
+        private void removeOutcomeContent() {
+            removeAll();
+            add(m_upperPanel, BorderLayout.NORTH);
+            repaint();
+            validate();
+        }
+
+    }
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDataPortObject.class);
+
+    /**
+     * Database port type.
+     */
+    public static final PortType TYPE = PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class);
+
+    /**
+     * Database type for optional ports.
+     */
+    public static final PortType TYPE_OPTIONAL =
+        PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class, true);
+
     private final DBDataObject m_data;
+
+    private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
 
     /**
      * Constructs a {@link DBDataPortObject}.
@@ -187,133 +447,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
     @Override
     public JComponent[] getViews() {
-        return new JComponent[]{tablePreviewView(), new DBDataSpecificationView(m_data), new DBDataObjectView(m_data),
+        return new JComponent[]{new PreviewPanel(), new DBDataSpecificationView(m_data), new DBDataObjectView(m_data),
             getDBSessionInfoView()};
-    }
-
-    private JPanel tablePreviewView() {
-
-        final JPanel panel = new JPanel(new BorderLayout());
-        @SuppressWarnings("serial")
-        final BufferedDataTableView dataView = new BufferedDataTableView(null) {
-            @Override
-            public String getName() {
-                return "Table Preview";
-            }
-        };
-        final JButton fetchButton = new JButton("Cache no. of rows: ");
-        final JPanel upperPanel = new JPanel(new FlowLayout());
-        final JTextField cacheRows = new JTextField("100");
-        cacheRows.setMinimumSize(new Dimension(50, 20));
-        cacheRows.setPreferredSize(new Dimension(50, 20));
-        upperPanel.add(fetchButton);
-        upperPanel.add(cacheRows);
-        panel.setName(dataView.getName());
-        panel.add(upperPanel, BorderLayout.NORTH);
-        panel.add(dataView, BorderLayout.CENTER);
-        //store the NodeContext to explicitly set the NodeContext when the fetch rows button is pressed
-        final NodeContext nodeContext = NodeContext.getContext();
-        fetchButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(final ActionEvent e) {
-                //explicitly set the NodeContext to get the current workflow user that is used in Kerberos secured
-                //db connection
-                NodeContext.pushContext(nodeContext);
-                try {
-                    loadTablePreview(panel, upperPanel, cacheRows);
-                } finally {
-                    //remove the previously set NodeContext
-                    NodeContext.removeLastContext();
-                }
-            }
-        });
-
-        return panel;
-    }
-
-    private void loadTablePreview(final JComponent panel, final JPanel upperPanel, final JTextField cacheRows) {
-        final AtomicInteger value = new AtomicInteger(100);
-        try {
-            final int v = Integer.parseInt(cacheRows.getText().trim());
-            value.set(v);
-        } catch (NumberFormatException nfe) {
-            cacheRows.setText(Integer.toString(value.get()));
-        }
-        panel.removeAll();
-        panel.add(new JLabel("Fetching " + value.get() + " rows from database..."), BorderLayout.NORTH);
-        panel.repaint();
-        panel.revalidate();
-        new SwingWorkerWithContext<DataTable, Void>() {
-            @Override
-            protected DataTable doInBackgroundWithContext() throws Exception {
-                return getDataTable(value.get());
-            }
-
-            @Override
-            protected void doneWithContext() {
-                DataTable dt = null;
-                String errorMessage = null;
-                try {
-                    dt = super.get();
-                } catch (InterruptedException | ExecutionException e) {
-                    errorMessage = "Error during fetching data from database, reason: " + e.getMessage();
-                    LOGGER.warn(errorMessage, e);
-                }
-
-                panel.removeAll();
-
-                if (errorMessage != null) {
-                    final JTextArea textArea = new JTextArea(errorMessage);
-                    textArea.setLineWrap(true);
-                    textArea.setEnabled(false);
-                    textArea.setDisabledTextColor(Color.RED);
-                    textArea.setOpaque(false);
-                    panel.add(upperPanel, BorderLayout.NORTH);
-                    panel.add(textArea, BorderLayout.CENTER);
-                } else {
-                    final BufferedDataTableView dataView = new BufferedDataTableView(dt) {
-                        private static final long serialVersionUID = -5277482218273475032L;
-
-                        @Override
-                        public String getName() {
-                            return "Table Preview";
-                        }
-                    };
-                    dataView.setName("Table Preview");
-                    panel.add(upperPanel, BorderLayout.NORTH);
-                    panel.add(dataView, BorderLayout.CENTER);
-                    panel.setName(dataView.getName());
-                }
-
-                panel.repaint();
-                panel.revalidate();
-            }
-        }.execute();
-    }
-
-    private DataTable getDataTable(final int cacheNoRows)
-        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        final DBSession dbSession = getDBSession();
-        final DBReader reader = dbSession.getAgent(DBReader.class);
-        final ReaderFunction<DataTable> function = rowOutput -> {
-            final DataContainer container = new DataContainer(rowOutput.getKNIMETableSpec());
-
-            int counter = 0;
-            while (rowOutput.hasNext() && counter < cacheNoRows) {
-                container.addRowToTable(rowOutput.next());
-                counter++;
-            }
-            container.close();
-
-            return container.getTable();
-        };
-
-        final DataTypeMappingConfigurationData externalToKnime = getExternalToKnimeTypeMapping();
-        final SQLQuery limitQuery =
-            dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), cacheNoRows);
-        return reader.read(function, new ExecutionMonitor(), limitQuery,
-            externalToKnime.resolve(DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSession.getDBType()),
-                DataTypeMappingDirection.EXTERNAL_TO_KNIME));
     }
 
 }

@@ -156,8 +156,6 @@ public class DBViewPreviewPanel extends JPanel {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBViewPreviewPanel.class);
 
-    private final PreviewQueryProvider m_queryStringProvider;
-
     private static JLabel setBoldFont(final JLabel label) {
         final Font originalFont = label.getFont();
         label.setFont(originalFont.deriveFont(originalFont.getStyle() | Font.BOLD));
@@ -179,7 +177,7 @@ public class DBViewPreviewPanel extends JPanel {
         return textArea;
     }
 
-    private final JButton m_evalButton;
+    private final JButton m_evalButton = new JButton(BUTTON_TEXT_EVALUATE);
 
     private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
 
@@ -190,6 +188,8 @@ public class DBViewPreviewPanel extends JPanel {
     private boolean m_open = false;
 
     private final JPanel m_outcomePanel;
+
+    private final PreviewQueryProvider m_queryStringProvider;
 
     private final JLabel m_progressLabel;
 
@@ -224,7 +224,6 @@ public class DBViewPreviewPanel extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
         m_queryStringProvider = previewQueryProvider;
         m_progressLabel = new JLabel(LABEL_PREVIEW);
-        m_evalButton = new JButton(BUTTON_TEXT_EVALUATE);
         m_titlePanel = createTitlePanel();
         add(m_titlePanel);
         m_outcomePanel = createOutcomePanel();
@@ -511,6 +510,7 @@ public class DBViewPreviewPanel extends JPanel {
         final JPanel outcomePanel = m_outcomePanel;
         outcomePanel.removeAll();
         outcomePanel.repaint();
+        outcomePanel.validate();
     }
 
 }

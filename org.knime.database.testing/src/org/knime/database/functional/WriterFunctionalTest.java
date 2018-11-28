@@ -1,6 +1,7 @@
 package org.knime.database.functional;
 
 import static org.knime.database.TestResources.DB_WRITER_NO_CAT_CSV_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -74,7 +75,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+            final DBColumn userIdColumn = new DBColumn("userid", getIntegerFor(session), false);
             final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
             final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 
@@ -185,7 +186,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     private void createTableAndInsertData(final CloseableDBSession session, final ExecutionMonitor executionMonitor,
         final DefaultDBTable table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException, ExecutionException {
-        final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+        final DBColumn userIdColumn = new DBColumn("userid", getIntegerFor(session), false);
         final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
         final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
 

@@ -18,6 +18,8 @@
 
 package org.knime.database.functional;
 
+import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
+
 import java.sql.Connection;
 import java.sql.Statement;
 
@@ -67,7 +69,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
-                stmt.execute("CREATE TABLE users (userid INTEGER )");
+                stmt.execute("CREATE TABLE users (userid " + getIntegerFor(session) + " )");
                 stmt.execute("INSERT INTO users VALUES(1)");
             }
 
@@ -97,7 +99,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
 
-                stmt.execute("CREATE TABLE " + dialect.delimit("users") + " (userid INTEGER )");
+                stmt.execute("CREATE TABLE " + dialect.delimit("users") + " (userid " + getIntegerFor(session) + " )");
                 stmt.execute("INSERT INTO " + dialect.delimit("users") + " VALUES(1)");
             }
 
@@ -125,7 +127,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
 
-                stmt.execute("CREATE TABLE " + dialect.delimit("USers") + " (userid INTEGER )");
+                stmt.execute("CREATE TABLE " + dialect.delimit("USers") + " (userid " + getIntegerFor(session) + ")");
                 stmt.execute("INSERT INTO " + dialect.delimit("USers") + " VALUES(1)");
             }
 

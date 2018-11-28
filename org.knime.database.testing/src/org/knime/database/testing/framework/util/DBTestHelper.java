@@ -34,14 +34,16 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
- * Utility class to provide routine database testin goperations like creating table and inserting test data.
+ * Utilities to support database testing by providing basic operations like database table creation and inserting test
+ * data into database.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public final class DBTestHelper {
 
@@ -52,6 +54,16 @@ public final class DBTestHelper {
 
     private DBTestHelper() {
         throw new UnsupportedOperationException();
+    }
+
+    /**
+     * Gets string representation of INTEGER SQL Type by the given session.
+     * 
+     * @param session the {@link DBSession} object
+     * @return the INTEGER SQL type as {@link String}
+     */
+    public static String getIntegerFor(final DBSession session) {
+        return MSAccess.DB_TYPE.equals(session.getDBType()) ? "LONG" : "INTEGER";
     }
 
     /**

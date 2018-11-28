@@ -109,12 +109,14 @@ public final class MSAccessTypeMappingService
         defaultProductionMap.put(JDBCType.VARCHAR, StringCell.TYPE);
         defaultProductionMap.put(JDBCType.BOOLEAN, BooleanCell.TYPE);
         defaultProductionMap.put(JDBCType.SMALLINT, IntCell.TYPE);
+        defaultProductionMap.put(JDBCType.INTEGER, IntCell.TYPE);
         defaultProductionMap.put(JDBCType.DOUBLE, DoubleCell.TYPE);
         defaultProductionMap.put(JDBCType.BIGINT, LongCell.TYPE);
         defaultProductionMap.put(JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
         setDefaultProductionPathsFrom(defaultProductionMap);
 
         // SQL type to database column type mapping
+        addColumnType(JDBCType.INTEGER, "long");
         addColumnType(JDBCType.TIMESTAMP, "datetime");
     }
 

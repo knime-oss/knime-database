@@ -21,6 +21,7 @@ package org.knime.database.agent.binning;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.knime.database.TestResources.GENERAL_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -425,9 +426,9 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
     private static void createTable(final DBSession session, final ExecutionMonitor executionMonitor,
         final DefaultDBTable table) throws CanceledExecutionException, SQLException {
 
-        final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);
+        final DBColumn userIdColumn = new DBColumn("userid", getIntegerFor(session), false);
         final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
-        final DBColumn ageColumn = new DBColumn("age", "INTEGER", false);
+        final DBColumn ageColumn = new DBColumn("age", getIntegerFor(session), false);
         final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn, ageColumn};
 
         final CreateTableParameters tableParameters =

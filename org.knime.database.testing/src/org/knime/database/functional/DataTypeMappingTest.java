@@ -195,7 +195,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(1, 2));
+            Assert.assertThat(values, CoreMatchers.hasItems(-1, 33_000));
         }
     }
 
@@ -216,7 +216,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(5987L, 147811L));
+            Assert.assertThat(values, CoreMatchers.hasItems(-5987L, 2_200_000_000L));
         }
     }
 
@@ -237,7 +237,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(1.0, 2.5));
+            Assert.assertThat(values, CoreMatchers.hasItems(-1.0, 2.123E+40));
         }
     }
 

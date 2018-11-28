@@ -21,6 +21,7 @@ package org.knime.database.agent.metadata;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assume.assumeThat;
+import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -302,7 +303,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
         final DefaultDBTable table = new DefaultDBTable(tableName);
 
         final DBColumn[] columns =
-            {new DBColumn("userid", "Integer", true), new DBColumn("username", "VARCHAR(20)", true)};
+            {new DBColumn("userid", getIntegerFor(session), true), new DBColumn("username", "VARCHAR(20)", true)};
 
         DBTestHelper.createTable(session, table, columns);
 

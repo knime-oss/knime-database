@@ -496,7 +496,7 @@ public class DataTypeMappingConfiguration<X> {
         createMissingInputMappingMessage(final Map<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> columns) {
         final boolean plural = requireNonNull(columns, "columns").size() > 1;
         final StringBuilder buffer =
-            new StringBuilder("Input data type mapping").append(plural ? "s are" : " is").append(" missing for column");
+            new StringBuilder("Type mapping").append(plural ? "s are" : " is").append(" missing for column");
         if (plural) {
             buffer.append('s');
         }
@@ -879,7 +879,7 @@ public class DataTypeMappingConfiguration<X> {
 
     private String createMissingOutputMappingMessage(final Map<ExternalDataColumnSpec<X>, Rule> columns) {
         final boolean plural = requireNonNull(columns, "columns").size() > 1;
-        final StringBuilder buffer = new StringBuilder("Output data type mapping").append(plural ? "s are" : " is")
+        final StringBuilder buffer = new StringBuilder("Type mapping").append(plural ? "s are" : " is")
             .append(" missing for column");
         if (plural) {
             buffer.append('s');

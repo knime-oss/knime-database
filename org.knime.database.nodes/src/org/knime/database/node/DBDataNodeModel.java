@@ -102,11 +102,16 @@ public abstract class DBDataNodeModel extends DBNodeModel {
 
     protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
         final DBSession session = portSpec.getDBSession();
+
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+
+        final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
+
         final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(portSpec,
-            () -> createDataObject(new ConfigureExecutionMonitor(session), session, portSpec.getData(), portSpec
-                .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
+            () -> createDataObject(exec, session, portSpec.getData(), portSpec.getExternalToKnimeTypeMapping()
+                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)),
+            exec);
 
         m_dataObject = newPortSpec == null ? null : newPortSpec.getData();
 

@@ -49,12 +49,15 @@
 package org.knime.database.port;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.Objects;
 
 import javax.swing.JComponent;
 
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
@@ -64,6 +67,7 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -78,20 +82,23 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  */
 public final class DBDataPortObjectSpec extends AbstractDBPortObject implements PortObjectSpec {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDataPortObjectSpec.class);
+
     /**
      * Creates a data port object specification.
      *
      * @param portObject the {@link DBPortObject} object to copy all fields except data
      * @param dataSupplier the data object supplier
+     * @param exec the {@link ConfigureExecutionMonitor} object
      * @return the {@link DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if settings are invalid
      */
-    public static DBDataPortObjectSpec create(final DBPortObject portObject, final DBDataObjectSupplier dataSupplier)
-        throws InvalidSettingsException {
+    public static DBDataPortObjectSpec create(final DBPortObject portObject, final DBDataObjectSupplier dataSupplier,
+        final ConfigureExecutionMonitor exec) throws InvalidSettingsException {
         Objects.requireNonNull(portObject, "portObject");
 
         return create(portObject.getSessionID(), portObject.getKnimeToExternalTypeMapping(),
-            portObject.getExternalToKnimeTypeMapping(), dataSupplier);
+            portObject.getExternalToKnimeTypeMapping(), dataSupplier, exec);
     }
 
     /**
@@ -101,12 +108,15 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param dataSupplier the data object supplier
+     * @param exec the {@link ConfigureExecutionMonitor} object, can be {@code null} when cancellation can be ignored.
      * @return the {@link DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if settings are invalid
      */
     public static DBDataPortObjectSpec create(final DBSessionID sessionID,
         final DataTypeMappingConfigurationData knimeToExternal, final DataTypeMappingConfigurationData externalToKnime,
-        final DBDataObjectSupplier dataSupplier) throws InvalidSettingsException {
+        final DBDataObjectSupplier dataSupplier, final ConfigureExecutionMonitor exec) throws InvalidSettingsException {
+
+        Objects.requireNonNull(sessionID, "sessionID");
         Objects.requireNonNull(dataSupplier, "dataSupplier");
 
         final DBSession session = DBSessionCache.getInstance().find(sessionID);
@@ -117,10 +127,21 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
                 if (data != null) {
                     return new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
                 }
+            } catch (CanceledExecutionException | SQLException e) {
+                if (exec == null || (e instanceof SQLException && !exec.isCanceled())) {
+                    throw new InvalidSettingsException(e);
+                }
+                LOGGER.warn(e.getMessage());
+                // ignore
+                // Call to configure() should not fail but simply should behave like don't fetch metadata in configure.
             } catch (InvalidSettingsException e) {
                 throw e;
             } catch (Exception e) {
                 throw new InvalidSettingsException(e);
+            } finally {
+                if (exec != null) {
+                    exec.removeTimeout();
+                }
             }
         }
         return null;

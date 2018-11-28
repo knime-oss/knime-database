@@ -129,7 +129,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
         }
 
         /**
-         * Removes timeout from a monitor.
+         * Stops tracking of a timeout condition.
          */
         public void removeTimeout() {
             synchronized (m_canceler) {
@@ -172,7 +172,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
     }
 
     /**
-     * Removes timeout from a monitor.
+     * Stops tracking of a timeout condition.
      */
     public void removeTimeout() {
         m_progressMonitor.removeTimeout();

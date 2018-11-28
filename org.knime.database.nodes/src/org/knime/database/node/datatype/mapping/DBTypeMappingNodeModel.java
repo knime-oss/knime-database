@@ -108,7 +108,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
 
         return new PortObjectSpec[]{
             DBDataPortObjectSpec.create(session.getID(), dbPortSpec.getKnimeToExternalTypeMapping(),
-                DataTypeMappingConfigurationData.from(outputConfiguration), () -> newDBDataObject)};
+                DataTypeMappingConfigurationData.from(outputConfiguration), () -> newDBDataObject, null)};
     }
 
     @Override
@@ -131,11 +131,10 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
     private static DBDataObject applyMappingToInputData(final DBDataPortObjectSpec dbPortSpec,
         final DataTypeMappingConfiguration<SQLType> outputConfiguration) throws InvalidSettingsException {
         final DBDataObject dataObject = dbPortSpec.getData();
-        final DataTableSpec newKNIMEspec = DBMetaDataHelper.createKNIMETableSpec(dataObject.getDBTableSpec(),
+        final DataTableSpec newKnimeSpec = DBMetaDataHelper.createKNIMETableSpec(dataObject.getDBTableSpec(),
             outputConfiguration.getProductionPathsFor(dataObject.getDBTableSpec().toExternalDataTableSpec()));
-        final DBDataObject newDBDataObject =
-            new DBDataObject(dataObject.getQuery(), newKNIMEspec, dataObject.getDBTableSpec());
-        return newDBDataObject;
+
+        return new DBDataObject(dataObject.getQuery(), newKnimeSpec, dataObject.getDBTableSpec());
     }
 
     @Override

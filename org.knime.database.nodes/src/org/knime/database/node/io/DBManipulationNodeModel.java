@@ -204,10 +204,12 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final DataTypeMappingConfiguration<SQLType> externalToKnime = sessionSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
+        final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
+
         m_dataPortOutputSpec =
             DBDataPortObjectSpec.create(session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
                 DataTypeMappingConfigurationData.from(externalToKnime),
-                () -> createDbDataObject(new ConfigureExecutionMonitor(session), session, externalToKnime));
+                () -> createDbDataObject(exec, session, externalToKnime), exec);
 
         return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }

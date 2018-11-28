@@ -254,26 +254,31 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
         DataTableSpec outputTableSpec = null;
         if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
+            final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
             try {
-
                 if (m_sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
                     m_sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
                 }
-
                 final Pair<SQLQuery, List<String>> parsingResult =
                     m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
                 m_dataColumns = parsingResult.getSecond();
                 final SQLQuery query = parsingResult.getFirst();
 
-                m_outputConfig =
-                    createOutputConfig(new ConfigureExecutionMonitor(session), dbPortSpec, tableSpec, query);
+                m_outputConfig = createOutputConfig(exec, dbPortSpec, tableSpec, query);
 
                 outputTableSpec = m_outputConfig.getOutputDataSpec();
-            } catch (SQLException e) {
-                throw new InvalidSettingsException(
-                    "Cannot retrieve an output data specification. Caused by " + e.getMessage(), e);
+            } catch (CanceledExecutionException | SQLException e) {
+                if (e instanceof SQLException && !exec.isCanceled()) {
+                    throw new InvalidSettingsException(
+                        "Cannot retrieve an output data specification. Caused by " + e.getMessage(), e);
+                }
+                LOGGER.warn(e.getMessage());
+                // ignore
+                // Call to configure() should not fail but simply should behave like don't fetch metadata in configure.
             } catch (Exception e) {
                 throw new InvalidSettingsException(e.getMessage());
+            } finally {
+                exec.removeTimeout();
             }
         }
 
@@ -282,10 +287,10 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return new DataTableSpec[]{outputTableSpec, m_outputErrorSpec};
     }
 
-    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final DBPortObject dbPortObjet,
+    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final DBPortObject dbPortObject,
         final DataTableSpec paramsSpec, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final DBSession session = dbPortObjet.getDBSession();
+        final DBSession session = dbPortObject.getDBSession();
 
         final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
             m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
@@ -294,11 +299,11 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObjet.getKnimeToExternalTypeMapping()
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortObject.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
             .with(m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
 
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObjet.getExternalToKnimeTypeMapping()
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortObject.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
             .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 

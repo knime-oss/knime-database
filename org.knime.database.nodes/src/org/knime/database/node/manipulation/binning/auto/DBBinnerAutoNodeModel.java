@@ -55,6 +55,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
@@ -88,6 +89,8 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  */
 public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBBinnerAutoNodeModel.class);
+
     private final AutoBinnerLearnSettings m_settings;
 
     /**
@@ -117,19 +120,24 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
             m_settings.getFilterConfiguration().applyTo(data.getKNIMETableSpec()).getIncludes().length > 1;
         validateSupportsCase(session, multipleColumns);
 
-        final ExecutionMonitor exec = new ConfigureExecutionMonitor(session);
+        final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
         PMMLPortObjectSpec ppmlSpec = null;
         final PMMLPortObject pmmlPortObject;
         try {
             pmmlPortObject = createPMMLPortObject(exec, session, data, externalToKnime);
             ppmlSpec = pmmlPortObject.getSpec();
-        } catch (CanceledExecutionException | IOException e) {
+        } catch (CanceledExecutionException e) {
+            //Call to configure() should not fail but simply should behave like don't fetch metadata in configure.
+            LOGGER.warn(e.getMessage());
+
+            return new PortObjectSpec[]{null, ppmlSpec};
+        } catch (IOException e) {
             throw new InvalidSettingsException(e);
         }
 
         final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(dbPortSpec,
-            () -> createDBDataObject(exec, session, data, pmmlPortObject, externalToKnime));
+            () -> createDBDataObject(exec, session, data, pmmlPortObject, externalToKnime), exec);
 
         return new PortObjectSpec[]{newDataSpec, ppmlSpec};
     }

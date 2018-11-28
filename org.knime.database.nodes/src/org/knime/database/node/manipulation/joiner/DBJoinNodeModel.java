@@ -123,9 +123,10 @@ final class DBJoinNodeModel extends DBNodeModel {
 
         final DBSession session = leftPortObjectSpec.getDBSession();
 
+        final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
+
         return new PortObjectSpec[]{DBDataPortObjectSpec.create(leftPortObjectSpec,
-            () -> createDataObject(new ConfigureExecutionMonitor(session), session, leftPortObjectSpec,
-                rightPortObjectSpec))};
+            () -> createDataObject(exec, session, leftPortObjectSpec, rightPortObjectSpec), exec)};
     }
 
     private void validateJoinColumns(final DataTableSpec leftSpec, final DataTableSpec rightSpec)

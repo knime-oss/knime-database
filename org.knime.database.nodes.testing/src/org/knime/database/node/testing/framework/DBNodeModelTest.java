@@ -101,7 +101,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
         throws InvalidSettingsException {
 
         return DBDataPortObjectSpec.create(getSessionID(), KNIME_TO_EXTERNAL_MAPPING_DATA,
-            EXTERNAL_TO_KNIME_MAPPING_DATA, () -> dataObject);
+            EXTERNAL_TO_KNIME_MAPPING_DATA, () -> dataObject, null);
     }
 
     /**

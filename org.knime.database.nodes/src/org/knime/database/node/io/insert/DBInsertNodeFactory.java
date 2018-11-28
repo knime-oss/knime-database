@@ -67,8 +67,11 @@ public class DBInsertNodeFactory extends NodeFactory<DBInsertNodeModel> {
 
     private static final boolean CONTAINS_WHERE_COLUMNS = false;
 
-    private DBManipulationConfig createConfig() {
-        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
+    private static final boolean ENABLE_SET_COLUMNS_ENFORCE_INCLUSION = false;
+
+    private static DBManipulationConfig createConfig() {
+        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS,
+            ENABLE_SET_COLUMNS_ENFORCE_INCLUSION);
     }
 
     @Override

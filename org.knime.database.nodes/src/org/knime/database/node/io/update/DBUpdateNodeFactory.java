@@ -64,7 +64,7 @@ public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
 
     private static final boolean CONTAINS_WHERE_COLUMNS = true;
 
-    private DBManipulationConfig createConfig() {
+    private static DBManipulationConfig createConfig() {
         return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 

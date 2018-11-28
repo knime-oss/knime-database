@@ -97,6 +97,18 @@ public class DBManipulationConfig implements DBNodeConfig {
      * @param allowWhereColumns {@code true} if node contains where columns
      */
     public DBManipulationConfig(final boolean allowSetColumns, final boolean allowWhereColumns) {
+        this(allowSetColumns, allowWhereColumns, true);
+    }
+
+    /**
+     * Constructor for DBManipulationConfig.
+     *
+     * @param allowSetColumns {@code true} if node contains set columns
+     * @param allowWhereColumns {@code true} if node contains where columns
+     * @param enableSetColumnsEnforceInclusion {@code true} if set columns component need to enforce inclusion
+     */
+    public DBManipulationConfig(final boolean allowSetColumns, final boolean allowWhereColumns,
+        final boolean enableSetColumnsEnforceInclusion) {
         super();
         m_setColumnsAllowed = allowSetColumns;
         m_whereColumnsAllowed = allowWhereColumns;
@@ -104,7 +116,7 @@ public class DBManipulationConfig implements DBNodeConfig {
         if (allowWhereColumns) {
             setEnforceInclusion(m_whereColumns);
         }
-        if (allowSetColumns) {
+        if (allowSetColumns && enableSetColumnsEnforceInclusion) {
             setEnforceInclusion(m_setColumns);
         }
     }

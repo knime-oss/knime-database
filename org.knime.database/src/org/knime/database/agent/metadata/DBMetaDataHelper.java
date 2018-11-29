@@ -73,6 +73,7 @@ public final class DBMetaDataHelper {
     private static final Map<String, SQLType> COLUMN_TYPE_MAPPER = new HashMap<>();
     static {
         // SQLite
+        COLUMN_TYPE_MAPPER.put("TIME", JDBCType.TIME);
         COLUMN_TYPE_MAPPER.put("TIMESTAMP WITH TIME ZONE", JDBCType.TIMESTAMP_WITH_TIMEZONE);
         // Oracle
         COLUMN_TYPE_MAPPER.put("DATE", JDBCType.DATE);
@@ -132,11 +133,8 @@ public final class DBMetaDataHelper {
             final String typeName = metaData.getColumnTypeName(dbColIdx);
 
             final SQLType columnType;
-            if (isSQLite(metaData)) {
-                columnType = COLUMN_TYPE_MAPPER.containsKey(typeName) ? COLUMN_TYPE_MAPPER.get(typeName)
-                    : JDBCType.valueOf(typeName);
+            if (isSQLite(metaData) || isOracle(metaData)) {
 
-            } else if (isOracle(metaData)) {
                 columnType = COLUMN_TYPE_MAPPER.containsKey(typeName) ? COLUMN_TYPE_MAPPER.get(typeName)
                     : JDBCType.valueOf(metaData.getColumnType(dbColIdx));
             } else {

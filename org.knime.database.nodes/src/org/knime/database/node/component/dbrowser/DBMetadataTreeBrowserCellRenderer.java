@@ -50,7 +50,8 @@ package org.knime.database.node.component.dbrowser;
 
 import java.awt.Component;
 import java.sql.SQLType;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
@@ -61,18 +62,27 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataType;
+import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.DBView;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
+import org.knime.datatype.mapping.ExternalDataColumnSpec;
+import org.knime.datatype.mapping.ExternalDataTableSpec;
 
 /**
+ * Tree Cell renderer for metadata browser component.
  *
  * @author Mor_Kalla
  */
 public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBMetadataTreeBrowserCellRenderer.class);
 
     private static final long serialVersionUID = 2873103713192152036L;
 
@@ -87,18 +97,24 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
 
     private SelectedElementFilter m_selectedElementFilter;
 
-    private final Map<SQLType, DataType> m_dataTypeMapping;
+    private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
     /**
      * Constructor for class DBMetadataTreeBrowserCellRenderer.
      *
-     * @param selectedElementFilter
-     * @param dataTypeMapping
+     * @param selectedElementFilter the {@link SelectedElementFilter} for the component
      */
-    public DBMetadataTreeBrowserCellRenderer(final SelectedElementFilter selectedElementFilter,
-        final Map<SQLType, DataType> dataTypeMapping) {
+    public DBMetadataTreeBrowserCellRenderer(final SelectedElementFilter selectedElementFilter) {
         m_selectedElementFilter = selectedElementFilter;
-        m_dataTypeMapping = dataTypeMapping;
+    }
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     */
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_externalToKnimeSupplier = externalToKnimeSupplier;
     }
 
     @Override
@@ -144,8 +160,30 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
             } else if (nodeObject instanceof DBView) {
                 nodeIcon = ICON_VIEW;
             } else if (nodeObject instanceof DBColumn) {
+                final String columnName = ((DBColumn)nodeObject).getName();
                 final SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
-                final DataType dataType = m_dataTypeMapping.getOrDefault(sqlType, DataType.getType(DataCell.class));
+
+                final ExternalDataColumnSpec<SQLType> columnSpec =
+                    new ExternalDataColumnSpec<SQLType>(columnName, sqlType);
+
+                final List<ExternalDataColumnSpec<SQLType>> columnSpecs = new ArrayList<>(1);
+                columnSpecs.add(columnSpec);
+
+                final ExternalDataTableSpec<SQLType> dataTableSpec = new ExternalDataTableSpec<>(columnSpecs);
+
+                DataType dataType = DataType.getType(DataCell.class);
+                if (m_externalToKnimeSupplier != null) {
+                    try {
+                        final ProductionPath[] productionPath =
+                            m_externalToKnimeSupplier.get().getProductionPathsFor(dataTableSpec);
+                        if (productionPath != null && productionPath.length > 0) {
+                            dataType = productionPath[0].getConverterFactory().getDestinationType();
+                        }
+                    } catch (InvalidSettingsException e) {
+                        LOGGER.warn(e.getMessage(), e);
+                    }
+                }
+
                 tooltip = sqlType.getName();
                 if (dataType != null) {
                     nodeIcon = dataType.getIcon();

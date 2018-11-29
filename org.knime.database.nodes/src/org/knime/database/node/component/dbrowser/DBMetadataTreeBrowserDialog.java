@@ -63,6 +63,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 
 /**
  * The dialog window for the metadata tree browser.
@@ -135,6 +136,15 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     public void reinitDialog() {
         m_panel.updateFetchTimeInformation();
         m_panel.updateTreeFilter(m_searchFilterPanel.getSearchFilter());
+    }
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     */
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_panel.setDataTypeMapping(externalToKnimeSupplier);
     }
 
     private JPanel createControlButtonPanel() {

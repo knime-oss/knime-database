@@ -50,6 +50,7 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.sql.SQLType;
 
 import javax.swing.JPanel;
 import javax.swing.border.Border;
@@ -65,12 +66,17 @@ import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorPanel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
-import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.node.util.DBNodeDialogHelper;
+import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Dialog pane of the database connection writer.
@@ -93,16 +99,11 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
 
     private final DBTableSelectorPanel m_tableSelectPanel;
 
-    private PortObjectSpec m_spec;
-
     /**
      * CConstructor for {@link DBConnectionTableWriterNodeDialog}.
      */
     DBConnectionTableWriterNodeDialog() {
         m_tableSelectModel = DBConnectionTableWriterNodeModel.createSettingsModelDBMetadata();
-        m_tableSelectModel.addChangeListener(event -> {
-            updateComponent();
-        });
 
         m_tableSelectPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
             "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter());
@@ -158,28 +159,37 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException("Unable to load table selection.", e);
         }
-        //Mimicking the behavior of the DialogComponent class.
-        m_spec = specs[0];
-        updateComponent();
-    }
 
-    @Override
-    public boolean closeOnESC() {
-        return false;
-    }
+        final DBDataPortObjectSpec dataSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
 
-    private void updateComponent() {
-        if (m_spec instanceof DBSessionPortObjectSpec) {
-            final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)m_spec;
-            final DBSession session = dbSpec.getDBSession();
+        if (dataSpec != null) {
+            final DBSession session = dataSpec.getDBSession();
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
             m_tableSelectPanel.updateMetadataReader(metadataReader);
+
+            final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+            final DataTypeMappingConfiguration<SQLType> externalToKnime;
+            try {
+                externalToKnime = dataSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+            } catch (InvalidSettingsException e) {
+                throw new NotConfigurableException(e.getMessage(), e);
+            }
+            m_tableSelectPanel.setDataTypeMapping(() -> externalToKnime);
+
         } else {
             m_tableSelectPanel.updateMetadataReader(null);
         }
         m_tableSelectPanel.setSchema(m_tableSelectModel.getSchema());
         m_tableSelectPanel.setTable(m_tableSelectModel.getTable());
         m_tableSelectPanel.updateUI();
+
+    }
+
+    @Override
+    public boolean closeOnESC() {
+        return false;
     }
 
 }

@@ -68,6 +68,7 @@ import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 
 /**
  * Panel for the DB table selector.
@@ -91,6 +92,8 @@ public class DBTableSelectorPanel extends JPanel {
     private DBMetadataTreeBrowserDialog m_dialog = null;
 
     private boolean m_metadataProviderUpdated = false;
+
+    private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
     /**
      * Constructor for the table selector panel
@@ -162,6 +165,7 @@ public class DBTableSelectorPanel extends JPanel {
                 }
             });
 
+            m_dialog.setDataTypeMapping(m_externalToKnimeSupplier);
             m_metadataProviderUpdated = false;
         } else {
             m_dialog.reinitDialog();
@@ -175,6 +179,18 @@ public class DBTableSelectorPanel extends JPanel {
             final DBSchemaObject selObject = (DBSchemaObject)selectedObject;
             m_schemaField.setText(selObject.getSchemaName());
             m_tableField.setText(selObject.getName());
+        }
+    }
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     */
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_externalToKnimeSupplier = externalToKnimeSupplier;
+        if (m_dialog != null) {
+            m_dialog.setDataTypeMapping(externalToKnimeSupplier);
         }
     }
 

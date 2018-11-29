@@ -167,6 +167,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
+    private final DBMetadataTreeBrowserCellRenderer m_cellRenderer;
+
     /**
      * Create a DB object for the labels in the tree, e.g the nodes called "SCHEMA", "TABLE", etc.
      *
@@ -207,6 +209,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         m_selectedElementFilter = Objects.requireNonNull(selectedElementFilter, "selectedElementFilter");
         m_selectionHandler = Objects.requireNonNull(selectionHandler, "selectionHandler");
         m_metadataReader = metadataReader;
+
+        m_cellRenderer = new DBMetadataTreeBrowserCellRenderer(m_selectedElementFilter);
 
         m_tree = createTree();
 
@@ -253,7 +257,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         tree.setRootVisible(false);
         tree.setToggleClickCount(0);
         tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
-        tree.setCellRenderer(new DBMetadataTreeBrowserCellRenderer(m_selectedElementFilter, m_dataTypeMapping));
+        tree.setCellRenderer(m_cellRenderer);
 
         tree.addMouseListener(
             new DoubleOrSingleClickMouseAdapter(this::isOverNode, this::doubleClick, this::singleClick));
@@ -576,7 +580,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     /**
-     * cancel metadata fetching
+     * Cancels metadata fetching.
      */
     public void cancelWorkers() {
         if (m_refreshWorker != null) {
@@ -648,6 +652,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     @Override
     public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
         m_externalToKnimeSupplier = externalToKnimeSupplier;
+        m_cellRenderer.setDataTypeMapping(externalToKnimeSupplier);
     }
 
     /**

@@ -156,7 +156,7 @@ public abstract class DBConnectionManagerAttributes {
 
     private static final boolean DEFAULT_METADATA_IN_CONFIGURE_ENABLED = true;
 
-    private static final int DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT = 5;
+    private static final int DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT = 3;
 
     private static final int MINIMUM_METADATA_IN_CONFIGURE_TIMEOUT = 1;
 

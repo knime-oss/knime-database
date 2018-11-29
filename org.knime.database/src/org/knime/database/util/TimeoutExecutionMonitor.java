@@ -67,13 +67,13 @@ import org.knime.core.node.ExecutionMonitor;
  */
 public class TimeoutExecutionMonitor extends ExecutionMonitor {
 
-    private static final int SIZE_SCHEDULED_THREAD_POOL_CORE = 4;
+    private static final int SIZE_SCHEDULED_THREAD_POOL_CORE = 1;
 
     private static final ScheduledExecutorService CANCELER_EXECUTOR =
         Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE, new CancelerThreadFactory());
 
     private static class CancelerThreadFactory implements ThreadFactory {
-        private static final ThreadGroup THREAD_GROUP = new ThreadGroup("Cancellation by Timeout");
+        private static final ThreadGroup THREAD_GROUP = new ThreadGroup("KNIME DB Timeout");
 
         private final AtomicInteger m_threadNumber = new AtomicInteger(1);
 
@@ -84,7 +84,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
         @Override
         public Thread newThread(final Runnable r) {
             final Thread thread =
-                new Thread(THREAD_GROUP, r, "Cancellation-by-Timeout-" + m_threadNumber.getAndIncrement(), 0);
+                new Thread(THREAD_GROUP, r, "KNIME-DB-Timeout-Canceler-" + m_threadNumber.getAndIncrement(), 0);
             thread.setDaemon(true);
             thread.setPriority(Thread.NORM_PRIORITY);
             return thread;
@@ -132,9 +132,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
          * Stops tracking of a timeout condition.
          */
         public void removeTimeout() {
-            synchronized (m_canceler) {
-                m_future.cancel(false);
-            }
+            m_future.cancel(false);
         }
 
     }

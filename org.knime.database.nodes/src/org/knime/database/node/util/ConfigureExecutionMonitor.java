@@ -51,6 +51,7 @@ package org.knime.database.node.util;
 import java.util.Objects;
 
 import org.knime.core.node.NodeModel;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.session.DBSession;
 import org.knime.database.util.TimeoutExecutionMonitor;
@@ -70,11 +71,23 @@ public class ConfigureExecutionMonitor extends TimeoutExecutionMonitor {
      * @param session the {@link DBSession} object
      */
     public ConfigureExecutionMonitor(final DBSession session) {
-
         super(
             Objects.requireNonNull(session, "session").getAttributeValues()
                 .get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT) * MILLISECONDS_IN_SECOND,
-            "Configure() method running time exceeded a limit and execution was aborted.");
+            getTimeoutMessage(session));
+    }
+
+    private static String getTimeoutMessage(final DBSession session) {
+        final Attribute<Integer> timeoutAttribute =
+                DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT;
+        final Integer timeout = Objects.requireNonNull(session, "session").getAttributeValues()
+                .get(timeoutAttribute);
+        final StringBuilder buf = new StringBuilder();
+        buf.append("Node configuration was aborted after " + timeout + " seconds.");
+        buf.append(" To change the timeout parameter '");
+        buf.append(timeoutAttribute.getLabel());
+        buf.append("' go to the 'Advanced' tab of the database connector node.");
+        return buf.toString();
     }
 
 }

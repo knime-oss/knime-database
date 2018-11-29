@@ -137,6 +137,7 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
     @Override
     public void onClose() {
         m_sqlEditor.cancelExecutingOperations();
+        m_toolFrame.cancelExecutingOperations();
         super.onClose();
     }
 

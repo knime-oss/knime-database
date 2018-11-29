@@ -163,6 +163,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
     @Override
     public void onClose() {
         m_sqlEditor.cancelExecutingOperations();
+        m_toolFrame.cancelExecutingOperations();
         super.onClose();
     }
 

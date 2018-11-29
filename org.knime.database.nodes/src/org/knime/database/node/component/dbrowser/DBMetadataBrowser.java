@@ -60,6 +60,11 @@ import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfiguratio
 public interface DBMetadataBrowser {
 
     /**
+     * Cancels all operations currently being executed in this tool frame.
+     */
+    void cancelExecutingOperations();
+
+    /**
      * Gets the {@code DBMetadataReader}.
      *
      * @return the instance of {@link DBMetadataReader}

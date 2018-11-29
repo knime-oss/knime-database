@@ -139,6 +139,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
         private final JTextField m_cacheRows;
 
+        private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
+
         private final JButton m_fetchButton = new JButton(BUTTON_TEXT_CACHE_ROWS);
 
         private final JPanel m_upperPanel;
@@ -397,8 +399,6 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
         PortTypeRegistry.getInstance().getPortType(DBDataPortObject.class, true);
 
     private final DBDataObject m_data;
-
-    private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
 
     /**
      * Constructs a {@link DBDataPortObject}.

@@ -52,13 +52,14 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Frame;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
@@ -88,8 +89,6 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
     private final SelectionFilter m_selectionFilter;
 
-    private final ExecutionMonitor m_executionMonitor;
-
     private final DBSearchFilterPanel m_searchFilterPanel;
 
     /**
@@ -100,21 +99,24 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
      * @param label the label for the dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
-     * @param executionMonitor from the node
      */
     public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataReader metadataReader, final String label,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
-        final ExecutionMonitor executionMonitor) {
+        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter) {
         super(frame, MODAL_WINDOW);
         m_selectionFilter = selectionFilter;
 
         setTitle(label);
         setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        m_executionMonitor = executionMonitor;
-
-        m_panel = new DBMetadataTreeBrowserPanel(executionMonitor, metadataReader, selectionFilter,
+        m_panel = new DBMetadataTreeBrowserPanel(metadataReader, selectionFilter,
             selectedElementFilter, selectedObject -> executeOkCommand());
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(final WindowEvent event) {
+                m_panel.cancelExecutingOperations();
+            }
+        });
 
         m_searchFilterPanel = new DBSearchFilterPanel(m_panel, SEARCH_LABEL);
 
@@ -154,7 +156,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         buttonPanel.add(okButton, BorderLayout.EAST);
 
         final JButton cancelButton = new JButton("Cancel");
-        cancelButton.addActionListener(e -> closeDialog());
+        cancelButton.addActionListener(e -> dispose());
         buttonPanel.add(cancelButton, BorderLayout.WEST);
 
         return buttonPanel;
@@ -167,7 +169,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         final DBObject selectedObj = m_panel.getSelectedObject();
         if (selectedObj != null) {
             setSelectedObject(selectedObj);
-            closeDialog();
+            dispose();
         } else {
             JOptionPane.showMessageDialog(m_panel, getSelectionFilter().getErrorMessage(), "Selection not allowed",
                 JOptionPane.ERROR_MESSAGE);
@@ -198,7 +200,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     }
 
     /**
-     *
+     * Switches to the tree UI.
      */
     public void switchToTreeUI() {
         m_panel.switchToTreeUI();
@@ -213,15 +215,6 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
         m_panel.updateSelectedObject(selectedElementFilter);
         m_selectedObject = m_panel.getSelectedObject();
         setVisible(true);
-    }
-
-    /**
-     * To close the dialog
-     */
-    public void closeDialog() {
-        m_executionMonitor.getProgressMonitor().setExecuteCanceled();
-        m_panel.cancelWorkers();
-        dispose();
     }
 
 }

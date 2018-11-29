@@ -129,6 +129,7 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
     @Override
     public void onClose() {
         m_sqlEditor.cancelExecutingOperations();
+        m_toolFrame.cancelExecutingOperations();
         super.onClose();
     }
 

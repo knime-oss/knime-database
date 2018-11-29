@@ -62,7 +62,6 @@ import javax.swing.JPanel;
 import org.fife.ui.autocomplete.Completion;
 import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.ShorthandCompletion;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
@@ -92,8 +91,6 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
     private static final String NO_SEARCH_LABEL = null;
 
-    private static final ExecutionMonitor EXECUTION_MONITOR = new ExecutionMonitor();
-
     private final Runnable m_onMetadataRefresh;
 
     private DBSQLDialect m_dialect;
@@ -111,6 +108,13 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
     public MetadataBrowserFragment(final Consumer<String> onValueSelection, final Runnable onMetadataRefresh) {
         super(onValueSelection);
         m_onMetadataRefresh = onMetadataRefresh;
+    }
+
+    /**
+     * Cancels all operations currently being executed in this metadata browser fragment.
+     */
+    public void cancelExecutingOperations() {
+        m_metadataBrowser.cancelExecutingOperations();
     }
 
     /**
@@ -149,9 +153,9 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
         dbMetadataBrowserLabel.setBorder(EMPTY_BORDER);
         metadataBrowserPanel.add(dbMetadataBrowserLabel, BorderLayout.NORTH);
 
-        final DBMetadataTreeBrowserPanel metadataBrowser = new DBMetadataTreeBrowserPanel(new ExecutionMonitor(), null,
-            new SelectionTableAndColumnFilter(VIEW_ENABLED), new SelectedColumnContainerFilter(),
-            this::onDatabaseObjectSelection);
+        final DBMetadataTreeBrowserPanel metadataBrowser =
+            new DBMetadataTreeBrowserPanel(null, new SelectionTableAndColumnFilter(VIEW_ENABLED),
+                new SelectedColumnContainerFilter(), this::onDatabaseObjectSelection);
 
         m_metadataBrowser = metadataBrowser;
         m_metadataBrowser.registerRefreshListener(m_onMetadataRefresh);
@@ -231,7 +235,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
             completion.setIcon(CompletionType.TABLE.getIcon());
             completions.add(completion);
 
-            addColumns(completionsMap, completionProvider, table.getStoredColumns(EXECUTION_MONITOR), tableName);
+            addColumns(completionsMap, completionProvider, table.getStoredColumns(), tableName);
         }
     }
 
@@ -248,7 +252,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
             completion.setIcon(CompletionType.VIEW.getIcon());
             completions.add(completion);
 
-            addColumns(completionsMap, completionProvider, view.getStoredColumns(EXECUTION_MONITOR), viewName);
+            addColumns(completionsMap, completionProvider, view.getStoredColumns(), viewName);
         }
     }
 

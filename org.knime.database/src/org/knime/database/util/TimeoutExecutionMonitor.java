@@ -59,6 +59,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.DefaultNodeProgressMonitor;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.NodeLogger;
 
 /**
  * An execution monitor with auto-cancellation triggered by timeout event.
@@ -93,7 +94,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
 
     private static final class TimeoutNodeProgressMonitor extends DefaultNodeProgressMonitor {
 
-        private final Runnable m_canceler;
+        private static final NodeLogger LOGGER = NodeLogger.getLogger(TimeoutNodeProgressMonitor.class);
 
         private final ScheduledFuture<?> m_future;
 
@@ -107,8 +108,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
          * @param timeoutMessage an error message to be display when timeout happens
          */
         TimeoutNodeProgressMonitor(final long timeoutDelay, final String timeoutMessage) {
-            m_canceler = this::setExecuteCanceled;
-            m_future = CANCELER_EXECUTOR.schedule(m_canceler, timeoutDelay, MILLISECONDS);
+            m_future = CANCELER_EXECUTOR.schedule(this::setExecuteCanceledDueToTimeout, timeoutDelay, MILLISECONDS);
             m_timeoutMessage = timeoutMessage;
         }
 
@@ -135,6 +135,13 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
             m_future.cancel(false);
         }
 
+        private void setExecuteCanceledDueToTimeout() {
+            if (!isCanceled()) {
+                LOGGER.warn(m_timeoutMessage);
+                setExecuteCanceled();
+            }
+        }
+
     }
 
     private final TimeoutNodeProgressMonitor m_progressMonitor;
@@ -156,14 +163,13 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
      */
     public TimeoutExecutionMonitor(final int timeoutDelay, final String timeoutMessage) {
         super(new TimeoutNodeProgressMonitor(timeoutDelay, timeoutMessage));
-
         m_progressMonitor = ((TimeoutNodeProgressMonitor)getProgressMonitor());
     }
 
     /**
      * Checks canceled state.
      *
-     * @return <code>true</code> if the execution has been canceled.
+     * @return {@code true} if the execution has been canceled.
      */
     public boolean isCanceled() {
         return m_progressMonitor.isCanceled();

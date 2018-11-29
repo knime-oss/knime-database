@@ -66,19 +66,18 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 public interface DBColumnContainer extends DBSchemaObject {
 
     /**
-     * Get the columns that have already fetched before or null.
+     * Get the columns that have already fetched before, or {@code null}.
      *
-     * @param executionMonitor the {@link ExecutionMonitor}
-     * @return an Iterable of {@link DBColumn}
+     * @return an {@link Iterable} of {@link DBColumn}
      */
-    Iterable<DBColumn> getStoredColumns(ExecutionMonitor executionMonitor);
+    Iterable<DBColumn> getStoredColumns();
 
     /**
      * Fetch and get columns.
      *
      * @param executionMonitor the {@link ExecutionMonitor}
      * @param externalToKnime the configuration that contains the data type mapping rules
-     * @return an {@link Iterable} {@link Pair} of the {@link DBColumn} and the {@link DataType} objects
+     * @return an {@link Iterable} of {@link DBColumn} and {@link DataType} {@link Pair} objects
      * @throws CanceledExecutionException  if the operation was canceled by the use
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if a database throws exception

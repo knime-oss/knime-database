@@ -142,6 +142,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     @Override
     public void onClose() {
         m_sqlEditor.cancelExecutingOperations();
+        m_toolFrame.cancelExecutingOperations();
         super.onClose();
     }
 

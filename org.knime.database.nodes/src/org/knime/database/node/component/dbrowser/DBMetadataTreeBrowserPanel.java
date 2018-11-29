@@ -53,6 +53,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
+import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Timestamp;
@@ -64,6 +65,8 @@ import java.util.Optional;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -75,7 +78,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTree;
 import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
 import javax.swing.ToolTipManager;
 import javax.swing.border.EmptyBorder;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -86,6 +88,7 @@ import javax.swing.tree.TreeSelectionModel;
 import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.util.SharedIcons;
 import org.knime.core.util.Pair;
 import org.knime.core.util.SwingWorkerWithContext;
@@ -112,6 +115,8 @@ import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
  */
 public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrowser {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBMetadataTreeBrowserPanel.class);
+
     private static final String METADATA_IS_NOT_FETCHED_YET = "Metadata is not fetched yet.";
 
     private static final boolean ALLOWS_CHILDREN = false;
@@ -126,7 +131,58 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private static final DBObject LABEL_UNKNOWN = createDBObject("UNKNOWN");
 
+    private static DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
+        final Iterable<? extends DBColumnContainer> elements) {
+
+        final DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
+        parentNode.setAllowsChildren(true);
+
+        for (final DBColumnContainer columnContainer : elements) {
+            final DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(columnContainer);
+            if (columnContainer.isColumnsFetchedAlready()) {
+                addColumnsToNode(treeNode, columnContainer.getStoredColumns());
+            }
+            parentNode.add(treeNode);
+        }
+        return parentNode;
+    }
+
+    private static DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
+        final DefaultMutableTreeNode schemaName =
+            new DefaultMutableTreeNode(schema.getName().isEmpty() ? LABEL_UNKNOWN : schema);
+
+        schemaName.setAllowsChildren(true);
+
+        final DefaultMutableTreeNode tableNode = createChildrenNodes(LABEL_TABLE, schema.getTables());
+        if (tableNode.getChildCount() > 0) {
+            schemaName.add(tableNode);
+        }
+
+        final DefaultMutableTreeNode viewNode = createChildrenNodes(LABEL_VIEW, schema.getViews());
+        if (viewNode.getChildCount() > 0) {
+            schemaName.add(viewNode);
+        }
+        return schemaName;
+    }
+
+    /**
+     * Initialize the info message area, where any error message will be shown.
+     *
+     * @return the JTextArea
+     */
+    private static JTextArea initializeInfoMessage() {
+        final JTextArea area = new JTextArea();
+        area.setFont(new Font("Verdana", Font.ITALIC, 11));
+        area.setOpaque(true);
+        area.setWrapStyleWord(true);
+        area.setEditable(false);
+        area.setLineWrap(true);
+        return area;
+    }
+
     private final Map<SQLType, DataType> m_dataTypeMapping = new ConcurrentHashMap<>();
+
+    private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
 
     private final JTree m_tree;
 
@@ -144,13 +200,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private final SelectionFilter m_selectionFilter;
 
-    private transient SwingWorker<Void, Void> m_refreshWorker;
-
-    private transient SwingWorker<Void, Void> m_columnFetchingWorker;
-
     private SelectedElementFilter m_selectedElementFilter;
-
-    private final ExecutionMonitor m_executionMonitor;
 
     private final Consumer<DBObject> m_selectionHandler;
 
@@ -192,19 +242,16 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     /**
      * Constructor for the metadata tree browser.
      *
-     * @param executionMonitor the execution monitor
      * @param metadataReader the metadata reader, could be null
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param selectionHandler the consumer function to handle a selected database object
      */
-    public DBMetadataTreeBrowserPanel(final ExecutionMonitor executionMonitor, final DBMetadataReader metadataReader,
-        final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter,
-        final Consumer<DBObject> selectionHandler) {
+    public DBMetadataTreeBrowserPanel(final DBMetadataReader metadataReader, final SelectionFilter selectionFilter,
+        final SelectedElementFilter selectedElementFilter, final Consumer<DBObject> selectionHandler) {
 
         super(new BorderLayout());
 
-        m_executionMonitor = Objects.requireNonNull(executionMonitor, "executionMonitor");
         m_selectionFilter = Objects.requireNonNull(selectionFilter, "selectionFilter");
         m_selectedElementFilter = Objects.requireNonNull(selectedElementFilter, "selectedElementFilter");
         m_selectionHandler = Objects.requireNonNull(selectionHandler, "selectionHandler");
@@ -229,13 +276,13 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             }
         }
 
-        m_refreshButton.setPreferredSize(new Dimension(25, 25));
-        m_refreshButton.setToolTipText("Refresh metadata");
         m_refreshButton.addActionListener(e -> refreshMetadata());
+        m_refreshButton.setPreferredSize(new Dimension(25, 25));
 
         final JPanel refreshPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         refreshPanel.add(m_fetchTimeLabel);
         refreshPanel.add(m_refreshButton);
+        resetRefreshPanel();
 
         super.setBorder(new EmptyBorder(0, 5, 0, 5));
 
@@ -243,6 +290,39 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         super.add(refreshPanel, BorderLayout.SOUTH);
 
         super.setVisible(true);
+    }
+
+    @Override
+    public void cancelExecutingOperations() {
+        final Runnable action = () -> {
+            final ExecutionMonitor monitor = m_executionMonitor.getAndSet(null);
+            if (monitor != null) {
+                monitor.getProgressMonitor().setExecuteCanceled();
+                resetRefreshPanel();
+                m_refreshListener.run();
+                m_treeRefreshListener.run();
+                updateFetchTimeInformation();
+            }
+        };
+        if (SwingUtilities.isEventDispatchThread()) {
+            action.run();
+        } else {
+            try {
+                SwingUtilities.invokeAndWait(action);
+            } catch (final InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            } catch (final InvocationTargetException exception) {
+                final Throwable cause = exception.getCause();
+                LOGGER.error("Evaluation cancellation error.", cause == null ? exception : cause);
+            }
+        }
+    }
+
+    /**
+     * Switches to the tree UI.
+     */
+    public void switchToTreeUI() {
+        m_scrollPane.setViewportView(m_tree);
     }
 
     private void metadataNotAvailable() {
@@ -265,13 +345,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         ToolTipManager.sharedInstance().registerComponent(tree);
 
         return tree;
-    }
-
-    /**
-     * make sure the tree is updated after error or cancellation
-     */
-    public void switchToTreeUI() {
-        m_scrollPane.setViewportView(m_tree);
     }
 
     private boolean isOverNode(final MouseEvent e) {
@@ -303,25 +376,23 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     private void lazyLoadColumns(final DefaultMutableTreeNode node) {
-
+        final ExecutionMonitor monitor = new ExecutionMonitor();
+        if (!m_executionMonitor.compareAndSet(null, monitor)) {
+            return;
+        }
+        m_refreshButton.setIcon(SharedIcons.DELETE_CROSS.get());
+        m_refreshButton.setToolTipText("Cancel column fetching");
         final DefaultMutableTreeNode infoNode = new DefaultMutableTreeNode("Fetching columns...", ALLOWS_CHILDREN);
         node.add(infoNode);
         m_tree.expandPath(new TreePath(node.getPath()));
-
-        fetchColumnsAndUpdateNode(node, infoNode);
-    }
-
-    private void fetchColumnsAndUpdateNode(final DefaultMutableTreeNode node, final DefaultMutableTreeNode infoNode) {
-        m_columnFetchingWorker = new SwingWorkerWithContext<Void, Void>() {
-
+        new SwingWorkerWithContext<Void, Void>() {
             @Override
             protected Void doInBackgroundWithContext() throws Exception {
                 final DBColumnContainer table = (DBColumnContainer)node.getUserObject();
                 DefaultMutableTreeNode errorNode = null;
                 Iterable<Pair<DBColumn, DataType>> columns = null;
                 try {
-                    columns = table.fetchColumns(m_executionMonitor, m_externalToKnimeSupplier.get());
-
+                    columns = table.fetchColumns(monitor, m_externalToKnimeSupplier.get());
                     m_dataTypeMapping.clear();
                     columns.forEach(
                         column -> m_dataTypeMapping.put(column.getFirst().getColumnType(), column.getSecond()));
@@ -329,34 +400,42 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                     errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
                 }
 
-                if (errorNode != null) {
-                    final DefaultMutableTreeNode nodeToAdd = errorNode;
-                    SwingUtilities.invokeLater(() -> {
-                        node.remove(infoNode);
-                        node.add(nodeToAdd);
-                        m_tree.expandPath(new TreePath(node.getPath()));
-                        ((DefaultTreeModel)m_tree.getModel()).reload(node);
-                    });
-                }
-
-                if (columns != null) {
-                    final Iterable<DBColumn> columnsToAdd = StreamSupport
+                final Iterable<DBColumn> columnsToAdd = columns == null ? null
+                    : StreamSupport
                         .stream(Spliterators.spliteratorUnknownSize(columns.iterator(), Spliterator.ORDERED), false)
                         .map(Pair::getFirst).collect(Collectors.toList());
-                    SwingUtilities.invokeLater(() -> {
-                        node.remove(infoNode);
+
+                final DefaultMutableTreeNode errorNodeToAdd = errorNode;
+                SwingUtilities.invokeLater(() -> {
+                    node.remove(infoNode);
+                    if (m_executionMonitor.get() != monitor) {
+                        // This is no longer the current operation. (It has been canceled.)
+                        return;
+                    }
+                    resetRefreshPanel();
+                    boolean expand = false;
+                    if (errorNodeToAdd != null) {
+                        node.add(errorNodeToAdd);
+                        expand = true;
+                    } else if (columnsToAdd != null) {
                         addColumnsToNode(node, columnsToAdd);
+                        m_refreshListener.run();
+                        expand = true;
+                    }
+                    if (expand) {
                         m_tree.expandPath(new TreePath(node.getPath()));
                         ((DefaultTreeModel)m_tree.getModel()).reload(node);
-                    });
-                }
-
-                m_refreshListener.run();
-
+                    }
+                    // Only remove the monitor of this load operation.
+                    // Not in a finally block to allow canceling if an exception slips through.
+                    if (!m_executionMonitor.compareAndSet(monitor, null)) {
+                        // This should never happen.
+                        LOGGER.warn("The execution monitor has been replaced on a thred other than the EDT.");
+                    }
+                });
                 return null;
             }
-        };
-        m_columnFetchingWorker.execute();
+        }.execute();
     }
 
     private void doubleClick() {
@@ -418,40 +497,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
     }
 
-    private DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
-        final DefaultMutableTreeNode schemaName =
-            new DefaultMutableTreeNode(schema.getName().isEmpty() ? LABEL_UNKNOWN : schema);
-
-        schemaName.setAllowsChildren(true);
-
-        final DefaultMutableTreeNode tableNode = createChildrenNodes(LABEL_TABLE, schema.getTables());
-        if (tableNode.getChildCount() > 0) {
-            schemaName.add(tableNode);
-        }
-
-        final DefaultMutableTreeNode viewNode = createChildrenNodes(LABEL_VIEW, schema.getViews());
-        if (viewNode.getChildCount() > 0) {
-            schemaName.add(viewNode);
-        }
-        return schemaName;
-    }
-
-    private DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
-        final Iterable<? extends DBColumnContainer> elements) {
-
-        final DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
-        parentNode.setAllowsChildren(true);
-
-        for (final DBColumnContainer columnContainer : elements) {
-            final DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(columnContainer);
-            if (columnContainer.isColumnsFetchedAlready()) {
-                addColumnsToNode(treeNode, columnContainer.getStoredColumns(m_executionMonitor));
-            }
-            parentNode.add(treeNode);
-        }
-        return parentNode;
-    }
-
     private static void addColumnsToNode(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {
         if (node == null) {
             return;
@@ -472,38 +517,59 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             metadataNotAvailable();
             return;
         }
-
-        m_refreshWorker = new SwingWorkerWithContext<Void, Void>() {
-
-            @Override
-            protected Void doInBackgroundWithContext() {
-                try {
-                    m_refreshButton.setEnabled(false);
-                    m_infoMessage
-                        .setText("Fetching metadata...\n\nPlease note that this might take some time depending on "
-                            + "the size of the database.");
-                    m_scrollPane.setViewportView(m_infoMessage);
-                    m_metadataReader.refreshMetadata(m_executionMonitor);
-
-                    m_refreshListener.run();
-                    m_treeRefreshListener.run();
-
-                } catch (Exception ex) {
-                    m_infoMessage.setText("Error during fetching metadata from database, reason: " + ex.getMessage());
-                    m_scrollPane.setViewportView(m_infoMessage);
+        final ExecutionMonitor monitor = new ExecutionMonitor();
+        if (m_executionMonitor.compareAndSet(null, monitor)) {
+            m_refreshButton.setIcon(SharedIcons.DELETE_CROSS.get());
+            m_refreshButton.setToolTipText("Cancel metadata refreshing");
+            m_infoMessage.setText("Fetching metadata...\n\nPlease note that this might take some time depending on "
+                + "the size of the database.");
+            m_scrollPane.setViewportView(m_infoMessage);
+            new SwingWorkerWithContext<Void, Void>() {
+                @Override
+                protected Void doInBackgroundWithContext() throws Exception {
+                    try {
+                        m_metadataReader.refreshMetadata(monitor);
+                    } catch (Exception e) {
+                        if (LOGGER.isDebugEnabled()) {
+                            LOGGER.debug("Metadata retrieval: " + e.getMessage(), e);
+                        }
+                        throw e;
+                    }
+                    return null;
                 }
-                return null;
-            }
 
-            @Override
-            protected void doneWithContext() {
-                m_refreshButton.setEnabled(true);
-                updateFetchTimeInformation();
-
-            }
-
-        };
-        m_refreshWorker.execute();
+                @Override
+                protected void doneWithContext() {
+                    if (m_executionMonitor.get() != monitor) {
+                        // This is no longer the current operation. (It has been canceled.)
+                        return;
+                    }
+                    String errorMessage = null;
+                    try {
+                        super.get();
+                    } catch (InterruptedException | ExecutionException e) {
+                        errorMessage = "Error during fetching metadata from the database: " + e.getMessage();
+                    }
+                    resetRefreshPanel();
+                    if (errorMessage == null) {
+                        m_refreshListener.run();
+                        m_treeRefreshListener.run();
+                        updateFetchTimeInformation();
+                    } else {
+                        m_infoMessage.setText(errorMessage);
+                        m_scrollPane.setViewportView(m_infoMessage);
+                    }
+                    // Only remove the monitor of this load operation.
+                    // Not in a finally block to allow canceling if an exception slips through.
+                    if (!m_executionMonitor.compareAndSet(monitor, null)) {
+                        // This should never happen.
+                        LOGGER.warn("The execution monitor has been replaced on a thred other than the EDT.");
+                    }
+                }
+            }.execute();
+        } else {
+            cancelExecutingOperations();
+        }
     }
 
     @Override
@@ -580,18 +646,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     /**
-     * Cancels metadata fetching.
-     */
-    public void cancelWorkers() {
-        if (m_refreshWorker != null) {
-            m_refreshWorker.cancel(true);
-        }
-        if (m_columnFetchingWorker != null) {
-            m_columnFetchingWorker.cancel(true);
-        }
-    }
-
-    /**
      * Get the selected object in the tree.
      *
      * @return the selected object
@@ -655,21 +709,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         m_cellRenderer.setDataTypeMapping(externalToKnimeSupplier);
     }
 
-    /**
-     * Initialize the info message area, where any error message will be shown.
-     *
-     * @return the JTextArea
-     */
-    private static JTextArea initializeInfoMessage() {
-        final JTextArea area = new JTextArea();
-        area.setFont(new Font("Verdana", Font.ITALIC, 11));
-        area.setOpaque(true);
-        area.setWrapStyleWord(true);
-        area.setEditable(false);
-        area.setLineWrap(true);
-        return area;
-    }
-
     @Override
     public void registerRefreshListener(final Runnable refreshListener) {
         if (refreshListener == null) {
@@ -685,6 +724,14 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             m_treeRefreshListener = m_defaultTreeRefreshListener;
         } else {
             m_treeRefreshListener = treeRefreshListener;
+        }
+    }
+
+    private void resetRefreshPanel() {
+        m_refreshButton.setIcon(SharedIcons.SYNC.get());
+        m_refreshButton.setToolTipText("Refresh metadata");
+        if (m_metadataReader != null) {
+            m_refreshButton.setEnabled(true);
         }
     }
 

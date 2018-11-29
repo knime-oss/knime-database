@@ -53,8 +53,6 @@ import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -62,7 +60,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchemaObject;
@@ -86,8 +83,6 @@ public class DBTableSelectorPanel extends JPanel {
     private final JButton m_showButton;
 
     private DBMetadataReader m_dbMetadataReader;
-
-    private final ExecutionMonitor m_executionMonitor;
 
     private DBMetadataTreeBrowserDialog m_dialog = null;
 
@@ -114,7 +109,6 @@ public class DBTableSelectorPanel extends JPanel {
         }
 
         m_dbMetadataReader = metadataReader;
-        m_executionMonitor = new ExecutionMonitor();
 
         m_tableField = new JTextField(25);
         m_schemaField = new JTextField(25);
@@ -150,21 +144,13 @@ public class DBTableSelectorPanel extends JPanel {
     private void showButtonAction(final String dialogTitle, final SelectionFilter selectionFilter,
         final SelectedColumnContainerFilter selectedElementFilter) {
         final Container container = getParentFrame();
-        m_executionMonitor.getProgressMonitor().reset();
 
         selectedElementFilter.setSchema(m_schemaField.getText());
         selectedElementFilter.setTable(m_tableField.getText());
 
         if (m_dialog == null || m_metadataProviderUpdated || !m_dbMetadataReader.getMetadata().isPresent()) {
             m_dialog = new DBMetadataTreeBrowserDialog((Frame)container, m_dbMetadataReader, dialogTitle,
-                selectionFilter, selectedElementFilter, m_executionMonitor);
-            m_dialog.addWindowListener(new WindowAdapter() {
-                @Override
-                public void windowClosing(final WindowEvent windowEvent) {
-                    m_dialog.closeDialog();
-                }
-            });
-
+                selectionFilter, selectedElementFilter);
             m_dialog.setDataTypeMapping(m_externalToKnimeSupplier);
             m_metadataProviderUpdated = false;
         } else {

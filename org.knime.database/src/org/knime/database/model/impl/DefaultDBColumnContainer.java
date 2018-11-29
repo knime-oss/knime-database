@@ -98,7 +98,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     }
 
     @Override
-    public synchronized Iterable<DBColumn> getStoredColumns(final ExecutionMonitor executionMonitor) {
+    public Iterable<DBColumn> getStoredColumns() {
         return m_columns;
     }
 

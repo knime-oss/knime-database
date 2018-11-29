@@ -61,6 +61,11 @@ public abstract class AbstractToolFrame {
     private JComponent m_toolFrame;
 
     /**
+     * Cancels all operations currently being executed in this tool frame.
+     */
+    public abstract void cancelExecutingOperations();
+
+    /**
      * Creates the main tool-frame panel.
      *
      * @return the tool-frame panel

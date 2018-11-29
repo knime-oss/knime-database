@@ -94,6 +94,11 @@ public class DBExecutorToolFrame extends AbstractToolFrame {
     }
 
     @Override
+    public void cancelExecutingOperations() {
+        m_metadataBrowser.cancelExecutingOperations();
+    }
+
+    @Override
     protected JComponent createToolFrame() {
 
         /* Create flow variables list */

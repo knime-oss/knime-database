@@ -182,8 +182,8 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
 
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
-        return new PortObjectSpec[]{DBDataPortObjectSpec.create(sessionSpec,
-            () -> createDBDataObject(exec, session, sessionSpec.getExternalToKnimeTypeMapping()), exec)};
+        return new PortObjectSpec[]{DBDataPortObjectSpec.create(exec, sessionSpec, 
+            () -> createDBDataObject(exec, session, sessionSpec.getExternalToKnimeTypeMapping()))};
     }
 
     private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,

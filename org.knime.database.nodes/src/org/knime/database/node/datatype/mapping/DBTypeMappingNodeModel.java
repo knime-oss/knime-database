@@ -107,8 +107,9 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DBDataObject newDBDataObject = applyMappingToInputData(dbPortSpec, outputConfiguration);
 
         return new PortObjectSpec[]{
-            DBDataPortObjectSpec.create(session.getID(), dbPortSpec.getKnimeToExternalTypeMapping(),
-                DataTypeMappingConfigurationData.from(outputConfiguration), () -> newDBDataObject, null)};
+            DBDataPortObjectSpec.create(null, session.getID(),
+                dbPortSpec.getKnimeToExternalTypeMapping(), DataTypeMappingConfigurationData.from(outputConfiguration),
+                () -> newDBDataObject)};
     }
 
     @Override

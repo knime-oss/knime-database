@@ -225,8 +225,8 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
     }
 
     private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
-        return DBDataPortObjectSpec.create(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING_DATA,
-            EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject(), null);
+        return DBDataPortObjectSpec.create(null, TEST_SESSION_ID,
+            KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject());
     }
 
     private static DBDataObject getDBDataObject() {

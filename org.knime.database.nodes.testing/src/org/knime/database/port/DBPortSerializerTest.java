@@ -130,7 +130,7 @@ public class DBPortSerializerTest {
         final DBDataObject dataObject = getDBDataObject();
 
         final DBDataPortObjectSpec portObject =
-            DBDataPortObjectSpec.create(SESSION_PORT_OBJECT_SPEC, () -> dataObject, null);
+            DBDataPortObjectSpec.create(null, SESSION_PORT_OBJECT_SPEC, () -> dataObject);
 
         final DBDataPortObjectSpec.Serializer serializer = new DBDataPortObjectSpec.Serializer();
 

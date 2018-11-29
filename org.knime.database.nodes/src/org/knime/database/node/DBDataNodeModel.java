@@ -108,10 +108,9 @@ public abstract class DBDataNodeModel extends DBNodeModel {
 
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
-        final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(portSpec,
+        final DBDataPortObjectSpec newPortSpec = DBDataPortObjectSpec.create(exec, portSpec,
             () -> createDataObject(exec, session, portSpec.getData(), portSpec.getExternalToKnimeTypeMapping()
-                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)),
-            exec);
+                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
 
         m_dataObject = newPortSpec == null ? null : newPortSpec.getData();
 

@@ -118,8 +118,8 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
 
         // when
         closeConfigureDialog(settings,
-            new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(TEST_SESSION_ID_OTHER,
-                KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject(), null)});
+            new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(null, TEST_SESSION_ID_OTHER, 
+                KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject())});
     }
 
     @Test

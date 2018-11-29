@@ -207,9 +207,10 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
         m_dataPortOutputSpec =
-            DBDataPortObjectSpec.create(session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
+            DBDataPortObjectSpec.create(exec, session.getID(),
+                DataTypeMappingConfigurationData.from(knimeToExternal),
                 DataTypeMappingConfigurationData.from(externalToKnime),
-                () -> createDbDataObject(exec, session, externalToKnime), exec);
+                () -> createDbDataObject(exec, session, externalToKnime));
 
         return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }

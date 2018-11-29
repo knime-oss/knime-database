@@ -116,10 +116,9 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
 
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
-        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(
-            dbPortSpec, () -> createDBDataObject(exec, session, data, outPMMLPortObject, dbPortSpec
-                .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)),
-            exec);
+        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(exec, dbPortSpec,
+            () -> createDBDataObject(exec, session, data, outPMMLPortObject, dbPortSpec
+                .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
 
         return new PortObjectSpec[]{newDataSpec, outPMMLPortObject.getSpec()};
     }

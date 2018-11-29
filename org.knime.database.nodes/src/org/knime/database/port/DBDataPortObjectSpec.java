@@ -86,35 +86,36 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
 
     /**
      * Creates a data port object specification.
-     *
+     * @param exec the {@link ConfigureExecutionMonitor} object
      * @param portObject the {@link DBPortObject} object to copy all fields except data
      * @param dataSupplier the data object supplier
-     * @param exec the {@link ConfigureExecutionMonitor} object
+     *
      * @return the {@link DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if settings are invalid
      */
-    public static DBDataPortObjectSpec create(final DBPortObject portObject, final DBDataObjectSupplier dataSupplier,
-        final ConfigureExecutionMonitor exec) throws InvalidSettingsException {
+    public static DBDataPortObjectSpec create(final ConfigureExecutionMonitor exec, final DBPortObject portObject,
+        final DBDataObjectSupplier dataSupplier) throws InvalidSettingsException {
         Objects.requireNonNull(portObject, "portObject");
 
-        return create(portObject.getSessionID(), portObject.getKnimeToExternalTypeMapping(),
-            portObject.getExternalToKnimeTypeMapping(), dataSupplier, exec);
+        return create(exec, portObject.getSessionID(),
+            portObject.getKnimeToExternalTypeMapping(), portObject.getExternalToKnimeTypeMapping(), dataSupplier);
     }
 
     /**
      * Creates a data port object specification.
-     *
+     * @param exec the {@link ConfigureExecutionMonitor} object, can be {@code null} when cancellation can be ignored.
      * @param sessionID the {@linkplain DBSessionInformation database session information}
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param dataSupplier the data object supplier
-     * @param exec the {@link ConfigureExecutionMonitor} object, can be {@code null} when cancellation can be ignored.
+     *
      * @return the {@link DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if settings are invalid
      */
-    public static DBDataPortObjectSpec create(final DBSessionID sessionID,
-        final DataTypeMappingConfigurationData knimeToExternal, final DataTypeMappingConfigurationData externalToKnime,
-        final DBDataObjectSupplier dataSupplier, final ConfigureExecutionMonitor exec) throws InvalidSettingsException {
+    public static DBDataPortObjectSpec create(final ConfigureExecutionMonitor exec,
+        final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime, final DBDataObjectSupplier dataSupplier)
+                throws InvalidSettingsException {
 
         Objects.requireNonNull(sessionID, "sessionID");
         Objects.requireNonNull(dataSupplier, "dataSupplier");

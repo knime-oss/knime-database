@@ -88,7 +88,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     public ExpectedException m_expectedException = ExpectedException.none();
 
     private static DBReader createParametrizedReader(final DBSession session) {
-        return new DefaultDBReader(session.getConnectionProvider(), session.getAttributeValues(), session.getDialect());
+        return new DefaultDBReader(session.getConnectionProvider(), session.getDialect());
     }
 
     private static SQLQuery createQueryForTest(final DBSession session) {

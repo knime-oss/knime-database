@@ -12,7 +12,6 @@ import org.knime.core.data.DataRow;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
-import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
@@ -53,10 +52,6 @@ public class DBReaderDBTest extends AbstractDBTest {
     public void canReadDataFromH2DB() throws Exception {
 
         // given
-
-        final AttributeValueRepository attributeValues =
-            AttributeValueRepository.builder().withAttributeCollection(DBConnectionManager.getAttributes()).build();
-
         final String initScript = "CREATE TABLE USER(username VARCHAR (256)); "
             + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
         setDatabase(H2Database.builder().withInitialScript(initScript).build());
@@ -66,7 +61,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         Mockito.when(m_dbConnectionManager.getConnection(m_executionMonitor)).thenReturn(getDatabase().connect());
 
         Mockito.when(m_session.getAgent(DBReader.class))
-            .thenReturn(new DefaultDBReader(m_dbConnectionManager, attributeValues, m_dialect));
+            .thenReturn(new DefaultDBReader(m_dbConnectionManager, m_dialect));
 
         final DBReader dbReader = m_session.getAgent(DBReader.class);
         final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
@@ -91,7 +86,6 @@ public class DBReaderDBTest extends AbstractDBTest {
             .getInstance().getDBTypeMappingService(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
 
         // then
-
         Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));
 
     }

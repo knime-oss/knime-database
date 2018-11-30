@@ -25,5 +25,11 @@
         <Method name="~should.*" />
         <Bug pattern="OBL_UNSATISFIED_OBLIGATION" />
     </Match>
+    
+    <Match>
+        <Class name="~.*\.DefaultDBReader" />
+        <Method name="~create(Statement|PreparedStatement)" />
+        <Bug pattern="OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE" />
+    </Match>    
 
 </FindBugsFilter>	

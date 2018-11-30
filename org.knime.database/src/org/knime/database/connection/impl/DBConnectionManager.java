@@ -67,6 +67,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.impl.enhanced.EnhancedConnection;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.impl.monitored.JdbcCanceler;
 import org.knime.database.connection.impl.monitored.MonitoredConnection;
@@ -270,7 +271,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         }
         LOGGER.debug("A connection has been acquired.");
         try {
-            return addLogging(connection);
+            return enhanceConnection(addLogging(connection));
         } catch (Error | RuntimeException error) {
             try (Connection connectionToClose = connection) {
                 throw error;
@@ -284,6 +285,10 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
             return connection;
         }
         return new LoggedConnection(connection, m_connectionParameters, m_jdbcLogger);
+    }
+
+    private Connection enhanceConnection(final Connection connection) {
+        return new EnhancedConnection(connection, getAttributeValues());
     }
 
 }

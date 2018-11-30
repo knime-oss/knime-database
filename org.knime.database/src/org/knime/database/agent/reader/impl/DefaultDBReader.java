@@ -59,15 +59,14 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.util.DataRows;
+import org.knime.database.util.closeable.AutoSetAutoCommit;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.ExternalDataTableSpec;
 
@@ -80,8 +79,6 @@ public class DefaultDBReader implements DBReader {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBReader.class);
 
-    private final AttributeValueRepository m_attributeValues;
-
     private final ConnectionProvider m_connectionProvider;
 
     private final DBSQLDialect m_dialect;
@@ -90,13 +87,10 @@ public class DefaultDBReader implements DBReader {
      * Constructs default implementation of {@code DBReader} interface.
      *
      * @param connectionProvider the provider of database connections
-     * @param attributeValues the attribute repository
      * @param dialect the {@link DBSQLDialect} object
      */
-    public DefaultDBReader(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
-        final DBSQLDialect dialect) {
+    public DefaultDBReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
         m_connectionProvider = connectionProvider;
-        m_attributeValues = attributeValues;
         m_dialect = dialect;
     }
 
@@ -104,10 +98,11 @@ public class DefaultDBReader implements DBReader {
     public <R> R read(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-
         exec.checkCanceled();
-
+        // The Connection must not be in autocommit mode.
+        // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
         try (Connection connection = m_connectionProvider.getConnection(exec);
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
                 DBRowOutput result = readResult(exec, rs, externalToKnime, 0)) {
@@ -131,7 +126,7 @@ public class DefaultDBReader implements DBReader {
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final long startRowIndex)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
-        rs.setFetchSize(m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_FETCH_SIZE));
+
         final ResultSetMetaData resultSetMetaData = rs.getMetaData();
         final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
         final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
@@ -184,8 +179,7 @@ public class DefaultDBReader implements DBReader {
             } else {
                 // Every input column is added only once, even if they will be used multiple times as parameters.
                 // The input columns are listed in the order they are first encountered in the mapping.
-                final Set<String> uniqueColumnNames = new LinkedHashSet<>();
-                uniqueColumnNames.addAll(inputConfig.getDataColumns());
+                final Set<String> uniqueColumnNames = new LinkedHashSet<>(inputConfig.getDataColumns());
                 final DataColumnSpec[] inColSpecs = new DataColumnSpec[uniqueColumnNames.size()];
                 int i = 0;
                 final DataTableSpec dataTableSpec = inputConfig.getInputDataSpec();
@@ -227,7 +221,10 @@ public class DefaultDBReader implements DBReader {
         final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
         final DBParameter<DBDestination, DBSource>[] outputDataTypeMappingParameters =
             DBParameter.createDefault(productionPaths.length);
+        // The Connection must not be in autocommit mode.
+        // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
         try (Connection connection = m_connectionProvider.getConnection(exec);
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
             long startRowIndex = 0;
@@ -242,7 +239,7 @@ public class DefaultDBReader implements DBReader {
                         inputDataTypeMappingParameters);
                     try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
                         exec.checkCanceled();
-                        rs.setFetchSize(m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_FETCH_SIZE));
+
                         try (DBRowOutput inputRowResult =
                             new DefaultDBRowOutput(outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(), rs,
                                 productionPaths, outputDataTypeMappingParameters, startRowIndex)) {

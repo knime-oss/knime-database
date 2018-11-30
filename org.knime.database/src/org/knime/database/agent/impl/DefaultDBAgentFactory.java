@@ -66,8 +66,7 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
         });
         putCreator(DBReader.class, parameters -> {
             final DBSession session = parameters.getSession();
-            return new DefaultDBReader(session.getConnectionProvider(), session.getAttributeValues(),
-                session.getDialect());
+            return new DefaultDBReader(session.getConnectionProvider(), session.getDialect());
         });
         putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSession()));
         putAttributes(DBSampling.class, DefaultDBSampling.ATTRIBUTES);

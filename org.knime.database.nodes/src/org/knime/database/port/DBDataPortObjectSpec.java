@@ -49,13 +49,11 @@
 package org.knime.database.port;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.Objects;
 
 import javax.swing.JComponent;
 
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.config.Config;
@@ -98,8 +96,8 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
         final DBDataObjectSupplier dataSupplier) throws InvalidSettingsException {
         Objects.requireNonNull(portObject, "portObject");
 
-        return create(exec, portObject.getSessionID(),
-            portObject.getKnimeToExternalTypeMapping(), portObject.getExternalToKnimeTypeMapping(), dataSupplier);
+        return create(exec, portObject.getSessionID(), portObject.getKnimeToExternalTypeMapping(),
+            portObject.getExternalToKnimeTypeMapping(), dataSupplier);
     }
 
     /**
@@ -114,42 +112,34 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
      * @return the {@link DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if settings are invalid
      */
-    public static DBDataPortObjectSpec create(final ConfigureExecutionMonitor exec,
-        final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
-        final DataTypeMappingConfigurationData externalToKnime, final DBDataObjectSupplier dataSupplier)
-                throws InvalidSettingsException {
+    public static DBDataPortObjectSpec create(final ConfigureExecutionMonitor exec, final DBSessionID sessionID,
+        final DataTypeMappingConfigurationData knimeToExternal, final DataTypeMappingConfigurationData externalToKnime,
+        final DBDataObjectSupplier dataSupplier) throws InvalidSettingsException {
 
         Objects.requireNonNull(sessionID, "sessionID");
         Objects.requireNonNull(dataSupplier, "dataSupplier");
 
         final DBSession session = DBSessionCache.getInstance().find(sessionID);
 
-        try {
-            if (session.getAttributeValues()
-                .get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
-                try {
-                    final DBDataObject data = dataSupplier.get();
-                    if (data != null) {
-                        return new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
-                    }
-                } catch (CanceledExecutionException | SQLException e) {
-                    if (exec == null || (e instanceof SQLException && !exec.isCanceled())) {
-                        throw new InvalidSettingsException(e);
-                    }
+        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
+            try {
+                final DBDataObject data = dataSupplier.get();
+                if (data != null) {
+                    return new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
+                }
+            } catch (Exception e) {
+                if (exec != null && exec.isCanceled()) {
                     LOGGER.warn(e.getMessage());
                     // ignore
                     // Configuration should not fail but simply should behave like don't fetch metadata in configure.
-                } catch (InvalidSettingsException e) {
-                    throw e;
-                } catch (Exception e) {
-                    throw new InvalidSettingsException(e);
+                } else {
+                    removeTimeout(exec);
+                    throw e instanceof InvalidSettingsException ? (InvalidSettingsException)e
+                        : new InvalidSettingsException(e);
                 }
             }
-        } finally {
-            if (exec != null) {
-                exec.removeTimeout();
-            }
         }
+        removeTimeout(exec);
         return null;
     }
 
@@ -226,6 +216,12 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
                 final DefaultDBTableSpec dbTableSpec = (DefaultDBTableSpec)dbDataObject.getDBTableSpec();
                 dbTableSpec.save(dbSpecConfig);
             });
+        }
+    }
+
+    private static void removeTimeout(final ConfigureExecutionMonitor exec) {
+        if (exec != null) {
+            exec.removeTimeout();
         }
     }
 

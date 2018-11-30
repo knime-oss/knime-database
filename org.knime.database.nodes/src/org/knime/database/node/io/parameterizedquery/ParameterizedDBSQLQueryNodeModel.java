@@ -267,19 +267,19 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                 m_outputConfig = createOutputConfig(exec, dbPortSpec, tableSpec, query);
 
                 outputTableSpec = m_outputConfig.getOutputDataSpec();
-            } catch (CanceledExecutionException | SQLException e) {
-                if (e instanceof SQLException && !exec.isCanceled()) {
-                    throw new InvalidSettingsException(
-                        "Cannot retrieve an output data specification. Caused by " + e.getMessage(), e);
-                }
-                LOGGER.warn(e.getMessage());
-                // ignore
-                // Call to configure() should not fail but simply should behave like don't fetch metadata in configure.
             } catch (Exception e) {
-                throw new InvalidSettingsException(e.getMessage());
-            } finally {
-                exec.removeTimeout();
+                if (exec.isCanceled()) {
+                    LOGGER.warn(e.getMessage());
+                    // ignore
+                    // Configuration should not fail but simply should behave like don't fetch metadata in configure.
+                } else {
+                    exec.removeTimeout();
+                    throw e instanceof InvalidSettingsException ? (InvalidSettingsException)e
+                        : new InvalidSettingsException(
+                            "Cannot retrieve an output data specification. Caused by " + e.getMessage(), e);
+                }
             }
+            exec.removeTimeout();
         }
 
         m_outputErrorSpec = createErrorDataTableSpec(tableSpec);

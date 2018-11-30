@@ -50,8 +50,7 @@ package org.knime.database.node.component.dbrowser;
 
 import java.awt.Component;
 import java.sql.SQLType;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
@@ -166,10 +165,8 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
                 final ExternalDataColumnSpec<SQLType> columnSpec =
                     new ExternalDataColumnSpec<SQLType>(columnName, sqlType);
 
-                final List<ExternalDataColumnSpec<SQLType>> columnSpecs = new ArrayList<>(1);
-                columnSpecs.add(columnSpec);
-
-                final ExternalDataTableSpec<SQLType> dataTableSpec = new ExternalDataTableSpec<>(columnSpecs);
+                final ExternalDataTableSpec<SQLType> dataTableSpec =
+                    new ExternalDataTableSpec<>(Arrays.asList(columnSpec));
 
                 DataType dataType = DataType.getType(DataCell.class);
                 if (m_externalToKnimeSupplier != null) {

@@ -74,7 +74,23 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
         "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
     private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent =
-        new DialogComponentDataTypeMapping<>(m_config);
+        new DialogComponentDataTypeMapping<SQLType>(m_config) {
+            @Override
+            protected void checkConfigurabilityBeforeLoad(final PortObjectSpec[] specs)
+                throws NotConfigurableException {
+                final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
+                m_outputTypeMappingComponent.setMappingService(mappingService);
+                try {
+                    m_outputTypeMappingComponent
+                        .setInputDataTypeMappingConfiguration(dbPortSpec.getExternalToKnimeTypeMapping()
+                            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+                } catch (final InvalidSettingsException exception) {
+                    throw new NotConfigurableException(exception.getMessage(), exception);
+                }
+            }
+        };
 
     /**
      * Constructs a {@link DBTypeMappingNodeDialog}.
@@ -88,16 +104,6 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
     public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
-
-        final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
-        m_outputTypeMappingComponent.setMappingService(mappingService);
-        try {
-            m_outputTypeMappingComponent.setInputDataTypeMappingConfiguration(dbPortSpec.getExternalToKnimeTypeMapping()
-                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
-        } catch (final InvalidSettingsException exception) {
-            throw new NotConfigurableException(exception.getMessage(), exception);
-        }
 
         try {
             m_config.loadSettingsFrom(settings);

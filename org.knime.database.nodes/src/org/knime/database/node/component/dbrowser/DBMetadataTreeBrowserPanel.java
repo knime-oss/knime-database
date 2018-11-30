@@ -55,16 +55,13 @@ import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Enumeration;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Spliterator;
 import java.util.Spliterators;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -179,8 +176,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         area.setLineWrap(true);
         return area;
     }
-
-    private final Map<SQLType, DataType> m_dataTypeMapping = new ConcurrentHashMap<>();
 
     private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
 
@@ -393,9 +388,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 Iterable<Pair<DBColumn, DataType>> columns = null;
                 try {
                     columns = table.fetchColumns(monitor, m_externalToKnimeSupplier.get());
-                    m_dataTypeMapping.clear();
-                    columns.forEach(
-                        column -> m_dataTypeMapping.put(column.getFirst().getColumnType(), column.getSecond()));
                 } catch (SQLException | CanceledExecutionException e) {
                     errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
                 }

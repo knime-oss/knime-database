@@ -97,7 +97,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
 
         final DBSession session = dbPortSpec.getDBSession();
 
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
+        final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration = dbPortSpec.getExternalToKnimeTypeMapping()
@@ -107,9 +107,8 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DBDataObject newDBDataObject = applyMappingToInputData(dbPortSpec, outputConfiguration);
 
         return new PortObjectSpec[]{
-            DBDataPortObjectSpec.create(null, session.getID(),
-                dbPortSpec.getKnimeToExternalTypeMapping(), DataTypeMappingConfigurationData.from(outputConfiguration),
-                () -> newDBDataObject)};
+            DBDataPortObjectSpec.create(null, session.getID(), dbPortSpec.getKnimeToExternalTypeMapping(),
+                DataTypeMappingConfigurationData.from(outputConfiguration), () -> newDBDataObject)};
     }
 
     @Override

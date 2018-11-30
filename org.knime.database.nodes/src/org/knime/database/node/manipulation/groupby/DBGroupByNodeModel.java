@@ -45,7 +45,6 @@
  */
 package org.knime.database.node.manipulation.groupby;
 
-import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -148,11 +147,7 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
         final SQLQuery newQuery = createQuery(data.getQuery(), session.getDialect().dataManipulation());
 
         handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
-        try {
-            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
-        } catch (SQLException e) {
-            throw new InvalidSettingsException("Error in the automatically built SQL statement: " + e.getMessage());
-        }
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
     }
 
     @Override

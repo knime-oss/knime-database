@@ -86,6 +86,7 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
 
     /**
      * Creates a data port object specification.
+     *
      * @param exec the {@link ConfigureExecutionMonitor} object
      * @param portObject the {@link DBPortObject} object to copy all fields except data
      * @param dataSupplier the data object supplier
@@ -103,6 +104,7 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
 
     /**
      * Creates a data port object specification.
+     *
      * @param exec the {@link ConfigureExecutionMonitor} object, can be {@code null} when cancellation can be ignored.
      * @param sessionID the {@linkplain DBSessionInformation database session information}
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
@@ -122,27 +124,30 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
 
         final DBSession session = DBSessionCache.getInstance().find(sessionID);
 
-        if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
-            try {
-                final DBDataObject data = dataSupplier.get();
-                if (data != null) {
-                    return new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
-                }
-            } catch (CanceledExecutionException | SQLException e) {
-                if (exec == null || (e instanceof SQLException && !exec.isCanceled())) {
+        try {
+            if (session.getAttributeValues()
+                .get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
+                try {
+                    final DBDataObject data = dataSupplier.get();
+                    if (data != null) {
+                        return new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
+                    }
+                } catch (CanceledExecutionException | SQLException e) {
+                    if (exec == null || (e instanceof SQLException && !exec.isCanceled())) {
+                        throw new InvalidSettingsException(e);
+                    }
+                    LOGGER.warn(e.getMessage());
+                    // ignore
+                    // Configuration should not fail but simply should behave like don't fetch metadata in configure.
+                } catch (InvalidSettingsException e) {
+                    throw e;
+                } catch (Exception e) {
                     throw new InvalidSettingsException(e);
                 }
-                LOGGER.warn(e.getMessage());
-                // ignore
-                // Call to configure() should not fail but simply should behave like don't fetch metadata in configure.
-            } catch (InvalidSettingsException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new InvalidSettingsException(e);
-            } finally {
-                if (exec != null) {
-                    exec.removeTimeout();
-                }
+            }
+        } finally {
+            if (exec != null) {
+                exec.removeTimeout();
             }
         }
         return null;

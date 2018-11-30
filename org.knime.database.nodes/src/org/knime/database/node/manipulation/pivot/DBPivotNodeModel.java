@@ -186,15 +186,11 @@ final class DBPivotNodeModel extends DBDataNodeModel {
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
-        try {
-            handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
-            final SQLQuery newQuery = createQuery(exec, session, data, externalToKnime);
+        handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
+        final SQLQuery newQuery = createQuery(exec, session, data, externalToKnime);
 
-            handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
-            return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
-        } catch (SQLException | IOException e) {
-            throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
-        }
+        handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
     }
 
     @Override

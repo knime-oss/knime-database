@@ -72,7 +72,7 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
         @Override
         public MSAccessDatabase build() throws SQLException {
-            withJdbcProperty("memory", "true").withJdbcProperty("newDatabaseVersion", "V2010")
+            withJdbcProperty("memory", "true").withJdbcProperty("newDatabaseVersion", "V2016")
                 .withJdbcProperty("immediatelyReleaseResources", "true").withJdbcProperty("openExclusive", "true");
 
             final String pathToDatabase;

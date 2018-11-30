@@ -44,7 +44,7 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
             DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0 FROM DUAL");
         final DerivableProperties jdbcProperties = new DerivableProperties();
         jdbcProperties.setDerivableProperty("memory", ValueType.LITERAL, "true");
-        jdbcProperties.setDerivableProperty("newDatabaseVersion", ValueType.LITERAL, "V2010");
+        jdbcProperties.setDerivableProperty("newDatabaseVersion", ValueType.LITERAL, "V2016");
         ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE,
             DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
         ATTRIBUTES = builder.build();

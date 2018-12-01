@@ -124,10 +124,6 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
     private static final String TAB_ADVANCED = "Advanced";
 
-    private static final String TAB_EXTERNAL_TO_KNIME = "Input Type Mapping";
-
-    private static final String TAB_KNIME_TO_EXTERNAL = "Output Type Mapping";
-
     private static final String ID_JDBC_PROPERTIES_ATTRIBUTE =
         DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId();
 
@@ -207,10 +203,12 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         addTab(TAB_ADVANCED, m_advancedPanel);
 
         m_externalToKnimeTypeMappingComponent = createExternalToKnimeTypeMappingPanel();
-        addTab(TAB_EXTERNAL_TO_KNIME, m_externalToKnimeTypeMappingComponent.getComponentPanel());
+        addTab(DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME,
+            m_externalToKnimeTypeMappingComponent.getComponentPanel());
 
         m_knimeToExternalTypeMappingComponent = createKnimeToExternalTypeMappingPanel();
-        addTab(TAB_KNIME_TO_EXTERNAL, m_knimeToExternalTypeMappingComponent.getComponentPanel());
+        addTab(DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL,
+            m_knimeToExternalTypeMappingComponent.getComponentPanel());
     }
 
     /**

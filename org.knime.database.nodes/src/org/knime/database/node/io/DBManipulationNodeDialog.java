@@ -166,7 +166,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         typeMappingBox.add(Box.createHorizontalGlue());
         typeMappingBox.add(m_knimeToExternalComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
-        addTab("Type Mapping", typeMappingBox);
+        addTab(DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL, typeMappingBox);
     }
 
     @Override

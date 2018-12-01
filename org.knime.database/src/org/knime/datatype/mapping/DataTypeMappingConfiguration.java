@@ -492,33 +492,6 @@ public class DataTypeMappingConfiguration<X> {
         }
     }
 
-    private static String
-        createMissingInputMappingMessage(final Map<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> columns) {
-        final boolean plural = requireNonNull(columns, "columns").size() > 1;
-        final StringBuilder buffer =
-            new StringBuilder("Type mapping").append(plural ? "s are" : " is").append(" missing for column");
-        if (plural) {
-            buffer.append('s');
-        }
-        buffer.append(':');
-        boolean separate = false;
-        for (final Map.Entry<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> entry : columns.entrySet()) {
-            if (separate) {
-                buffer.append(',');
-            } else {
-                separate = true;
-            }
-            final DataColumnSpec column = entry.getKey();
-            buffer.append('\n').append(column);
-            final DataTypeMappingConfiguration<?>.Rule rule = entry.getValue();
-            if (rule != null) {
-                buffer.append(" \u21cf ").append(rule.getIntermediateType().getTypeName()).append(" \u2192 ")
-                    .append(rule.getKnimeType());
-            }
-        }
-        return buffer.toString();
-    }
-
     private static <X> void mergeRules(final List<DataTypeMappingConfiguration<X>.Rule> rules,
         final List<DataTypeMappingConfiguration<X>.Rule> rulesToMerge, final DataTypeMappingConfiguration<X> result,
         final List<DataTypeMappingConfiguration<X>.Rule> resultRules) {
@@ -698,7 +671,7 @@ public class DataTypeMappingConfiguration<X> {
         if (invalidColumns.isEmpty()) {
             return consumptionPaths;
         }
-        throw new InvalidSettingsException(createMissingInputMappingMessage(invalidColumns));
+        throw new InvalidSettingsException(createMissingKnimeToExternalMappingMessage(invalidColumns));
     }
 
     /**
@@ -720,7 +693,7 @@ public class DataTypeMappingConfiguration<X> {
         if (invalidColumns.isEmpty()) {
             return consumptionPaths;
         }
-        throw new InvalidSettingsException(createMissingInputMappingMessage(invalidColumns));
+        throw new InvalidSettingsException(createMissingKnimeToExternalMappingMessage(invalidColumns));
     }
 
     /**
@@ -770,7 +743,7 @@ public class DataTypeMappingConfiguration<X> {
         if (invalidColumns.isEmpty()) {
             return productionPaths;
         }
-        throw new InvalidSettingsException(createMissingOutputMappingMessage(invalidColumns));
+        throw new InvalidSettingsException(createMissingExternalToKnimeMappingMessage(invalidColumns));
     }
 
     /**
@@ -877,10 +850,38 @@ public class DataTypeMappingConfiguration<X> {
         return result;
     }
 
-    private String createMissingOutputMappingMessage(final Map<ExternalDataColumnSpec<X>, Rule> columns) {
+    private static String createMissingKnimeToExternalMappingMessage(
+            final Map<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> columns) {
         final boolean plural = requireNonNull(columns, "columns").size() > 1;
-        final StringBuilder buffer = new StringBuilder("Type mapping").append(plural ? "s are" : " is")
-            .append(" missing for column");
+        final StringBuilder buffer =
+            new StringBuilder("Output type mapping").append(plural ? "s are" : " is")
+                .append(" missing for column");
+        if (plural) {
+            buffer.append('s');
+        }
+        buffer.append(':');
+        boolean separate = false;
+        for (final Map.Entry<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> entry : columns.entrySet()) {
+            if (separate) {
+                buffer.append(',');
+            } else {
+                separate = true;
+            }
+            final DataColumnSpec column = entry.getKey();
+            buffer.append('\n').append(column);
+            final DataTypeMappingConfiguration<?>.Rule rule = entry.getValue();
+            if (rule != null) {
+                buffer.append(" \u21cf ").append(rule.getIntermediateType().getTypeName()).append(" \u2192 ")
+                    .append(rule.getKnimeType());
+            }
+        }
+        return buffer.toString();
+    }
+
+    private String createMissingExternalToKnimeMappingMessage(final Map<ExternalDataColumnSpec<X>, Rule> columns) {
+        final boolean plural = requireNonNull(columns, "columns").size() > 1;
+        final StringBuilder buffer = new StringBuilder("Input type mapping").append(plural ? "s are" : " is")
+                .append(" missing for column");
         if (plural) {
             buffer.append('s');
         }

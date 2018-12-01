@@ -86,6 +86,12 @@ import org.knime.datatype.mapping.ExternalDataTableSpec;
  */
 public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
+
+    /**Name of the tab for the external to KNIME mapping direction.*/
+    public static final String TAB_EXTERNAL_TO_KNIME = "Input Type Mapping";
+    /**Name of the tab for the KNIME to external type mapping direction.*/
+    public static final String TAB_KNIME_TO_EXTERNAL = "Output Type Mapping";
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DialogComponentDataTypeMapping.class);
 
     private static final Border BORDER_INSETS = new EmptyBorder(new Insets(2, 6, 2, 6));

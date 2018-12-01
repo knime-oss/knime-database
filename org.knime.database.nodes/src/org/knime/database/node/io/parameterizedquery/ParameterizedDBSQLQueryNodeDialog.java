@@ -145,12 +145,12 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         // Input type mapping
         m_externalToKnimeComponent =
             new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createExternalToKnimeMapping());
-        addTypeMappingTab("Input Type Mapping", m_externalToKnimeComponent);
+        addTypeMappingTab(DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME, m_externalToKnimeComponent);
 
         // Output type mapping
         m_knimeToExternalComponent =
             new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createKnimeToExternalMapping());
-        addTypeMappingTab("Output Type Mapping", m_knimeToExternalComponent);
+        addTypeMappingTab(DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL, m_knimeToExternalComponent);
     }
 
     @Override

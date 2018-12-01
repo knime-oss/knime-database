@@ -129,7 +129,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         typeMappingBox.add(Box.createHorizontalGlue());
         typeMappingBox.add(m_externalToKnimeComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
-        addTab("Type Mapping", typeMappingBox);
+        addTab(DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME, typeMappingBox);
     }
 
     @Override

@@ -73,7 +73,7 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
     private final SettingsModelDatabaseDataTypeMapping m_config = new SettingsModelDatabaseDataTypeMapping(
         "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
-    private final DialogComponentDataTypeMapping<SQLType> m_outputTypeMappingComponent =
+    private final DialogComponentDataTypeMapping<SQLType> m_externalToKnimeTypeMappingComponent =
         new DialogComponentDataTypeMapping<SQLType>(m_config) {
             @Override
             protected void checkConfigurabilityBeforeLoad(final PortObjectSpec[] specs)
@@ -81,9 +81,9 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
                 final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
-                m_outputTypeMappingComponent.setMappingService(mappingService);
+                m_externalToKnimeTypeMappingComponent.setMappingService(mappingService);
                 try {
-                    m_outputTypeMappingComponent
+                    m_externalToKnimeTypeMappingComponent
                         .setInputDataTypeMappingConfiguration(dbPortSpec.getExternalToKnimeTypeMapping()
                             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
                 } catch (final InvalidSettingsException exception) {
@@ -96,8 +96,8 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
      * Constructs a {@link DBTypeMappingNodeDialog}.
      */
     public DBTypeMappingNodeDialog() {
-        addDialogComponent(m_outputTypeMappingComponent);
-        setDefaultTabTitle("Input Type Mapping");
+        addDialogComponent(m_externalToKnimeTypeMappingComponent);
+        setDefaultTabTitle(DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME);
     }
 
     @Override
@@ -112,10 +112,10 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
         }
 
         final DBTableSpec tableSpec = dbPortSpec.getData().getDBTableSpec();
-        m_outputTypeMappingComponent
+        m_externalToKnimeTypeMappingComponent
             .setExternalSourceTableSpecification(tableSpec == null ? null : tableSpec.toExternalDataTableSpec());
         // The component has to be updated a second time to apply the table specification.
-        m_outputTypeMappingComponent.updateComponent();
+        m_externalToKnimeTypeMappingComponent.updateComponent();
     }
 
 }

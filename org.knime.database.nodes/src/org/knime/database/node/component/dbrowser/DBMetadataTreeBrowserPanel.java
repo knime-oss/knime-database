@@ -54,7 +54,6 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.lang.reflect.InvocationTargetException;
-import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Enumeration;
@@ -83,7 +82,6 @@ import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
 import org.knime.core.data.DataType;
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.util.SharedIcons;
@@ -388,7 +386,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 Iterable<Pair<DBColumn, DataType>> columns = null;
                 try {
                     columns = table.fetchColumns(monitor, m_externalToKnimeSupplier.get());
-                } catch (SQLException | CanceledExecutionException e) {
+                } catch (Exception e) {
                     errorNode = new DefaultMutableTreeNode(new ErrorTreeNode(e), ALLOWS_CHILDREN);
                 }
 

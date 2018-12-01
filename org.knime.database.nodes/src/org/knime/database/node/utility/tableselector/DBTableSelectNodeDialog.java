@@ -256,7 +256,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
                 m_tableSelectorPanel.updateMetadataReader(metadataReader);
-                m_tableSelectorPanel.setDataTypeMapping(() -> externalToKnime);
+                m_tableSelectorPanel.setDataTypeMapping(externalToKnimeSupplier);
             } else {
                 m_sqlEditor.initialize(null, null);
                 m_completionResolver.setDBSession(null);

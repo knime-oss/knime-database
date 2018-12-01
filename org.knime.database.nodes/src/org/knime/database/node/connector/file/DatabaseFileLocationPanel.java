@@ -53,7 +53,6 @@ import static org.knime.database.node.connector.ConnectorMessages.IN_MEMORY_DATA
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
 
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -220,8 +219,12 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
             m_inMemoryDatabase.setPreferredSize(m_dbFile.getPreferredSize());
             add(m_inMemoryDatabase, m_gbc);
         } else {
-            setLayout(new FlowLayout());
-            add(m_dbFile);
+            m_gbc.gridx = 0;
+            m_gbc.gridwidth = 0;
+            m_gbc.weightx = 1;
+            m_gbc.insets = INSETS_FIELD;
+            m_gbc.fill = GridBagConstraints.HORIZONTAL;
+            add(m_dbFile, m_gbc);
         }
     }
 

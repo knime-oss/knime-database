@@ -219,7 +219,18 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
     @Override
     public Collection<ConsumptionPath> getConsumptionPathsFor(final DataType knimeType) {
         final List<ConsumptionPath> consumptionPaths = m_consumerRegistry.getAvailableConsumptionPaths(knimeType);
-        final Set<ConsumptionPath> uniqueConsumptionPaths = new LinkedHashSet<>(consumptionPaths);
+        final Set<ConsumptionPath> uniqueConsumptionPaths = new LinkedHashSet<>();
+        //TODO: Workaround for the fact that a default DataValue converter is registered that uses the toString()
+        //method which results in duplicate paths for all types that implement StringValue e.g. StringCell,
+        //Duration, etc. This also leads to duplicate paths for their corresponding collections
+        final Set<Pair<Class<?>, Object>> uniquePairs = new HashSet<>();
+        for (final ConsumptionPath consumptionPath : consumptionPaths) {
+            final Class<?> intermediateType = consumptionPath.getConverterFactory().getDestinationType();
+            final Object destinationType = consumptionPath.getConsumerFactory().getDestinationType();
+            if (uniquePairs.add(new Pair<>(intermediateType, destinationType))) {
+                uniqueConsumptionPaths.add(consumptionPath);
+            }
+        }
         return Collections.unmodifiableCollection(uniqueConsumptionPaths);
     }
 

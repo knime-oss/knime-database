@@ -273,13 +273,13 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                     // ignore
                     // Configuration should not fail but simply should behave like don't fetch metadata in configure.
                 } else {
-                    exec.removeTimeout();
+                    exec.taskDone();
                     throw e instanceof InvalidSettingsException ? (InvalidSettingsException)e
                         : new InvalidSettingsException(
                             "Cannot retrieve an output data specification. Caused by " + e.getMessage(), e);
                 }
             }
-            exec.removeTimeout();
+            exec.taskDone();
         }
 
         m_outputErrorSpec = createErrorDataTableSpec(tableSpec);

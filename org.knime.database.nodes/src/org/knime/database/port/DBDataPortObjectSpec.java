@@ -121,11 +121,12 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
 
         final DBSession session = DBSessionCache.getInstance().find(sessionID);
 
+        DBDataPortObjectSpec objectSpec = null;
         if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
             try {
                 final DBDataObject data = dataSupplier.get();
                 if (data != null) {
-                    return new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
+                    objectSpec = new DBDataPortObjectSpec(session.getID(), knimeToExternal, externalToKnime, data);
                 }
             } catch (Exception e) {
                 if (exec != null && exec.isCanceled()) {
@@ -133,14 +134,20 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
                     // ignore
                     // Configuration should not fail but simply should behave like don't fetch metadata in configure.
                 } else {
-                    removeTimeout(exec);
+                    taskDone(exec);
                     throw e instanceof InvalidSettingsException ? (InvalidSettingsException)e
                         : new InvalidSettingsException(e);
                 }
             }
         }
-        removeTimeout(exec);
-        return null;
+        taskDone(exec);
+        return objectSpec;
+    }
+
+    private static void taskDone(final ConfigureExecutionMonitor exec) {
+        if (exec != null) {
+            exec.taskDone();
+        }
     }
 
     /**
@@ -216,12 +223,6 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
                 final DefaultDBTableSpec dbTableSpec = (DefaultDBTableSpec)dbDataObject.getDBTableSpec();
                 dbTableSpec.save(dbSpecConfig);
             });
-        }
-    }
-
-    private static void removeTimeout(final ConfigureExecutionMonitor exec) {
-        if (exec != null) {
-            exec.removeTimeout();
         }
     }
 

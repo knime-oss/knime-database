@@ -129,15 +129,17 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
         }
 
         /**
-         * Stops tracking of a timeout condition.
+         * Finalizes an execution monitoring and stops tracking of a timeout condition.
          */
-        public void removeTimeout() {
-            m_future.cancel(false);
+        public void taskDone() {
+            if (!m_future.isDone() && !m_future.isCancelled()) {
+                m_future.cancel(false);
+            }
         }
 
         private void setExecuteCanceledDueToTimeout() {
             if (!isCanceled()) {
-                LOGGER.warn(m_timeoutMessage);
+                LOGGER.debug(m_timeoutMessage);
                 setExecuteCanceled();
             }
         }
@@ -176,10 +178,10 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
     }
 
     /**
-     * Stops tracking of a timeout condition.
+     * Finalizes an execution monitoring and stops tracking of a timeout condition.
      */
-    public void removeTimeout() {
-        m_progressMonitor.removeTimeout();
+    public void taskDone() {
+        m_progressMonitor.taskDone();
     }
 
 }

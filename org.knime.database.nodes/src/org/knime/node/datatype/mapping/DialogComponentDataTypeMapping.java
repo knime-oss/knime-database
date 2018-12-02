@@ -116,14 +116,27 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private DataTypeMappingConfiguration<X> m_inputDataTypeMappingConfiguration;
 
+    private final boolean m_disallowEmpty;
+
     /**
      * Constructs a {@link DialogComponentDataTypeMapping}.
      *
      * @param settingsModel the model of the dialog's settings.
      */
     public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel) {
+        this(settingsModel, false);
+    }
+    /**
+     * Constructs a {@link DialogComponentDataTypeMapping}.
+     *
+     * @param settingsModel the model of the dialog's settings.
+     * @param disallowEmpty <code>true</code> if at least one rule needs to be specified
+     */
+    public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel,
+        final boolean disallowEmpty) {
         super(settingsModel);
         m_settingsModel = settingsModel;
+        m_disallowEmpty = disallowEmpty;
         final JPanel panel = getComponentPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
         panel.setBorder(BORDER_INSETS);
@@ -362,6 +375,12 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
             typeToTypeDataModel.addRowsTo(configuration);
             final DataTypeMappingTableModel<X> nameToTypeDataModel = m_nameToTypeMappingTable.getTableModel();
             nameToTypeDataModel.addRowsTo(configuration);
+            if (m_disallowEmpty && configuration.getTypeRules().isEmpty() && configuration.getNameRules().isEmpty()) {
+                final String direction =
+                        configuration.getDirection().equals(DataTypeMappingDirection.EXTERNAL_TO_KNIME)
+                        ? "input" : "output";
+                throw new InvalidSettingsException("Please provide at least one " + direction + " type mapping rule");
+            }
             settingsModel.setDataTypeMappingConfiguration(configuration);
         } catch (IllegalStateException e) {
             throw new InvalidSettingsException(e.getMessage(), e);

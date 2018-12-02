@@ -53,7 +53,6 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeModel;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorSettings;
-import org.knime.database.node.TestConstants;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
@@ -212,8 +211,7 @@ public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeM
 
         //then external to knime
         assertThat(externalToKnime.getNameRules(), Matchers.hasSize(1));
-        assertThat(externalToKnime.getTypeRules(),
-            Matchers.hasSize(TestConstants.EXTERNAL_TO_KNIME_MAPPING.getTypeRules().size()));
+        assertThat(externalToKnime.getTypeRules(), Matchers.hasSize(1));
 
         DataTypeMappingConfiguration<SQLType>.Rule nameRule = externalToKnime.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
@@ -230,8 +228,7 @@ public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeM
         assertThat(varcharTypeRule.getProductionPath(), Matchers.is(productionPath));
 
         //then knime to external
-        assertThat(knimeToExternal.getTypeRules(),
-            Matchers.hasSize(TestConstants.KNIME_TO_EXTERNAL_MAPPING.getTypeRules().size()));
+        assertThat(knimeToExternal.getTypeRules(), Matchers.hasSize(1));
         nameRule = knimeToExternal.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
         assertThat(nameRule.isRegex(), Matchers.is(false));

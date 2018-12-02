@@ -142,8 +142,9 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        getSettings().validate(getVariableContext(), DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        //call first to initialize the input/output type mapping even if an exception occurs
         initializeTypeMappingIfNecessary();
+        getSettings().validate(getVariableContext(), DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
         return new PortObjectSpec[]{null};
     }
 
@@ -184,7 +185,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      * The node dialog itself prevents the user from removing all type mappings so they can only be empty during
      * Initialisation.
      */
-    private void initializeTypeMappingIfNecessary() {
+    protected void initializeTypeMappingIfNecessary() {
         try {
             final String dbTypeID = m_settings.getDBType();
             final DBType dbType = DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeID).orElse(DBType.DEFAULT);

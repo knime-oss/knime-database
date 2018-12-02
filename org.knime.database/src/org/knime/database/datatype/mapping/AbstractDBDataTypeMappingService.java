@@ -65,6 +65,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.knime.core.data.DataType;
+import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.convert.datacell.JavaToDataCellConverterRegistry;
 import org.knime.core.data.convert.map.CellValueProducerFactory;
 import org.knime.core.data.convert.map.ConsumerRegistry;
@@ -72,6 +73,18 @@ import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.def.BooleanCell;
+import org.knime.core.data.def.DoubleCell;
+import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.LongCell;
+import org.knime.core.data.def.StringCell;
+import org.knime.core.data.time.duration.DurationCellFactory;
+import org.knime.core.data.time.localdate.LocalDateCellFactory;
+import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
+import org.knime.core.data.time.localtime.LocalTimeCellFactory;
+import org.knime.core.data.time.period.PeriodCellFactory;
+import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
+import org.knime.core.data.xml.XMLCell;
 import org.knime.core.util.Pair;
 import org.knime.datatype.mapping.AbstractDataTypeMappingService;
 
@@ -194,6 +207,76 @@ public class AbstractDBDataTypeMappingService<S extends DBSource, D extends DBDe
             addProductionPath(producerRegistry, defaultProductionPaths, sqlType, dataType);
         });
         setDefaultProductionPaths(Collections.unmodifiableMap(defaultProductionPaths));
+    }
+
+    /**
+     * Default mappings that can be used as basis for all other databases. The map is always created new and thus
+     * can be adapted.
+     * @return the default mapping from KNIME {@link DataType} to database {@link SQLType}.
+     */
+    public static Map<DataType, SQLType> getDefaultConsumptionMap() {
+        final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>();
+        defaultConsumptionMap.put(StringCell.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(BooleanCell.TYPE, JDBCType.BIT);
+        defaultConsumptionMap.put(IntCell.TYPE, JDBCType.INTEGER);
+        defaultConsumptionMap.put(LongCell.TYPE, JDBCType.BIGINT);
+        defaultConsumptionMap.put(DoubleCell.TYPE, JDBCType.DOUBLE);
+        defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.DATE);
+        defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIME);
+        defaultConsumptionMap.put(LocalDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
+        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
+        defaultConsumptionMap.put(DurationCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(PeriodCellFactory.TYPE, JDBCType.VARCHAR);
+        return defaultConsumptionMap;
+    }
+
+    /**
+     * Default mappings that should be used as basis for all other databases. The map is always created new and thus
+     * can be adapted.
+     * @return the default mapping from database {@link SQLType} to KNIME {@link DataType}
+     */
+    public static Map<SQLType, DataType> getDefaultProductionMap() {
+        final Map<SQLType, DataType> defaultProductionMap = new LinkedHashMap<>();
+        defaultProductionMap.put(JDBCType.BOOLEAN, BooleanCell.TYPE);
+        defaultProductionMap.put(JDBCType.BIT, BooleanCell.TYPE);
+        defaultProductionMap.put(JDBCType.TINYINT, IntCell.TYPE);
+        defaultProductionMap.put(JDBCType.SMALLINT, IntCell.TYPE);
+        defaultProductionMap.put(JDBCType.INTEGER, IntCell.TYPE);
+        defaultProductionMap.put(JDBCType.BIGINT, LongCell.TYPE);
+        defaultProductionMap.put(JDBCType.FLOAT, DoubleCell.TYPE);
+        defaultProductionMap.put(JDBCType.REAL, DoubleCell.TYPE);
+        defaultProductionMap.put(JDBCType.DOUBLE, DoubleCell.TYPE);
+        defaultProductionMap.put(JDBCType.NUMERIC, DoubleCell.TYPE);
+        defaultProductionMap.put(JDBCType.DECIMAL, DoubleCell.TYPE);
+        defaultProductionMap.put(JDBCType.DATE, LocalDateCellFactory.TYPE);
+        defaultProductionMap.put(JDBCType.TIME, LocalTimeCellFactory.TYPE);
+        defaultProductionMap.put(JDBCType.TIMESTAMP, LocalDateTimeCellFactory.TYPE);
+        defaultProductionMap.put(JDBCType.TIME_WITH_TIMEZONE, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTimeCellFactory.TYPE);
+        defaultProductionMap.put(JDBCType.CHAR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.VARCHAR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.LONGVARCHAR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.CLOB, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.NCHAR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.NVARCHAR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.LONGNVARCHAR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.NCLOB, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.BLOB, BinaryObjectDataCell.TYPE);
+        defaultProductionMap.put(JDBCType.BINARY, BinaryObjectDataCell.TYPE);
+        defaultProductionMap.put(JDBCType.VARBINARY, BinaryObjectDataCell.TYPE);
+        defaultProductionMap.put(JDBCType.LONGVARBINARY, BinaryObjectDataCell.TYPE);
+        defaultProductionMap.put(JDBCType.SQLXML, XMLCell.TYPE);
+        defaultProductionMap.put(JDBCType.ARRAY, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.NULL, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.OTHER, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.ROWID, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.DISTINCT, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.STRUCT, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.REF, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.DATALINK, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.REF_CURSOR, StringCell.TYPE);
+        defaultProductionMap.put(JDBCType.JAVA_OBJECT, StringCell.TYPE);
+        return defaultProductionMap;
     }
 
 }

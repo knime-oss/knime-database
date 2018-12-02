@@ -59,6 +59,7 @@ import java.sql.Clob;
 import java.sql.Date;
 import java.sql.JDBCType;
 import java.sql.NClob;
+import java.sql.RowId;
 import java.sql.SQLType;
 import java.sql.SQLXML;
 import java.sql.Time;
@@ -253,64 +254,73 @@ public class DatabasePlugin extends Plugin {
     }
 
     private static void registerProducers() {
-        //for details see https://docs.oracle.com/javase/1.5.0/docs/guide/jdbc/getstart/mapping.html
+        //for details see https://docs.oracle.com/javase/6/docs/technotes/guides/jdbc/getstart/mapping.html
         // Register the specific producers
         final ProducerRegistry<SQLType, DBSource> reg = MappingFramework.forSourceType(DBSource.class);
         reg.unregisterAllProducers();
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, String.class, (rs, columnIndex) -> {
-            final Object value = rs.getObject(columnIndex);
-            return value == null ? null : value.toString();
-        }));
+//BIT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BIT, Boolean.class, (rs, columnIndex) -> {
             final boolean value = rs.getBoolean(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//TINYINT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TINYINT, Integer.class, (rs, columnIndex) -> {
             final int value = rs.getByte(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//SMALLINT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.SMALLINT, Integer.class, (rs, columnIndex) -> {
             final int value = rs.getShort(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//INTEGER
         reg.register(new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, columnIndex) -> {
             final int value = rs.getInt(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//BIGINT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BIGINT, Long.class, (rs, columnIndex) -> {
             final long value = rs.getLong(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//FLOAT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.FLOAT, Double.class, (rs, columnIndex) -> {
             final double value = rs.getDouble(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//REAL
         reg.register(new DBCellValueProducerFactory<>(JDBCType.REAL, Double.class, (rs, columnIndex) -> {
             final double value = rs.getFloat(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//DOUBLE
         reg.register(new DBCellValueProducerFactory<>(JDBCType.DOUBLE, Double.class, (rs, columnIndex) -> {
             final double value = rs.getDouble(columnIndex);
             return rs.wasNull() ? null : value;
         }));
+//NUMERIC
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Double.class, (rs, columnIndex) -> {
             final BigDecimal value = rs.getBigDecimal(columnIndex);
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
             return value == null ? null : value.doubleValue();
         }));
+//DECIMAL
         reg.register(new DBCellValueProducerFactory<>(JDBCType.DECIMAL, Double.class, (rs, columnIndex) -> {
             final BigDecimal value = rs.getBigDecimal(columnIndex);
             //narrowing primitive conversion that may loose information about the overall magnitude precision and range
             return value == null ? null : value.doubleValue();
         }));
+//CHAR
         reg.register(new DBCellValueProducerFactory<>(JDBCType.CHAR, String.class, (rs, columnIndex) -> {
             //if missing it will anyway return null
             return rs.getString(columnIndex);
         }));
+//VARCHAR
         reg.register(new DBCellValueProducerFactory<>(JDBCType.VARCHAR, String.class, (rs, columnIndex) -> {
             //if missing it will anyway return null
             return rs.getString(columnIndex);
         }));
+//LONGVARCHAR
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGVARCHAR, String.class, (rs, columnIndex) -> {
             try (Reader stream = rs.getCharacterStream(columnIndex)) {
                 if (stream == null) {
@@ -319,40 +329,74 @@ public class DatabasePlugin extends Plugin {
                 return IOUtils.toString(stream);
             }
         }));
+//DATE
         reg.register(new DBCellValueProducerFactory<>(JDBCType.DATE, LocalDate.class, (rs, columnIndex) -> {
             final Date value = rs.getDate(columnIndex);
             return value == null ? null : value.toLocalDate();
         }));
+//TIME
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME, LocalTime.class, (rs, columnIndex) -> {
             final Time value = rs.getTime(columnIndex);
             return value == null ? null : value.toLocalTime();
         }));
+//TIMESTAMP
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDateTime.class, (rs, columnIndex) -> {
             final Timestamp value = rs.getTimestamp(columnIndex);
             return value == null ? null : value.toLocalDateTime();
         }));
+//BINARY
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BINARY, InputStream.class, (rs, columnIndex) -> {
             final byte[] bytes = rs.getBytes(columnIndex);
             return bytes == null ? null : new ByteArrayInputStream(bytes);
         }));
+//VARBINARY
         reg.register(new DBCellValueProducerFactory<>(JDBCType.VARBINARY, InputStream.class, (rs, columnIndex) -> {
             final byte[] bytes = rs.getBytes(columnIndex);
             return bytes == null ? null : new ByteArrayInputStream(bytes);
         }));
+//LONGVARBINARY
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGVARBINARY, InputStream.class, (rs, columnIndex) -> {
             //if missing it will anyway return null
             return rs.getBinaryStream(columnIndex);
         }));
-        //NULL
-        //OTHER
-        //JAVA_OBJECT
-        //DISTINCT
-        //STRUCT
-        //ARRAY
+//NULL
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getObject(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//OTHER
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.OTHER, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getObject(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+
+//JAVA_OBJECT
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.JAVA_OBJECT, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getObject(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+
+//DISTINCT
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.DISTINCT, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getObject(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//STRUCT
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.STRUCT, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getObject(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//ARRAY
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.ARRAY, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getObject(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//BLOB
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BLOB, InputStream.class, (rs, columnIndex) -> {
             final Blob blob = rs.getBlob(columnIndex);
             return blob == null || rs.wasNull() ? null : blob.getBinaryStream();
         }));
+//CLOB
         reg.register(new DBCellValueProducerFactory<>(JDBCType.CLOB, String.class, (rs, columnIndex) -> {
             final Clob clob = rs.getClob(columnIndex);
             if (clob == null || rs.wasNull()) {
@@ -362,26 +406,43 @@ public class DatabasePlugin extends Plugin {
                 return IOUtils.toString(stream);
             }
         }));
-        //REF
-        //DATALINK
+//REF
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.REF, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getObject(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//DATALINK
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.DATALINK, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getString(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//BOOLEAN
         reg.register(new DBCellValueProducerFactory<>(JDBCType.BOOLEAN, Boolean.class, (rs, columnIndex) -> {
             final boolean value = rs.getBoolean(columnIndex);
             return rs.wasNull() ? null : value;
         }));
-        //ROWID
+//ROWID
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.ROWID, String.class, (rs, columnIndex) -> {
+            final RowId value = rs.getRowId(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//NCHAR
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NCHAR, String.class, (rs, columnIndex) -> {
             //if missing it will anyway return null
             return rs.getNString(columnIndex);
         }));
+//NVARCHAR
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NVARCHAR, String.class, (rs, columnIndex) -> {
             //if missing it will anyway return null
             return rs.getNString(columnIndex);
         }));
+//LONGNVARCHAR
         reg.register(new DBCellValueProducerFactory<>(JDBCType.LONGNVARCHAR, String.class, (rs, columnIndex) -> {
             try (Reader stream = rs.getNCharacterStream(columnIndex)) {
                 return stream == null ? null : IOUtils.toString(stream);
             }
         }));
+//NCLOB
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NCLOB, String.class, (rs, columnIndex) -> {
             final NClob clob = rs.getNClob(columnIndex);
             if (clob == null || rs.wasNull()) {
@@ -391,6 +452,7 @@ public class DatabasePlugin extends Plugin {
                 return IOUtils.toString(stream);
             }
         }));
+//SQLXML
         reg.register(new DBCellValueProducerFactory<>(JDBCType.SQLXML, Document.class, (rs, columnIndex) -> {
             final SQLXML xml = rs.getSQLXML(columnIndex);
             if (xml == null || rs.wasNull()) {
@@ -401,12 +463,17 @@ public class DatabasePlugin extends Plugin {
                 return parser.parse(binaryStream);
             }
         }));
-        //REF_CURSOR
-        //        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME_WITH_TIMEZONE, ZonedTime.class,
-        //            (rs, columnIndex) -> {
-        //            final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);
-        //            return odt == null ? null : odt.toZonedDateTime().;
-        //        }));
+//REF_CURSOR
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.REF_CURSOR, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getString(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//TIME_WITH_TIMEZONE
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME_WITH_TIMEZONE, String.class, (rs, columnIndex) -> {
+            final Object value = rs.getString(columnIndex);
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+//TIMESTAMP_WITH_TIMEZONE
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTime.class,
             (rs, columnIndex) -> {
                 final OffsetDateTime odt = rs.getObject(columnIndex, OffsetDateTime.class);

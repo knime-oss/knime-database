@@ -56,7 +56,6 @@ import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.TestConstants;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionID;
@@ -198,8 +197,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
 
         //then external to knime
         assertThat(externalToKnime.getNameRules(), Matchers.hasSize(1));
-        assertThat(externalToKnime.getTypeRules(),
-            Matchers.hasSize(TestConstants.EXTERNAL_TO_KNIME_MAPPING.getTypeRules().size()));
+        assertThat(externalToKnime.getTypeRules(), Matchers.hasSize(1));
 
         DataTypeMappingConfiguration<SQLType>.Rule nameRule = externalToKnime.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
@@ -216,8 +214,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         assertThat(varcharTypeRule.getProductionPath(), Matchers.is(productionPath));
 
         //then knime to external
-        assertThat(knimeToExternal.getTypeRules(),
-            Matchers.hasSize(TestConstants.KNIME_TO_EXTERNAL_MAPPING.getTypeRules().size()));
+        assertThat(knimeToExternal.getTypeRules(), Matchers.hasSize(1));
         nameRule = knimeToExternal.getNameRules().get(0);
         assertThat(nameRule.getColumnName(), Matchers.is("column3"));
         assertThat(nameRule.isRegex(), Matchers.is(false));

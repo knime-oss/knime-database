@@ -84,12 +84,15 @@ public final class MSSQLServerTypeMappingService extends AbstractDBDataTypeMappi
         defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
-
         // Default production paths
         setDefaultProductionPathsFrom(getDefaultProductionMap());
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.DOUBLE, "double precision");
+        // The "datetime" datatype doesn't support microseconds. 
+        // The "datetime2" datatype should be used instead but we can't use them 
+        //   because the JTDS driver doestn't support the "datetime2" type!
+        // https://sourceforge.net/p/jtds/feature-requests/73/
         addColumnType(JDBCType.TIMESTAMP, "datetime");
 
     }

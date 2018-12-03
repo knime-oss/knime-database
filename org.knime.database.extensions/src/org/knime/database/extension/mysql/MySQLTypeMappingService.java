@@ -87,7 +87,7 @@ public final class MySQLTypeMappingService extends AbstractDBDataTypeMappingServ
         setDefaultProductionPathsFrom(getDefaultProductionMap());
 
         // SQL type to database column type mapping
-        addColumnType(JDBCType.TIMESTAMP, "datetime");
+        addColumnType(JDBCType.TIMESTAMP, "datetime(6)");
     }
 
 }

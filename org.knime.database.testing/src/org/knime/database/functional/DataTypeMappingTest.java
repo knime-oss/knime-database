@@ -100,6 +100,7 @@ import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -306,7 +307,9 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(LocalTime.of(5, 5), LocalTime.of(23, 59)));
+
+            // The java.sql.Time JDBC type doesn't support milliseconds!
+            Assert.assertThat(values, CoreMatchers.hasItems(LocalTime.of(5, 10), LocalTime.of(23, 59, 35)));
         }
     }
 
@@ -327,9 +330,20 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values,
-                CoreMatchers.hasItems(LocalDateTime.of(2018, 10, 10, 5, 5), LocalDateTime.of(2018, 10, 11, 23, 59)));
+
+            // Microseconds are not supported by the SQLite JDBC driver.
+            // Also the "datetime2" datatype is not supported by the JDTS driver.
+            // So we can use the "datetime2" as a default datetime type for the MS SQL Server database.   
+            // https://sourceforge.net/p/jtds/feature-requests/73/
+            if (SQLite.DB_TYPE.equals(getType()) || MSSQLServer.DB_TYPE.equals(getType())) {
+                Assert.assertThat(values, CoreMatchers.hasItems(LocalDateTime.of(2018, 10, 10, 5, 10),
+                    LocalDateTime.of(2018, 10, 11, 23, 59, 35, 123_000_000)));
+            } else {
+                Assert.assertThat(values, CoreMatchers.hasItems(LocalDateTime.of(2018, 10, 10, 5, 10),
+                    LocalDateTime.of(2018, 10, 11, 23, 59, 35, 123_456_000)));
+            }
         }
+
     }
 
     @Test

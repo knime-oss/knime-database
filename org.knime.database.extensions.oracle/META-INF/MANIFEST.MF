@@ -10,9 +10,9 @@ Export-Package: org.knime.database.extension.oracle,
   org.knime.database.extension.oracle.functions,
   org.knime.database.extension.oracle.node.connector
 Require-Bundle: org.knime.database;bundle-version="[3.7.0,4.0.0)",
- org.knime.database.nodes;bundle-version="[3.7.0,4.0.0)",
- org.knime.core;bundle-version="[3.6.0,4.0.0)",
- org.knime.time;bundle-version="[3.6.0,4.0.0)",
- org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)"
+  org.knime.database.nodes;bundle-version="[3.7.0,4.0.0)",
+  org.knime.core;bundle-version="[3.6.0,4.0.0)",
+  org.knime.time;bundle-version="[3.6.0,4.0.0)",
+  org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy

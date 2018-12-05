@@ -21,6 +21,7 @@ package org.knime.database.extension.mssql.dialect;
 import java.util.Objects;
 
 import org.knime.database.SQLCommand;
+import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -29,6 +30,7 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
+import org.knime.database.dialect.DBSortItem;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
 
@@ -225,6 +227,11 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
         // MS SQL Server does not support the cascade option.
         return super.getDropTableStatement(schemaObject, false);
+    }
+
+    @Override
+    public SQLPart orderBy(final DBSortItem[] sortItems) {
+        return new SQLPart(super.orderBy(sortItems).getPart() + " OFFSET 0 ROWS");
     }
 
     @Override

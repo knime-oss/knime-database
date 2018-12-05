@@ -91,6 +91,10 @@ public class DBReadNodeModel extends DBNodeModel {
 
     private DataTableSpec m_dataTableSpec;
 
+    private ProductionPath[] m_productionPaths;
+
+    private DBTableSpec m_dbTableSpec;
+
     /**
      * Default Constructor.
      */
@@ -102,12 +106,13 @@ public class DBReadNodeModel extends DBNodeModel {
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
         final DBTableSpec tableSpec = dbPortSpec.getData().getDBTableSpec();
+        m_dbTableSpec = dbPortSpec.getData().getDBTableSpec();
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
-        final ProductionPath[] productionPaths = dbPortSpec.getExternalToKnimeTypeMapping()
+        m_productionPaths = dbPortSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
             .getProductionPathsFor(tableSpec.toExternalDataTableSpec());
-        m_dataTableSpec = DBMetaDataHelper.createKNIMETableSpec(tableSpec, productionPaths);
+        m_dataTableSpec = DBMetaDataHelper.createKNIMETableSpec(tableSpec, m_productionPaths);
 
         return new PortObjectSpec[]{m_dataTableSpec};
     }
@@ -118,7 +123,7 @@ public class DBReadNodeModel extends DBNodeModel {
         return createOperator();
     }
 
-    private static StreamableOperator createOperator() {
+    private StreamableOperator createOperator() {
         return new StreamableOperator() {
             @Override
             public void runFinal(final PortInput[] inputPorts, final PortOutput[] outputPorts,
@@ -149,12 +154,10 @@ public class DBReadNodeModel extends DBNodeModel {
                 final DBDataPortObject dbDataPortObject = (DBDataPortObject)dbDataPortInput.getPortObject();
 
                 final DBSession session = dbDataPortObject.getDBSession();
-
-                final DBTypeMappingService<?, ?> mappingService =
-                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+                //use the db table spec and production paths from configure also during execution in case they
+                //have changed (see AP-10964)
                 session.getAgent(DBReader.class).read(function, exec, dbDataPortObject.getData().getQuery(),
-                    dbDataPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
-                        DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+                    m_dbTableSpec, m_productionPaths);
 
                 rowOutput.close();
             }
@@ -169,6 +172,13 @@ public class DBReadNodeModel extends DBNodeModel {
             new BufferedDataTableRowOutput(exec.createDataContainer(m_dataTableSpec));
         createOperator().runFinal(new PortInput[]{dbPortObject}, new PortOutput[]{output}, exec);
         return new BufferedDataTable[]{output.getDataTable()};
+    }
+
+    @Override
+    protected void resetInternal() {
+        m_dataTableSpec = null;
+        m_productionPaths = null;
+        m_dbTableSpec = null;
     }
 
     @Override

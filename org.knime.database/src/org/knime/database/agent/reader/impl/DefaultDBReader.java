@@ -44,6 +44,7 @@ import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.JoinedRow;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
@@ -51,6 +52,7 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.util.UniqueNameGenerator;
 import org.knime.database.DBRowOutput;
+import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
@@ -108,6 +110,48 @@ public class DefaultDBReader implements DBReader {
                 DBRowOutput result = readResult(exec, rs, externalToKnime, 0)) {
             return function.apply(result);
         }
+    }
+
+    @Override
+    public <R> R read(final ReaderFunction<R> function, final ExecutionContext exec, final SQLQuery query,
+        final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
+        exec.checkCanceled();
+        // The Connection must not be in autocommit mode.
+        // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
+        try (Connection connection = m_connectionProvider.getConnection(exec);
+                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
+                Statement stmt = connection.createStatement();
+                ResultSet rs = stmt.executeQuery(query.getQuery());
+                DBRowOutput result = readResult(exec, rs, dbTableSpec, productionPaths, 0)) {
+            return function.apply(result);
+        }
+    }
+
+    /**
+     * Reads the result from the database.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param rs {@link ResultSet} to loop over
+     * @param dbTableSpec {@link DBTableSpec}
+     * @param productionPaths {@link ProductionPath}s
+     * @param startRowIndex the initial row index
+     * @return {@link DBRowOutput} the result of the {@link SQLQuery}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
+     * @throws SQLException if something happens while reading from the database
+     */
+    protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
+        final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths, final long startRowIndex)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
+        exec.checkCanceled();
+
+        final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
+            DBParameter.createDefault(productionPaths.length);
+        final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
+
+        return new DefaultDBRowOutput(knimeTableSpec, dbTableSpec.getColumns(), rs, productionPaths,
+            dataTypeMappingParameters, startRowIndex);
     }
 
     /**

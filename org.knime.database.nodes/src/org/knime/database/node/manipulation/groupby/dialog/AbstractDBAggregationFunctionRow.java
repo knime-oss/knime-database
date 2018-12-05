@@ -154,8 +154,9 @@ public abstract class AbstractDBAggregationFunctionRow<F extends DBAggregationFu
             if (function.hasOptionalSettings()) {
                 try {
                     final NodeSettingsRO subSettings = settings.getNodeSettings("functionSettings");
-                    if (tableSpec != null) {
-                        //this method is called from the dialog
+                    if (tableSpec != null && !Boolean.getBoolean("java.awt.headless")) {
+                        //don't call this method if we do not have the spec or are running in headless mode
+                        //since it initialises also the settings panel which will fail without a display environment
                         function.loadSettingsFrom(subSettings, tableSpec);
                     } else {
                         //this method is called from the node model where we do not

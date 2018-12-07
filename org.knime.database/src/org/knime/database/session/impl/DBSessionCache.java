@@ -108,7 +108,8 @@ public final class DBSessionCache {
      */
     public DBSession find(final DBSessionID sessionID) throws IllegalStateException {
         return get(sessionID).orElseThrow(
-            () -> new IllegalStateException("DBSession with ID: " + sessionID + " not found in DBSessionCache"));
+            () -> new IllegalStateException("DB session with ID: " + sessionID + " not found in session cache."
+                + " Please reset the corresponding connector node."));
     }
 
     /**

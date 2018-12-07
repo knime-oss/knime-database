@@ -69,15 +69,20 @@ public class DBSessionInformationView extends JPanel {
     /**
      * Constructs a {@link DBSessionInformationView}.
      *
-     * @param sessionInfoHTMML the session information HTML.
+     * @param sessionInfoHTML the session information HTML.
      */
-    DBSessionInformationView(final String sessionInfoHTMML) {
+    DBSessionInformationView(final String sessionInfoHTML) {
         super(new GridBagLayout());
         super.setName("DB Session");
         final JTextPane textArea = new JTextPane();
         textArea.setContentType("text/html");
         textArea.setEditable(false);
-        textArea.setText(sessionInfoHTMML);
+        if (sessionInfoHTML != null) {
+            textArea.setText(sessionInfoHTML);
+        } else {
+            textArea.setText("No session information available. This is most likely caused by a problem when setting "
+                + "up the connection. Please reset the corresponding connector node.");
+        }
         textArea.setCaretPosition(0);
         final JScrollPane jsp = new JScrollPane(textArea);
         jsp.setBorder(new EmptyBorder(5, 5, 5, 5));

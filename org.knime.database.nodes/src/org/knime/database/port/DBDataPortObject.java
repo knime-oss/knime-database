@@ -436,11 +436,6 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
     }
 
     @Override
-    public String getSummary() {
-        return "Connection id " + getSessionInformation().getID();
-    }
-
-    @Override
     public DBDataPortObjectSpec getSpec() {
         return new DBDataPortObjectSpec(this, getData());
     }

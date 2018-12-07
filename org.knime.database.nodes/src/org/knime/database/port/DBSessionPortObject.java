@@ -119,12 +119,6 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
     }
 
     @Override
-    public String getSummary() {
-        final DBSessionInformation sessionInformation = getSessionInformation();
-        return sessionInformation.getDBType().getName() + " " + sessionInformation.getID();
-    }
-
-    @Override
     public DBSessionPortObjectSpec getSpec() {
         return new DBSessionPortObjectSpec(getSessionID(), getKnimeToExternalTypeMapping(),
             getExternalToKnimeTypeMapping());

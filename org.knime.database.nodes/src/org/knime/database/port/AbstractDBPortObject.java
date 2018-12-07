@@ -50,6 +50,7 @@ package org.knime.database.port;
 
 import java.util.Objects;
 
+import org.knime.core.node.port.PortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -130,7 +131,22 @@ public abstract class AbstractDBPortObject implements DBPortObject {
      * @return {@link DBSessionInformationView}
      */
     protected DBSessionInformationView getDBSessionInfoView() {
-        return new DBSessionInformationView(getDBSession().getSessionInformation().toHtmlString());
+        return new DBSessionInformationView(isSessionExists()
+            ? getDBSession().getSessionInformation().toHtmlString() : null);
     }
 
+
+    /** Get a short summary of this <code>PortObject</code>.
+     * The return value will be shown in a node port's tooltip, for instance.
+     * @return Summary of the object's content, suitable for a tooltip. Empty
+     * strings and null result values are ok (though not encouraged).
+     * @see PortObject#getSummary()
+     */
+    public String getSummary() {
+        if (isSessionExists()) {
+            final DBSessionInformation sessionInformation = getSessionInformation();
+            return sessionInformation.getDBType().getName() + " " + getSessionID();
+        }
+        return "Session id " + getSessionID();
+    }
 }

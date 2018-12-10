@@ -229,6 +229,24 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         return m_variableContext;
     }
 
+    /**
+     * Gets the KNIME to external data type mapping component.
+     *
+     * @return a {@link DialogComponentDataTypeMapping} object.
+     */
+    protected DialogComponentDataTypeMapping<SQLType> getKnimeToExternalComponent() {
+        return m_knimeToExternalTypeMappingComponent;
+    }
+
+    /**
+     * Gets the external to KNIME data type mapping component.
+     *
+     * @return a {@link DialogComponentDataTypeMapping} object.
+     */
+    protected DialogComponentDataTypeMapping<SQLType> getExternalToKnimeComponent() {
+        return m_externalToKnimeTypeMappingComponent;
+    }
+
     //********************** Attribute Bindings **********************
 
     private Map<Class<?>, DBAgentFactory> getAgentFactories() {
@@ -366,7 +384,7 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
 
             m_knimeToExternalTypeMappingComponent.setMappingService(mappingService);
             m_knimeToExternalTypeMappingComponent.setInputDataTypeMappingConfiguration(
-                    mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL));
+                mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL));
             m_knimeToExternalTypeMappingComponent.loadSettingsFrom(settings, specs);
 
         } catch (InvalidSettingsException e) {

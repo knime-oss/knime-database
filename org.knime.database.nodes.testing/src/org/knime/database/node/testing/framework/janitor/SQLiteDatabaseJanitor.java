@@ -85,7 +85,7 @@ public class SQLiteDatabaseJanitor extends AbstractDatabaseJanitor {
     private final Path m_tempDir;
 
     /**
-     * Creates a new janitor for MySQL.
+     * Creates a new janitor for SQLite.
      */
     public SQLiteDatabaseJanitor() {
         super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE, DRIVER_NAME,

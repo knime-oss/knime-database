@@ -13,6 +13,9 @@
             class="org.knime.database.node.testing.framework.janitor.H2DatabaseJanitor">
       </TestrunJanitor>
       <TestrunJanitor
+            class="org.knime.database.node.testing.framework.janitor.MSAccessDatabaseJanitor">
+      </TestrunJanitor>
+      <TestrunJanitor
             class="org.knime.database.node.testing.framework.janitor.PostgreSQLDatabaseJanitor">
       </TestrunJanitor>
       <TestrunJanitor

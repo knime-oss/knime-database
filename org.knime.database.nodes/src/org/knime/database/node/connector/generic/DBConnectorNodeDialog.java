@@ -51,10 +51,12 @@ package org.knime.database.node.connector.generic;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_PANEL;
 
 import java.awt.GridBagConstraints;
+import java.sql.SQLType;
 
 import javax.swing.JPanel;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -62,7 +64,15 @@ import org.knime.core.node.defaultnodesettings.DialogComponentAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.DBType;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
+import org.knime.database.node.connector.ConfigurationPanel;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
+import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
 /**
  * A node dialog to change the <em>generic database connector node</em>.
@@ -70,6 +80,8 @@ import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
  * @author Viktor Buria
  */
 class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSettings> {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectorNodeDialog.class);
 
     private static final String HISTORY_PREFIX = "generic_database_connector_node_";
 
@@ -85,7 +97,50 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
     DBConnectorNodeDialog() {
         super(new DBConnectorSettings(), new ConnectionPanel(HISTORY_PREFIX));
 
+        // Refresh data type mappings by the DBType changed event.
+        final ConfigurationPanel<DBConnectorSettings> configurationPanel = getConfigurationPanel();
+        configurationPanel.addDBTypeActionListener((event -> {
+            final DBType dbType = configurationPanel.getDBType().getDbType();
+            try {
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
+
+                // ExternalToKnime
+                refreshDataTypeMapping(mappingService, getExternalToKnimeComponent(),
+                    mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME),
+                    mappingService.newDefaultExternalToKnimeMappingConfiguration());
+
+                // KnimeToExternal
+                refreshDataTypeMapping(mappingService, getKnimeToExternalComponent(),
+                    mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL),
+                    mappingService.newDefaultKnimeToExternalMappingConfiguration());
+
+            } catch (InvalidSettingsException e) {
+                LOGGER.warn("Could not refresh type mapping with " + dbType.getName() + " rules.", e);
+            }
+        }));
+
         initializeConnectionSettingsPanel();
+    }
+
+    private static void refreshDataTypeMapping(final DBTypeMappingService<?, ?> mappingService,
+        final DialogComponentDataTypeMapping<SQLType> mappingComponent,
+        final DataTypeMappingConfiguration<SQLType> inputMappingConfig,
+        final DataTypeMappingConfiguration<SQLType> defaultMappingConfig) throws InvalidSettingsException {
+
+        mappingComponent.setMappingService(mappingService);
+
+        mappingComponent.setInputDataTypeMappingConfiguration(inputMappingConfig);
+
+        final SettingsModelDataTypeMapping<SQLType> dataTypeMappingModel = mappingComponent.getDataTypeMappingModel();
+
+        final DataTypeMappingConfiguration<SQLType> origMappingConfig =
+            dataTypeMappingModel.getDataTypeMappingConfiguration(mappingService);
+
+        final DataTypeMappingConfiguration<SQLType> combinedConfig = origMappingConfig.with(defaultMappingConfig);
+        dataTypeMappingModel.setDataTypeMappingConfiguration(combinedConfig);
+
+        mappingComponent.updateComponent();
     }
 
     //********************** Connection Settings Tab **********************

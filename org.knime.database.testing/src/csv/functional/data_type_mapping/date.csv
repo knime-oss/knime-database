@@ -1,4 +1,3 @@
-date:date
-null
-2018-10-10
-2018-10-11
+id:int,date:date
+0,null
+1,2018-10-11

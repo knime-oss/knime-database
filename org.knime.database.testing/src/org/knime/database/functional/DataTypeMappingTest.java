@@ -21,8 +21,7 @@ package org.knime.database.functional;
 import static org.knime.database.TestResources.DATA_TYPE_MAPPING_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
-import java.net.URI;
-import java.sql.SQLException;
+import java.io.IOException;
 import java.sql.SQLType;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -33,13 +32,13 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
+import java.util.TreeMap;
+import java.util.function.Function;
 
-import javax.json.JsonValue;
-
-import org.hamcrest.CoreMatchers;
 import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Ignore;
@@ -58,8 +57,6 @@ import org.knime.core.data.def.IntCell.IntCellFactory;
 import org.knime.core.data.def.LongCell;
 import org.knime.core.data.def.LongCell.LongCellFactory;
 import org.knime.core.data.def.StringCell;
-import org.knime.core.data.json.JSONCell;
-import org.knime.core.data.json.JSONCellFactory;
 import org.knime.core.data.time.duration.DurationCell;
 import org.knime.core.data.time.duration.DurationCellFactory;
 import org.knime.core.data.time.localdate.LocalDateCell;
@@ -71,13 +68,6 @@ import org.knime.core.data.time.period.PeriodCell;
 import org.knime.core.data.time.period.PeriodCellFactory;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
-import org.knime.core.data.uri.URIContent;
-import org.knime.core.data.uri.URIDataCell;
-import org.knime.core.data.vector.bitvector.DenseBitVector;
-import org.knime.core.data.vector.bitvector.DenseBitVectorCell;
-import org.knime.core.data.vector.bytevector.DenseByteVector;
-import org.knime.core.data.vector.bytevector.DenseByteVectorCell;
-import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
@@ -85,9 +75,12 @@ import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.agent.writer.DBWriter;
+import org.knime.database.agent.writer.DeleteParameters;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
+import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UIParameters;
+import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.CreateTableParameters;
@@ -95,25 +88,27 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.db2.Db2;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
-import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.util.DataTableBuilder;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  *
  * @author Mor Kalla, KNIME.com
+ * @author Viktor Buria
  */
 @SuppressWarnings("javadoc")
 public class DataTypeMappingTest extends AbstractParametrizedDBTest {
@@ -121,6 +116,8 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     private static final int BATCH_SIZE = 1;
 
     private static final boolean FAIL_ON_ERROR = true;
+
+    private static final UIParameters UI_PARAMETERS = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
 
     private static final ExecutionMonitor EXECUTION_MONITOR = new ExecutionMonitor();
 
@@ -154,6 +151,19 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
     private static final String JSON = "json";
 
+    private static final Map<String, DataTableFromCSV> CSV_DATA_TABLE_CACHE = new HashMap<>();
+
+    private static DataTableFromCSV loadDataTableFromCSV(final String typeUnderTest) throws IOException {
+
+        final String path = DATA_TYPE_MAPPING_CSV_PATH + typeUnderTest + ".csv";
+        DataTableFromCSV dataTable = CSV_DATA_TABLE_CACHE.get(path);
+        if (dataTable == null) {
+            dataTable = createDataTableMockFromCSV(path);
+            CSV_DATA_TABLE_CACHE.put(path, dataTable);
+        }
+        return dataTable;
+    }
+
     public DataTypeMappingTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
@@ -164,18 +174,48 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = STRING;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<String> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof StringCell) {
-                    list.add(((StringCell)cell).getStringValue());
-                }
-            });
+            final Function<DataCell, String> dataConverter = cell -> {
+                return cell instanceof StringCell ? ((StringCell)cell).getStringValue() : null;
+            };
+
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems("aaa", "bbb"));
+            List<String> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains("aaa", "bbb"));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(2, "updated");
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains("aaa", "updated"));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(2, "bbb");
+            mergeValueMap.put(20, "ccc");
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(3));
+            Assert.assertThat(actualData, Matchers.contains("aaa", "bbb", "ccc"));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList("aaa"));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains("bbb", "ccc"));
         }
     }
 
@@ -185,18 +225,48 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = INTEGER;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<Integer> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof IntCell) {
-                    list.add(((IntCell)cell).getIntValue());
-                }
-            });
+            final Function<DataCell, Integer> dataConverter = cell -> {
+                return cell instanceof IntCell ? ((IntCell)cell).getIntValue() : null;
+            };
+
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(-1, 33_000));
+            List<Integer> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Integer.MIN_VALUE, Integer.MAX_VALUE));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, 100);
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(100, Integer.MAX_VALUE));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, Integer.MIN_VALUE);
+            mergeValueMap.put(20, 200);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(3));
+            Assert.assertThat(actualData, Matchers.contains(Integer.MIN_VALUE, Integer.MAX_VALUE, 200));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(Integer.MIN_VALUE));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Integer.MAX_VALUE, 200));
         }
     }
 
@@ -206,18 +276,48 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = LONG;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<Long> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof LongCell) {
-                    list.add(((LongCell)cell).getLongValue());
-                }
-            });
+            final Function<DataCell, Long> dataConverter = cell -> {
+                return cell instanceof LongCell ? ((LongCell)cell).getLongValue() : null;
+            };
+
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(-5987L, 2_200_000_000L));
+            List<Long> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Long.MIN_VALUE, Long.MAX_VALUE));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, 100L);
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(100L, Long.MAX_VALUE));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, Long.MIN_VALUE);
+            mergeValueMap.put(20, 200L);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(3));
+            Assert.assertThat(actualData, Matchers.contains(Long.MIN_VALUE, Long.MAX_VALUE, 200L));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(Long.MIN_VALUE));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Long.MAX_VALUE, 200L));
         }
     }
 
@@ -227,18 +327,86 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = DOUBLE;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<Double> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof DoubleCell) {
-                    list.add(((DoubleCell)cell).getDoubleValue());
-                }
-            });
+            final Function<DataCell, Double> dataConverter = cell -> {
+                return cell instanceof DoubleCell ? ((DoubleCell)cell).getDoubleValue() : null;
+            };
+
+            final boolean isH2 = H2.DB_TYPE.equals(getType());
+            final boolean isMSAccess = MSAccess.DB_TYPE.equals(getType());
+            final boolean isPostgreSQL = Postgres.DB_TYPE.equals(getType());
+            final boolean isOracle = Oracle.DB_TYPE.equals(getType());
+            final boolean isDb2 = Db2.DB_TYPE.equals(getType());
+
+            // !!! IMPORTANT !!!
+            // Oracle's double values are limited by the NUMBER type: [1E-130, 1E+125].
+            // IBM DB2's lower bound of Double Precision values is 4.9E-308.
+            final Double minDouble;
+            final Double maxDouble;
+            if (isOracle) {
+                minDouble = 1E-130;
+                maxDouble = 1E+125;
+            } else if (isDb2) {
+                minDouble = Double.MIN_VALUE * 1E+16; //4.9E-308
+                maxDouble = Double.MAX_VALUE;
+            } else {
+                minDouble = Double.MIN_VALUE;
+                maxDouble = Double.MAX_VALUE;
+            }
+
+            // when insert
+            insertTestData(session, typeUnderTest, 2);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(-1.0, 2.123E+40));
+            List<Double> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(0.0));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, 100.5);
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(100.5));
+
+            // when update to NaN
+
+            // !!! IMPORTANT !!!
+            // The NaN value is supported by the H2, MS Access and PostgreSQL databases only.            
+            if (isH2 || isMSAccess || isPostgreSQL) {
+
+                final Map<Integer, Object> nanValueMap = new HashMap<>();
+                nanValueMap.put(1, Double.NaN);
+                updateTestData(session, typeUnderTest, nanValueMap);
+
+                // then
+                actualData = readTestData(session, typeUnderTest, dataConverter);
+                Assert.assertThat(actualData.size(), Matchers.is(1));
+                Assert.assertThat(actualData, Matchers.contains(Double.NaN));
+            }
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, minDouble);
+            mergeValueMap.put(20, maxDouble);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(minDouble, maxDouble));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(minDouble));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(maxDouble));
         }
     }
 
@@ -248,24 +416,71 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = BOOLEAN;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 4);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<Boolean> values = readTestData(session, typeUnderTest, (list, cell) -> {
+            final Function<DataCell, Boolean> dataConverter = cell -> {
+                Boolean result = null;
                 if (cell instanceof BooleanCell) {
-                    list.add(((BooleanCell)cell).getBooleanValue());
+                    result = ((BooleanCell)cell).getBooleanValue();
                 }
-            });
+                return result;
+            };
+
+            // !!! IMPORTANT !!!
+            // The MSAccess(UCanAccess) database dosn't support NULL values for the Boolean data type;             
+            final boolean isMSAccess = MSAccess.DB_TYPE.equals(session.getDBType());
+
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
 
             // then
-            if (MSAccess.DB_TYPE.equals(session.getDBType())) {
-                // UCanAccess driver replaces NULL values to the "false" on for the BOOLEAN/YESNO data type.
-                Assert.assertThat(values.size(), CoreMatchers.is(4));
-                Assert.assertThat(values, CoreMatchers.hasItems(false, true, false, true));
+            List<Boolean> actualData = readTestData(session, typeUnderTest, dataConverter);
+            if (isMSAccess) {
+                Assert.assertThat(actualData.size(), Matchers.is(3));
+                Assert.assertThat(actualData, Matchers.contains(false, false, true));
             } else {
-                Assert.assertThat(values.size(), CoreMatchers.is(3));
-                Assert.assertThat(values, CoreMatchers.hasItems(true, false, true));
+                Assert.assertThat(actualData.size(), Matchers.is(2));
+                Assert.assertThat(actualData, Matchers.contains(false, true));
             }
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, true);
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            if (isMSAccess) {
+                Assert.assertThat(actualData.size(), Matchers.is(3));
+                Assert.assertThat(actualData, Matchers.contains(false, true, true));
+            } else {
+                Assert.assertThat(actualData.size(), Matchers.is(2));
+                Assert.assertThat(actualData, Matchers.contains(true, true));
+            }
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, false);
+            mergeValueMap.put(20, false);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            if (isMSAccess) {
+                Assert.assertThat(actualData.size(), Matchers.is(4));
+                Assert.assertThat(actualData, Matchers.contains(false, false, true, false));
+            } else {
+                Assert.assertThat(actualData.size(), Matchers.is(3));
+                Assert.assertThat(actualData, Matchers.contains(false, true, false));
+            }
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(false));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(true));
         }
     }
 
@@ -275,18 +490,54 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = DATE;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<LocalDate> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof LocalDateCell) {
-                    list.add(((LocalDateCell)cell).getLocalDate());
-                }
-            });
+            final Function<DataCell, LocalDate> dataConverter = cell -> {
+                return cell instanceof LocalDateCell ? ((LocalDateCell)cell).getLocalDate() : null;
+            };
+
+            // !!! IMPORTANT !!!
+            // For most supported databases a valid DATE range is [0001-01-01 : 9999-12-31].
+            // And the MS SQL Server's jTDS driver is limited be the next DATE range: [1753-01-01 : 9999-12-31]. 
+            final LocalDate minDate = isJTDSDriver(session) ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1);
+            final LocalDate maxDate = LocalDate.of(9999, 12, 31);
+
+            // when insert
+            insertTestData(session, typeUnderTest, 2);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(LocalDate.of(2018, 10, 10), LocalDate.of(2018, 10, 11)));
+            List<LocalDate> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(LocalDate.of(2018, 10, 11)));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, LocalDate.of(2010, 5, 25));
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(LocalDate.of(2010, 5, 25)));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, minDate);
+            mergeValueMap.put(20, maxDate);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(minDate, maxDate));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(minDate));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(maxDate));
         }
     }
 
@@ -296,20 +547,61 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = TIME;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<LocalTime> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof LocalTimeCell) {
-                    list.add(((LocalTimeCell)cell).getLocalTime());
-                }
-            });
+            final Function<DataCell, LocalTime> dataConverter = cell -> {
+                return cell instanceof LocalTimeCell ? ((LocalTimeCell)cell).getLocalTime() : null;
+            };
+
+            // !!! IMPORTANT !!!
+            // The java.sql.Time JDBC data type doesn't support milliseconds!
+            final LocalTime minTime = LocalTime.MIN;
+            final LocalTime maxTime = LocalTime.MAX;
+            final LocalTime expectedMaxValue = LocalTime.of(23, 59, 59);
+
+            // when insert
+            insertTestData(session, typeUnderTest, 2);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
+            List<LocalTime> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(LocalTime.of(13, 15, 25)));
 
-            // The java.sql.Time JDBC type doesn't support milliseconds!
-            Assert.assertThat(values, CoreMatchers.hasItems(LocalTime.of(5, 10), LocalTime.of(23, 59, 35)));
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, LocalTime.of(05, 17, 35));
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(LocalTime.of(05, 17, 35)));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, minTime);
+            mergeValueMap.put(20, maxTime);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(minTime, expectedMaxValue));
+
+            // when delete
+
+            // !!! IMPORTANT !!! 
+            // The jTDS driver doesn't support the "sendTimeAsDateTime" connection parameter so we cannot prevent an appearance of the 
+            //      "The data types time and datetime are incompatible in the equal to operator" SQL error.
+            // https://blogs.msdn.microsoft.com/jdbcteam/2010/04/08/using-time-and-date-data-types-part-1-its-about-time/            
+            if (!isJTDSDriver(session)) {
+                deleteTestData(session, typeUnderTest, Arrays.asList(minTime));
+
+                // then
+                actualData = readTestData(session, typeUnderTest, dataConverter);
+                Assert.assertThat(actualData.size(), Matchers.is(1));
+                Assert.assertThat(actualData, Matchers.contains(expectedMaxValue));
+            }
         }
     }
 
@@ -319,29 +611,70 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = DATE_TIME;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<LocalDateTime> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof LocalDateTimeCell) {
-                    list.add(((LocalDateTimeCell)cell).getLocalDateTime());
-                }
-            });
+            final Function<DataCell, LocalDateTime> dataConverter = cell -> {
+                return cell instanceof LocalDateTimeCell ? ((LocalDateTimeCell)cell).getLocalDateTime() : null;
+            };
+
+            final boolean isH2 = H2.DB_TYPE.equals(getType());
+            final boolean isSQLite = SQLite.DB_TYPE.equals(getType());
+            final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
+
+            // !!! IMPORTANT !!!            
+            // Most of supported databases can use microseconds for the DATETIME type: [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999999].
+            // Only H2 database can use nanoseconds for the DATETIME type: [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999999999].
+            // Driver for the SQLite database does not support microseconds and the DATEIME type range is [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999].
+            // Microsoft SQL Server does not support microseconds for the DATETIME type: [1753-01-01T00:00:00 : 9999-12-3T23:59:59.997].
+            //      https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetime-transact-sql?view=sql-server-2017
+            //      Also, the "datetime2" type is not supported by the JDTS driver and that is why we cannot use the "datetime2" 
+            //      as a default datetime type for the MS SQL Server database.
+            //      http://sourceforge.net/p/jtds/feature-requests/73/
+            final LocalDateTime minDateTime =
+                LocalDateTime.of(isMSSQLServer ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1), LocalTime.MIN);
+
+            final int maxNanoSeconds =
+                isH2 ? 999_999_999 : isSQLite ? 999_000_000 : isMSSQLServer ? 997_000_000 : 999_999_000;
+            final LocalDateTime maxDateTime =
+                LocalDateTime.of(LocalDate.of(9999, 12, 31), LocalTime.of(23, 59, 59, maxNanoSeconds));
+
+            // when insert
+            insertTestData(session, typeUnderTest, 2);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
+            List<LocalDateTime> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
 
-            // Microseconds are not supported by the SQLite JDBC driver.
-            // Also the "datetime2" datatype is not supported by the JDTS driver.
-            // So we can use the "datetime2" as a default datetime type for the MS SQL Server database.   
-            // https://sourceforge.net/p/jtds/feature-requests/73/
-            if (SQLite.DB_TYPE.equals(getType()) || MSSQLServer.DB_TYPE.equals(getType())) {
-                Assert.assertThat(values, CoreMatchers.hasItems(LocalDateTime.of(2018, 10, 10, 5, 10),
-                    LocalDateTime.of(2018, 10, 11, 23, 59, 35, 123_000_000)));
-            } else {
-                Assert.assertThat(values, CoreMatchers.hasItems(LocalDateTime.of(2018, 10, 10, 5, 10),
-                    LocalDateTime.of(2018, 10, 11, 23, 59, 35, 123_456_000)));
-            }
+            Assert.assertThat(actualData, Matchers.contains(LocalDateTime.of(2018, 10, 25, 13, 05, 45, 123_000_000)));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, LocalDateTime.of(2010, 5, 25, 07, 15, 30));
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(LocalDateTime.of(2010, 5, 25, 07, 15, 30)));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, minDateTime);
+            mergeValueMap.put(20, maxDateTime);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(minDateTime, maxDateTime));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(minDateTime));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(maxDateTime));
         }
 
     }
@@ -352,23 +685,73 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = ZONED_DATE_TIME;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<ZonedDateTime> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof ZonedDateTimeCell) {
-                    list.add(((ZonedDateTimeCell)cell).getZonedDateTime());
-                }
-            });
+            final Function<DataCell, ZonedDateTime> dataConverter = cell -> {
+                return cell instanceof ZonedDateTimeCell ? ((ZonedDateTimeCell)cell).getZonedDateTime() : null;
+            };
+
+            final boolean isH2 = H2.DB_TYPE.equals(getType());
+            final boolean isSQLite = SQLite.DB_TYPE.equals(getType());
+            final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
+
+            // !!! IMPORTANT !!!            
+            // Zone offset for the H2 database's zoned types should be less that 12 hours: [-11:59 : 11:59]
+            final ZoneOffset minZoneOffset = isH2 ? ZoneOffset.ofHoursMinutes(-11, -59) : ZoneOffset.MIN; // -18 hours offset
+            final ZonedDateTime minZonedDateTime =
+                ZonedDateTime.of(isMSSQLServer ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1),
+                    LocalTime.of(23, 59, 59), minZoneOffset);
+
+            final int maxNanoSeconds = isSQLite ? 999_000_000 : 999_999_999;
+            final ZoneOffset maxZoneOffset = isH2 ? ZoneOffset.ofHoursMinutes(11, 59) : ZoneOffset.MAX; // +18 hours offset
+            final ZonedDateTime maxZonedDateTime =
+                ZonedDateTime.of(LocalDate.of(9999, 12, 31), LocalTime.of(23, 59, 59, maxNanoSeconds), maxZoneOffset);
+
+            // when insert
+            insertTestData(session, typeUnderTest, 2);
 
             // then
-            final ZonedDateTime firstValue =
-                ZonedDateTime.of(2018, 10, 10, 05, 05, 0, 0, ZoneId.ofOffset("", ZoneOffset.ofHours(0)));
-            final ZonedDateTime secondValue =
-                ZonedDateTime.of(2018, 10, 11, 23, 59, 0, 0, ZoneId.ofOffset("", ZoneOffset.ofHours(1)));
+            List<ZonedDateTime> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers
+                .contains(ZonedDateTime.of(2018, 10, 20, 14, 35, 50, 0, ZoneId.ofOffset("", ZoneOffset.ofHours(5)))));
 
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(firstValue, secondValue));
+            // when update
+
+            // !!! IMPORTANT !!!
+            // H2 and SQLite databases do not store time zone prefixes. 
+            // Other databases are using VARCHAR to store ZonedDateTime values instead of native one. 
+            final String timeZonePrefix = isH2 || isSQLite ? "" : "GMT";
+            final ZonedDateTime updatedZonedDateTime =
+                ZonedDateTime.of(2015, 03, 15, 06, 35, 25, 0, ZoneId.ofOffset(timeZonePrefix, ZoneOffset.ofHours(1)));
+
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, updatedZonedDateTime);
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(updatedZonedDateTime));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, minZonedDateTime);
+            mergeValueMap.put(20, maxZonedDateTime);
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(minZonedDateTime, maxZonedDateTime));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(minZonedDateTime));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(1));
+            Assert.assertThat(actualData, Matchers.contains(maxZonedDateTime));
         }
     }
 
@@ -378,18 +761,49 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = DURATION;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<Duration> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof DurationCell) {
-                    list.add(((DurationCell)cell).getDuration());
-                }
-            });
+            final Function<DataCell, Duration> dataConverter = cell -> {
+                return cell instanceof DurationCell ? ((DurationCell)cell).getDuration() : null;
+            };
+
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(Duration.ofMinutes(3), Duration.ofSeconds(15)));
+            List<Duration> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Duration.ofMinutes(3), Duration.ofSeconds(15)));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, "12h");
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Duration.ofHours(12), Duration.ofSeconds(15)));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, "3m");
+            mergeValueMap.put(20, "0.800s");
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(3));
+            Assert.assertThat(actualData,
+                Matchers.contains(Duration.ofMinutes(3), Duration.ofSeconds(15), Duration.ofMillis(800)));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(Duration.ofMinutes(3)));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Duration.ofSeconds(15), Duration.ofMillis(800)));
         }
     }
 
@@ -399,197 +813,287 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final String typeUnderTest = PERIOD;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 4);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<Period> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof PeriodCell) {
-                    list.add(((PeriodCell)cell).getPeriod());
-                }
-            });
+            final Function<DataCell, Period> dataConverter = cell -> {
+                return cell instanceof PeriodCell ? ((PeriodCell)cell).getPeriod() : null;
+            };
+
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
 
             // then
-            Assert.assertThat(values.size(), CoreMatchers.is(3));
-            Assert.assertThat(values,
-                CoreMatchers.hasItems(Period.ofMonths(3), Period.ofYears(15), Period.of(3, 2, 10)));
+            List<Period> actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Period.ofMonths(3), Period.of(3, 2, 10)));
+
+            // when update
+            final Map<Integer, Object> updateValueMap = new HashMap<>();
+            updateValueMap.put(1, "7D");
+            updateTestData(session, typeUnderTest, updateValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Period.ofDays(7), Period.of(3, 2, 10)));
+
+            // when merge
+            final Map<Integer, Object> mergeValueMap = new HashMap<>();
+            mergeValueMap.put(1, "3M");
+            mergeValueMap.put(20, "15Y");
+            mergeTestData(session, typeUnderTest, mergeValueMap);
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(3));
+            Assert.assertThat(actualData,
+                Matchers.contains(Period.ofMonths(3), Period.of(3, 2, 10), Period.ofYears(15)));
+
+            // when delete
+            deleteTestData(session, typeUnderTest, Arrays.asList(Period.ofMonths(3)));
+
+            // then
+            actualData = readTestData(session, typeUnderTest, dataConverter);
+            Assert.assertThat(actualData.size(), Matchers.is(2));
+            Assert.assertThat(actualData, Matchers.contains(Period.of(3, 2, 10), Period.ofYears(15)));
         }
     }
 
     @Test
-    @Ignore
+    @Ignore("TBD")
     public void bitVectorTypeTest() throws Exception {
         //given
         final String typeUnderTest = BIT_VECTOR;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<DenseBitVector> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof DenseBitVectorCell) {
-                    list.add(((DenseBitVectorCell)cell).getBitVectorCopy());
-                }
-            });
+            /*final Function<DataCell, DenseBitVector> dataConverter = cell -> {
+                return cell instanceof DenseBitVectorCell ? ((DenseBitVectorCell)cell).getBitVectorCopy() : null;
+            };*/
 
-            // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(new DenseBitVector(new long[]{0b010101}, 6),
-                new DenseBitVector(new long[]{0b11101010}, 8)));
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
+
+            // TBD
         }
     }
 
     @Test
-    @Ignore
+    @Ignore("TBD")
     public void byteVectorTypeTest() throws Exception {
         //given
         final String typeUnderTest = BYTE_VECTOR;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<DenseByteVector> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof DenseByteVectorCell) {
-                    list.add(((DenseByteVectorCell)cell).getByteVectorCopy());
-                }
-            });
+            /*final Function<DataCell, DenseByteVector> dataConverter = cell -> {
+                return cell instanceof DenseByteVectorCell ? ((DenseByteVectorCell)cell).getByteVectorCopy() : null;
+            };*/
 
-            // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values, CoreMatchers.hasItems(
-                new DenseByteVector(new byte[]{Byte.valueOf("0000"), Byte.valueOf("1234")}),
-                new DenseByteVector(new byte[]{Byte.valueOf("0123"), Byte.valueOf("4567"), Byte.valueOf("78910")})));
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
+
+            // TBD
         }
     }
 
     @Test
-    @Ignore
+    @Ignore("TBD")
     public void uriTypeTest() throws Exception {
         //given
         final String typeUnderTest = URI;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<URIContent> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof URIDataCell) {
-                    list.add(((URIDataCell)cell).getURIContent());
-                }
-            });
+            /*final Function<DataCell, URIContent> dataConverter = cell -> {
+                return cell instanceof URIDataCell ? ((URIDataCell)cell).getURIContent() : null;
+            };*/
 
-            // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
-            Assert.assertThat(values,
-                CoreMatchers.hasItems(new URIContent(new URI("knime:////a"), ""), new URIContent(new URI("asd"), "")));
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
+
+            // TBD
         }
     }
 
     @Test
-    @Ignore
+    @Ignore("TBD")
     public void jsonTypeTest() throws Exception {
         //given
         final String typeUnderTest = JSON;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            writeTestData(session, typeUnderTest, 3);
+            createTable(session, typeUnderTest);
 
-            // when
-            final List<JsonValue> values = readTestData(session, typeUnderTest, (list, cell) -> {
-                if (cell instanceof JSONCell) {
-                    list.add(((JSONCell)cell).getJsonValue());
-                }
-            });
+            /*final Function<DataCell, JsonValue> dataConverter = cell -> {
+                return cell instanceof JSONCell ? ((JSONCell)cell).getJsonValue() : null;
+            };*/
 
-            // then
-            Assert.assertThat(values.size(), CoreMatchers.is(2));
+            // when insert
+            insertTestData(session, typeUnderTest, 3);
 
-            final JsonValue firstJson =
-                ((JSONCell)JSONCellFactory.create("[{ \"data\": \"data\" }]", false)).getJsonValue();
-            final JsonValue secondJson = ((JSONCell)JSONCellFactory
-                .create("[{ \"data\": \"data\" }, {\"data1\":\"data1\", \"data2\": \"data2\"}]", false)).getJsonValue();
-
-            Assert.assertThat(values, CoreMatchers.hasItems(firstJson, secondJson));
+            // TBD
         }
     }
 
-    //----------------------------- Private methods -----------------------------//
+    //----------------------------- Test Data Manipulations -----------------------------//
 
-    private void writeTestData(final DBSession session, final String typeUnderTest, final int expectedRowNumbers)
-        throws Exception {
-        //given
-        final DataTableFromCSV dataTableFromCSV =
-            createDataTableMockFromCSV(DATA_TYPE_MAPPING_CSV_PATH + typeUnderTest + ".csv");
-
-        final DefaultDBTable table = new DefaultDBTable(getTableNameFor(typeUnderTest), "");
-
-        createTable(session, dataTableFromCSV, table, session.getDBType());
-        final InsertParameters insertParameters = getWriterParameters(dataTableFromCSV);
-        final DBWriter dbWriter = session.getAgent(DBWriter.class);
-
-        // when
-        dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);
-
-        // then
-        final int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
-        Assert.assertThat(actualRowNumbers, Matchers.is(expectedRowNumbers));
+    private static boolean isJTDSDriver(final DBSession session) {
+        return session.getSessionInformation().getDriverDefinition().getDriverClass()
+            .startsWith("net.sourceforge.jtds.jdbc.");
     }
 
-    private static String getTableNameFor(final String typeUnderTest) {
-        return typeUnderTest + "_type_test";
+    private static DefaultDBTable getDBTableFor(final String typeUnderTest) {
+        return new DefaultDBTable(typeUnderTest + "_type_test", "");
     }
 
-    private static void createTable(final DBSession session, final DataTableFromCSV dataTableFromCSV,
-        final DefaultDBTable table, final DBType dbType) throws CanceledExecutionException, SQLException {
+    private static void createTable(final DBSession session, final String typeUnderTest) throws Exception {
+
+        final DataTableFromCSV origDataTable = loadDataTableFromCSV(typeUnderTest);
+
+        final DBTypeMappingService<?, ?> mapping =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        final String[] columnNames = origDataTable.getColumnNames();
+        final DataType[] columnTypes = origDataTable.getColumnTypes();
+        final int numColumns = origDataTable.getNumColumns();
+        final DBColumn[] dbColumns = new DBColumn[numColumns];
+        for (int i = 0; i < numColumns; i++) {
+            final String type = mapping.getColumnType(mapping.getDefaultSQLTypeFor(columnTypes[i]));
+            dbColumns[i] = new DBColumn(columnNames[i], type, false);
+        }
+
+        final CreateTableParameters parameters =
+            CreateTableParameters.builder(getDBTableFor(typeUnderTest), dbColumns, new DBUniqueConstraint[0]).build();
+
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
-
-        final DBTypeMappingService<?, ?> mapping = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
-        final SQLType sqlType = mapping.getDefaultSQLTypeFor(dataTableFromCSV.getColumnTypes()[0]);
-        final String type = mapping.getColumnType(sqlType);
-        final String columnName = dataTableFromCSV.getColumnNames()[0];
-        final CreateTableParameters parameters = CreateTableParameters
-            .builder(table, new DBColumn[]{new DBColumn(columnName, type, false)}, new DBUniqueConstraint[0]).build();
 
         structureManipulator.createTable(EXECUTION_MONITOR, parameters);
     }
 
-    private InsertParameters getWriterParameters(final DataTableFromCSV dataTableFromCSV) {
-        final InputData inputData = dataTableFromCSV.getInputDataForWriter();
-        final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
-        return new InsertParameters(uiParameters, inputData, dataTableFromCSV.getColumnNames(),
-            createKnimeToExternalMapping());
-    }
-
     private <T> List<T> readTestData(final DBSession session, final String typeUnderTest,
-        final BiConsumer<List<T>, DataCell> readerBiConsumer) throws Exception {
-        //given
-        final DefaultDBTable table = new DefaultDBTable(getTableNameFor(typeUnderTest), "");
+        final Function<DataCell, T> dataConverter) throws Exception {
 
-        final SQLQuery query = crerateSelectQuery(session.getDialect(), table, typeUnderTest);
+        final DefaultDBTable table = getDBTableFor(typeUnderTest);
+        final DBSQLDialect dialect = session.getDialect();
+
+        final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.createFullName(table) + " WHERE "
+            + dialect.delimit(typeUnderTest) + " IS NOT NULL");
 
         final ReaderFunction<List<T>> readerFunction = rowOutput -> {
-            final List<T> list = new ArrayList<>();
+            final Map<Integer, T> values = new TreeMap<>();
             while (rowOutput.hasNext()) {
                 final DataRow row = rowOutput.next();
-                final DataCell cell = row.getCell(0);
-                readerBiConsumer.accept(list, cell);
+                final Integer id;
+                // Oracle database returns DoubleCell for the ID filed by some unknown reason. 
+                if (row.getCell(0) instanceof IntCell) {
+                    id = ((IntCell)row.getCell(0)).getIntValue();
+                } else {
+                    id = (int)((DoubleCell)row.getCell(0)).getDoubleValue();
+                }
+                final T value = dataConverter.apply(row.getCell(1));
+                // NULL values should be ignored to simplify unit tests.
+                if (value != null) {
+                    values.put(id, value);
+                }
             }
-            return list;
+            return new ArrayList<T>(values.values());
         };
 
         final Map<String, SQLType> columnTypeMap = getValidator().getColumnTypeMappingFor(query.toString());
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
-        // when
         return dbReader.read(readerFunction, EXECUTION_MONITOR, query,
             getExternalToKnimeMapping(session, columnTypeMap));
     }
 
-    private static SQLQuery crerateSelectQuery(final DBSQLDialect dialect, final DBSchemaObject schemaObject,
-        final String column) {
-        return new SQLQuery("SELECT * FROM " + dialect.createFullName(schemaObject) + " WHERE "
-            + dialect.delimit(column) + " IS NOT NULL");
+    private void insertTestData(final DBSession session, final String typeUnderTest, final int expectedRowNumbers)
+        throws Exception {
+        // given
+        final DataTableFromCSV origDataTable = loadDataTableFromCSV(typeUnderTest);
+
+        final InputData inputData = origDataTable.getInputDataForWriter();
+        final InsertParameters parameters = new InsertParameters(UI_PARAMETERS, inputData,
+            origDataTable.getColumnNames(), createKnimeToExternalMapping());
+
+        final DefaultDBTable table = getDBTableFor(typeUnderTest);
+
+        final DBWriter dbWriter = session.getAgent(DBWriter.class);
+
+        // when
+        dbWriter.insert(EXECUTION_MONITOR, table, parameters);
+
+        // then
+        final int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
+        Assert.assertThat(actualRowNumbers, Matchers.is(expectedRowNumbers));
+    }
+
+    private void updateTestData(final DBSession session, final String typeUnderTest, final Map<Integer, Object> values)
+        throws Exception {
+
+        final DataTableFromCSV origDataTable = loadDataTableFromCSV(typeUnderTest);
+
+        final DataTableBuilder updateBuilder = new DataTableBuilder();
+        updateBuilder.withDataTableSpec(origDataTable.getDataTableSpec());
+        values.entrySet().forEach(entry -> updateBuilder.addRow(entry.getKey(), entry.getValue()));
+
+        final InputData inputData = new InputData(updateBuilder.getRowInput());
+
+        final String[] columnNames = origDataTable.getColumnNames();
+
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = createKnimeToExternalMapping();
+
+        final UpdateParameters parameters = new UpdateParameters(UI_PARAMETERS, inputData, new String[]{columnNames[1]},
+            new String[]{columnNames[0]}, knimeToExternal);
+
+        final DBWriter dbWriter = session.getAgent(DBWriter.class);
+
+        dbWriter.update(EXECUTION_MONITOR, getDBTableFor(typeUnderTest), parameters);
+    }
+
+    private void mergeTestData(final DBSession session, final String typeUnderTest, final Map<Integer, Object> values)
+        throws Exception {
+
+        final DataTableFromCSV origDataTable = loadDataTableFromCSV(typeUnderTest);
+
+        final DataTableBuilder mergeBuilder = new DataTableBuilder();
+        mergeBuilder.withDataTableSpec(origDataTable.getDataTableSpec());
+        values.entrySet().forEach(entry -> mergeBuilder.addRow(entry.getKey(), entry.getValue()));
+
+        final InputData inputData = new InputData(mergeBuilder.getRowInput());
+
+        final String[] columnNames = origDataTable.getColumnNames();
+
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = createKnimeToExternalMapping();
+
+        final MergeParameters parameters = new MergeParameters(UI_PARAMETERS, inputData, new String[]{columnNames[1]},
+            new String[]{columnNames[0]}, knimeToExternal);
+
+        final DBWriter dbWriter = session.getAgent(DBWriter.class);
+
+        dbWriter.merge(EXECUTION_MONITOR, getDBTableFor(typeUnderTest), parameters);
+    }
+
+    private void deleteTestData(final DBSession session, final String typeUnderTest, final List<Object> values)
+        throws Exception {
+
+        final DataTableFromCSV origDataTable = loadDataTableFromCSV(typeUnderTest);
+
+        final DataTableBuilder deleteBuilder = new DataTableBuilder();
+        deleteBuilder.withDataTableSpec(origDataTable.getDataTableSpec());
+        values.forEach(value -> deleteBuilder.addRow(-1, value));
+
+        final InputData inputData = new InputData(deleteBuilder.getRowInput());
+
+        final DeleteParameters parameters = new DeleteParameters(UI_PARAMETERS, inputData,
+            new String[]{origDataTable.getColumnNames()[1]}, createKnimeToExternalMapping());
+
+        final DBWriter dbWriter = session.getAgent(DBWriter.class);
+
+        dbWriter.delete(EXECUTION_MONITOR, getDBTableFor(typeUnderTest), parameters);
     }
 
     //----------------------------- Type Mapping -----------------------------//
@@ -695,12 +1199,6 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         return productionPaths.stream().filter(path -> path.getConverterFactory().equals(converterFactory)).findFirst()
             .orElseThrow(() -> new IllegalArgumentException(
                 "Can't find production path for the " + converterFactory + " converter factory."));
-    }
-
-    private static boolean isJTDSDriver(final DBSession session) {
-
-        return session.getSessionInformation().getDriverDefinition().getDriverClass()
-            .startsWith("net.sourceforge.jtds.jdbc.");
     }
 
 }

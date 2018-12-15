@@ -94,7 +94,11 @@ public class MSSQLDBConnectorSettings extends ServerDBConnectorSettings {
 
         final String url;
         if (isMicrosoftDriver(driver.get())) {
-            url = "jdbc:sqlserver://" + getHost() + ":" + getPort() + ";databaseName=" + getDatabaseName();
+            // The "sendTimeAsDateTime=false" connection parameter is required to prevent an appearance the
+            //      "The data types time and datetime are incompatible in the equal to operator" SQL error.
+            //https://blogs.msdn.microsoft.com/jdbcteam/2010/04/08/using-time-and-date-data-types-part-1-its-about-time/
+            url = "jdbc:sqlserver://" + getHost() + ":" + getPort() + ";databaseName=" + getDatabaseName()
+                + ";sendTimeAsDateTime=false";
         } else {
             // Try to use the JTDS driver.
             url = "jdbc:jtds:sqlserver://" + getHost() + ":" + getPort() + "/" + getDatabaseName();
@@ -111,7 +115,6 @@ public class MSSQLDBConnectorSettings extends ServerDBConnectorSettings {
     protected String getDatabaseTypeId() {
         return DB_TYPE.getId();
     }
-
 
     @Override
     public boolean isDatabaseNameMandatory() {

@@ -111,7 +111,8 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
         @Override
         public MSSQLServerDatabase build() throws SQLException {
             final String location = getHost() + ":" + getPort();
-            final String url = m_proprietary ? "jdbc:sqlserver://" + location + ";databaseName=" + m_database
+            final String url = m_proprietary
+                ? "jdbc:sqlserver://" + location + ";databaseName=" + m_database + ";sendTimeAsDateTime=false"
                 : "jdbc:jtds:sqlserver://" + location + "/" + m_database;
             return new MSSQLServerDatabase(
                 new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));

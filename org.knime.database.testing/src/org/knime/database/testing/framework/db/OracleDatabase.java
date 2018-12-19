@@ -30,7 +30,6 @@ import org.knime.database.testing.framework.validator.OracleDBValidator;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
 
     private static final DBType DB_TYPE = Oracle.DB_TYPE;
@@ -38,10 +37,22 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(Oracle.DB_TYPE).getDriverDefinition().getId();
 
+    /**
+     * Creates an Oracle database builder object.
+     * 
+     * @return the {@link OracleBuilder} object
+     */
     public static OracleBuilder builder() {
         return builder(OracleDBSQLDialect.ID, DEFAULT_DRIVER);
     }
 
+    /**
+     * Creates an Oracle database builder object with predefined dialect and driver.
+     * 
+     * @param dialect the database dialect
+     * @param driver the database driver ID
+     * @return the {@link OracleBuilder} object
+     */
     public static OracleBuilder builder(final String dialect, final String driver) {
         return new OracleBuilder(dialect, driver);
     }
@@ -57,7 +68,13 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
         }
     }
 
-    public static final class OracleBuilder extends AbstractRemoteBuilder<OracleBuilder, OracleDatabase> {
+    /**
+     * Builder for the Oracle database object.
+     * 
+     * @author Viktor Buria
+     */
+    public static final class OracleBuilder
+        extends AbstractRemoteBuilder<OracleBuilder, OracleDatabase, OracleDBValidator> {
 
         private String m_sid;
 
@@ -67,6 +84,12 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
             withSID(DBProperties.get(DATABASE, getId()));
         }
 
+        /**
+         * Sets an Oracle SID.
+         * 
+         * @param sid the Oracle SID value
+         * @return self
+         */
         public OracleBuilder withSID(final String sid) {
             m_sid = Objects.requireNonNull(sid, "sid");
             return this;
@@ -75,11 +98,16 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
         @Override
         public OracleDatabase build() throws SQLException {
             final String url = "jdbc:oracle:thin:@" + getHost() + ":" + getPort() + "/" + m_sid;
-            return new OracleDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
+            return new OracleDatabase(new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
     }
 
+    /**
+     * Driver locator for the Oracle database.
+     * 
+     * @author Viktor Buria
+     */
+    @SuppressWarnings("static-access")
     public static class OracleDriverLocator extends AbstractDriverLocator {
         /**
          * Attribute that contains the query for validating that a connection is usable.
@@ -99,7 +127,9 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
         private final String[] m_driverFiles;
 
         /**
-         * Constructs a {@link OracleDriverLocator}
+         * Constructs a {@link OracleDriverLocator} object.
+         * 
+         * @param driverFiles an arrays of the driver file paths
          */
         public OracleDriverLocator(final String[] driverFiles) {
             super(ATTRIBUTES);

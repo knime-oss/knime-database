@@ -28,17 +28,27 @@ import org.knime.database.session.DBSessionID;
 import org.knime.database.session.impl.DBSessionCache;
 
 /**
- * 
+ * Database session helper class.
  * 
  * @author Viktor Buria
  */
 public final class SessionHelper {
 
+    /**
+     * Asserts if session exists by the given session ID.
+     * 
+     * @param sessionID the {@link DBSessionID} object
+     */
     public static void assertSessionIsNotPresent(final DBSessionID sessionID) {
         final Optional<DBSession> session = DBSessionCache.getInstance().get(sessionID);
         assertThat(session, equalTo(Optional.empty()));
     }
 
+    /**
+     * Asserts if session does not exist by the given session ID.
+     * 
+     * @param sessionID the {@link DBSessionID} object
+     */
     public static void assertSessionIsPresent(final DBSessionID sessionID) {
         final DBSession session = DBSessionCache.getInstance().get(sessionID).get();
         assertThat(session.getID(), equalTo(sessionID));

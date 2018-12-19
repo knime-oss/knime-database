@@ -30,8 +30,10 @@ import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.extension.h2.H2DriverLocator;
 import org.knime.database.model.DBColumn;
 import org.knime.database.testing.framework.DBValidator;
+import org.knime.database.testing.framework.Database;
 
 /**
+ * Default validator for the {@link Database} under test.
  *
  * @author Viktor Buria
  */
@@ -46,10 +48,10 @@ public class DefaultDBValidator implements DBValidator {
     private final DatabaseMetaData m_metaData;
 
     /**
-     * Constructor for class DefaultDBValidator.
+     * Constructs a {@link DefaultDBValidator} object.
      *
-     * @param connection
-     * @throws SQLException
+     * @param connection the {@link Connection} object
+     * @throws SQLException if database is not available
      */
     public DefaultDBValidator(final Connection connection) throws SQLException {
         m_connection = connection;
@@ -65,7 +67,7 @@ public class DefaultDBValidator implements DBValidator {
 
     @Override
     public void verifyMetadata(final MetadataConsumer consumer) throws SQLException {
-        consumer.verify(m_metaData);
+        consumer.accept(m_metaData);
     }
 
     @Override
@@ -89,6 +91,12 @@ public class DefaultDBValidator implements DBValidator {
         return "SELECT * FROM (" + sql + ") " + tempTable + " WHERE (1 = 0)";
     }
 
+    /**
+     * Delimit table names and columns.
+     * 
+     * @param identifier the table name or column to delimit
+     * @return the delimited table name or column
+     */
     protected String delimit(final String identifier) {
         return "\"" + identifier + "\"";
     }
@@ -114,6 +122,7 @@ public class DefaultDBValidator implements DBValidator {
         return m_metaData.getDatabaseProductName();
     }
 
+    @Deprecated
     @Override
     public Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter,
         final String... returnColumns) throws SQLException {

@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * Validator for the MS SQL Server database under test.
  *
  * @author Viktor Buria
  */
@@ -32,8 +33,8 @@ public class MSSQLServerDBValidator extends DefaultDBValidator {
     /**
      * Constructs a {@link MSSQLServerDBValidator}.
      *
-     * @param connection
-     * @throws SQLException
+     * @param connection the {@link Connection} object
+     * @throws SQLException if database is not available
      */
     public MSSQLServerDBValidator(final Connection connection) throws SQLException {
         super(connection);

@@ -21,7 +21,6 @@ import org.knime.database.testing.framework.validator.MySQLDBValidator;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     private static final DBType DB_TYPE = MySQL.DB_TYPE;
@@ -29,10 +28,22 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
+    /**
+     * Creates a MySQL database builder object.
+     * 
+     * @return the {@link MySQLBuilder} object
+     */
     public static MySQLBuilder builder() {
         return builder(MySQLDBSQLDialect.ID, DEFAULT_DRIVER);
     }
 
+    /**
+     * Creates a MySQL database builder object with predefined dialect and driver.
+     * 
+     * @param dialect the database dialect
+     * @param driver the database driver ID
+     * @return the {@link MySQLBuilder} object
+     */
     public static MySQLBuilder builder(final String dialect, final String driver) {
         return new MySQLBuilder(dialect, driver);
     }
@@ -48,7 +59,13 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
         }
     }
 
-    public static final class MySQLBuilder extends AbstractRemoteBuilder<MySQLBuilder, MySQLDatabase> {
+    /**
+     * Builder for the MySQL database object.
+     * 
+     * @author Viktor Buria
+     */
+    public static final class MySQLBuilder
+        extends AbstractRemoteBuilder<MySQLBuilder, MySQLDatabase, DefaultDBValidator> {
 
         private static final String DB_URL_PREFIX = "jdbc:mysql://";
 
@@ -64,6 +81,12 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
             withJdbcProperty("allowMultiQueries", "true");
         }
 
+        /**
+         * Sets a database name.
+         * 
+         * @param database the database name
+         * @return self
+         */
         public MySQLBuilder withDatabase(final String database) {
             m_database = Objects.requireNonNull(database, "database");
             return this;
@@ -72,8 +95,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
         @Override
         public MySQLDatabase build() throws SQLException {
             final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
-            return new MySQLDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
+            return new MySQLDatabase(new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
 
     }

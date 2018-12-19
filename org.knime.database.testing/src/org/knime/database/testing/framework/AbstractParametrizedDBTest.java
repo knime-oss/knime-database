@@ -33,13 +33,16 @@ import org.knime.database.testing.framework.DBValidator.Column;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
- * Abstract class for any database integration test which should be executed against all registered databases.
+ * Abstract class for any database integration test to execute test methods against all registered databases.
  * 
  * @author Viktor Buria
  */
 @RunWith(Parameterized.class)
 public abstract class AbstractParametrizedDBTest extends AbstractTest {
 
+    /**
+     * @return a test data objects for the parameterized unit tests
+     */
     @Parameters(name = "{index}: {0}")
     public static Iterable<Object[]> data() {
         return generateData(database -> database.getId().toString());
@@ -77,7 +80,7 @@ public abstract class AbstractParametrizedDBTest extends AbstractTest {
     /**
      * Constructor for class AbstractParametrizedDBTest.
      *
-     * @param testsetName a name of the given testset
+     * @param testsetName a name of the given test suites
      * @param database the {@link Database} object
      */
     public AbstractParametrizedDBTest(final String testsetName, final Database<?> database) {

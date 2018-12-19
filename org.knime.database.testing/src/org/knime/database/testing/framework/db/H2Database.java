@@ -22,7 +22,6 @@ import org.knime.database.testing.framework.validator.DefaultDBValidator;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
     private static final DBType DB_TYPE = H2.DB_TYPE;
@@ -30,10 +29,22 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
+    /**
+     * Creates a H2 database builder object.
+     * 
+     * @return the {@link H2Builder} object
+     */
     public static H2Builder builder() {
         return builder(H2DBSQLDialect.ID, DEFAULT_DRIVER);
     }
 
+    /**
+     * Creates a H2 database builder object with predefined dialect and driver.
+     * 
+     * @param dialect the database dialect
+     * @param driver the database driver ID
+     * @return the {@link H2Builder} object
+     */
     public static H2Builder builder(final String dialect, final String driver) {
         return new H2Builder(dialect, driver);
     }
@@ -49,7 +60,12 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
         super(databaseVO, DefaultDBValidator::new);
     }
 
-    public static final class H2Builder extends AbstractBuilder<H2Builder, H2Database> {
+    /**
+     * Builder for the H2 database object.
+     * 
+     * @author Viktor Buria
+     */
+    public static final class H2Builder extends AbstractBuilder<H2Builder, H2Database, DefaultDBValidator> {
 
         @Deprecated
         private static final String PROP_INIT_SQL = "INIT";
@@ -64,17 +80,30 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
         @Deprecated
         private final Map<String, String> m_properties = new LinkedHashMap<>();
 
+        /**
+         * Sets a path to the initial SQL script for a database under test.
+         * 
+         * @param script the initial SQL script
+         * @return self
+         */
         @Deprecated
         public H2Builder withInitialScript(final String script) {
             Objects.requireNonNull(script);
             return withProperty(PROP_INIT_SQL, script);
         }
 
+        /**
+         * Sets database schema to use.
+         * 
+         * @param schema the database schema name
+         * @return self
+         */
         public H2Builder withSchema(final String schema) {
             m_schema = Objects.requireNonNull(schema, "schema");
             return this;
         }
 
+        @SuppressWarnings("deprecation")
         @Override
         public H2Database build() throws SQLException {
             final String url = createUrl();

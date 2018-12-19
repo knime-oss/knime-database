@@ -24,13 +24,25 @@ import static org.knime.database.testing.framework.DBProperties.PORT;
 import java.util.Objects;
 
 import org.knime.database.DBType;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBProperties;
+import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.Database.DatabaseBuilder;
 import org.knime.database.testing.framework.Database.RemoteDatabaseBuilder;
 
-@SuppressWarnings({"unchecked", "rawtypes"})
-abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends AbstractBuilder<B, D>
-    implements RemoteDatabaseBuilder<B, D> {
+/**
+ * Abstract database builder implementation for client-server databases.
+ * 
+ * @param <B> the type of the {@link DatabaseBuilder}
+ * @param <D> the type of the {@link Database}
+ * @param <V> the type of the {@link DBValidator}
+ * 
+ * @author Viktor Buria
+ */
+abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
+    extends AbstractBuilder<B, D, V> implements RemoteDatabaseBuilder<B, D> {
 
     private String m_host;
 
@@ -40,6 +52,9 @@ abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends 
      * Constructs an {@link AbstractRemoteBuilder} object.
      *
      * @param type the {@link DBType}
+     * @param dialect the {@link DBSQLDialect} ID
+     * @param driver the {@link DBDriverWrapper} ID
+     * 
      */
     AbstractRemoteBuilder(final DBType type, final String dialect, final String driver) {
         super(type, dialect, driver);
@@ -65,12 +80,17 @@ abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder, D extends 
     @Override
     public B withHost(final String host) {
         m_host = Objects.requireNonNull(host, "host");
-        return (B)this;
+        return self();
     }
 
     @Override
     public B withPort(final int port) {
         m_port = port;
+        return self();
+    }
+
+    @SuppressWarnings("unchecked")
+    private B self() {
         return (B)this;
     }
 

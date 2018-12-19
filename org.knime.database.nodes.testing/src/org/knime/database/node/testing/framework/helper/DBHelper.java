@@ -48,11 +48,10 @@ import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**
- * Database helper class to support a <em>Node Model</em> testing.
+ * A database <em>Node Model</em> testing helper class.
  *
  * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public final class DBHelper {
 
     private static final DBDriverWrapper DRIVER = DBDriverRegistry.getInstance().getDriver(TEST_DRIVER).get();
@@ -61,6 +60,12 @@ public final class DBHelper {
 
     private static Connection connection;
 
+    /**
+     * Executes the given SQL query.
+     * 
+     * @param sql the SQl query
+     * @throws SQLException if database throws an exception
+     */
     public static synchronized void execute(final String sql) throws SQLException {
         Objects.requireNonNull(sql, "sql string must not be empty");
         try (Statement statement = getConnection().createStatement()) {
@@ -68,6 +73,15 @@ public final class DBHelper {
         }
     }
 
+    /**
+     * Executes the given SQL query and returns a result.
+     * 
+     * @param sql the SQL query
+     * @param function the {@link ResultSetFunction} object
+     * @param <R> type of the result to return
+     * @return the SQL query execution
+     * @throws SQLException if database throws an exception
+     */
     public static synchronized <R> R executeQuery(final String sql, final ResultSetFunction<R> function)
         throws SQLException {
         Objects.requireNonNull(sql, "sql string must not be empty");
@@ -76,6 +90,13 @@ public final class DBHelper {
         }
     }
 
+    /**
+     * Executes the given query and return result as two dimensional array.
+     * 
+     * @param sql the SQL query
+     * @return the two dimensional array representation of the {@link ResultSet} object
+     * @throws SQLException if database throws an exception
+     */
     public static synchronized Object[][] executeQuery(final String sql) throws SQLException {
         final List<Object[]> result = executeQuery(sql, rs -> {
             final List<Object[]> rows = new ArrayList<>();
@@ -92,6 +113,13 @@ public final class DBHelper {
         return result.toArray(new Object[result.size()][]);
     }
 
+    /**
+     * Checks if database schema contains the given table.
+     * 
+     * @param name the table name
+     * @return {@code true} if table exists in a database, otherwise {@code false}
+     * @throws SQLException if database thtows an exception
+     */
     public static synchronized Boolean hasDbTable(final String name) throws SQLException {
         return executeQuery(String.format("SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_NAME) like '%s'",
             name.toUpperCase()), ResultSet::next);
@@ -121,14 +149,14 @@ public final class DBHelper {
     }
 
     /**
-     * Clean-up database
+     * Closes database connection and cleans-up a database schema under test.
      *
-     * @throws SQLException
+     * @throws SQLException if database is not available or throws an exception
      */
     public static synchronized void disposeDatabase() throws SQLException {
         final Optional<DBSession> session = DBSessionCache.getInstance().get(TEST_SESSION_ID);
         if (session.isPresent() || connection != null) {
-            try (Connection connection = getConnection(); Statement statement = connection.createStatement()) {
+            try (Connection conn = getConnection(); Statement statement = connection.createStatement()) {
                 statement.execute("DROP ALL OBJECTS");
             }
         }
@@ -136,13 +164,27 @@ public final class DBHelper {
         connection = null;
     }
 
+    /**
+     * Represents a function that accepts a result set object and produces a result.
+     * 
+     * @param <R> the type of the result of the function
+     * 
+     * @author Viktor Buria
+     */
     @FunctionalInterface
     public interface ResultSetFunction<R> {
 
-        R apply(ResultSet t) throws SQLException;
+        /**
+         * Applies this function to the given argument.
+         *
+         * @param resultSet the {@link ResultSet} object
+         * @return the function result
+         * @throws SQLException if result set is not available or database throws an exception
+         */
+        R apply(ResultSet resultSet) throws SQLException;
     }
 
-    /************************** private methods **************************/
+    //------------------------------ private methods ------------------------------/
 
     private static synchronized Connection getConnection() throws SQLException {
         if (connection == null) {

@@ -1,50 +1,107 @@
 package org.knime.database.testing.framework;
 
+import java.net.URL;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Objects;
 
 import org.knime.database.DBType;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverWrapper;
 
 /**
  * Database as an abstraction for the database integration testing framework.
  *
+ * @param <V> the type of the {@link DBValidator}
+ * 
  * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public interface Database<V extends DBValidator> {
 
+    /**
+     * A key for the database user name JDBC property.
+     */
     String JDBC_PROPERTY_USER = "user";
 
+    /**
+     * A key for the database user password JDBC property.
+     */
     String JDBC_PROPERTY_PASSWORD = "password";
 
+    /**
+     * Creates database ID by the given database type, dialect and driver.
+     * 
+     * @param type the {@link DBType} object
+     * @param dialect the {@link DBSQLDialect} ID.
+     * @param driver the {@link DBDriverWrapper} ID.
+     * @return the new database {@link Database.ID}
+     */
     static ID id(final DBType type, final String dialect, final String driver) {
         return new ID(type, dialect, driver);
     }
 
+    /**
+     * Gets a database ID.
+     * 
+     * @return the database {@link Database.ID} object
+     */
     ID getId();
 
+    /**
+     * Gets a database URL.
+     * 
+     * @return the database {@link URL} object
+     */
     String getUrl();
 
+    /**
+     * Gets database user name.
+     * 
+     * @return the database user name
+     */
     String getUser();
 
+    /**
+     * Gets database user password.
+     * 
+     * @return the database password
+     */
     String getPassword();
 
+    /**
+     * Gets a database type.
+     * 
+     * @return the {@link DBType} object.
+     */
     DBType getType();
 
+    /**
+     * Gets a database dialect ID.
+     * 
+     * @return the database {@link DBSQLDialect} id
+     */
     String getDialect();
 
+    /**
+     * Gets a database driver ID.
+     * 
+     * @return the {@link DBDriverWrapper} ID.
+     */
     DBDriverWrapper getDriver();
 
+    /**
+     * Gets a database validator object.
+     * 
+     * @return the {@link DBValidator} object
+     */
     V getValidator();
 
     /**
      * Creates database connection and wrap it into {@link ConnectionProvider}.
      *
      * @return {@link ConnectionProvider}
-     * @throws SQLException
+     * @throws SQLException if database is not available
      */
     ConnectionProvider connectionProvider() throws SQLException;
 
@@ -52,7 +109,7 @@ public interface Database<V extends DBValidator> {
      * Creates database connection.
      *
      * @return {@link Connection}
-     * @throws SQLException
+     * @throws SQLException if database is not available
      */
     Connection connect() throws SQLException;
 
@@ -71,26 +128,83 @@ public interface Database<V extends DBValidator> {
      */
     void dispose() throws SQLException;
 
+    /**
+     * Builder for the file-based and/or in-memory {@link Database} objects.
+     * 
+     * @param <B> the type of the {@link DatabaseBuilder}
+     * @param <D> the type of the {@link Database}
+     * 
+     * @author Viktor Buria
+     */
     @SuppressWarnings("rawtypes")
     interface DatabaseBuilder<B extends DatabaseBuilder, D extends Database> {
 
+        /**
+         * Sets a database user name.
+         * 
+         * @param user database user name.
+         * @return self
+         */
         B withUser(String user);
 
+        /**
+         * Sets a database user password.
+         * 
+         * @param password the database password
+         * @return self
+         */
         B withPassword(String password);
 
+        /**
+         * Adds database JDBC property.
+         * 
+         * @param key the property name
+         * @param value the property value
+         * @return self
+         */
         B withJdbcProperty(String key, String value);
 
+        /**
+         * Builds the server-based {@link Database} object.
+         * 
+         * @return the {@link Database} object.
+         * @throws SQLException if database is not available
+         */
         D build() throws SQLException;
     }
 
+    /**
+     * Builder for the server-based {@link Database} objects.
+     * 
+     * @param <B> the type of the {@link RemoteDatabaseBuilder}
+     * @param <D> the type of the {@link Database}
+     * @author Viktor Buria
+     */
     @SuppressWarnings("rawtypes")
     interface RemoteDatabaseBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends DatabaseBuilder<B, D> {
 
+        /**
+         * Sets a database host.
+         * 
+         * @param host the database host
+         * @return self
+         */
         B withHost(String host);
 
+        /**
+         * Sets a database port.
+         * 
+         * @param port the database port
+         * @return self
+         */
         B withPort(int port);
     }
 
+    /**
+     * Database ID object.
+     * 
+     * @author Viktor Buria
+     */
     class ID {
 
         private final DBType m_type;
@@ -99,14 +213,29 @@ public interface Database<V extends DBValidator> {
 
         private final String m_driver;
 
+        /**
+         * Gets a database type.
+         * 
+         * @return the {@link DBType}
+         */
         public DBType getType() {
             return m_type;
         }
 
+        /**
+         * Gets a database dialect ID.
+         * 
+         * @return the {@link DBSQLDialect} ID.
+         */
         public String getDialect() {
             return m_dialect;
         }
 
+        /**
+         * Gets a database driver ID.
+         * 
+         * @return the {@link DBDriverWrapper} ID.
+         */
         public String getDriver() {
             return m_driver;
         }

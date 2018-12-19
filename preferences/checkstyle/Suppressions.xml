@@ -30,7 +30,6 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/](?:SQLQuery|DBType|DBRowOutput)\.java$"/>
 
     <!-- database testing project -->
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]testing[\\/]framework[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/](?:TestResources)\.java$"/>
 
     <!-- database nodes project -->
@@ -39,10 +38,6 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]manipulation[\\/]pivot[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]util[\\/](?:ConverterUIHelper)\.java$"/>
-
-    <!-- database nodes testing project -->
-    <suppress checks="Javadoc.*"
-              files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/]testing[\\/]framework[\\/].+\.java$"/>
 
     <!-- database ui project -->
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/]eclipse[\\/].+\.java$"/>

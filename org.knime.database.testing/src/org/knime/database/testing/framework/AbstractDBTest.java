@@ -22,11 +22,21 @@ import java.sql.SQLException;
 
 import org.junit.After;
 
+/**
+ * An abstract test class for any database oriented integration test.
+ * 
+ * @author Viktor Buria
+ */
 @Deprecated
 public class AbstractDBTest extends AbstractTest {
 
     private Database<?> m_database;
 
+    /**
+     * Close open connections and dispose a database.
+     * 
+     * @throws SQLException if database throws an exception
+     */
     @After
     public void disposeDatabase() throws SQLException {
         if (m_database != null) {
@@ -35,22 +45,27 @@ public class AbstractDBTest extends AbstractTest {
     }
 
     /**
-     * @return the database object
+     * Gets database object.
+     * 
+     * @return the {@link Database} object
      */
     protected Database<?> getDatabase() {
         return m_database;
     }
 
     /**
-     * @param database the databse object to be set
+     * Sets a database object.
+     * 
+     * @param database the {@link Database} object
      */
     protected void setDatabase(final Database<?> database) {
         m_database = database;
     }
 
     /**
+     * Gets a database validation helper object.
      *
-     * @return
+     * @return the {@link DBValidator} object
      */
     protected DBValidator getValidator() {
         return m_database.getValidator();

@@ -19,29 +19,35 @@
 package org.knime.database.node.testing.framework.invoker;
 
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.port.PortObjectSpec;
 
 /**
+ * Wrapper for the {@link NodeDialogPane} class to extend an accessibility of the node dialog API.
  *
- *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public class NodeDialogInvoker extends ObjectInvoker<NodeDialogPane> {
 
     /**
-     * Constructor
+     * Creates a {@link NodeDialogInvoker} object.
      *
-     * @param nodeDialog wrapped {@link NodeModel} instance
+     * @param nodeDialog the {@link NodeDialogPane} object to wrap
      */
     public NodeDialogInvoker(final NodeDialogPane nodeDialog) {
         super(nodeDialog);
     }
 
+    /**
+     * Calls the <em>loadSettingsFrom()</em> method.
+     * 
+     * @param settings the {@link NodeSettingsRO} object
+     * @param inSpecs an array of the {@link PortObjectSpec} object
+     * @throws Throwable if any exception has occurred
+     */
     public void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] inSpecs) throws Throwable {
-        invokeMethod("loadSettingsFrom", new Class[]{NodeSettingsRO.class, PortObjectSpec[].class}, new Object[]{settings, inSpecs});
+        invokeMethod("loadSettingsFrom", new Class[]{NodeSettingsRO.class, PortObjectSpec[].class},
+            new Object[]{settings, inSpecs});
     }
 
 }

@@ -37,47 +37,86 @@ import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
+/**
+ * KNIME data table helper class.
+ * 
+ * @author Viktor Buria
+ */
 public final class DataHelper {
 
-    /***************************** DataTableSpec *****************************/
+    //--------------------------------- DataTableSpec ---------------------------------/
 
+    /**
+     * Creates a data table specification builder object.
+     * 
+     * @return the {@link DataTableSpecBuilder} object
+     */
     public static DataTableSpecBuilder dataTableSpecBulder() {
         return new DataTableSpecBuilder();
     }
 
+    /**
+     * KNIME data table specification builder.
+     * 
+     * @author Viktor Buria
+     */
     public static final class DataTableSpecBuilder {
-        private final List<String> m_names = new ArrayList<>();
 
-        private final List<DataType> m_dataTypes = new ArrayList<>();
+        private final List<String> m_columnNames = new ArrayList<>();
+
+        private final List<DataType> m_columnTypes = new ArrayList<>();
 
         private DataTableSpecBuilder() {
-            // private constructor
+            // visibility
         }
 
-        public DataTableSpecBuilder with(final String name, final DataType dataType) {
-            m_names.add(name);
-            m_dataTypes.add(dataType);
+        /**
+         * Adds a data table column by the given column name and column data type.
+         * 
+         * @param columnName the column name
+         * @param type the column {@link DataType}
+         * @return self
+         */
+        public DataTableSpecBuilder with(final String columnName, final DataType type) {
+            m_columnNames.add(columnName);
+            m_columnTypes.add(type);
             return this;
         }
 
+        /**
+         * Builds KNIME data table specification object.
+         * 
+         * @return the {@link DataTableSpec} object
+         */
         public DataTableSpec build() {
-            return new DataTableSpec(m_names.toArray(new String[m_names.size()]),
-                m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
+            return new DataTableSpec(m_columnNames.toArray(new String[m_columnNames.size()]),
+                m_columnTypes.toArray(new DataType[m_columnTypes.size()]));
         }
     }
 
-    /***************************** DBDataObject *****************************/
+    //--------------------------------- DBDataObject ---------------------------------/
 
+    /**
+     * Creates a database data object builder.
+     * 
+     * @param query the SQL query
+     * @return the {@link DBDataObjectBuilder} object
+     */
     public static DBDataObjectBuilder dbDataObjectBuilder(final String query) {
         return new DBDataObjectBuilder(query);
     }
 
+    /**
+     * Database data object builder.
+     * 
+     * @author Viktor Buria
+     */
     public static final class DBDataObjectBuilder {
         private final String m_query;
 
-        private final List<String> m_names = new ArrayList<>();
+        private final List<String> m_columnNames = new ArrayList<>();
 
-        private final List<DataType> m_dataTypes = new ArrayList<>();
+        private final List<DataType> m_knimeTypes = new ArrayList<>();
 
         private final List<JDBCType> m_jdbcTypes = new ArrayList<>();
 
@@ -85,20 +124,34 @@ public final class DataHelper {
             m_query = query;
         }
 
-        public DBDataObjectBuilder with(final String name, final DataType dataType, final JDBCType jdbcType) {
-            m_names.add(name);
-            m_dataTypes.add(dataType);
+        /**
+         * Creates a {@link DataTableSpecBuilder} object.
+         * 
+         * @param columnName the column name
+         * @param knimeType the KNIME {@link DataType}
+         * @param jdbcType the {@link JDBCType}
+         * @return self
+         */
+        public DBDataObjectBuilder with(final String columnName, final DataType knimeType, final JDBCType jdbcType) {
+            m_columnNames.add(columnName);
+            m_knimeTypes.add(knimeType);
             m_jdbcTypes.add(jdbcType);
             return this;
         }
 
+        /**
+         * Builds a database data object.
+         * 
+         * @return the {@link DBDataObject} object
+         */
         public DBDataObject build() {
-            final DataTableSpec knimeSpec = new DataTableSpec(m_names.toArray(new String[m_names.size()]),
-                m_dataTypes.toArray(new DataType[m_dataTypes.size()]));
+            final DataTableSpec knimeSpec = new DataTableSpec(m_columnNames.toArray(new String[m_columnNames.size()]),
+                m_knimeTypes.toArray(new DataType[m_knimeTypes.size()]));
 
-            final DBColumn[] columns = new DBColumn[m_names.size()];
+            final DBColumn[] columns = new DBColumn[m_columnNames.size()];
             for (int i = 0; i < columns.length; i++) {
-                columns[i] = new DefaultDBColumn(m_names.get(i), m_jdbcTypes.get(i), m_jdbcTypes.get(i).toString());
+                columns[i] =
+                    new DefaultDBColumn(m_columnNames.get(i), m_jdbcTypes.get(i), m_jdbcTypes.get(i).toString());
             }
             final DBTableSpec dbSpec = new DefaultDBTableSpec(columns);
 
@@ -106,13 +159,25 @@ public final class DataHelper {
         }
     }
 
-    /***************************** BufferedDataTable *****************************/
+    //--------------------------------- BufferedDataTable ---------------------------------/
 
+    /**
+     * Creates a buffered data table object builder.
+     * 
+     * @param spec the {@link DataTableSpec} object
+     * @param context the {@link ExecutionContext} object
+     * @return the {@link BufferedDataTableBuilder}
+     */
     public static BufferedDataTableBuilder bufferedDataTableBuilder(final DataTableSpec spec,
         final ExecutionContext context) {
         return new BufferedDataTableBuilder(spec, context);
     }
 
+    /**
+     * Buffered data table object builder.
+     * 
+     * @author Viktor Buria
+     */
     public static final class BufferedDataTableBuilder {
         private final DataTableSpec m_spec;
 
@@ -126,12 +191,23 @@ public final class DataHelper {
             m_spec = spec;
             m_context = context;
         }
-        
+
+        /**
+         * Adds data table row by the given data table cell array.
+         * 
+         * @param row the data table row in a form data cell array
+         * @return the {@link BufferedDataTableBuilder}
+         */
         public BufferedDataTableBuilder withRow(final DataCell... row) {
             m_dataRows.add(new DefaultRow(String.valueOf(m_counter++), row));
             return this;
         }
 
+        /**
+         * Builds a buffered data table object.
+         * 
+         * @return the {@link BufferedDataTable} object
+         */
         public BufferedDataTable build() {
             final BufferedDataContainer container = m_context.createDataContainer(m_spec);
             m_dataRows.forEach(container::addRowToTable);

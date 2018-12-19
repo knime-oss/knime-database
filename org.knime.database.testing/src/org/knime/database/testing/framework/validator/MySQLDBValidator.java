@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
+ * Validator for the MySQL database under test.
  *
  * @author Mor Kalla, KNIME AG, Zurich, Switzerland
  */
@@ -32,8 +33,8 @@ public class MySQLDBValidator extends DefaultDBValidator {
     /**
      * Constructor for class MySQLDBValidator.
      *
-     * @param connection
-     * @throws SQLException
+     * @param connection the {@link Connection} object
+     * @throws SQLException if database is not available
      */
     public MySQLDBValidator(final Connection connection) throws SQLException {
         super(connection);

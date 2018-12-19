@@ -20,30 +20,39 @@ package org.knime.database.node.testing.framework.invoker;
 
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeModel;
 
 /**
+ * Wrapper for the {@link NodeFactory} class to extend an accessibility of the node factory API.
  *
- *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public class NodeFactoryInvoker extends ObjectInvoker<NodeFactory<?>> {
 
     /**
-     * Constructor
+     * Creates a {@link NodeFactoryInvoker} object.
      *
-     * @param nodeFactory wrapped {@link NodeModel} instance
+     * @param nodeFactory the {@link NodeFactory} object to wrap
      */
     public NodeFactoryInvoker(final NodeFactory<?> nodeFactory) {
         super(nodeFactory);
     }
 
-    @SuppressWarnings("boxing")
+    /**
+     * Calls the <em>hasDialog()</em> method.
+     * 
+     * @return a result of the <em>hasDialog()</em> method call
+     * @throws Throwable if any exception has occurred
+     */
     public boolean hasDialog() throws Throwable {
         return (boolean)invokeMethod("hasDialog", NO_PARAMETER_TYPES, NO_PARAMETERS);
     }
 
+    /**
+     * Calls the <em>createNodeDialogPane()</em> method.
+     * 
+     * @return a result of the <em>createNodeDialogPane()</em> method call
+     * @throws Throwable if any exception has occurred
+     */
     public NodeDialogPane createNodeDialogPane() throws Throwable {
         return (NodeDialogPane)invokeMethod("createNodeDialogPane", NO_PARAMETER_TYPES, NO_PARAMETERS);
     }

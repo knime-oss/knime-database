@@ -92,6 +92,7 @@ public final class PostgresTypeMappingService extends AbstractDBDataTypeMappingS
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.DOUBLE, "double precision");
+        addColumnType(JDBCType.VARCHAR, "varchar");
 
     }
 

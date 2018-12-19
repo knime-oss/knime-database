@@ -31,6 +31,7 @@ import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.DBType;
 import org.knime.database.VariableContext;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
@@ -43,7 +44,7 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.mockito.Mockito;
 
 /**
- *
+ * Helper class to create a database session object for an integration testing needs.
  *
  * @author Viktor Buria
  */
@@ -110,12 +111,25 @@ public final class DBSessionTestHelper {
         throw new UnsupportedOperationException();
     }
 
-    @SuppressWarnings("javadoc")
+    /**
+     * Creates a closable database session.
+     * 
+     * @param database the {@link Database} object
+     * @return the {@link CloseableDBSession} object
+     * @throws Exception if cannot create a database session object
+     */
     public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
         return createDBSession(database, SESSION_ATTRIBUTES);
     }
 
-    @SuppressWarnings("javadoc")
+    /**
+     * Creates a closable database session with the given attributes.
+     * 
+     * @param database the {@link Database} object
+     * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
+     * @return the {@link CloseableDBSession} object
+     * @throws Exception if cannot create a database session object
+     */
     public static CloseableDBSession createDBSession(final Database<?> database,
         final Map<String, ? extends Serializable> attributeValues) throws Exception {
 

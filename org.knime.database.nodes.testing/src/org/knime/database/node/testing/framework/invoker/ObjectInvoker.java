@@ -25,31 +25,49 @@ import java.util.Objects;
 import org.knime.core.node.NodeModel;
 
 /**
- * This is a helper class to access hidden methods from the provided object and call them using Reflection API.
+ * Wrapper class to allow access hidden members of the given object by mans of the Java Reflection API.
  *
- * @author Viktor Buria, KNIME
- * @param <T> the type of object for invoking
+ * @param <T> the type of object to wrap and extend accessibility
+ * 
+ * @author Viktor Buria
  */
 public abstract class ObjectInvoker<T> {
 
+    /**
+     * A substitution object to call a method without any arguments.
+     */
     protected static final Object[] NO_PARAMETERS = new Object[0];
 
+    /**
+     * A substitution object type to call a method without any arguments.
+     */
     protected static final Class<?>[] NO_PARAMETER_TYPES = new Class[0];
 
     private final T m_object;
 
     /**
-     * Constructor
+     * Constructs an {@link ObjectInvoker} object.
      *
-     * @param object wrapped {@link NodeModel} instance
+     * @param object the wrapped {@link NodeModel} object
      */
     public ObjectInvoker(final T object) {
         Objects.requireNonNull(object, "input parameter must not be null");
         m_object = object;
     }
 
+    /**
+     * Calls the given method by means of Java Reflection API.
+     * 
+     * @param methodName the method name to call
+     * @param parameterTypes the types of the method parameters
+     * @param parameters the values of the method parameters
+     * @param <R> a type of the result
+     * @return the method call result
+     * @throws Throwable if any exception has occurred during the method call
+     */
     @SuppressWarnings("unchecked")
-    protected <R> R invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters) throws Throwable {
+    protected <R> R invokeMethod(final String methodName, final Class<?>[] parameterTypes, final Object[] parameters)
+        throws Throwable {
         final Method method = findMethod(m_object.getClass(), c -> c.getDeclaredMethod(methodName, parameterTypes));
         try {
             return (R)method.invoke(m_object, parameters);
@@ -58,14 +76,15 @@ public abstract class ObjectInvoker<T> {
         }
     }
 
-    /*********************** private members ***********************/
+    //-------------------------------- private members --------------------------------/
 
     @FunctionalInterface
     private interface MethodSupplier {
         Method getMethod(Class<?> clazz) throws NoSuchMethodException, SecurityException;
     }
 
-    private Method findMethod(final Class<?> lastClazz, final MethodSupplier methodSupplier) throws NoSuchMethodException, SecurityException {
+    private static Method findMethod(final Class<?> lastClazz, final MethodSupplier methodSupplier)
+        throws NoSuchMethodException, SecurityException {
         Class<?> clazz = lastClazz;
         NoSuchMethodException noMethodException = null;
         while (clazz != null) {
@@ -79,7 +98,7 @@ public abstract class ObjectInvoker<T> {
             }
             clazz = clazz.getSuperclass();
         }
-        throw noMethodException != null ? noMethodException : new NoSuchMethodException("Can't find method to call");
+        throw noMethodException != null ? noMethodException : new NoSuchMethodException("Couldn't call a method");
     }
 
 }

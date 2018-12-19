@@ -25,17 +25,28 @@ import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.database.DBType;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBProperties;
+import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.DatabaseBuilder;
 
-@SuppressWarnings({"unchecked", "rawtypes"})
-abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> implements DatabaseBuilder<B, D> {
+/**
+ * Abstract database builder implementation.
+ *
+ * @param <B> the type of the {@link DatabaseBuilder}
+ * @param <D> the type of the {@link Database}
+ * @param <V> the type of the {@link DBValidator}
+ * 
+ * @author Viktor Buria
+ */
+abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
+    implements DatabaseBuilder<B, D> {
 
-    protected static final DBDriverRegistry DRIVER_REGISTRY = DBDriverRegistry.getInstance();
+    private static final DBDriverRegistry DRIVER_REGISTRY = DBDriverRegistry.getInstance();
 
     private final Database.ID m_id;
 
@@ -51,6 +62,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
      * Constructor for the {@link AbstractBuilder} class.
      *
      * @param type the {@link DBType}
+     * @param dialect the {@link DBSQLDialect} ID
+     * @param driver the {@link DBDriverWrapper} ID
      */
     AbstractBuilder(final DBType type, final String dialect, final String driver) {
         m_type = Objects.requireNonNull(type, "database type");
@@ -77,7 +90,7 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
     }
 
     /**
-     * @return the database dialect
+     * @return the database dialect ID
      */
     protected String getDialect() {
         return m_dialect;
@@ -100,13 +113,13 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
     @Override
     public B withUser(final String user) {
         withJdbcProperty(Database.JDBC_PROPERTY_USER, Objects.requireNonNull(user, "user"));
-        return (B)this;
+        return self();
     }
 
     @Override
     public B withPassword(final String password) {
         withJdbcProperty(Database.JDBC_PROPERTY_PASSWORD, Objects.requireNonNull(password, "password"));
-        return (B)this;
+        return self();
     }
 
     @Override
@@ -114,6 +127,11 @@ abstract class AbstractBuilder<B extends DatabaseBuilder, D extends Database> im
         Objects.requireNonNull(key);
         Objects.requireNonNull(value);
         m_jdbcProperties.put(key, value);
+        return self();
+    }
+
+    @SuppressWarnings("unchecked")
+    private B self() {
         return (B)this;
     }
 

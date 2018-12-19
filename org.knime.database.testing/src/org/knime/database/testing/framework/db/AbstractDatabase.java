@@ -1,5 +1,6 @@
 package org.knime.database.testing.framework.db;
 
+import java.net.URL;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -13,17 +14,19 @@ import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.JDBCLoggerConfig;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.DBValidator.DBValidatorSupplier;
 import org.knime.database.testing.framework.Database;
 
 /**
+ * Abstract database object implementation.
  *
- * @author Viktor Buria, KNIME.com
- * @param <V>
+ * @param <V> the type of the {@link DBValidator}
+ * 
+ * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
 
     private static final JDBCLogger JDBC_LOGGER = new JDBCLogger(new JDBCLoggerConfig(true));
@@ -65,6 +68,13 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     private final DBConnectionParameters m_connectionParameters;
 
+    /**
+     * Constructs a {@link AbstractDatabase} object.
+     * 
+     * @param databaseVO the value object for database parameters
+     * @param dbValidatorSupplier a supplier for the {@link DBValidator} object
+     * @throws SQLException if a database throw an exception
+     */
     protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier)
         throws SQLException {
         m_type = databaseVO.getType();
@@ -78,6 +88,12 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         m_connectionParameters = new DBConnectionParameters(m_url, getUrl(), getPassword());
     }
 
+    /**
+     * Removed all tables and views from a database schema under test.
+     * 
+     * @param connection the {@link Connection} object
+     * @throws SQLException if a database throw an exception
+     */
     protected abstract void cleanDatabase(Connection connection) throws SQLException;
 
     @Override
@@ -188,13 +204,13 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         private String m_initialUrl;
 
         /**
-         * Constructor for class DatabaseVO.
+         * Constructs a {@link DatabaseVO} object.
          *
-         * @param type
-         * @param dialect
-         * @param driver
-         * @param url
-         * @param jdbcProperties
+         * @param type the {@link DBType}
+         * @param dialect the {@link DBSQLDialect} ID
+         * @param driver the {@link DBDriverWrapper} object
+         * @param url the connection URL to database
+         * @param jdbcProperties the databse driver JDBC properties
          */
         public DatabaseVO(final DBType type, final String dialect, final DBDriverWrapper driver, final String url,
             final Properties jdbcProperties) {
@@ -205,32 +221,69 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
             m_jdbcProperties = Objects.requireNonNull(jdbcProperties, "jdbcProperties");
         }
 
+        /**
+         * Gets a database type.
+         * 
+         * @return the {@link DBType} object.
+         */
         public DBType getType() {
             return m_type;
         }
 
+        /**
+         * Gets a database dialect ID.
+         * 
+         * @return the database {@link DBSQLDialect} id
+         */
         public String getDialect() {
             return m_dialect;
         }
 
+        /**
+         * Gets a database driver.
+         * 
+         * @return the {@link DBDriverWrapper} object.
+         */
         public DBDriverWrapper getDriver() {
             return m_driver;
         }
 
+        /**
+         * Gets a database URL.
+         * 
+         * @return the database {@link URL} object
+         */
         public String getUrl() {
             return m_url;
         }
 
+        /**
+         * Gets a database JDBC properties.
+         * 
+         * @return the JDBC {@link Properties}
+         */
         public Properties getJdbcProperties() {
             return m_jdbcProperties;
         }
 
+        /**
+         * Sets an enriched database connection URL to use it for the first connection to database. In-memory databases
+         * can be configured during a start-up by specialized connection parameters from the initial URL.
+         * 
+         * @param initialUrl the database connection URL
+         * @return the {@link DatabaseVO} object
+         */
         @Deprecated
         public DatabaseVO withInitialUrl(final String initialUrl) {
             m_initialUrl = initialUrl;
             return this;
         }
 
+        /**
+         * Gets an enriched database connection URL for the first connection to database.
+         * 
+         * @return the database connection URL for a first connection and initialization
+         */
         public String getInitialUrl() {
             return m_initialUrl;
         }

@@ -22,6 +22,7 @@ import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
+import org.knime.database.testing.framework.db.DB2Database.DB2Builder;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 import org.knime.database.testing.framework.validator.MSSQLServerDBValidator;
 
@@ -30,7 +31,6 @@ import org.knime.database.testing.framework.validator.MSSQLServerDBValidator;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     private static final DBType DB_TYPE = MSSQLServer.DB_TYPE;
@@ -38,10 +38,22 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
+    /**
+     * Creates a MS SQL Server database builder object.
+     * 
+     * @return the {@link DB2Builder} object
+     */
     public static MSSQLServerBuilder builder() {
         return builder(MSSQLServerDBSQLDialect.ID, DEFAULT_DRIVER);
     }
 
+    /**
+     * Creates a MS SQL Server database builder object with predefined dialect and driver.
+     * 
+     * @param dialect the database dialect
+     * @param driver the database driver ID
+     * @return the {@link DB2Builder} object
+     */
     public static MSSQLServerBuilder builder(final String dialect, final String driver) {
         return new MSSQLServerBuilder(dialect, driver);
     }
@@ -57,8 +69,13 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
         }
     }
 
+    /**
+     * Builder for the MS SQL Server database object.
+     * 
+     * @author Viktor Buria
+     */
     public static final class MSSQLServerBuilder
-        extends AbstractRemoteBuilder<MSSQLServerBuilder, MSSQLServerDatabase> {
+        extends AbstractRemoteBuilder<MSSQLServerBuilder, MSSQLServerDatabase, DefaultDBValidator> {
 
         private String m_database;
 
@@ -70,11 +87,22 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
             withDatabase(DBProperties.get(DATABASE, getId()));
         }
 
+        /**
+         * Sets a database name.
+         * 
+         * @param database the database name
+         * @return self
+         */
         public MSSQLServerBuilder withDatabase(final String database) {
             m_database = Objects.requireNonNull(database, "database");
             return this;
         }
 
+        /**
+         * Enables a database proprietary driver.
+         * 
+         * @return self
+         */
         public MSSQLServerBuilder withProprietaryDriver() {
             m_proprietary = true;
             return this;
@@ -91,6 +119,12 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
     }
 
+    /**
+     * Driver locator for the MS SQL Server database.
+     * 
+     * @author Viktor Buria
+     */
+    @SuppressWarnings("static-access")
     public static class MSSQLServerOfficialDriverLocator extends AbstractDriverLocator {
 
         /**
@@ -114,7 +148,9 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
         private final String[] m_driverFiles;
 
         /**
-         * Constructor for {@link MSSQLServerOfficialDriverLocator}.
+         * Constructs a {@link MSSQLServerOfficialDriverLocator} object.
+         * 
+         * @param driverFiles an arrays of the driver file paths
          */
         public MSSQLServerOfficialDriverLocator(final String[] driverFiles) {
             super(ATTRIBUTES);

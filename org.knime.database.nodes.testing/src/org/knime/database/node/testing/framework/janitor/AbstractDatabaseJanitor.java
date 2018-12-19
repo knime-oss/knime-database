@@ -176,7 +176,7 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
      * @param username the username
      * @param password the password
      * @param dbName name of the new database
-     * @throws Exception
+     * @throws Exception if database is not available or database throws an exception
      */
     protected void createDatabase(final String initialDatabase, final String username, final String password,
         final String dbName) throws Exception {
@@ -193,7 +193,7 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
      * @param username the username of the database
      * @param password the password of the database
      * @param dbName name of the database to drop
-     * @throws Exception
+     * @throws Exception if database is not available or database throws an exception
      */
     protected void dropDatabase(final String initialDatabase, final String username, final String password,
         final String dbName) throws Exception {
@@ -204,11 +204,13 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     }
 
     /**
-     * @param dbName
-     * @param username
-     * @param password
+     * Gets a database connection.
+     * 
+     * @param dbName the database name
+     * @param username the database user name
+     * @param password the database user password
      * @return the connection from the janitor's driver
-     * @throws SQLException
+     * @throws SQLException id database is not available
      */
     protected Connection getConnection(final String dbName, final String username, final String password)
         throws SQLException {
@@ -220,9 +222,9 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     /**
      * Executes the given statements.
      *
-     * @param conn
-     * @param statement
-     * @throws SQLException
+     * @param conn the database {@link Connection} object.
+     * @param statement the SQL statement
+     * @throws SQLException if database is not available or database throws an exception
      */
     protected void executeStatements(final Connection conn, final String... statement) throws SQLException {
         try (Statement stmt = conn.createStatement()) {

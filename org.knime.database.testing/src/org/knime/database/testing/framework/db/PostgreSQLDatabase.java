@@ -20,7 +20,6 @@ import org.knime.database.testing.framework.validator.DefaultDBValidator;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings("javadoc")
 public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     private static final DBType DB_TYPE = Postgres.DB_TYPE;
@@ -28,10 +27,22 @@ public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidato
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
+    /**
+     * Creates a PostgreSQL database builder object.
+     * 
+     * @return the {@link PostgreSQLBuilder} object
+     */
     public static PostgreSQLBuilder builder() {
         return builder(PostgreSQLDBSQLDialect.ID, DEFAULT_DRIVER);
     }
 
+    /**
+     * Creates a PostgreSQL database builder object with predefined dialect and driver.
+     * 
+     * @param dialect the database dialect
+     * @param driver the database driver ID
+     * @return the {@link PostgreSQLBuilder} object
+     */
     public static PostgreSQLBuilder builder(final String dialect, final String driver) {
         return new PostgreSQLBuilder(dialect, driver);
     }
@@ -47,7 +58,13 @@ public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidato
         }
     }
 
-    public static final class PostgreSQLBuilder extends AbstractRemoteBuilder<PostgreSQLBuilder, PostgreSQLDatabase> {
+    /**
+     * Builder for the PostgreSQL database object.
+     * 
+     * @author Viktor Buria
+     */
+    public static final class PostgreSQLBuilder
+        extends AbstractRemoteBuilder<PostgreSQLBuilder, PostgreSQLDatabase, DefaultDBValidator> {
 
         private static final String DB_URL_PREFIX = "jdbc:postgresql://";
 
@@ -59,6 +76,12 @@ public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidato
             withDatabase(DBProperties.get(DATABASE, getId()));
         }
 
+        /**
+         * Sets a database name.
+         * 
+         * @param database the database name
+         * @return self
+         */
         public PostgreSQLBuilder withDatabase(final String database) {
             m_database = Objects.requireNonNull(database, "database");
             return this;

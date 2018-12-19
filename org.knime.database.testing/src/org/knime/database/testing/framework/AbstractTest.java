@@ -26,7 +26,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeLogger.LEVEL;
 
 /**
- * A basis for any test to add some extra logging capabilities.
+ * A base class any unit tests to add an extra logging capabilities.
  * 
  * @author Viktor Buria
  */
@@ -46,6 +46,9 @@ public abstract class AbstractTest {
         return m_logger;
     }
 
+    /**
+     * A JUnit rule to log a test method name.
+     */
     @Rule
     public final TestRule m_testWatcher = new TestWatcher() {
         @Override

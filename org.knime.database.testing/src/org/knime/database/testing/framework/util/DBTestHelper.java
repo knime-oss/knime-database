@@ -93,7 +93,7 @@ public final class DBTestHelper {
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @throws SQLException if exceptional cases happens on the database side
      * @throws CanceledExecutionException if operation has been canceled by user
-     * @throws ExecutionException
+     * @throws ExecutionException if there is a problem while polling rows
      */
     public static void insertData(final DBSession session, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DefaultDBTable table, final RowInput rowInput, final String[] setColumns)

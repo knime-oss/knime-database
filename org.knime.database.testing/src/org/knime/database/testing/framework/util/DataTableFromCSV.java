@@ -53,32 +53,38 @@ import org.knime.database.agent.writer.impl.DefaultRowInput;
 import au.com.bytecode.opencsv.CSVReader;
 
 /**
+ * Create a KNIME data table object from a CSV file.
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings({"javadoc"})
 public final class DataTableFromCSV {
 
-    private final List<String> m_columnNameList;
+    private final List<String> m_columnNames;
 
-    private final List<DataType> m_columnTypeList;
+    private final List<DataType> m_columnTypes;
 
-    private final List<FromSimpleString> m_cellFactoryList;
+    private final List<FromSimpleString> m_cellFactories;
 
-    private List<DataRow> m_dataRowsList;
+    private List<DataRow> m_dataRows;
 
     /**
-     * Constructor for class ColumnSpecification.
+     * Constructs a {@link DataTableFromCSV} object.
      *
      */
     private DataTableFromCSV() {
-        super();
-        m_columnNameList = new ArrayList<>();
-        m_columnTypeList = new ArrayList<>();
-        m_cellFactoryList = new ArrayList<>();
-        m_dataRowsList = new ArrayList<>();
+        m_columnNames = new ArrayList<>();
+        m_columnTypes = new ArrayList<>();
+        m_cellFactories = new ArrayList<>();
+        m_dataRows = new ArrayList<>();
     }
 
+    /**
+     * Creates a data table mock object from the given CSV file.
+     * 
+     * @param fileName the path to the CSV file with data.
+     * @return the {@link DataTableFromCSV}
+     * @throws IOException if cannot find a CSV file
+     */
     public static DataTableFromCSV createDataTableMockFromCSV(final String fileName) throws IOException {
 
         try (CSVReader reader = new CSVReader(new FileReader(fileName), ',')) {
@@ -115,8 +121,8 @@ public final class DataTableFromCSV {
 
     }
 
-    public void addColumn(final String columName, final String columnTypeString) {
-        m_columnNameList.add(columName);
+    private void addColumn(final String columName, final String columnTypeString) {
+        m_columnNames.add(columName);
 
         FromSimpleString factoryType = null;
         DataType columnType = null;
@@ -186,34 +192,69 @@ public final class DataTableFromCSV {
                 break;
         }
 
-        m_cellFactoryList.add(factoryType);
-        m_columnTypeList.add(columnType);
+        m_cellFactories.add(factoryType);
+        m_columnTypes.add(columnType);
     }
 
+    /**
+     * Gets a KNIME data table specification.
+     * 
+     * @return the {@link DataTableSpec} object
+     */
     public DataTableSpec getDataTableSpec() {
         return new DataTableSpec(getColumnNames(), getColumnTypes());
     }
 
-    public void setDataRows(final List<DataRow> dataRowList) {
-        m_dataRowsList = dataRowList;
+    /**
+     * Sets a list of data row objects.
+     * 
+     * @param dataRows the list of {@link DataRow} objects
+     */
+    public void setDataRows(final List<DataRow> dataRows) {
+        m_dataRows = dataRows;
     }
 
+    /**
+     * Gets a list of data row objects.
+     * 
+     * @return list of {@link DataRow} objects
+     */
     public List<DataRow> getDataRows() {
-        return m_dataRowsList;
+        return m_dataRows;
     }
 
+    /**
+     * Gets data table column names as an array.
+     * 
+     * @return an array of data table column names.
+     */
     public String[] getColumnNames() {
-        return m_columnNameList.toArray(new String[0]);
+        return m_columnNames.toArray(new String[0]);
     }
 
+    /**
+     * Gets data table column types as an array.
+     * 
+     * @return an array of data table column types.
+     */
     public DataType[] getColumnTypes() {
-        return m_columnTypeList.toArray(new DataType[0]);
+        return m_columnTypes.toArray(new DataType[0]);
     }
 
+    /**
+     * Gets data cell factories as an array.
+     * 
+     * @return an array of the {@link FromSimpleString} objects.
+     */
     public FromSimpleString[] getCellFactories() {
-        return m_cellFactoryList.toArray(new FromSimpleString[0]);
+        return m_cellFactories.toArray(new FromSimpleString[0]);
     }
 
+    /**
+     * Gets a data table mock data as an input data object.
+     * 
+     * @return the {@link InputData} object
+     */
     public InputData getInputDataForWriter() {
         final List<DataRow> dataRows = getDataRows();
         final DefaultRowInput rowInput = new DefaultRowInput(getDataTableSpec(), dataRows);

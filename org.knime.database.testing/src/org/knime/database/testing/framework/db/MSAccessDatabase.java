@@ -35,11 +35,11 @@ import org.knime.database.testing.framework.validator.DefaultDBValidator;
 import org.knime.database.testing.framework.validator.MSAccessDBValidator;
 
 /**
+ * MS Access(UCanAccess) database wrapper class.
  * 
  * @author Gal Rubinstein
  *
  */
-@SuppressWarnings("javadoc")
 public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     private static final String SELECT_ALL_TABLES =
@@ -52,10 +52,22 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
     private static final String JDBC_URL_PREFIX = "jdbc:ucanaccess://";
 
+    /**
+     * Creates a MS Access database builder object.
+     * 
+     * @return the {@link MSAccessBuilder} object
+     */
     public static MSAccessBuilder builder() {
         return builder(MSAccessDBSQLDialect.ID, DEFAULT_DRIVER);
     }
 
+    /**
+     * Creates a MS Access database builder object with predefined dialect and driver.
+     * 
+     * @param dialect the database dialect
+     * @param driver the database driver ID
+     * @return the {@link MSAccessBuilder} object
+     */
     public static MSAccessBuilder builder(final String dialect, final String driver) {
         return new MSAccessBuilder(dialect, driver);
     }
@@ -64,9 +76,15 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
         super(databaseVO, MSAccessDBValidator::new);
     }
 
-    public static final class MSAccessBuilder extends AbstractBuilder<MSAccessBuilder, MSAccessDatabase> {
+    /**
+     * Builder for the MS Access database object.
+     * 
+     * @author Viktor Buria
+     */
+    public static final class MSAccessBuilder
+        extends AbstractBuilder<MSAccessBuilder, MSAccessDatabase, DefaultDBValidator> {
 
-        MSAccessBuilder(final String dialect, final String driver) {
+        private MSAccessBuilder(final String dialect, final String driver) {
             super(DB_TYPE, dialect, driver);
         }
 

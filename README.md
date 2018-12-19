@@ -2,6 +2,16 @@
 
 ## KNIME database
 
+### Maven build 
+
+* Compile project and run integration tests. Checkstyle rules are enabled by default.   
+
+    `mvn clean verify`
+
+* Compile project and run integration tests, plus enable Spotbugs and Javadocs validations.
+    
+    `mvn clean verify -Dspotbugs.skip=false -Dmaven.javadoc.skip=false`
+
 ### For Eclipse users
 
 ##### To format XML files to match what Checkstyle mandates, please follow these steps:

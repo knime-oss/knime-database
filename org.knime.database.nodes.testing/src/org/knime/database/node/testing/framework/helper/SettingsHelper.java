@@ -24,21 +24,22 @@ import org.knime.core.node.config.base.ConfigIntEntry;
 import org.knime.core.node.config.base.ConfigStringEntry;
 
 /**
+ * Node settings helper class.
  *
  * @author Mor Kalla
  */
 public final class SettingsHelper {
 
     /**
-     * Add column selection configurations to given {@code NodeSettings}.
+     * Add column selection configurations to the given {@code NodeSettings}.
      *
-     * @param settings
-     * @param configId
-     * @param includeColumns
-     * @param exludeColumns
+     * @param settings the {@code NodeSettings}
+     * @param configId the settings configuration ID
+     * @param includeColumns the include columns filter
+     * @param exludeColumns the exclude columns filter
      */
-    public static void addConfigForColumnSelection(final NodeSettings settings, final String configId, final String[] includeColumns,
-        final String[] exludeColumns) {
+    public static void addConfigForColumnSelection(final NodeSettings settings, final String configId,
+        final String[] includeColumns, final String[] exludeColumns) {
         final Config config = settings.addConfig(configId);
         config.addEntry(new ConfigStringEntry("filter-type", "STANDARD"));
         config.addEntry(new ConfigStringEntry("enforce_option", "EnforceExclusion"));
@@ -58,5 +59,5 @@ public final class SettingsHelper {
     private SettingsHelper() {
         throw new UnsupportedOperationException();
     }
-    
+
 }

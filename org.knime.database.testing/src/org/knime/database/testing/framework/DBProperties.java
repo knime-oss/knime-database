@@ -26,28 +26,56 @@ import java.util.Properties;
 import org.knime.database.DBType;
 
 /**
- * Helper class to handle database properties.
+ * Database properties helper class for an integration testing.
  * 
  * @author Viktor Buria
  */
 public final class DBProperties {
 
+    /**
+     * Enable or disable database from a testing cycle.
+     */
     public static final String ENABLE = "enable";
 
+    /**
+     * Database host address.
+     */
     public static final String HOST = "host";
 
+    /**
+     * Database port.
+     */
     public static final String PORT = "port";
 
+    /**
+     * Database name.
+     */
     public static final String DATABASE = "database";
 
+    /**
+     * Database user name.
+     */
     public static final String USER = "user";
 
+    /**
+     * Database user password.
+     */
     public static final String PASSWORD = "password";
 
+    /**
+     * File path to a database driver.
+     */
     public static final String DRIVER_PATH = "driver.path";
 
+    /**
+     * SQL script to cleaning up a database after each executed test.
+     */
     public static final String SCRIPT_RESET_DB = "script.reset_db";
 
+    /**
+     * Enables testing of in-memory databases only like H2, SQLite and MS Access(UCanAccess).
+     * 
+     */
     public static final String IN_MEMORY_ONLY = "in_memory_only";
 
     private static final String PREFIX = "knime.database.";

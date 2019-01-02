@@ -58,7 +58,7 @@ import org.knime.core.node.NodeFactory;
 import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodePort;
 
 /**
@@ -69,28 +69,29 @@ import org.knime.node.workflow.migration.model.NodePort;
 public class DBTableCreateNodeMigrationRule extends NodeMigrationRule {
 
     @Override
-    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
+    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final NodeMatchResult matchResult) {
         return DBTableCreateNodeFactory.class;
     }
 
     @Override
-    protected NodeMatchResult match(final Node node) {
-        final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
+    protected NodeMatchResult match(final MigrationNode migrationNode) {
+        final Class<?> factoryClass = migrationNode.getOriginalNodeFactoryClass();
         if (factoryClass != null && "org.knime.base.node.io.database.tablecreator.DBTableCreatorNodeFactory"
             .equals(factoryClass.getName())) {
-            final Map<Node, NodeMigrationAction> actions = Collections.singletonMap(node, NodeMigrationAction.REPLACE);
+            final Map<MigrationNode, NodeMigrationAction> actions =
+                Collections.singletonMap(migrationNode, NodeMigrationAction.REPLACE);
             return NodeMatchResult.of(actions);
         }
         return NO_MATCH;
     }
 
     @Override
-    protected void migrate(final Node node, final NodeMatchResult matchResult) {
-        final List<NodePort> originalInputPorts = node.getOriginalInputPorts();
-        final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
-        final List<NodePort> newInputPorts = node.getNewInputPorts();
-        final List<NodePort> newOutputPorts = node.getNewOutputPorts();
+    protected void migrate(final MigrationNode migrationNode, final NodeMatchResult matchResult) {
+        final List<NodePort> originalInputPorts = migrationNode.getOriginalInputPorts();
+        final List<NodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
+        final List<NodePort> newInputPorts = migrationNode.getNewInputPorts();
+        final List<NodePort> newOutputPorts = migrationNode.getNewOutputPorts();
         associateOriginalPortWithNew(originalInputPorts.get(0), newInputPorts.get(0));
         associateOriginalPortWithNew(originalInputPorts.get(1), newInputPorts.get(1));
         associateOriginalPortWithNew(originalInputPorts.get(2), newInputPorts.get(2));

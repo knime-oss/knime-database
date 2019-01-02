@@ -52,7 +52,7 @@ import static java.util.Collections.emptyMap;
 
 import java.util.Map;
 
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
  * The result of a match operation against nodes from a workflow migration model.
@@ -67,7 +67,7 @@ public interface NodeMatchResult {
     NodeMatchResult NO_MATCH = new NodeMatchResult() {
 
         @Override
-        public Map<Node, NodeMigrationAction> getNodeActions() {
+        public Map<MigrationNode, NodeMigrationAction> getNodeActions() {
             return emptyMap();
         }
 
@@ -79,13 +79,13 @@ public interface NodeMatchResult {
      * @param actions a mapping of migration actions associated with the matched nodes.
      * @return a {@link NodeMatchResult} object.
      */
-    static NodeMatchResult of(final Map<Node, NodeMigrationAction> actions) {
+    static NodeMatchResult of(final Map<MigrationNode, NodeMigrationAction> actions) {
         if (actions == null || actions.isEmpty()) {
             return NO_MATCH;
         }
         return new NodeMatchResult() {
             @Override
-            public Map<Node, NodeMigrationAction> getNodeActions() {
+            public Map<MigrationNode, NodeMigrationAction> getNodeActions() {
                 return actions;
             }
         };
@@ -96,6 +96,6 @@ public interface NodeMatchResult {
      *
      * @return a mapping of migration actions associated with the matched nodes.
      */
-    Map<Node, NodeMigrationAction> getNodeActions();
+    Map<MigrationNode, NodeMigrationAction> getNodeActions();
 
 }

@@ -60,7 +60,7 @@ import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.ConnectionContainer.ConnectionType;
 import org.knime.core.node.workflow.NodeID;
 import org.knime.core.node.workflow.WorkflowManager;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodeConnection;
 import org.knime.node.workflow.migration.model.NodePort;
 import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
@@ -95,7 +95,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws IllegalArgumentException if {@code metanode} is not a metanode newly created during the workflow
      *             migration process.
      */
-    MetanodeBuilder(final NodeMigrationRule rule, final Node metanode) {
+    MetanodeBuilder(final NodeMigrationRule rule, final MigrationNode metanode) {
         super(rule, metanode);
         if (!metanode.isNew() || !metanode.isNewMetanode()) {
             throw new IllegalArgumentException("metanode is not a new metanode.");
@@ -111,8 +111,8 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
     public MetanodeBuilder connect(final int sourceNodeIndex, final int sourcePortIndex, final int destinationNodeIndex,
         final int destinationPortIndex) throws MigrationException {
         ensureModificationPermission();
-        final Node metanode = getMetanode();
-        final Node sourceNode = getNode(sourceNodeIndex);
+        final MigrationNode metanode = getMetanode();
+        final MigrationNode sourceNode = getNode(sourceNodeIndex);
         final NodePort sourcePort;
         try {
             sourcePort = (sourceNode == metanode ? sourceNode.getNewInputPorts() : sourceNode.getNewOutputPorts())
@@ -121,7 +121,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
             throw new IllegalArgumentException(
                 "sourcePortIndex is invalid: " + sourcePortIndex + ". Source node: " + sourceNode, exception);
         }
-        final Node destinationNode = getNode(destinationNodeIndex);
+        final MigrationNode destinationNode = getNode(destinationNodeIndex);
         final NodePort destinationPort;
         try {
             destinationPort =
@@ -149,9 +149,9 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         requireNonNull(destinationPort, "destinationPort");
         final AbstractWorkflow workflow = getWorkflow();
         final WorkflowManager workflowManager = workflow.getManager();
-        final Node metanode = getMetanode();
-        final Node sourceNode = sourcePort.getNode();
-        final Node destinationNode = destinationPort.getNode();
+        final MigrationNode metanode = getMetanode();
+        final MigrationNode sourceNode = sourcePort.getNode();
+        final MigrationNode destinationNode = destinationPort.getNode();
         final ConnectionType connectionType = sourceNode == metanode // Forced line break.
             ? destinationNode == metanode ? ConnectionType.WFMTHROUGH : ConnectionType.WFMIN
             : destinationNode == metanode ? ConnectionType.WFMOUT : ConnectionType.STD;
@@ -230,7 +230,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         ensureMetaportConfigurationNotDone();
         final MetaPortInfo[] inputMetaportInfo = createMetaportInfo(destinationPorts, "destinationPorts");
         final MetaPortInfo[] outputMetaportInfo = createMetaportInfo(sourcePorts, "sourcePorts");
-        final Node metanode = getMetanode();
+        final MigrationNode metanode = getMetanode();
         final AbstractWorkflow workflow = metanode.getWorkflow();
         final WorkflowManager workflowManager = workflow.getManager();
         final NodeID metanodeId = metanode.getNewNodeId();
@@ -255,14 +255,13 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         if (nodeIndex == 0) {
             throw new IllegalArgumentException("The node index must not be be 0, which is the index of the metanode.");
         }
-        final Node node = getNode(nodeIndex);
+        final MigrationNode migrationNode = getNode(nodeIndex);
         final int portIndex = portIndexPair.getSecondIndex();
         try {
-            return (input ? node.getNewInputPorts() : node.getNewOutputPorts()).get(portIndex);
+            return (input ? migrationNode.getNewInputPorts() : migrationNode.getNewOutputPorts()).get(portIndex);
         } catch (final IndexOutOfBoundsException exception) {
-            throw new IllegalArgumentException(
-                "The " + (input ? "input" : "output") + "port index is invalid: " + portIndex + ". Node: " + node,
-                exception);
+            throw new IllegalArgumentException("The " + (input ? "input" : "output") + "port index is invalid: "
+                + portIndex + ". Node: " + migrationNode, exception);
         }
     }
 

@@ -94,7 +94,7 @@ public class NodePort {
 
     private final Set<NodeConnection> m_metaconnections;
 
-    private final Node m_node;
+    private final MigrationNode m_migrationNode;
 
     private final org.knime.core.node.workflow.NodePort m_port;
 
@@ -105,19 +105,19 @@ public class NodePort {
     /**
      * Constructs a {@link NodePort} without connections.
      *
-     * @param node the node whose port is constructed.
+     * @param migrationNode the node whose port is constructed.
      * @param input whether the port is an input port ({@code true}) or an output port ({@code false}).
      * @param port the corresponding port implementation on the node container.
      * @throws NullPointerException if {@code node} or {@code port} is {@code null}.
      */
-    NodePort(final Node node, final boolean input, final org.knime.core.node.workflow.NodePort port) {
-        this(node, input, port, emptySet(), emptySet(), emptyMap(), emptyMap());
+    NodePort(final MigrationNode migrationNode, final boolean input, final org.knime.core.node.workflow.NodePort port) {
+        this(migrationNode, input, port, emptySet(), emptySet(), emptyMap(), emptyMap());
     }
 
     /**
      * Constructs a {@link NodePort}.
      *
-     * @param node the node whose port is constructed.
+     * @param migrationNode the node whose port is constructed.
      * @param input whether the port is an input port ({@code true}) or an output port ({@code false}).
      * @param port the corresponding port implementation on the node container.
      * @param connections the connections to or from the port. (Only available when the model for an existing node is
@@ -131,16 +131,16 @@ public class NodePort {
      * @throws NullPointerException if {@code node}, {@code port}, {@code connections}, {@code metaconnections},
      *             {@code originalModelConnections}, or {@code originalModelMetaonnections} is {@code null}.
      */
-    NodePort(final Node node, final boolean input, final org.knime.core.node.workflow.NodePort port,
+    NodePort(final MigrationNode migrationNode, final boolean input, final org.knime.core.node.workflow.NodePort port,
         final Set<ConnectionContainer> connections, final Set<ConnectionContainer> metaconnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections,
         final Map<ConnectionID, NodeConnection> originalModelMetaconnections) {
-        m_node = requireNonNull(node, "node");
+        m_migrationNode = requireNonNull(migrationNode, "node");
         m_port = requireNonNull(port, "port");
         if (input) {
-            m_id = "[" + port.getPortIndex() + "]->" + node.getId();
+            m_id = "[" + port.getPortIndex() + "]->" + migrationNode.getId();
         } else {
-            m_id = node.getId() + "->[" + port.getPortIndex() + ']';
+            m_id = migrationNode.getId() + "->[" + port.getPortIndex() + ']';
         }
         m_input = input;
         // Regular connections
@@ -192,7 +192,7 @@ public class NodePort {
             return false;
         }
         final NodePort other = (NodePort)obj;
-        return m_node == other.m_node && m_id.equals(other.m_id);
+        return m_migrationNode == other.m_migrationNode && m_id.equals(other.m_id);
     }
 
     /**
@@ -235,10 +235,10 @@ public class NodePort {
     /**
      * Gets the node whose port this instance is.
      *
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      */
-    public Node getNode() {
-        return m_node;
+    public MigrationNode getNode() {
+        return m_migrationNode;
     }
 
     /**
@@ -284,7 +284,7 @@ public class NodePort {
      * @return {@code true} iff this port is mandatory and cannot be removed.
      */
     public boolean isMandatory() {
-        return !m_node.isOriginalMetanode() && m_port.getPortIndex() == 0
+        return !m_migrationNode.isOriginalMetanode() && m_port.getPortIndex() == 0
             && m_port.getPortType().equals(FlowVariablePortObject.TYPE);
     }
 

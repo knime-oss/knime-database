@@ -53,7 +53,7 @@ import static java.util.Objects.requireNonNull;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.WorkflowBuilder;
 
 /**
@@ -63,7 +63,7 @@ import org.knime.node.workflow.migration.model.WorkflowBuilder;
  */
 abstract class AbstractWorkflowBuilder implements WorkflowBuilder {
 
-    private final List<Node> m_nodes = new ArrayList<>();
+    private final List<MigrationNode> m_migrationNodes = new ArrayList<>();
 
     private final NodeMigrationRule m_rule;
 
@@ -84,11 +84,11 @@ abstract class AbstractWorkflowBuilder implements WorkflowBuilder {
     /**
      * Adds a node to the list in this builder.
      *
-     * @param node the node to add.
+     * @param migrationNode the node to add.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
-    void addNode(final Node node) {
-        m_nodes.add(requireNonNull(node, "node"));
+    void addNode(final MigrationNode migrationNode) {
+        m_migrationNodes.add(requireNonNull(migrationNode, "node"));
     }
 
     /**
@@ -104,12 +104,12 @@ abstract class AbstractWorkflowBuilder implements WorkflowBuilder {
      * Gets the node that was added to the list of this builder with the specified index.
      *
      * @param index the index (ordinal) of the node within this builder.
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      * @throws IllegalArgumentException if {@code index} is not valid.
      */
-    Node getNode(final int index) {
+    MigrationNode getNode(final int index) {
         try {
-            return m_nodes.get(index);
+            return m_migrationNodes.get(index);
         } catch (final IndexOutOfBoundsException exception) {
             throw new IllegalArgumentException("index does not have an associated node: " + index, exception);
         }

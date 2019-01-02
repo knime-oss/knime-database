@@ -58,8 +58,8 @@ public interface BuiltNode extends WorkflowBuilder {
     /**
      * Gets the node that has been built.
      *
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      */
-    Node getNode();
+    MigrationNode getNode();
 
 }

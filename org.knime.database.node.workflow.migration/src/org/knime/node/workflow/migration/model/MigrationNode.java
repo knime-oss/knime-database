@@ -86,7 +86,7 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
  *
  * @author Noemi Balassa
  */
-public class Node {
+public class MigrationNode {
 
     /**
      * The possible states of a node in a workflow migration model.
@@ -185,7 +185,28 @@ public class Node {
      */
     public static final String CONFIGURATION_KEY_VARIABLES = "variables";
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(Node.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationNode.class);
+
+    /**
+     * Adds a new {@link NodeSettings} object identified by the given key, or gets the already existing one.
+     *
+     * @param parent the {@link NodeSettings} object to add a new instance to, or get the existing instance from.
+     * @param key the identifier of the {@link NodeSettings} to be created, or returned if found.
+     * @return a {@link NodeSettings} object identified by {@code key} and contained by {@code parent}.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code parent} or {@code key} is {@code null}.
+     */
+    private static NodeSettings addOrGetNodeSettings(final NodeSettings parent, final String key)
+        throws MigrationException {
+        if (requireNonNull(parent, "parent").containsKey(requireNonNull(key, "key"))) {
+            try {
+                return parent.getNodeSettings(key);
+            } catch (final InvalidSettingsException settingsException) {
+                throw new MigrationException(settingsException);
+            }
+        }
+        return (NodeSettings)parent.addNodeSettings(key);
+    }
 
     private static void appendPortList(final StringBuilder buffer, final List<NodePort> ports, final int indentSize) {
         if (!ports.isEmpty()) {
@@ -233,14 +254,14 @@ public class Node {
 
     private Workflow m_subWorkflow;
 
-    private final Node m_virtualDestinationNode;
+    private final MigrationNode m_virtualDestinationNode;
 
-    private final Node m_virtualSourceNode;
+    private final MigrationNode m_virtualSourceNode;
 
     private final Workflow m_workflow;
 
     /**
-     * Constructs a {@link Node}.
+     * Constructs a {@link MigrationNode}.
      *
      * @param workflow the container of the node.
      * @param id the unique ID of the node within the containing workflow.
@@ -248,7 +269,7 @@ public class Node {
      * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
      * @throws NullPointerException if {@code workflow} or {@code newNode} is {@code null}.
      */
-    Node(final Workflow workflow, final int id, final NodeContainer newNode, final boolean virtual) {
+    MigrationNode(final Workflow workflow, final int id, final NodeContainer newNode, final boolean virtual) {
         m_id = id;
         m_workflow = requireNonNull(workflow, "workflow");
         setNewNode(newNode, virtual);
@@ -264,7 +285,7 @@ public class Node {
     }
 
     /**
-     * Constructs a {@link Node}.
+     * Constructs a {@link MigrationNode}.
      *
      * @param workflow the container of the node.
      * @param id the unique ID of the node within the containing workflow.
@@ -277,7 +298,7 @@ public class Node {
      * @throws NullPointerException if {@code workflow}, {@code originalNode}, {@code inputPortConnections}, or
      *             {@code outputPortConnections} is {@code null}.
      */
-    Node(final Workflow workflow, final int id, final NodeContainer originalNode,
+    MigrationNode(final Workflow workflow, final int id, final NodeContainer originalNode,
         final Map<Integer, Set<ConnectionContainer>> inputPortConnections,
         final Map<Integer, Set<ConnectionContainer>> outputPortConnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections, final boolean virtual) {
@@ -387,7 +408,7 @@ public class Node {
         if (obj == null || obj.getClass() != getClass()) {
             return false;
         }
-        final Node other = (Node)obj;
+        final MigrationNode other = (MigrationNode)obj;
         return m_workflow == other.m_workflow && m_id == other.m_id;
     }
 
@@ -517,17 +538,7 @@ public class Node {
      */
     public NodeSettingsRO getOriginalNodeModelSettings() throws MigrationException {
         ensureOriginal();
-        final NodeSettings nodeSettings = m_originalNode.getNodeSettings();
-        for (final String key : nodeSettings) {
-            if (CONFIGURATION_KEY_MODEL.equals(key)) {
-                try {
-                    return nodeSettings.getNodeSettings(key);
-                } catch (final InvalidSettingsException settingsException) {
-                    throw new MigrationException(settingsException);
-                }
-            }
-        }
-        return (NodeSettings)nodeSettings.addNodeSettings(CONFIGURATION_KEY_MODEL);
+        return addOrGetNodeSettings(m_originalNode.getNodeSettings(), CONFIGURATION_KEY_MODEL);
     }
 
     /**
@@ -548,17 +559,7 @@ public class Node {
      */
     public NodeSettingsRO getOriginalNodeVariableSettings() throws MigrationException {
         ensureOriginal();
-        final NodeSettings nodeSettings = m_originalNode.getNodeSettings();
-        for (final String key : nodeSettings) {
-            if (CONFIGURATION_KEY_VARIABLES.equals(key)) {
-                try {
-                    return nodeSettings.getNodeSettings(key);
-                } catch (final InvalidSettingsException settingsException) {
-                    throw new MigrationException(settingsException);
-                }
-            }
-        }
-        return (NodeSettings)nodeSettings.addNodeSettings(CONFIGURATION_KEY_VARIABLES);
+        return addOrGetNodeSettings(m_originalNode.getNodeSettings(), CONFIGURATION_KEY_VARIABLES);
     }
 
     /**
@@ -582,11 +583,11 @@ public class Node {
     /**
      * Gets the virtual destionation node associated with this wrapped metanode.
      *
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      * @throws UnsupportedOperationException if this node is not a wrapped metanode.
      * @see #isOriginalWrappedMetanode()
      */
-    public Node getVirtualDestinationNode() {
+    public MigrationNode getVirtualDestinationNode() {
         ensureOriginalWrappedMetanode();
         return m_virtualDestinationNode;
     }
@@ -594,11 +595,11 @@ public class Node {
     /**
      * Gets the virtual source node associated with this wrapped metanode.
      *
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      * @throws UnsupportedOperationException if this node is not a wrapped metanode.
      * @see #isOriginalWrappedMetanode()
      */
-    public Node getVirtualSourceNode() {
+    public MigrationNode getVirtualSourceNode() {
         ensureOriginalWrappedMetanode();
         return m_virtualSourceNode;
     }
@@ -606,11 +607,11 @@ public class Node {
     /**
      * Gets the wrapped metanode that contains the workflow of this node within another workflow.
      *
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      * @throws UnsupportedOperationException if this node is not virtual.
      * @see #isOriginalVirtual()
      */
-    public Node getWrappedMetanode() {
+    public MigrationNode getWrappedMetanode() {
         if (!m_originalVirtual) {
             throw new UnsupportedOperationException("The node is not a virtual node of a wrapped metanode.");
         }
@@ -754,7 +755,7 @@ public class Node {
     public String toString(final int indentSize) {
         final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
         final StringBuilder buffer = new StringBuilder();
-        addSpace(buffer, indentSize).append("Node(id=").append(m_id).append(", state=").append(m_state)
+        addSpace(buffer, indentSize).append("MigrationNode(id=").append(m_id).append(", state=").append(m_state)
             .append(", original=").append(m_originalNode == null ? null : m_originalNode.getDisplayLabel())
             .append(", original virtual=").append(m_originalVirtual).append(", original input ports=[");
         appendPortList(buffer, m_originalInputPorts, childIndentSize);
@@ -815,7 +816,7 @@ public class Node {
         originalToNewPortAssociations.put(originalPort, newPort);
         // Associate virtual ports
         if (m_originalWrappedMetanode) {
-            final Node virtualNode;
+            final MigrationNode virtualNode;
             final List<NodePort> originalVirtualPorts;
             final List<NodePort> newVirtualPorts;
             if (input) {

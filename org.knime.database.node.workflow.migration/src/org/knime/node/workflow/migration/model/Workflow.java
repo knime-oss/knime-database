@@ -128,17 +128,17 @@ public class Workflow extends AbstractWorkflow {
 
     private final WorkflowManager m_manager;
 
-    private final Node m_metanode;
+    private final MigrationNode m_metanode;
 
     private int m_nodeCount;
 
     private final Lock m_nodeCountLock = new ReentrantLock();
 
-    private final Set<Node> m_nodes;
+    private final Set<MigrationNode> m_migrationNodes;
 
-    private final Map<NodeID, Node> m_originalNodeIdsToNode;
+    private final Map<NodeID, MigrationNode> m_originalNodeIdsToNode;
 
-    private final Set<Node> m_originalSourceNodes;
+    private final Set<MigrationNode> m_originalSourceNodes;
 
     /**
      * Constructs a {@link Workflow}.
@@ -164,7 +164,7 @@ public class Workflow extends AbstractWorkflow {
      * @throws NullPointerException if {@code metanode}, {@code workflowManager}, {@code nodePortConnections},
      *             {@code originalModelConnections}, or {@code virtualNodeIds} is {@code null}.
      */
-    Workflow(final Node metanode, final WorkflowManager workflowManager,
+    Workflow(final MigrationNode metanode, final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
@@ -181,7 +181,7 @@ public class Workflow extends AbstractWorkflow {
      * @throws NullPointerException if {@code metanode} or {@code workflowManager} is {@code null}.
      * @throws IllegalArgumentException if {@code metanode} has not been newly created during migration process.
      */
-    Workflow(final Node metanode, final WorkflowManager workflowManager) {
+    Workflow(final MigrationNode metanode, final WorkflowManager workflowManager) {
         m_metanode = requireNonNull(metanode, "metanode");
         if (!metanode.isNew()) {
             throw new IllegalArgumentException("metanode is not new.");
@@ -203,7 +203,7 @@ public class Workflow extends AbstractWorkflow {
         if (!workflowManager.getConnectionContainers().isEmpty()) {
             throw new IllegalArgumentException("There already is a connection within the new metanode.");
         }
-        m_nodes = new HashSet<>();
+        m_migrationNodes = new HashSet<>();
         m_originalNodeIdsToNode = emptyMap();
         m_originalSourceNodes = emptySet();
     }
@@ -216,7 +216,7 @@ public class Workflow extends AbstractWorkflow {
             nodePortConnections.getSecond(), originalModelConnections, virtualNodeIds);
     }
 
-    private Workflow(final Node metanode, final WorkflowManager workflowManager,
+    private Workflow(final MigrationNode metanode, final WorkflowManager workflowManager,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeInputPortConnections,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeOutputPortConnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
@@ -224,29 +224,29 @@ public class Workflow extends AbstractWorkflow {
         m_metanode = metanode;
         final Collection<NodeContainer> originalNodes = workflowManager.getNodeContainers();
         if (originalNodes.isEmpty()) {
-            m_nodes = emptySet();
+            m_migrationNodes = emptySet();
             m_originalNodeIdsToNode = emptyMap();
             m_originalSourceNodes = emptySet();
             return;
         }
-        final Set<Node> nodes = new HashSet<>(originalNodes.size());
-        final Map<NodeID, Node> originalNodeIdsToNode = new HashMap<>(originalNodes.size());
-        final List<Node> originalSourceNodes = new LinkedList<>();
+        final Set<MigrationNode> migrationNodes = new HashSet<>(originalNodes.size());
+        final Map<NodeID, MigrationNode> originalNodeIdsToNode = new HashMap<>(originalNodes.size());
+        final List<MigrationNode> originalSourceNodes = new LinkedList<>();
         for (final NodeContainer originalNode : originalNodes) {
             final NodeID nodeId = originalNode.getID();
             final Map<Integer, Set<ConnectionContainer>> inputPortConnections =
                 nodeInputPortConnections.getOrDefault(nodeId, emptyMap());
             final Map<Integer, Set<ConnectionContainer>> outputPortConnections =
                 nodeOutputPortConnections.getOrDefault(nodeId, emptyMap());
-            final Node node = new Node(this, getAndIncrementNodeCount(true), originalNode, inputPortConnections,
-                outputPortConnections, originalModelConnections, virtualNodeIds.contains(nodeId));
-            nodes.add(node);
-            originalNodeIdsToNode.put(nodeId, node);
-            if (node.isOriginalSource()) {
-                originalSourceNodes.add(node);
+            final MigrationNode migrationNode = new MigrationNode(this, getAndIncrementNodeCount(true), originalNode,
+                inputPortConnections, outputPortConnections, originalModelConnections, virtualNodeIds.contains(nodeId));
+            migrationNodes.add(migrationNode);
+            originalNodeIdsToNode.put(nodeId, migrationNode);
+            if (migrationNode.isOriginalSource()) {
+                originalSourceNodes.add(migrationNode);
             }
         }
-        m_nodes = nodes;
+        m_migrationNodes = migrationNodes;
         m_originalNodeIdsToNode = unmodifiableMap(originalNodeIdsToNode);
         m_originalSourceNodes = unmodifiableSet(new HashSet<>(originalSourceNodes));
     }
@@ -270,15 +270,15 @@ public class Workflow extends AbstractWorkflow {
     }
 
     /**
-     * Gets the {@linkplain Node#isSource() source} nodes.
+     * Gets the {@linkplain MigrationNode#isSource() source} nodes.
      *
-     * @return a set of {@link Node} objects.
+     * @return a set of {@link MigrationNode} objects.
      */
-    public Set<Node> getSourceNodes() {
-        final Set<Node> sourceNodes = new HashSet<>();
-        for (final Node node : m_nodes) {
-            if (node.isSource()) {
-                sourceNodes.add(node);
+    public Set<MigrationNode> getSourceNodes() {
+        final Set<MigrationNode> sourceNodes = new HashSet<>();
+        for (final MigrationNode migrationNode : m_migrationNodes) {
+            if (migrationNode.isSource()) {
+                sourceNodes.add(migrationNode);
             }
         }
         return sourceNodes.isEmpty() ? emptySet() : unmodifiableSet(sourceNodes);
@@ -288,19 +288,19 @@ public class Workflow extends AbstractWorkflow {
      * Gets the <em>original</em> node with the speicified ID.
      *
      * @param nodeId the identifier of the original node's container.
-     * @return an {@link Optional} object containing a {@link Node} object if found, otherwise the
+     * @return an {@link Optional} object containing a {@link MigrationNode} object if found, otherwise the
      *         {@linkplain Optional#empty() empty} instance.
      */
-    public Optional<Node> getOriginalNode(final NodeID nodeId) {
+    public Optional<MigrationNode> getOriginalNode(final NodeID nodeId) {
         return Optional.ofNullable(m_originalNodeIdsToNode.get(nodeId));
     }
 
     /**
-     * Gets the <em>original</em> {@linkplain Node#isOriginalSource() source} nodes.
+     * Gets the <em>original</em> {@linkplain MigrationNode#isOriginalSource() source} nodes.
      *
-     * @return a set of {@link Node} objects.
+     * @return a set of {@link MigrationNode} objects.
      */
-    public Set<Node> getOriginalSourceNodes() {
+    public Set<MigrationNode> getOriginalSourceNodes() {
         return m_originalSourceNodes;
     }
 
@@ -318,17 +318,17 @@ public class Workflow extends AbstractWorkflow {
     public String toString(final int indentSize) {
         final StringBuilder buffer = new StringBuilder("Workflow(nodeCount=").append(m_nodeCount)
             .append(", cumulativeNodeCount=").append(m_cumulativeNodeCount).append(", nodes=[");
-        final Set<Node> nodes = m_nodes;
-        if (!nodes.isEmpty()) {
+        final Set<MigrationNode> migrationNodes = m_migrationNodes;
+        if (!migrationNodes.isEmpty()) {
             final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
             boolean separate = false;
-            for (final Node node : m_nodes) {
+            for (final MigrationNode migrationNode : m_migrationNodes) {
                 if (separate) {
                     buffer.append(',');
                 } else {
                     separate = true;
                 }
-                buffer.append('\n').append(node.toString(childIndentSize));
+                buffer.append('\n').append(migrationNode.toString(childIndentSize));
             }
             addSpace(buffer.append('\n'), indentSize);
         }
@@ -336,7 +336,7 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
-    protected Node addNode(final Class<? extends NodeFactory<?>> factoryClass, final int x, final int y)
+    protected MigrationNode addNode(final Class<? extends NodeFactory<?>> factoryClass, final int x, final int y)
         throws MigrationException {
         final NodeContainer newNode;
         try {
@@ -348,14 +348,15 @@ public class Workflow extends AbstractWorkflow {
         } catch (final ReflectiveOperationException exception) {
             throw new MigrationException(exception);
         }
-        final Node node = new Node(this, getAndIncrementNodeCount(true), newNode, false);
-        m_nodes.add(node);
-        return node;
+        final MigrationNode migrationNode = new MigrationNode(this, getAndIncrementNodeCount(true), newNode, false);
+        m_migrationNodes.add(migrationNode);
+        return migrationNode;
     }
 
     @Override
-    protected void associateOriginalPortWithNew(final Node node, final NodePort originalPort, final NodePort newPort) {
-        requireNonNull(node, "node").associateOriginalPortWithNew(originalPort, newPort);
+    protected void associateOriginalPortWithNew(final MigrationNode migrationNode, final NodePort originalPort,
+        final NodePort newPort) {
+        requireNonNull(migrationNode, "node").associateOriginalPortWithNew(originalPort, newPort);
     }
 
     @Override
@@ -375,18 +376,19 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
-    protected NodeSettings getNewNodeSettings(final Node node) throws MigrationException {
-        return requireNonNull(node, "node").getNewNodeSettings();
+    protected NodeSettings getNewNodeSettings(final MigrationNode migrationNode) throws MigrationException {
+        return requireNonNull(migrationNode, "node").getNewNodeSettings();
     }
 
     @Override
-    protected NodeContainer getOriginalNodeContainer(final Node node) {
-        return requireNonNull(node, "node").getOriginalNodeContainer();
+    protected NodeContainer getOriginalNodeContainer(final MigrationNode migrationNode) {
+        return requireNonNull(migrationNode, "node").getOriginalNodeContainer();
     }
 
     @Override
-    protected void saveNewNodeSettings(final Node node, final NodeSettings settings) throws MigrationException {
-        requireNonNull(node, "node").loadNewModelSettings(settings);
+    protected void saveNewNodeSettings(final MigrationNode migrationNode, final NodeSettings settings)
+        throws MigrationException {
+        requireNonNull(migrationNode, "node").loadNewModelSettings(settings);
     }
 
     @Override
@@ -395,32 +397,32 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
-    protected void setNewNode(final Node node, final NodeContainer newNode, final boolean virtual) {
-        requireNonNull(node, "node").setNewNode(newNode, virtual);
+    protected void setNewNode(final MigrationNode migrationNode, final NodeContainer newNode, final boolean virtual) {
+        requireNonNull(migrationNode, "node").setNewNode(newNode, virtual);
     }
 
     @Override
-    protected void setNodeMatchResult(final Node node, final NodeMigrationRule migrationRule,
+    protected void setNodeMatchResult(final MigrationNode migrationNode, final NodeMigrationRule migrationRule,
         final NodeMatchResult matchResult) {
-        requireNonNull(node, "node").setMatchResult(migrationRule, matchResult);
+        requireNonNull(migrationNode, "node").setMatchResult(migrationRule, matchResult);
     }
 
     @Override
-    protected void setNodeState(final Node node, final Node.State state) {
-        requireNonNull(node, "node").setState(state);
+    protected void setNodeState(final MigrationNode migrationNode, final MigrationNode.State state) {
+        requireNonNull(migrationNode, "node").setState(state);
     }
 
     @Override
-    protected void updateNewPorts(final Node node) {
-        requireNonNull(node, "node").updateNewPorts();
+    protected void updateNewPorts(final MigrationNode migrationNode) {
+        requireNonNull(migrationNode, "node").updateNewPorts();
     }
 
     /**
      * Gets the (wrapped) metanode that contains this workflow within another workflow.
      *
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      */
-    Node getMetanode() {
+    MigrationNode getMetanode() {
         return m_metanode;
     }
 
@@ -435,7 +437,7 @@ public class Workflow extends AbstractWorkflow {
         nodeCountLock.lock();
         try {
             final int cumulativeNodeCount;
-            final Node metanode = m_metanode;
+            final MigrationNode metanode = m_metanode;
             if (metanode == null) {
                 cumulativeNodeCount = m_cumulativeNodeCount;
                 if (cumulativeNodeCount == Integer.MAX_VALUE) {

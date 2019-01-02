@@ -35,7 +35,7 @@ import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodePort;
 
 /**
@@ -48,31 +48,33 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(H2DBConnectorNodeMigrationRule.class);
 
     @Override
-    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
+    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final NodeMatchResult matchResult) {
         return H2DBConnectorNodeFactory.class;
     }
 
     @Override
-    protected NodeMatchResult match(final Node node) {
-        final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
+    protected NodeMatchResult match(final MigrationNode migrationNode) {
+        final Class<?> factoryClass = migrationNode.getOriginalNodeFactoryClass();
         if (factoryClass != null
             && "org.knime.database.connectors.h2.H2ConnectorNodeFactory".equals(factoryClass.getName())) {
-            final Map<Node, NodeMigrationAction> actions = Collections.singletonMap(node, NodeMigrationAction.REPLACE);
+            final Map<MigrationNode, NodeMigrationAction> actions =
+                Collections.singletonMap(migrationNode, NodeMigrationAction.REPLACE);
             return NodeMatchResult.of(actions);
         }
         return NO_MATCH;
     }
 
     @Override
-    protected void migrate(final Node node, final NodeMatchResult matchResult) throws MigrationException {
+    protected void migrate(final MigrationNode migrationNode, final NodeMatchResult matchResult)
+        throws MigrationException {
         // Input ports
-        final NodePort oldVariableInport = node.getOriginalInputPorts().get(0);
-        final NodePort newVariableInport = node.getNewInputPorts().get(0);
+        final NodePort oldVariableInport = migrationNode.getOriginalInputPorts().get(0);
+        final NodePort newVariableInport = migrationNode.getNewInputPorts().get(0);
         associateOriginalPortWithNew(oldVariableInport, newVariableInport);
         // Output ports
-        final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
-        final List<NodePort> newOutputPorts = node.getNewOutputPorts();
+        final List<NodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
+        final List<NodePort> newOutputPorts = migrationNode.getNewOutputPorts();
         // Variable ports
         final NodePort oldVariableOutport = originalOutputPorts.get(0);
         final NodePort newVariableOutport = newOutputPorts.get(0);
@@ -82,7 +84,7 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
         final NodePort newDatabaseConnectionOutport = newOutputPorts.get(1);
         associateOriginalPortWithNew(oldDatabaseJdbcConnectionOutport, newDatabaseConnectionOutport);
         // Model settings
-        final NodeSettingsRO oldModelSettings = node.getOriginalNodeModelSettings();
+        final NodeSettingsRO oldModelSettings = migrationNode.getOriginalNodeModelSettings();
         final H2DBConnectorSettings connectorSettings = new H2DBConnectorSettings(null);
         connectorSettings.setLocation(DBLocationType.FILE);
         try {
@@ -90,12 +92,12 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
         } catch (final InvalidSettingsException settingsException) {
             LOGGER.error(settingsException.getMessage(), settingsException);
         }
-        connectorSettings.saveSettingsTo(getNewNodeModelSettings(node));
+        connectorSettings.saveSettingsTo(getNewNodeModelSettings(migrationNode));
         // Variable settings
         boolean pathVariableSettingPresent = false;
         String usedPathVariable = null;
         String exposedPathVariable = null;
-        final NodeSettingsRO oldVariableSettings = node.getOriginalNodeVariableSettings();
+        final NodeSettingsRO oldVariableSettings = migrationNode.getOriginalNodeVariableSettings();
         for (final String primaryKey : oldVariableSettings) {
             if ("h2-connection".equals(primaryKey)) {
                 try {
@@ -120,7 +122,7 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
             final boolean exposedPathVariablePresent = exposedPathVariable != null && !exposedPathVariable.isEmpty();
             if (usedPathVariablePresent || exposedPathVariablePresent) {
                 final ConfigWO newPathVariableConfig =
-                    getNewNodeVariableSettings(node).addConfig("h2-connection").addConfig("path");
+                    getNewNodeVariableSettings(migrationNode).addConfig("h2-connection").addConfig("path");
                 newPathVariableConfig.addString("used_variable", usedPathVariablePresent ? usedPathVariable : null);
                 newPathVariableConfig.addString("exposed_variable",
                     exposedPathVariablePresent ? exposedPathVariable : null);

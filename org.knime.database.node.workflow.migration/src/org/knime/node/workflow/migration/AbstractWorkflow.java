@@ -53,7 +53,7 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.NodeContainer;
 import org.knime.core.node.workflow.WorkflowManager;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodeConnection;
 import org.knime.node.workflow.migration.model.NodePort;
 
@@ -70,17 +70,17 @@ public abstract class AbstractWorkflow {
      * @param factoryClass the class of the factory to use for producing the node.
      * @param x the horizontal coordinate of the created node.
      * @param y the vertical coordinate of the created node.
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code factory} is {@code null}.
      */
-    protected abstract Node addNode(Class<? extends NodeFactory<?>> factoryClass, int x, int y)
+    protected abstract MigrationNode addNode(Class<? extends NodeFactory<?>> factoryClass, int x, int y)
         throws MigrationException;
 
     /**
      * Associates an original port with a new port.
      *
-     * @param node the node whose original and new ports to associate with each other.
+     * @param migrationNode the node whose original and new ports to associate with each other.
      * @param originalPort the original port to be associated with {@code newPort}.
      * @param newPort the new port to be associated with {@code originalPort}.
      * @throws IllegalArgumentException if
@@ -91,7 +91,8 @@ public abstract class AbstractWorkflow {
      *             </ul>
      * @throws NullPointerException if {@code node}, {@code originalPort}, or {@code newPort} is {@code null}.
      */
-    protected abstract void associateOriginalPortWithNew(Node node, NodePort originalPort, NodePort newPort);
+    protected abstract void associateOriginalPortWithNew(MigrationNode migrationNode, NodePort originalPort,
+        NodePort newPort);
 
     /**
      * Creates a new {@link NodeConnection}.
@@ -125,31 +126,32 @@ public abstract class AbstractWorkflow {
     /**
      * Gets the new settings of the node.
      *
-     * @param node the node whose new settings to get.
+     * @param migrationNode the node whose new settings to get.
      * @return a {@link NodeSettings} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
-    protected abstract NodeSettings getNewNodeSettings(Node node) throws MigrationException;
+    protected abstract NodeSettings getNewNodeSettings(MigrationNode migrationNode) throws MigrationException;
 
     /**
      * Gets the original container of the node.
      *
-     * @param node the node whose original container to get.
+     * @param migrationNode the node whose original container to get.
      * @return a {@link NodeContainer} object.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
-    protected abstract NodeContainer getOriginalNodeContainer(Node node);
+    protected abstract NodeContainer getOriginalNodeContainer(MigrationNode migrationNode);
 
     /**
      * Saves the settings a new node.
      *
-     * @param node the node whose new settings to save.
+     * @param migrationNode the node whose new settings to save.
      * @param settings the settings to save.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
-    protected abstract void saveNewNodeSettings(Node node, NodeSettings settings) throws MigrationException;
+    protected abstract void saveNewNodeSettings(MigrationNode migrationNode, NodeSettings settings)
+        throws MigrationException;
 
     /**
      * Sets the state of a connection.
@@ -166,41 +168,42 @@ public abstract class AbstractWorkflow {
     /**
      * Sets the new container of the node within the workflow.
      *
-     * @param node the node whose new container to set.
+     * @param migrationNode the node whose new container to set.
      * @param newNode the container of the new node within the workflow.
      * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
      * @throws NullPointerException if {@code node} or {@code newNode} is {@code null}.
      */
-    protected abstract void setNewNode(Node node, NodeContainer newNode, boolean virtual);
+    protected abstract void setNewNode(MigrationNode migrationNode, NodeContainer newNode, boolean virtual);
 
     /**
      * Sets the matching migration rule and the match result for the node.
      *
-     * @param node the node whose properties to set.
+     * @param migrationNode the node whose properties to set.
      * @param migrationRule the rule that has been successfully matched against the node.
      * @param matchResult the result of matching {@code rule} against the node.
      * @throws NullPointerException if {@code rule} or {@code matchResult} is {@code null}.
      */
-    protected abstract void setNodeMatchResult(Node node, NodeMigrationRule migrationRule, NodeMatchResult matchResult);
+    protected abstract void setNodeMatchResult(MigrationNode migrationNode, NodeMigrationRule migrationRule,
+        NodeMatchResult matchResult);
 
     /**
      * Sets the state of a node.
      *
-     * @param node the node whose state to set.
+     * @param migrationNode the node whose state to set.
      * @param state the new state of the node.
      * @throws IllegalStateException of the current state of the node is not the
-     *             {@linkplain org.knime.node.workflow.migration.model.Node.State#getPrevious() required previous state}
-     *             of the new state.
+     *             {@linkplain org.knime.node.workflow.migration.model.MigrationNode.State#getPrevious() required
+     *             previous state} of the new state.
      * @throws NullPointerException if {@code node} or {@code state} is {@code null}.
      */
-    protected abstract void setNodeState(Node node, Node.State state);
+    protected abstract void setNodeState(MigrationNode migrationNode, MigrationNode.State state);
 
     /**
      * Updates the new ports of the node.
      *
-     * @param node the node whose new ports to update.
+     * @param migrationNode the node whose new ports to update.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
-    protected abstract void updateNewPorts(Node node);
+    protected abstract void updateNewPorts(MigrationNode migrationNode);
 
 }

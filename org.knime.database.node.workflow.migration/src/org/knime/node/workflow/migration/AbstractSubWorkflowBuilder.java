@@ -52,7 +52,7 @@ import static java.util.Objects.requireNonNull;
 
 import org.knime.core.node.NodeFactory;
 import org.knime.node.workflow.migration.model.BuiltSubNode;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 
 /**
@@ -62,7 +62,7 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  */
 abstract class AbstractSubWorkflowBuilder extends AbstractWorkflowBuilder implements SubWorkflowBuilder {
 
-    private final Node m_metanode;
+    private final MigrationNode m_metanode;
 
     private boolean m_metaportConfigurationDone;
 
@@ -73,7 +73,7 @@ abstract class AbstractSubWorkflowBuilder extends AbstractWorkflowBuilder implem
      * @param metanode the metanode whose sub-workflow to build.
      * @throws NullPointerException if {@code rule} or {@code metanode} is {@code null}.
      */
-    AbstractSubWorkflowBuilder(final NodeMigrationRule rule, final Node metanode) {
+    AbstractSubWorkflowBuilder(final NodeMigrationRule rule, final MigrationNode metanode) {
         super(requireNonNull(rule, "rule"),
             requireNonNull(requireNonNull(metanode, "metanode").getSubWorkflow(), "metanode.subWorkflow"));
         m_metanode = metanode;
@@ -84,9 +84,9 @@ abstract class AbstractSubWorkflowBuilder extends AbstractWorkflowBuilder implem
     public BuiltSubNode addNode(final Class<? extends NodeFactory<?>> factoryClass, final int x, final int y)
         throws MigrationException {
         ensureModificationPermission();
-        final Node node = getWorkflow().addNode(factoryClass, x, y);
-        addNode(node);
-        return new BuiltSubWorkflowNode<>(node, this);
+        final MigrationNode migrationNode = getWorkflow().addNode(factoryClass, x, y);
+        addNode(migrationNode);
+        return new BuiltSubWorkflowNode<>(migrationNode, this);
     }
 
     /**
@@ -103,9 +103,9 @@ abstract class AbstractSubWorkflowBuilder extends AbstractWorkflowBuilder implem
     /**
      * Gets the metanode of this sub-workflow builder.
      *
-     * @return a {@link Node} object.
+     * @return a {@link MigrationNode} object.
      */
-    Node getMetanode() {
+    MigrationNode getMetanode() {
         return m_metanode;
     }
 

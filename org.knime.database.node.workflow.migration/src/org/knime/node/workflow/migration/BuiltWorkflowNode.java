@@ -52,7 +52,7 @@ import static java.util.Objects.requireNonNull;
 
 import org.knime.core.node.NodeFactory;
 import org.knime.node.workflow.migration.model.BuiltNode;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodePort;
 import org.knime.node.workflow.migration.model.WorkflowBuilder;
 
@@ -64,19 +64,19 @@ import org.knime.node.workflow.migration.model.WorkflowBuilder;
  */
 class BuiltWorkflowNode<B extends AbstractWorkflowBuilder> implements BuiltNode {
 
-    private final Node m_node;
+    private final MigrationNode m_migrationNode;
 
     private final B m_workflowBuilder;
 
     /**
      * Constructs a {@link BuiltWorkflowNode}.
      *
-     * @param node the {@link Node} that has been created by {@code workflowBuilder}.
+     * @param migrationNode the {@link MigrationNode} that has been created by {@code workflowBuilder}.
      * @param workflowBuilder the workflow builder that created {@code node}.
      * @throws NullPointerException if {@code node} or {@code workflowBuilder} is {@code null}.
      */
-    BuiltWorkflowNode(final Node node, final B workflowBuilder) {
-        m_node = requireNonNull(node, "node");
+    BuiltWorkflowNode(final MigrationNode migrationNode, final B workflowBuilder) {
+        m_migrationNode = requireNonNull(migrationNode, "node");
         m_workflowBuilder = requireNonNull(workflowBuilder, "workflowBuilder");
     }
 
@@ -118,8 +118,8 @@ class BuiltWorkflowNode<B extends AbstractWorkflowBuilder> implements BuiltNode 
     }
 
     @Override
-    public Node getNode() {
-        return m_node;
+    public MigrationNode getNode() {
+        return m_migrationNode;
     }
 
     /**

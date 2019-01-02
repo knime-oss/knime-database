@@ -52,7 +52,7 @@ import java.util.List;
 
 import org.knime.core.node.NodeFactory;
 import org.knime.node.workflow.migration.model.BuiltSubNode;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodePort;
 import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 import org.knime.node.workflow.migration.model.WorkflowBuilder;
@@ -68,12 +68,12 @@ class BuiltSubWorkflowNode<B extends AbstractSubWorkflowBuilder> extends BuiltWo
     /**
      * Constructs a {@link BuiltSubWorkflowNode}.
      *
-     * @param node the {@link Node} that has been created by {@code workflowBuilder}.
+     * @param migrationNode the {@link MigrationNode} that has been created by {@code workflowBuilder}.
      * @param workflowBuilder the {@link WorkflowBuilder} that created {@code node}.
      * @throws NullPointerException if {@code node} or {@code workflowBuilder} is {@code null}.
      */
-    BuiltSubWorkflowNode(final Node node, final B workflowBuilder) {
-        super(node, workflowBuilder);
+    BuiltSubWorkflowNode(final MigrationNode migrationNode, final B workflowBuilder) {
+        super(migrationNode, workflowBuilder);
     }
 
     /**

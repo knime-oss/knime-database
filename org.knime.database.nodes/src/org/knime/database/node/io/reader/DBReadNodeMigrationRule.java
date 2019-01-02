@@ -65,7 +65,7 @@ import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodePort;
 import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 
@@ -83,28 +83,29 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
     private static final int VERTICAL_START_POSITION = 150;
 
     @Override
-    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final Node node,
+    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final NodeMatchResult matchResult) {
         return DBReadNodeFactory.class;
     }
 
     @Override
-    protected NodeMatchResult match(final Node node) {
-        final Class<?> factoryClass = node.getOriginalNodeFactoryClass();
+    protected NodeMatchResult match(final MigrationNode migrationNode) {
+        final Class<?> factoryClass = migrationNode.getOriginalNodeFactoryClass();
         if (org.knime.base.node.io.database.DBReaderNodeFactory.class.equals(factoryClass)) {
-            final Map<Node, NodeMigrationAction> actions =
-                Collections.singletonMap(node, NodeMigrationAction.REPLACE_WITH_MANY);
+            final Map<MigrationNode, NodeMigrationAction> actions =
+                Collections.singletonMap(migrationNode, NodeMigrationAction.REPLACE_WITH_MANY);
             return NodeMatchResult.of(actions);
         }
         return NO_MATCH;
     }
 
     @Override
-    protected void migrate(final Node node, final NodeMatchResult matchResult) throws MigrationException {
-        final SubWorkflowBuilder builder = getSubWorkflowBuilder(node);
+    protected void migrate(final MigrationNode migrationNode, final NodeMatchResult matchResult)
+        throws MigrationException {
+        final SubWorkflowBuilder builder = getSubWorkflowBuilder(migrationNode);
         final AtomicInteger x = new AtomicInteger(HORIZONTAL_START_POSITION);
         final int y = VERTICAL_START_POSITION;
-        final boolean connectorNodeNeeded = node.getOriginalInputPorts().get(1).getConnections().isEmpty();
+        final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(1).getConnections().isEmpty();
         final int tableSelectorNodeIndex;
         if (connectorNodeNeeded) {
             builder.addNode(DBConnectorNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y);
@@ -123,10 +124,10 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
             connectorNodeNeeded ? asList(indexPair(1, 0)) : asList(indexPair(1, 0), indexPair(1, 1));
         builder.setIndexedMetaports(inputPortIndexPairs,
             asList(indexPair(readerNodeIndex, 0), indexPair(readerNodeIndex, 1)));
-        final List<NodePort> originalInputPorts = node.getOriginalInputPorts();
-        final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
-        final List<NodePort> newInputPorts = node.getNewInputPorts();
-        final List<NodePort> newOutputPorts = node.getNewOutputPorts();
+        final List<NodePort> originalInputPorts = migrationNode.getOriginalInputPorts();
+        final List<NodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
+        final List<NodePort> newInputPorts = migrationNode.getNewInputPorts();
+        final List<NodePort> newOutputPorts = migrationNode.getNewOutputPorts();
         associateOriginalPortWithNew(originalInputPorts.get(0), newInputPorts.get(0));
         if (!connectorNodeNeeded) {
             associateOriginalPortWithNew(originalInputPorts.get(1), newInputPorts.get(1));

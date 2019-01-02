@@ -60,7 +60,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodePort;
 import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 
@@ -71,14 +71,15 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * If a migration rule matches a node, it is required is to perform the follwing operations:
  * </p>
  * <ul>
- * <li>Specify the action to be performed on the node<sup>1</sup>. This is to be done by the {@link #match(Node)}
- * method.</li>
+ * <li>Specify the action to be performed on the node<sup>1</sup>. This is to be done by the
+ * {@link #match(MigrationNode)} method.</li>
  * <li>Provide the classes of the factories of any new nodes created as a result of replacement actions. This is done by
- * the {@link #getReplacementNodeFactoryClass(Node, NodeMatchResult)} method.</li>
+ * the {@link #getReplacementNodeFactoryClass(MigrationNode, NodeMatchResult)} method.</li>
  * <li>If ports removed during migration have known counterparts on the replacement node<sup>1</sup>, declare those
  * correspondences between them. This is done in the {@link #migrate(NodeMatchResult)} or
- * {@link #migrate(Node, NodeMatchResult)} method by calling {@link #associateOriginalPortWithNew(NodePort, NodePort)}.
- * It is possible to associate multiple original ports with a single new port, but not the other way.</li>
+ * {@link #migrate(MigrationNode, NodeMatchResult)} method by calling
+ * {@link #associateOriginalPortWithNew(NodePort, NodePort)}. It is possible to associate multiple original ports with a
+ * single new port, but not the other way.</li>
  * <li>Using the original settings of one or more nodes, try setting up the new node<sup>1</sup> to contribute to
  * performing the same tasks as the original workflow, when the migrated workflow is executed.</li>
  * </ul>
@@ -89,9 +90,9 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * <strong>Notes:</strong>
  * </p>
  * <p>
- * The {@link NodeMatchResult} object returned by the {@link #match(Node)} method is given to the other methods called
- * on the same rule instance. For this reason implementations of that interface may carry additional information needed
- * by the rule implementation and may even be mutable. However the result of the
+ * The {@link NodeMatchResult} object returned by the {@link #match(MigrationNode)} method is given to the other methods
+ * called on the same rule instance. For this reason implementations of that interface may carry additional information
+ * needed by the rule implementation and may even be mutable. However the result of the
  * {@link NodeMatchResult#getNodeActions()} method is expected not to change.
  * </p>
  * <p>
@@ -103,7 +104,7 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  *
  * <pre>
  * {@literal @}Override
- * protected void migrate(final Node node, final NodeMatchResult matchResult) {
+ * protected void migrate(final MigrationNode node, final NodeMatchResult matchResult) {
  *      final NodePort oldVariableInport = node.getOriginalInputPorts().get(0);
  *      final NodePort newVariableInport = node.getNewInputPorts().get(0);
  *      associateOriginalPortWithNew(oldVariableInport, newVariableInport);
@@ -120,8 +121,8 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * }
  *
  * {@literal @}Override
- * protected void migrate(final Node node, final NodeMatchResult matchResult) {
- *      final Node otherNode;
+ * protected void migrate(final MigrationNode node, final NodeMatchResult matchResult) {
+ *      final MigrationNode otherNode;
  *      // Nodes are migrated in the order they can be executed. Only earlier nodes have been migrated.
  *      for (final NodeConnection connection : node.getOriginalInputPorts().get(1).getConnections()) {
  *          ...
@@ -162,22 +163,43 @@ public abstract class NodeMigrationRule {
              * Disables the automatic saving of new node settings.
              * <p>
              * The default behavior is to automatically save the new node settings that have been obtained through
-             * {@link NodeMigrationRule#getNewNodeModelSettings(Node)} or
-             * {@link NodeMigrationRule#getNewNodeVariableSettings(Node)}.
+             * {@link NodeMigrationRule#getNewNodeModelSettings(MigrationNode)} or
+             * {@link NodeMigrationRule#getNewNodeVariableSettings(MigrationNode)}.
              * </p>
              * <p>
              * If this option is passed to the constructor, for each node whose settings need to be saved, the
-             * {@link NodeMigrationRule#saveNewNodeSettings(Node)} method has to be called.
+             * {@link NodeMigrationRule#saveNewNodeSettings(MigrationNode)} method has to be called.
              * </p>
              */
             DO_NOT_SAVE_NEW_NODE_SETTINGS
     }
 
+    /**
+     * Adds a new {@link NodeSettings} object identified by the given key, or gets the already existing one.
+     *
+     * @param parent the {@link NodeSettings} object to add a new instance to, or get the existing instance from.
+     * @param key the identifier of the {@link NodeSettings} to be created, or returned if found.
+     * @return a {@link NodeSettings} object identified by {@code key} and contained by {@code parent}.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code parent} or {@code key} is {@code null}.
+     */
+    private static NodeSettings addOrGetNodeSettings(final NodeSettings parent, final String key)
+        throws MigrationException {
+        if (requireNonNull(parent, "parent").containsKey(requireNonNull(key, "key"))) {
+            try {
+                return parent.getNodeSettings(key);
+            } catch (final InvalidSettingsException settingsException) {
+                throw new MigrationException(settingsException);
+            }
+        }
+        return (NodeSettings)parent.addNodeSettings(key);
+    }
+
     private AbstractWorkflow m_workflow;
 
-    private Map<Node, NodeSettings> m_nodeToSettings;
+    private Map<MigrationNode, NodeSettings> m_nodeToSettings;
 
-    private Map<Node, SubWorkflowBuilder> m_nodeToSubWorkflowBuilder;
+    private Map<MigrationNode, SubWorkflowBuilder> m_nodeToSubWorkflowBuilder;
 
     private final Set<BehaviorOption> m_behaviorOptions;
 
@@ -216,7 +238,7 @@ public abstract class NodeMigrationRule {
      * @throws NullPointerException if {@code originalPort} or {@code newPort} is {@code null}.
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
      * @see #migrate(NodeMatchResult)
-     * @see #migrate(Node, NodeMatchResult)
+     * @see #migrate(MigrationNode, NodeMatchResult)
      */
     protected void associateOriginalPortWithNew(final NodePort originalPort, final NodePort newPort) {
         ensureModificationPermission();
@@ -227,93 +249,76 @@ public abstract class NodeMigrationRule {
     /**
      * Gets the new model settings of the node.
      *
-     * @param node the node whose new settings to get.
+     * @param migrationNode the node whose new settings to get.
      * @return a {@link NodeSettingsWO} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or {@code node}
      *             does not have a new container within the workflow.
      * @see #migrate(NodeMatchResult)
-     * @see #migrate(Node, NodeMatchResult)
-     * @see Node#isNew()
+     * @see #migrate(MigrationNode, NodeMatchResult)
+     * @see MigrationNode#isNew()
      */
-    protected final NodeSettingsWO getNewNodeModelSettings(final Node node) throws MigrationException {
-        final NodeSettings nodeSettings = getNodeSettings(node);
-        for (final String key : nodeSettings) {
-            if (Node.CONFIGURATION_KEY_MODEL.equals(key)) {
-                try {
-                    return nodeSettings.getNodeSettings(key);
-                } catch (final InvalidSettingsException settingsException) {
-                    throw new MigrationException(settingsException);
-                }
-            }
-        }
-        return nodeSettings.addNodeSettings(Node.CONFIGURATION_KEY_MODEL);
+    protected final NodeSettingsWO getNewNodeModelSettings(final MigrationNode migrationNode)
+        throws MigrationException {
+        return addOrGetNodeSettings(getNodeSettings(migrationNode), MigrationNode.CONFIGURATION_KEY_MODEL);
     }
 
     /**
      * Gets the new variable settings of the node.
      *
-     * @param node the node whose new settings to get.
+     * @param migrationNode the node whose new settings to get.
      * @return a {@link NodeSettingsWO} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or {@code node}
      *             does not have a new container within the workflow.
      * @see #migrate(NodeMatchResult)
-     * @see #migrate(Node, NodeMatchResult)
-     * @see Node#isNew()
+     * @see #migrate(MigrationNode, NodeMatchResult)
+     * @see MigrationNode#isNew()
      */
-    protected final NodeSettingsWO getNewNodeVariableSettings(final Node node) throws MigrationException {
-        final NodeSettings nodeSettings = getNodeSettings(node);
-        for (final String key : nodeSettings) {
-            if (Node.CONFIGURATION_KEY_VARIABLES.equals(key)) {
-                try {
-                    return nodeSettings.getNodeSettings(key);
-                } catch (final InvalidSettingsException settingsException) {
-                    throw new MigrationException(settingsException);
-                }
-            }
-        }
-        return nodeSettings.addNodeSettings(Node.CONFIGURATION_KEY_VARIABLES);
+    protected final NodeSettingsWO getNewNodeVariableSettings(final MigrationNode migrationNode)
+        throws MigrationException {
+        return addOrGetNodeSettings(getNodeSettings(migrationNode), MigrationNode.CONFIGURATION_KEY_VARIABLES);
     }
 
     /**
      * Gets the factory of the node that is to replace the original.
      *
-     * @param node the model of both the original and replacement node within the migration workflow.
-     * @param matchResult the result of the earlier {@link #match(Node)} call on this rule.
+     * @param migrationNode the model of both the original and replacement node within the migration workflow.
+     * @param matchResult the result of the earlier {@link #match(MigrationNode)} call on this rule.
      * @return a {@link NodeFactory} object.
      */
-    protected abstract Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(Node node,
+    protected abstract Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(MigrationNode migrationNode,
         NodeMatchResult matchResult);
 
     /**
      * Gets a sub-workflow builder for a node.
      *
-     * @param node the node for which to get a sub-workflow builder. Only <em>new</em> metanodes are supported.
+     * @param migrationNode the node for which to get a sub-workflow builder. Only <em>new</em> metanodes are supported.
      * @return a {@link SubWorkflowBuilder} object.
      * @throws NullPointerException if {@code node} is {@code null}.
-     * @throws IllegalArgumentException if {@code node} is not a {@linkplain Node#isNewMetanode() new metanode} that
-     *             {@linkplain Node#isOriginal() has not existed since the start of the migration process}.
+     * @throws IllegalArgumentException if {@code node} is not a {@linkplain MigrationNode#isNewMetanode() new metanode}
+     *             that {@linkplain MigrationNode#isOriginal() has not existed since the start of the migration
+     *             process}.
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
      * @see #migrate(NodeMatchResult)
-     * @see #migrate(Node, NodeMatchResult)
-     * @see Node#isNew()
-     * @see Node#isOriginal()
+     * @see #migrate(MigrationNode, NodeMatchResult)
+     * @see MigrationNode#isNew()
+     * @see MigrationNode#isOriginal()
      */
-    protected final SubWorkflowBuilder getSubWorkflowBuilder(final Node node) {
+    protected final SubWorkflowBuilder getSubWorkflowBuilder(final MigrationNode migrationNode) {
         ensureModificationPermission();
-        if (!requireNonNull(node, "node").isNew() || !node.isNewMetanode()
-            || node.isOriginal() && node.isOriginalMetanode()) {
+        if (!requireNonNull(migrationNode, "node").isNew() || !migrationNode.isNewMetanode()
+            || migrationNode.isOriginal() && migrationNode.isOriginalMetanode()) {
             throw new IllegalArgumentException(
-                "Sub-workflow builders are only available for new metanodes. node: " + node);
+                "Sub-workflow builders are only available for new metanodes. migrationNode: " + migrationNode);
         }
-        final Map<Node, SubWorkflowBuilder> nodeToSubWorkflowBuilder = m_nodeToSubWorkflowBuilder;
-        SubWorkflowBuilder builder = nodeToSubWorkflowBuilder.get(node);
+        final Map<MigrationNode, SubWorkflowBuilder> nodeToSubWorkflowBuilder = m_nodeToSubWorkflowBuilder;
+        SubWorkflowBuilder builder = nodeToSubWorkflowBuilder.get(migrationNode);
         if (builder == null) {
-            builder = new MetanodeBuilder(this, node);
-            nodeToSubWorkflowBuilder.put(node, builder);
+            builder = new MetanodeBuilder(this, migrationNode);
+            nodeToSubWorkflowBuilder.put(migrationNode, builder);
         }
         return builder;
     }
@@ -321,49 +326,50 @@ public abstract class NodeMigrationRule {
     /**
      * Matches a node against this rule.
      *
-     * @param node the node to match.
+     * @param migrationNode the node to match.
      * @return a {@link NodeMatchResult} object describing the result of the operation.
      */
-    protected abstract NodeMatchResult match(Node node);
+    protected abstract NodeMatchResult match(MigrationNode migrationNode);
 
     /**
      * Performs the migration of all the nodes this rule has successfully matched.
      *
-     * @param matchResult the result of the earlier {@link #match(Node)} call on this rule.
+     * @param matchResult the result of the earlier {@link #match(MigrationNode)} call on this rule.
      * @throws MigrationException if an error occurs during the operation.
      */
     protected void migrate(final NodeMatchResult matchResult) throws MigrationException {
-        for (final Node node : matchResult.getNodeActions().keySet()) {
-            migrate(node, matchResult);
+        for (final MigrationNode migrationNode : matchResult.getNodeActions().keySet()) {
+            migrate(migrationNode, matchResult);
         }
     }
 
     /**
      * Performs the migration of a node this rule has successfully matched.
      *
-     * @param node the node to migrate.
-     * @param matchResult the result of the earlier {@link #match(Node)} call on this rule.
+     * @param migrationNode the node to migrate.
+     * @param matchResult the result of the earlier {@link #match(MigrationNode)} call on this rule.
      * @throws MigrationException if an error occurs during the operation.
      */
-    protected abstract void migrate(Node node, NodeMatchResult matchResult) throws MigrationException;
+    protected abstract void migrate(MigrationNode migrationNode, NodeMatchResult matchResult) throws MigrationException;
 
     /**
      * Saves the settings of a new node. Usable only with nodes whose settings were obtained via
-     * {@link #getNewNodeModelSettings(Node)} or {@link #getNewNodeVariableSettings(Node)}.
+     * {@link #getNewNodeModelSettings(MigrationNode)} or {@link #getNewNodeVariableSettings(MigrationNode)}.
      *
-     * @param node the node whose new settings to save.
+     * @param migrationNode the node whose new settings to save.
      * @throws IllegalArgumentException if the settings of {@code node} have not been obtained through
-     *             {@link #getNewNodeModelSettings(Node)} or {@link #getNewNodeVariableSettings(Node)} before the call.
+     *             {@link #getNewNodeModelSettings(MigrationNode)} or {@link #getNewNodeVariableSettings(MigrationNode)}
+     *             before the call.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code node} is {@code null}.
      */
-    protected final void saveNewNodeSettings(final Node node) throws MigrationException {
-        final NodeSettings settings = m_nodeToSettings.get(requireNonNull(node, "node"));
+    protected final void saveNewNodeSettings(final MigrationNode migrationNode) throws MigrationException {
+        final NodeSettings settings = m_nodeToSettings.get(requireNonNull(migrationNode, "node"));
         if (settings == null) {
             throw new IllegalArgumentException(
                 "The settings of node have not been obtained by calling getNewNodeSettings.");
         }
-        m_workflow.saveNewNodeSettings(node, settings);
+        m_workflow.saveNewNodeSettings(migrationNode, settings);
     }
 
     /**
@@ -380,19 +386,19 @@ public abstract class NodeMigrationRule {
     /**
      * Performs the migration of all the nodes this rule has successfully matched.
      *
-     * @param matchResult the result of the earlier {@link #match(Node)} call on this rule.
+     * @param matchResult the result of the earlier {@link #match(MigrationNode)} call on this rule.
      * @param workflow the workflow to use for modifications.
      * @throws MigrationException if an error occurs during the operation.
      */
     void migrate(final NodeMatchResult matchResult, final AbstractWorkflow workflow) throws MigrationException {
         m_workflow = requireNonNull(workflow, "workflow");
         try {
-            final Map<Node, NodeSettings> nodeToSettings = new HashMap<>();
+            final Map<MigrationNode, NodeSettings> nodeToSettings = new HashMap<>();
             m_nodeToSettings = nodeToSettings;
             m_nodeToSubWorkflowBuilder = new HashMap<>();
             migrate(matchResult);
             if (!m_behaviorOptions.contains(BehaviorOption.DO_NOT_SAVE_NEW_NODE_SETTINGS)) {
-                for (final Map.Entry<Node, NodeSettings> entry : nodeToSettings.entrySet()) {
+                for (final Map.Entry<MigrationNode, NodeSettings> entry : nodeToSettings.entrySet()) {
                     m_workflow.saveNewNodeSettings(entry.getKey(), entry.getValue());
                 }
             }
@@ -403,13 +409,13 @@ public abstract class NodeMigrationRule {
         }
     }
 
-    private NodeSettings getNodeSettings(final Node node) throws MigrationException {
+    private NodeSettings getNodeSettings(final MigrationNode migrationNode) throws MigrationException {
         ensureModificationPermission();
-        final Map<Node, NodeSettings> nodeToSettings = m_nodeToSettings;
-        NodeSettings settings = nodeToSettings.get(requireNonNull(node, "node"));
+        final Map<MigrationNode, NodeSettings> nodeToSettings = m_nodeToSettings;
+        NodeSettings settings = nodeToSettings.get(requireNonNull(migrationNode, "node"));
         if (settings == null) {
-            settings = m_workflow.getNewNodeSettings(node);
-            nodeToSettings.put(node, settings);
+            settings = m_workflow.getNewNodeSettings(migrationNode);
+            nodeToSettings.put(migrationNode, settings);
         }
         return settings;
     }

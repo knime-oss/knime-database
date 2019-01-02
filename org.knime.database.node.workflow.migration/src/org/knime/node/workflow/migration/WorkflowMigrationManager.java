@@ -81,7 +81,7 @@ import org.knime.core.node.workflow.NodeContainer;
 import org.knime.core.node.workflow.NodeID;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.util.Pair;
-import org.knime.node.workflow.migration.model.Node;
+import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodeConnection;
 import org.knime.node.workflow.migration.model.NodePort;
 import org.knime.node.workflow.migration.model.Workflow;
@@ -137,7 +137,7 @@ public class WorkflowMigrationManager {
     static WorkflowManager getWorkflowManager(final NodePort sourcePort, final NodePort destinationPort,
         final ConnectionType connectionType) {
         requireNonNull(sourcePort, "sourcePort");
-        final Node destinationNode = requireNonNull(destinationPort, "destinationPort").getNode();
+        final MigrationNode destinationNode = requireNonNull(destinationPort, "destinationPort").getNode();
         requireNonNull(connectionType, "connectionType");
         final Workflow destinationWorkflow = destinationNode.getWorkflow();
         final Workflow destinationSubWorkflow = destinationNode.getSubWorkflow();
@@ -149,7 +149,7 @@ public class WorkflowMigrationManager {
             // +------+    +-----+
             return ((AbstractWorkflow)destinationWorkflow).getManager();
         }
-        final Node sourceNode = sourcePort.getNode();
+        final MigrationNode sourceNode = sourcePort.getNode();
         final Workflow sourceWorkflow = sourceNode.getWorkflow();
         final Workflow sourceSubWorkflow = sourceNode.getSubWorkflow();
         if (sourceWorkflow == destinationWorkflow && connectionType == ConnectionType.STD) {
@@ -186,24 +186,26 @@ public class WorkflowMigrationManager {
         }
     }
 
-    private static void changeMetanodeInputPorts(final Node node, final List<MetaPortInfo> metaportInfo) {
-        final WorkflowManager workflowManager = ((AbstractWorkflow)node.getWorkflow()).getManager();
-        if (node.isOriginalMetanode()) {
-            workflowManager.changeMetaNodeInputPorts(node.getOriginalNodeId(),
+    private static void changeMetanodeInputPorts(final MigrationNode migrationNode,
+        final List<MetaPortInfo> metaportInfo) {
+        final WorkflowManager workflowManager = ((AbstractWorkflow)migrationNode.getWorkflow()).getManager();
+        if (migrationNode.isOriginalMetanode()) {
+            workflowManager.changeMetaNodeInputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
         } else { // Wrapped metanode
-            workflowManager.changeSubNodeInputPorts(node.getOriginalNodeId(),
+            workflowManager.changeSubNodeInputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
         }
     }
 
-    private static void changeMetanodeOutputPorts(final Node node, final List<MetaPortInfo> metaportInfo) {
-        final WorkflowManager workflowManager = ((AbstractWorkflow)node.getWorkflow()).getManager();
-        if (node.isOriginalMetanode()) {
-            workflowManager.changeMetaNodeOutputPorts(node.getOriginalNodeId(),
+    private static void changeMetanodeOutputPorts(final MigrationNode migrationNode,
+        final List<MetaPortInfo> metaportInfo) {
+        final WorkflowManager workflowManager = ((AbstractWorkflow)migrationNode.getWorkflow()).getManager();
+        if (migrationNode.isOriginalMetanode()) {
+            workflowManager.changeMetaNodeOutputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
         } else { // Wrapped metanode
-            workflowManager.changeSubNodeOutputPorts(node.getOriginalNodeId(),
+            workflowManager.changeSubNodeOutputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
         }
     }
@@ -223,7 +225,7 @@ public class WorkflowMigrationManager {
         final Set<NodePort> result = new LinkedHashSet<>();
         for (int i = 0; i < ports.size(); ++i) {
             final NodePort port = ports.get(i);
-            final Node destinationNode = port.getNode();
+            final MigrationNode destinationNode = port.getNode();
             final Set<NodeConnection> outputConnections = port.isInputPort()
                 ? destinationNode.isOriginalMetanode() ? port.getMetaconnections()
                     : destinationNode.isOriginalWrappedMetanode()
@@ -236,7 +238,7 @@ public class WorkflowMigrationManager {
                 if (port == sourcePort) {
                     throw new IllegalArgumentException("sourcePort is not a possible source: " + sourcePort);
                 }
-                if (destinationNode.getState() == Node.State.ORIGINAL) {
+                if (destinationNode.getState() == MigrationNode.State.ORIGINAL) {
                     result.add(port);
                 }
                 final NodePort newDestinationPort = destinationNode.getNewPortAssociatedWith(port);
@@ -261,7 +263,7 @@ public class WorkflowMigrationManager {
     private static NodePort getNonMetaSourcePortThroughOriginalConnections(final NodePort destinationPort) {
         NodePort port = requireNonNull(destinationPort, "destinationPort");
         for (;;) {
-            final Node sourceNode = port.getNode();
+            final MigrationNode sourceNode = port.getNode();
             final Set<NodeConnection> inputConnections = port.isInputPort() ? port.getConnections()
                 : sourceNode.isOriginalMetanode() ? port.getMetaconnections() : sourceNode.isOriginalWrappedMetanode()
                     ? sourceNode.getVirtualDestinationNode().getOriginalInputPorts().get(port.getIndex())
@@ -274,7 +276,8 @@ public class WorkflowMigrationManager {
                     throw new IllegalArgumentException(
                         "destinationPort is not a possible destination: " + destinationPort);
                 }
-                return sourceNode.getState() == Node.State.ORIGINAL ? port : sourceNode.getNewPortAssociatedWith(port);
+                return sourceNode.getState() == MigrationNode.State.ORIGINAL ? port
+                    : sourceNode.getNewPortAssociatedWith(port);
             }
             if (inputConnections.isEmpty()) {
                 return null;
@@ -317,12 +320,13 @@ public class WorkflowMigrationManager {
         return false;
     }
 
-    private static Map<NodePort, Integer> migrateInputMetaports(final AbstractWorkflow workflow, final Node node,
-        final Map<NodePort, NodePort> metaToSourcePort, final Map<NodePort, Set<NodePort>> metaToDestinationPorts,
+    private static Map<NodePort, Integer> migrateInputMetaports(final AbstractWorkflow workflow,
+        final MigrationNode migrationNode, final Map<NodePort, NodePort> metaToSourcePort,
+        final Map<NodePort, Set<NodePort>> metaToDestinationPorts,
         final Map<NodePort, Map<NodePort, Set<NodePort>>> sourceToMetaToDestinationPorts,
         final Map<NodePort, Map<PortType, Pair<Integer, Set<NodePort>>>> sourcePortToMetaportTypeToDestinationPorts) {
         // Add all the original ports and assign them to original or new non-meta source ports.
-        final List<NodePort> originalInputPorts = node.getOriginalInputPorts();
+        final List<NodePort> originalInputPorts = migrationNode.getOriginalInputPorts();
         final Map<NodePort, Integer> originalPortToNewIndex = new LinkedHashMap<>(originalInputPorts.size());
         int index = 0;
         for (final NodePort port : originalInputPorts) {
@@ -426,8 +430,8 @@ public class WorkflowMigrationManager {
             }
         }
         // Calculate the new input ports
-        final boolean metanode = node.isOriginalMetanode();
-        final Node virtualNode = metanode ? null : node.getVirtualSourceNode();
+        final boolean metanode = migrationNode.isOriginalMetanode();
+        final MigrationNode virtualNode = metanode ? null : migrationNode.getVirtualSourceNode();
         final List<MetaPortInfo> metaportInfo = new ArrayList<>(metaToDestinationPorts.size() + newPortTypes.size());
         int infoIndex = 0;
         // Keep only the original ports still used and add new ports
@@ -464,19 +468,20 @@ public class WorkflowMigrationManager {
             metaportInfo.add(MetaPortInfo.builder().setPortType(type).setNewIndex(infoIndex++).build());
         }
         // Apply the changes
-        changeMetanodeInputPorts(node, metaportInfo);
+        changeMetanodeInputPorts(migrationNode, metaportInfo);
         for (final Map.Entry<NodePort, NodePort> entry : originalPortToOriginalAlternative.entrySet()) {
             originalPortToNewIndex.put(entry.getKey(), originalPortToNewIndex.get(entry.getValue()));
         }
         return originalPortToNewIndex;
     }
 
-    private static Map<NodePort, Integer> migrateOutputMetaports(final AbstractWorkflow workflow, final Node node,
-        final Map<NodePort, NodePort> metaToSourcePort, final Map<NodePort, Set<NodePort>> metaToDestinationPorts,
+    private static Map<NodePort, Integer> migrateOutputMetaports(final AbstractWorkflow workflow,
+        final MigrationNode migrationNode, final Map<NodePort, NodePort> metaToSourcePort,
+        final Map<NodePort, Set<NodePort>> metaToDestinationPorts,
         final Map<NodePort, Map<NodePort, Set<NodePort>>> sourceToMetaToDestinationPorts,
         final Map<NodePort, Map<PortType, Pair<Integer, Set<NodePort>>>> sourcePortToMetaportTypeToDestinationPorts) {
         // Add all the original ports and assign them to original or new non-meta source ports.
-        final List<NodePort> originalOutputPorts = node.getOriginalOutputPorts();
+        final List<NodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
         final Map<NodePort, Integer> originalPortToNewIndex = new LinkedHashMap<>(originalOutputPorts.size());
         int index = 0;
         for (final NodePort port : originalOutputPorts) {
@@ -580,8 +585,8 @@ public class WorkflowMigrationManager {
             }
         }
         // Calculate the new output ports
-        final boolean metanode = node.isOriginalMetanode();
-        final Node virtualNode = metanode ? null : node.getVirtualDestinationNode();
+        final boolean metanode = migrationNode.isOriginalMetanode();
+        final MigrationNode virtualNode = metanode ? null : migrationNode.getVirtualDestinationNode();
         final List<MetaPortInfo> metaportInfo = new ArrayList<>(metaToDestinationPorts.size() + newPortTypes.size());
         int infoIndex = 0;
         // Keep only the original ports still used and add new ports
@@ -618,7 +623,7 @@ public class WorkflowMigrationManager {
             metaportInfo.add(MetaPortInfo.builder().setPortType(type).setNewIndex(infoIndex++).build());
         }
         // Apply the changes
-        changeMetanodeOutputPorts(node, metaportInfo);
+        changeMetanodeOutputPorts(migrationNode, metaportInfo);
         for (final Map.Entry<NodePort, NodePort> entry : originalPortToOriginalAlternative.entrySet()) {
             originalPortToNewIndex.put(entry.getKey(), originalPortToNewIndex.get(entry.getValue()));
         }
@@ -743,9 +748,9 @@ public class WorkflowMigrationManager {
         visitWorkflowElements(NOOP_VISITOR, NOOP_VISITOR, connection -> {
             if (connection.getState() == NodeConnection.State.TO_BE_RESTORED) {
                 NodePort sourcePort = connection.getSourcePort();
-                final Node sourceNode = sourcePort.getNode();
+                final MigrationNode sourceNode = sourcePort.getNode();
                 final NodeID sourceNodeId;
-                if (sourceNode.getState() == Node.State.ORIGINAL) {
+                if (sourceNode.getState() == MigrationNode.State.ORIGINAL) {
                     sourceNodeId = sourceNode.getOriginalNodeId();
                 } else {
                     sourcePort = sourceNode.getNewPortAssociatedWith(sourcePort);
@@ -759,9 +764,9 @@ public class WorkflowMigrationManager {
                     return;
                 }
                 NodePort destinationPort = connection.getDestinationPort();
-                final Node destinationNode = destinationPort.getNode();
+                final MigrationNode destinationNode = destinationPort.getNode();
                 final NodeID destinationNodeId;
-                if (destinationNode.getState() == Node.State.ORIGINAL) {
+                if (destinationNode.getState() == MigrationNode.State.ORIGINAL) {
                     destinationNodeId = destinationNode.getOriginalNodeId();
                 } else {
                     destinationPort = destinationNode.getNewPortAssociatedWith(destinationPort);
@@ -795,9 +800,9 @@ public class WorkflowMigrationManager {
 
     private void addNodes(final AbstractWorkflow workflow) throws MigrationException {
         visitOriginalWorkflowElements(node -> {
-            final Node.State nodeState = node.getState();
-            final boolean toBeReplacedWithMany = nodeState == Node.State.TO_BE_REPLACED_WITH_MANY;
-            if (toBeReplacedWithMany || nodeState == Node.State.TO_BE_REPLACED) {
+            final MigrationNode.State nodeState = node.getState();
+            final boolean toBeReplacedWithMany = nodeState == MigrationNode.State.TO_BE_REPLACED_WITH_MANY;
+            if (toBeReplacedWithMany || nodeState == MigrationNode.State.TO_BE_REPLACED) {
                 final WorkflowManager workflowManager = ((AbstractWorkflow)node.getWorkflow()).getManager();
                 final NodeContainer newNode;
                 if (toBeReplacedWithMany) {
@@ -816,7 +821,8 @@ public class WorkflowMigrationManager {
                 }
                 newNode.setUIInformation(workflow.getOriginalNodeContainer(node).getUIInformation());
                 workflow.setNewNode(node, newNode, false); // Never virtual.
-                workflow.setNodeState(node, toBeReplacedWithMany ? Node.State.REPLACED_WITH_MANY : Node.State.REPLACED);
+                workflow.setNodeState(node,
+                    toBeReplacedWithMany ? MigrationNode.State.REPLACED_WITH_MANY : MigrationNode.State.REPLACED);
             }
         }, NOOP_VISITOR, NOOP_VISITOR);
         LOGGER.debugWithFormat("Workflow after new node addition: %s", workflow);
@@ -829,7 +835,7 @@ public class WorkflowMigrationManager {
             for (final NodeMigrationRule rule : rules) {
                 final NodeMatchResult matchResult = rule.match(node);
                 if (matchResult != NO_MATCH && !matchResult.getNodeActions().isEmpty()) {
-                    final Map<Node, NodeMigrationAction> actions = matchResult.getNodeActions();
+                    final Map<MigrationNode, NodeMigrationAction> actions = matchResult.getNodeActions();
                     // These restrictions may be alleviated in the future.
                     if (actions.size() > 1) {
                         throw new UnsupportedOperationException(
@@ -837,15 +843,15 @@ public class WorkflowMigrationManager {
                     } else if (!actions.containsKey(node)) {
                         throw new UnsupportedOperationException("The rule must affect the matched node.");
                     }
-                    for (final Map.Entry<Node, NodeMigrationAction> actionEntry : actions.entrySet()) {
+                    for (final Map.Entry<MigrationNode, NodeMigrationAction> actionEntry : actions.entrySet()) {
                         switch (actionEntry.getValue()) {
                             case REPLACE:
                                 workflow.setNodeMatchResult(node, rule, matchResult);
-                                workflow.setNodeState(node, Node.State.TO_BE_REPLACED);
+                                workflow.setNodeState(node, MigrationNode.State.TO_BE_REPLACED);
                                 break;
                             case REPLACE_WITH_MANY:
                                 workflow.setNodeMatchResult(node, rule, matchResult);
-                                workflow.setNodeState(node, Node.State.TO_BE_REPLACED_WITH_MANY);
+                                workflow.setNodeState(node, MigrationNode.State.TO_BE_REPLACED_WITH_MANY);
                                 break;
                             default:
                                 throw new IllegalStateException(
@@ -872,8 +878,8 @@ public class WorkflowMigrationManager {
             }
             final boolean metanode = node.isOriginalMetanode();
             if (metanode || node.isOriginalWrappedMetanode()) {
-                workflow.setNodeState(node,
-                    metanode ? Node.State.TO_BE_UPDATED_METANODE : Node.State.TO_BE_UPDATED_WRAPPED_METANODE);
+                workflow.setNodeState(node, metanode ? MigrationNode.State.TO_BE_UPDATED_METANODE
+                    : MigrationNode.State.TO_BE_UPDATED_WRAPPED_METANODE);
                 // Input ports
                 final Map<NodePort, Integer> newInputMetaportIndices =
                     migrateInputMetaports(workflow, node, metaToSourcePort, metaToDestinationPorts,
@@ -912,8 +918,8 @@ public class WorkflowMigrationManager {
 
     private void migrateNodes(final AbstractWorkflow workflow) throws MigrationException {
         visitOriginalWorkflowElements(node -> {
-            final Node.State nodeState = node.getState();
-            if (nodeState == Node.State.REPLACED || nodeState == Node.State.REPLACED_WITH_MANY) {
+            final MigrationNode.State nodeState = node.getState();
+            if (nodeState == MigrationNode.State.REPLACED || nodeState == MigrationNode.State.REPLACED_WITH_MANY) {
                 final NodeMigrationRule rule = node.getMigrationRule();
                 rule.migrate(node.getMatchResult(), workflow);
             }
@@ -923,8 +929,9 @@ public class WorkflowMigrationManager {
 
     private void removeOriginalNodesAndConnections(final AbstractWorkflow workflow) throws MigrationException {
         visitOriginalWorkflowElements(node -> {
-            final Node.State nodeState = node.getState();
-            if (nodeState == Node.State.TO_BE_REPLACED || nodeState == Node.State.TO_BE_REPLACED_WITH_MANY) {
+            final MigrationNode.State nodeState = node.getState();
+            if (nodeState == MigrationNode.State.TO_BE_REPLACED
+                || nodeState == MigrationNode.State.TO_BE_REPLACED_WITH_MANY) {
                 ((AbstractWorkflow)node.getWorkflow()).getManager().removeNode(node.getOriginalNodeId());
             }
         }, NOOP_VISITOR, // Forced line break.
@@ -938,15 +945,15 @@ public class WorkflowMigrationManager {
 
     private void updateConnectionStates(final AbstractWorkflow workflow) throws MigrationException {
         visitOriginalWorkflowElements(NOOP_VISITOR, NOOP_VISITOR, connection -> {
-            if (connection.getDestinationPort().getNode().getState() != Node.State.ORIGINAL
-                || connection.getSourcePort().getNode().getState() != Node.State.ORIGINAL) {
+            if (connection.getDestinationPort().getNode().getState() != MigrationNode.State.ORIGINAL
+                || connection.getSourcePort().getNode().getState() != MigrationNode.State.ORIGINAL) {
                 workflow.setConnectionState(connection, NodeConnection.State.TO_BE_RESTORED);
             }
         });
         LOGGER.debugWithFormat("Workflow after connection state update: %s", workflow);
     }
 
-    private void visitOriginalWorkflowElements(final Visitor<? super Node> nodeVisitor,
+    private void visitOriginalWorkflowElements(final Visitor<? super MigrationNode> nodeVisitor,
         final Visitor<? super NodePort> portVisitor, final Visitor<? super NodeConnection> connectionVisitor)
         throws MigrationException {
         final Workflow workflow = getWorkflow();
@@ -954,27 +961,27 @@ public class WorkflowMigrationManager {
         final BitSet visitedNodeInputPorts = new BitSet(nodeCount);
         final BitSet visitedNodeOutputPorts = new BitSet(nodeCount);
         final Deque<NodeConnection> connectionStack = new LinkedList<>();
-        final Deque<Node> sourceNodeStack = new LinkedList<>(workflow.getOriginalSourceNodes());
+        final Deque<MigrationNode> sourceNodeStack = new LinkedList<>(workflow.getOriginalSourceNodes());
         while (!sourceNodeStack.isEmpty()) {
-            final Node sourceNode = sourceNodeStack.pop();
+            final MigrationNode sourceNode = sourceNodeStack.pop();
             assert !visitedNodeInputPorts.get(sourceNode.getId());
-            for (Node nextNode = sourceNode; nextNode != null;) {
-                final Node node = nextNode; // Fixes null reference evaluation in Eclipse.
-                final int nodeId = node.getId();
+            for (MigrationNode nextNode = sourceNode; nextNode != null;) {
+                final MigrationNode migrationNode = nextNode; // Fixes null reference evaluation in Eclipse.
+                final int nodeId = migrationNode.getId();
                 boolean precedingSubNodeNotVisited = false; // Preceding within a sub-workflow.
-                if (node.isOriginalMetanode()) {
+                if (migrationNode.isOriginalMetanode()) {
                     if (!visitedNodeInputPorts.get(nodeId)) {
-                        for (final NodePort port : node.getOriginalInputPorts()) {
+                        for (final NodePort port : migrationNode.getOriginalInputPorts()) {
                             portVisitor.accept(port);
                             connectionStack.addAll(port.getMetaconnections());
                         }
-                        sourceNodeStack.addAll(node.getSubWorkflow().getOriginalSourceNodes());
+                        sourceNodeStack.addAll(migrationNode.getSubWorkflow().getOriginalSourceNodes());
                         visitedNodeInputPorts.set(nodeId);
                     }
-                    metaOutputPortLoop: for (final NodePort outputPort : node.getOriginalOutputPorts()) {
+                    metaOutputPortLoop: for (final NodePort outputPort : migrationNode.getOriginalOutputPorts()) {
                         for (final NodeConnection metaconnection : outputPort.getMetaconnections()) {
-                            final Node sourceSubNode = metaconnection.getSourcePort().getNode();
-                            if (sourceSubNode == node) {
+                            final MigrationNode sourceSubNode = metaconnection.getSourcePort().getNode();
+                            if (sourceSubNode == migrationNode) {
                                 assert metaconnection.getType() == ConnectionType.WFMTHROUGH;
                                 continue;
                             }
@@ -984,24 +991,24 @@ public class WorkflowMigrationManager {
                             }
                         }
                     }
-                } else if (node.isOriginalWrappedMetanode()) {
+                } else if (migrationNode.isOriginalWrappedMetanode()) {
                     if (!visitedNodeInputPorts.get(nodeId)) {
-                        for (final NodePort port : node.getOriginalInputPorts()) {
+                        for (final NodePort port : migrationNode.getOriginalInputPorts()) {
                             portVisitor.accept(port);
                         }
-                        final Node virtualSourceNode = node.getVirtualSourceNode();
+                        final MigrationNode virtualSourceNode = migrationNode.getVirtualSourceNode();
                         nodeVisitor.accept(virtualSourceNode);
                         for (final NodePort port : virtualSourceNode.getOriginalOutputPorts()) {
                             portVisitor.accept(port);
                             connectionStack.addAll(port.getConnections());
                         }
-                        sourceNodeStack.addAll(node.getSubWorkflow().getOriginalSourceNodes());
+                        sourceNodeStack.addAll(migrationNode.getSubWorkflow().getOriginalSourceNodes());
                         final int virtualSourceNodeId = virtualSourceNode.getId();
                         visitedNodeInputPorts.set(virtualSourceNodeId);
                         visitedNodeOutputPorts.set(virtualSourceNodeId);
                         visitedNodeInputPorts.set(nodeId);
                     }
-                    final Node virtualDestinationNode = node.getVirtualDestinationNode();
+                    final MigrationNode virtualDestinationNode = migrationNode.getVirtualDestinationNode();
                     virtualDestinationPortLoop: for (final NodePort port : virtualDestinationNode
                         .getOriginalInputPorts()) {
                         for (final NodeConnection connection : port.getConnections()) {
@@ -1021,21 +1028,21 @@ public class WorkflowMigrationManager {
                         visitedNodeOutputPorts.set(virtualDestinationNodeId);
                     }
                 } else { // Not a metanode.
-                    for (final NodePort port : node.getOriginalInputPorts()) {
+                    for (final NodePort port : migrationNode.getOriginalInputPorts()) {
                         portVisitor.accept(port);
                     }
                     visitedNodeInputPorts.set(nodeId);
                 }
                 if (!precedingSubNodeNotVisited) { // The metanode will be enlisted again if true.
-                    nodeVisitor.accept(node);
-                    visitPortsAndPushConnections(node.getOriginalOutputPorts(), portVisitor, connectionStack);
+                    nodeVisitor.accept(migrationNode);
+                    visitPortsAndPushConnections(migrationNode.getOriginalOutputPorts(), portVisitor, connectionStack);
                     visitedNodeOutputPorts.set(nodeId);
                 }
                 nextNode = null;
                 while (!connectionStack.isEmpty()) {
                     final NodeConnection connection = connectionStack.pop();
                     connectionVisitor.accept(connection);
-                    final Node destinationNode = connection.getDestinationPort().getNode();
+                    final MigrationNode destinationNode = connection.getDestinationPort().getNode();
                     if (!visitedNodeOutputPorts.get(destinationNode.getId())) {
                         boolean precedingNodeNotVisited = false;
                         inputPortLoop: for (final NodePort inputPort : destinationNode.getOriginalInputPorts()) {
@@ -1064,7 +1071,7 @@ public class WorkflowMigrationManager {
             + visitedNodeOutputPorts.cardinality();
     }
 
-    private void visitWorkflowElements(final Visitor<? super Node> nodeVisitor,
+    private void visitWorkflowElements(final Visitor<? super MigrationNode> nodeVisitor,
         final Visitor<? super NodePort> portVisitor, final Visitor<? super NodeConnection> connectionVisitor)
         throws MigrationException {
         final Workflow workflow = getWorkflow();
@@ -1072,29 +1079,29 @@ public class WorkflowMigrationManager {
         final BitSet visitedNodeInputPorts = new BitSet(nodeCount);
         final BitSet visitedNodeOutputPorts = new BitSet(nodeCount);
         final Deque<NodeConnection> connectionStack = new LinkedList<>();
-        final Deque<Node> sourceNodeStack = new LinkedList<>(workflow.getSourceNodes());
+        final Deque<MigrationNode> sourceNodeStack = new LinkedList<>(workflow.getSourceNodes());
         while (!sourceNodeStack.isEmpty()) {
-            final Node sourceNode = sourceNodeStack.pop();
+            final MigrationNode sourceNode = sourceNodeStack.pop();
             assert !visitedNodeInputPorts.get(sourceNode.getId());
-            for (Node nextNode = sourceNode; nextNode != null;) {
-                final Node node = nextNode; // Fixes null reference evaluation in Eclipse.
-                final int nodeId = node.getId();
+            for (MigrationNode nextNode = sourceNode; nextNode != null;) {
+                final MigrationNode migrationNode = nextNode; // Fixes null reference evaluation in Eclipse.
+                final int nodeId = migrationNode.getId();
                 final boolean inputPortsNotVisited = !visitedNodeInputPorts.get(nodeId);
-                final boolean isNew = node.isNew();
-                final boolean isOriginal = node.isOriginal();
+                final boolean isNew = migrationNode.isNew();
+                final boolean isOriginal = migrationNode.isOriginal();
                 boolean precedingSubNodeNotVisited = false; // Preceding within a sub-workflow.
                 if (isOriginal) {
-                    if (node.isOriginalMetanode()) {
+                    if (migrationNode.isOriginalMetanode()) {
                         if (inputPortsNotVisited) {
-                            for (final NodePort port : node.getOriginalInputPorts()) {
+                            for (final NodePort port : migrationNode.getOriginalInputPorts()) {
                                 portVisitor.accept(port);
                                 connectionStack.addAll(port.getMetaconnections());
                             }
                         }
-                        metaOutputPortLoop: for (final NodePort outputPort : node.getOriginalOutputPorts()) {
+                        metaOutputPortLoop: for (final NodePort outputPort : migrationNode.getOriginalOutputPorts()) {
                             for (final NodeConnection metaconnection : outputPort.getMetaconnections()) {
-                                final Node sourceSubNode = metaconnection.getSourcePort().getNode();
-                                if (sourceSubNode == node) {
+                                final MigrationNode sourceSubNode = metaconnection.getSourcePort().getNode();
+                                if (sourceSubNode == migrationNode) {
                                     assert metaconnection.getType() == ConnectionType.WFMTHROUGH;
                                     continue;
                                 }
@@ -1104,12 +1111,12 @@ public class WorkflowMigrationManager {
                                 }
                             }
                         }
-                    } else if (node.isOriginalWrappedMetanode()) {
+                    } else if (migrationNode.isOriginalWrappedMetanode()) {
                         if (inputPortsNotVisited) {
-                            for (final NodePort port : node.getOriginalInputPorts()) {
+                            for (final NodePort port : migrationNode.getOriginalInputPorts()) {
                                 portVisitor.accept(port);
                             }
-                            final Node virtualSourceNode = node.getVirtualSourceNode();
+                            final MigrationNode virtualSourceNode = migrationNode.getVirtualSourceNode();
                             nodeVisitor.accept(virtualSourceNode);
                             for (final NodePort port : virtualSourceNode.getOriginalOutputPorts()) {
                                 portVisitor.accept(port);
@@ -1119,7 +1126,7 @@ public class WorkflowMigrationManager {
                             visitedNodeInputPorts.set(virtualSourceNodeId);
                             visitedNodeOutputPorts.set(virtualSourceNodeId);
                         }
-                        final Node virtualDestinationNode = node.getVirtualDestinationNode();
+                        final MigrationNode virtualDestinationNode = migrationNode.getVirtualDestinationNode();
                         virtualDestinationPortLoop: for (final NodePort port : virtualDestinationNode
                             .getOriginalInputPorts()) {
                             for (final NodeConnection connection : port.getConnections()) {
@@ -1139,24 +1146,23 @@ public class WorkflowMigrationManager {
                             visitedNodeOutputPorts.set(virtualDestinationNodeId);
                         }
                     } else { // Not a metanode.
-                        for (final NodePort port : node.getOriginalInputPorts()) {
+                        for (final NodePort port : migrationNode.getOriginalInputPorts()) {
                             portVisitor.accept(port);
                         }
                     }
                 }
                 if (isNew) { // New wrapped metanodes can only be updated ones and are not processed here.
-                    if (node.isNewMetanode()) {
+                    if (migrationNode.isNewMetanode()) {
                         if (inputPortsNotVisited) {
-                            for (final NodePort port : node.getNewInputPorts()) {
+                            for (final NodePort port : migrationNode.getNewInputPorts()) {
                                 portVisitor.accept(port);
                                 connectionStack.addAll(port.getMetaconnections());
                             }
                         }
-                        metaOutputPortLoop: for (final NodePort outputPort : node.getNewOutputPorts()) {
+                        metaOutputPortLoop: for (final NodePort outputPort : migrationNode.getNewOutputPorts()) {
                             for (final NodeConnection metaconnection : outputPort.getMetaconnections()) {
-                                final Node sourceSubNode = metaconnection.getSourcePort().getNode();
-                                if (sourceSubNode == node) {
-                                    assert metaconnection.getType() == ConnectionType.WFMTHROUGH;
+                                final MigrationNode sourceSubNode = metaconnection.getSourcePort().getNode();
+                                if (sourceSubNode == migrationNode) {
                                     continue;
                                 }
                                 if (!visitedNodeOutputPorts.get(sourceSubNode.getId())) {
@@ -1166,25 +1172,26 @@ public class WorkflowMigrationManager {
                             }
                         }
                     } else { // Not a metanode.
-                        for (final NodePort port : node.getNewInputPorts()) {
+                        for (final NodePort port : migrationNode.getNewInputPorts()) {
                             portVisitor.accept(port);
                         }
                     }
                 }
                 if (inputPortsNotVisited) {
-                    if (isOriginal && (node.isOriginalMetanode() || node.isOriginalWrappedMetanode())
-                        || isNew && node.isNewMetanode()) {
-                        sourceNodeStack.addAll(node.getSubWorkflow().getSourceNodes());
+                    if (isOriginal && (migrationNode.isOriginalMetanode() || migrationNode.isOriginalWrappedMetanode())
+                        || isNew && migrationNode.isNewMetanode()) {
+                        sourceNodeStack.addAll(migrationNode.getSubWorkflow().getSourceNodes());
                     }
                     visitedNodeInputPorts.set(nodeId);
                 }
                 if (!precedingSubNodeNotVisited) { // The metanode will be enlisted again if true.
-                    nodeVisitor.accept(node);
+                    nodeVisitor.accept(migrationNode);
                     if (isOriginal) {
-                        visitPortsAndPushConnections(node.getOriginalOutputPorts(), portVisitor, connectionStack);
+                        visitPortsAndPushConnections(migrationNode.getOriginalOutputPorts(), portVisitor,
+                            connectionStack);
                     }
                     if (isNew) {
-                        visitPortsAndPushConnections(node.getNewOutputPorts(), portVisitor, connectionStack);
+                        visitPortsAndPushConnections(migrationNode.getNewOutputPorts(), portVisitor, connectionStack);
                     }
                     visitedNodeOutputPorts.set(nodeId);
                 }
@@ -1195,7 +1202,7 @@ public class WorkflowMigrationManager {
                     if (connection.getState() == NodeConnection.State.REMOVED) {
                         continue;
                     }
-                    final Node destinationNode = connection.getDestinationPort().getNode();
+                    final MigrationNode destinationNode = connection.getDestinationPort().getNode();
                     if (!visitedNodeOutputPorts.get(destinationNode.getId())) {
                         final boolean original = destinationNode.isOriginal();
                         final boolean precedingNodeNotVisited = original // Forced line break.

@@ -53,7 +53,7 @@ import static java.util.Objects.requireNonNull;
 import org.knime.core.node.NodeFactory;
 import org.knime.node.workflow.migration.model.BuiltNode;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.NodePort;
+import org.knime.node.workflow.migration.model.MigrationNodePort;
 import org.knime.node.workflow.migration.model.WorkflowBuilder;
 
 /**
@@ -99,7 +99,7 @@ class BuiltWorkflowNode<B extends AbstractWorkflowBuilder> implements BuiltNode 
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    public WorkflowBuilder connect(final NodePort sourcePort, final NodePort destinationPort)
+    public WorkflowBuilder connect(final MigrationNodePort sourcePort, final MigrationNodePort destinationPort)
         throws MigrationException {
         return m_workflowBuilder.connect(sourcePort, destinationPort);
     }

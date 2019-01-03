@@ -125,11 +125,11 @@ public class NodeConnection {
 
     private final ConnectionContainer m_connection;
 
-    private NodePort m_destinationPort;
+    private MigrationNodePort m_destinationPort;
 
     private String m_id;
 
-    private NodePort m_sourcePort;
+    private MigrationNodePort m_sourcePort;
 
     private State m_state = State.ORIGINAL;
 
@@ -152,7 +152,8 @@ public class NodeConnection {
      * @throws NullPointerException if {@code connection}, {@code sourcePort}, or {@code destinationPort} is
      *             {@code null}.
      */
-    NodeConnection(final ConnectionContainer connection, final NodePort sourcePort, final NodePort destinationPort) {
+    NodeConnection(final ConnectionContainer connection, final MigrationNodePort sourcePort,
+        final MigrationNodePort destinationPort) {
         m_connection = requireNonNull(connection, "connection");
         m_sourcePort = requireNonNull(sourcePort, "sourcePort");
         m_destinationPort = requireNonNull(destinationPort, "destinationPort");
@@ -163,10 +164,10 @@ public class NodeConnection {
      * Gets the destination port to which this connection is connected, i.e. the destination of the data that gets
      * transmitted through this connection.
      *
-     * @return a {@link NodePort} object.
+     * @return a {@link MigrationNodePort} object.
      */
-    public NodePort getDestinationPort() {
-        final NodePort destinationPort = m_destinationPort;
+    public MigrationNodePort getDestinationPort() {
+        final MigrationNodePort destinationPort = m_destinationPort;
         if (destinationPort == null) {
             throw new IllegalStateException("The destination port has not been initialized!");
         }
@@ -190,10 +191,10 @@ public class NodeConnection {
      * Gets the source port to which this connection is connected, i.e. the source of the data that gets transmitted
      * through this connection.
      *
-     * @return a {@link NodePort} object.
+     * @return a {@link MigrationNodePort} object.
      */
-    public NodePort getSourcePort() {
-        final NodePort sourcePort = m_sourcePort;
+    public MigrationNodePort getSourcePort() {
+        final MigrationNodePort sourcePort = m_sourcePort;
         if (sourcePort == null) {
             throw new IllegalStateException("The source port has not been initialized!");
         }
@@ -250,7 +251,7 @@ public class NodeConnection {
      *
      * @param destinationPort the destination port.
      */
-    void setDestinationPort(final NodePort destinationPort) {
+    void setDestinationPort(final MigrationNodePort destinationPort) {
         if (m_destinationPort != null) {
             throw new IllegalStateException("The destination port has already been initialized!");
         }
@@ -263,7 +264,7 @@ public class NodeConnection {
      *
      * @param sourcePort the source port.
      */
-    void setSourcePort(final NodePort sourcePort) {
+    void setSourcePort(final MigrationNodePort sourcePort) {
         if (m_sourcePort != null) {
             throw new IllegalStateException("The source port has already been initialized!");
         }
@@ -288,8 +289,8 @@ public class NodeConnection {
     }
 
     private void setId() {
-        final NodePort destinationPort = m_destinationPort;
-        final NodePort sourcePort = m_sourcePort;
+        final MigrationNodePort destinationPort = m_destinationPort;
+        final MigrationNodePort sourcePort = m_sourcePort;
         if (destinationPort != null && sourcePort != null) {
             m_id = sourcePort.getId() + "-->" + destinationPort.getId();
         }

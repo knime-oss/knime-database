@@ -61,7 +61,7 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.NodePort;
+import org.knime.node.workflow.migration.model.MigrationNodePort;
 import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 
 /**
@@ -78,8 +78,8 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * <li>If ports removed during migration have known counterparts on the replacement node<sup>1</sup>, declare those
  * correspondences between them. This is done in the {@link #migrate(NodeMatchResult)} or
  * {@link #migrate(MigrationNode, NodeMatchResult)} method by calling
- * {@link #associateOriginalPortWithNew(NodePort, NodePort)}. It is possible to associate multiple original ports with a
- * single new port, but not the other way.</li>
+ * {@link #associateOriginalPortWithNew(MigrationNodePort, MigrationNodePort)}. It is possible to associate multiple
+ * original ports with a single new port, but not the other way.</li>
  * <li>Using the original settings of one or more nodes, try setting up the new node<sup>1</sup> to contribute to
  * performing the same tasks as the original workflow, when the migrated workflow is executed.</li>
  * </ul>
@@ -105,8 +105,8 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * <pre>
  * {@literal @}Override
  * protected void migrate(final MigrationNode node, final NodeMatchResult matchResult) {
- *      final NodePort oldVariableInport = node.getOriginalInputPorts().get(0);
- *      final NodePort newVariableInport = node.getNewInputPorts().get(0);
+ *      final MigrationNodePort oldVariableInport = node.getOriginalInputPorts().get(0);
+ *      final MigrationNodePort newVariableInport = node.getNewInputPorts().get(0);
  *      associateOriginalPortWithNew(oldVariableInport, newVariableInport);
  *      ...
  * }
@@ -240,7 +240,7 @@ public abstract class NodeMigrationRule {
      * @see #migrate(NodeMatchResult)
      * @see #migrate(MigrationNode, NodeMatchResult)
      */
-    protected void associateOriginalPortWithNew(final NodePort originalPort, final NodePort newPort) {
+    protected void associateOriginalPortWithNew(final MigrationNodePort originalPort, final MigrationNodePort newPort) {
         ensureModificationPermission();
         m_workflow.associateOriginalPortWithNew(requireNonNull(originalPort, "originalPort").getNode(), originalPort,
             newPort);

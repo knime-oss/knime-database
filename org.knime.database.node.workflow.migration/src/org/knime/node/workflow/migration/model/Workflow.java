@@ -354,14 +354,14 @@ public class Workflow extends AbstractWorkflow {
     }
 
     @Override
-    protected void associateOriginalPortWithNew(final MigrationNode migrationNode, final NodePort originalPort,
-        final NodePort newPort) {
+    protected void associateOriginalPortWithNew(final MigrationNode migrationNode, final MigrationNodePort originalPort,
+        final MigrationNodePort newPort) {
         requireNonNull(migrationNode, "node").associateOriginalPortWithNew(originalPort, newPort);
     }
 
     @Override
-    protected NodeConnection createConnection(final ConnectionContainer connection, final NodePort sourcePort,
-        final NodePort destinationPort) {
+    protected NodeConnection createConnection(final ConnectionContainer connection, final MigrationNodePort sourcePort,
+        final MigrationNodePort destinationPort) {
         return new NodeConnection(connection, sourcePort, destinationPort);
     }
 

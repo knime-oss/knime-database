@@ -5,7 +5,7 @@
 
     <suppress checks="ParameterNumber" files="[\\/]DefaultDBAgent\.java$"/>
     
-	<suppress checks="MethodLength" files="src[\\/]org[\\/]knime[\\/]database[\\/]DatabasePlugin\.java$"/>
+    <suppress checks="MethodLength" files="src[\\/]org[\\/]knime[\\/]database[\\/]DatabasePlugin\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/][a-zA-Z]+\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/].+(?:Dialog|Panel|Component|PreviewFragment)\.java$"/>
@@ -53,5 +53,8 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]core[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]base[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]base[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
+
+    <!-- Workflow migration project -->
+    <suppress checks="MethodLength" files="src[\\/]org[\\/]knime[\\/]node[\\/]workflow[\\/]migration[\\/]WorkflowMigrationManager\.java$"/>
 
 </suppressions>

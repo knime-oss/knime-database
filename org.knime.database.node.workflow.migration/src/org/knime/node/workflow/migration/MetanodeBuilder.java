@@ -61,8 +61,8 @@ import org.knime.core.node.workflow.ConnectionContainer.ConnectionType;
 import org.knime.core.node.workflow.NodeID;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
+import org.knime.node.workflow.migration.model.MigrationNodePort;
 import org.knime.node.workflow.migration.model.NodeConnection;
-import org.knime.node.workflow.migration.model.NodePort;
 import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
 
 /**
@@ -74,10 +74,10 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(MetanodeBuilder.class);
 
-    private static MetaPortInfo[] createMetaportInfo(final List<NodePort> ports, final String variableName) {
+    private static MetaPortInfo[] createMetaportInfo(final List<MigrationNodePort> ports, final String variableName) {
         final MetaPortInfo[] metaportInfo = new MetaPortInfo[requireNonNull(ports, variableName).size()];
         int index = 0;
-        for (final NodePort port : ports) {
+        for (final MigrationNodePort port : ports) {
             if (port == null) {
                 throw new NullPointerException(variableName + '[' + index + ']');
             }
@@ -113,7 +113,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         ensureModificationPermission();
         final MigrationNode metanode = getMetanode();
         final MigrationNode sourceNode = getNode(sourceNodeIndex);
-        final NodePort sourcePort;
+        final MigrationNodePort sourcePort;
         try {
             sourcePort = (sourceNode == metanode ? sourceNode.getNewInputPorts() : sourceNode.getNewOutputPorts())
                 .get(sourcePortIndex);
@@ -122,7 +122,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
                 "sourcePortIndex is invalid: " + sourcePortIndex + ". Source node: " + sourceNode, exception);
         }
         final MigrationNode destinationNode = getNode(destinationNodeIndex);
-        final NodePort destinationPort;
+        final MigrationNodePort destinationPort;
         try {
             destinationPort =
                 (destinationNode == metanode ? destinationNode.getNewOutputPorts() : destinationNode.getNewInputPorts())
@@ -142,7 +142,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws IllegalArgumentException {@inheritDoc}
      */
     @Override
-    public MetanodeBuilder connect(final NodePort sourcePort, final NodePort destinationPort)
+    public MetanodeBuilder connect(final MigrationNodePort sourcePort, final MigrationNodePort destinationPort)
         throws MigrationException {
         ensureModificationPermission();
         requireNonNull(sourcePort, "sourcePort");
@@ -194,11 +194,12 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         final List<IndexPair> sourcePortIndexPairs) throws MigrationException {
         ensureModificationPermission();
         ensureMetaportConfigurationNotDone();
-        final List<NodePort> destinationPorts =
+        final List<MigrationNodePort> destinationPorts =
             requireNonNull(destinationPortIndexPairs, "destinationPortIndexPairs").isEmpty() ? emptyList()
                 : new ArrayList<>(destinationPortIndexPairs.size());
-        final List<NodePort> sourcePorts = requireNonNull(sourcePortIndexPairs, "sourcePortIndexPairs").isEmpty()
-            ? emptyList() : new ArrayList<>(sourcePortIndexPairs.size());
+        final List<MigrationNodePort> sourcePorts =
+            requireNonNull(sourcePortIndexPairs, "sourcePortIndexPairs").isEmpty() ? emptyList()
+                : new ArrayList<>(sourcePortIndexPairs.size());
         int index = 0;
         for (final IndexPair pair : destinationPortIndexPairs) {
             if (pair == null) {
@@ -224,8 +225,8 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    public SubWorkflowBuilder setMetaports(final List<NodePort> destinationPorts, final List<NodePort> sourcePorts)
-        throws MigrationException {
+    public SubWorkflowBuilder setMetaports(final List<MigrationNodePort> destinationPorts,
+        final List<MigrationNodePort> sourcePorts) throws MigrationException {
         ensureModificationPermission();
         ensureMetaportConfigurationNotDone();
         final MetaPortInfo[] inputMetaportInfo = createMetaportInfo(destinationPorts, "destinationPorts");
@@ -237,20 +238,20 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         workflowManager.changeMetaNodeInputPorts(metanodeId, inputMetaportInfo);
         workflowManager.changeMetaNodeOutputPorts(metanodeId, outputMetaportInfo);
         workflow.updateNewPorts(metanode);
-        final List<NodePort> inputMetaports = metanode.getNewInputPorts();
+        final List<MigrationNodePort> inputMetaports = metanode.getNewInputPorts();
         int index = 0;
-        for (final NodePort port : destinationPorts) {
+        for (final MigrationNodePort port : destinationPorts) {
             connect(inputMetaports.get(index++), port);
         }
-        final List<NodePort> outputMetaports = metanode.getNewOutputPorts();
+        final List<MigrationNodePort> outputMetaports = metanode.getNewOutputPorts();
         index = 0;
-        for (final NodePort port : sourcePorts) {
+        for (final MigrationNodePort port : sourcePorts) {
             connect(port, outputMetaports.get(index++));
         }
         return this;
     }
 
-    private NodePort getNonMetanodePort(final IndexPair portIndexPair, final boolean input) {
+    private MigrationNodePort getNonMetanodePort(final IndexPair portIndexPair, final boolean input) {
         final int nodeIndex = requireNonNull(portIndexPair, "portIndexPair").getFirstIndex();
         if (nodeIndex == 0) {
             throw new IllegalArgumentException("The node index must not be be 0, which is the index of the metanode.");

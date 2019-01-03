@@ -208,10 +208,11 @@ public class MigrationNode {
         return (NodeSettings)parent.addNodeSettings(key);
     }
 
-    private static void appendPortList(final StringBuilder buffer, final List<NodePort> ports, final int indentSize) {
+    private static void appendPortList(final StringBuilder buffer, final List<MigrationNodePort> ports,
+        final int indentSize) {
         if (!ports.isEmpty()) {
             boolean separate = false;
-            for (final NodePort port : ports) {
+            for (final MigrationNodePort port : ports) {
                 if (separate) {
                     buffer.append(',');
                 } else {
@@ -228,23 +229,23 @@ public class MigrationNode {
 
     private NodeMigrationRule m_migrationRule;
 
-    private List<NodePort> m_newInputPorts;
+    private List<MigrationNodePort> m_newInputPorts;
 
     private boolean m_newMetanode;
 
     private NodeContainer m_newNode;
 
-    private List<NodePort> m_newOutputPorts;
+    private List<MigrationNodePort> m_newOutputPorts;
 
-    private final List<NodePort> m_originalInputPorts;
+    private final List<MigrationNodePort> m_originalInputPorts;
 
     private final boolean m_originalMetanode;
 
     private final NodeContainer m_originalNode;
 
-    private final List<NodePort> m_originalOutputPorts;
+    private final List<MigrationNodePort> m_originalOutputPorts;
 
-    private Map<NodePort, NodePort> m_originalToNewPortAssociations;
+    private Map<MigrationNodePort, MigrationNodePort> m_originalToNewPortAssociations;
 
     private final boolean m_originalVirtual;
 
@@ -351,9 +352,9 @@ public class MigrationNode {
         if (inputPortCount == 0) {
             m_originalInputPorts = emptyList();
         } else {
-            final List<NodePort> ports = new ArrayList<>(inputPortCount);
+            final List<MigrationNodePort> ports = new ArrayList<>(inputPortCount);
             for (int i = 0; i < inputPortCount; ++i) {
-                ports.add(new NodePort(this, true, originalNode.getInPort(i),
+                ports.add(new MigrationNodePort(this, true, originalNode.getInPort(i),
                     inputPortConnections.getOrDefault(i, emptySet()),
                     inputPortMetaconnections.getOrDefault(i, emptySet()), originalModelConnections,
                     originalModelMetaconnections));
@@ -365,9 +366,9 @@ public class MigrationNode {
         if (outputPortCount == 0) {
             m_originalOutputPorts = emptyList();
         } else {
-            final List<NodePort> ports = new ArrayList<>(outputPortCount);
+            final List<MigrationNodePort> ports = new ArrayList<>(outputPortCount);
             for (int i = 0; i < outputPortCount; ++i) {
-                ports.add(new NodePort(this, false, originalNode.getOutPort(i),
+                ports.add(new MigrationNodePort(this, false, originalNode.getOutPort(i),
                     outputPortConnections.getOrDefault(i, emptySet()),
                     outputPortMetaconnections.getOrDefault(i, emptySet()), originalModelConnections,
                     originalModelMetaconnections));
@@ -458,7 +459,7 @@ public class MigrationNode {
      *
      * @return a list of ports.
      */
-    public List<NodePort> getNewInputPorts() {
+    public List<MigrationNodePort> getNewInputPorts() {
         ensureNew();
         return m_newInputPorts;
     }
@@ -478,7 +479,7 @@ public class MigrationNode {
      *
      * @return a list of ports.
      */
-    public List<NodePort> getNewOutputPorts() {
+    public List<MigrationNodePort> getNewOutputPorts() {
         ensureNew();
         return m_newOutputPorts;
     }
@@ -487,26 +488,27 @@ public class MigrationNode {
      * Gets the new port associated with an original port.
      *
      * @param originalPort the original port whose associated new port to get.
-     * @return a {@link NodePort} object or {@code null} if no new port is associated with {@code originalPort}.
+     * @return a {@link MigrationNodePort} object or {@code null} if no new port is associated with
+     *         {@code originalPort}.
      * @throws NullPointerException if {@code originalPort} is {@code null}.
      * @throws IllegalArgumentException if {@code originalPort} is not an original port of this node.
      */
-    public NodePort getNewPortAssociatedWith(final NodePort originalPort) {
+    public MigrationNodePort getNewPortAssociatedWith(final MigrationNodePort originalPort) {
         if (requireNonNull(originalPort, "originalPort").getNode() != this) {
             throw new IllegalArgumentException("originalPort is not this node's port.");
         }
         if (originalPort.isInputPort()) {
-            final List<NodePort> originalInputPorts = m_originalInputPorts;
+            final List<MigrationNodePort> originalInputPorts = m_originalInputPorts;
             if (originalInputPorts == null || !originalInputPorts.contains(originalPort)) {
                 throw new IllegalArgumentException("originalPort is not an original input port of this node.");
             }
         } else {
-            final List<NodePort> originalOutputPorts = m_originalOutputPorts;
+            final List<MigrationNodePort> originalOutputPorts = m_originalOutputPorts;
             if (originalOutputPorts == null || !originalOutputPorts.contains(originalPort)) {
                 throw new IllegalArgumentException("originalPort is not an original output port of this node.");
             }
         }
-        final Map<NodePort, NodePort> originalToNewPortAssociations = m_originalToNewPortAssociations;
+        final Map<MigrationNodePort, MigrationNodePort> originalToNewPortAssociations = m_originalToNewPortAssociations;
         return originalToNewPortAssociations == null ? null : originalToNewPortAssociations.get(originalPort);
     }
 
@@ -515,7 +517,7 @@ public class MigrationNode {
      *
      * @return a list of ports.
      */
-    public List<NodePort> getOriginalInputPorts() {
+    public List<MigrationNodePort> getOriginalInputPorts() {
         ensureOriginal();
         return m_originalInputPorts;
     }
@@ -546,7 +548,7 @@ public class MigrationNode {
      *
      * @return a list of ports.
      */
-    public List<NodePort> getOriginalOutputPorts() {
+    public List<MigrationNodePort> getOriginalOutputPorts() {
         ensureOriginal();
         return m_originalOutputPorts;
     }
@@ -706,7 +708,7 @@ public class MigrationNode {
         if (m_originalVirtual) {
             return false;
         }
-        for (final NodePort port : m_originalInputPorts) {
+        for (final MigrationNodePort port : m_originalInputPorts) {
             if (!port.getConnections().isEmpty()) {
                 // The states of the connections don't affect the result.
                 return false;
@@ -725,14 +727,14 @@ public class MigrationNode {
             return false;
         }
         if (m_originalNode != null) {
-            for (final NodePort port : m_originalInputPorts) {
+            for (final MigrationNodePort port : m_originalInputPorts) {
                 if (port.isConnected()) {
                     return false;
                 }
             }
         }
         if (m_newNode != null) {
-            for (final NodePort port : m_newInputPorts) {
+            for (final MigrationNodePort port : m_newInputPorts) {
                 if (port.isConnected()) {
                     return false;
                 }
@@ -777,7 +779,7 @@ public class MigrationNode {
      *             </ul>
      * @throws NullPointerException if {@code originalPort} or {@code newPort} is {@code null}.
      */
-    void associateOriginalPortWithNew(final NodePort originalPort, final NodePort newPort) {
+    void associateOriginalPortWithNew(final MigrationNodePort originalPort, final MigrationNodePort newPort) {
         // Argument checks
         if (requireNonNull(originalPort, "originalPort").getNode() != this) {
             throw new IllegalArgumentException("originalPort is not this node's port.");
@@ -804,7 +806,7 @@ public class MigrationNode {
                 throw new IllegalArgumentException("newPort is not a new output port of this node.");
             }
         }
-        Map<NodePort, NodePort> originalToNewPortAssociations = m_originalToNewPortAssociations;
+        Map<MigrationNodePort, MigrationNodePort> originalToNewPortAssociations = m_originalToNewPortAssociations;
         if (originalToNewPortAssociations == null) {
             originalToNewPortAssociations =
                 new HashMap<>(getOriginalInputPorts().size() + getOriginalOutputPorts().size());
@@ -817,8 +819,8 @@ public class MigrationNode {
         // Associate virtual ports
         if (m_originalWrappedMetanode) {
             final MigrationNode virtualNode;
-            final List<NodePort> originalVirtualPorts;
-            final List<NodePort> newVirtualPorts;
+            final List<MigrationNodePort> originalVirtualPorts;
+            final List<MigrationNodePort> newVirtualPorts;
             if (input) {
                 virtualNode = m_virtualSourceNode;
                 originalVirtualPorts = virtualNode.getOriginalOutputPorts();
@@ -998,9 +1000,9 @@ public class MigrationNode {
         if (inputPortCount == 0) {
             m_newInputPorts = emptyList();
         } else {
-            final List<NodePort> ports = new ArrayList<>(inputPortCount);
+            final List<MigrationNodePort> ports = new ArrayList<>(inputPortCount);
             for (int i = 0; i < inputPortCount; ++i) {
-                ports.add(new NodePort(this, true, newNode.getInPort(i)));
+                ports.add(new MigrationNodePort(this, true, newNode.getInPort(i)));
             }
             m_newInputPorts = unmodifiableList(ports);
         }
@@ -1009,9 +1011,9 @@ public class MigrationNode {
         if (outputPortCount == 0) {
             m_newOutputPorts = emptyList();
         } else {
-            final List<NodePort> ports = new ArrayList<>(outputPortCount);
+            final List<MigrationNodePort> ports = new ArrayList<>(outputPortCount);
             for (int i = 0; i < outputPortCount; ++i) {
-                ports.add(new NodePort(this, false, newNode.getOutPort(i)));
+                ports.add(new MigrationNodePort(this, false, newNode.getOutPort(i)));
             }
             m_newOutputPorts = unmodifiableList(ports);
         }

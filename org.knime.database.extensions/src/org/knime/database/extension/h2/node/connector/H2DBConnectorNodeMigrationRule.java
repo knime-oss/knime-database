@@ -36,7 +36,7 @@ import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.NodePort;
+import org.knime.node.workflow.migration.model.MigrationNodePort;
 
 /**
  * Node migration rule for the <em>H2 database connector</em> node.
@@ -69,19 +69,19 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
     protected void migrate(final MigrationNode migrationNode, final NodeMatchResult matchResult)
         throws MigrationException {
         // Input ports
-        final NodePort oldVariableInport = migrationNode.getOriginalInputPorts().get(0);
-        final NodePort newVariableInport = migrationNode.getNewInputPorts().get(0);
+        final MigrationNodePort oldVariableInport = migrationNode.getOriginalInputPorts().get(0);
+        final MigrationNodePort newVariableInport = migrationNode.getNewInputPorts().get(0);
         associateOriginalPortWithNew(oldVariableInport, newVariableInport);
         // Output ports
-        final List<NodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
-        final List<NodePort> newOutputPorts = migrationNode.getNewOutputPorts();
+        final List<MigrationNodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
+        final List<MigrationNodePort> newOutputPorts = migrationNode.getNewOutputPorts();
         // Variable ports
-        final NodePort oldVariableOutport = originalOutputPorts.get(0);
-        final NodePort newVariableOutport = newOutputPorts.get(0);
+        final MigrationNodePort oldVariableOutport = originalOutputPorts.get(0);
+        final MigrationNodePort newVariableOutport = newOutputPorts.get(0);
         associateOriginalPortWithNew(oldVariableOutport, newVariableOutport);
         // Database connection ports
-        final NodePort oldDatabaseJdbcConnectionOutport = originalOutputPorts.get(1);
-        final NodePort newDatabaseConnectionOutport = newOutputPorts.get(1);
+        final MigrationNodePort oldDatabaseJdbcConnectionOutport = originalOutputPorts.get(1);
+        final MigrationNodePort newDatabaseConnectionOutport = newOutputPorts.get(1);
         associateOriginalPortWithNew(oldDatabaseJdbcConnectionOutport, newDatabaseConnectionOutport);
         // Model settings
         final NodeSettingsRO oldModelSettings = migrationNode.getOriginalNodeModelSettings();

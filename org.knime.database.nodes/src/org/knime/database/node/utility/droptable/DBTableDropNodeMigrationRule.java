@@ -59,7 +59,7 @@ import org.knime.node.workflow.migration.NodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.NodePort;
+import org.knime.node.workflow.migration.model.MigrationNodePort;
 
 /**
  * Node migration rule for the <em>drop table</em> node.
@@ -88,10 +88,10 @@ public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected void migrate(final MigrationNode migrationNode, final NodeMatchResult matchResult) {
-        final List<NodePort> originalInputPorts = migrationNode.getOriginalInputPorts();
-        final List<NodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
-        final List<NodePort> newInputPorts = migrationNode.getNewInputPorts();
-        final List<NodePort> newOutputPorts = migrationNode.getNewOutputPorts();
+        final List<MigrationNodePort> originalInputPorts = migrationNode.getOriginalInputPorts();
+        final List<MigrationNodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
+        final List<MigrationNodePort> newInputPorts = migrationNode.getNewInputPorts();
+        final List<MigrationNodePort> newOutputPorts = migrationNode.getNewOutputPorts();
         associateOriginalPortWithNew(originalInputPorts.get(0), newInputPorts.get(0));
         associateOriginalPortWithNew(originalInputPorts.get(1), newInputPorts.get(1));
         associateOriginalPortWithNew(originalOutputPorts.get(0), newOutputPorts.get(0));

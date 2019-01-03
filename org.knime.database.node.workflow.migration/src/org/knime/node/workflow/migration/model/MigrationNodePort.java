@@ -63,13 +63,14 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.flowvariable.FlowVariablePortObject;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.ConnectionID;
+import org.knime.core.node.workflow.NodePort;
 
 /**
  * A port of a node within a workflow migration model.
  *
  * @author Noemi Balassa
  */
-public class NodePort {
+public class MigrationNodePort {
 
     private static void appendConnectionList(final StringBuilder buffer, final Set<NodeConnection> connections,
         final int indentSize) {
@@ -96,26 +97,26 @@ public class NodePort {
 
     private final MigrationNode m_migrationNode;
 
-    private final org.knime.core.node.workflow.NodePort m_port;
+    private final NodePort m_port;
 
     private final Set<NodeConnection> m_unmodifiableConnections;
 
     private final Set<NodeConnection> m_unmodifiableMetaconnections;
 
     /**
-     * Constructs a {@link NodePort} without connections.
+     * Constructs a {@link MigrationNodePort} without connections.
      *
      * @param migrationNode the node whose port is constructed.
      * @param input whether the port is an input port ({@code true}) or an output port ({@code false}).
      * @param port the corresponding port implementation on the node container.
      * @throws NullPointerException if {@code node} or {@code port} is {@code null}.
      */
-    NodePort(final MigrationNode migrationNode, final boolean input, final org.knime.core.node.workflow.NodePort port) {
+    MigrationNodePort(final MigrationNode migrationNode, final boolean input, final NodePort port) {
         this(migrationNode, input, port, emptySet(), emptySet(), emptyMap(), emptyMap());
     }
 
     /**
-     * Constructs a {@link NodePort}.
+     * Constructs a {@link MigrationNodePort}.
      *
      * @param migrationNode the node whose port is constructed.
      * @param input whether the port is an input port ({@code true}) or an output port ({@code false}).
@@ -131,8 +132,9 @@ public class NodePort {
      * @throws NullPointerException if {@code node}, {@code port}, {@code connections}, {@code metaconnections},
      *             {@code originalModelConnections}, or {@code originalModelMetaonnections} is {@code null}.
      */
-    NodePort(final MigrationNode migrationNode, final boolean input, final org.knime.core.node.workflow.NodePort port,
-        final Set<ConnectionContainer> connections, final Set<ConnectionContainer> metaconnections,
+    MigrationNodePort(final MigrationNode migrationNode, final boolean input,
+        final NodePort port, final Set<ConnectionContainer> connections,
+        final Set<ConnectionContainer> metaconnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections,
         final Map<ConnectionID, NodeConnection> originalModelMetaconnections) {
         m_migrationNode = requireNonNull(migrationNode, "node");
@@ -191,7 +193,7 @@ public class NodePort {
         if (obj == null || obj.getClass() != getClass()) {
             return false;
         }
-        final NodePort other = (NodePort)obj;
+        final MigrationNodePort other = (MigrationNodePort)obj;
         return m_migrationNode == other.m_migrationNode && m_id.equals(other.m_id);
     }
 
@@ -302,8 +304,8 @@ public class NodePort {
     public String toString(final int indentSize) {
         final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
         final StringBuilder buffer = new StringBuilder();
-        addSpace(buffer, indentSize).append("NodePort(id=").append(m_id).append(", type=").append(m_port.getPortType())
-            .append(", name=").append(m_port.getPortName()).append(", connections=[");
+        addSpace(buffer, indentSize).append("MigrationNodePort(id=").append(m_id).append(", type=")
+            .append(m_port.getPortType()).append(", name=").append(m_port.getPortName()).append(", connections=[");
         appendConnectionList(buffer, getConnections(), childIndentSize);
         addSpace(buffer.append('\n'), indentSize).append("], metaconnections=[");
         appendConnectionList(buffer, getMetaconnections(), childIndentSize);

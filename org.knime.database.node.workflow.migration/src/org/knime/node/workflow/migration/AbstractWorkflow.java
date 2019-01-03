@@ -55,7 +55,7 @@ import org.knime.core.node.workflow.NodeContainer;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.NodeConnection;
-import org.knime.node.workflow.migration.model.NodePort;
+import org.knime.node.workflow.migration.model.MigrationNodePort;
 
 /**
  * Abstract base class for the model of workflows to be migrated.
@@ -91,8 +91,8 @@ public abstract class AbstractWorkflow {
      *             </ul>
      * @throws NullPointerException if {@code node}, {@code originalPort}, or {@code newPort} is {@code null}.
      */
-    protected abstract void associateOriginalPortWithNew(MigrationNode migrationNode, NodePort originalPort,
-        NodePort newPort);
+    protected abstract void associateOriginalPortWithNew(MigrationNode migrationNode, MigrationNodePort originalPort,
+        MigrationNodePort newPort);
 
     /**
      * Creates a new {@link NodeConnection}.
@@ -104,8 +104,8 @@ public abstract class AbstractWorkflow {
      * @throws NullPointerException if {@code connection}, {@code sourcePort}, or {@code destinationPort} is
      *             {@code null}.
      */
-    protected abstract NodeConnection createConnection(ConnectionContainer connection, NodePort sourcePort,
-        NodePort destinationPort);
+    protected abstract NodeConnection createConnection(ConnectionContainer connection, MigrationNodePort sourcePort,
+        MigrationNodePort destinationPort);
 
     /**
      * Gets the container of the connection.

@@ -83,7 +83,8 @@ public interface SubWorkflowBuilder extends WorkflowBuilder {
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    SubWorkflowBuilder connect(NodePort sourcePort, NodePort destinationPort) throws MigrationException;
+    SubWorkflowBuilder connect(MigrationNodePort sourcePort, MigrationNodePort destinationPort)
+        throws MigrationException;
 
     /**
      * Sets the input and output ports of the metanode that contains the sub-workflow being built. The new ports have
@@ -119,7 +120,7 @@ public interface SubWorkflowBuilder extends WorkflowBuilder {
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods of
      *             {@link NodeMigrationRule}.
      */
-    SubWorkflowBuilder setMetaports(List<NodePort> destinationPorts, List<NodePort> sourcePorts)
+    SubWorkflowBuilder setMetaports(List<MigrationNodePort> destinationPorts, List<MigrationNodePort> sourcePorts)
         throws MigrationException;
 
 }

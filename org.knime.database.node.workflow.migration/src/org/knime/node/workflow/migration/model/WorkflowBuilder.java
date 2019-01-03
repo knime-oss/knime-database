@@ -103,6 +103,6 @@ public interface WorkflowBuilder {
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods of
      *             {@link NodeMigrationRule}.
      */
-    WorkflowBuilder connect(NodePort sourcePort, NodePort destinationPort) throws MigrationException;
+    WorkflowBuilder connect(MigrationNodePort sourcePort, MigrationNodePort destinationPort) throws MigrationException;
 
 }

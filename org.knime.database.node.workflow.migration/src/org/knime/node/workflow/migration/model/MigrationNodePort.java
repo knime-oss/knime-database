@@ -137,7 +137,7 @@ public class MigrationNodePort {
         final Set<ConnectionContainer> metaconnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections,
         final Map<ConnectionID, NodeConnection> originalModelMetaconnections) {
-        m_migrationNode = requireNonNull(migrationNode, "node");
+        m_migrationNode = requireNonNull(migrationNode, "migrationNode");
         m_port = requireNonNull(port, "port");
         if (input) {
             m_id = "[" + port.getPortIndex() + "]->" + migrationNode.getId();

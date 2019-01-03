@@ -74,8 +74,8 @@ abstract class AbstractSubWorkflowBuilder extends AbstractWorkflowBuilder implem
      * @throws NullPointerException if {@code rule} or {@code metanode} is {@code null}.
      */
     AbstractSubWorkflowBuilder(final NodeMigrationRule rule, final MigrationNode metanode) {
-        super(requireNonNull(rule, "rule"),
-            requireNonNull(requireNonNull(metanode, "metanode").getSubWorkflow(), "metanode.subWorkflow"));
+        super(requireNonNull(rule, "rule"), requireNonNull(
+            requireNonNull(metanode, "metanode").getSubMigrationWorkflow(), "metanode.subMigrationWorkflow"));
         m_metanode = metanode;
         addNode(metanode);
     }

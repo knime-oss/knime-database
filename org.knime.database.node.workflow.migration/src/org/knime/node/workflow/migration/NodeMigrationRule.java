@@ -309,7 +309,7 @@ public abstract class NodeMigrationRule {
      */
     protected final SubWorkflowBuilder getSubWorkflowBuilder(final MigrationNode migrationNode) {
         ensureModificationPermission();
-        if (!requireNonNull(migrationNode, "node").isNew() || !migrationNode.isNewMetanode()
+        if (!requireNonNull(migrationNode, "migrationNode").isNew() || !migrationNode.isNewMetanode()
             || migrationNode.isOriginal() && migrationNode.isOriginalMetanode()) {
             throw new IllegalArgumentException(
                 "Sub-workflow builders are only available for new metanodes. migrationNode: " + migrationNode);
@@ -364,7 +364,7 @@ public abstract class NodeMigrationRule {
      * @throws NullPointerException if {@code node} is {@code null}.
      */
     protected final void saveNewNodeSettings(final MigrationNode migrationNode) throws MigrationException {
-        final NodeSettings settings = m_nodeToSettings.get(requireNonNull(migrationNode, "node"));
+        final NodeSettings settings = m_nodeToSettings.get(requireNonNull(migrationNode, "migrationNode"));
         if (settings == null) {
             throw new IllegalArgumentException(
                 "The settings of node have not been obtained by calling getNewNodeSettings.");
@@ -412,7 +412,7 @@ public abstract class NodeMigrationRule {
     private NodeSettings getNodeSettings(final MigrationNode migrationNode) throws MigrationException {
         ensureModificationPermission();
         final Map<MigrationNode, NodeSettings> nodeToSettings = m_nodeToSettings;
-        NodeSettings settings = nodeToSettings.get(requireNonNull(migrationNode, "node"));
+        NodeSettings settings = nodeToSettings.get(requireNonNull(migrationNode, "migrationNode"));
         if (settings == null) {
             settings = m_workflow.getNewNodeSettings(migrationNode);
             nodeToSettings.put(migrationNode, settings);

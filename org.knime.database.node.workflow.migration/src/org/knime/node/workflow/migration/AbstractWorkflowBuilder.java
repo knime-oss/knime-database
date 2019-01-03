@@ -88,7 +88,7 @@ abstract class AbstractWorkflowBuilder implements WorkflowBuilder {
      * @throws NullPointerException if {@code node} is {@code null}.
      */
     void addNode(final MigrationNode migrationNode) {
-        m_migrationNodes.add(requireNonNull(migrationNode, "node"));
+        m_migrationNodes.add(requireNonNull(migrationNode, "migrationNode"));
     }
 
     /**

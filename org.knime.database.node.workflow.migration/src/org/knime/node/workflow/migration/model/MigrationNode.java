@@ -229,6 +229,8 @@ public class MigrationNode {
 
     private NodeMigrationRule m_migrationRule;
 
+    private final MigrationWorkflow m_migrationWorkflow;
+
     private List<MigrationNodePort> m_newInputPorts;
 
     private boolean m_newMetanode;
@@ -253,26 +255,25 @@ public class MigrationNode {
 
     private State m_state = State.ORIGINAL;
 
-    private Workflow m_subWorkflow;
+    private MigrationWorkflow m_subMigrationWorkflow;
 
     private final MigrationNode m_virtualDestinationNode;
 
     private final MigrationNode m_virtualSourceNode;
 
-    private final Workflow m_workflow;
-
     /**
      * Constructs a {@link MigrationNode}.
      *
-     * @param workflow the container of the node.
+     * @param migrationWorkflow the container of the node.
      * @param id the unique ID of the node within the containing workflow.
      * @param newNode the container of the new node within the workflow.
      * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
      * @throws NullPointerException if {@code workflow} or {@code newNode} is {@code null}.
      */
-    MigrationNode(final Workflow workflow, final int id, final NodeContainer newNode, final boolean virtual) {
+    MigrationNode(final MigrationWorkflow migrationWorkflow, final int id, final NodeContainer newNode,
+        final boolean virtual) {
         m_id = id;
-        m_workflow = requireNonNull(workflow, "workflow");
+        m_migrationWorkflow = requireNonNull(migrationWorkflow, "migrationWorkflow");
         setNewNode(newNode, virtual);
         m_originalInputPorts = emptyList();
         m_originalMetanode = false;
@@ -288,7 +289,7 @@ public class MigrationNode {
     /**
      * Constructs a {@link MigrationNode}.
      *
-     * @param workflow the container of the node.
+     * @param migrationWorkflow the container of the node.
      * @param id the unique ID of the node within the containing workflow.
      * @param originalNode the container of the original node within the workflow.
      * @param inputPortConnections the incoming connections associated with input port indices.
@@ -299,12 +300,12 @@ public class MigrationNode {
      * @throws NullPointerException if {@code workflow}, {@code originalNode}, {@code inputPortConnections}, or
      *             {@code outputPortConnections} is {@code null}.
      */
-    MigrationNode(final Workflow workflow, final int id, final NodeContainer originalNode,
+    MigrationNode(final MigrationWorkflow migrationWorkflow, final int id, final NodeContainer originalNode,
         final Map<Integer, Set<ConnectionContainer>> inputPortConnections,
         final Map<Integer, Set<ConnectionContainer>> outputPortConnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections, final boolean virtual) {
         m_id = id;
-        m_workflow = requireNonNull(workflow, "workflow");
+        m_migrationWorkflow = requireNonNull(migrationWorkflow, "migrationWorkflow");
         m_originalNode = requireNonNull(originalNode, "originalNode");
         WorkflowManager subWorkflowManager =
             originalNode instanceof WorkflowManager ? (WorkflowManager)originalNode : null;
@@ -318,7 +319,7 @@ public class MigrationNode {
         final boolean wrappedMetanode;
         final Set<NodeID> virtualNodeIds;
         if (metanode) {
-            subWorkflowNodePortConnections = Workflow.getNodePortConnections(subWorkflowManager, true);
+            subWorkflowNodePortConnections = MigrationWorkflow.getNodePortConnections(subWorkflowManager, true);
             final NodeID nodeId = originalNode.getID();
             // The direction of these connections is reversed
             // The input ports, usually destinations, are sources.
@@ -333,7 +334,7 @@ public class MigrationNode {
             if (wrappedMetanode) {
                 final SubNodeContainer subNodeContainer = (SubNodeContainer)originalNode;
                 subWorkflowManager = subNodeContainer.getWorkflowManager();
-                subWorkflowNodePortConnections = Workflow.getNodePortConnections(subWorkflowManager, false);
+                subWorkflowNodePortConnections = MigrationWorkflow.getNodePortConnections(subWorkflowManager, false);
                 originalModelMetaconnections = new HashMap<>();
                 virtualNodeIds = new HashSet<>(2);
                 virtualNodeIds.add(subNodeContainer.getVirtualInNodeID());
@@ -377,13 +378,13 @@ public class MigrationNode {
         }
         // Sub workflow
         if (subWorkflowManager == null) {
-            // m_subWorkflow is already null.
+            // m_subMigrationWorkflow is already null.
             m_virtualDestinationNode = null;
             m_virtualSourceNode = null;
         } else {
-            final Workflow subWorkflow = new Workflow(this, subWorkflowManager, subWorkflowNodePortConnections,
-                originalModelMetaconnections, virtualNodeIds);
-            m_subWorkflow = subWorkflow;
+            final MigrationWorkflow subWorkflow = new MigrationWorkflow(this, subWorkflowManager,
+                subWorkflowNodePortConnections, originalModelMetaconnections, virtualNodeIds);
+            m_subMigrationWorkflow = subWorkflow;
             if (wrappedMetanode) {
                 final SubNodeContainer subNodeContainer = (SubNodeContainer)originalNode;
                 m_virtualDestinationNode = subWorkflow.getOriginalNode(subNodeContainer.getVirtualOutNodeID())
@@ -410,7 +411,7 @@ public class MigrationNode {
             return false;
         }
         final MigrationNode other = (MigrationNode)obj;
-        return m_workflow == other.m_workflow && m_id == other.m_id;
+        return m_migrationWorkflow == other.m_migrationWorkflow && m_id == other.m_id;
     }
 
     /**
@@ -441,17 +442,12 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the type of the factory that produced the original node.
+     * Gets the workflow of this node.
      *
-     * @return a {@link Class} object, or {@code null} the node doesn't have a single corresponding factory class.
+     * @return a {@link MigrationWorkflow} object.
      */
-    public Class<?> getOriginalNodeFactoryClass() {
-        ensureOriginal();
-        final NodeContainer originalNode = m_originalNode;
-        if (originalNode instanceof NativeNodeContainer) {
-            return ((NativeNodeContainer)originalNode).getNode().getFactory().getClass();
-        }
-        return null;
+    public MigrationWorkflow getMigrationWorkflow() {
+        return m_migrationWorkflow;
     }
 
     /**
@@ -523,6 +519,20 @@ public class MigrationNode {
     }
 
     /**
+     * Gets the type of the factory that produced the original node.
+     *
+     * @return a {@link Class} object, or {@code null} the node doesn't have a single corresponding factory class.
+     */
+    public Class<?> getOriginalNodeFactoryClass() {
+        ensureOriginal();
+        final NodeContainer originalNode = m_originalNode;
+        if (originalNode instanceof NativeNodeContainer) {
+            return ((NativeNodeContainer)originalNode).getNode().getFactory().getClass();
+        }
+        return null;
+    }
+
+    /**
      * Gets the original node's unique identifier.
      *
      * @return a {@link NodeID} object.
@@ -576,10 +586,10 @@ public class MigrationNode {
     /**
      * Gets the sub-workflow within this node.
      *
-     * @return a {@link Workflow} object or {@code null}.
+     * @return a {@link MigrationWorkflow} object or {@code null}.
      */
-    public Workflow getSubWorkflow() {
-        return m_subWorkflow;
+    public MigrationWorkflow getSubMigrationWorkflow() {
+        return m_subMigrationWorkflow;
     }
 
     /**
@@ -617,16 +627,7 @@ public class MigrationNode {
         if (!m_originalVirtual) {
             throw new UnsupportedOperationException("The node is not a virtual node of a wrapped metanode.");
         }
-        return m_workflow.getMetanode();
-    }
-
-    /**
-     * Gets the workflow of this node.
-     *
-     * @return a {@link Workflow} object.
-     */
-    public Workflow getWorkflow() {
-        return m_workflow;
+        return m_migrationWorkflow.getMetanode();
     }
 
     @Override
@@ -763,7 +764,8 @@ public class MigrationNode {
         appendPortList(buffer, m_originalInputPorts, childIndentSize);
         appendPortList(buffer.append("], original output ports=["), m_originalOutputPorts, childIndentSize);
         return addSpace(buffer.append('\n'), indentSize).append("], sub-workflow=")
-            .append(m_subWorkflow == null ? null : m_subWorkflow.toString(childIndentSize)).append(')').toString();
+            .append(m_subMigrationWorkflow == null ? null : m_subMigrationWorkflow.toString(childIndentSize))
+            .append(')').toString();
     }
 
     /**
@@ -889,7 +891,7 @@ public class MigrationNode {
     void loadNewModelSettings(final NodeSettingsRO settings) throws MigrationException {
         ensureNew();
         try {
-            m_workflow.getManager().loadNodeSettings(m_newNode.getID(), settings);
+            m_migrationWorkflow.getManager().loadNodeSettings(m_newNode.getID(), settings);
         } catch (final InvalidSettingsException settingsException) {
             throw new MigrationException(settingsException);
         }
@@ -952,7 +954,7 @@ public class MigrationNode {
             setState(State.UPDATED_METANODE);
         } else if (wrappedMetanodeUpdate) {
             final SubNodeContainer subNodeContainer = (SubNodeContainer)newNode;
-            final WorkflowManager subWorkflowManager = m_subWorkflow.getManager();
+            final WorkflowManager subWorkflowManager = m_subMigrationWorkflow.getManager();
             m_virtualSourceNode.setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualInNodeID()),
                 true);
             m_virtualDestinationNode
@@ -961,11 +963,11 @@ public class MigrationNode {
         } else if (virtualNodeUpdate) {
             setState(State.UPDATED_VIRTUAL_NODE);
         } else if (newMetanode) {
-            if (m_subWorkflow != null) {
-                throw new IllegalStateException("subWorkflow is not null when the node is not originally a metanode.");
+            if (m_subMigrationWorkflow != null) {
+                throw new IllegalStateException("Sub-workflow is not null when the node is not originally a metanode.");
             }
             final WorkflowManager subWorkflowManager = (WorkflowManager)newNode;
-            m_subWorkflow = new Workflow(this, subWorkflowManager);
+            m_subMigrationWorkflow = new MigrationWorkflow(this, subWorkflowManager);
         }
     }
 

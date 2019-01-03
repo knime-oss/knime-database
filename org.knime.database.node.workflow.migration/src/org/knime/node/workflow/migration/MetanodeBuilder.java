@@ -232,7 +232,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         final MetaPortInfo[] inputMetaportInfo = createMetaportInfo(destinationPorts, "destinationPorts");
         final MetaPortInfo[] outputMetaportInfo = createMetaportInfo(sourcePorts, "sourcePorts");
         final MigrationNode metanode = getMetanode();
-        final AbstractWorkflow workflow = metanode.getWorkflow();
+        final AbstractWorkflow workflow = metanode.getMigrationWorkflow();
         final WorkflowManager workflowManager = workflow.getManager();
         final NodeID metanodeId = metanode.getNewNodeId();
         workflowManager.changeMetaNodeInputPorts(metanodeId, inputMetaportInfo);

@@ -76,7 +76,7 @@ class BuiltWorkflowNode<B extends AbstractWorkflowBuilder> implements BuiltNode 
      * @throws NullPointerException if {@code node} or {@code workflowBuilder} is {@code null}.
      */
     BuiltWorkflowNode(final MigrationNode migrationNode, final B workflowBuilder) {
-        m_migrationNode = requireNonNull(migrationNode, "node");
+        m_migrationNode = requireNonNull(migrationNode, "migrationNode");
         m_workflowBuilder = requireNonNull(workflowBuilder, "workflowBuilder");
     }
 

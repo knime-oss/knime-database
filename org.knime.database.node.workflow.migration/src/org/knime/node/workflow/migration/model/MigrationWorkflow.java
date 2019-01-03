@@ -87,9 +87,9 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
  *
  * @author Noemi Balassa
  */
-public class Workflow extends AbstractWorkflow {
+public class MigrationWorkflow extends AbstractWorkflow {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(Workflow.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationWorkflow.class);
 
     private static final int MAXIMUM_EXPECTED_PORT_COUNT_PER_DIRECTION = 4;
 
@@ -141,17 +141,17 @@ public class Workflow extends AbstractWorkflow {
     private final Set<MigrationNode> m_originalSourceNodes;
 
     /**
-     * Constructs a {@link Workflow}.
+     * Constructs a {@link MigrationWorkflow}.
      *
      * @param workflowManager the container of workflow nodes and connections.
      * @throws NullPointerException if {@code workflowMigrationManager} is {@code null}.
      */
-    public Workflow(final WorkflowManager workflowManager) {
+    public MigrationWorkflow(final WorkflowManager workflowManager) {
         this(workflowManager, getNodePortConnections(workflowManager, false), new HashMap<>(), emptySet());
     }
 
     /**
-     * Constructs a {@link Workflow}.
+     * Constructs a {@link MigrationWorkflow}.
      *
      * @param metanode the (wrapped) metanode that contains the workflow within another workflow.
      * @param workflowManager the container of workflow nodes and connections.
@@ -164,7 +164,7 @@ public class Workflow extends AbstractWorkflow {
      * @throws NullPointerException if {@code metanode}, {@code workflowManager}, {@code nodePortConnections},
      *             {@code originalModelConnections}, or {@code virtualNodeIds} is {@code null}.
      */
-    Workflow(final MigrationNode metanode, final WorkflowManager workflowManager,
+    MigrationWorkflow(final MigrationNode metanode, final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
@@ -174,14 +174,14 @@ public class Workflow extends AbstractWorkflow {
     }
 
     /**
-     * Constructs a {@link Workflow}.
+     * Constructs a {@link MigrationWorkflow}.
      *
      * @param metanode the metanode that contains the workflow within another workflow.
      * @param workflowManager the container of workflow nodes and connections.
      * @throws NullPointerException if {@code metanode} or {@code workflowManager} is {@code null}.
      * @throws IllegalArgumentException if {@code metanode} has not been newly created during migration process.
      */
-    Workflow(final MigrationNode metanode, final WorkflowManager workflowManager) {
+    MigrationWorkflow(final MigrationNode metanode, final WorkflowManager workflowManager) {
         m_metanode = requireNonNull(metanode, "metanode");
         if (!metanode.isNew()) {
             throw new IllegalArgumentException("metanode is not new.");
@@ -208,7 +208,7 @@ public class Workflow extends AbstractWorkflow {
         m_originalSourceNodes = emptySet();
     }
 
-    private Workflow(final WorkflowManager workflowManager,
+    private MigrationWorkflow(final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
@@ -216,7 +216,7 @@ public class Workflow extends AbstractWorkflow {
             nodePortConnections.getSecond(), originalModelConnections, virtualNodeIds);
     }
 
-    private Workflow(final MigrationNode metanode, final WorkflowManager workflowManager,
+    private MigrationWorkflow(final MigrationNode metanode, final WorkflowManager workflowManager,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeInputPortConnections,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeOutputPortConnections,
         final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
@@ -316,7 +316,7 @@ public class Workflow extends AbstractWorkflow {
      * @return an indented string representation of this workflow.
      */
     public String toString(final int indentSize) {
-        final StringBuilder buffer = new StringBuilder("Workflow(nodeCount=").append(m_nodeCount)
+        final StringBuilder buffer = new StringBuilder("MigrationWorkflow(nodeCount=").append(m_nodeCount)
             .append(", cumulativeNodeCount=").append(m_cumulativeNodeCount).append(", nodes=[");
         final Set<MigrationNode> migrationNodes = m_migrationNodes;
         if (!migrationNodes.isEmpty()) {
@@ -356,7 +356,7 @@ public class Workflow extends AbstractWorkflow {
     @Override
     protected void associateOriginalPortWithNew(final MigrationNode migrationNode, final MigrationNodePort originalPort,
         final MigrationNodePort newPort) {
-        requireNonNull(migrationNode, "node").associateOriginalPortWithNew(originalPort, newPort);
+        requireNonNull(migrationNode, "migrationNode").associateOriginalPortWithNew(originalPort, newPort);
     }
 
     @Override
@@ -377,18 +377,18 @@ public class Workflow extends AbstractWorkflow {
 
     @Override
     protected NodeSettings getNewNodeSettings(final MigrationNode migrationNode) throws MigrationException {
-        return requireNonNull(migrationNode, "node").getNewNodeSettings();
+        return requireNonNull(migrationNode, "migrationNode").getNewNodeSettings();
     }
 
     @Override
     protected NodeContainer getOriginalNodeContainer(final MigrationNode migrationNode) {
-        return requireNonNull(migrationNode, "node").getOriginalNodeContainer();
+        return requireNonNull(migrationNode, "migrationNode").getOriginalNodeContainer();
     }
 
     @Override
     protected void saveNewNodeSettings(final MigrationNode migrationNode, final NodeSettings settings)
         throws MigrationException {
-        requireNonNull(migrationNode, "node").loadNewModelSettings(settings);
+        requireNonNull(migrationNode, "migrationNode").loadNewModelSettings(settings);
     }
 
     @Override
@@ -398,23 +398,23 @@ public class Workflow extends AbstractWorkflow {
 
     @Override
     protected void setNewNode(final MigrationNode migrationNode, final NodeContainer newNode, final boolean virtual) {
-        requireNonNull(migrationNode, "node").setNewNode(newNode, virtual);
+        requireNonNull(migrationNode, "migrationNode").setNewNode(newNode, virtual);
     }
 
     @Override
     protected void setNodeMatchResult(final MigrationNode migrationNode, final NodeMigrationRule migrationRule,
         final NodeMatchResult matchResult) {
-        requireNonNull(migrationNode, "node").setMatchResult(migrationRule, matchResult);
+        requireNonNull(migrationNode, "migrationNode").setMatchResult(migrationRule, matchResult);
     }
 
     @Override
     protected void setNodeState(final MigrationNode migrationNode, final MigrationNode.State state) {
-        requireNonNull(migrationNode, "node").setState(state);
+        requireNonNull(migrationNode, "migrationNode").setState(state);
     }
 
     @Override
     protected void updateNewPorts(final MigrationNode migrationNode) {
-        requireNonNull(migrationNode, "node").updateNewPorts();
+        requireNonNull(migrationNode, "migrationNode").updateNewPorts();
     }
 
     /**
@@ -445,7 +445,7 @@ public class Workflow extends AbstractWorkflow {
                 }
                 m_cumulativeNodeCount = cumulativeNodeCount + 1;
             } else {
-                cumulativeNodeCount = metanode.getWorkflow().getAndIncrementNodeCount(false);
+                cumulativeNodeCount = metanode.getMigrationWorkflow().getAndIncrementNodeCount(false);
                 ++m_cumulativeNodeCount;
             }
             if (incrementOwn) {

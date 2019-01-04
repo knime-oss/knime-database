@@ -62,7 +62,7 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.MigrationNodePort;
-import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
+import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
 
 /**
  * Workflow node migration rule.
@@ -74,10 +74,10 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * <li>Specify the action to be performed on the node<sup>1</sup>. This is to be done by the
  * {@link #match(MigrationNode)} method.</li>
  * <li>Provide the classes of the factories of any new nodes created as a result of replacement actions. This is done by
- * the {@link #getReplacementNodeFactoryClass(MigrationNode, NodeMatchResult)} method.</li>
+ * the {@link #getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)} method.</li>
  * <li>If ports removed during migration have known counterparts on the replacement node<sup>1</sup>, declare those
- * correspondences between them. This is done in the {@link #migrate(NodeMatchResult)} or
- * {@link #migrate(MigrationNode, NodeMatchResult)} method by calling
+ * correspondences between them. This is done in the {@link #migrate(MigrationNodeMatchResult)} or
+ * {@link #migrate(MigrationNode, MigrationNodeMatchResult)} method by calling
  * {@link #associateOriginalPortWithNew(MigrationNodePort, MigrationNodePort)}. It is possible to associate multiple
  * original ports with a single new port, but not the other way.</li>
  * <li>Using the original settings of one or more nodes, try setting up the new node<sup>1</sup> to contribute to
@@ -90,10 +90,10 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * <strong>Notes:</strong>
  * </p>
  * <p>
- * The {@link NodeMatchResult} object returned by the {@link #match(MigrationNode)} method is given to the other methods
- * called on the same rule instance. For this reason implementations of that interface may carry additional information
- * needed by the rule implementation and may even be mutable. However the result of the
- * {@link NodeMatchResult#getNodeActions()} method is expected not to change.
+ * The {@link MigrationNodeMatchResult} object returned by the {@link #match(MigrationNode)} method is given to the
+ * other methods called on the same rule instance. For this reason implementations of that interface may carry
+ * additional information needed by the rule implementation and may even be mutable. However the result of the
+ * {@link MigrationNodeMatchResult#getNodeActions()} method is expected not to change.
  * </p>
  * <p>
  * <strong>Examples:</strong>
@@ -104,9 +104,9 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  *
  * <pre>
  * {@literal @}Override
- * protected void migrate(final MigrationNode node, final NodeMatchResult matchResult) {
- *      final MigrationNodePort oldVariableInport = node.getOriginalInputPorts().get(0);
- *      final MigrationNodePort newVariableInport = node.getNewInputPorts().get(0);
+ * protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult) {
+ *      final MigrationNodePort oldVariableInport = migrationNode.getOriginalInputPorts().get(0);
+ *      final MigrationNodePort newVariableInport = migrationNode.getNewInputPorts().get(0);
  *      associateOriginalPortWithNew(oldVariableInport, newVariableInport);
  *      ...
  * }
@@ -121,12 +121,12 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  * }
  *
  * {@literal @}Override
- * protected void migrate(final MigrationNode node, final NodeMatchResult matchResult) {
+ * protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult) {
  *      final MigrationNode otherNode;
  *      // Nodes are migrated in the order they can be executed. Only earlier nodes have been migrated.
- *      for (final NodeConnection connection : node.getOriginalInputPorts().get(1).getConnections()) {
+ *      for (final MigrationNodeConnection connection : migrationNode.getOriginalInputPorts().get(1).getConnections()) {
  *          ...
- *          otherNode = connection.getSourcePort().getNode();
+ *          otherNode = connection.getSourcePort().getMigrationNode();
  *          break;
  *      }
  *      final NodeSettingsWO otherNodeSettings = getNewNodeSettings(otherNode);
@@ -143,9 +143,9 @@ import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
  *          // Otherwise the settings of otherNode won't be saved.
  *          saveNewNodeSettings(otherNode);
  *      }
- *      ....saveSettingsTo(getNewNodeSettings(node));
+ *      ....saveSettingsTo(getNewNodeSettings(migrationNode));
  *      // If the DO_NOT_SAVE_NEW_NODE_SETTINGS option is not specified, there is no need for this call.
- *      saveNewNodeSettings(node);
+ *      saveNewNodeSettings(migrationNode);
  * }
  * </pre>
  *
@@ -195,11 +195,11 @@ public abstract class NodeMigrationRule {
         return (NodeSettings)parent.addNodeSettings(key);
     }
 
-    private AbstractWorkflow m_workflow;
+    private AbstractMigrationWorkflow m_workflow;
 
     private Map<MigrationNode, NodeSettings> m_nodeToSettings;
 
-    private Map<MigrationNode, SubWorkflowBuilder> m_nodeToSubWorkflowBuilder;
+    private Map<MigrationNode, MigrationSubWorkflowBuilder> m_nodeToSubWorkflowBuilder;
 
     private final Set<BehaviorOption> m_behaviorOptions;
 
@@ -237,13 +237,13 @@ public abstract class NodeMigrationRule {
      *             </ul>
      * @throws NullPointerException if {@code originalPort} or {@code newPort} is {@code null}.
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
-     * @see #migrate(NodeMatchResult)
-     * @see #migrate(MigrationNode, NodeMatchResult)
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
      */
     protected void associateOriginalPortWithNew(final MigrationNodePort originalPort, final MigrationNodePort newPort) {
         ensureModificationPermission();
-        m_workflow.associateOriginalPortWithNew(requireNonNull(originalPort, "originalPort").getNode(), originalPort,
-            newPort);
+        m_workflow.associateOriginalPortWithNew(requireNonNull(originalPort, "originalPort").getMigrationNode(),
+            originalPort, newPort);
     }
 
     /**
@@ -252,11 +252,11 @@ public abstract class NodeMigrationRule {
      * @param migrationNode the node whose new settings to get.
      * @return a {@link NodeSettingsWO} object.
      * @throws MigrationException if an error occurs during the operation.
-     * @throws NullPointerException if {@code node} is {@code null}.
-     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or {@code node}
-     *             does not have a new container within the workflow.
-     * @see #migrate(NodeMatchResult)
-     * @see #migrate(MigrationNode, NodeMatchResult)
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or
+     *             {@code migrationNode} does not have a new container within the workflow.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
      * @see MigrationNode#isNew()
      */
     protected final NodeSettingsWO getNewNodeModelSettings(final MigrationNode migrationNode)
@@ -270,11 +270,11 @@ public abstract class NodeMigrationRule {
      * @param migrationNode the node whose new settings to get.
      * @return a {@link NodeSettingsWO} object.
      * @throws MigrationException if an error occurs during the operation.
-     * @throws NullPointerException if {@code node} is {@code null}.
-     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or {@code node}
-     *             does not have a new container within the workflow.
-     * @see #migrate(NodeMatchResult)
-     * @see #migrate(MigrationNode, NodeMatchResult)
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or
+     *             {@code migrationNode} does not have a new container within the workflow.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
      * @see MigrationNode#isNew()
      */
     protected final NodeSettingsWO getNewNodeVariableSettings(final MigrationNode migrationNode)
@@ -290,34 +290,34 @@ public abstract class NodeMigrationRule {
      * @return a {@link NodeFactory} object.
      */
     protected abstract Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(MigrationNode migrationNode,
-        NodeMatchResult matchResult);
+        MigrationNodeMatchResult matchResult);
 
     /**
      * Gets a sub-workflow builder for a node.
      *
      * @param migrationNode the node for which to get a sub-workflow builder. Only <em>new</em> metanodes are supported.
-     * @return a {@link SubWorkflowBuilder} object.
-     * @throws NullPointerException if {@code node} is {@code null}.
-     * @throws IllegalArgumentException if {@code node} is not a {@linkplain MigrationNode#isNewMetanode() new metanode}
-     *             that {@linkplain MigrationNode#isOriginal() has not existed since the start of the migration
-     *             process}.
+     * @return a {@link MigrationSubWorkflowBuilder} object.
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws IllegalArgumentException if {@code migrationNode} is not a {@linkplain MigrationNode#isNewMetanode() new
+     *             metanode} that {@linkplain MigrationNode#isOriginal() has not existed since the start of the
+     *             migration process}.
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
-     * @see #migrate(NodeMatchResult)
-     * @see #migrate(MigrationNode, NodeMatchResult)
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
      * @see MigrationNode#isNew()
      * @see MigrationNode#isOriginal()
      */
-    protected final SubWorkflowBuilder getSubWorkflowBuilder(final MigrationNode migrationNode) {
+    protected final MigrationSubWorkflowBuilder getSubWorkflowBuilder(final MigrationNode migrationNode) {
         ensureModificationPermission();
         if (!requireNonNull(migrationNode, "migrationNode").isNew() || !migrationNode.isNewMetanode()
             || migrationNode.isOriginal() && migrationNode.isOriginalMetanode()) {
             throw new IllegalArgumentException(
                 "Sub-workflow builders are only available for new metanodes. migrationNode: " + migrationNode);
         }
-        final Map<MigrationNode, SubWorkflowBuilder> nodeToSubWorkflowBuilder = m_nodeToSubWorkflowBuilder;
-        SubWorkflowBuilder builder = nodeToSubWorkflowBuilder.get(migrationNode);
+        final Map<MigrationNode, MigrationSubWorkflowBuilder> nodeToSubWorkflowBuilder = m_nodeToSubWorkflowBuilder;
+        MigrationSubWorkflowBuilder builder = nodeToSubWorkflowBuilder.get(migrationNode);
         if (builder == null) {
-            builder = new MetanodeBuilder(this, migrationNode);
+            builder = new MigrationMetanodeBuilder(this, migrationNode);
             nodeToSubWorkflowBuilder.put(migrationNode, builder);
         }
         return builder;
@@ -327,9 +327,9 @@ public abstract class NodeMigrationRule {
      * Matches a node against this rule.
      *
      * @param migrationNode the node to match.
-     * @return a {@link NodeMatchResult} object describing the result of the operation.
+     * @return a {@link MigrationNodeMatchResult} object describing the result of the operation.
      */
-    protected abstract NodeMatchResult match(MigrationNode migrationNode);
+    protected abstract MigrationNodeMatchResult match(MigrationNode migrationNode);
 
     /**
      * Performs the migration of all the nodes this rule has successfully matched.
@@ -337,7 +337,7 @@ public abstract class NodeMigrationRule {
      * @param matchResult the result of the earlier {@link #match(MigrationNode)} call on this rule.
      * @throws MigrationException if an error occurs during the operation.
      */
-    protected void migrate(final NodeMatchResult matchResult) throws MigrationException {
+    protected void migrate(final MigrationNodeMatchResult matchResult) throws MigrationException {
         for (final MigrationNode migrationNode : matchResult.getNodeActions().keySet()) {
             migrate(migrationNode, matchResult);
         }
@@ -350,18 +350,19 @@ public abstract class NodeMigrationRule {
      * @param matchResult the result of the earlier {@link #match(MigrationNode)} call on this rule.
      * @throws MigrationException if an error occurs during the operation.
      */
-    protected abstract void migrate(MigrationNode migrationNode, NodeMatchResult matchResult) throws MigrationException;
+    protected abstract void migrate(MigrationNode migrationNode, MigrationNodeMatchResult matchResult)
+        throws MigrationException;
 
     /**
      * Saves the settings of a new node. Usable only with nodes whose settings were obtained via
      * {@link #getNewNodeModelSettings(MigrationNode)} or {@link #getNewNodeVariableSettings(MigrationNode)}.
      *
      * @param migrationNode the node whose new settings to save.
-     * @throws IllegalArgumentException if the settings of {@code node} have not been obtained through
+     * @throws IllegalArgumentException if the settings of {@code migrationNode} have not been obtained through
      *             {@link #getNewNodeModelSettings(MigrationNode)} or {@link #getNewNodeVariableSettings(MigrationNode)}
      *             before the call.
      * @throws MigrationException if an error occurs during the operation.
-     * @throws NullPointerException if {@code node} is {@code null}.
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
      */
     protected final void saveNewNodeSettings(final MigrationNode migrationNode) throws MigrationException {
         final NodeSettings settings = m_nodeToSettings.get(requireNonNull(migrationNode, "migrationNode"));
@@ -390,7 +391,8 @@ public abstract class NodeMigrationRule {
      * @param workflow the workflow to use for modifications.
      * @throws MigrationException if an error occurs during the operation.
      */
-    void migrate(final NodeMatchResult matchResult, final AbstractWorkflow workflow) throws MigrationException {
+    void migrate(final MigrationNodeMatchResult matchResult, final AbstractMigrationWorkflow workflow)
+        throws MigrationException {
         m_workflow = requireNonNull(workflow, "workflow");
         try {
             final Map<MigrationNode, NodeSettings> nodeToSettings = new HashMap<>();

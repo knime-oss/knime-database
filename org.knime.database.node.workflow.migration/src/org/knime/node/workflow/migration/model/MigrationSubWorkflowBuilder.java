@@ -60,10 +60,10 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
  *
  * @author Noemi Balassa
  */
-public interface SubWorkflowBuilder extends WorkflowBuilder {
+public interface MigrationSubWorkflowBuilder extends MigrationWorkflowBuilder {
 
     @Override
-    BuiltSubNode addNode(Class<? extends NodeFactory<?>> factoryClass, int x, int y) throws MigrationException;
+    BuiltMigrationSubNode addNode(Class<? extends NodeFactory<?>> factoryClass, int x, int y) throws MigrationException;
 
     /**
      * {@inheritDoc}
@@ -72,7 +72,7 @@ public interface SubWorkflowBuilder extends WorkflowBuilder {
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    SubWorkflowBuilder connect(int sourceNodeIndex, int sourcePortIndex, int destinationNodeIndex,
+    MigrationSubWorkflowBuilder connect(int sourceNodeIndex, int sourcePortIndex, int destinationNodeIndex,
         int destinationPortIndex) throws MigrationException;
 
     /**
@@ -83,7 +83,7 @@ public interface SubWorkflowBuilder extends WorkflowBuilder {
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    SubWorkflowBuilder connect(MigrationNodePort sourcePort, MigrationNodePort destinationPort)
+    MigrationSubWorkflowBuilder connect(MigrationNodePort sourcePort, MigrationNodePort destinationPort)
         throws MigrationException;
 
     /**
@@ -102,7 +102,7 @@ public interface SubWorkflowBuilder extends WorkflowBuilder {
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods of
      *             {@link NodeMigrationRule}.
      */
-    SubWorkflowBuilder setIndexedMetaports(List<IndexPair> destinationPortIndexPairs,
+    MigrationSubWorkflowBuilder setIndexedMetaports(List<IndexPair> destinationPortIndexPairs,
         List<IndexPair> sourcePortIndexPairs) throws MigrationException;
 
     /**
@@ -120,7 +120,7 @@ public interface SubWorkflowBuilder extends WorkflowBuilder {
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods of
      *             {@link NodeMigrationRule}.
      */
-    SubWorkflowBuilder setMetaports(List<MigrationNodePort> destinationPorts, List<MigrationNodePort> sourcePorts)
-        throws MigrationException;
+    MigrationSubWorkflowBuilder setMetaports(List<MigrationNodePort> destinationPorts,
+        List<MigrationNodePort> sourcePorts) throws MigrationException;
 
 }

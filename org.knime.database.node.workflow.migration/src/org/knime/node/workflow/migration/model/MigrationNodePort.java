@@ -72,11 +72,11 @@ import org.knime.core.node.workflow.NodePort;
  */
 public class MigrationNodePort {
 
-    private static void appendConnectionList(final StringBuilder buffer, final Set<NodeConnection> connections,
+    private static void appendConnectionList(final StringBuilder buffer, final Set<MigrationNodeConnection> connections,
         final int indentSize) {
         if (!connections.isEmpty()) {
             boolean separate = false;
-            for (final NodeConnection connection : connections) {
+            for (final MigrationNodeConnection connection : connections) {
                 if (separate) {
                     buffer.append(',');
                 } else {
@@ -87,21 +87,21 @@ public class MigrationNodePort {
         }
     }
 
-    private final Set<NodeConnection> m_connections;
+    private final Set<MigrationNodeConnection> m_connections;
 
     private final String m_id;
 
     private final boolean m_input;
 
-    private final Set<NodeConnection> m_metaconnections;
+    private final Set<MigrationNodeConnection> m_metaconnections;
 
     private final MigrationNode m_migrationNode;
 
     private final NodePort m_port;
 
-    private final Set<NodeConnection> m_unmodifiableConnections;
+    private final Set<MigrationNodeConnection> m_unmodifiableConnections;
 
-    private final Set<NodeConnection> m_unmodifiableMetaconnections;
+    private final Set<MigrationNodeConnection> m_unmodifiableMetaconnections;
 
     /**
      * Constructs a {@link MigrationNodePort} without connections.
@@ -109,7 +109,7 @@ public class MigrationNodePort {
      * @param migrationNode the node whose port is constructed.
      * @param input whether the port is an input port ({@code true}) or an output port ({@code false}).
      * @param port the corresponding port implementation on the node container.
-     * @throws NullPointerException if {@code node} or {@code port} is {@code null}.
+     * @throws NullPointerException if {@code migrationNode} or {@code port} is {@code null}.
      */
     MigrationNodePort(final MigrationNode migrationNode, final boolean input, final NodePort port) {
         this(migrationNode, input, port, emptySet(), emptySet(), emptyMap(), emptyMap());
@@ -129,14 +129,14 @@ public class MigrationNodePort {
      *            unique identifiers.
      * @param originalModelMetaconnections the metanode connections within the contained workflow, associated with their
      *            original unique identifiers.
-     * @throws NullPointerException if {@code node}, {@code port}, {@code connections}, {@code metaconnections},
-     *             {@code originalModelConnections}, or {@code originalModelMetaonnections} is {@code null}.
+     * @throws NullPointerException if {@code migrationNode}, {@code port}, {@code connections},
+     *             {@code metaconnections}, {@code originalModelConnections}, or {@code originalModelMetaonnections} is
+     *             {@code null}.
      */
-    MigrationNodePort(final MigrationNode migrationNode, final boolean input,
-        final NodePort port, final Set<ConnectionContainer> connections,
-        final Set<ConnectionContainer> metaconnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections,
-        final Map<ConnectionID, NodeConnection> originalModelMetaconnections) {
+    MigrationNodePort(final MigrationNode migrationNode, final boolean input, final NodePort port,
+        final Set<ConnectionContainer> connections, final Set<ConnectionContainer> metaconnections,
+        final Map<ConnectionID, MigrationNodeConnection> originalModelConnections,
+        final Map<ConnectionID, MigrationNodeConnection> originalModelMetaconnections) {
         m_migrationNode = requireNonNull(migrationNode, "migrationNode");
         m_port = requireNonNull(port, "port");
         if (input) {
@@ -150,29 +150,29 @@ public class MigrationNodePort {
             m_connections = emptySet();
             m_unmodifiableConnections = emptySet();
         } else {
-            final Set<NodeConnection> nodeConnections = new HashSet<>(connections.size());
+            final Set<MigrationNodeConnection> migrationNodeConnections = new HashSet<>(connections.size());
             for (final ConnectionContainer connection : connections) {
-                final NodeConnection nodeConnection =
-                    originalModelConnections.computeIfAbsent(connection.getID(), id -> new NodeConnection(connection));
+                final MigrationNodeConnection migrationNodeConnection = originalModelConnections
+                    .computeIfAbsent(connection.getID(), id -> new MigrationNodeConnection(connection));
                 if (input) {
-                    nodeConnection.setDestinationPort(this);
+                    migrationNodeConnection.setDestinationPort(this);
                 } else {
-                    nodeConnection.setSourcePort(this);
+                    migrationNodeConnection.setSourcePort(this);
                 }
-                nodeConnections.add(nodeConnection);
+                migrationNodeConnections.add(migrationNodeConnection);
             }
-            m_connections = nodeConnections;
-            m_unmodifiableConnections = unmodifiableSet(nodeConnections);
+            m_connections = migrationNodeConnections;
+            m_unmodifiableConnections = unmodifiableSet(migrationNodeConnections);
         }
         // Metanode-only connections
         if (requireNonNull(metaconnections, "metaconnections").isEmpty()) {
             m_metaconnections = emptySet();
             m_unmodifiableMetaconnections = emptySet();
         } else {
-            final Set<NodeConnection> metanodeConnections = new HashSet<>(metaconnections.size());
+            final Set<MigrationNodeConnection> metanodeConnections = new HashSet<>(metaconnections.size());
             for (final ConnectionContainer connection : metaconnections) {
-                final NodeConnection metanodeConnection = originalModelMetaconnections
-                    .computeIfAbsent(connection.getID(), id -> new NodeConnection(connection));
+                final MigrationNodeConnection metanodeConnection = originalModelMetaconnections
+                    .computeIfAbsent(connection.getID(), id -> new MigrationNodeConnection(connection));
                 if (input) {
                     metanodeConnection.setSourcePort(this);
                 } else {
@@ -200,9 +200,9 @@ public class MigrationNodePort {
     /**
      * Gets the connections between this port and others.
      *
-     * @return a set of {@link NodeConnection} objects.
+     * @return a set of {@link MigrationNodeConnection} objects.
      */
-    public Set<NodeConnection> getConnections() {
+    public Set<MigrationNodeConnection> getConnections() {
         return m_unmodifiableConnections;
     }
 
@@ -228,9 +228,9 @@ public class MigrationNodePort {
      * Gets the connections between this port on a metanode boundary and either nodes within the boundary or other ports
      * on the same metanode boundary.
      *
-     * @return a set of {@link NodeConnection} objects.
+     * @return a set of {@link MigrationNodeConnection} objects.
      */
-    public Set<NodeConnection> getMetaconnections() {
+    public Set<MigrationNodeConnection> getMetaconnections() {
         return m_unmodifiableMetaconnections;
     }
 
@@ -239,7 +239,7 @@ public class MigrationNodePort {
      *
      * @return a {@link MigrationNode} object.
      */
-    public MigrationNode getNode() {
+    public MigrationNode getMigrationNode() {
         return m_migrationNode;
     }
 
@@ -263,8 +263,8 @@ public class MigrationNodePort {
      * @return {@code true} iff this port has at least one connection that has not (yet) been permanently removed.
      */
     public boolean isConnected() {
-        for (final NodeConnection connection : m_connections) {
-            if (connection.getState() != NodeConnection.State.REMOVED) {
+        for (final MigrationNodeConnection connection : m_connections) {
+            if (connection.getState() != MigrationNodeConnection.State.REMOVED) {
                 return true;
             }
         }

@@ -58,7 +58,7 @@ import org.knime.core.node.workflow.ConnectionContainer.ConnectionType;
  *
  * @author Noemi Balassa
  */
-public class NodeConnection {
+public class MigrationNodeConnection {
 
     /**
      * The possible states of a connection in a workflow migration model.
@@ -134,17 +134,17 @@ public class NodeConnection {
     private State m_state = State.ORIGINAL;
 
     /**
-     * Constructs a {@link NodeConnection}.
+     * Constructs a {@link MigrationNodeConnection}.
      *
      * @param connection the container of the connection within the workflow.
      * @throws NullPointerException if {@code connection} is {@code null}.
      */
-    NodeConnection(final ConnectionContainer connection) {
+    MigrationNodeConnection(final ConnectionContainer connection) {
         m_connection = requireNonNull(connection, "connection");
     }
 
     /**
-     * Constructs a {@link NodeConnection}.
+     * Constructs a {@link MigrationNodeConnection}.
      *
      * @param connection the container of the connection within the workflow.
      * @param sourcePort the source port.
@@ -152,7 +152,7 @@ public class NodeConnection {
      * @throws NullPointerException if {@code connection}, {@code sourcePort}, or {@code destinationPort} is
      *             {@code null}.
      */
-    NodeConnection(final ConnectionContainer connection, final MigrationNodePort sourcePort,
+    MigrationNodeConnection(final ConnectionContainer connection, final MigrationNodePort sourcePort,
         final MigrationNodePort destinationPort) {
         m_connection = requireNonNull(connection, "connection");
         m_sourcePort = requireNonNull(sourcePort, "sourcePort");
@@ -230,8 +230,8 @@ public class NodeConnection {
 
     @Override
     public String toString() {
-        return "NodeConnection(id=" + m_id + ", state=" + m_state + ", container=" + m_connection + ", metaconnection="
-            + isMetaconnection() + ')';
+        return "MigrationNodeConnection(id=" + m_id + ", state=" + m_state + ", container=" + m_connection
+            + ", metaconnection=" + isMetaconnection() + ')';
     }
 
     /**

@@ -61,18 +61,18 @@ import org.knime.core.node.workflow.ConnectionContainer.ConnectionType;
 import org.knime.core.node.workflow.NodeID;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
+import org.knime.node.workflow.migration.model.MigrationNodeConnection;
 import org.knime.node.workflow.migration.model.MigrationNodePort;
-import org.knime.node.workflow.migration.model.NodeConnection;
-import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
+import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
 
 /**
- * A {@link SubWorkflowBuilder} implementation that can build a workflow within a metanode.
+ * A {@link MigrationSubWorkflowBuilder} implementation that can build a workflow within a metanode.
  *
  * @author Noemi Balassa
  */
-class MetanodeBuilder extends AbstractSubWorkflowBuilder {
+class MigrationMetanodeBuilder extends AbstractMigrationSubWorkflowBuilder {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(MetanodeBuilder.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationMetanodeBuilder.class);
 
     private static MetaPortInfo[] createMetaportInfo(final List<MigrationNodePort> ports, final String variableName) {
         final MetaPortInfo[] metaportInfo = new MetaPortInfo[requireNonNull(ports, variableName).size()];
@@ -87,7 +87,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
     }
 
     /**
-     * Constructs a {@link MetanodeBuilder}.
+     * Constructs a {@link MigrationMetanodeBuilder}.
      *
      * @param rule the node migration rule creating this builder.
      * @param metanode the metanode whose sub-workflow to build.
@@ -95,7 +95,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws IllegalArgumentException if {@code metanode} is not a metanode newly created during the workflow
      *             migration process.
      */
-    MetanodeBuilder(final NodeMigrationRule rule, final MigrationNode metanode) {
+    MigrationMetanodeBuilder(final NodeMigrationRule rule, final MigrationNode metanode) {
         super(rule, metanode);
         if (!metanode.isNew() || !metanode.isNewMetanode()) {
             throw new IllegalArgumentException("metanode is not a new metanode.");
@@ -108,8 +108,8 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws IllegalArgumentException {@inheritDoc}
      */
     @Override
-    public MetanodeBuilder connect(final int sourceNodeIndex, final int sourcePortIndex, final int destinationNodeIndex,
-        final int destinationPortIndex) throws MigrationException {
+    public MigrationMetanodeBuilder connect(final int sourceNodeIndex, final int sourcePortIndex,
+        final int destinationNodeIndex, final int destinationPortIndex) throws MigrationException {
         ensureModificationPermission();
         final MigrationNode metanode = getMetanode();
         final MigrationNode sourceNode = getNode(sourceNodeIndex);
@@ -142,16 +142,16 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws IllegalArgumentException {@inheritDoc}
      */
     @Override
-    public MetanodeBuilder connect(final MigrationNodePort sourcePort, final MigrationNodePort destinationPort)
+    public MigrationMetanodeBuilder connect(final MigrationNodePort sourcePort, final MigrationNodePort destinationPort)
         throws MigrationException {
         ensureModificationPermission();
         requireNonNull(sourcePort, "sourcePort");
         requireNonNull(destinationPort, "destinationPort");
-        final AbstractWorkflow workflow = getWorkflow();
-        final WorkflowManager workflowManager = workflow.getManager();
+        final AbstractMigrationWorkflow workflow = getMigrationWorkflow();
+        final WorkflowManager workflowManager = workflow.getWorkflowManager();
         final MigrationNode metanode = getMetanode();
-        final MigrationNode sourceNode = sourcePort.getNode();
-        final MigrationNode destinationNode = destinationPort.getNode();
+        final MigrationNode sourceNode = sourcePort.getMigrationNode();
+        final MigrationNode destinationNode = destinationPort.getMigrationNode();
         final ConnectionType connectionType = sourceNode == metanode // Forced line break.
             ? destinationNode == metanode ? ConnectionType.WFMTHROUGH : ConnectionType.WFMIN
             : destinationNode == metanode ? ConnectionType.WFMOUT : ConnectionType.STD;
@@ -177,7 +177,8 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
         } catch (Error | RuntimeException error) {
             throw new MigrationException(error);
         }
-        final NodeConnection connection = workflow.createConnection(connectionContainer, sourcePort, destinationPort);
+        final MigrationNodeConnection connection =
+            workflow.createConnection(connectionContainer, sourcePort, destinationPort);
         LOGGER.debugWithFormat("A new connection has been created: %s", connection);
         return this;
     }
@@ -190,7 +191,7 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    public SubWorkflowBuilder setIndexedMetaports(final List<IndexPair> destinationPortIndexPairs,
+    public MigrationSubWorkflowBuilder setIndexedMetaports(final List<IndexPair> destinationPortIndexPairs,
         final List<IndexPair> sourcePortIndexPairs) throws MigrationException {
         ensureModificationPermission();
         ensureMetaportConfigurationNotDone();
@@ -225,15 +226,15 @@ class MetanodeBuilder extends AbstractSubWorkflowBuilder {
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    public SubWorkflowBuilder setMetaports(final List<MigrationNodePort> destinationPorts,
+    public MigrationSubWorkflowBuilder setMetaports(final List<MigrationNodePort> destinationPorts,
         final List<MigrationNodePort> sourcePorts) throws MigrationException {
         ensureModificationPermission();
         ensureMetaportConfigurationNotDone();
         final MetaPortInfo[] inputMetaportInfo = createMetaportInfo(destinationPorts, "destinationPorts");
         final MetaPortInfo[] outputMetaportInfo = createMetaportInfo(sourcePorts, "sourcePorts");
         final MigrationNode metanode = getMetanode();
-        final AbstractWorkflow workflow = metanode.getMigrationWorkflow();
-        final WorkflowManager workflowManager = workflow.getManager();
+        final AbstractMigrationWorkflow workflow = metanode.getMigrationWorkflow();
+        final WorkflowManager workflowManager = workflow.getWorkflowManager();
         final NodeID metanodeId = metanode.getNewNodeId();
         workflowManager.changeMetaNodeInputPorts(metanodeId, inputMetaportInfo);
         workflowManager.changeMetaNodeOutputPorts(metanodeId, outputMetaportInfo);

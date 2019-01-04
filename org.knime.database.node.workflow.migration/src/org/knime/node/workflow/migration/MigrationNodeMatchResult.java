@@ -59,12 +59,12 @@ import org.knime.node.workflow.migration.model.MigrationNode;
  *
  * @author Noemi Balassa
  */
-public interface NodeMatchResult {
+public interface MigrationNodeMatchResult {
 
     /**
      * Singleton instance with the meaning of <em>no node has been matched</em>.
      */
-    NodeMatchResult NO_MATCH = new NodeMatchResult() {
+    MigrationNodeMatchResult NO_MATCH = new MigrationNodeMatchResult() {
 
         @Override
         public Map<MigrationNode, NodeMigrationAction> getNodeActions() {
@@ -77,13 +77,13 @@ public interface NodeMatchResult {
      * Obtains an instance that reports the specified actions.
      *
      * @param actions a mapping of migration actions associated with the matched nodes.
-     * @return a {@link NodeMatchResult} object.
+     * @return a {@link MigrationNodeMatchResult} object.
      */
-    static NodeMatchResult of(final Map<MigrationNode, NodeMigrationAction> actions) {
+    static MigrationNodeMatchResult of(final Map<MigrationNode, NodeMigrationAction> actions) {
         if (actions == null || actions.isEmpty()) {
             return NO_MATCH;
         }
-        return new NodeMatchResult() {
+        return new MigrationNodeMatchResult() {
             @Override
             public Map<MigrationNode, NodeMigrationAction> getNodeActions() {
                 return actions;

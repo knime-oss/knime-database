@@ -48,14 +48,14 @@
  */
 package org.knime.database.node.utility.tableselector;
 
-import static org.knime.node.workflow.migration.NodeMatchResult.NO_MATCH;
+import static org.knime.node.workflow.migration.MigrationNodeMatchResult.NO_MATCH;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 import org.knime.core.node.NodeFactory;
-import org.knime.node.workflow.migration.NodeMatchResult;
+import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.model.MigrationNode;
@@ -70,24 +70,24 @@ public class DBTableSelectNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
-        final NodeMatchResult matchResult) {
+        final MigrationNodeMatchResult matchResult) {
         return DBTableSelectNodeFactory.class;
     }
 
     @Override
-    protected NodeMatchResult match(final MigrationNode migrationNode) {
+    protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
         final Class<?> factoryClass = migrationNode.getOriginalNodeFactoryClass();
         if (factoryClass != null
             && "org.knime.base.node.io.database.connection.DBTableSelectorNodeFactory".equals(factoryClass.getName())) {
             final Map<MigrationNode, NodeMigrationAction> actions =
                 Collections.singletonMap(migrationNode, NodeMigrationAction.REPLACE);
-            return NodeMatchResult.of(actions);
+            return MigrationNodeMatchResult.of(actions);
         }
         return NO_MATCH;
     }
 
     @Override
-    protected void migrate(final MigrationNode migrationNode, final NodeMatchResult matchResult) {
+    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult) {
         final List<MigrationNodePort> originalInputPorts = migrationNode.getOriginalInputPorts();
         final List<MigrationNodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
         final List<MigrationNodePort> newInputPorts = migrationNode.getNewInputPorts();

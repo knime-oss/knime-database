@@ -51,42 +51,43 @@ package org.knime.node.workflow.migration;
 import static java.util.Objects.requireNonNull;
 
 import org.knime.core.node.NodeFactory;
-import org.knime.node.workflow.migration.model.BuiltSubNode;
+import org.knime.node.workflow.migration.model.BuiltMigrationSubNode;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
+import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
 
 /**
- * Abstract {@link SubWorkflowBuilder} with additional methods that have limited visibility.
+ * Abstract {@link MigrationSubWorkflowBuilder} with additional methods that have limited visibility.
  *
  * @author Noemi Balassa
  */
-abstract class AbstractSubWorkflowBuilder extends AbstractWorkflowBuilder implements SubWorkflowBuilder {
+abstract class AbstractMigrationSubWorkflowBuilder extends AbstractMigrationWorkflowBuilder
+    implements MigrationSubWorkflowBuilder {
 
     private final MigrationNode m_metanode;
 
     private boolean m_metaportConfigurationDone;
 
     /**
-     * Constructs an {@link AbstractSubWorkflowBuilder}.
+     * Constructs an {@link AbstractMigrationSubWorkflowBuilder}.
      *
      * @param rule the node migration rule creating this builder.
      * @param metanode the metanode whose sub-workflow to build.
      * @throws NullPointerException if {@code rule} or {@code metanode} is {@code null}.
      */
-    AbstractSubWorkflowBuilder(final NodeMigrationRule rule, final MigrationNode metanode) {
+    AbstractMigrationSubWorkflowBuilder(final NodeMigrationRule rule, final MigrationNode metanode) {
         super(requireNonNull(rule, "rule"), requireNonNull(
-            requireNonNull(metanode, "metanode").getSubMigrationWorkflow(), "metanode.subMigrationWorkflow"));
+            requireNonNull(metanode, "metanode").getMigrationSubWorkflow(), "metanode.migrationSubWorkflow"));
         m_metanode = metanode;
         addNode(metanode);
     }
 
     @Override
-    public BuiltSubNode addNode(final Class<? extends NodeFactory<?>> factoryClass, final int x, final int y)
+    public BuiltMigrationSubNode addNode(final Class<? extends NodeFactory<?>> factoryClass, final int x, final int y)
         throws MigrationException {
         ensureModificationPermission();
-        final MigrationNode migrationNode = getWorkflow().addNode(factoryClass, x, y);
+        final MigrationNode migrationNode = getMigrationWorkflow().addNode(factoryClass, x, y);
         addNode(migrationNode);
-        return new BuiltSubWorkflowNode<>(migrationNode, this);
+        return new BuiltMigrationSubWorkflowNode<>(migrationNode, this);
     }
 
     /**

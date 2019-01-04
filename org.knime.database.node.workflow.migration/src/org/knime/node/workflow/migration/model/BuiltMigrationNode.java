@@ -46,82 +46,20 @@
  * History
  *   Oct 19, 2018 (Noemi_Balassa): created
  */
-package org.knime.node.workflow.migration;
-
-import static java.util.Objects.requireNonNull;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.WorkflowBuilder;
+package org.knime.node.workflow.migration.model;
 
 /**
- * Abstract {@link WorkflowBuilder} with additional methods that have limited visibility.
+ * A node built by a {@link MigrationWorkflowBuilder}.
  *
  * @author Noemi Balassa
  */
-abstract class AbstractWorkflowBuilder implements WorkflowBuilder {
-
-    private final List<MigrationNode> m_migrationNodes = new ArrayList<>();
-
-    private final NodeMigrationRule m_rule;
-
-    private final AbstractWorkflow m_workflow;
+public interface BuiltMigrationNode extends MigrationWorkflowBuilder {
 
     /**
-     * Constructs an {@link AbstractWorkflowBuilder}.
+     * Gets the node that has been built.
      *
-     * @param rule the node migration rule creating this builder.
-     * @param workflow the workflow to build.
-     * @throws NullPointerException if {@code rule} or {@code workflow} is {@code null}.
-     */
-    AbstractWorkflowBuilder(final NodeMigrationRule rule, final AbstractWorkflow workflow) {
-        m_rule = requireNonNull(rule, "rule");
-        m_workflow = requireNonNull(workflow, "workflow");
-    }
-
-    /**
-     * Adds a node to the list in this builder.
-     *
-     * @param migrationNode the node to add.
-     * @throws NullPointerException if {@code node} is {@code null}.
-     */
-    void addNode(final MigrationNode migrationNode) {
-        m_migrationNodes.add(requireNonNull(migrationNode, "migrationNode"));
-    }
-
-    /**
-     * Ensures that workflow modifications are permitted within the calling methods.
-     *
-     * @throws UnsupportedOperationException if modifications are not permitted.
-     */
-    void ensureModificationPermission() {
-        m_rule.ensureModificationPermission();
-    }
-
-    /**
-     * Gets the node that was added to the list of this builder with the specified index.
-     *
-     * @param index the index (ordinal) of the node within this builder.
      * @return a {@link MigrationNode} object.
-     * @throws IllegalArgumentException if {@code index} is not valid.
      */
-    MigrationNode getNode(final int index) {
-        try {
-            return m_migrationNodes.get(index);
-        } catch (final IndexOutOfBoundsException exception) {
-            throw new IllegalArgumentException("index does not have an associated node: " + index, exception);
-        }
-    }
-
-    /**
-     * Gets the workflow being built.
-     *
-     * @return an {@link AbstractWorkflow} object.
-     */
-    AbstractWorkflow getWorkflow() {
-        return m_workflow;
-    }
+    MigrationNode getMigrationNode();
 
 }

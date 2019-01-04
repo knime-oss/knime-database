@@ -50,7 +50,7 @@ package org.knime.database.node.io.reader;
 
 import static java.util.Arrays.asList;
 import static org.knime.node.workflow.migration.IndexPair.indexPair;
-import static org.knime.node.workflow.migration.NodeMatchResult.NO_MATCH;
+import static org.knime.node.workflow.migration.MigrationNodeMatchResult.NO_MATCH;
 
 import java.util.Collections;
 import java.util.List;
@@ -62,12 +62,12 @@ import org.knime.database.node.connector.generic.DBConnectorNodeFactory;
 import org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory;
 import org.knime.node.workflow.migration.IndexPair;
 import org.knime.node.workflow.migration.MigrationException;
-import org.knime.node.workflow.migration.NodeMatchResult;
+import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.MigrationNodePort;
-import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
+import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
 
 /**
  * Node migration rule for the <em>reader</em> node.
@@ -84,25 +84,25 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
-        final NodeMatchResult matchResult) {
+        final MigrationNodeMatchResult matchResult) {
         return DBReadNodeFactory.class;
     }
 
     @Override
-    protected NodeMatchResult match(final MigrationNode migrationNode) {
+    protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
         final Class<?> factoryClass = migrationNode.getOriginalNodeFactoryClass();
         if (org.knime.base.node.io.database.DBReaderNodeFactory.class.equals(factoryClass)) {
             final Map<MigrationNode, NodeMigrationAction> actions =
                 Collections.singletonMap(migrationNode, NodeMigrationAction.REPLACE_WITH_MANY);
-            return NodeMatchResult.of(actions);
+            return MigrationNodeMatchResult.of(actions);
         }
         return NO_MATCH;
     }
 
     @Override
-    protected void migrate(final MigrationNode migrationNode, final NodeMatchResult matchResult)
+    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
-        final SubWorkflowBuilder builder = getSubWorkflowBuilder(migrationNode);
+        final MigrationSubWorkflowBuilder builder = getSubWorkflowBuilder(migrationNode);
         final AtomicInteger x = new AtomicInteger(HORIZONTAL_START_POSITION);
         final int y = VERTICAL_START_POSITION;
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(1).getConnections().isEmpty();

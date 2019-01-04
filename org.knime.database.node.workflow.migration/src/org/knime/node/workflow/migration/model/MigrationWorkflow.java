@@ -77,9 +77,9 @@ import org.knime.core.node.workflow.NodeID;
 import org.knime.core.node.workflow.NodeUIInformation;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.util.Pair;
-import org.knime.node.workflow.migration.AbstractWorkflow;
+import org.knime.node.workflow.migration.AbstractMigrationWorkflow;
 import org.knime.node.workflow.migration.MigrationException;
-import org.knime.node.workflow.migration.NodeMatchResult;
+import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 
 /**
@@ -87,7 +87,7 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
  *
  * @author Noemi Balassa
  */
-public class MigrationWorkflow extends AbstractWorkflow {
+public class MigrationWorkflow extends AbstractMigrationWorkflow {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationWorkflow.class);
 
@@ -130,11 +130,11 @@ public class MigrationWorkflow extends AbstractWorkflow {
 
     private final MigrationNode m_metanode;
 
+    private final Set<MigrationNode> m_migrationNodes;
+
     private int m_nodeCount;
 
     private final Lock m_nodeCountLock = new ReentrantLock();
-
-    private final Set<MigrationNode> m_migrationNodes;
 
     private final Map<NodeID, MigrationNode> m_originalNodeIdsToNode;
 
@@ -167,7 +167,7 @@ public class MigrationWorkflow extends AbstractWorkflow {
     MigrationWorkflow(final MigrationNode metanode, final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
+        final Map<ConnectionID, MigrationNodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
         this(requireNonNull(metanode, "metanode"), workflowManager,
             requireNonNull(nodePortConnections, "nodePortConnections").getFirst(), nodePortConnections.getSecond(),
             originalModelConnections, virtualNodeIds);
@@ -211,7 +211,7 @@ public class MigrationWorkflow extends AbstractWorkflow {
     private MigrationWorkflow(final WorkflowManager workflowManager,
         final Pair<Map<NodeID, Map<Integer, Set<ConnectionContainer>>>, // Forced line break.
                 Map<NodeID, Map<Integer, Set<ConnectionContainer>>>> nodePortConnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
+        final Map<ConnectionID, MigrationNodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
         this(null, workflowManager, requireNonNull(nodePortConnections, "nodePortConnections").getFirst(),
             nodePortConnections.getSecond(), originalModelConnections, virtualNodeIds);
     }
@@ -219,7 +219,7 @@ public class MigrationWorkflow extends AbstractWorkflow {
     private MigrationWorkflow(final MigrationNode metanode, final WorkflowManager workflowManager,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeInputPortConnections,
         final Map<NodeID, Map<Integer, Set<ConnectionContainer>>> nodeOutputPortConnections,
-        final Map<ConnectionID, NodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
+        final Map<ConnectionID, MigrationNodeConnection> originalModelConnections, final Set<NodeID> virtualNodeIds) {
         m_manager = requireNonNull(workflowManager, "workflowManager");
         m_metanode = metanode;
         final Collection<NodeContainer> originalNodes = workflowManager.getNodeContainers();
@@ -360,19 +360,14 @@ public class MigrationWorkflow extends AbstractWorkflow {
     }
 
     @Override
-    protected NodeConnection createConnection(final ConnectionContainer connection, final MigrationNodePort sourcePort,
-        final MigrationNodePort destinationPort) {
-        return new NodeConnection(connection, sourcePort, destinationPort);
+    protected MigrationNodeConnection createConnection(final ConnectionContainer connection,
+        final MigrationNodePort sourcePort, final MigrationNodePort destinationPort) {
+        return new MigrationNodeConnection(connection, sourcePort, destinationPort);
     }
 
     @Override
-    protected ConnectionContainer getConnectionContainer(final NodeConnection connection) {
+    protected ConnectionContainer getConnectionContainer(final MigrationNodeConnection connection) {
         return requireNonNull(connection, "connection").getConnectionContainer();
-    }
-
-    @Override
-    protected WorkflowManager getManager() {
-        return m_manager;
     }
 
     @Override
@@ -386,13 +381,19 @@ public class MigrationWorkflow extends AbstractWorkflow {
     }
 
     @Override
+    protected WorkflowManager getWorkflowManager() {
+        return m_manager;
+    }
+
+    @Override
     protected void saveNewNodeSettings(final MigrationNode migrationNode, final NodeSettings settings)
         throws MigrationException {
         requireNonNull(migrationNode, "migrationNode").loadNewModelSettings(settings);
     }
 
     @Override
-    protected void setConnectionState(final NodeConnection connection, final NodeConnection.State state) {
+    protected void setConnectionState(final MigrationNodeConnection connection,
+        final MigrationNodeConnection.State state) {
         requireNonNull(connection, "connection").setState(state);
     }
 
@@ -403,7 +404,7 @@ public class MigrationWorkflow extends AbstractWorkflow {
 
     @Override
     protected void setNodeMatchResult(final MigrationNode migrationNode, final NodeMigrationRule migrationRule,
-        final NodeMatchResult matchResult) {
+        final MigrationNodeMatchResult matchResult) {
         requireNonNull(migrationNode, "migrationNode").setMatchResult(migrationRule, matchResult);
     }
 

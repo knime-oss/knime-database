@@ -44,22 +44,14 @@
  * ---------------------------------------------------------------------
  *
  * History
- *   Oct 19, 2018 (Noemi_Balassa): created
+ *   Oct 24, 2018 (Noemi_Balassa): created
  */
 package org.knime.node.workflow.migration.model;
 
 /**
- * A node built by a {@link WorkflowBuilder}.
+ * A node built by a {@link MigrationSubWorkflowBuilder}.
  *
  * @author Noemi Balassa
  */
-public interface BuiltNode extends WorkflowBuilder {
-
-    /**
-     * Gets the node that has been built.
-     *
-     * @return a {@link MigrationNode} object.
-     */
-    MigrationNode getNode();
-
+public interface BuiltMigrationSubNode extends BuiltMigrationNode, MigrationSubWorkflowBuilder {
 }

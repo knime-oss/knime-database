@@ -48,95 +48,96 @@
  */
 package org.knime.node.workflow.migration;
 
-import java.util.List;
+import static java.util.Objects.requireNonNull;
 
 import org.knime.core.node.NodeFactory;
-import org.knime.node.workflow.migration.model.BuiltSubNode;
+import org.knime.node.workflow.migration.model.BuiltMigrationNode;
 import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.MigrationNodePort;
-import org.knime.node.workflow.migration.model.SubWorkflowBuilder;
-import org.knime.node.workflow.migration.model.WorkflowBuilder;
+import org.knime.node.workflow.migration.model.MigrationWorkflowBuilder;
 
 /**
- * A node built by a {@link SubWorkflowBuilder}.
+ * A node built by a {@link MigrationWorkflowBuilder}.
  *
  * @param <B> the type of the workflow builder that built the node.
  * @author Noemi Balassa
  */
-class BuiltSubWorkflowNode<B extends AbstractSubWorkflowBuilder> extends BuiltWorkflowNode<B> implements BuiltSubNode {
+class BuiltMigrationWorkflowNode<B extends AbstractMigrationWorkflowBuilder> implements BuiltMigrationNode {
+
+    private final MigrationNode m_migrationNode;
+
+    private final B m_workflowBuilder;
 
     /**
-     * Constructs a {@link BuiltSubWorkflowNode}.
+     * Constructs a {@link BuiltMigrationWorkflowNode}.
      *
      * @param migrationNode the {@link MigrationNode} that has been created by {@code workflowBuilder}.
-     * @param workflowBuilder the {@link WorkflowBuilder} that created {@code node}.
-     * @throws NullPointerException if {@code node} or {@code workflowBuilder} is {@code null}.
+     * @param workflowBuilder the workflow builder that created {@code migrationNode}.
+     * @throws NullPointerException if {@code migrationNode} or {@code workflowBuilder} is {@code null}.
      */
-    BuiltSubWorkflowNode(final MigrationNode migrationNode, final B workflowBuilder) {
-        super(migrationNode, workflowBuilder);
+    BuiltMigrationWorkflowNode(final MigrationNode migrationNode, final B workflowBuilder) {
+        m_migrationNode = requireNonNull(migrationNode, "migrationNode");
+        m_workflowBuilder = requireNonNull(workflowBuilder, "workflowBuilder");
     }
 
     /**
-     * {@inheritDoc}
+     * Creates a new connection between two ports, located within the workflow of the builder that has built this node.
      *
      * @throws IllegalArgumentException {@inheritDoc}
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    public SubWorkflowBuilder connect(final int sourceNodeIndex, final int sourcePortIndex,
+    public MigrationWorkflowBuilder connect(final int sourceNodeIndex, final int sourcePortIndex,
         final int destinationNodeIndex, final int destinationPortIndex) throws MigrationException {
-        return getWorkflowBuilder().connect(sourceNodeIndex, sourcePortIndex, destinationNodeIndex,
-            destinationPortIndex);
+        return m_workflowBuilder.connect(sourceNodeIndex, sourcePortIndex, destinationNodeIndex, destinationPortIndex);
     }
 
     /**
-     * {@inheritDoc}
+     * Creates a new connection between two ports, located within the workflow of the builder that has built this node.
      *
      * @throws NullPointerException {@inheritDoc}
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    public SubWorkflowBuilder connect(final MigrationNodePort sourcePort, final MigrationNodePort destinationPort)
+    public MigrationWorkflowBuilder connect(final MigrationNodePort sourcePort, final MigrationNodePort destinationPort)
         throws MigrationException {
-        return getWorkflowBuilder().connect(sourcePort, destinationPort);
+        return m_workflowBuilder.connect(sourcePort, destinationPort);
     }
 
     /**
-     * {@inheritDoc}
+     * Creates a new node at the given coordinates, located within the workflow of the builder that has built this node,
+     * snapped to the grid.
      *
      * @throws NullPointerException {@inheritDoc}
      * @throws UnsupportedOperationException {@inheritDoc}
      */
     @Override
-    public BuiltSubNode addNode(final Class<? extends NodeFactory<?>> factory, final int x, final int y)
+    public BuiltMigrationNode addNode(final Class<? extends NodeFactory<?>> factory, final int x, final int y)
         throws MigrationException {
-        return getWorkflowBuilder().addNode(factory, x, y);
+        return m_workflowBuilder.addNode(factory, x, y);
+    }
+
+    @Override
+    public MigrationNode getMigrationNode() {
+        return m_migrationNode;
     }
 
     /**
-     * {@inheritDoc}
+     * Ensures that workflow modifications are permitted within the calling methods.
      *
-     * @throws NullPointerException {@inheritDoc}
-     * @throws IllegalArgumentException {@inheritDoc}
-     * @throws UnsupportedOperationException {@inheritDoc}
+     * @throws UnsupportedOperationException if modifications are not permitted.
      */
-    @Override
-    public SubWorkflowBuilder setIndexedMetaports(final List<IndexPair> destinationPortIndexPairs,
-        final List<IndexPair> sourcePortIndexPairs) throws MigrationException {
-        return getWorkflowBuilder().setIndexedMetaports(destinationPortIndexPairs, sourcePortIndexPairs);
+    protected void ensureModificationPermission() {
+        m_workflowBuilder.ensureModificationPermission();
     }
 
     /**
-     * {@inheritDoc}
+     * Gets the workflow builder of the node.
      *
-     * @throws NullPointerException {@inheritDoc}
-     * @throws IllegalArgumentException {@inheritDoc}
-     * @throws UnsupportedOperationException {@inheritDoc}
+     * @return an {@link AbstractMigrationWorkflowBuilder} implementation.
      */
-    @Override
-    public SubWorkflowBuilder setMetaports(final List<MigrationNodePort> destinationPorts,
-        final List<MigrationNodePort> sourcePorts) throws MigrationException {
-        return getWorkflowBuilder().setMetaports(destinationPorts, sourcePorts);
+    B getWorkflowBuilder() {
+        return m_workflowBuilder;
     }
 
 }

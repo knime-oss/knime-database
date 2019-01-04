@@ -57,7 +57,7 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
  *
  * @author Noemi Balassa
  */
-public interface WorkflowBuilder {
+public interface MigrationWorkflowBuilder {
 
     /**
      * Creates a new node at the given coordinates, located within the workflow of this builder, snapped to the grid.
@@ -65,14 +65,14 @@ public interface WorkflowBuilder {
      * @param factoryClass the class of the factory to use for producing the node.
      * @param x the horizontal coordinate of the created node.
      * @param y the vertical coordinate of the created node.
-     * @return a {@link BuiltNode} object.
+     * @return a {@link BuiltMigrationNode} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code factory} is {@code null}.
      * @throws MigrationException if an error occurs during the operation.
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods of
      *             {@link NodeMigrationRule}.
      */
-    BuiltNode addNode(Class<? extends NodeFactory<?>> factoryClass, int x, int y) throws MigrationException;
+    BuiltMigrationNode addNode(Class<? extends NodeFactory<?>> factoryClass, int x, int y) throws MigrationException;
 
     /**
      * Creates a new connection between two ports.
@@ -88,7 +88,7 @@ public interface WorkflowBuilder {
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods of
      *             {@link NodeMigrationRule}.
      */
-    WorkflowBuilder connect(int sourceNodeIndex, int sourcePortIndex, int destinationNodeIndex,
+    MigrationWorkflowBuilder connect(int sourceNodeIndex, int sourcePortIndex, int destinationNodeIndex,
         int destinationPortIndex) throws MigrationException;
 
     /**
@@ -103,6 +103,7 @@ public interface WorkflowBuilder {
      * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods of
      *             {@link NodeMigrationRule}.
      */
-    WorkflowBuilder connect(MigrationNodePort sourcePort, MigrationNodePort destinationPort) throws MigrationException;
+    MigrationWorkflowBuilder connect(MigrationNodePort sourcePort, MigrationNodePort destinationPort)
+        throws MigrationException;
 
 }

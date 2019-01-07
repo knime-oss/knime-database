@@ -56,7 +56,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.mongodb.MongoDBSettings;
 
 /**
- * Settings for the MongoDB Update node
+ * Settings for the MongoDB Update node.
  * @author Alexander Fillbrunn
  */
 public class MongoDBUpdateSettings extends MongoDBSettings {

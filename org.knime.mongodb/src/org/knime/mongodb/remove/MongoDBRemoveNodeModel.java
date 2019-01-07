@@ -45,21 +45,24 @@ public class MongoDBRemoveNodeModel extends NodeModel {
             final ExecutionContext exec) throws Exception {
 
         MongoClient client = m_settings.getClient();
+        try {
+            DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
 
-        DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
+            // Jongo handles the query notation as used in the mongodb shell
+            Jongo jongo = new Jongo(mongoDB);
+            MongoCollection collection = jongo.getCollection(m_settings.getCollection().getStringValue());
+            int queryIdx = inData[0].getDataTableSpec().findColumnIndex(m_settings.getQueryColumn().getStringValue());
 
-        // Jongo handles the query notation as used in the mongodb shell
-        Jongo jongo = new Jongo(mongoDB);
-        MongoCollection collection = jongo.getCollection(m_settings.getCollection().getStringValue());
-        int queryIdx = inData[0].getDataTableSpec().findColumnIndex(m_settings.getQueryColumn().getStringValue());
-
-        int counter = 0;
-        final double max = inData[0].getRowCount();
-        for (DataRow row : inData[0]) {
-            exec.checkCanceled();
-            exec.setProgress(++counter / max);
-            JSONValue queryCell = (JSONValue)row.getCell(queryIdx);
-            collection.remove(queryCell.getJsonValue().toString());
+            int counter = 0;
+            final double max = inData[0].getRowCount();
+            for (DataRow row : inData[0]) {
+                exec.checkCanceled();
+                exec.setProgress(++counter / max);
+                JSONValue queryCell = (JSONValue)row.getCell(queryIdx);
+                collection.remove(queryCell.getJsonValue().toString());
+            }
+        } finally {
+            client.close();
         }
 
         return new BufferedDataTable[0];

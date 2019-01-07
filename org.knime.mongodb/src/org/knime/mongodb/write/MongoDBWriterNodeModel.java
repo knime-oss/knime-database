@@ -45,27 +45,29 @@ public class MongoDBWriterNodeModel extends NodeModel {
             final ExecutionContext exec) throws Exception {
 
         MongoClient client = m_settings.getClient();
+        try {
+            DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
 
-        DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
+            // Jongo handles the query notation as used in the mongodb shell
+            Jongo jongo = new Jongo(mongoDB);
+            MongoCollection collection = jongo.getCollection(m_settings.getCollection().getStringValue());
 
-        // Jongo handles the query notation as used in the mongodb shell
-        Jongo jongo = new Jongo(mongoDB);
-        MongoCollection collection = jongo.getCollection(m_settings.getCollection().getStringValue());
+            if (m_settings.getDropDB().getBooleanValue()) {
+                collection.drop();
+            }
 
-        if (m_settings.getDropDB().getBooleanValue()) {
-            collection.drop();
+            int idx = inData[0].getDataTableSpec().findColumnIndex(m_settings.getInColumn().getStringValue());
+            int counter = 0;
+            final double max = inData[0].size();
+            for (DataRow row : inData[0]) {
+                exec.checkCanceled();
+                exec.setProgress(++counter / max);
+                JSONValue cell = (JSONValue)row.getCell(idx);
+                collection.insert(cell.getJsonValue().toString());
+            }
+        } finally {
+            client.close();
         }
-
-        int idx = inData[0].getDataTableSpec().findColumnIndex(m_settings.getInColumn().getStringValue());
-        int counter = 0;
-        final double max = inData[0].getRowCount();
-        for (DataRow row : inData[0]) {
-            exec.checkCanceled();
-            exec.setProgress(++counter / max);
-            JSONValue cell = (JSONValue)row.getCell(idx);
-            collection.insert(cell.getJsonValue().toString());
-        }
-
         return new BufferedDataTable[0];
     }
 

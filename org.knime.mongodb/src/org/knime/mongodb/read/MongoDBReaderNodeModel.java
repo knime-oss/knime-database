@@ -6,6 +6,7 @@ import java.io.IOException;
 import org.jongo.Find;
 import org.jongo.Jongo;
 import org.jongo.MongoCollection;
+import org.jongo.MongoCursor;
 import org.jongo.RawResultHandler;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
@@ -52,38 +53,43 @@ public class MongoDBReaderNodeModel extends NodeModel {
             final ExecutionContext exec) throws Exception {
 
         MongoClient client = m_settings.getClient();
-        DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
+        BufferedDataTable result;
+        try {
+            DB mongoDB = client.getDB(m_settings.getDb().getStringValue());
 
-        // Jongo handles the query notation as used in the mongodb shell
-        Jongo jongo = new Jongo(mongoDB);
-        MongoCollection collection = jongo.getCollection(m_settings.getCollection().getStringValue());
+            // Jongo handles the query notation as used in the mongodb shell
+            Jongo jongo = new Jongo(mongoDB);
+            MongoCollection collection = jongo.getCollection(m_settings.getCollection().getStringValue());
 
-        // Build the query part by part
-        Find find = collection.find(m_settings.getQuery().getStringValue());
-        if (m_settings.getProjection().getStringValue().length() > 0) {
-            find = find.projection(m_settings.getProjection().getStringValue());
+            // Build the query part by part
+            Find find = collection.find(m_settings.getQuery().getStringValue());
+            if (m_settings.getProjection().getStringValue().length() > 0) {
+                find = find.projection(m_settings.getProjection().getStringValue());
+            }
+            if (m_settings.getSorting().getStringValue().length() > 0) {
+                find = find.sort(m_settings.getSorting().getStringValue());
+            }
+            if (m_settings.getLimit().getIntValue() > -1) {
+                find.limit(m_settings.getLimit().getIntValue());
+            }
+            find.skip(m_settings.getSkip().getIntValue());
+
+            DataContainer dc = exec.createDataContainer(createResultSpec());
+            // Map to DBObject, which can easily be converted to JSON
+            try (@SuppressWarnings({"unchecked", "rawtypes"})
+            MongoCursor<DBObject> docs = find.map(new RawResultHandler())) {
+                int counter = 0;
+                for (DBObject dbo : docs) {
+                    dc.addRowToTable(new DefaultRow(new RowKey("Row" + counter++),
+                        JSONCellFactory.create(dbo.toString(), false)));
+                }
+                dc.close();
+            }
+            result = (BufferedDataTable)dc.getTable();
+        } finally {
+            client.close();
         }
-        if (m_settings.getSorting().getStringValue().length() > 0) {
-            find = find.sort(m_settings.getSorting().getStringValue());
-        }
-        if (m_settings.getLimit().getIntValue() > -1) {
-            find.limit(m_settings.getLimit().getIntValue());
-        }
-        find.skip(m_settings.getSkip().getIntValue());
-
-        // Map to DBObject, which can easily be converted to JSON
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        Iterable<DBObject> docs = find.map(new RawResultHandler());
-
-        DataContainer dc = exec.createDataContainer(createResultSpec());
-
-        int counter = 0;
-        for (DBObject dbo : docs) {
-            dc.addRowToTable(new DefaultRow(new RowKey("Row" + counter++),
-                JSONCellFactory.create(dbo.toString(), false)));
-        }
-        dc.close();
-        return new BufferedDataTable[]{(BufferedDataTable)dc.getTable()};
+        return new BufferedDataTable[]{result};
     }
 
     /**

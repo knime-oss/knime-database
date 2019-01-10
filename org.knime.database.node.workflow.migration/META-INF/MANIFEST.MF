@@ -5,7 +5,8 @@ Bundle-SymbolicName: org.knime.database.node.workflow.migration;singleton:=true
 Bundle-Version: 3.8.0.qualifier
 Bundle-ClassPath: knime-db-workflow-migration.jar
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
-Require-Bundle: org.eclipse.ui;bundle-version="[3.106.0,4.0.0)",
+Require-Bundle: org.apache.commons.lang3;bundle-version="[3.2.1,4.0.0)",
+  org.eclipse.ui;bundle-version="[3.106.0,4.0.0)",
   org.eclipse.core.filesystem;bundle-version="[1.3.100,2.0.0)",
   org.eclipse.ui.ide;bundle-version="[3.7.0,4.0.0)",
   org.knime.core;bundle-version="[3.0.0,4.0.0)",

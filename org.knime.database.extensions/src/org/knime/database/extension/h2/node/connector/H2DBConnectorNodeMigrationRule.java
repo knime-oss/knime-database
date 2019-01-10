@@ -19,6 +19,7 @@
 package org.knime.database.extension.h2.node.connector;
 
 import static org.knime.node.workflow.migration.MigrationNodeMatchResult.NO_MATCH;
+import static org.knime.node.workflow.migration.model.MigrationNode.CONFIGURATION_KEY_MEMORY_POLICY;
 
 import java.util.Collections;
 import java.util.List;
@@ -28,13 +29,12 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.config.ConfigRO;
-import org.knime.core.node.config.ConfigWO;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
+import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 import org.knime.node.workflow.migration.model.MigrationNodePort;
 
@@ -83,51 +83,22 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
         final MigrationNodePort oldDatabaseJdbcConnectionOutport = originalOutputPorts.get(1);
         final MigrationNodePort newDatabaseConnectionOutport = newOutputPorts.get(1);
         associateOriginalPortWithNew(oldDatabaseJdbcConnectionOutport, newDatabaseConnectionOutport);
+        // Settings
+        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
         // Model settings
         final NodeSettingsRO oldModelSettings = migrationNode.getOriginalNodeModelSettings();
         final H2DBConnectorSettings connectorSettings = new H2DBConnectorSettings(null);
         connectorSettings.setLocation(DBLocationType.FILE);
         try {
-            connectorSettings.setPath(oldModelSettings.getConfig("h2-connection").getString("path", ""));
+            connectorSettings.setPath(oldModelSettings.getNodeSettings("h2-connection").getString("path", ""));
         } catch (final InvalidSettingsException settingsException) {
             LOGGER.error(settingsException.getMessage(), settingsException);
         }
         connectorSettings.saveSettingsTo(getNewNodeModelSettings(migrationNode));
         // Variable settings
-        boolean pathVariableSettingPresent = false;
-        String usedPathVariable = null;
-        String exposedPathVariable = null;
-        final NodeSettingsRO oldVariableSettings = migrationNode.getOriginalNodeVariableSettings();
-        for (final String primaryKey : oldVariableSettings) {
-            if ("h2-connection".equals(primaryKey)) {
-                try {
-                    final ConfigRO connectionVariableConfig = oldVariableSettings.getConfig(primaryKey);
-                    for (final String secondaryKey : connectionVariableConfig) {
-                        if ("path".equals(secondaryKey)) {
-                            final ConfigRO pathVariableConfig = connectionVariableConfig.getConfig(secondaryKey);
-                            pathVariableSettingPresent = true;
-                            usedPathVariable = pathVariableConfig.getString("used_variable", null);
-                            exposedPathVariable = pathVariableConfig.getString("exposed_variable", null);
-                            break;
-                        }
-                    }
-                    break;
-                } catch (final InvalidSettingsException exception) {
-                    throw new MigrationException(exception);
-                }
-            }
-        }
-        if (pathVariableSettingPresent) {
-            final boolean usedPathVariablePresent = usedPathVariable != null && !usedPathVariable.isEmpty();
-            final boolean exposedPathVariablePresent = exposedPathVariable != null && !exposedPathVariable.isEmpty();
-            if (usedPathVariablePresent || exposedPathVariablePresent) {
-                final ConfigWO newPathVariableConfig =
-                    getNewNodeVariableSettings(migrationNode).addConfig("h2-connection").addConfig("path");
-                newPathVariableConfig.addString("used_variable", usedPathVariablePresent ? usedPathVariable : null);
-                newPathVariableConfig.addString("exposed_variable",
-                    exposedPathVariablePresent ? exposedPathVariable : null);
-            }
-        }
+        settingsManager.copyVariableSettings("h2-connection", "path").toIdentical();
+        // Miscellaneous settings
+        settingsManager.copyMiscellaneousSetting(CONFIGURATION_KEY_MEMORY_POLICY).toIdentical();
     }
 
 }

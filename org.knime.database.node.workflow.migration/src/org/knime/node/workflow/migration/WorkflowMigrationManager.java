@@ -821,8 +821,8 @@ public class WorkflowMigrationManager {
                 final WorkflowManager workflowManager =
                     ((AbstractMigrationWorkflow)node.getMigrationWorkflow()).getWorkflowManager();
                 final NodeContainer newNode;
+                final NodeContainer originalNode = workflow.getOriginalNodeContainer(node);
                 if (toBeReplacedWithMany) {
-                    final NodeContainer originalNode = workflow.getOriginalNodeContainer(node);
                     newNode = workflowManager.createAndAddSubWorkflow(NO_PORTS, NO_PORTS, originalNode.getName() + '*');
                 } else {
                     try {
@@ -835,7 +835,9 @@ public class WorkflowMigrationManager {
                         throw new MigrationException(exception);
                     }
                 }
-                newNode.setUIInformation(workflow.getOriginalNodeContainer(node).getUIInformation());
+                newNode.setCustomDescription(originalNode.getCustomDescription());
+                newNode.setUIInformation(originalNode.getUIInformation());
+                newNode.getNodeAnnotation().getData().copyFrom(originalNode.getNodeAnnotation().getData(), true);
                 workflow.setNewNode(node, newNode, false); // Never virtual.
                 workflow.setNodeState(node,
                     toBeReplacedWithMany ? MigrationNode.State.REPLACED_WITH_MANY : MigrationNode.State.REPLACED);

@@ -50,13 +50,13 @@ package org.knime.node.workflow.migration;
 
 import static java.util.Collections.emptySet;
 import static java.util.Objects.requireNonNull;
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.addOrGetNodeSettings;
 
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsWO;
@@ -174,27 +174,6 @@ public abstract class NodeMigrationRule {
             DO_NOT_SAVE_NEW_NODE_SETTINGS
     }
 
-    /**
-     * Adds a new {@link NodeSettings} object identified by the given key, or gets the already existing one.
-     *
-     * @param parent the {@link NodeSettings} object to add a new instance to, or get the existing instance from.
-     * @param key the identifier of the {@link NodeSettings} to be created, or returned if found.
-     * @return a {@link NodeSettings} object identified by {@code key} and contained by {@code parent}.
-     * @throws MigrationException if an error occurs during the operation.
-     * @throws NullPointerException if {@code parent} or {@code key} is {@code null}.
-     */
-    private static NodeSettings addOrGetNodeSettings(final NodeSettings parent, final String key)
-        throws MigrationException {
-        if (requireNonNull(parent, "parent").containsKey(requireNonNull(key, "key"))) {
-            try {
-                return parent.getNodeSettings(key);
-            } catch (final InvalidSettingsException settingsException) {
-                throw new MigrationException(settingsException);
-            }
-        }
-        return (NodeSettings)parent.addNodeSettings(key);
-    }
-
     private AbstractMigrationWorkflow m_workflow;
 
     private Map<MigrationNode, NodeSettings> m_nodeToSettings;
@@ -240,10 +219,57 @@ public abstract class NodeMigrationRule {
      * @see #migrate(MigrationNodeMatchResult)
      * @see #migrate(MigrationNode, MigrationNodeMatchResult)
      */
-    protected void associateOriginalPortWithNew(final MigrationNodePort originalPort, final MigrationNodePort newPort) {
+    protected final void associateOriginalPortWithNew(final MigrationNodePort originalPort,
+        final MigrationNodePort newPort) {
         ensureModificationPermission();
         m_workflow.associateOriginalPortWithNew(requireNonNull(originalPort, "originalPort").getMigrationNode(),
             originalPort, newPort);
+    }
+
+    /**
+     * Creates a manager of settings migration between the original and new nodes of the same migration workflow node.
+     *
+     * @param migrationNode the migration workflow node that contains both the original and new nodes.
+     * @return a {@link NodeSettingsMigrationManager} object.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     */
+    protected final NodeSettingsMigrationManager createSettingsManager(final MigrationNode migrationNode)
+        throws MigrationException {
+        return new NodeSettingsMigrationManager(requireNonNull(migrationNode, "migrationNode"), migrationNode, this);
+    }
+
+    /**
+     * Creates a manager of settings migration between the original and new nodes of two migration workflow nodes.
+     *
+     * @param originalMigrationNode the migration workflow node that contains the node to migrate settings from.
+     * @param newMigrationNode the migration workflow node that contains the node to migrate settings to.
+     * @return a {@link NodeSettingsMigrationManager} object.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code originalMigrationNode} or {@code newMigrationNode} is {@code null}.
+     */
+    protected final NodeSettingsMigrationManager createSettingsManager(final MigrationNode originalMigrationNode,
+        final MigrationNode newMigrationNode) throws MigrationException {
+        return new NodeSettingsMigrationManager(requireNonNull(originalMigrationNode, "originalMigrationNode"),
+            requireNonNull(newMigrationNode, "newMigrationNode"), this);
+    }
+
+    /**
+     * Gets the new miscellaneous settings of the node.
+     *
+     * @param migrationNode the node whose new settings to get.
+     * @return a {@link NodeSettingsWO} object.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods or
+     *             {@code migrationNode} does not have a new container within the workflow.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
+     * @see MigrationNode#isNew()
+     */
+    protected final NodeSettingsWO getNewNodeMiscellaneousSettings(final MigrationNode migrationNode)
+        throws MigrationException {
+        return addOrGetNodeSettings(getNodeSettings(migrationNode), MigrationNode.CONFIGURATION_KEY_MISCELLANEOUS);
     }
 
     /**

@@ -54,6 +54,7 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableList;
 import static java.util.Objects.requireNonNull;
 import static org.knime.node.workflow.migration.MigrationNodeMatchResult.NO_MATCH;
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.addOrGetNodeSettings;
 import static org.knime.node.workflow.migration.util.Strings.DEFAULT_INDENT_SIZE;
 import static org.knime.node.workflow.migration.util.Strings.addSpace;
 
@@ -65,6 +66,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.Node;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettings;
@@ -176,9 +178,29 @@ public class MigrationNode {
     }
 
     /**
+     * Configuration key of the <em>memory policy</em> settings within {@link NodeSettings} objects.
+     */
+    public static final String CONFIGURATION_KEY_MEMORY_POLICY = "memory_policy";
+
+    /**
+     * Configuration key of the <em>miscellaneous</em> settings within {@link NodeSettings} objects.
+     */
+    public static final String CONFIGURATION_KEY_MISCELLANEOUS = Node.CFG_MISC_SETTINGS;
+
+    /**
      * Configuration key of the <em>model</em> settings within {@link NodeSettings} objects.
      */
     public static final String CONFIGURATION_KEY_MODEL = "model";
+
+    /**
+     * Configuration key of the <em>exposed variable</em> settings within {@link NodeSettings} objects.
+     */
+    public static final String CONFIGURATION_KEY_VARIABLE_EXPOSED = "exposed_variable";
+
+    /**
+     * Configuration key of the <em>used variable</em> settings within {@link NodeSettings} objects.
+     */
+    public static final String CONFIGURATION_KEY_VARIABLE_USED = "used_variable";
 
     /**
      * Configuration key of the <em>variable</em> settings within {@link NodeSettings} objects.
@@ -186,27 +208,6 @@ public class MigrationNode {
     public static final String CONFIGURATION_KEY_VARIABLES = "variables";
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationNode.class);
-
-    /**
-     * Adds a new {@link NodeSettings} object identified by the given key, or gets the already existing one.
-     *
-     * @param parent the {@link NodeSettings} object to add a new instance to, or get the existing instance from.
-     * @param key the identifier of the {@link NodeSettings} to be created, or returned if found.
-     * @return a {@link NodeSettings} object identified by {@code key} and contained by {@code parent}.
-     * @throws MigrationException if an error occurs during the operation.
-     * @throws NullPointerException if {@code parent} or {@code key} is {@code null}.
-     */
-    private static NodeSettings addOrGetNodeSettings(final NodeSettings parent, final String key)
-        throws MigrationException {
-        if (requireNonNull(parent, "parent").containsKey(requireNonNull(key, "key"))) {
-            try {
-                return parent.getNodeSettings(key);
-            } catch (final InvalidSettingsException settingsException) {
-                throw new MigrationException(settingsException);
-            }
-        }
-        return (NodeSettings)parent.addNodeSettings(key);
-    }
 
     private static void appendPortList(final StringBuilder buffer, final List<MigrationNodePort> ports,
         final int indentSize) {
@@ -552,6 +553,17 @@ public class MigrationNode {
     }
 
     /**
+     * Gets the miscellaneous settings of the original node for reading only.
+     *
+     * @return a {@link NodeSettingsRO} object.
+     * @throws MigrationException if an error occurs during the operation.
+     */
+    public NodeSettingsRO getOriginalNodeMiscellaneousSettings() throws MigrationException {
+        ensureOriginal();
+        return addOrGetNodeSettings(m_originalNode.getNodeSettings(), CONFIGURATION_KEY_MISCELLANEOUS);
+    }
+
+    /**
      * Gets the model settings of the original node for reading only.
      *
      * @return a {@link NodeSettingsRO} object.
@@ -563,16 +575,6 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the original output ports of this node.
-     *
-     * @return a list of ports.
-     */
-    public List<MigrationNodePort> getOriginalOutputPorts() {
-        ensureOriginal();
-        return m_originalOutputPorts;
-    }
-
-    /**
      * Gets the variable settings of the original node for reading only.
      *
      * @return a {@link NodeSettingsRO} object.
@@ -581,6 +583,16 @@ public class MigrationNode {
     public NodeSettingsRO getOriginalNodeVariableSettings() throws MigrationException {
         ensureOriginal();
         return addOrGetNodeSettings(m_originalNode.getNodeSettings(), CONFIGURATION_KEY_VARIABLES);
+    }
+
+    /**
+     * Gets the original output ports of this node.
+     *
+     * @return a list of ports.
+     */
+    public List<MigrationNodePort> getOriginalOutputPorts() {
+        ensureOriginal();
+        return m_originalOutputPorts;
     }
 
     /**

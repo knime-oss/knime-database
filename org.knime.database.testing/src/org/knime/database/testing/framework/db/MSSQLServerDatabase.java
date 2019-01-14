@@ -15,6 +15,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.URLTemplate;
@@ -25,6 +26,8 @@ import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.db.DB2Database.DB2Builder;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 import org.knime.database.testing.framework.validator.MSSQLServerDBValidator;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 
 /**
  * Microsoft SQL Server database wrapper class.
@@ -40,7 +43,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
     /**
      * Creates a MS SQL Server database builder object.
-     * 
+     *
      * @return the {@link DB2Builder} object
      */
     public static MSSQLServerBuilder builder() {
@@ -49,7 +52,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
     /**
      * Creates a MS SQL Server database builder object with predefined dialect and driver.
-     * 
+     *
      * @param dialect the database dialect
      * @param driver the database driver ID
      * @return the {@link DB2Builder} object
@@ -71,7 +74,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
     /**
      * Builder for the MS SQL Server database object.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class MSSQLServerBuilder
@@ -89,7 +92,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
         /**
          * Sets a database name.
-         * 
+         *
          * @param database the database name
          * @return self
          */
@@ -100,7 +103,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
         /**
          * Enables a database proprietary driver.
-         * 
+         *
          * @return self
          */
         public MSSQLServerBuilder withProprietaryDriver() {
@@ -122,11 +125,16 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
     /**
      * Driver locator for the MS SQL Server database.
-     * 
+     *
      * @author Viktor Buria
      */
     @SuppressWarnings("static-access")
     public static class MSSQLServerOfficialDriverLocator extends AbstractDriverLocator {
+//*********************************************************************************************
+// This code is partially copied from org.knime.database.extensions.sqlserver.driver.MSSQLServerOfficialDriverLocator
+// which is located in the knime-database-proprietary repository which contains jdbc driver libs with none open source
+// licenses and that why can not be used in the tests!!!
+      //*********************************************************************************************
 
         /**
          * Attribute that contains the query for validating that a connection is usable.
@@ -139,10 +147,16 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
         public static final AttributeCollection ATTRIBUTES;
 
         static {
-            final AttributeCollection.Builder builder =
-                AttributeCollection.builder(DBConnectionManager.getAttributes());
+            final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
             ATTRIBUTE_VALIDATION_QUERY =
                 builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+            // The "sendTimeAsDateTime=false" connection parameter is required to prevent an appearance the
+            //      "The data types time and datetime are incompatible in the equal to operator" SQL error.
+            //https://blogs.msdn.microsoft.com/jdbcteam/2010/04/08/using-time-and-date-data-types-part-1-its-about-time/
+            final DerivableProperties jdbcProperties = new DerivableProperties();
+            jdbcProperties.setDerivableProperty("sendTimeAsDateTime", ValueType.LITERAL, "false");
+            builder.add(Accessibility.EDITABLE,
+                DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
             ATTRIBUTES = builder.build();
         }
 
@@ -150,7 +164,7 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
 
         /**
          * Constructs a {@link MSSQLServerOfficialDriverLocator} object.
-         * 
+         *
          * @param driverFiles an arrays of the driver file paths
          */
         public MSSQLServerOfficialDriverLocator(final String[] driverFiles) {

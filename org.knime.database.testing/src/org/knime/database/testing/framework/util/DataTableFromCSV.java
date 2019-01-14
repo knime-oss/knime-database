@@ -80,7 +80,7 @@ public final class DataTableFromCSV {
 
     /**
      * Creates a data table mock object from the given CSV file.
-     * 
+     *
      * @param fileName the path to the CSV file with data.
      * @return the {@link DataTableFromCSV}
      * @throws IOException if cannot find a CSV file
@@ -198,7 +198,7 @@ public final class DataTableFromCSV {
 
     /**
      * Gets a KNIME data table specification.
-     * 
+     *
      * @return the {@link DataTableSpec} object
      */
     public DataTableSpec getDataTableSpec() {
@@ -207,7 +207,7 @@ public final class DataTableFromCSV {
 
     /**
      * Sets a list of data row objects.
-     * 
+     *
      * @param dataRows the list of {@link DataRow} objects
      */
     public void setDataRows(final List<DataRow> dataRows) {
@@ -216,7 +216,7 @@ public final class DataTableFromCSV {
 
     /**
      * Gets a list of data row objects.
-     * 
+     *
      * @return list of {@link DataRow} objects
      */
     public List<DataRow> getDataRows() {
@@ -225,7 +225,7 @@ public final class DataTableFromCSV {
 
     /**
      * Gets data table column names as an array.
-     * 
+     *
      * @return an array of data table column names.
      */
     public String[] getColumnNames() {
@@ -234,16 +234,24 @@ public final class DataTableFromCSV {
 
     /**
      * Gets data table column types as an array.
-     * 
+     *
      * @return an array of data table column types.
      */
     public DataType[] getColumnTypes() {
         return m_columnTypes.toArray(new DataType[0]);
     }
+    /**
+     * Returns the number of columns.
+     *
+     * @return the number of columns
+     */
+    public int getNumColumns() {
+        return m_columnNames.size();
+    }
 
     /**
      * Gets data cell factories as an array.
-     * 
+     *
      * @return an array of the {@link FromSimpleString} objects.
      */
     public FromSimpleString[] getCellFactories() {
@@ -252,7 +260,7 @@ public final class DataTableFromCSV {
 
     /**
      * Gets a data table mock data as an input data object.
-     * 
+     *
      * @return the {@link InputData} object
      */
     public InputData getInputDataForWriter() {

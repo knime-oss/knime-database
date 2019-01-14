@@ -1,5 +1,4 @@
-boolean:boolean
-null
-true
-0
-1
+id:int,boolean:boolean
+0,null
+1,false
+2,true

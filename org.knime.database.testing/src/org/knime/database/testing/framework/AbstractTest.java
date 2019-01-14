@@ -23,19 +23,13 @@ import org.junit.rules.TestRule;
 import org.junit.rules.TestWatcher;
 import org.junit.runner.Description;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.NodeLogger.LEVEL;
 
 /**
  * A base class any unit tests to add an extra logging capabilities.
- * 
+ *
  * @author Viktor Buria
  */
 public abstract class AbstractTest {
-
-    static {
-        NodeLogger.setAppenderLevelRange(NodeLogger.STDOUT_APPENDER, LEVEL.DEBUG, LEVEL.INFO);
-        NodeLogger.setAppenderLevelRange(NodeLogger.STDERR_APPENDER, LEVEL.WARN, LEVEL.FATAL);
-    }
 
     private final NodeLogger m_logger = NodeLogger.getLogger(this.getClass());
 

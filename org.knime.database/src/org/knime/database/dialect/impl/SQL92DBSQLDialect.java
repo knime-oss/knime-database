@@ -579,7 +579,7 @@ public class SQL92DBSQLDialect
         // be a table that is identified in a from clause of any search condition subquery.
         // No such constructs are used, so this method applies to all levels.
         final StringBuilder query =
-            new StringBuilder("DELETE FROM ").append(createFullName(schemaObject)).append(" WHERE");
+            new StringBuilder("DELETE FROM ").append(createFullName(schemaObject)).append(" WHERE ");
         final String whereColumnString = Arrays.stream(whereColumns)
             .map(columnName -> delimit(columnName).concat(" = ?")).collect(Collectors.joining(" AND "));
         query.append(whereColumnString);

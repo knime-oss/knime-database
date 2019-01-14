@@ -1,4 +1,4 @@
-bytevector:bytevector
-null
-00001234
-012345678910
+id:int,bytevector:bytevector
+0,null
+1,00001234
+2,012345678910

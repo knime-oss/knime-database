@@ -1,4 +1,4 @@
-bitvector:bitvector
-null
-010101
-11101010
+id:int,bitvector:bitvector
+0,null
+1,010101
+2,11101010

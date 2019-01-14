@@ -1,4 +1,4 @@
-uri:uri
-null
-knime://a
-asd
+id:int,uri:uri
+0,null
+1,knime://a
+2,asd

@@ -48,6 +48,8 @@
  */
 package org.knime.core.node.rowfilter.registry;
 
+import java.util.function.Supplier;
+
 import org.knime.core.node.rowfilter.OperatorFunction;
 import org.knime.core.node.rowfilter.OperatorPanel;
 import org.knime.core.node.rowfilter.OperatorValidation;
@@ -64,7 +66,7 @@ public final class OperatorValue<F> {
 
     private final OperatorValidation m_validation;
 
-    private final OperatorPanel m_panel;
+    private final Supplier<OperatorPanel> m_panelSupplier;
 
     /**
      * Creates the {@link OperatorValue} builder instance.
@@ -87,27 +89,28 @@ public final class OperatorValue<F> {
     }
 
     /**
-     * Gets a validation function for the current operator.
+     * Gets a validation function for the current operator or {@code null} if no validation required.
      *
-     * @return the {@link OperatorFunction}
+     * @return the {@link OperatorFunction} or {@code null}
      */
     public OperatorValidation getValidation() {
         return m_validation;
     }
 
     /**
-     * Gets a panel for the current operator.
+     * Gets a panel for the current operator or {@code null} if the operator has no panel.
      *
-     * @return the {@link OperatorPanel}
+     * @return the {@link OperatorPanel} or {@code null}
      */
     public OperatorPanel getPanel() {
-        return m_panel;
+        return m_panelSupplier != null ? m_panelSupplier.get() : null;
     }
 
-    private OperatorValue(final F function, final OperatorValidation validation, final OperatorPanel panel) {
+    private OperatorValue(final F function, final OperatorValidation validation,
+        final Supplier<OperatorPanel> panelSupplier) {
         m_function = function;
         m_validation = validation;
-        m_panel = panel;
+        m_panelSupplier = panelSupplier;
     }
 
     /**
@@ -121,17 +124,17 @@ public final class OperatorValue<F> {
 
         private OperatorValidation m_validation;
 
-        private OperatorPanel m_panel;
+        private Supplier<OperatorPanel> m_panelSupplier;
 
         private Builder(final F function) {
             m_function = function;
         }
 
         /**
-         * Adds operator validation functon for the operator.
+         * Adds operator validation function for the operator.
          *
          * @param validation the {@link OperatorValidation}
-         * @return the current {@link Builder} instance
+         * @return the current {@link org.knime.core.node.rowfilter.registry.OperatorValue.Builder} instance
          */
         public Builder<F> withValidation(final OperatorValidation validation) {
             m_validation = validation;
@@ -141,11 +144,11 @@ public final class OperatorValue<F> {
         /**
          * Adds panel for the operator.
          *
-         * @param panel the {@link OperatorPanel}
-         * @return the current {@link Builder} instance
+         * @param panel the {@link OperatorPanel} {@link Supplier}
+         * @return the current {@link org.knime.core.node.rowfilter.registry.OperatorValue.Builder} instance
          */
-        public Builder<F> withPanel(final OperatorPanel panel) {
-            m_panel = panel;
+        public Builder<F> withPanel(final Supplier<OperatorPanel> panel) {
+            m_panelSupplier = panel;
             return this;
         }
 
@@ -155,7 +158,7 @@ public final class OperatorValue<F> {
          * @return the {@link OperatorValue}
          */
         public OperatorValue<F> build() {
-            return new OperatorValue<F>(m_function, m_validation, m_panel);
+            return new OperatorValue<F>(m_function, m_validation, m_panelSupplier);
         }
 
     }

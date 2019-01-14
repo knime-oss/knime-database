@@ -69,6 +69,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
+import java.util.function.Supplier;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -499,10 +500,10 @@ public class DatabasePlugin extends Plugin {
         final OperatorValidation oneOperandValidation = new SingleOperandValidation();
         final OperatorValidation twoOperandsValidation = new TwoOperandsValidation();
 
-        final OperatorPanel oneFieldPanel = new DBSingleFieldPanel();
-        final OperatorPanel twoFieldsPanel = new DBTwoFieldsPanel();
-        final OperatorPanel oneDateTimeFieldPanel = new SingleDateTimeFieldPanel();
-        final OperatorPanel twoDateTimeFieldPanel = new TwoDateTimeFieldsPanel();
+        final Supplier<OperatorPanel> oneFieldPanel = DBSingleFieldPanel::new;
+        final Supplier<OperatorPanel> twoFieldsPanel = DBTwoFieldsPanel::new;
+        final Supplier<OperatorPanel> oneDateTimeFieldPanel = SingleDateTimeFieldPanel::new;
+        final Supplier<OperatorPanel> twoDateTimeFieldPanel = TwoDateTimeFieldsPanel::new;
 
         final DBOperatorFunction unaryFunction = new DBOperatorUnaryFunction();
 

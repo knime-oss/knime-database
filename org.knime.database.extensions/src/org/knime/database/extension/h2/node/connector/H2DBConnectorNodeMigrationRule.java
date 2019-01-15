@@ -19,10 +19,8 @@
 package org.knime.database.extension.h2.node.connector;
 
 import static org.knime.node.workflow.migration.MigrationNodeMatchResult.NO_MATCH;
-import static org.knime.node.workflow.migration.model.MigrationNode.CONFIGURATION_KEY_MEMORY_POLICY;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -36,7 +34,6 @@ import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.MigrationNodePort;
 
 /**
  * Node migration rule for the <em>H2 database connector</em> node.
@@ -68,21 +65,8 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
-        // Input ports
-        final MigrationNodePort oldVariableInport = migrationNode.getOriginalInputPorts().get(0);
-        final MigrationNodePort newVariableInport = migrationNode.getNewInputPorts().get(0);
-        associateOriginalPortWithNew(oldVariableInport, newVariableInport);
-        // Output ports
-        final List<MigrationNodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
-        final List<MigrationNodePort> newOutputPorts = migrationNode.getNewOutputPorts();
-        // Variable ports
-        final MigrationNodePort oldVariableOutport = originalOutputPorts.get(0);
-        final MigrationNodePort newVariableOutport = newOutputPorts.get(0);
-        associateOriginalPortWithNew(oldVariableOutport, newVariableOutport);
-        // Database connection ports
-        final MigrationNodePort oldDatabaseJdbcConnectionOutport = originalOutputPorts.get(1);
-        final MigrationNodePort newDatabaseConnectionOutport = newOutputPorts.get(1);
-        associateOriginalPortWithNew(oldDatabaseJdbcConnectionOutport, newDatabaseConnectionOutport);
+        // Ports
+        associateEveryOriginalPortWithNew(migrationNode);
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
         // Model settings
@@ -96,9 +80,9 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
         }
         connectorSettings.saveSettingsTo(getNewNodeModelSettings(migrationNode));
         // Variable settings
-        settingsManager.copyVariableSettings("h2-connection", "path").toIdentical();
+        settingsManager.copyOptionalVariableSettings("h2-connection", "path").toIdentical();
         // Miscellaneous settings
-        settingsManager.copyMiscellaneousSetting(CONFIGURATION_KEY_MEMORY_POLICY).toIdentical();
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
 
 }

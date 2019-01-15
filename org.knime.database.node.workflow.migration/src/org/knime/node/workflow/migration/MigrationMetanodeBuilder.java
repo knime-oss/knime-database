@@ -74,18 +74,6 @@ class MigrationMetanodeBuilder extends AbstractMigrationSubWorkflowBuilder {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationMetanodeBuilder.class);
 
-    private static MetaPortInfo[] createMetaportInfo(final List<MigrationNodePort> ports, final String variableName) {
-        final MetaPortInfo[] metaportInfo = new MetaPortInfo[requireNonNull(ports, variableName).size()];
-        int index = 0;
-        for (final MigrationNodePort port : ports) {
-            if (port == null) {
-                throw new NullPointerException(variableName + '[' + index + ']');
-            }
-            metaportInfo[index] = MetaPortInfo.builder().setPortType(port.getType()).setNewIndex(index++).build();
-        }
-        return metaportInfo;
-    }
-
     /**
      * Constructs a {@link MigrationMetanodeBuilder}.
      *
@@ -230,8 +218,8 @@ class MigrationMetanodeBuilder extends AbstractMigrationSubWorkflowBuilder {
         final List<MigrationNodePort> sourcePorts) throws MigrationException {
         ensureModificationPermission();
         ensureMetaportConfigurationNotDone();
-        final MetaPortInfo[] inputMetaportInfo = createMetaportInfo(destinationPorts, "destinationPorts");
-        final MetaPortInfo[] outputMetaportInfo = createMetaportInfo(sourcePorts, "sourcePorts");
+        final MetaPortInfo[] inputMetaportInfo = createMetaportInfo(destinationPorts, "destinationPorts", true);
+        final MetaPortInfo[] outputMetaportInfo = createMetaportInfo(sourcePorts, "sourcePorts", false);
         final MigrationNode metanode = getMetanode();
         final AbstractMigrationWorkflow workflow = metanode.getMigrationWorkflow();
         final WorkflowManager workflowManager = workflow.getWorkflowManager();
@@ -249,7 +237,31 @@ class MigrationMetanodeBuilder extends AbstractMigrationSubWorkflowBuilder {
         for (final MigrationNodePort port : sourcePorts) {
             connect(port, outputMetaports.get(index++));
         }
+        markMetaportConfigurationDone();
         return this;
+    }
+
+    private MetaPortInfo[] createMetaportInfo(final List<MigrationNodePort> ports, final String variableName,
+        final boolean input) {
+        final MetaPortInfo[] metaportInfo = new MetaPortInfo[requireNonNull(ports, variableName).size()];
+        final AbstractMigrationWorkflow migrationWorkflow = getMigrationWorkflow();
+        int index = 0;
+        for (final MigrationNodePort port : ports) {
+            if (port == null) {
+                throw new NullPointerException(variableName + '[' + index + ']');
+            }
+            if (input ^ port.isInputPort()) {
+                throw new IllegalArgumentException(variableName + '[' + index + "] is not an "
+                    + (input ? "input" : "output") + " port: " + port + " (" + port.getMigrationNode() + ')');
+            }
+            if (port.getMigrationNode().getMigrationWorkflow() != migrationWorkflow) {
+                throw new IllegalArgumentException(
+                    variableName + '[' + index + "] is not a port of a node within the sub-workflow being built: "
+                        + port + " (" + port.getMigrationNode() + ')');
+            }
+            metaportInfo[index] = MetaPortInfo.builder().setPortType(port.getType()).setNewIndex(index++).build();
+        }
+        return metaportInfo;
     }
 
     private MigrationNodePort getNonMetanodePort(final IndexPair portIndexPair, final boolean input) {

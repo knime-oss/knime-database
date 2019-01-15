@@ -50,8 +50,14 @@ package org.knime.node.workflow.migration.util;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
+import org.knime.core.node.config.base.AbstractConfigEntry;
+import org.knime.core.node.config.base.ConfigBase;
+import org.knime.core.node.config.base.ConfigEntries;
 import org.knime.node.workflow.migration.MigrationException;
 
 /**
@@ -79,6 +85,51 @@ public final class NodeSettingsMigrationUtilities {
             }
         }
         return (NodeSettings)parent.addNodeSettings(key);
+    }
+
+    /**
+     * Creates a node settings object, and all of its non-existing parents within an existing node settings object.
+     *
+     * @param settings the node settings to add the new settings object to.
+     * @param keys the keys that identify the new object within the node settings.
+     * @return a {@link NodeSettings} object.
+     * @throws MigrationException if an error occurs during the operation.
+     */
+    public static NodeSettings createNodeSettings(final NodeSettings settings, final List<String> keys)
+        throws MigrationException {
+        NodeSettings parent = requireNonNull(settings, "settings");
+        for (final String key : requireNonNull(keys, "keys")) {
+            try {
+                parent =
+                    parent.containsKey(key) ? parent.getNodeSettings(key) : (NodeSettings)parent.addNodeSettings(key);
+            } catch (final InvalidSettingsException settingsException) {
+                throw new MigrationException(settingsException);
+            }
+        }
+        return parent;
+    }
+
+    /**
+     * Gets a node settings entry if it is present.
+     *
+     * @param settings the node settings to get the entry from.
+     * @param keys the keys that identify the entry within the node settings.
+     * @return an {@link Optional} {@link AbstractConfigEntry} object, {@linkplain Optional#empty() empty} if the entry
+     *         could not be found.
+     */
+    public static Optional<AbstractConfigEntry> getNodeSettingsEntry(final NodeSettings settings,
+        final List<String> keys) {
+        AbstractConfigEntry entry = requireNonNull(settings, "settings");
+        for (final String key : requireNonNull(keys, "keys")) {
+            if (entry.getType() != ConfigEntries.config) {
+                return Optional.empty();
+            }
+            entry = ((ConfigBase)entry).getEntry(key);
+            if (entry == null) {
+                return Optional.empty();
+            }
+        }
+        return Optional.of(entry);
     }
 
     private NodeSettingsMigrationUtilities() {

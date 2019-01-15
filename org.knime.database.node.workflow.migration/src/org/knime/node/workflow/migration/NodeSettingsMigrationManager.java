@@ -52,15 +52,19 @@ import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.node.workflow.migration.model.MigrationNode.CONFIGURATION_KEY_VARIABLE_EXPOSED;
 import static org.knime.node.workflow.migration.model.MigrationNode.CONFIGURATION_KEY_VARIABLE_USED;
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.createNodeSettings;
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getNodeSettingsEntry;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.base.AbstractConfigEntry;
-import org.knime.core.node.config.base.ConfigBase;
 import org.knime.core.node.config.base.ConfigBooleanEntry;
 import org.knime.core.node.config.base.ConfigByteEntry;
 import org.knime.core.node.config.base.ConfigCharEntry;
@@ -89,7 +93,9 @@ public class NodeSettingsMigrationManager {
     public class DestinationSelector {
         private final ArrayList<String> m_destinationKeys = new ArrayList<>();
 
-        private DestinationSelectorMode m_mode;
+        private final Collection<DestinationSelectorMode> m_modes = EnumSet.noneOf(DestinationSelectorMode.class);
+
+        private boolean m_recursive;
 
         private final ArrayList<String> m_sourceKeys = new ArrayList<>();
 
@@ -120,40 +126,65 @@ public class NodeSettingsMigrationManager {
         }
 
         private void copySettings() throws MigrationException {
-            final DestinationSelectorMode mode = m_mode;
+            for (final DestinationSelectorMode mode : m_modes) {
+                copySettings(mode);
+            }
+        }
+
+        private void copySettings(final DestinationSelectorMode mode) throws MigrationException {
             if (mode == null) {
                 throw new IllegalStateException("Mode has not been set.");
             }
             final NodeSettings destinationSettings;
             final NodeSettings sourceSettings;
+            final boolean variable;
             switch (mode) {
+                case MANDATORY_MISCELLANEOUS:
                 case MISCELLANEOUS:
                     destinationSettings = m_destinationMiscellaneousSettings;
                     sourceSettings = m_sourceMiscellaneousSettings;
+                    variable = false;
                     break;
+                case MANDATORY_MODEL:
                 case MODEL:
                     destinationSettings = m_destinationModelSettings;
                     sourceSettings = m_sourceModelSettings;
+                    variable = false;
                     break;
+                case MANDATORY_VARIABLE:
                 case VARIABLE:
                     destinationSettings = m_destinationVariableSettings;
                     sourceSettings = m_sourceVariableSettings;
+                    variable = true;
                     break;
                 default:
                     throw new IllegalStateException("Unhandled mode: " + mode);
             }
-            final boolean variable = mode == DestinationSelectorMode.VARIABLE;
-            final Optional<AbstractConfigEntry> sourceEntry = getEntry(sourceSettings, m_sourceKeys);
+            final Optional<AbstractConfigEntry> sourceEntry = getNodeSettingsEntry(sourceSettings, m_sourceKeys);
             if (!sourceEntry.isPresent()) {
-                // Source not found.
+                if (mode.isMandatory()) {
+                    throw new MigrationException("Source node setting not found: "
+                        + m_sourceKeys.stream().collect(Collectors.joining(".", "\"", "\"")));
+                }
                 return;
+            }
+            final boolean recursive = m_recursive;
+            if (recursive && sourceEntry.get().getType() != ConfigEntries.config) {
+                throw new MigrationException("The source node setting cannot be recursively copied: "
+                    + m_sourceKeys.stream().collect(Collectors.joining(".", "\"", "\"")));
             }
             final List<String> destinationKeys = m_destinationKeys;
             final int destinationKeyCount = destinationKeys.size();
-            final int parentCount = destinationKeyCount - (variable ? 0 : 1);
-            final NodeSettings parentSettings = parentCount > 0 ? createParents(destinationSettings,
-                variable ? destinationKeys : destinationKeys.subList(0, parentCount)) : destinationSettings;
-            if (variable) {
+            final boolean lastEntryParent = variable | recursive;
+            final int parentCount = destinationKeyCount - (lastEntryParent ? 0 : 1);
+            final NodeSettings parentSettings =
+                parentCount > 0
+                    ? createNodeSettings(destinationSettings,
+                        lastEntryParent ? destinationKeys : destinationKeys.subList(0, parentCount))
+                    : destinationSettings;
+            if (recursive) {
+                ((NodeSettings)sourceEntry.get()).copyTo(parentSettings);
+            } else if (variable) {
                 final NodeSettings sourceVariableSettings = (NodeSettings)sourceEntry.get();
                 try {
                     if (sourceVariableSettings.containsKey(CONFIGURATION_KEY_VARIABLE_EXPOSED)) {
@@ -173,37 +204,10 @@ public class NodeSettingsMigrationManager {
             }
         }
 
-        private NodeSettings createParents(final NodeSettings settings, final List<String> keys)
-            throws MigrationException {
-            NodeSettings parent = requireNonNull(settings, "settings");
-            for (final String key : requireNonNull(keys, "keys")) {
-                try {
-                    parent = parent.containsKey(key) ? parent.getNodeSettings(key)
-                        : (NodeSettings)parent.addNodeSettings(key);
-                } catch (final InvalidSettingsException settingsException) {
-                    throw new MigrationException(settingsException);
-                }
-            }
-            return parent;
-        }
-
-        private Optional<AbstractConfigEntry> getEntry(final NodeSettings settings, final List<String> keys) {
-            AbstractConfigEntry entry = requireNonNull(settings, "settings");
-            for (final String key : requireNonNull(keys, "keys")) {
-                if (entry.getType() != ConfigEntries.config) {
-                    return Optional.empty();
-                }
-                entry = ((ConfigBase)entry).getEntry(key);
-                if (entry == null) {
-                    return Optional.empty();
-                }
-            }
-            return Optional.of(entry);
-        }
-
         private void reset() {
             m_destinationKeys.clear();
-            m_mode = null;
+            m_modes.clear();
+            m_recursive = false;
             m_sourceKeys.clear();
         }
     }
@@ -228,7 +232,22 @@ public class NodeSettingsMigrationManager {
     }
 
     private enum DestinationSelectorMode {
-            MISCELLANEOUS, MODEL, VARIABLE
+            MANDATORY_MISCELLANEOUS(true), MANDATORY_MODEL(true), MANDATORY_VARIABLE(true), MISCELLANEOUS, MODEL,
+            VARIABLE;
+
+        private final boolean m_mandatory;
+
+        DestinationSelectorMode() {
+            this(false);
+        }
+
+        DestinationSelectorMode(final boolean mandatory) {
+            m_mandatory = mandatory;
+        }
+
+        public boolean isMandatory() {
+            return m_mandatory;
+        }
     }
 
     private static final SettingsEntryMigrationHandler DEFAULT_SETTINGS_ENTRY_MIGRATION_HANDLER =
@@ -276,16 +295,22 @@ public class NodeSettingsMigrationManager {
         if (isBlank(requireNonNull(key, "key"))) {
             throw new IllegalArgumentException("key must not be empty or whitespace only.");
         }
-        list.add(key);
         final int keyCount = requireNonNull(keys, "keys").length;
         list.ensureCapacity(keyCount + 1);
+        list.add(key);
+        addNonNullKeys(list, keys);
+    }
+
+    private static void addNonNullKeys(final ArrayList<String> list, final String... keys) {
+        final int keyCount = requireNonNull(keys, "keys").length;
+        list.ensureCapacity(keyCount);
         for (int i = 0; i < keyCount; ++i) {
             final int index = i;
-            final String additionalKey = keys[index];
-            if (isBlank(requireNonNull(additionalKey, () -> "keys[" + index + ']'))) {
+            final String key = keys[index];
+            if (isBlank(requireNonNull(key, () -> "keys[" + index + ']'))) {
                 throw new IllegalArgumentException("keys[" + index + "] must not be empty or whitespace only.");
             }
-            list.add(additionalKey);
+            list.add(key);
         }
     }
 
@@ -330,7 +355,96 @@ public class NodeSettingsMigrationManager {
     }
 
     /**
-     * Begins copying a miscellaneous node setting identified by the keys.
+     * Begins copying a miscellaneous node setting identified by the keys and all of its sub-settings. If the
+     * miscellaneous setting is not found, the finishing method will throws an exception.
+     *
+     * @param keys optional keys that identify the node setting to copy. If there are no keys, all the miscellaneous
+     *            settings will be copied.
+     * @return a {@link DestinationSelector} capable of finishing the copy operation when the destination is selected.
+     */
+    public DestinationSelector copyAllMiscellaneousSettings(final String... keys) {
+        final DestinationSelector destinationSelector = m_destinationSelector;
+        destinationSelector.reset();
+        addNonNullKeys(destinationSelector.m_sourceKeys, keys);
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MISCELLANEOUS);
+        destinationSelector.m_recursive = true;
+        return destinationSelector;
+    }
+
+    /**
+     * Begins copying a node model setting identified by the keys and all of its sub-settings. If the model setting is
+     * not found, the finishing method will throws an exception.
+     *
+     * @param keys optional keys that to identify the node setting to copy. If there are no keys, all the model settings
+     *            will be copied.
+     * @return a {@link DestinationSelector} capable of finishing the copy operation when the destination is selected.
+     */
+    public DestinationSelector copyAllModelSettings(final String... keys) {
+        final DestinationSelector destinationSelector = m_destinationSelector;
+        destinationSelector.reset();
+        addNonNullKeys(destinationSelector.m_sourceKeys, keys);
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
+        destinationSelector.m_recursive = true;
+        return destinationSelector;
+    }
+
+    /**
+     * Begins copying a node model setting identified by the keys, the corresponding variable setting, and all of their
+     * sub-settings. If the model setting is not found, the finishing method will throws an exception. If corresponding
+     * variable settings are not found, the finishing method will have no effect on the variable settings of the
+     * destination.
+     *
+     * @param keys optional keys that identify the node setting to copy. If there are no keys, all the model and
+     *            variable settings will be copied.
+     * @return a {@link DestinationSelector} capable of finishing the copy operation when the destination is selected.
+     */
+    public DestinationSelector copyAllModelAndOptionalVariableSettings(final String... keys) {
+        final DestinationSelector destinationSelector = m_destinationSelector;
+        destinationSelector.reset();
+        addNonNullKeys(destinationSelector.m_sourceKeys, keys);
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
+        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
+        destinationSelector.m_recursive = true;
+        return destinationSelector;
+    }
+
+    /**
+     * Begins copying a node variable setting identified by the keys and all of its sub-settings. If the variable
+     * setting is not found, the finishing method will throws an exception.
+     *
+     * @param keys optional keys that identify the variable node setting to copy. If there are no keys, all the variable
+     *            settings will be copied.
+     * @return a {@link DestinationSelector} capable of finishing the copy operation when the destination is selected.
+     */
+    public DestinationSelector copyAllVariableSettings(final String... keys) {
+        final DestinationSelector destinationSelector = m_destinationSelector;
+        destinationSelector.reset();
+        addNonNullKeys(destinationSelector.m_sourceKeys, keys);
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_VARIABLE);
+        destinationSelector.m_recursive = true;
+        return destinationSelector;
+    }
+
+    /**
+     * Begins copying a node variable setting identified by the keys and all of its sub-settings. If the variable
+     * setting is not found, the finishing method will have no effect.
+     *
+     * @param key the first key that identifies the variable node settings to copy.
+     * @param keys subsequent optional keys required to identify the variable node settings to copy.
+     * @return a {@link DestinationSelector} capable of finishing the copy operation when the destination is selected.
+     */
+    public DestinationSelector copyAllOptionalVariableSettings(final String key, final String... keys) {
+        final DestinationSelector destinationSelector = m_destinationSelector;
+        destinationSelector.reset();
+        addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
+        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
+        destinationSelector.m_recursive = true;
+        return destinationSelector;
+    }
+
+    /**
+     * Begins copying a miscellaneous node setting identified by the keys. If the miscellaneous setting is not found,
+     * the finishing method will throws an exception.
      *
      * @param key the first key that identifies the node setting to copy.
      * @param keys subsequent optional keys required to identify the node setting to copy.
@@ -340,12 +454,13 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_mode = DestinationSelectorMode.MISCELLANEOUS;
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MISCELLANEOUS);
         return destinationSelector;
     }
 
     /**
-     * Begins copying a node model setting identified by the keys.
+     * Begins copying a node model setting identified by the keys. If the model setting is not found, the finishing
+     * method will throws an exception.
      *
      * @param key the first key that identifies the node setting to copy.
      * @param keys subsequent optional keys required to identify the node setting to copy.
@@ -355,12 +470,31 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_mode = DestinationSelectorMode.MODEL;
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
         return destinationSelector;
     }
 
     /**
-     * Begins copying the node variable settings identified by the keys.
+     * Begins copying a node model setting and the corresponding variable setting, both identified by the same keys. If
+     * the model setting is not found, the finishing method will throws an exception. If corresponding variable settings
+     * are not found, the finishing method will have no effect on the variable settings of the destination.
+     *
+     * @param key the first key that identifies the node setting to copy.
+     * @param keys subsequent optional keys required to identify the node setting to copy.
+     * @return a {@link DestinationSelector} capable of finishing the copy operation when the destination is selected.
+     */
+    public DestinationSelector copyModelAndOptionalVariableSettings(final String key, final String... keys) {
+        final DestinationSelector destinationSelector = m_destinationSelector;
+        destinationSelector.reset();
+        addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
+        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
+        return destinationSelector;
+    }
+
+    /**
+     * Begins copying the node variable settings identified by the keys. If the variable settings are not found, the
+     * finishing method will throws an exception.
      *
      * @param key the first key that identifies the variable node settings to copy.
      * @param keys subsequent optional keys required to identify the variable node settings to copy.
@@ -370,7 +504,23 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_mode = DestinationSelectorMode.VARIABLE;
+        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_VARIABLE);
+        return destinationSelector;
+    }
+
+    /**
+     * Begins copying the node variable settings identified by the keys. If the variable settings are not found, the
+     * finishing method will have no effect.
+     *
+     * @param key the first key that identifies the variable node settings to copy.
+     * @param keys subsequent optional keys required to identify the variable node settings to copy.
+     * @return a {@link DestinationSelector} capable of finishing the copy operation when the destination is selected.
+     */
+    public DestinationSelector copyOptionalVariableSettings(final String key, final String... keys) {
+        final DestinationSelector destinationSelector = m_destinationSelector;
+        destinationSelector.reset();
+        addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
+        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
         return destinationSelector;
     }
 

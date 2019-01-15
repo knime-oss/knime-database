@@ -66,7 +66,6 @@ import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.MigrationNodePort;
 import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
 
 /**
@@ -124,16 +123,11 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
             connectorNodeNeeded ? asList(indexPair(1, 0)) : asList(indexPair(1, 0), indexPair(1, 1));
         builder.setIndexedMetaports(inputPortIndexPairs,
             asList(indexPair(readerNodeIndex, 0), indexPair(readerNodeIndex, 1)));
-        final List<MigrationNodePort> originalInputPorts = migrationNode.getOriginalInputPorts();
-        final List<MigrationNodePort> originalOutputPorts = migrationNode.getOriginalOutputPorts();
-        final List<MigrationNodePort> newInputPorts = migrationNode.getNewInputPorts();
-        final List<MigrationNodePort> newOutputPorts = migrationNode.getNewOutputPorts();
-        associateOriginalPortWithNew(originalInputPorts.get(0), newInputPorts.get(0));
+        associateOriginalInputPortsWithNew(migrationNode, 0);
         if (!connectorNodeNeeded) {
-            associateOriginalPortWithNew(originalInputPorts.get(1), newInputPorts.get(1));
+            associateOriginalInputPortsWithNew(migrationNode, 1);
         }
-        associateOriginalPortWithNew(originalOutputPorts.get(0), newOutputPorts.get(0));
-        associateOriginalPortWithNew(originalOutputPorts.get(1), newOutputPorts.get(1));
+        associateOriginalOutputPortsWithNew(migrationNode);
     }
 
 }

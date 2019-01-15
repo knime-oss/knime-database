@@ -54,6 +54,7 @@ import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilit
 
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -202,6 +203,147 @@ public abstract class NodeMigrationRule {
     }
 
     /**
+     * Associates every original input and output port with a new port at the same index.
+     *
+     * @param migrationNode the migration workflow node that contains both the original and new nodes.
+     * @throws IllegalArgumentException if the original and new nodes do not have an equal number of
+     *             input or output ports.
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
+     */
+    protected final void associateEveryOriginalPortWithNew(final MigrationNode migrationNode) {
+        associateOriginalInputPortsWithNew(migrationNode);
+        associateOriginalOutputPortsWithNew(migrationNode);
+    }
+
+    /**
+     * Associates each original input port with a new port at the same index.
+     *
+     * @param migrationNode the migration workflow node that contains both the original and new nodes.
+     * @param portIndices the indices of both the original and new ports. If there is no index specified, it's attempted
+     *            to associate every original input port with the new port at the same index.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>there is no original or new input port with any of the specified indices, or</li>
+     *             <li>no indices have been specified and the original and new nodes do not have an equal number of
+     *             input ports.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
+     */
+    protected final void associateOriginalInputPortsWithNew(final MigrationNode migrationNode,
+        final int... portIndices) {
+        final List<MigrationNodePort> originalPorts =
+            requireNonNull(migrationNode, "migrationNode").getOriginalInputPorts();
+        final int indexCount = requireNonNull(portIndices, "portIndices").length;
+        final List<MigrationNodePort> newPorts = migrationNode.getNewInputPorts();
+        if (indexCount == 0) {
+            if (originalPorts.size() != newPorts.size()) {
+                throw new IllegalArgumentException("The original and new nodes have a different number of input ports: "
+                    + originalPorts.size() + " original, " + newPorts.size() + "new.");
+            }
+            int i = 0;
+            for (final MigrationNodePort originalPort : originalPorts) {
+                associateOriginalPortWithNew(originalPort, newPorts.get(i++));
+            }
+        } else {
+            for (int portIndex : portIndices) {
+                associateOriginalPortWithNew(originalPorts.get(portIndex), newPorts.get(portIndex));
+            }
+        }
+    }
+
+    /**
+     * Associates an original input port with a new port.
+     *
+     * @param migrationNode the migration workflow node that contains both the original and new nodes.
+     * @param originalPortIndex the index of the original port.
+     * @param newPortIndex the index of the new port.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>there is no original input port with the specified index, or</li>
+     *             <li>there is no new input port with the specified index.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
+     */
+    protected final void associateOriginalInputPortWithNew(final MigrationNode migrationNode,
+        final int originalPortIndex, final int newPortIndex) {
+        associateOriginalPortWithNew(
+            requireNonNull(migrationNode, "migrationNode").getOriginalInputPorts().get(originalPortIndex),
+            migrationNode.getNewInputPorts().get(newPortIndex));
+    }
+
+    /**
+     * Associates each original output port with a new port at the same index.
+     *
+     * @param migrationNode the migration workflow node that contains both the original and new nodes.
+     * @param portIndices the indices of both the original and new ports. If there is no index specified, it's attempted
+     *            to associate every original output port with the new port at the same index.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>there is no original or new output port with any of the specified indices, or</li>
+     *             <li>no indices have been specified and the original and new nodes do not have an equal number of
+     *             output ports.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
+     */
+    protected final void associateOriginalOutputPortsWithNew(final MigrationNode migrationNode,
+        final int... portIndices) {
+        final List<MigrationNodePort> originalPorts =
+            requireNonNull(migrationNode, "migrationNode").getOriginalOutputPorts();
+        final int indexCount = requireNonNull(portIndices, "portIndices").length;
+        final List<MigrationNodePort> newPorts = migrationNode.getNewOutputPorts();
+        if (indexCount == 0) {
+            if (originalPorts.size() != newPorts.size()) {
+                throw new IllegalArgumentException(
+                    "The original and new nodes have a different number of output ports: " + originalPorts.size()
+                        + " original, " + newPorts.size() + "new.");
+            }
+            int i = 0;
+            for (final MigrationNodePort originalPort : originalPorts) {
+                associateOriginalPortWithNew(originalPort, newPorts.get(i++));
+            }
+        } else {
+            for (int portIndex : portIndices) {
+                associateOriginalPortWithNew(originalPorts.get(portIndex), newPorts.get(portIndex));
+            }
+        }
+    }
+
+    /**
+     * Associates an original output port with a new port.
+     *
+     * @param migrationNode the migration workflow node that contains both the original and new nodes.
+     * @param originalPortIndex the index of the original port.
+     * @param newPortIndex the index of the new port.
+     * @throws IllegalArgumentException if
+     *             <ul>
+     *             <li>there is no original output port with the specified index, or</li>
+     *             <li>there is no new output port with the specified index.</li>
+     *             </ul>
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
+     */
+    protected final void associateOriginalOutputPortWithNew(final MigrationNode migrationNode,
+        final int originalPortIndex, final int newPortIndex) {
+        associateOriginalPortWithNew(
+            requireNonNull(migrationNode, "migrationNode").getOriginalOutputPorts().get(originalPortIndex),
+            migrationNode.getNewOutputPorts().get(newPortIndex));
+    }
+
+    /**
      * Associates an original port with a new port.
      *
      * @param originalPort the original port to be associated with {@code newPort}.
@@ -233,6 +375,9 @@ public abstract class NodeMigrationRule {
      * @return a {@link NodeSettingsMigrationManager} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
      */
     protected final NodeSettingsMigrationManager createSettingsManager(final MigrationNode migrationNode)
         throws MigrationException {
@@ -247,6 +392,9 @@ public abstract class NodeMigrationRule {
      * @return a {@link NodeSettingsMigrationManager} object.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code originalMigrationNode} or {@code newMigrationNode} is {@code null}.
+     * @throws UnsupportedOperationException if not called within one of the {@code migrate} methods.
+     * @see #migrate(MigrationNodeMatchResult)
+     * @see #migrate(MigrationNode, MigrationNodeMatchResult)
      */
     protected final NodeSettingsMigrationManager createSettingsManager(final MigrationNode originalMigrationNode,
         final MigrationNode newMigrationNode) throws MigrationException {

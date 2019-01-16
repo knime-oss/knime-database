@@ -90,7 +90,8 @@ public final class OracleTypeMappingService extends AbstractDBDataTypeMappingSer
         // SQL type to database column type mapping
         addColumnType(JDBCType.BIT, "number(1)");
         addColumnType(JDBCType.DOUBLE, "double precision");
-        addColumnType(JDBCType.TIME, "timestamp");
+        //Oracle only supports timestamp and date. Both store date and time but date does not store fractional seconds.
+        addColumnType(JDBCType.TIME, "date");
         addColumnType(JDBCType.BIGINT, "number(19)");
     }
 

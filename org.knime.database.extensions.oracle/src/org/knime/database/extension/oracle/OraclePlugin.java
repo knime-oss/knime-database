@@ -48,9 +48,11 @@
  */
 package org.knime.database.extension.oracle;
 
+import java.sql.Date;
 import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.sql.Time;
+import java.time.LocalDate;
 import java.time.LocalTime;
 
 import org.eclipse.core.runtime.Plugin;
@@ -105,6 +107,13 @@ public class OraclePlugin extends Plugin {
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
             final int value = rs.getInt(columnIndex);
             return rs.wasNull() ? null : value;
+        }));
+        //support conversion from timestamp to LocalDate and LocalTime since Oracle only supports timestamp and date.
+        //Both store date and time but date does not store fractional seconds and we use date as the default type
+        //when storing LocalDate and LocalTime into an Oracle db.
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDate.class, (rs, columnIndex) -> {
+            final Date value = rs.getDate(columnIndex);
+            return value == null ? null : value.toLocalDate();
         }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalTime.class, (rs, columnIndex) -> {
             final Time value = rs.getTime(columnIndex);

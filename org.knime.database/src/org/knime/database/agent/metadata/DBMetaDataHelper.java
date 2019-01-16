@@ -75,8 +75,6 @@ public final class DBMetaDataHelper {
         // SQLite
         COLUMN_TYPE_MAPPER.put("TIME", JDBCType.TIME);
         COLUMN_TYPE_MAPPER.put("TIMESTAMP WITH TIME ZONE", JDBCType.TIMESTAMP_WITH_TIMEZONE);
-        // Oracle
-        COLUMN_TYPE_MAPPER.put("DATE", JDBCType.DATE);
     }
 
     /**
@@ -133,8 +131,7 @@ public final class DBMetaDataHelper {
             final String typeName = metaData.getColumnTypeName(dbColIdx);
 
             final SQLType columnType;
-            if (isSQLite(metaData) || isOracle(metaData)) {
-
+            if (isSQLite(metaData)) {
                 columnType = COLUMN_TYPE_MAPPER.containsKey(typeName) ? COLUMN_TYPE_MAPPER.get(typeName)
                     : JDBCType.valueOf(metaData.getColumnType(dbColIdx));
             } else {
@@ -147,10 +144,6 @@ public final class DBMetaDataHelper {
 
     private static boolean isSQLite(final ResultSetMetaData metaData) {
         return metaData.getClass().getName().startsWith("org.sqlite.");
-    }
-
-    private static boolean isOracle(final ResultSetMetaData metaData) {
-        return metaData.getClass().getName().startsWith("oracle.jdbc.driver.");
     }
 
     private DBMetaDataHelper() {

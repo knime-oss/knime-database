@@ -376,7 +376,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             // when update to NaN
 
             // !!! IMPORTANT !!!
-            // The NaN value is supported by the H2, MS Access and PostgreSQL databases only.            
+            // The NaN value is supported by the H2, MS Access and PostgreSQL databases only.
             if (isH2 || isMSAccess || isPostgreSQL) {
 
                 final Map<Integer, Object> nanValueMap = new HashMap<>();
@@ -427,7 +427,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             };
 
             // !!! IMPORTANT !!!
-            // The MSAccess(UCanAccess) database dosn't support NULL values for the Boolean data type;             
+            // The MSAccess(UCanAccess) database dosn't support NULL values for the Boolean data type;
             final boolean isMSAccess = MSAccess.DB_TYPE.equals(session.getDBType());
 
             // when insert
@@ -498,7 +498,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // !!! IMPORTANT !!!
             // For most supported databases a valid DATE range is [0001-01-01 : 9999-12-31].
-            // And the MS SQL Server's jTDS driver is limited be the next DATE range: [1753-01-01 : 9999-12-31]. 
+            // And the MS SQL Server's jTDS driver is limited be the next DATE range: [1753-01-01 : 9999-12-31].
             final LocalDate minDate = isJTDSDriver(session) ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1);
             final LocalDate maxDate = LocalDate.of(9999, 12, 31);
 
@@ -590,10 +590,10 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // when delete
 
-            // !!! IMPORTANT !!! 
-            // The jTDS driver doesn't support the "sendTimeAsDateTime" connection parameter so we cannot prevent an appearance of the 
+            // !!! IMPORTANT !!!
+            // The jTDS driver doesn't support the "sendTimeAsDateTime" connection parameter so we cannot prevent an appearance of the
             //      "The data types time and datetime are incompatible in the equal to operator" SQL error.
-            // https://blogs.msdn.microsoft.com/jdbcteam/2010/04/08/using-time-and-date-data-types-part-1-its-about-time/            
+            // https://blogs.msdn.microsoft.com/jdbcteam/2010/04/08/using-time-and-date-data-types-part-1-its-about-time/
             if (!isJTDSDriver(session)) {
                 deleteTestData(session, typeUnderTest, Arrays.asList(minTime));
 
@@ -621,13 +621,13 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             final boolean isSQLite = SQLite.DB_TYPE.equals(getType());
             final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
 
-            // !!! IMPORTANT !!!            
+            // !!! IMPORTANT !!!
             // Most of supported databases can use microseconds for the DATETIME type: [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999999].
             // Only H2 database can use nanoseconds for the DATETIME type: [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999999999].
             // Driver for the SQLite database does not support microseconds and the DATEIME type range is [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999].
             // Microsoft SQL Server does not support microseconds for the DATETIME type: [1753-01-01T00:00:00 : 9999-12-3T23:59:59.997].
             //      https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetime-transact-sql?view=sql-server-2017
-            //      Also, the "datetime2" type is not supported by the JDTS driver and that is why we cannot use the "datetime2" 
+            //      Also, the "datetime2" type is not supported by the JDTS driver and that is why we cannot use the "datetime2"
             //      as a default datetime type for the MS SQL Server database.
             //      http://sourceforge.net/p/jtds/feature-requests/73/
             final LocalDateTime minDateTime =
@@ -695,7 +695,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             final boolean isSQLite = SQLite.DB_TYPE.equals(getType());
             final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
 
-            // !!! IMPORTANT !!!            
+            // !!! IMPORTANT !!!
             // Zone offset for the H2 database's zoned types should be less that 12 hours: [-11:59 : 11:59]
             final ZoneOffset minZoneOffset = isH2 ? ZoneOffset.ofHoursMinutes(-11, -59) : ZoneOffset.MIN; // -18 hours offset
             final ZonedDateTime minZonedDateTime =
@@ -719,8 +719,8 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             // when update
 
             // !!! IMPORTANT !!!
-            // H2 and SQLite databases do not store time zone prefixes. 
-            // Other databases are using VARCHAR to store ZonedDateTime values instead of native one. 
+            // H2 and SQLite databases do not store time zone prefixes.
+            // Other databases are using VARCHAR to store ZonedDateTime values instead of native one.
             final String timeZonePrefix = isH2 || isSQLite ? "" : "GMT";
             final ZonedDateTime updatedZonedDateTime =
                 ZonedDateTime.of(2015, 03, 15, 06, 35, 25, 0, ZoneId.ofOffset(timeZonePrefix, ZoneOffset.ofHours(1)));
@@ -987,7 +987,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             while (rowOutput.hasNext()) {
                 final DataRow row = rowOutput.next();
                 final Integer id;
-                // Oracle database returns DoubleCell for the ID filed by some unknown reason. 
+                // Oracle database returns DoubleCell for the ID filed by some unknown reason.
                 if (row.getCell(0) instanceof IntCell) {
                     id = ((IntCell)row.getCell(0)).getIntValue();
                 } else {
@@ -999,7 +999,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                     values.put(id, value);
                 }
             }
-            return new ArrayList<T>(values.values());
+            return new ArrayList<>(values.values());
         };
 
         final Map<String, SQLType> columnTypeMap = getValidator().getColumnTypeMappingFor(query.toString());
@@ -1142,7 +1142,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
         final DataTypeMappingConfiguration<SQLType> typeMapping = createExternalToKnimeMapping();
 
-        // Common "Mapping by Name" 
+        // Common "Mapping by Name"
         addRule(typeMapping, DURATION, columnTypeMap.get(DURATION), STRING_TO_DURATION_CELL);
         addRule(typeMapping, PERIOD, columnTypeMap.get(PERIOD), STRING_TO_PERIOD_CELL);
 
@@ -1170,6 +1170,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             addRule(typeMapping, BOOLEAN, columnTypeMap.get(BOOLEAN), BOOLEAN_TO_BOOLEAN_CELL);
             addRule(typeMapping, INTEGER, columnTypeMap.get(INTEGER), INTEGER_TO_INT_CELL);
             addRule(typeMapping, LONG, columnTypeMap.get(LONG), LONG_TO_LONG_CELL);
+            addRule(typeMapping, DATE, columnTypeMap.get(DATE), LOCAL_DATE_TO_DATE_CELL);
             addRule(typeMapping, TIME, columnTypeMap.get(TIME), LOCAL_TIME_TO_TIME_CELL);
             addRule(typeMapping, ZONED_DATE_TIME, columnTypeMap.get(ZONED_DATE_TIME), STRING_TO_ZONED_DATE_TIME_CELL);
 

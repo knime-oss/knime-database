@@ -50,11 +50,8 @@ package org.knime.database.node.io.reader;
 
 import static java.util.Arrays.asList;
 import static org.knime.node.workflow.migration.IndexPair.indexPair;
-import static org.knime.node.workflow.migration.MigrationNodeMatchResult.NO_MATCH;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.knime.core.node.NodeFactory;
@@ -89,13 +86,8 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
-        final Class<?> factoryClass = migrationNode.getOriginalNodeFactoryClass();
-        if (org.knime.base.node.io.database.DBReaderNodeFactory.class.equals(factoryClass)) {
-            final Map<MigrationNode, NodeMigrationAction> actions =
-                Collections.singletonMap(migrationNode, NodeMigrationAction.REPLACE_WITH_MANY);
-            return MigrationNodeMatchResult.of(actions);
-        }
-        return NO_MATCH;
+        return MigrationNodeMatchResult.of(migrationNode, org.knime.base.node.io.database.DBReaderNodeFactory.class
+            .equals(migrationNode.getOriginalNodeFactoryClass()) ? NodeMigrationAction.REPLACE_WITH_MANY : null);
     }
 
     @Override

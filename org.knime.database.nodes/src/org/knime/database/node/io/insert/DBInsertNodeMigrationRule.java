@@ -48,11 +48,6 @@
  */
 package org.knime.database.node.io.insert;
 
-import static org.knime.node.workflow.migration.MigrationNodeMatchResult.NO_MATCH;
-
-import java.util.Collections;
-import java.util.Map;
-
 import org.knime.core.node.NodeFactory;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
@@ -74,14 +69,8 @@ public class DBInsertNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
-        final Class<?> factoryClass = migrationNode.getOriginalNodeFactoryClass();
-        if (factoryClass != null
-            && "org.knime.base.node.io.database.DBWriterNodeFactory".equals(factoryClass.getName())) {
-            final Map<MigrationNode, NodeMigrationAction> actions =
-                Collections.singletonMap(migrationNode, NodeMigrationAction.REPLACE);
-            return MigrationNodeMatchResult.of(actions);
-        }
-        return NO_MATCH;
+        return MigrationNodeMatchResult.of(migrationNode, org.knime.base.node.io.database.DBWriterNodeFactory.class
+            .equals(migrationNode.getOriginalNodeFactoryClass()) ? NodeMigrationAction.REPLACE : null);
     }
 
     @Override

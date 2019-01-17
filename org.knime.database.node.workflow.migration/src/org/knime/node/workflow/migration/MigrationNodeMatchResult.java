@@ -49,6 +49,8 @@
 package org.knime.node.workflow.migration;
 
 import static java.util.Collections.emptyMap;
+import static java.util.Collections.singletonMap;
+import static java.util.Objects.requireNonNull;
 
 import java.util.Map;
 
@@ -76,13 +78,38 @@ public interface MigrationNodeMatchResult {
     /**
      * Obtains an instance that reports the specified actions.
      *
-     * @param actions a mapping of migration actions associated with the matched nodes.
-     * @return a {@link MigrationNodeMatchResult} object.
+     * @param actions a mapping of migration actions associated with the matched nodes. Allowed to be {@code null}.
+     * @return a {@link MigrationNodeMatchResult} object with the actions to perform if {@code actions} is neither
+     *         {@code null} nor empty, otherwise that <em>{@linkplain #NO_MATCH no node has been matched}</em>.
      */
     static MigrationNodeMatchResult of(final Map<MigrationNode, NodeMigrationAction> actions) {
         if (actions == null || actions.isEmpty()) {
             return NO_MATCH;
         }
+        return new MigrationNodeMatchResult() {
+            @Override
+            public Map<MigrationNode, NodeMigrationAction> getNodeActions() {
+                return actions;
+            }
+        };
+    }
+
+    /**
+     * Obtains an instance that reports the specified action for a single migration node.
+     *
+     * @param migrationNode the only matched node.
+     * @param action the action to be performed on the matched node. {@code null} indicates that the node has not been
+     *            matched.
+     * @return a {@link MigrationNodeMatchResult} object with the action to perform if {@code action} is not
+     *         {@code null}, otherwise that <em>{@linkplain #NO_MATCH no node has been matched}</em>.
+     * @throws NullPointerException if {@code migrationNode} is {@code null}.
+     */
+    static MigrationNodeMatchResult of(final MigrationNode migrationNode, final NodeMigrationAction action) {
+        requireNonNull(migrationNode, "migrationNode");
+        if (action == null) {
+            return NO_MATCH;
+        }
+        final Map<MigrationNode, NodeMigrationAction> actions = singletonMap(migrationNode, action);
         return new MigrationNodeMatchResult() {
             @Override
             public Map<MigrationNode, NodeMigrationAction> getNodeActions() {

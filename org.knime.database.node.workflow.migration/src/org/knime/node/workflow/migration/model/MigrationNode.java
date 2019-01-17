@@ -543,6 +543,17 @@ public class MigrationNode {
     }
 
     /**
+     * Gets the name of the type of the factory that produced the original node.
+     *
+     * @return the name of the factory class, or {@code null} the node doesn't have a single corresponding factory
+     *         class.
+     */
+    public String getOriginalNodeFactoryClassName() {
+        final Class<?> factoryClass = getOriginalNodeFactoryClass();
+        return factoryClass == null ? null : factoryClass.getName();
+    }
+
+    /**
      * Gets the original node's unique identifier.
      *
      * @return a {@link NodeID} object.

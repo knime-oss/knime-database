@@ -65,17 +65,7 @@ import java.util.stream.Collectors;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.base.AbstractConfigEntry;
-import org.knime.core.node.config.base.ConfigBooleanEntry;
-import org.knime.core.node.config.base.ConfigByteEntry;
-import org.knime.core.node.config.base.ConfigCharEntry;
-import org.knime.core.node.config.base.ConfigDoubleEntry;
 import org.knime.core.node.config.base.ConfigEntries;
-import org.knime.core.node.config.base.ConfigFloatEntry;
-import org.knime.core.node.config.base.ConfigIntEntry;
-import org.knime.core.node.config.base.ConfigLongEntry;
-import org.knime.core.node.config.base.ConfigPasswordEntry;
-import org.knime.core.node.config.base.ConfigShortEntry;
-import org.knime.core.node.config.base.ConfigStringEntry;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
@@ -253,40 +243,11 @@ public class NodeSettingsMigrationManager {
     private static final SettingsEntryMigrationHandler DEFAULT_SETTINGS_ENTRY_MIGRATION_HANDLER =
         (sourceEntry, destinationParent, destinationKey) -> {
             final AbstractConfigEntry destinationEntry;
-            // ConfigEntries::createEntry is not visible.
-            switch (sourceEntry.getType()) {
-                case xboolean:
-                    destinationEntry = new ConfigBooleanEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xbyte:
-                    destinationEntry = new ConfigByteEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xchar:
-                    destinationEntry = new ConfigCharEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xdouble:
-                    destinationEntry = new ConfigDoubleEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xfloat:
-                    destinationEntry = new ConfigFloatEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xint:
-                    destinationEntry = new ConfigIntEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xlong:
-                    destinationEntry = new ConfigLongEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xpassword:
-                    destinationEntry = new ConfigPasswordEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xshort:
-                    destinationEntry = new ConfigShortEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                case xstring:
-                    destinationEntry = new ConfigStringEntry(destinationKey, sourceEntry.toStringValue());
-                    break;
-                default:
-                    throw new MigrationException("Unsupported node setting entry type: " + sourceEntry.getType());
+            try {
+                destinationEntry = sourceEntry.getType().createEntry(destinationKey, sourceEntry.toStringValue());
+            } catch (final UnsupportedOperationException exception) {
+                throw new MigrationException("Unsupported node setting entry type: " + sourceEntry.getType(),
+                    exception);
             }
             destinationParent.addEntry(destinationEntry);
         };

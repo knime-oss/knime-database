@@ -214,6 +214,16 @@ public interface DBSQLDialect {
         SQLQuery createLimitQuery(SQLQuery query, long count);
 
         /**
+         * Creates a limit query with an offset.
+         *
+         * @param query the input query to limit
+         * @param offset the number of rows to skip, i.e. starting with row offset+1
+         * @param count the count to limit
+         * @return the {@link SQLQuery} object with limited count
+         */
+        SQLQuery createLimitQueryWithOffset(SQLQuery query, long offset, long count);
+
+        /**
          * Create a rename statement.
          *
          * @param schema the optional schema of the object

@@ -49,7 +49,9 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
 
+import org.knime.core.data.DataRow;
 import org.knime.core.data.container.CellFactory;
+import org.knime.core.data.container.CloseableRowIterator;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
@@ -141,5 +143,19 @@ public interface DBReader {
     void read(ExecutionMonitor exec, InputConfig inputConfig,
         DataTypeMappingConfiguration<SQLType> knimeToExternal, RowInput dataInput,
         OutputConfig outputConfig, RowOutput dataOutput, RowOutput errorOutput) throws Exception;
+
+
+    /**
+     * Returns a iterator over {@link DataRow}s read from the database. Make sure to close the returned iterator if not
+     * advanced till the end.
+     *
+     * @param query the {@link SQLQuery} to execute
+     * @param externalToKnime the configuration that contains the data type mapping rules
+     * @return the closeable row iterator - make sure to close it if not advanced to the end
+     * @throws SQLException if something happens while reading from the database
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
+     */
+    CloseableRowIterator readIterator(SQLQuery query, DataTypeMappingConfiguration<SQLType> externalToKnime)
+        throws SQLException, InvalidSettingsException;
 
 }

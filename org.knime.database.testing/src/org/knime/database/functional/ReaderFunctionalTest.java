@@ -45,6 +45,8 @@
 
 package org.knime.database.functional;
 
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.assertThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
@@ -57,6 +59,9 @@ import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
+import org.knime.core.data.RowKey;
+import org.knime.core.data.container.CloseableRowIterator;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
@@ -66,6 +71,7 @@ import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.util.DBTestHelper;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
@@ -164,6 +170,80 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
             Assert.assertThat(result, CoreMatchers.is(getType() == Oracle.DB_TYPE ? "1.0" : "1"));
+        }
+    }
+
+    /**
+     * Tests the
+     * {@link DBReader#readIterator(SQLQuery, org.knime.datatype.mapping.DataTypeMappingConfiguration)}-method.
+     *
+     * @throws Exception
+     */
+    @Test
+    public void testReaderIterator() throws Exception {
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
+                    Statement stmt = connection.createStatement()) {
+                stmt.execute("CREATE TABLE users (userid " + getIntegerFor(session) + " )");
+                stmt.execute("INSERT INTO users VALUES(1)");
+                stmt.execute("INSERT INTO users VALUES(5)");
+                stmt.execute("INSERT INTO users VALUES(3)");
+            }
+
+            final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
+
+            try (CloseableRowIterator iterator =
+                session.getAgent(DBReader.class).readIterator(sqlQuery, createExternalToKnimeMapping())) {
+
+                assertThat(iterator.hasNext(), is(true));
+                assertThat(iterator.next().getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "1.0" : "1"));
+
+                assertThat(iterator.hasNext(), is(true));
+                assertThat(iterator.next().getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "5.0" : "5"));
+
+                assertThat(iterator.hasNext(), is(true));
+                assertThat(iterator.next().getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "3.0" : "3"));
+
+                assertThat(iterator.hasNext(), is(false));
+            }
+        }
+    }
+
+    /**
+     * Makes sure that the
+     * {@link DBReader#read(org.knime.database.agent.reader.ReaderFunction, ExecutionMonitor, SQLQuery, org.knime.datatype.mapping.DataTypeMappingConfiguration)}-method
+     * always starts with row id 0 even if the sql-query has an offset.
+     *
+     * @throws Exception
+     */
+    @Test
+    public void testRowKeysReadWithOffset() throws Exception {
+
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+
+            try (Connection connection = session.getConnectionProvider().getConnection(null);
+                    Statement stmt = connection.createStatement()) {
+                stmt.execute("CREATE TABLE users (userid " + getIntegerFor(session) + " )");
+                stmt.execute("INSERT INTO users VALUES(1)");
+                stmt.execute("INSERT INTO users VALUES(5)");
+                stmt.execute("INSERT INTO users VALUES(3)");
+            }
+
+            final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users LIMIT 1 OFFSET 1");
+            DataRow result =
+                session.getAgent(DBReader.class).read(new ExecutionMonitor(), DBTestHelper.FILE_STORE_FACTORY, row -> {
+                    assertThat(row.hasNext(), is(true));
+                    DataRow dataRow = row.next();
+                    assertThat(row.hasNext(), is(false));
+                    return dataRow;
+                }, sqlQuery, createExternalToKnimeMapping());
+
+            assertThat("Unexpected row", result.getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "5.0" : "5"));
+            assertThat("Row doesn't start with index 0", result.getKey(), is(RowKey.createRowKey(0l)));
         }
     }
 

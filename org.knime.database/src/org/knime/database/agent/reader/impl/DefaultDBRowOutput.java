@@ -142,6 +142,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * NOTE: method has side-effects - need to be called before any call of {@link #next()}!!
+     */
     @Override
     public boolean hasNext() {
         if (m_resultSetClosed) {
@@ -167,6 +172,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * NOTE: call {@link #hasNext()} first!
+     */
     @Override
     public DataRow next() {
         final DataRow result;

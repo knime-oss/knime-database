@@ -42,6 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
+
 package org.knime.database.node.manipulation.sampling;
 
 import java.awt.Dimension;

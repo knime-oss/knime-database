@@ -1,8 +1,7 @@
 /*
  * ------------------------------------------------------------------------
- *
- *  Website: http://www.knime.com; Email: contact@knime.com
  *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License, Version 3, as
@@ -41,11 +40,9 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
- *
- * History
- *   May 14, 2018 (Viktor_Buria): created
+ * ------------------------------------------------------------------------
  */
+
 package org.knime.database.node.connector;
 
 import static java.util.Objects.requireNonNull;

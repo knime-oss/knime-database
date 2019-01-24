@@ -40,12 +40,9 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
- *
- *
- * History
- *   May 10, 2018 (Gal Rubinstein): created/re-factor.
+ * ------------------------------------------------------------------------
  */
+
 package org.knime.database.node.manipulation.filter.column;
 
 import org.knime.core.data.DataTableSpec;

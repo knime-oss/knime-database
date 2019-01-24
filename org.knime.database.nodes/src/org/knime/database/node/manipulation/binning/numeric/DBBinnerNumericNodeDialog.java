@@ -42,6 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
+
 package org.knime.database.node.manipulation.binning.numeric;
 
 import org.knime.core.data.DataTableSpec;

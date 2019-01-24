@@ -41,8 +41,8 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
- *
  */
+
 package org.knime.database.node.manipulation.columnrename.regex;
 
 import org.knime.core.node.NodeDialogPane;

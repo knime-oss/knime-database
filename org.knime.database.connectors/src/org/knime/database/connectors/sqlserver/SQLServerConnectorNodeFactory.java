@@ -42,6 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
+
 package org.knime.database.connectors.sqlserver;
 
 import org.knime.core.node.NodeDialogPane;

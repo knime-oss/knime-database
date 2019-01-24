@@ -42,6 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
+
 package org.knime.database.connectors.sqlite;
 
 import org.knime.core.node.ContextAwareNodeFactory;

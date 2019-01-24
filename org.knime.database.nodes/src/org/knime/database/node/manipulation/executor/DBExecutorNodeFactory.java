@@ -40,9 +40,9 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * -------------------------------------------------------------------
- *
+ * ------------------------------------------------------------------------
  */
+
 package org.knime.database.node.manipulation.executor;
 
 import org.knime.core.node.NodeDialogPane;

@@ -1,6 +1,5 @@
 /*
  * ------------------------------------------------------------------------
- *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,11 +40,9 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
- *
- * History
- *   May 09, 2018 (Viktor_Buria): created
+ * ------------------------------------------------------------------------
  */
+
 package org.knime.database.connection.impl.logged;
 
 import static org.knime.database.connection.logger.MethodCall.KEY_SQL;

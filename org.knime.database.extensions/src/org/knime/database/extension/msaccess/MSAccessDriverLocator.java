@@ -16,11 +16,14 @@ import org.knime.database.util.DerivableProperties.ValueType;
 /**
  * This class contains a MS Access driver definition. The definition will be used by Eclipse extensions API to create a
  * database driver instance.
- * 
+ *
  * @author Gal Rubinstein
  *
  */
 public class MSAccessDriverLocator extends AbstractDriverLocator {
+
+    /**Driver id. */
+    public static final String DRIVER_ID = "msaccess";
 
     /**
      * Attribute that contains the query for validating that a connection is usable.
@@ -59,7 +62,7 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String getDriverId() {
-        return "msaccess";
+        return DRIVER_ID;
     }
 
     @Override

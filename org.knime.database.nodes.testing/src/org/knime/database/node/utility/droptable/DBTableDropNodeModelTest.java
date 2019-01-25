@@ -76,7 +76,7 @@ public class DBTableDropNodeModelTest extends DBNodeModelTest<DBTableDropNodeMod
         assertThat(portObjectSpec[0], Matchers.instanceOf(DBSessionPortObjectSpec.class));
     }
 
-    private void updateDialogSettings(final NodeSettings settings) {
+    private static void updateDialogSettings(final NodeSettings settings) {
         final Config tableName = settings.addConfig("tableName");
         tableName.addString("schema", "PUBLIC");
         tableName.addString("table", "USER_TABLE");

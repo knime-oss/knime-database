@@ -157,7 +157,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         assertThat(dbResult[0][0], equalTo(1));
     }
 
-    private void setSettings(final NodeSettings settings, final boolean multiLine, final String statement,
+    private static void setSettings(final NodeSettings settings, final boolean multiLine, final String statement,
         final String separator) {
         settings.addBoolean(DBExecutorNodeModel.CFG_MULTIPLE_STATEMENT, multiLine);
         settings.addString(DBExecutorNodeModel.CFG_STATEMENT, statement);

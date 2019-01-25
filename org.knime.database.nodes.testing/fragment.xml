@@ -2,6 +2,12 @@
 <?eclipse version="3.4"?>
 <fragment>
    <extension
+         point="org.knime.database.Driver">
+      <Driver
+            locator="org.knime.database.node.testing.framework.janitor.OracleTestJanitorDriverLocator">
+      </Driver>
+   </extension>
+   <extension
          point="org.knime.testing.TestcaseCollector">
       <TestcaseCollector
             TestcaseCollector="org.knime.database.node.DatabaseNodesTestcaseCollector">

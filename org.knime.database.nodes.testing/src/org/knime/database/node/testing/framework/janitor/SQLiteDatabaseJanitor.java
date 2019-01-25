@@ -58,6 +58,7 @@ import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.util.PathUtils;
 import org.knime.database.DBType;
 import org.knime.database.extension.sqlite.SQLite;
+import org.knime.database.extension.sqlite.SQLiteDriverLocator;
 
 /**
  * Creates temporary databases for testing and sets workflow variables accordingly.
@@ -78,8 +79,6 @@ public class SQLiteDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = SQLite.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "SQLite";
-
     private static final String DEFAULT_SCHEMA = "";
 
     private final Path m_tempDir;
@@ -88,8 +87,8 @@ public class SQLiteDatabaseJanitor extends AbstractDatabaseJanitor {
      * Creates a new janitor for SQLite.
      */
     public SQLiteDatabaseJanitor() {
-        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE, DRIVER_NAME,
-            DEFAULT_SCHEMA);
+        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE,
+            SQLiteDriverLocator.DRIVER_ID, DEFAULT_SCHEMA);
         try {
             m_tempDir = PathUtils.createTempDir("sqlite-tests");
         } catch (final IOException ex) {

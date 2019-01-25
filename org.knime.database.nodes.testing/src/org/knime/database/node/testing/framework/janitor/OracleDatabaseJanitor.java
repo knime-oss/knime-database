@@ -77,7 +77,7 @@ public class OracleDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = Oracle.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "Oracle";
+    private static final String DRIVER_ID = OracleTestJanitorDriverLocator.DRIVER_ID;
 
     private static String tempUserName =
         "test_" + new SimpleDateFormat("yyMMddHHmmss").format(new Date()) + "_" + Integer.toHexString(RAND.nextInt());
@@ -89,7 +89,7 @@ public class OracleDatabaseJanitor extends AbstractDatabaseJanitor {
      */
     public OracleDatabaseJanitor() {
         super(INITIAL_DATABASE, DB_HOST, DB_PORT, tempUserName, tempUserPassword, DATABASE_TYPE, DATABASE_TYPE,
-                DRIVER_NAME, tempUserName.toUpperCase());
+                DRIVER_ID, tempUserName.toUpperCase());
     }
 
     @Override

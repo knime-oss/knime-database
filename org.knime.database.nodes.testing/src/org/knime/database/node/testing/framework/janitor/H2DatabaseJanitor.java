@@ -46,10 +46,6 @@
  */
 package org.knime.database.node.testing.framework.janitor;
 
-import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
-import static org.knime.database.node.TestConstants.TEST_DIALECT;
-import static org.knime.database.node.TestConstants.TEST_DRIVER;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,6 +58,8 @@ import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.util.PathUtils;
 import org.knime.database.DBType;
 import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.h2.H2DriverLocator;
+import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 
 /**
  * Creates temporary databases for testing and sets workflow variables accordingly.
@@ -88,8 +86,8 @@ public class H2DatabaseJanitor extends AbstractDatabaseJanitor {
      * Creates a new janitor for H2.
      */
     public H2DatabaseJanitor() {
-        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, TEST_DB_TYPE.getId(), TEST_DIALECT,
-            TEST_DRIVER, DEFAULT_SCHEMA);
+        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, H2.DB_TYPE.getId(), H2DBSQLDialect.ID,
+            H2DriverLocator.DRIVER_ID, DEFAULT_SCHEMA);
         try {
             m_tempDir = PathUtils.createTempDir("h2-tests");
         } catch (final IOException ex) {

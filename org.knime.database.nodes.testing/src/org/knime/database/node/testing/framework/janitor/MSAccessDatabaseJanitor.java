@@ -57,7 +57,10 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.util.PathUtils;
 import org.knime.database.DBType;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.extension.msaccess.MSAccess;
+import org.knime.database.extension.msaccess.MSAccessDriverLocator;
+import org.knime.database.util.DerivableProperties;
 
 /**
  * Creates temporary databases for testing and sets workflow variables accordingly.
@@ -80,16 +83,14 @@ public class MSAccessDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = MSAccess.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "msaccess";
-
     private final Path m_tempDir;
 
     /**
      * Creates a new janitor for MS Access.
      */
     public MSAccessDatabaseJanitor() {
-        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE, DRIVER_NAME,
-            DEFAULT_SCHEMA);
+        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE,
+            MSAccessDriverLocator.DRIVER_ID, DEFAULT_SCHEMA);
         try {
             m_tempDir = PathUtils.createTempDir("msaccess-tests");
         } catch (final IOException ex) {
@@ -119,8 +120,8 @@ public class MSAccessDatabaseJanitor extends AbstractDatabaseJanitor {
         final String dbName) throws SQLException {
         try {
             Files.deleteIfExists(m_tempDir.resolve(dbName));
-        } catch (final IOException ex) {
-            throw new SQLException(ex);
+        } catch (final Exception ex) {
+            //ignore exception since the file is automatically deleted when the JVM is shutdown
         }
     }
 
@@ -141,12 +142,15 @@ public class MSAccessDatabaseJanitor extends AbstractDatabaseJanitor {
 
     @Override
     protected String getJdbcUrl(final String dbName) {
-        return "jdbc:ucanaccess://" + m_tempDir.resolve(dbName) + ";newdatabaseversion=V2010";
-    }
-
-    @Override
-    public void after() throws Exception {
-        super.after();
-        PathUtils.deleteDirectoryIfExists(m_tempDir);
+        final StringBuilder buf = new StringBuilder("jdbc:ucanaccess://" + m_tempDir.resolve(dbName));
+        final Attribute<DerivableProperties> props = MSAccessDriverLocator.ATTRIBUTE_JDBC_PROPERTIES;
+        jdbcParameter(props, p -> {
+            buf.append(";");
+            buf.append(p.getLeft());
+            buf.append("=");
+            buf.append(p.getRight());
+            });
+        buf.append(";openExclusive=true");
+        return  buf.toString();
     }
 }

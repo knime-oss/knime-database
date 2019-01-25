@@ -129,7 +129,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
     }
 
-    private void setUpBasicData(final NodeSettings settings) {
+    private static void setUpBasicData(final NodeSettings settings) {
         final Config dbTable = settings.addConfig("dbTable");
         dbTable.addString("schema", "PUBLIC");
         dbTable.addString("table", "USER_TABLE");
@@ -143,7 +143,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         typeMappingSettingsModel.saveSettingsTo(settings);
     }
 
-    private DataTableSpec getDataTableSpec() {
+    private static DataTableSpec getDataTableSpec() {
         return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
     }
 

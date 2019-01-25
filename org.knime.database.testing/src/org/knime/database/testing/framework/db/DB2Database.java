@@ -29,7 +29,7 @@ import org.knime.database.util.DerivableProperties.ValueType;
 
 /**
  * IMB Db2 database wrapper class.
- * 
+ *
  * @author Viktor Buria
  */
 public final class DB2Database extends AbstractDatabase<DB2Validator> {
@@ -41,7 +41,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     /**
      * Creates an IBM Db2 database builder object.
-     * 
+     *
      * @return the {@link DB2Builder} object
      */
     public static DB2Builder builder() {
@@ -50,7 +50,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     /**
      * Creates an IBM Db2 database builder object with predefined dialect and driver.
-     * 
+     *
      * @param dialect the database dialect
      * @param driver the database driver ID
      * @return the {@link DB2Builder} object
@@ -77,7 +77,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     /**
      * Builder for the IBM Db2 database object.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class DB2Builder extends AbstractRemoteBuilder<DB2Builder, DB2Database, DB2Validator> {
@@ -93,7 +93,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         /**
          * Sets a database name.
-         * 
+         *
          * @param database the database name
          * @return self
          */
@@ -112,11 +112,14 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
     /**
      * Driver locator for the IBM Db2 database.
-     * 
+     *
      * @author Viktor Buria
      */
     @SuppressWarnings("static-access")
     public static class DB2DriverLocator extends AbstractDriverLocator {
+
+        /**Driver id. */
+        public static final String DRIVER_ID = "IBM Db2";
 
         /**
          * Attribute that contains the query for validating that a connection is usable.
@@ -140,7 +143,7 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         /**
          * Constructs a {@link DB2DriverLocator} object.
-         * 
+         *
          * @param driverFiles an arrays of the driver file paths
          */
         public DB2DriverLocator(final String[] driverFiles) {
@@ -155,12 +158,12 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         @Override
         public String getDriverId() {
-            return "IBM Db2";
+            return DRIVER_ID;
         }
 
         @Override
         public String getDriverName() {
-            return "IBM Db2";
+            return DRIVER_ID;
         }
 
         @Override

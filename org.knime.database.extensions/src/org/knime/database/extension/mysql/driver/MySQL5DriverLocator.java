@@ -21,7 +21,7 @@ package org.knime.database.extension.mysql.driver;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 
 /**
  * This class contains the MySQL 5 driver definition. The definition will be used by Eclipse extensions API to create a
@@ -30,6 +30,10 @@ import org.knime.database.connection.impl.DBConnectionManager;
  * @author Viktor Buria
  */
 public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
+
+    /**Driver id. */
+    public static final String DRIVER_ID = "MySQL 5";
+
     /**
      * Attribute that contains the query for validating that a connection is usable.
      */
@@ -41,9 +45,10 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
     public static final AttributeCollection ATTRIBUTES;
 
     static {
-        final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
+        final AttributeCollection.Builder builder =
+                AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
         ATTRIBUTE_VALIDATION_QUERY =
-            builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");        
+            builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
         ATTRIBUTES = builder.build();
     }
 
@@ -56,12 +61,12 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
 
     @Override
     public String getDriverId() {
-        return "MySQL 5";
+        return DRIVER_ID;
     }
 
     @Override
     public String getDriverName() {
-        return "MySQL 5";
+        return DRIVER_ID;
     }
 
     @Override

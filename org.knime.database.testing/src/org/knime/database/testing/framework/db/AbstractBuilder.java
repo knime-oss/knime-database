@@ -25,14 +25,17 @@ import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.database.DBType;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBProperties;
+import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.Database.DatabaseBuilder;
+import org.knime.database.util.DerivableProperties;
 
 /**
  * Abstract database builder implementation.
@@ -40,7 +43,7 @@ import org.knime.database.testing.framework.Database.DatabaseBuilder;
  * @param <B> the type of the {@link DatabaseBuilder}
  * @param <D> the type of the {@link Database}
  * @param <V> the type of the {@link DBValidator}
- * 
+ *
  * @author Viktor Buria
  */
 abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
@@ -130,6 +133,13 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
         return self();
     }
 
+    @Override
+    public B withJdbcProperties(final Attribute<DerivableProperties> props) {
+        final Properties values = props.getValue().getDerivedProperties(DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT);
+        m_jdbcProperties.putAll(values);
+        return self();
+    }
+
     @SuppressWarnings("unchecked")
     private B self() {
         return (B)this;
@@ -146,5 +156,4 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
         return DRIVER_REGISTRY.getDriver(driver)
             .orElseThrow(() -> new IllegalArgumentException("Can't find a driver by ID " + driver));
     }
-
 }

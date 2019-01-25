@@ -6,7 +6,7 @@ import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
@@ -18,6 +18,9 @@ import org.knime.database.driver.URLTemplates;
  * @author Viktor Buria, KNIME
  */
 public class H2DriverLocator extends AbstractDriverLocator {
+    /**Driver id. */
+    public static final String DRIVER_ID = "H2";
+
     /**
      * Attribute that contains the query for validating that a connection is usable.
      */
@@ -29,9 +32,10 @@ public class H2DriverLocator extends AbstractDriverLocator {
     public static final AttributeCollection ATTRIBUTES;
 
     static {
-        final AttributeCollection.Builder builder = AttributeCollection.builder(DBConnectionManager.getAttributes());
+        final AttributeCollection.Builder builder = AttributeCollection.builder(
+            DBConnectionManagerAttributes.getAttributes());
         ATTRIBUTE_VALIDATION_QUERY =
-            builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+            builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
         ATTRIBUTES = builder.build();
     }
 
@@ -44,12 +48,12 @@ public class H2DriverLocator extends AbstractDriverLocator {
 
     @Override
     public String getDriverId() {
-        return "H2";
+        return DRIVER_ID;
     }
 
     @Override
     public String getDriverName() {
-        return "H2";
+        return DRIVER_ID;
     }
 
     @Override

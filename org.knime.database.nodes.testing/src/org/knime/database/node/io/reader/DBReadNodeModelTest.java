@@ -105,11 +105,11 @@ public class DBReadNodeModelTest extends DBNodeModelTest<DBReadNodeModel> {
         assertThat(((StringValue)row1.getCell(1)).getStringValue(), equalTo("John"));
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
         return createDBDataPortObjectSpec(getDBDataObject());
     }
 
-    private DBDataObject getDBDataObject() {
+    private static DBDataObject getDBDataObject() {
         return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("USERID", IntCell.TYPE, JDBCType.INTEGER).with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
     }

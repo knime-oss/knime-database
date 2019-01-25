@@ -68,7 +68,7 @@ public class DBQueryExtractorNodeTest extends DBNodeModelTest<DBQueryExtractorNo
         assertThat(portObjectSpec[0], Matchers.instanceOf(FlowVariablePortObjectSpec.class));
         assertThat(portObjectSpec[1], Matchers.instanceOf(DataTableSpec.class));
 
-        DataTableSpec dataTableSpec = (DataTableSpec)portObjectSpec[1];
+        final DataTableSpec dataTableSpec = (DataTableSpec)portObjectSpec[1];
         final String[] columnNames = dataTableSpec.getColumnNames();
         assertThat(columnNames, arrayWithSize(1));
         assertThat(columnNames[0], Matchers.equalTo(VAR_NAME));
@@ -101,11 +101,11 @@ public class DBQueryExtractorNodeTest extends DBNodeModelTest<DBQueryExtractorNo
         assertThat(flowVariable.getStringValue(), Matchers.equalTo("SELECT * FROM PUBLIC.USER_TABLE"));
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
         return createDBDataPortObjectSpec(getDBDataObject());
     }
 
-    private DBDataObject getDBDataObject() {
+    private static DBDataObject getDBDataObject() {
         return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("USERID", IntCell.TYPE, JDBCType.INTEGER).with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
     }
@@ -113,7 +113,7 @@ public class DBQueryExtractorNodeTest extends DBNodeModelTest<DBQueryExtractorNo
     /**
      * @param settings
      */
-    private void updateDialogSettings(final NodeSettings settings) {
+    private static void updateDialogSettings(final NodeSettings settings) {
         settings.addString("flowVarName", VAR_NAME);
     }
 

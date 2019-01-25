@@ -122,7 +122,7 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
         assertThat(portObjectSpec[1], Matchers.instanceOf(DataTableSpec.class));
     }
 
-    private void updateDialogSettings(final NodeSettings settings) {
+    private static void updateDialogSettings(final NodeSettings settings) {
 
         settings.addBoolean("append_input_columns", true);
         settings.addBoolean("include_empty_results", false);
@@ -160,7 +160,7 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
 
     // Input Data
 
-    private DataTableSpec getInputDataSpec() {
+    private static DataTableSpec getInputDataSpec() {
         return DataHelper.dataTableSpecBulder().with("name", StringCell.TYPE).build();
     }
 
@@ -171,11 +171,11 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
 
     // DataPortObject
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
         return createDBDataPortObjectSpec(getDBDataObject());
     }
 
-    private DBDataObject getDBDataObject() {
+    private static DBDataObject getDBDataObject() {
         return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("USERID", IntCell.TYPE, JDBCType.INTEGER).with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
     }

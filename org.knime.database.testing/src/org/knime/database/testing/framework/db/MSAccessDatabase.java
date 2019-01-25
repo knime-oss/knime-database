@@ -30,13 +30,14 @@ import java.util.List;
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.msaccess.MSAccess;
+import org.knime.database.extension.msaccess.MSAccessDriverLocator;
 import org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 import org.knime.database.testing.framework.validator.MSAccessDBValidator;
 
 /**
  * MS Access(UCanAccess) database wrapper class.
- * 
+ *
  * @author Gal Rubinstein
  *
  */
@@ -54,7 +55,7 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
     /**
      * Creates a MS Access database builder object.
-     * 
+     *
      * @return the {@link MSAccessBuilder} object
      */
     public static MSAccessBuilder builder() {
@@ -63,7 +64,7 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
     /**
      * Creates a MS Access database builder object with predefined dialect and driver.
-     * 
+     *
      * @param dialect the database dialect
      * @param driver the database driver ID
      * @return the {@link MSAccessBuilder} object
@@ -78,7 +79,7 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
     /**
      * Builder for the MS Access database object.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class MSAccessBuilder
@@ -90,13 +91,11 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
         @Override
         public MSAccessDatabase build() throws SQLException {
-            withJdbcProperty("memory", "true").withJdbcProperty("newDatabaseVersion", "V2016")
-                .withJdbcProperty("immediatelyReleaseResources", "true").withJdbcProperty("openExclusive", "true");
-
+            withJdbcProperties(MSAccessDriverLocator.ATTRIBUTE_JDBC_PROPERTIES);
             final String pathToDatabase;
             try {
                 final File tmpFile = File.createTempFile("msaccess-test-", ".mdb");
-                // We need a path to the temporary filename only but not the file itself. 
+                // We need a path to the temporary filename only but not the file itself.
                 // The UCanAccess driver cann't create a new database when file already exists.
                 tmpFile.deleteOnExit();
 
@@ -104,7 +103,7 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
                 dbFile.deleteOnExit();
 
                 pathToDatabase = dbFile.getAbsolutePath();
-            } catch (IOException e) {
+            } catch (final IOException e) {
                 throw new SQLException("Cannot create the temporary Microsoft Access database.");
             }
 
@@ -127,7 +126,7 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        List<String> tables = new ArrayList<>();
+        final List<String> tables = new ArrayList<>();
         try (Statement stmt = connection.createStatement(); ResultSet rs = stmt.executeQuery(SELECT_ALL_TABLES)) {
             while (rs.next()) {
                 final String tableName = rs.getString(1);

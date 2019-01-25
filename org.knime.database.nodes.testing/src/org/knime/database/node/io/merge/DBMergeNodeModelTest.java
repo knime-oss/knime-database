@@ -61,7 +61,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         return new DBMergeNodeFactory();
     }
 
-    private DataTableSpec getDataTableSpec() {
+    private static DataTableSpec getDataTableSpec() {
         return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
     }
 
@@ -97,7 +97,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
         assertThat(((DataTableSpec)portObjectSpec[0]).getNumColumns(), equalTo(4));
     }
 
-    private void setUpBasicData(final NodeSettings settings) {
+    private static void setUpBasicData(final NodeSettings settings) {
         final Config dbTable = settings.addConfig("dbTable");
         dbTable.addString("schema", "PUBLIC");
         dbTable.addString("table", "USER_TABLE");

@@ -54,6 +54,7 @@ import java.sql.Statement;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.postgres.PostgresDriverLocator;
 
 /**
  * Creates temporary databases for testing and sets workflow variables accordingly.
@@ -78,16 +79,14 @@ public class PostgreSQLDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = Postgres.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "PostgreSQL";
-
     private static final String DEFAULT_SCHEMA = "public";
 
     /**
      * Creates a new janitor for PostgreSQL.
      */
     public PostgreSQLDatabaseJanitor() {
-        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE, DRIVER_NAME,
-            DEFAULT_SCHEMA);
+        super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE,
+            PostgresDriverLocator.DRIVER_ID, DEFAULT_SCHEMA);
     }
 
     @Override

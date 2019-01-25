@@ -43,6 +43,7 @@ import org.mockito.Mockito;
  * Base class for a <em>Node Model</em> testing
  *
  * @author Viktor Buria, KNIME
+ * @param <M> {@link NodeModel}
  */
 public abstract class NodeModelTest<M extends NodeModel> {
 
@@ -54,8 +55,14 @@ public abstract class NodeModelTest<M extends NodeModel> {
 
     private ExecutionContext m_context;
 
+    /**
+     * @return {@link NodeFactory}
+     */
     protected abstract NodeFactory<M> createNodeFactory();
 
+    /**
+     * @throws Throwable
+     */
     @After
     public void tearDownNode() throws Throwable {
         if (m_nodeModelInvoker != null) {
@@ -82,31 +89,62 @@ public abstract class NodeModelTest<M extends NodeModel> {
         registerNodeModel();
     }
 
+    /**
+     * @param flowVariables
+     * @return {@link PortObjectSpec}
+     * @throws Throwable
+     */
     protected PortObjectSpec[] createNodeWithoutInputPorts(final FlowVariable... flowVariables) throws Throwable {
         registerNodeModel(flowVariables);
         return m_nodeModelInvoker.configureModel(new PortObjectSpec[0]);
     }
 
+    /**
+     * @param flowVariables
+     * @throws Throwable
+     */
     protected void createNodeWithInputPorts(final FlowVariable... flowVariables) throws Throwable {
         registerNodeModel(flowVariables);
     }
 
+    /**
+     * @param portSpecs
+     * @return {@link PortObjectSpec}
+     * @throws Throwable
+     */
     protected PortObjectSpec[] connectToInPorts(final PortObjectSpec[] portSpecs) throws Throwable {
         return m_nodeModelInvoker.configureModel(portSpecs);
     }
 
+    /**
+     * @throws Throwable
+     */
     protected void removeInPorts() throws Throwable {
         m_nodeModelInvoker.resetModel();
     }
 
+    /**
+     * @param settings
+     * @throws Throwable
+     */
     protected void openConfigureDialog(final NodeSettingsWO settings) throws Throwable {
         m_nodeModelInvoker.saveSettingsTo(settings);
     }
 
+    /**
+     * @param settings
+     * @throws Throwable
+     */
     protected void validateConfigureDialog(final NodeSettingsRO settings) throws Throwable {
         m_nodeModelInvoker.validateSettings(settings);
     }
 
+    /**
+     * @param settings
+     * @param portObjectSpecs
+     * @return {@link PortObjectSpec}
+     * @throws Throwable
+     */
     protected PortObjectSpec[] closeConfigureDialog(final NodeSettingsRO settings,
         final PortObjectSpec[] portObjectSpecs) throws Throwable {
         validateConfigureDialog(settings);
@@ -115,6 +153,11 @@ public abstract class NodeModelTest<M extends NodeModel> {
         return m_nodeModelInvoker.configureModel(portObjectSpecs);
     }
 
+    /**
+     * @param portObjects
+     * @return {@link PortObject}
+     * @throws Throwable
+     */
     protected PortObject[] executeNode(final PortObject[] portObjects) throws Throwable {
         final PortObject[] fixedPortObjects = new PortObject[portObjects.length + 1];
         // Adds NULL as a first element; it is required for the node processing framework.
@@ -127,27 +170,50 @@ public abstract class NodeModelTest<M extends NodeModel> {
         return Arrays.copyOfRange(result, 1, result.length);
     }
 
+    /**
+     * @param nodeInternDir
+     * @throws Throwable
+     */
     protected void saveNodeInternals(final File nodeInternDir) throws Throwable {
         m_nodeModelInvoker.saveInternals(nodeInternDir, m_context);
     }
 
+    /**
+     * @param nodeInternDir
+     * @throws Throwable
+     */
     protected void loadNodeInternals(final File nodeInternDir) throws Throwable {
         m_nodeModelInvoker.loadInternals(nodeInternDir, m_context);
     }
 
+    /**
+     * @param portObjectSpecs
+     * @return {@link PortObjectSpec}
+     * @throws Throwable
+     */
     protected PortObjectSpec[] resetNode(final PortObjectSpec[] portObjectSpecs) throws Throwable {
         m_nodeModelInvoker.resetModel();
         return m_nodeModelInvoker.configureModel(portObjectSpecs);
     }
 
+    /**
+     * @throws Throwable
+     */
     protected void deleteNode() throws Throwable {
         m_nodeModelInvoker.onDispose();
     }
 
+    /**
+     * @return warning
+     * @throws Throwable
+     */
     protected String getWarningMessage() throws Throwable {
         return m_nodeModelInvoker.getWarningMessage();
     }
 
+    /**
+     * @return flow variable map
+     */
     protected Map<String, FlowVariable> getAvailableFlowVariables() {
         return m_nodeModel.getAvailableFlowVariables();
     }

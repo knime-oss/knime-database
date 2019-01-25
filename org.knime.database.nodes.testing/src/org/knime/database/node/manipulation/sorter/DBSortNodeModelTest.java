@@ -139,7 +139,7 @@ public class DBSortNodeModelTest extends DBNodeModelTest<DBSortNodeModel> {
         assertThat(dbResult[2][0], equalTo(1));
     }
 
-    private void updateDialog(final NodeSettings settings, final String[] columns, final boolean[] sortOrders) {
+    private static void updateDialog(final NodeSettings settings, final String[] columns, final boolean[] sortOrders) {
         final Config columnConfig = settings.addConfig("columns");
         columnConfig.addEntry(new ConfigIntEntry("array-size", columns.length));
         IntStream.range(0, columns.length)
@@ -151,11 +151,11 @@ public class DBSortNodeModelTest extends DBNodeModelTest<DBSortNodeModel> {
             .forEach(i -> orderConfig.addEntry(new ConfigBooleanEntry(Integer.toString(i), sortOrders[i])));
     }
 
-    private DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
+    private static DBDataPortObjectSpec getDataPortObjectSpec() throws InvalidSettingsException {
         return createDBDataPortObjectSpec(getDBDataObject());
     }
 
-    private DBDataObject getDBDataObject() {
+    private static DBDataObject getDBDataObject() {
         return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("USER_ID", IntCell.TYPE, JDBCType.INTEGER).with("USER_NAME", StringCell.TYPE, JDBCType.VARCHAR)
             .build();

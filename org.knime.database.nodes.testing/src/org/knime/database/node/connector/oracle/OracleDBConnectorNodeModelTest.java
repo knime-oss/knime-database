@@ -47,8 +47,7 @@ public class OracleDBConnectorNodeModelTest extends NodeModelTest<OracleDBConnec
     public void canCreateNode_andThrowException() throws Throwable {
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(
-            "Please register a compatible driver via the KNIME preference page. (For details see log file)");
+        m_thrown.expectMessage("Database name is not defined.");
 
         // when
         final PortObjectSpec[] configuredPortObjectsSpec = createNodeWithoutInputPorts();

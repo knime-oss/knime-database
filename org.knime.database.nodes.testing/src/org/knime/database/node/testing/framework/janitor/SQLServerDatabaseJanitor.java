@@ -48,6 +48,7 @@ package org.knime.database.node.testing.framework.janitor;
 
 import org.knime.database.DBType;
 import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
 
 /**
  * Creates temporary databases for testing and sets workflow variables accordingly.
@@ -68,8 +69,6 @@ public class SQLServerDatabaseJanitor extends AbstractDatabaseJanitor {
 
     private static final String DATABASE_TYPE = MSSQLServer.DB_TYPE.getId();
 
-    private static final String DRIVER_NAME = "jTDS for Microsoft SQL Server";
-
     private static final String DEFAULT_SCHEMA = "dbo";
 
     /**
@@ -77,7 +76,7 @@ public class SQLServerDatabaseJanitor extends AbstractDatabaseJanitor {
      */
     public SQLServerDatabaseJanitor() {
         super(INITIAL_DATABASE, DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DATABASE_TYPE, DATABASE_TYPE,
-                DRIVER_NAME, DEFAULT_SCHEMA);
+            MSSQLServerDriverLocator.DRIVER_ID, DEFAULT_SCHEMA);
     }
 
     @Override

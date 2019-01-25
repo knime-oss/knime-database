@@ -101,7 +101,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
     }
 
-    private DataTableSpec getDataTableSpec() {
+    private static DataTableSpec getDataTableSpec() {
         return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
     }
 
@@ -228,7 +228,7 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         assertThat(((DataTableSpec)portObjectSpec[0]).getNumColumns(), equalTo(4));
     }
 
-    private void setUpBasicData(final NodeSettings settings) {
+    private static void setUpBasicData(final NodeSettings settings) {
         final Config dbTable = settings.addConfig("dbTable");
         dbTable.addString("schema", "PUBLIC");
         dbTable.addString("table", "USER_TABLE");

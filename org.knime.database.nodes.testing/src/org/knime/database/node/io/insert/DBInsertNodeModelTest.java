@@ -130,7 +130,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         assertThat(portObjectSpec, arrayWithSize(2));
     }
 
-    private void updateDialogSettings(final NodeSettings settings) {
+    private static void updateDialogSettings(final NodeSettings settings) {
         final Config dbTable = settings.addConfig("dbTable");
         dbTable.addString("schema", "PUBLIC");
         dbTable.addString("table", "USER_TABLE");
@@ -169,7 +169,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         assertThat(dbResult[1][1], equalTo("Anna"));
     }
 
-    private DataTableSpec getDataTableSpec() {
+    private static DataTableSpec getDataTableSpec() {
         return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
     }
 

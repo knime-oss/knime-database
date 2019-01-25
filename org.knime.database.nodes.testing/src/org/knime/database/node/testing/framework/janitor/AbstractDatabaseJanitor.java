@@ -28,13 +28,22 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Properties;
+import java.util.function.Consumer;
 
+import org.apache.commons.lang3.tuple.ImmutablePair;
+import org.apache.commons.lang3.tuple.Pair;
 import org.knime.core.node.KNIMEConstants;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBType;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.node.TestConstants;
+import org.knime.database.util.DerivableProperties;
 import org.knime.testing.core.TestrunJanitor;
 
 /**
@@ -79,7 +88,7 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
 
     /**
      * Creates a new database janitor.
-     * 
+     *
      * @param initialDatabase the name of the database to which the initial connection is made
      * @param host the database host
      * @param port the database port
@@ -93,6 +102,11 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     protected AbstractDatabaseJanitor(final String initialDatabase, final String host, final int port,
         final String username, final String password, final String databaseType, final String dialectId,
         final String driverId, final String defaultSchema) {
+        Objects.requireNonNull(initialDatabase, "initialDatabase must not be null");
+        Objects.requireNonNull(databaseType, "databaseType must not be null");
+        Objects.requireNonNull(dialectId, "dialectId must not be null");
+        Objects.requireNonNull(driverId, "driverId must not be null");
+
         m_initialDatabase = initialDatabase;
         m_host = host;
         m_port = port;
@@ -205,7 +219,7 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
 
     /**
      * Gets a database connection.
-     * 
+     *
      * @param dbName the database name
      * @param username the database user name
      * @param password the database user password
@@ -249,12 +263,14 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     }
 
     /**
-     * Gets the latests driver for the database.
+     * Gets the driver for the database for the provided driver id.
      *
-     * @return the latest driver for the given Database type
+     * @return the driver for the given driver id
      */
     protected Driver getDriver() {
-        return DBDriverRegistry.getInstance().getLatestDriver(getDBType()).getDriver();
+        final DBDriverWrapper wrapper = DBDriverRegistry.getInstance().getDriver(m_driverId).orElseThrow(
+            () ->new RuntimeException("No db test driver found for id: " + m_driverId));
+        return wrapper.getDriver();
     }
 
     /**
@@ -284,5 +300,17 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     public String getDescription() {
         return "Sets up a test database at " + m_host + " and exports several flow variables prefixed with '"
             + getVariablePrefix() + "'.";
+    }
+
+    /**
+     * @param props the DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES
+     * @param keyValConsumer the consumer that accepts the key and the value of each JDBC attribute
+     */
+    public static void jdbcParameter(final Attribute<DerivableProperties> props,
+        final Consumer<Pair<String, String>> keyValConsumer) {
+        final Properties values = props.getValue().getDerivedProperties(TestConstants.EMPTY_VARIABLE_CONTEXT);
+        for (final Entry<Object, Object> entry : values.entrySet()) {
+                keyValConsumer.accept(ImmutablePair.of(entry.getKey().toString(), entry.getValue().toString()));
+        }
     }
 }

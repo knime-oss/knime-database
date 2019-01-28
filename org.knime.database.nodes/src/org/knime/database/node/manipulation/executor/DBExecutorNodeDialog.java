@@ -93,7 +93,7 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
 
     private final AutoCompletionResolver m_completionResolver;
 
-    private final SettingsModelBoolean m_multipleStatement = DBExecutorNodeModel.createMultipleStatementColsModel();
+    private final SettingsModelBoolean m_multipleStatement = DBExecutorNodeModel.createMultipleStatementModel();
 
     private final JTextField m_separator = new JTextField(20);
 

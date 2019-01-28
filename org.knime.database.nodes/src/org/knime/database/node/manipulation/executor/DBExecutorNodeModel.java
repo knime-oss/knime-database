@@ -103,18 +103,18 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
      */
     static final String DEFAULT_VALUE_STATEMENT = "";
 
-    private final SettingsModelBoolean m_multipleStatement = createMultipleStatementColsModel();
+    private final SettingsModelBoolean m_multipleStatement = createMultipleStatementModel();
 
-    private final SettingsModelString m_statementSeparator = createStatementSeparatorColsModel();
+    private final SettingsModelString m_statementSeparator = createStatementSeparatorModel();
 
-    private final SettingsModelString m_statement = createStatementColsModel();
+    private final SettingsModelString m_statement = createStatementModel();
 
     /**
      * Creates a new settings model for multiple statement option.
      *
      * @return the {@link SettingsModelBoolean} object
      */
-    static SettingsModelBoolean createMultipleStatementColsModel() {
+    static SettingsModelBoolean createMultipleStatementModel() {
         return new SettingsModelBoolean(CFG_MULTIPLE_STATEMENT, DEFAULT_VALUE_MULTIPLE_STATEMENT);
     }
 
@@ -123,7 +123,7 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
      *
      * @return the {@link SettingsModelString} object
      */
-    private static SettingsModelString createStatementSeparatorColsModel() {
+    private static SettingsModelString createStatementSeparatorModel() {
         return new SettingsModelString(CFG_STATEMENT_SEPARATOR, DEFAULT_VALUE_STATEMENT_SEPARATOR);
     }
 
@@ -132,7 +132,7 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
      *
      * @return the {@link SettingsModelString} object
      */
-    private static SettingsModelString createStatementColsModel() {
+    private static SettingsModelString createStatementModel() {
         return new SettingsModelString(CFG_STATEMENT, DEFAULT_VALUE_STATEMENT);
     }
 
@@ -169,8 +169,12 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
     }
 
     private String parseStatementAndReplaceVariables() throws InvalidSettingsException {
+        final String stmt = m_statement.getStringValue();
+        if (stmt == null || stmt.isEmpty()) {
+            throw new InvalidSettingsException("Please provide a SQL statement");
+        }
         try {
-            return FlowVariableResolver.parse(m_statement.getStringValue(), this);
+            return FlowVariableResolver.parse(stmt, this);
         } catch (NoSuchElementException nse) {
             throw new InvalidSettingsException(nse.getMessage(), nse);
         }
@@ -188,6 +192,10 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
         m_multipleStatement.validateSettings(settings);
         m_statementSeparator.validateSettings(settings);
         m_statement.validateSettings(settings);
+        final String stmt = ((SettingsModelString)m_statement.createCloneWithValidatedValue(settings)).getStringValue();
+        if (stmt == null || stmt.isEmpty()) {
+            throw new InvalidSettingsException("Please provide a SQL statement");
+        }
     }
 
     @Override

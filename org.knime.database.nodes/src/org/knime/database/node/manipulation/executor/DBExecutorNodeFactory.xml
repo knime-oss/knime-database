@@ -4,70 +4,41 @@
     <name>DB SQL Executor (Labs)</name>
 
     <shortDescription>
-        The Database Executor allows to execute any custom
-        SQL Statement on the database.
+        Executes custom SQL statement(s) in the database.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            This node allows custom SQL statements to be executed on
-            the
-            input database. The output port can be used for flow
-            control, to
-            prevent subsequent nodes from executing if one of
-            the statements fails.
+            This node allows custom SQL statements to be executed on the input database. The output port can be used 
+            for flow control, to prevent subsequent nodes from executing if one of the statements fails.
         </intro>
 
         <option name="SQL Statement">
-            Enter new database statement(s). This node
-            supports multiple statements with a custom delimiter.
+            Enter new database statement(s). This node supports multiple statements with a custom delimiter.
         </option>
 
         <option name="Database Metadata Browser">
-            The Database Metadata Browser allows you to browse the
-            database
-            metadata and to select a table or view. Click the
-            <i>Refresh</i>
-            button to re-fetch the metadata from the database.
-            The data
-            is grouped by type. By clicking on an entity it shows
-            contained elements.
-            To select a table or view select the name
-            and click
-            <i>OK</i>
-            or double click the element.
-            To search for a particular table
-            or view name enter the name or parts of the name into the
-            search field and
-            click
-            <i>Search</i>
-            . To reset the search
-            filter click
-            <i>Reset</i>
-            .
+            The Database Metadata Browser allows you to browse the database metadata and to select a table or view. 
+            Click the <i>Refresh</i> button to re-fetch the metadata from the database.
+            The data is grouped by type. By clicking on an entity it shows contained elements.
+            To select a table or view select the name and click <i>OK</i> or double click the element.
+            To search for a particular table or view name enter the name or parts of the name into the search field and
+            click the search button.
         </option>
 
         <option name="Flow Variable List">
-            The list contains the flow variables that
-            are currently available at the
-            node input. Double clicking
-            any of the entries will insert
-            the respective
-            identifier at
-            the current cursor position (replacing the selection, if
-            any).
+            The list contains the flow variables that are currently available at the node input. 
+            Double clicking any of the entries will insert the respective identifier at
+            the current cursor position (replacing the selection, if any).
         </option>
 
         <option name="Support multiple SQL statements">
-            Enable this option if the node should
-            support multiple statements.
+            Enable this option if the node should support multiple statements.
         </option>
 
         <option name="SQL Statement separator">
-            This is the separator that separates
-            statements if the support multiple SQL statements
-            option is
-            enabled. The delimiter itself is removed from the statement.
+            This is the separator that separates statements if the support multiple SQL statements
+            option is enabled. The delimiter itself is removed from the statement.
         </option>
 
     </fullDescription>

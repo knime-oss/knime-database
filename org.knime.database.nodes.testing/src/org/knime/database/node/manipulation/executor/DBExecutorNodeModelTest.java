@@ -55,6 +55,7 @@ import org.hamcrest.CoreMatchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
@@ -68,6 +69,8 @@ import org.knime.database.node.testing.framework.helper.DBHelper;
  */
 @SuppressWarnings("javadoc")
 public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel> {
+
+    private static final String UNCONFIGURED_EXCEPTION = "Please provide a SQL statement";
 
     @Rule
     public final ExpectedException m_thrown = ExpectedException.none();
@@ -83,7 +86,14 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         registerDBSession();
         createNodeWithInputPorts();
 
-        connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        try {
+         connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        } catch (InvalidSettingsException e) {
+            //expected exception thrown by the configure method until node is properly configured
+            if (!UNCONFIGURED_EXCEPTION.equals(e.getMessage())) {
+                throw e;
+            }
+        }
 
         final NodeSettings settings = new NodeSettings("node_settings");
         setSettings(settings, true,
@@ -124,9 +134,14 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         throws Throwable {
         registerDBSession();
         createNodeWithInputPorts();
-
-        connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
-
+        try {
+            connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        } catch (InvalidSettingsException e) {
+            //expected exception thrown by the configure method until node is properly configured
+            if (!UNCONFIGURED_EXCEPTION.equals(e.getMessage())) {
+                throw e;
+            }
+        }
         final NodeSettings settings = new NodeSettings("node_settings");
         setSettings(settings, multiLine, statement, separator);
 

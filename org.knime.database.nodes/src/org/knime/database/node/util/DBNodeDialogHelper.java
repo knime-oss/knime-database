@@ -49,6 +49,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.workflow.NodeContext;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
@@ -68,6 +69,7 @@ public final class DBNodeDialogHelper {
      */
     public static DataTableSpec asDataTableSpec(final PortObjectSpec spec) throws NotConfigurableException {
         try {
+            checkNodeContextOrThrowException();
             return PortObjectSpecHelper.asDataTableSpec(spec);
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
@@ -84,6 +86,7 @@ public final class DBNodeDialogHelper {
     public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec)
         throws NotConfigurableException {
 
+        checkNodeContextOrThrowException();
         return asDBSessionPortObjectSpec(spec, true);
     }
 
@@ -98,6 +101,7 @@ public final class DBNodeDialogHelper {
     public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
         throws NotConfigurableException {
         try {
+            checkNodeContextOrThrowException();
             return PortObjectSpecHelper.asDBSessionPortObjectSpec(spec, notNull);
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
@@ -114,6 +118,7 @@ public final class DBNodeDialogHelper {
     public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec)
         throws NotConfigurableException {
 
+        checkNodeContextOrThrowException();
         return asDBDataPortObjectSpec(spec, true);
     }
 
@@ -128,6 +133,7 @@ public final class DBNodeDialogHelper {
     public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
         throws NotConfigurableException {
         try {
+            checkNodeContextOrThrowException();
             return PortObjectSpecHelper.asDBDataPortObjectSpec(spec, notNull);
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
@@ -136,6 +142,12 @@ public final class DBNodeDialogHelper {
 
     private DBNodeDialogHelper() {
         throw new UnsupportedOperationException();
+    }
+
+    private static void checkNodeContextOrThrowException() throws NotConfigurableException {
+        if (NodeContext.getContext() != null && NodeContext.getContext().getNodeContainer() == null) {
+            throw new NotConfigurableException("Node not configurable in remote workflow editor.");
+        }
     }
 
 }

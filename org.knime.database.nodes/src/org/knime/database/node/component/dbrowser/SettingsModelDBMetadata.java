@@ -54,9 +54,11 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.model.DBTable;
+import org.knime.database.model.impl.DefaultDBTable;
 
 /**
- * Settingsmodel for database metadata.
+ * Settings model for database metadata.
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
@@ -70,7 +72,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     private String m_table;
 
-    private String m_config;
+    private final String m_configName;
 
     /**
      * Constructor for the settingsmodel
@@ -80,13 +82,13 @@ public class SettingsModelDBMetadata extends SettingsModel {
     public SettingsModelDBMetadata(final String configName) {
         m_schema = "";
         m_table = "";
-        m_config = configName;
+        m_configName = configName;
     }
 
     @SuppressWarnings("unchecked")
     @Override
     protected SettingsModelDBMetadata createClone() {
-        return new SettingsModelDBMetadata(m_config);
+        return new SettingsModelDBMetadata(m_configName);
     }
 
     @Override
@@ -96,7 +98,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     @Override
     protected String getConfigName() {
-        return m_config;
+        return m_configName;
     }
 
     @Override
@@ -104,7 +106,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
         throws NotConfigurableException {
         final Config config;
         try {
-            config = settings.getConfig(m_config);
+            config = settings.getConfig(m_configName);
             setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table));
         } catch (InvalidSettingsException ex) {
             throw new NotConfigurableException(ex.getMessage());
@@ -124,21 +126,30 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final Config config = settings.getConfig(m_config);
+        final Config config = settings.getConfig(m_configName);
         setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table));
 
     }
 
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
-        final Config config = settings.addConfig(m_config);
+        final Config config = settings.addConfig(m_configName);
         config.addString(SCHEMA, m_schema);
         config.addString(TABLE, m_table);
     }
 
+    /**
+     * Gets the {@link DBTable} representation of this metadata.
+     *
+     * @return a {@link DBTable} that contains the same schema and table names.
+     */
+    public DBTable toDBTable() {
+        return new DefaultDBTable(m_table, m_schema);
+    }
+
     @Override
     public String toString() {
-        return getClass().getSimpleName() + " ('" + m_config + "')";
+        return getClass().getSimpleName() + " ('" + m_configName + "')";
     }
 
     /**

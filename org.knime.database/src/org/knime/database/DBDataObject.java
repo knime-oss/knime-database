@@ -51,7 +51,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.database.model.DBColumnContainer;
 
 /**
- * Container that describes a data object in the DB such as a table or a SQl queryDBDataObject.
+ * Container that describes a data object in the database such as a table or a SQL query.
  *
  * @author Tobias Koetter, KNIME
  */

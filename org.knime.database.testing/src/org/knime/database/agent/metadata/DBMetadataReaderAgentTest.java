@@ -348,7 +348,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
                 .createSelectStatement(tableToClone.getSchemaName(), tableToClone.getName());
 
             stmt.execute(
-                String.format("create view %s as %s", session.getDialect().delimitTable(view), query.getQuery()));
+                String.format("create view %s as %s", session.getDialect().createFullName(view), query.getQuery()));
         }
         return view;
     }

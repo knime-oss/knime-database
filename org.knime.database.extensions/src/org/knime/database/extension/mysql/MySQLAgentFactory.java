@@ -51,11 +51,13 @@ import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
+import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.mysql.agent.MySQLDBLoader;
 import org.knime.database.extension.mysql.agent.MySQLDBMetadataReader;
 import org.knime.database.extension.mysql.agent.MySQLDBSampling;
 import org.knime.database.session.DBSession;
@@ -92,6 +94,7 @@ public class MySQLAgentFactory extends AbstractDBAgentFactory {
             return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
                 session.getDialect());
         });
+        putCreator(DBLoader.class, parameters -> new MySQLDBLoader(parameters.getSession()));
     }
 
 }

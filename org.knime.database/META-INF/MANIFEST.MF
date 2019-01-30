@@ -24,6 +24,7 @@ Export-Package: org.knime.core.node.rowfilter,
   org.knime.database.agent.ddl.impl,
   org.knime.database.agent.joiner,
   org.knime.database.agent.joiner.impl,
+  org.knime.database.agent.loader,
   org.knime.database.agent.metadata,
   org.knime.database.agent.metadata.impl,
   org.knime.database.agent.operation,
@@ -65,6 +66,7 @@ Export-Package: org.knime.core.node.rowfilter,
   org.knime.datatype.mapping
 Require-Bundle: org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)",
   org.knime.base;bundle-version="[3.6.0,4.0.0)",
+  org.knime.base.filehandling;bundle-version="[3.0.0,4.0.0)",
   org.knime.time;bundle-version="[3.6.0,4.0.0)",
   org.knime.core.pmml;bundle-version="[3.6.0,4.0.0]"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8

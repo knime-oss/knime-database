@@ -84,8 +84,8 @@ public class DBUnionFullJoiner extends DefaultDBJoiner {
         final String columns = getAllColumns(leftTempTable, rightTempTable, queryParameters.getLeftColumnMapping(),
             queryParameters.getRightColumnMapping());
 
-        final String delimitedLeftTable = getDialect().delimitTable(leftTempTable);
-        final String delimitedRightTable = getDialect().delimitTable(rightTempTable);
+        final String delimitedLeftTable = getDialect().createFullName(leftTempTable);
+        final String delimitedRightTable = getDialect().createFullName(rightTempTable);
 
         final SQLPart selectClause = getDialect().dataManipulation().selectColumns(columns);
 

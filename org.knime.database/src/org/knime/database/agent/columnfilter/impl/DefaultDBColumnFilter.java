@@ -78,7 +78,7 @@ public class DefaultDBColumnFilter implements DBColumnFilter {
     public SQLQuery createColumnFilteringQuery(final DBColumnFilterParameters columnFilterParameters)
         throws InvalidSettingsException {
         final DefaultDBTable dbTable = new DefaultDBTable(m_dialect.getTempTableName());
-        final String table = m_dialect.delimitTable(dbTable);
+        final String table = m_dialect.createFullName(dbTable);
         final String columns = getColumns(dbTable, columnFilterParameters.getFilteredColumn());
         final StringBuilder sb = new StringBuilder(m_dialect.dataManipulation().selectColumns(columns).getPart())
             .append("FROM (").append(columnFilterParameters.getSourceQuery()).append(") ").append(table);
@@ -90,7 +90,7 @@ public class DefaultDBColumnFilter implements DBColumnFilter {
         if (filteredColumnList.isEmpty()) {
             throw new InvalidSettingsException("Filtered column list cannot be empty");
         }
-        final String table = m_dialect.delimitTable(dbTable);
+        final String table = m_dialect.createFullName(dbTable);
         return filteredColumnList.stream().map(c -> String.format("%s.%s", table, m_dialect.delimit(c)))
             .collect(Collectors.joining(","));
     }

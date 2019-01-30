@@ -56,7 +56,7 @@ import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.model.impl.DefaultDBTable;
 
 /**
- * Interface that provides methods to insert, update and delete data in the DB.
+ * Interface that provides methods to insert, update and delete data into/in/from the database.
  *
  * @author Tobias Koetter, KNIME
  */

@@ -63,7 +63,7 @@ import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
 
 /**
- * 
+ *
  * @author Gal Rubinstein
  */
 @SuppressWarnings("javadoc")
@@ -89,8 +89,8 @@ public class RenameTableFunctionalTest extends AbstractParametrizedDBTest {
             try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement()) {
                 stmt.execute(
-                    String.format("CREATE TABLE %s (userid INTEGER)", session.getDialect().delimitTable(sourceTable)));
-                stmt.execute(String.format("INSERT INTO %s VALUES(1)", session.getDialect().delimitTable(sourceTable)));
+                    String.format("CREATE TABLE %s (userid INTEGER)", session.getDialect().createFullName(sourceTable)));
+                stmt.execute(String.format("INSERT INTO %s VALUES(1)", session.getDialect().createFullName(sourceTable)));
             }
 
             // when
@@ -100,7 +100,7 @@ public class RenameTableFunctionalTest extends AbstractParametrizedDBTest {
             final boolean tableExist =
                 session.getAgent(DBMetadataReader.class).isTableExist(executionMonitor, targetTable);
 
-            // then            
+            // then
             Assert.assertTrue(tableExist);
         }
     }

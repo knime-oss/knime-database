@@ -103,7 +103,7 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
             final DBSQLDialect dialect = session.getDialect();
             final List<String> columnList = Arrays.asList(new String[]{"vendorid", "incomeday"});
             final String fullSelect =
-                String.format("%sFROM %s", dialect.dataManipulation().selectAll(), dialect.delimitTable(dbTable));
+                String.format("%sFROM %s", dialect.dataManipulation().selectAll(), dialect.createFullName(dbTable));
             final DBColumnFilterParameters columnFilterParameters =
                 new DBColumnFilterParameters(columnList, new SQLQuery(fullSelect));
             // when
@@ -132,7 +132,7 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
             final DefaultDBTable dbTable = getTable(session);
             final DBSQLDialect dialect = session.getDialect();
             final String fullSelect =
-                String.format("%sFROM %s", dialect.dataManipulation().selectAll(), dialect.delimitTable(dbTable));
+                String.format("%sFROM %s", dialect.dataManipulation().selectAll(), dialect.createFullName(dbTable));
             final DBColumnFilterParameters columnFilterParameters =
                 new DBColumnFilterParameters(filteredColumns, new SQLQuery(fullSelect));
             // when

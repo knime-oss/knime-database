@@ -158,6 +158,42 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
     }
 
+    @Override
+    public Connection getConnection(final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+        final Connection connection = getConnectionFromPool(monitor);
+        try {
+            return addMonitoring(connection, monitor);
+        } catch (Error | RuntimeException error) {
+            try (Connection connectionToClose = connection) {
+                throw error;
+            }
+        }
+    }
+
+    @Override
+    public void close() throws Exception {
+        m_dataSource.close(true);
+    }
+
+    private Connection addLogging(final Connection connection) {
+        if (!getAttributeValues().get(ATTRIBUTE_JDBC_LOGGER_ENABLED)) {
+            // Do not wrap the connection if JDBC logger is not enabled.
+            return connection;
+        }
+        return new LoggedConnection(connection, m_connectionParameters, m_jdbcLogger);
+    }
+
+    private Connection addMonitoring(final Connection connection, final ExecutionMonitor monitor) {
+        final AttributeValueRepository attributeValues = getAttributeValues();
+        if (monitor == null || !attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)) {
+            // Monitoring is only used for cancellation now.
+            // Do not wrap the connection if cancellation is not enabled or there is no monitor.
+            return connection;
+        }
+        return new MonitoredConnection(connection, monitor,
+            attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD));
+    }
+
     private PoolProperties createPoolProperties(final VariableContext variableContext) {
         final AttributeValueRepository attributeValues = getAttributeValues();
         final PoolProperties properties = new PoolProperties();
@@ -220,32 +256,8 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         return properties;
     }
 
-    @Override
-    public Connection getConnection(final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
-        final Connection connection = getConnectionFromPool(monitor);
-        try {
-            return addMonitoring(connection, monitor);
-        } catch (Error | RuntimeException error) {
-            try (Connection connectionToClose = connection) {
-                throw error;
-            }
-        }
-    }
-
-    @Override
-    public void close() throws Exception {
-        m_dataSource.close(true);
-    }
-
-    private Connection addMonitoring(final Connection connection, final ExecutionMonitor monitor) {
-        final AttributeValueRepository attributeValues = getAttributeValues();
-        if (monitor == null || !attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)) {
-            // Monitoring is only used for cancellation now.
-            // Do not wrap the connection if cancellation is not enabled or there is no monitor.
-            return connection;
-        }
-        return new MonitoredConnection(connection, monitor,
-            attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD));
+    private Connection enhanceConnection(final Connection connection) {
+        return new EnhancedConnection(connection, getAttributeValues());
     }
 
     @SuppressWarnings("resource")
@@ -274,18 +286,6 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
                 throw error;
             }
         }
-    }
-
-    private Connection addLogging(final Connection connection) {
-        if (!getAttributeValues().get(ATTRIBUTE_JDBC_LOGGER_ENABLED)) {
-            // Do not wrap the connection if JDBC logger is not enabled.
-            return connection;
-        }
-        return new LoggedConnection(connection, m_connectionParameters, m_jdbcLogger);
-    }
-
-    private Connection enhanceConnection(final Connection connection) {
-        return new EnhancedConnection(connection, getAttributeValues());
     }
 
 }

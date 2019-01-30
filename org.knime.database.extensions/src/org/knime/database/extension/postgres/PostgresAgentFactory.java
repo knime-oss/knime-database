@@ -49,12 +49,14 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
+import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.postgres.agent.PostgreSQLDBLoader;
 import org.knime.database.extension.postgres.agent.PostgresDBSampling;
 import org.knime.database.session.DBSession;
 
@@ -95,5 +97,6 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
             return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
                 session.getDialect());
         });
+        putCreator(DBLoader.class, parameters -> new PostgreSQLDBLoader(parameters.getSession()));
     }
 }

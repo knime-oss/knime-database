@@ -82,7 +82,7 @@ import org.knime.database.dialect.impl.pivot.PivotColumnData;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.model.DBSchemaObject;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 import org.knime.database.util.TriFunction;
 
 /**
@@ -288,7 +288,8 @@ public class SQL92DBSQLDialect
 
     @Override
     public String createFullName(final DBSchemaObject schemaObject) {
-        return createFullName(Objects.requireNonNull(schemaObject, "table").getSchemaName(), schemaObject.getName());
+        return createFullName(Objects.requireNonNull(schemaObject, "schemaObject").getSchemaName(),
+            schemaObject.getName());
     }
 
     @Override
@@ -386,21 +387,8 @@ public class SQL92DBSQLDialect
     }
 
     @Override
-    public String[] delimitArray(final String[] array) {
-        return Arrays.stream(array).map(s -> delimit(s)).toArray(String[]::new);
-    }
-
-    @Override
-    public String delimitTable(final DefaultDBTable table) {
-        final String schema = table.getSchemaName();
-        final String delimitedSchema = schema == null ? "" : delimit(schema);
-        final String delimitedTable = delimit(table.getName());
-        return Stream.of(delimitedSchema, delimitedTable).filter(s -> !s.isEmpty()).collect(Collectors.joining("."));
-    }
-
-    @Override
-    public String columnAs(final DefaultDBTable table, final String column, final String expression) {
-        return delimitTable(table) + "." + delimit(column) + " AS " + delimit(expression);
+    public String columnAs(final DBTable table, final String column, final String expression) {
+        return createFullName(table) + "." + delimit(column) + " AS " + delimit(expression);
 
     }
 
@@ -1104,6 +1092,16 @@ public class SQL92DBSQLDialect
         final DBAggregationFunction function, final GroupByParameters groupByParameters) {
         return asColumn(function.getSQLFragment(tableName, origName, this),
             groupByParameters.getColumnNameCreator().apply(origName, function));
+    }
+
+    /**
+     * Delimits identifiers if delimiting is enabled.
+     *
+     * @param identifiers the identifiers to delimit
+     * @return if delimiting is enabled then the delimited identifiers, otherwise the identifiers without any change.
+     */
+    private String[] delimitArray(final String[] array) {
+        return Arrays.stream(array).map(s -> delimit(s)).toArray(String[]::new);
     }
 
     private void getPivotColumnData(final Map<DataColumnSpec, Set<Object>> pivotElements,

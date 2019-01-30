@@ -64,7 +64,6 @@ import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.db2.agent.Db2DBSampling;
 import org.knime.database.model.DBSchemaObject;
-import org.knime.database.model.impl.DefaultDBTable;
 
 /**
  * {@link DBSQLDialect} for DB2 databases.
@@ -300,7 +299,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
     public SQLCommand createRenameCommand(final String schema, final String sourceTableName,
         final String targetTableName) {
         return new SQLCommand("RENAME TABLE " + createFullName(schema, sourceTableName) + " TO "
-            + delimitTable(new DefaultDBTable(targetTableName)));
+            + createFullName(schema, targetTableName));
     }
 
     @Override

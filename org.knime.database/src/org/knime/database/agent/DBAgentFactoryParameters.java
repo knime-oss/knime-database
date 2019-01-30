@@ -52,8 +52,8 @@ import org.knime.database.session.DBSession;
 /**
  * Container for the arguments that control the production process of an agent.
  *
- * @author Noemi Balassa
  * @param <T> the interface type of the agent to be created.
+ * @author Noemi Balassa
  */
 public class DBAgentFactoryParameters<T> {
     private final Class<T> m_agentType;

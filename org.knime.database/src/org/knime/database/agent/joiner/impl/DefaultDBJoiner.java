@@ -102,8 +102,8 @@ public class DefaultDBJoiner implements DBJoiner {
         final String columns = getAllColumns(leftTempTable, rightTempTable, queryParameters.getLeftColumnMapping(),
             queryParameters.getRightColumnMapping());
 
-        final String delimitedLeftTable = m_dialect.delimitTable(leftTempTable);
-        final String delimitedRightTable = m_dialect.delimitTable(rightTempTable);
+        final String delimitedLeftTable = m_dialect.createFullName(leftTempTable);
+        final String delimitedRightTable = m_dialect.createFullName(rightTempTable);
 
         final SQLPart selectClause = m_dialect.dataManipulation().selectColumns(columns);
 

@@ -51,7 +51,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.model.DBSchemaObject;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 
 /**
  * Central interface for types that implement the support for a database dialect.
@@ -342,30 +342,14 @@ public interface DBSQLDialect {
     String delimit(String identifier);
 
     /**
-     * Delimits identifiers if delimiting is enabled.
-     *
-     * @param identifiers the identifiers to delimit
-     * @return if delimiting is enabled then the delimited identifiers, otherwise the identifiers without any change.
-     */
-    String[] delimitArray(String[] identifiers);
-
-    /**
-     * Delimits identifiers if delimiting is enabled.
-     *
-     * @param table the table to delimit
-     * @return if delimiting is enabled then the delimited table, otherwise the table without any change.
-     */
-    String delimitTable(DefaultDBTable table);
-
-    /**
      * Creates an expression with delimited column name with expression.
      *
-     * @param table the {@link DefaultDBTable} object that contains the table name
+     * @param table the {@link DBTable} object that contains the table name
      * @param column the column name
      * @param expression the given expression
      * @return the {@link SQLPart} contains a delimited column with expression
      */
-    String columnAs(DefaultDBTable table, String column, String expression);
+    String columnAs(DBTable table, String column, String expression);
 
     /**
      * Enrich a name of temporary table if it is needed. For example the # symbol will be added to the name for the

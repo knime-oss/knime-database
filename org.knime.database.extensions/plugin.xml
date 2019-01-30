@@ -20,7 +20,7 @@
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
             interface="org.knime.database.agent.metadata.DBMetadataReader"/>
-      <!-- factory supports multiple agents interfaces -->
+      <!-- A factory can support multiple agents interfaces -->
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
@@ -29,6 +29,10 @@
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
             interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="mysql"
+            factory="org.knime.database.extension.mysql.MySQLAgentFactory"
+            interface="org.knime.database.agent.loader.DBLoader"/>
       <!-- Postgres -->
       <Agent
             dbTypes="postgres"
@@ -42,6 +46,10 @@
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
             interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
+      <Agent
+            dbTypes="postgres"
+            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
+            interface="org.knime.database.agent.loader.DBLoader"/>
       <!-- SQLite -->
       <Agent
             dbTypes="sqlite"

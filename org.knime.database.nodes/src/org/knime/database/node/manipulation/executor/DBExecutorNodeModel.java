@@ -73,6 +73,8 @@ import org.knime.database.port.DBSessionPortObject;
  */
 final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvider {
 
+    private static final String INVALID_STMT_EXCEPTION = "Please provide a SQL statement";
+
     /**
      * Config key for multiple statement option.
      */
@@ -170,8 +172,8 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
 
     private String parseStatementAndReplaceVariables() throws InvalidSettingsException {
         final String stmt = m_statement.getStringValue();
-        if (stmt == null || stmt.isEmpty()) {
-            throw new InvalidSettingsException("Please provide a SQL statement");
+        if (stmt == null || stmt.trim().isEmpty()) {
+            throw new InvalidSettingsException(INVALID_STMT_EXCEPTION);
         }
         try {
             return FlowVariableResolver.parse(stmt, this);
@@ -193,8 +195,8 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
         m_statementSeparator.validateSettings(settings);
         m_statement.validateSettings(settings);
         final String stmt = ((SettingsModelString)m_statement.createCloneWithValidatedValue(settings)).getStringValue();
-        if (stmt == null || stmt.isEmpty()) {
-            throw new InvalidSettingsException("Please provide a SQL statement");
+        if (stmt == null || stmt.trim().isEmpty()) {
+            throw new InvalidSettingsException(INVALID_STMT_EXCEPTION);
         }
     }
 

@@ -198,6 +198,29 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         assertThat(dbResult, arrayWithSize(1));
         assertThat(dbResult[0][0], equalTo(1));
     }
+    @Test
+    public void canNotExecuteNode_withEmptyStatement() throws Throwable {
+        // empty statement should fail
+        try {
+            configureSettings(false, "", ";");
+            throw new Exception("Empty statment should fail");
+        } catch (InvalidSettingsException e) {
+            //expected exception
+            if (!UNCONFIGURED_EXCEPTION.equals(e.getMessage())) {
+                throw e;
+            }
+        }
+        // only spaces statement should fail
+        try {
+            configureSettings(false, "     ", ";");
+            throw new Exception("Only spaces in statment should fail");
+        } catch (InvalidSettingsException e) {
+            //expected exception
+            if (!UNCONFIGURED_EXCEPTION.equals(e.getMessage())) {
+                throw e;
+            }
+        }
+    }
 
     private static void setSettings(final NodeSettings settings, final boolean multiLine, final String statement,
         final String separator) {

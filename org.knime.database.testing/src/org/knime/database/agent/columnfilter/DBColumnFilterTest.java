@@ -99,15 +99,15 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
     public void whenFilteringColumns_thenTheColumnNamesAreCorrect() throws Exception {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-            DefaultDBTable dbTable = getTable(session);
-            DBSQLDialect dialect = session.getDialect();
-            List<String> columnList = Arrays.asList(new String[]{"vendorid", "incomeday"});
-            String fullSelect =
+            final DefaultDBTable dbTable = getTable(session);
+            final DBSQLDialect dialect = session.getDialect();
+            final List<String> columnList = Arrays.asList(new String[]{"vendorid", "incomeday"});
+            final String fullSelect =
                 String.format("%sFROM %s", dialect.dataManipulation().selectAll(), dialect.delimitTable(dbTable));
-            DBColumnFilterParameters columnFilterParameters =
+            final DBColumnFilterParameters columnFilterParameters =
                 new DBColumnFilterParameters(columnList, new SQLQuery(fullSelect));
             // when
-            SQLQuery filtereQuery =
+            final SQLQuery filtereQuery =
                 session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(columnFilterParameters);
             // then
             try (Connection connection = session.getConnectionProvider().getConnection(new ExecutionMonitor());
@@ -129,14 +129,14 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
     private void countTest(final List<String> filteredColumns, final int expect) throws Exception {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-            DefaultDBTable dbTable = getTable(session);
-            DBSQLDialect dialect = session.getDialect();
-            String fullSelect =
+            final DefaultDBTable dbTable = getTable(session);
+            final DBSQLDialect dialect = session.getDialect();
+            final String fullSelect =
                 String.format("%sFROM %s", dialect.dataManipulation().selectAll(), dialect.delimitTable(dbTable));
-            DBColumnFilterParameters columnFilterParameters =
+            final DBColumnFilterParameters columnFilterParameters =
                 new DBColumnFilterParameters(filteredColumns, new SQLQuery(fullSelect));
             // when
-            SQLQuery filtereQuery =
+            final SQLQuery filtereQuery =
                 session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(columnFilterParameters);
             // then
             try (Connection connection = session.getConnectionProvider().getConnection(new ExecutionMonitor());

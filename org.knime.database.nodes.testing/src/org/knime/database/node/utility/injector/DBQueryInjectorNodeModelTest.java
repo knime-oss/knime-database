@@ -133,7 +133,7 @@ public class DBQueryInjectorNodeModelTest extends DBNodeModelTest<DBQueryInjecto
         assertThat(portObjects, Matchers.arrayWithSize(1));
         assertThat(portObjects[0], Matchers.instanceOf(DBDataPortObject.class));
 
-        DBDataPortObject dbPortObject = (DBDataPortObject)portObjects[0];
+        final DBDataPortObject dbPortObject = (DBDataPortObject)portObjects[0];
         assertThat(dbPortObject.getData().getQuery().getQuery(), is(createQuery(session.getDialect())));
 
     }

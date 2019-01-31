@@ -87,7 +87,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         createNodeWithInputPorts();
 
         try {
-         connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+            connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
         } catch (InvalidSettingsException e) {
             //expected exception thrown by the configure method until node is properly configured
             if (!UNCONFIGURED_EXCEPTION.equals(e.getMessage())) {

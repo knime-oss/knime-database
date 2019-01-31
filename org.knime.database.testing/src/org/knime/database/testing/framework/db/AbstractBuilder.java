@@ -106,6 +106,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
     }
 
     /**
+     * Gets the database identifier.
+     *
      * @return the database identifier
      */
     protected Database.ID getId() {
@@ -113,6 +115,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
     }
 
     /**
+     * Gets the database type.
+     *
      * @return the database type
      */
     protected DBType getType() {
@@ -120,6 +124,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
     }
 
     /**
+     * Gets the database dialect ID.
+     *
      * @return the database dialect ID
      */
     protected String getDialect() {
@@ -127,6 +133,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
     }
 
     /**
+     * Gets the database driver ID.
+     *
      * @return the database driver ID
      */
     protected DBDriverWrapper getDriver() {
@@ -134,6 +142,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
     }
 
     /**
+     * Gets the JDBC properties.
+     *
      * @return the JDBC properties
      */
     protected Properties getJdbcProperties() {

@@ -104,6 +104,8 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     /**
+     * Gets the validator's database connection.
+     *
      * @return the validator's database connection.
      */
     protected Connection getConnection() {
@@ -138,7 +140,7 @@ public class DefaultDBValidator implements DBValidator {
 
     /**
      * Delimit table names and columns.
-     * 
+     *
      * @param identifier the table name or column to delimit
      * @return the delimited table name or column
      */

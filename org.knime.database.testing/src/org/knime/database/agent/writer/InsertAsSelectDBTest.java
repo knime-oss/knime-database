@@ -76,9 +76,9 @@ import org.knime.database.testing.framework.util.DataTableBuilder;
 import org.mockito.Mockito;
 
 /**
- * 
+ *
  * Test for insert as select functionality.
- * 
+ *
  * @author Gal Rubinstein
  *
  */
@@ -95,7 +95,7 @@ public class InsertAsSelectDBTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
             createInsertAsSelectTables(session);
-            DefaultDBColumn[] cols =
+            final DefaultDBColumn[] cols =
                 new DefaultDBColumn[]{new DefaultDBColumn("vendorid", JDBCType.VARCHAR, "VARCHAR(10)"),
                     new DefaultDBColumn("incomeamount", JDBCType.INTEGER, "INTEGER")};
             final DBSQLDialect dialect = session.getDialect();

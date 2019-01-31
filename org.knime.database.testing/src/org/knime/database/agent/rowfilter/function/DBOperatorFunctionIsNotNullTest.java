@@ -77,10 +77,10 @@ public class DBOperatorFunctionIsNotNullTest extends AbstractDBOperatorFunctionT
             final DBRowFilter rowFilter = session.getAgent(DBRowFilter.class);
 
             // when
-            SQLQuery query = rowFilter.createFilteredQuery(initQuery, newStringNode(DBOperators.IS_NOT_NULL), registry);
+            final SQLQuery query = rowFilter.createFilteredQuery(initQuery, newStringNode(DBOperators.IS_NOT_NULL), registry);
 
             // then
-            int result = getValidator().queryRowNumbers(query.toString());
+            final int result = getValidator().queryRowNumbers(query.toString());
             Assert.assertThat(result, Matchers.is(3));
         }
     }

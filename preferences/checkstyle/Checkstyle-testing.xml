@@ -12,6 +12,10 @@
     <property name="localeLanguage" value="en"/>
     <module name="FileLength"/>
     <module name="FileTabCharacter"/>
+    <module name="Header">
+        <property name="fileExtensions" value="java"/>
+        <property name="headerFile" value="${checkstyle.config.directory}/header-java.txt"/>
+    </module>
     <module name="SuppressionFilter">
         <property name="file" value="${checkstyle.config.directory}/Suppressions.xml"/>
     </module>
@@ -29,7 +33,11 @@
         <module name="JavadocVariable">
             <property name="scope" value="package"/>
         </module>
-        <module name="JavadocStyle"/>
+        <module name="JavadocStyle">
+            <property name="checkEmptyJavadoc" value="true"/>
+        </module>
+        <module name="FinalLocalVariable"/>
+        <module name="Indentation"/>
         <module name="ConstantName"/>
         <module name="LocalFinalVariableName"/>
         <module name="LocalVariableName"/>

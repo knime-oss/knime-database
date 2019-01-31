@@ -148,8 +148,8 @@ public class MSAccessDatabaseJanitor extends AbstractDatabaseJanitor {
             buf.append(p.getLeft());
             buf.append("=");
             buf.append(p.getRight());
-            });
+        });
         buf.append(";openExclusive=true");
-        return  buf.toString();
+        return buf.toString();
     }
 }

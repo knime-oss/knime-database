@@ -97,7 +97,7 @@ public class DataTableBuilder {
         DATA_CELL_FACTORIES.put(ZonedDateTimeCellFactory.TYPE, new ZonedDateTimeCellFactory());
         DATA_CELL_FACTORIES.put(DurationCellFactory.TYPE, new DurationCellFactory());
         DATA_CELL_FACTORIES.put(PeriodCellFactory.TYPE, new PeriodCellFactory());
-        // FIXME: Bit and Byte vector types do not have a default constructor. What should be used instead? 
+        // FIXME: Bit and Byte vector types do not have a default constructor. What should be used instead?
         //DATA_CELL_FACTORIES.put(DenseBitVectorCell.TYPE, new DenseBitVectorCellFactory(???));
         //DATA_CELL_FACTORIES.put(DenseByteVectorCell.TYPE, new DenseByteVectorCellFactory(???));
         DATA_CELL_FACTORIES.put(URIDataCell.TYPE, new UriCellFactory());
@@ -173,6 +173,8 @@ public class DataTableBuilder {
     }
 
     /**
+     * Gets the {@link DataTableSpec} for this object.
+     *
      * @return the {@link DataTableSpec} for this object.
      */
     public DataTableSpec getDataTableSpec() {
@@ -181,6 +183,8 @@ public class DataTableBuilder {
     }
 
     /**
+     * Gets the {@link List} of {@link DataRow} objects, not null.
+     *
      * @return the {@link List} of {@link DataRow} objects, not null.
      */
     public List<DataRow> getDataRows() {
@@ -188,6 +192,8 @@ public class DataTableBuilder {
     }
 
     /**
+     * Gets a {@link RowInput} for the streamable data operations.
+     *
      * @return a {@link RowInput} for the streamable data operations.
      */
     public RowInput getRowInput() {

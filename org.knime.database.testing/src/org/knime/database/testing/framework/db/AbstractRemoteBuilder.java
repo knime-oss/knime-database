@@ -61,11 +61,11 @@ import org.knime.database.testing.framework.Database.RemoteDatabaseBuilder;
 
 /**
  * Abstract database builder implementation for client-server databases.
- * 
+ *
  * @param <B> the type of the {@link DatabaseBuilder}
  * @param <D> the type of the {@link Database}
  * @param <V> the type of the {@link DBValidator}
- * 
+ *
  * @author Viktor Buria
  */
 abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
@@ -81,7 +81,7 @@ abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder<B, D>, D ex
      * @param type the {@link DBType}
      * @param dialect the {@link DBSQLDialect} ID
      * @param driver the {@link DBDriverWrapper} ID
-     * 
+     *
      */
     AbstractRemoteBuilder(final DBType type, final String dialect, final String driver) {
         super(type, dialect, driver);
@@ -91,6 +91,8 @@ abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder<B, D>, D ex
     }
 
     /**
+     * Gets the database host.
+     *
      * @return the database host
      */
     protected String getHost() {
@@ -98,6 +100,8 @@ abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder<B, D>, D ex
     }
 
     /**
+     * Gets the database port.
+     *
      * @return the database port
      */
     protected int getPort() {

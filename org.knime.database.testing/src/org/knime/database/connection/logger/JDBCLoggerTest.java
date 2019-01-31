@@ -82,7 +82,7 @@ public class JDBCLoggerTest {
     @Test
     public void shouldIgnoreLineCompressionForOneLine() {
         //given
-        String[] sqls = {"one line"};
+        final String[] sqls = {"one line"};
 
         //when
         final String[] result = m_jdbcLogger.compressSQLs(sqls);
@@ -94,7 +94,7 @@ public class JDBCLoggerTest {
     @Test
     public void canCompressLinesWhenLinesAreTheSame() {
         //given
-        String[] sqls = {"same", "same"};
+        final String[] sqls = {"same", "same"};
 
         //when
         final String[] result = m_jdbcLogger.compressSQLs(sqls);
@@ -106,7 +106,7 @@ public class JDBCLoggerTest {
     @Test
     public void canCompressLinesWhenLastLineaIsUnique() {
         //given
-        String[] sqls = {"same", "same", "other"};
+        final String[] sqls = {"same", "same", "other"};
 
         //when
         final String[] result = m_jdbcLogger.compressSQLs(sqls);
@@ -118,7 +118,7 @@ public class JDBCLoggerTest {
     @Test
     public void canCompressLinesWhenUniqueLineInTheMiddle() {
         //given
-        String[] sqls = {"same", "same", "same", "other", "same", "same"};
+        final String[] sqls = {"same", "same", "same", "other", "same", "same"};
 
         //when
         final String[] result = m_jdbcLogger.compressSQLs(sqls);
@@ -130,7 +130,7 @@ public class JDBCLoggerTest {
     @Test
     public void canAppendSingleSQL() {
         //given
-        String[] sqls = {"one line"};
+        final String[] sqls = {"one line"};
 
         //when
         final StringBuilder builder = new StringBuilder();
@@ -143,7 +143,7 @@ public class JDBCLoggerTest {
     @Test
     public void canAppendMultipleSQLs() {
         //given
-        String[] sqls = {"same", "other"};
+        final String[] sqls = {"same", "other"};
 
         //when
         final StringBuilder builder = new StringBuilder();

@@ -212,6 +212,8 @@ public interface Database<V extends DBValidator> {
         B withJdbcProperty(String key, String value);
 
         /**
+         * Sets all the JDBC properties.
+         *
          * @param props the DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES
          * @return self
          */

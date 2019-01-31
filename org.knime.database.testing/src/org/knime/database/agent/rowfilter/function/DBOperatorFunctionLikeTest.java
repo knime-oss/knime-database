@@ -77,11 +77,11 @@ public class DBOperatorFunctionLikeTest extends AbstractDBOperatorFunctionTest {
             final DBRowFilter rowFilter = session.getAgent(DBRowFilter.class);
 
             // when <string>
-            SQLQuery query =
+            final SQLQuery query =
                 rowFilter.createFilteredQuery(initQuery, newStringNode(DBOperators.LIKE, "John"), registry);
 
             // then
-            Object[][] result = getValidator().executeQuery(query.toString(), null, column("string", String.class));
+            final Object[][] result = getValidator().executeQuery(query.toString(), null, column("string", String.class));
             Assert.assertThat(result, Matchers.arrayWithSize(1));
             Assert.assertThat(result[0][0], Matchers.is("John"));
 

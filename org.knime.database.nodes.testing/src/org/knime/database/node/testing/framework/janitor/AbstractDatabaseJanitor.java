@@ -157,6 +157,8 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     protected abstract String getJdbcUrl(String dbName);
 
     /**
+     * Gets the prefix to prepend to flow variables.
+     *
      * @return the variablePrefix
      */
     protected String getVariablePrefix() {
@@ -164,6 +166,8 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     }
 
     /**
+     * Gets the {@link DBType} for the given test run janitor.
+     *
      * @return the {@link DBType} for the given test run janitor
      */
     protected abstract DBType getDBType();
@@ -310,6 +314,8 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     }
 
     /**
+     * Gets whether the database is created.
+     *
      * @return the databaseCreated
      */
     protected boolean isDatabaseCreated() {
@@ -317,6 +323,8 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     }
 
     /**
+     * Sets whether the database is created.
+     *
      * @param databaseCreated the databaseCreated to set
      */
     protected void setDatabaseCreated(final boolean databaseCreated) {
@@ -330,6 +338,8 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
     }
 
     /**
+     * Applies an operation to each key and value pair of a properties attribute.
+     *
      * @param props the DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES
      * @param keyValConsumer the consumer that accepts the key and the value of each JDBC attribute
      */
@@ -337,7 +347,7 @@ public abstract class AbstractDatabaseJanitor extends TestrunJanitor {
         final Consumer<Pair<String, String>> keyValConsumer) {
         final Properties values = props.getValue().getDerivedProperties(TestConstants.EMPTY_VARIABLE_CONTEXT);
         for (final Entry<Object, Object> entry : values.entrySet()) {
-                keyValConsumer.accept(ImmutablePair.of(entry.getKey().toString(), entry.getValue().toString()));
+            keyValConsumer.accept(ImmutablePair.of(entry.getKey().toString(), entry.getValue().toString()));
         }
     }
 }

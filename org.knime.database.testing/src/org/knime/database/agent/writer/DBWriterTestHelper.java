@@ -68,9 +68,11 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
+ * Helper methods for writing database writer tests.
  *
  * @author Mor Kalla
  */
+@SuppressWarnings("javadoc")
 public final class DBWriterTestHelper {
 
     private DBWriterTestHelper() {
@@ -78,6 +80,7 @@ public final class DBWriterTestHelper {
     }
 
     /**
+     * Inserts data into a table from a CSV file.
      *
      * @param executionMonitor the {@link ExecutionMonitor} object
      * @param dbWriter the {@link DBWriter} object

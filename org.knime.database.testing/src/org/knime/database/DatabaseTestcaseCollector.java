@@ -45,12 +45,12 @@
 
 package org.knime.database;
 
-import junit.framework.JUnit4TestAdapter;
-import junit.framework.TestSuite;
-
 import org.junit.runner.RunWith;
 import org.junit.runners.AllTests;
 import org.knime.testing.core.AbstractTestcaseCollector;
+
+import junit.framework.JUnit4TestAdapter;
+import junit.framework.TestSuite;
 
 /**
  * Testcase collector for this plug-in.
@@ -67,7 +67,7 @@ public class DatabaseTestcaseCollector extends AbstractTestcaseCollector {
      * @throws Exception if something goes wrong
      */
     public static TestSuite suite() throws Exception {
-        TestSuite suite = new TestSuite();
+        final TestSuite suite = new TestSuite();
 
         for (Class<?> testClass : new DatabaseTestcaseCollector().getUnittestsClasses()) {
             suite.addTest(new JUnit4TestAdapter(testClass));

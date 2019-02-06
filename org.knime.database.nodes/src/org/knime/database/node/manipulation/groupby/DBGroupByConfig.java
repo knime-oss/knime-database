@@ -63,6 +63,79 @@ import org.knime.database.node.DBNodeConfig;
 public class DBGroupByConfig implements DBNodeConfig {
 
     /**
+     * Enum indicating whether type based matching should match strictly columns of the same type or also columns
+     * containing sub types.
+     *
+     * @author Mark Ortmann, KNIME GmbH, Berlin, Germany
+     */
+    enum TypeMatch {
+
+            /** Strict type matching. */
+            STRICT("Strict", true, (byte)0),
+
+            /** Sub type matching. */
+            SUB_TYPE("Include sub-types", false, (byte)1);
+
+        /** Configuration key for the exact type match flag. */
+        private static final String CFG_TYPE_MATCH = "typeMatch";
+
+        /** The options UI name. */
+        private final String m_name;
+
+        /** The strict type matching flag. */
+        private final boolean m_strictTypeMatch;
+
+        /** The byte used to store the option. */
+        private final byte m_persistByte;
+
+        TypeMatch(final String name, final boolean strictTypeMatch, final byte persistByte) {
+            m_name = name;
+            m_strictTypeMatch = strictTypeMatch;
+            m_persistByte = persistByte;
+        }
+
+        private boolean useStrictTypeMatching() {
+            return m_strictTypeMatch;
+        }
+
+        @Override
+        public String toString() {
+            return m_name;
+        }
+
+        /**
+         * Save the selected strategy.
+         *
+         * @param settings the settings to save to
+         */
+        private void saveSettingsTo(final NodeSettingsWO settings) {
+            settings.addByte(CFG_TYPE_MATCH, m_persistByte);
+        }
+
+        /**
+         * Loads a strategy.
+         *
+         * @param settings the settings to load the strategy from
+         * @return the loaded strategy
+         * @throws InvalidSettingsException if the selection strategy couldn't be loaded
+         */
+        private static TypeMatch loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+            if (settings.containsKey(CFG_TYPE_MATCH)) {
+                final byte persistByte = settings.getByte(CFG_TYPE_MATCH);
+                for (final TypeMatch strategy : values()) {
+                    if (persistByte == strategy.m_persistByte) {
+                        return strategy;
+                    }
+                }
+                throw new InvalidSettingsException("The selection type matching strategy could not be loaded.");
+
+            } else {
+                return TypeMatch.SUB_TYPE;
+            }
+        }
+    }
+
+    /**
      * Config key for the add count star option.
      */
     static final String CFG_ADD_COUNT_STAR = "addCountStar";
@@ -101,6 +174,8 @@ public class DBGroupByConfig implements DBNodeConfig {
 
     private final SettingsModelString m_countStarColName = createCountStarColNameModel();
 
+    private TypeMatch m_typeMatch = TypeMatch.STRICT;
+
     /**
      * @return the count star result column name
      */
@@ -136,6 +211,17 @@ public class DBGroupByConfig implements DBNodeConfig {
      */
     public SettingsModelString getCountStarColName() {
         return m_countStarColName;
+    }
+
+    final void setTypeMatch(final TypeMatch typeMatch) {
+        m_typeMatch = typeMatch;
+    }
+
+    /**
+     * @return the exactTypeMatchModel
+     */
+    final boolean useStrictTypeMatch() {
+        return m_typeMatch.useStrictTypeMatching();
     }
 
     @Override
@@ -183,6 +269,7 @@ public class DBGroupByConfig implements DBNodeConfig {
         m_columnNamePolicy.saveSettingsTo(settings);
         m_addCountStar.saveSettingsTo(settings);
         m_countStarColName.saveSettingsTo(settings);
+        m_typeMatch.saveSettingsTo(settings);
     }
 
     @Override
@@ -201,6 +288,8 @@ public class DBGroupByConfig implements DBNodeConfig {
         m_addCountStar.loadSettingsFrom(settings);
         m_countStarColName.loadSettingsFrom(settings);
         m_columnNamePolicy.loadSettingsFrom(settings);
+        // AP-7020: the default value false ensures backwards compatibility (KNIME 3.8)
+        m_typeMatch = TypeMatch.loadSettingsFrom(settings);
     }
 
 }

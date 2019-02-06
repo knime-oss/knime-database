@@ -45,15 +45,20 @@
 
 package org.knime.database.node.manipulation.groupby;
 
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.event.ChangeEvent;
@@ -78,6 +83,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
+import org.knime.database.node.manipulation.groupby.DBGroupByConfig.TypeMatch;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.ValueClassFilter;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionPanel;
@@ -114,6 +120,8 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
 
     private final JPanel m_descriptionTab = new JPanel(new GridBagLayout());
 
+    private final JComboBox<TypeMatch> m_typeMatch = new JComboBox<TypeMatch>(TypeMatch.values());
+
     /**
      * Constructor for class DBGroupByNodeDialog.
      */
@@ -147,7 +155,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         //The aggregation column box
         m_tabs.addTab(AggregationColumnPanel.DEFAULT_TITLE, m_aggregationPanel.getComponentPanel());
         m_tabs.addTab(PatternAggregationPanel.DEFAULT_TITLE, m_patternPanel.getComponentPanel());
-        m_tabs.addTab(DataTypeAggregationPanel.DEFAULT_TITLE, m_typePanel.getComponentPanel());
+        m_tabs.addTab(DataTypeAggregationPanel.DEFAULT_TITLE, createTypeBasedPanel());
 
         calculateAndSetSizeForTabs();
 
@@ -229,6 +237,40 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         m_aggregationPanel.excludeColsChange(m_config.getGroupByCols().getIncludeList());
     }
 
+    /**
+     * Creates the type based panel.
+     *
+     * @param p the panel to append the type match check box to
+     */
+    private Component createTypeBasedPanel() {
+        final JPanel typeBasedPanel = new JPanel();
+        typeBasedPanel.setLayout(new GridBagLayout());
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        gbc.weighty = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.gridwidth = 3;
+        typeBasedPanel.add(m_typePanel.getComponentPanel(), gbc);
+        ++gbc.gridy;
+        gbc.gridwidth = 1;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.weighty = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        typeBasedPanel.add(Box.createHorizontalBox(), gbc);
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        ++gbc.gridx;
+        // AP-7020: add the exact type match checkbox
+        typeBasedPanel.add(new JLabel("Type matching:"), gbc);
+        ++gbc.gridx;
+        gbc.insets = new Insets(0, 10, 0, 3);
+        typeBasedPanel.add(m_typeMatch, gbc);
+        return typeBasedPanel;
+    }
+
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
@@ -272,6 +314,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
         m_aggregationPanel.saveSettingsTo(settings);
         m_patternPanel.saveSettingsTo(settings);
         m_typePanel.saveSettingsTo(settings);
+        m_config.setTypeMatch(m_typeMatch.getItemAt(m_typeMatch.getSelectedIndex()));
         m_config.saveSettingsForDialog(settings);
     }
 

@@ -68,6 +68,8 @@ public class GroupByUIAggregationFunctionParameters {
 
     private final boolean m_addCountStar;
 
+    private final boolean m_strictTypeMatch;
+
     /**
      * Constructor for GroupByUIAggregationFunctionParameters.
      *
@@ -76,16 +78,19 @@ public class GroupByUIAggregationFunctionParameters {
      * @param patternFunctions list of aggregation to functions by pattern
      * @param typeFunctions list of aggregation to functions by type
      * @param addCountStar if count(*) column is needed in statement
+     * @param strictTypeMatch indicates whether strictly the same types are considered compatible, or also super types
      */
     public GroupByUIAggregationFunctionParameters(final List<String> groupByCols,
         final List<DBColumnAggregationFunctionRow> columnFunctions,
         final List<DBPatternAggregationFunctionRow> patternFunctions,
-        final List<DBDataTypeAggregationFunctionRow> typeFunctions, final boolean addCountStar) {
+        final List<DBDataTypeAggregationFunctionRow> typeFunctions, final boolean addCountStar,
+        final boolean strictTypeMatch) {
         m_groupByCols = groupByCols;
         m_columnFunctions = columnFunctions;
         m_patternFunctions = patternFunctions;
         m_typeFunctions = typeFunctions;
         m_addCountStar = addCountStar;
+        m_strictTypeMatch = strictTypeMatch;
     }
 
     /**
@@ -123,11 +128,18 @@ public class GroupByUIAggregationFunctionParameters {
         return m_addCountStar;
     }
 
+    /**
+     * @return the strictTypeMatch
+     */
+    public boolean useStrictTypeMatch() {
+        return m_strictTypeMatch;
+    }
+
     @Override
     public String toString() {
         return "GroupByUISettings [m_groupByCols=" + m_groupByCols + ", m_columnFunctions="
             + m_columnFunctions + ", m_patternFunctions=" + m_patternFunctions + ", m_typeFunctions=" + m_typeFunctions
-            + ", m_addCountStar=" + m_addCountStar + "]";
+            + ", m_addCountStar=" + m_addCountStar + ", m_strictTypeMatch=" + m_strictTypeMatch + "]";
     }
 
 }

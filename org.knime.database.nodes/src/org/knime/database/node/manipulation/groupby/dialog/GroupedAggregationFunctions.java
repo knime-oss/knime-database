@@ -86,7 +86,8 @@ public class GroupedAggregationFunctions {
         final GroupedAggregationFunctionsResult result = new GroupedAggregationFunctionsResult();
         addAggregationColumns(result, usedColNames, tableSpec, settings.getColumnFunctions());
         addPatternAggregationColumns(result, usedColNames, tableSpec, settings.getPatternFunctions());
-        addTypeAggregationColumns(result, usedColNames, tableSpec, settings.getTypeFunctions());
+        addTypeAggregationColumns(result, usedColNames, tableSpec, settings.getTypeFunctions(),
+            settings.useStrictTypeMatch());
 
         if (!isColumnSelected(settings.getGroupByCols(), result.getAggregationFunction2Use(),
             settings.isAddCountStar())) {
@@ -176,7 +177,8 @@ public class GroupedAggregationFunctions {
 
     private void addTypeAggregationColumns(final GroupedAggregationFunctionsResult result,
         final Set<String> usedColNames, final DataTableSpec tableSpec,
-        final List<DBDataTypeAggregationFunctionRow> typeFunctions) throws InvalidSettingsException {
+        final List<DBDataTypeAggregationFunctionRow> typeFunctions, final boolean strictTypeMatch)
+        throws InvalidSettingsException {
 
         if (tableSpec.getNumColumns() <= usedColNames.size() || typeFunctions.isEmpty()) {
             return;
@@ -186,7 +188,7 @@ public class GroupedAggregationFunctions {
             if (!usedColNames.contains(spec.getName())) {
                 final DataType dataType = spec.getType();
 
-                typeFunctions.stream().filter(tr -> tr.isCompatibleType(dataType))
+                typeFunctions.stream().filter(tr -> tr.isCompatibleType(dataType, strictTypeMatch))
                     .map(tr -> new DBColumnAggregationFunctionRow(spec, tr.getFunction())).forEach(r -> {
                         result.addAggregationFunction2Use(r);
                         usedColNames.add(spec.getName());

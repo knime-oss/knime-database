@@ -173,7 +173,7 @@ final class DBGroupByNodeModel extends DBDataNodeModel {
 
         final GroupByUIAggregationFunctionParameters groupBySettings =
             new GroupByUIAggregationFunctionParameters(includedGroupByCols, columnFunctions, patternFunctions,
-                typeFunctions, m_config.getAddCountStar().getBooleanValue());
+                typeFunctions, m_config.getAddCountStar().getBooleanValue(), m_config.useStrictTypeMatch());
 
         final GroupedAggregationFunctions functions = new GroupedAggregationFunctions();
 

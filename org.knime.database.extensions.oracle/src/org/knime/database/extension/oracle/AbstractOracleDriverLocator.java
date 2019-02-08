@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.driver.locator;
+package org.knime.database.extension.oracle;
 
 import static org.knime.database.driver.URLTemplate.NAME_SERVICE;
 import static org.knime.database.driver.URLTemplate.NAME_SID;
@@ -56,22 +56,21 @@ import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
-import org.knime.database.extension.oracle.Oracle;
 
 /**
- * Oracle driver locator that registers the Oracle driver that should be used for testing.
+ * Abstract class for Oracle driver locator that registers the Oracle driver.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class OracleTestDriverLocator extends AbstractDriverLocator {
+public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator {
 
-    /**Driver id.*/
-    public static final String DRIVER_ID = "Oracle testing driver";
     /**
      * Attribute that contains the query for validating that a connection is usable.
      */
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
     private static final AttributeCollection ATTRIBUTES;
+    private final String m_driverID;
+    private final String[] m_driverFiles;
 
     static {
         final AttributeCollection.Builder builder =
@@ -82,15 +81,18 @@ public class OracleTestDriverLocator extends AbstractDriverLocator {
     }
 
     /**Constructor for class OracleDriverLocator.
-     *
+     * @param driverID the unique driver id
+     * @param driverFiles the relative driver file locations
      */
-    public OracleTestDriverLocator() {
+    public AbstractOracleDriverLocator(final String driverID, final String... driverFiles) {
         super(ATTRIBUTES);
+        m_driverID = driverID;
+        m_driverFiles = driverFiles;
     }
 
     @Override
     public String getDriverId() {
-        return DRIVER_ID;
+        return m_driverID;
     }
 
     @Override
@@ -100,7 +102,7 @@ public class OracleTestDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String[] getDriverFiles() {
-        return new String[]{"lib/oracle/ojdbc8.jar"};
+        return m_driverFiles;
     }
 
     @Override

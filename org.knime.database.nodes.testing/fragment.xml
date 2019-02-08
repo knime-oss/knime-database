@@ -7,4 +7,5 @@
             TestcaseCollector="org.knime.database.node.DatabaseNodesTestcaseCollector">
       </TestcaseCollector>
    </extension>
+
 </fragment>

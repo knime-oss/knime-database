@@ -57,6 +57,7 @@ import org.knime.core.node.NodeFactory;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeModel;
+import org.knime.database.node.connector.ConnectorMessages;
 import org.knime.database.node.testing.framework.NodeModelTest;
 
 @SuppressWarnings("javadoc")
@@ -74,7 +75,7 @@ public class OracleDBConnectorNodeModelTest extends NodeModelTest<OracleDBConnec
     public void canCreateNode_andThrowException() throws Throwable {
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database name is not defined.");
+        m_thrown.expectMessage(ConnectorMessages.EMPTY_DRIVER_LIST);
 
         // when
         final PortObjectSpec[] configuredPortObjectsSpec = createNodeWithoutInputPorts();

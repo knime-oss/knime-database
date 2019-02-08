@@ -56,7 +56,6 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverLocator;
 import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.driver.locator.OracleTestDriverLocator;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.db2.dialect.Db2DBSQLDialect;
 import org.knime.database.extension.h2.H2;
@@ -88,6 +87,7 @@ import org.knime.database.testing.framework.db.MSAccessDatabase;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
 import org.knime.database.testing.framework.db.MySQLDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase;
+import org.knime.database.testing.framework.db.OracleDatabase.OracleTestDriverLocator;
 import org.knime.database.testing.framework.db.PostgreSQLDatabase;
 import org.knime.database.testing.framework.db.SQLiteDatabase;
 
@@ -104,8 +104,11 @@ public final class DatabaseRegistry {
     static {
         if (!isInMemoryOnly()) {
             final List<DBDriverLocator> driverLocators = new ArrayList<>();
+            if (isEnabled(Oracle.DB_TYPE)) {
+                driverLocators.add(registerDriver(Oracle.DB_TYPE, OracleTestDriverLocator::new));
+            }
             if (isEnabled(Db2.DB_TYPE)) {
-                driverLocators.add(registerDriver(Db2.DB_TYPE, DB2Database.DB2DriverLocator::new));
+                driverLocators.add(registerDriver(Db2.DB_TYPE, DB2DriverLocator::new));
             }
             DBDriverRegistry.getInstance().registerUserDrivers(driverLocators);
         }
@@ -138,7 +141,8 @@ public final class DatabaseRegistry {
                         PostgresDriverLocator.DRIVER_ID).build());
                 }
                 if (isEnabled(Oracle.DB_TYPE)) {
-                    databases.add(OracleDatabase.builder(OracleDBSQLDialect.ID, OracleTestDriverLocator.DRIVER_ID).build());
+                    databases.add(OracleDatabase.builder(OracleDBSQLDialect.ID,
+                        OracleTestDriverLocator.DRIVER_ID).build());
                 }
                 if (isEnabled(MSSQLServer.DB_TYPE)) {
                     databases.add(MSSQLServerDatabase

@@ -121,7 +121,7 @@ public final class ConnectorMessages {
      * Message when there is no available driver.
      */
     public static final String EMPTY_DRIVER_LIST =
-        "Please register a compatible driver via the KNIME preference page. (For details see log file)";
+        "Please register a compatible driver via the KNIME preference page. (For details see the log file)";
 
     /**
      * Message when a database in the in-memory mode.

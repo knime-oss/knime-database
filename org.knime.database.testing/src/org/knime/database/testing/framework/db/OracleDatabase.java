@@ -55,6 +55,7 @@ import java.util.Objects;
 
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.extension.oracle.AbstractOracleDriverLocator;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.oracle.dialect.OracleDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
@@ -135,5 +136,24 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
             final String url = "jdbc:oracle:thin:@" + getHost() + ":" + getPort() + "/" + m_sid;
             return new OracleDatabase(new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
         }
+    }
+
+    /**
+     * Driver locator for Oracle database.
+     * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+     */
+    public static class OracleTestDriverLocator extends AbstractOracleDriverLocator {
+
+        /**Unique driver id.*/
+        public static final String DRIVER_ID = "Oracle Test Driver";
+
+        /**
+         * Constructor.
+         * @param driverFiles the driver file locations
+         */
+        public OracleTestDriverLocator(final String[] driverFiles) {
+            super(DRIVER_ID, driverFiles);
+        }
+
     }
 }

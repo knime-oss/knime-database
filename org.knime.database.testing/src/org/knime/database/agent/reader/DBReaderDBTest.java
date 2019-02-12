@@ -72,7 +72,7 @@ import org.mockito.MockitoAnnotations;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings("javadoc")
+@SuppressWarnings({"javadoc", "deprecation"})
 public class DBReaderDBTest extends AbstractDBTest {
 
     @Mock

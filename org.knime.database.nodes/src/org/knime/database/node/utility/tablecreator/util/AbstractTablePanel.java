@@ -453,7 +453,7 @@ abstract class AbstractTablePanel extends JPanel {
      * @param ev the {@link MouseEvent} for the on click event
      */
     protected void onClick(final MouseEvent ev) {
-
+        //overwrite if necessary
     }
 
     /**

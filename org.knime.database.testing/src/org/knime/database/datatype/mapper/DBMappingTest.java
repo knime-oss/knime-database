@@ -92,8 +92,10 @@ import org.knime.database.testing.framework.db.H2Database;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
+@SuppressWarnings({"javadoc", "deprecation"})
 public class DBMappingTest extends AbstractDBTest {
 
+    @SuppressWarnings("unchecked")
     @Test
     @Ignore
     public void testConsumer() throws Exception {
@@ -175,9 +177,10 @@ public class DBMappingTest extends AbstractDBTest {
                         .getConverterFactories(IntCell.TYPE, Integer.class).stream().findFirst().get(),
                         mf.getFactory("java.lang.Integer->INTEGER").get())};
 
+            @SuppressWarnings("rawtypes")
             final DBParameter[] parameters = new DBParameter[2];
             for (int i = 0; i < parameters.length; ++i) {
-                parameters[i] = new DBParameter(i + 1);
+                parameters[i] = new DBParameter<>(i + 1);
             }
             try (DBDestination testSink = new DBDestination(ps)) {
                 for (final DataRow row : container.getTable()) {
@@ -189,6 +192,7 @@ public class DBMappingTest extends AbstractDBTest {
         }
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     @Test
     @Ignore
     public void testProducer() throws Exception {
@@ -260,7 +264,7 @@ public class DBMappingTest extends AbstractDBTest {
 
         final DBParameter[] parameters = new DBParameter[2];
         for (int i = 0; i < parameters.length; ++i) {
-            parameters[i] = new DBParameter(i + 1);
+            parameters[i] = new DBParameter<>(i + 1);
         }
 
         final DataContainer container = new DataContainer(new DataTableSpec(new String[]{"String", "Integer"},

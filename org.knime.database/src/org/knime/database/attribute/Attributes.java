@@ -87,7 +87,7 @@ public final class Attributes {
         }
 
         <V extends Serializable> boolean test(final V value, final String key) {
-            return m_predicate.test(m_type.cast(value), key);
+            return getPredicate().test(m_type.cast(value), key);
         }
     }
 

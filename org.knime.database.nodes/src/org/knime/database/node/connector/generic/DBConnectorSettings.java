@@ -54,7 +54,7 @@ import org.knime.database.VariableContext;
 import org.knime.database.node.connector.DBSessionSettings;
 
 /**
- * DTO to exchange the settings between the {@link DBConnectorNodeDialog} and the {@link DBConnectorNodeModel} entities.
+ * DTO to exchange the settings between the DBConnectorNodeDialog and the DBConnectorNodeModel entities.
  *
  * @author Viktor Buria
  */

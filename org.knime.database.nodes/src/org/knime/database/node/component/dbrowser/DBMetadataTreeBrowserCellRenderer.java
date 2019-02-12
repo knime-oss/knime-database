@@ -160,7 +160,7 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
                 final SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
 
                 final ExternalDataColumnSpec<SQLType> columnSpec =
-                    new ExternalDataColumnSpec<SQLType>(columnName, sqlType);
+                    new ExternalDataColumnSpec<>(columnName, sqlType);
 
                 final ExternalDataTableSpec<SQLType> dataTableSpec =
                     new ExternalDataTableSpec<>(Arrays.asList(columnSpec));

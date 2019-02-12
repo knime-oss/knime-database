@@ -64,6 +64,7 @@ public class RegrSXXDBAggregationFunction extends AbstractColumnDBAggregationFun
     /** Factory for parent class. */
     public static final class Factory implements DBAggregationFunctionFactory {
 
+        @Override
         public String getId() {
             return ID;
         }

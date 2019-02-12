@@ -56,7 +56,7 @@ public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable 
     /**
      * Constructor for class DefaultDBTable.
      *
-     * @param tableName
+     * @param tableName name of the table
      */
     public DefaultDBTable(final String tableName) {
         super(tableName);
@@ -65,8 +65,8 @@ public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable 
     /**
      * Constructor for class DefaultDBTable.
      *
-     * @param tableName
-     * @param schemaName
+     * @param tableName name of the table
+     * @param schemaName name of the schema the table belongs to
      */
     public DefaultDBTable(final String tableName, final String schemaName) {
         super(tableName, schemaName);

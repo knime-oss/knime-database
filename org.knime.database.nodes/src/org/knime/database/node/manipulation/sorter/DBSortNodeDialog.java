@@ -118,13 +118,12 @@ class DBSortNodeDialog extends NodeDialogPane {
     private static SortOrder[] toSortOrders(final List<String> columns, final boolean[] ascOrders) {
         if (!isValidSettings(columns, ascOrders)) {
             return null;
-        } else {
-            final SortOrder[] sortOrders = new SortOrder[ascOrders.length];
-            for (int i = 0; i < ascOrders.length; i++) {
-                sortOrders[i] = ascOrders[i] ? SortOrder.ASCENDING : SortOrder.DESCENDING;
-            }
-            return sortOrders;
         }
+        final SortOrder[] sortOrders = new SortOrder[ascOrders.length];
+        for (int i = 0; i < ascOrders.length; i++) {
+            sortOrders[i] = ascOrders[i] ? SortOrder.ASCENDING : SortOrder.DESCENDING;
+        }
+        return sortOrders;
     }
 
     private static boolean isValidSettings(final List<String> columns, final boolean[] ascendingOrders) {

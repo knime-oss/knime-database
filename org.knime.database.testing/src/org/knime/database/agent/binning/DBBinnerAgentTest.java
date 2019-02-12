@@ -108,7 +108,7 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
  *
  * @author Mor Kalla, KNIME.com
  */
-@SuppressWarnings("javadoc")
+@SuppressWarnings({"javadoc", "deprecation"})
 public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
 
     @Rule

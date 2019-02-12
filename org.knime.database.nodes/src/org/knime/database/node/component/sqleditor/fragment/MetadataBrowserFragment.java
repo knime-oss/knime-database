@@ -183,9 +183,8 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
         if (selected instanceof DBSchemaObject) {
             return m_dialect.createFullName((DBSchemaObject)selected);
-        } else {
-            return m_dialect.delimit(selected.getName());
         }
+        return m_dialect.delimit(selected.getName());
 
     }
 

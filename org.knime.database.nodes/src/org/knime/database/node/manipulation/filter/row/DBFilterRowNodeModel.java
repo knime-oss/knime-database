@@ -121,10 +121,9 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
             final SQLQuery newQuery = rowFilterAgent.createFilteredQuery(data.getQuery(), root, operatorRegistry);
 
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
-        } else {
-            setWarningMessage("Filters were not specified. Returning an original query.");
-            return data;
         }
+        setWarningMessage("Filters were not specified. Returning an original query.");
+        return data;
     }
 
     @Override

@@ -153,7 +153,7 @@ public class AttributeTableModel extends AbstractTableModel {
         if (Objects.requireNonNull(attributes, "attributes").isEmpty()) {
             rows = Collections.emptyList();
         } else {
-            rows = new ArrayList<AttributeTableRowModel<?>>(attributes.size());
+            rows = new ArrayList<>(attributes.size());
             for (Attribute<?> attribute : attributes) {
                 rows.add(new AttributeTableRowModel<>(attribute));
             }

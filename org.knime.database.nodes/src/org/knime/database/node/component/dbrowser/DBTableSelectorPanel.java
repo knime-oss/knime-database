@@ -221,7 +221,7 @@ public class DBTableSelectorPanel extends JPanel {
     /**
      * Update the metadata reader
      *
-     * @param dbMetadataReader
+     * @param dbMetadataReader {@link DBMetadataReader} to use from now on
      */
     public void updateMetadataReader(final DBMetadataReader dbMetadataReader) {
         m_dbMetadataReader = dbMetadataReader;

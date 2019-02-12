@@ -59,6 +59,11 @@ public class AutoSetAutoCommit implements AutoCloseable {
 
     private final boolean m_originalAutoCommit;
 
+    /**
+     * @param connection {@link Connection} to set the autocommit flag
+     * @param autoCommit status to set
+     * @throws SQLException if an exception occurred
+     */
     public AutoSetAutoCommit(final Connection connection, final boolean autoCommit) throws SQLException {
         m_connection = connection;
         m_originalAutoCommit = connection.getAutoCommit();

@@ -80,7 +80,7 @@ import org.knime.database.testing.framework.Database;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings("javadoc")
+@SuppressWarnings({"javadoc", "deprecation"})
 public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
 
     @Rule

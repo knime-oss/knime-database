@@ -72,7 +72,6 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings("javadoc")
 public final class DBWriterTestHelper {
 
     private DBWriterTestHelper() {

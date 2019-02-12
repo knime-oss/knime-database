@@ -238,7 +238,7 @@ public class AttributeTable extends JTable {
     }
 
     @Override
-    public void setModel(@SuppressWarnings("hiding") final TableModel dataModel) {
+    public void setModel(final TableModel dataModel) {
         if (!(Objects.requireNonNull(dataModel, "dataModel") instanceof AttributeTableModel)) {
             throw new IllegalArgumentException("dataModel must be for attributes.");
         }

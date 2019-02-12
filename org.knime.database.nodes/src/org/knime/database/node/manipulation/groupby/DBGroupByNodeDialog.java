@@ -120,7 +120,7 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
 
     private final JPanel m_descriptionTab = new JPanel(new GridBagLayout());
 
-    private final JComboBox<TypeMatch> m_typeMatch = new JComboBox<TypeMatch>(TypeMatch.values());
+    private final JComboBox<TypeMatch> m_typeMatch = new JComboBox<>(TypeMatch.values());
 
     /**
      * Constructor for class DBGroupByNodeDialog.

@@ -86,7 +86,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc", "resource"})
+@SuppressWarnings("javadoc")
 public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDBTest {
 
     public DefaultDMLStatusSenderFunctionalTest(final String testsetName, final Database<?> database) {
@@ -214,7 +214,7 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
         }
     }
 
-    private void createTableFromSQL(final Connection connection, final String sql) throws SQLException {
+    private static void createTableFromSQL(final Connection connection, final String sql) throws SQLException {
         try (Statement stmt = connection.createStatement()) {
             stmt.executeUpdate(sql);
         }

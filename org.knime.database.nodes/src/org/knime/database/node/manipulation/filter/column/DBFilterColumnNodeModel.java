@@ -112,6 +112,7 @@ final class DBFilterColumnNodeModel extends DBDataNodeModel {
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        //nothing to do
     }
 
     @Override

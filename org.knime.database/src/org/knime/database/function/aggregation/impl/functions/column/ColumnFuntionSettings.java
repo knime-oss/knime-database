@@ -88,7 +88,7 @@ public class ColumnFuntionSettings {
      * @param val
      * @throws InvalidSettingsException
      */
-    private void validateColumn(final String val) throws InvalidSettingsException {
+    private static void validateColumn(final String val) throws InvalidSettingsException {
         if (val == null || val.trim().isEmpty()) {
             throw new InvalidSettingsException("Please specify the column name");
         }

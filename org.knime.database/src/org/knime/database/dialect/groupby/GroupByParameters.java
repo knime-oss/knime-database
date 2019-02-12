@@ -77,13 +77,13 @@ public class GroupByParameters {
     /**
      * Constructor for class GroupByParameters.
      *
-     * @param query
-     * @param tableName
-     * @param groupByColumns
-     * @param addCountStar
-     * @param countStarColumnName
-     * @param aggregationValues
-     * @param columnNameCreator
+     * @param query input query
+     * @param tableName table name
+     * @param groupByColumns group by column names
+     * @param addCountStar <code>true</code> if count(*) option should be added
+     * @param countStarColumnName count (*) column name
+     * @param aggregationValues column name and aggregation function
+     * @param columnNameCreator aggregation column name creator
      */
     public GroupByParameters(final SQLQuery query, final DefaultDBTable tableName, final List<String> groupByColumns,
         final boolean addCountStar, final String countStarColumnName,

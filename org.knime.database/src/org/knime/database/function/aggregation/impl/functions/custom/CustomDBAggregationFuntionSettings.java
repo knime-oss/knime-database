@@ -134,7 +134,7 @@ public class CustomDBAggregationFuntionSettings {
      * @param resultCol
      * @throws InvalidSettingsException
      */
-    private void validateState(final String function, final String secondCol, final String resultCol)
+    private static void validateState(final String function, final String secondCol, final String resultCol)
         throws InvalidSettingsException {
         if (function == null || function.trim().isEmpty()) {
             throw new InvalidSettingsException("Please specify the custom function");

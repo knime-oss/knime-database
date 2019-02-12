@@ -110,9 +110,8 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
                 final DataType type = elem.getType();
                 if (m_config.useDynamicSettings() && type != null) {
                     return new DataColumnSpecCreator(name, type).createSpec();
-                } else {
-                    return name;
                 }
+                return name;
             case ColumnElement.COLUMN_IDX_COLUMN_TYPE:
                 return elem.getSqlType().toString();
             case ColumnElement.COLUMN_IDX_NOT_NULL:

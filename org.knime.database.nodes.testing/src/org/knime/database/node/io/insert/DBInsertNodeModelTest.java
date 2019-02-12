@@ -65,6 +65,7 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
@@ -127,7 +128,7 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("enter a valid table name");
+        m_thrown.expectMessage(SettingsModelDBMetadata.MSG_NO_TABLE_NAME);
 
         // when
         validateConfigureDialog(settings);

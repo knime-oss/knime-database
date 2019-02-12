@@ -54,5 +54,5 @@ import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
 public interface SelectedElementFilter extends SearchFilter {
-
+    //marker interface
 }

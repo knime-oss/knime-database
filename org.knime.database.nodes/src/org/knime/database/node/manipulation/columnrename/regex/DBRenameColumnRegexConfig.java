@@ -48,6 +48,7 @@ package org.knime.database.node.manipulation.columnrename.regex;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -60,6 +61,9 @@ import org.knime.database.node.DBNodeConfig;
  * @author Mor Kalla
  */
 public final class DBRenameColumnRegexConfig implements DBNodeConfig {
+
+    /**Error message for an empty search string.*/
+    public static final String MSG_EMPTY_SEARCH_STRING = "Please provide a search string";
 
     private static final String DEFAULT_SEARCH_STRING = "(.+)";
 
@@ -182,6 +186,10 @@ public final class DBRenameColumnRegexConfig implements DBNodeConfig {
 
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final String searchString = settings.getString("searchString");
+        if (StringUtils.isEmpty(searchString)) {
+            throw new InvalidSettingsException(MSG_EMPTY_SEARCH_STRING);
+        }
     }
 
     @Override

@@ -78,6 +78,12 @@ import org.knime.database.session.DBSession;
  */
 public class DBTableCreateNodeModel extends DBNodeModel {
 
+    /**No column specified error message.*/
+    public static final String MSG_NO_COLUMN = "At least one column must be defined.";
+
+    /**No table error message.*/
+    public static final String MSG_EMPTY_TABLE = "Table name is empty.";
+
     private static final String FLOW_VARIABLE_SCHEMA = "schema";
 
     private static final String FLOW_VARIABLE_TABLE_NAME = "tableName";
@@ -113,7 +119,7 @@ public class DBTableCreateNodeModel extends DBNodeModel {
         }
 
         if (StringUtils.isBlank(m_config.getTableName())) {
-            throw new InvalidSettingsException("Table name is empty.");
+            throw new InvalidSettingsException(MSG_EMPTY_TABLE);
         }
 
         if (m_config.getTableSpec() == null && m_config.useDynamicSettings()) {
@@ -121,7 +127,7 @@ public class DBTableCreateNodeModel extends DBNodeModel {
         }
 
         if (isColumnsEmpty) {
-            throw new InvalidSettingsException("At least one column must be defined.");
+            throw new InvalidSettingsException(MSG_NO_COLUMN);
         }
 
         final DefaultDBTable tableName = new DefaultDBTable(m_config.getTableName(), m_config.getSchema());

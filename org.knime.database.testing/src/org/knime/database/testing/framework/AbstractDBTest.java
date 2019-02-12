@@ -51,7 +51,7 @@ import org.junit.After;
 
 /**
  * An abstract test class for any database oriented integration test.
- * 
+ *
  * @author Viktor Buria
  */
 @Deprecated
@@ -61,7 +61,7 @@ public class AbstractDBTest extends AbstractTest {
 
     /**
      * Close open connections and dispose a database.
-     * 
+     *
      * @throws SQLException if database throws an exception
      */
     @After
@@ -73,7 +73,7 @@ public class AbstractDBTest extends AbstractTest {
 
     /**
      * Gets database object.
-     * 
+     *
      * @return the {@link Database} object
      */
     protected Database<?> getDatabase() {
@@ -82,7 +82,7 @@ public class AbstractDBTest extends AbstractTest {
 
     /**
      * Sets a database object.
-     * 
+     *
      * @param database the {@link Database} object
      */
     protected void setDatabase(final Database<?> database) {

@@ -47,6 +47,7 @@ package org.knime.database.node.component.dbrowser;
 
 import javax.swing.event.ChangeListener;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -63,6 +64,9 @@ import org.knime.database.model.impl.DefaultDBTable;
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
 public class SettingsModelDBMetadata extends SettingsModel {
+
+    /**No table name error message.*/
+    public static final String MSG_NO_TABLE_NAME = "Please provide the table name";
 
     private static final String SCHEMA = "schema";
 
@@ -122,6 +126,11 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     @Override
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final Config config = settings.getConfig(m_configName);
+        final String table = config.getString(TABLE, m_table);
+        if (StringUtils.isEmpty(table)) {
+            throw new InvalidSettingsException(MSG_NO_TABLE_NAME);
+        }
     }
 
     @Override

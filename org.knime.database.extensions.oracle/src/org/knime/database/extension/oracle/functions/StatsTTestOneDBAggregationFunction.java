@@ -126,7 +126,7 @@ public final class StatsTTestOneDBAggregationFunction extends AbstractNumberSele
      *
      * @return Description for return value parameters
      */
-    public String getReturnDescription() {
+    public static String getReturnDescription() {
         return "(TWO_SIDED_SIG: Two-tailed significance of t, " + "STATISTIC: The observed value of t, "
             + "DF: Degree of freedom, " + "ONE_SIDED_SIG: One-tailed significance of t)";
     }

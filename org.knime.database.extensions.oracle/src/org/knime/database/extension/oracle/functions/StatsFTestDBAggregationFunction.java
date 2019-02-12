@@ -123,7 +123,7 @@ public final class StatsFTestDBAggregationFunction
      *
      * @return Description for return value parameters
      */
-    public String getReturnDescription() {
+    public static String getReturnDescription() {
         return "(STATSTIC: The observed value of f, " + "DF_NUM: Degree of freedom for the numerator, "
             + "D_DEN: Degree of freeom for the denominator, " + "ONE_SIDED_SIG: One-tailed significance of f, "
             + "TWO_SIDED_SID: Two-taled significance of f)";

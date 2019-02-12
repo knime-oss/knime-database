@@ -55,7 +55,7 @@ public class ErrorTreeNode {
     private Throwable m_cause;
 
     /**
-     * @param cause
+     * @param cause {@link Throwable} that caused the error
      */
     public ErrorTreeNode(final Throwable cause) {
         m_cause = cause;

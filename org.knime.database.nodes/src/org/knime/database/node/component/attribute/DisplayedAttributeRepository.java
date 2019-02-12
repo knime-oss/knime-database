@@ -153,7 +153,7 @@ public class DisplayedAttributeRepository implements Serializable {
         }
     }
 
-    private void invalidateAttributes(final AttributeCollectionBinding<?> binding) {
+    private void invalidateAttributes(@SuppressWarnings("unused") final AttributeCollectionBinding<?> binding) {
         m_allAttributes = null;
     }
 

@@ -92,7 +92,7 @@ public class ValueClassFilter implements ColumnFilter {
      * Checks if the given column type is included in the list of allowed types. If the list is empty, all types are
      * valid.
      *
-     * @param cspec
+     * @param cspec {@link DataColumnSpec}
      * @return true, if given column should be visible in column filter
      */
     @Override

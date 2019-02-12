@@ -61,7 +61,7 @@ public class URLTemplates {
     private final Map<String, URLTemplate> m_templateMap = new LinkedHashMap<>();
 
     /**
-     * @param templates
+     * @param templates {@link URLTemplate}s
      */
     public URLTemplates(final URLTemplate... templates) {
         if (templates != null) {

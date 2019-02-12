@@ -72,10 +72,10 @@ public class GroupedAggregationFunctions {
     /**
      *  Gets the {@link GroupedAggregationFunctionsResult} based on {@link GroupByUIAggregationFunctionParameters}.
      *
-     * @param tableSpec
+     * @param tableSpec {@link DataTableSpec}
      * @param settings based on parameters from group by node UI
      * @return the different aggregation functions
-     * @throws InvalidSettingsException
+     * @throws InvalidSettingsException e.g. if no aggregation column is selected
      */
     public GroupedAggregationFunctionsResult getGroupedAggregationFunctions(final DataTableSpec tableSpec,
         final GroupByUIAggregationFunctionParameters settings) throws InvalidSettingsException {
@@ -145,7 +145,7 @@ public class GroupedAggregationFunctions {
 
     private void addPatternAggregationColumns(final GroupedAggregationFunctionsResult result,
         final Set<String> usedColNames, final DataTableSpec tableSpec,
-        final List<DBPatternAggregationFunctionRow> patternFunctions) throws InvalidSettingsException {
+        final List<DBPatternAggregationFunctionRow> patternFunctions) {
 
         if (tableSpec.getNumColumns() <= usedColNames.size() || patternFunctions.isEmpty()) {
             return;
@@ -177,8 +177,7 @@ public class GroupedAggregationFunctions {
 
     private void addTypeAggregationColumns(final GroupedAggregationFunctionsResult result,
         final Set<String> usedColNames, final DataTableSpec tableSpec,
-        final List<DBDataTypeAggregationFunctionRow> typeFunctions, final boolean strictTypeMatch)
-        throws InvalidSettingsException {
+        final List<DBDataTypeAggregationFunctionRow> typeFunctions, final boolean strictTypeMatch) {
 
         if (tableSpec.getNumColumns() <= usedColNames.size() || typeFunctions.isEmpty()) {
             return;
@@ -227,7 +226,7 @@ public class GroupedAggregationFunctions {
         }
 
         /**
-         * @param aggregationFunction
+         * @param aggregationFunction {@link DBColumnAggregationFunctionRow}
          */
         public void addAggregationFunction2Use(final DBColumnAggregationFunctionRow aggregationFunction) {
             m_aggregationFunction2Use.add(aggregationFunction);
@@ -241,7 +240,7 @@ public class GroupedAggregationFunctions {
         }
 
         /**
-         * @param invalidRow
+         * @param invalidRow to add
          */
         public void addInvalidColAggrs(final DBColumnAggregationFunctionRow invalidRow) {
             m_invalidColAggrs.add(invalidRow);

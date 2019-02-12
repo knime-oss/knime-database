@@ -106,6 +106,22 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
     }
 
     @Test
+    public void failToConfigureNode_withEmptySearchString() throws Throwable {
+        // given
+        connectToInputPort();
+
+        final NodeSettings settings = new NodeSettings("node_settings");
+        updateDialog(settings, "", "CLIENT$1", true, false);
+
+        //expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage(DBRenameColumnRegexConfig.MSG_EMPTY_SEARCH_STRING);
+
+        // when
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+    }
+
+    @Test
     public void canConfigureNode() throws Throwable {
         // given
         connectToInputPort();

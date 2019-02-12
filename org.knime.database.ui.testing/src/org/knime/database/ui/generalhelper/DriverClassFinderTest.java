@@ -55,13 +55,14 @@ public class DriverClassFinderTest {
     @Rule
     public final ExpectedException m_exception = ExpectedException.none();
 
+    @SuppressWarnings("unused")
     @Test
     public void throwException_whenCreateFinder_andPathsAreNull() {
         //expect
         m_exception.expect(NullPointerException.class);
 
         //when
-        new DriverClassFinder(null);
+        new DriverClassFinder((String[])null);
     }
 
 }

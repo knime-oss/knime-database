@@ -241,11 +241,6 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws CanceledExecutionException
-     */
     @Override
     public DBMetadata refreshMetadata(final ExecutionMonitor executionMonitor)
         throws SQLException, CanceledExecutionException {

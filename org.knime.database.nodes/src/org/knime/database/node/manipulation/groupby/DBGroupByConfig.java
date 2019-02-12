@@ -129,9 +129,8 @@ public class DBGroupByConfig implements DBNodeConfig {
                 }
                 throw new InvalidSettingsException("The selection type matching strategy could not be loaded.");
 
-            } else {
-                return TypeMatch.SUB_TYPE;
             }
+            return TypeMatch.SUB_TYPE;
         }
     }
 

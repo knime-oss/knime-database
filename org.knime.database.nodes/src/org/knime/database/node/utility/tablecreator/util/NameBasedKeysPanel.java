@@ -136,6 +136,7 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
 
     @Override
     protected void createNoRowSelectedMenu(final JPopupMenu menu) {
+        //overwrite if necessary
     }
 
     /**
@@ -148,7 +149,8 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
         item.addActionListener((final ActionEvent e) -> {
             for (final int row : getTable().getSelectedRows()) {
                 final NameBasedKeysElement elem = (NameBasedKeysElement)getTableModel().getElement(row);
-                getTableModel().setValueAt(!elem.isRegex(), row, NameBasedKeysElement.COLUMN_IDX_REGEX);
+                getTableModel().setValueAt(Boolean.valueOf(!elem.isRegex()), row,
+                    NameBasedKeysElement.COLUMN_IDX_REGEX);
             }
         });
 

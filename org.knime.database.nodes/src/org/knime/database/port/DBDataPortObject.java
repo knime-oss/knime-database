@@ -191,10 +191,12 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
         @Override
         public void windowActivated(final WindowEvent event) {
+            //nothing to do
         }
 
         @Override
         public void windowClosed(final WindowEvent event) {
+            //nothing to do
         }
 
         @Override
@@ -204,18 +206,22 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
         @Override
         public void windowDeactivated(final WindowEvent event) {
+            //nothing to do
         }
 
         @Override
         public void windowDeiconified(final WindowEvent event) {
+            //nothing to do
         }
 
         @Override
         public void windowIconified(final WindowEvent event) {
+            //nothing to do
         }
 
         @Override
         public void windowOpened(final WindowEvent event) {
+            //nothing to do
         }
 
         private void addWindowListener() {

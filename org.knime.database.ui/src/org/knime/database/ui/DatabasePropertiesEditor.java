@@ -69,8 +69,7 @@ import org.eclipse.ui.PlatformUI;
 import org.knime.core.node.NodeLogger;
 
 /**
- *
- * a
+ * The database properties editor.
  */
 public class DatabasePropertiesEditor {
 
@@ -147,6 +146,7 @@ public class DatabasePropertiesEditor {
      * @param name the name of the preference this field editor works on
      * @param labelText the label text of the field editor
      * @param parent the parent of the field editor's control
+     * @param newProperties {@link Properties}
      */
     protected DatabasePropertiesEditor(final String name, final String labelText, final Composite parent,
         final Properties newProperties) {
@@ -173,6 +173,9 @@ public class DatabasePropertiesEditor {
         return contentChanged;
     }
 
+    /**
+     * @return the {@link Properties}
+     */
     public Properties getProperties() {
         final Properties propertiesEdited = new Properties();
         final TableItem[] items = m_table.getItems();
@@ -434,7 +437,7 @@ public class DatabasePropertiesEditor {
         return m_table;
     }
 
-    private void log(final String logEntry) {
+    private static void log(final String logEntry) {
         LOGGER.debug(logEntry);
     }
 }

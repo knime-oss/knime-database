@@ -111,13 +111,11 @@ public final class FileDBConnectorHelper {
         Objects.requireNonNull(filePath, "filePath");
         if (extensionsToRemove == null || extensionsToRemove.length == 0) {
             return filePath;
-        } else {
-            final String pathToLowerCase = filePath.toLowerCase(Locale.ENGLISH);
-            final Optional<String> fileExtension = Arrays.stream(extensionsToRemove).map(String::toLowerCase)
-                .filter(pathToLowerCase::endsWith).findFirst();
-
-            return fileExtension.map(s -> filePath.substring(0, filePath.length() - s.length())).orElse(filePath);
         }
+        final String pathToLowerCase = filePath.toLowerCase(Locale.ENGLISH);
+        final Optional<String> fileExtension = Arrays.stream(extensionsToRemove).map(String::toLowerCase)
+            .filter(pathToLowerCase::endsWith).findFirst();
+        return fileExtension.map(s -> filePath.substring(0, filePath.length() - s.length())).orElse(filePath);
     }
 
     private FileDBConnectorHelper() {

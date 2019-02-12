@@ -89,7 +89,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings({"javadoc", "boxing"})
+@SuppressWarnings({"javadoc", "boxing", "deprecation"})
 public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
     private static final String CREATE_TABLE_SCRIPT =

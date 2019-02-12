@@ -149,7 +149,7 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
     /**
-     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * Attribute that contains the literal keyword or keyword for {@code CREATE ( ( GLOBAL | LOCAL ) TEMPORARY ) TABLE}
      * statements.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY

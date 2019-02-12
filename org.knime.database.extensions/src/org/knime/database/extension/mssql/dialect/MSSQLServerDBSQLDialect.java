@@ -142,7 +142,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MINUS_OPERATION;
 
     /**
-     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ ( GLOBAL | LOCAL ) TEMPORARY ] TABLE}
      * statements.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY

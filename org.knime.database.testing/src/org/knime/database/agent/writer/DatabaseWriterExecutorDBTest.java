@@ -88,7 +88,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings({"javadoc"})
+@SuppressWarnings({"javadoc", "deprecation"})
 public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
     @Rule
@@ -212,7 +212,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
     }
 
-    private DataTypeMappingConfiguration<SQLType> getKnimeToExternalMapping() {
+    private static DataTypeMappingConfiguration<SQLType> getKnimeToExternalMapping() {
         return DBTypeMappingRegistry.getInstance().getDBTypeMappingService(H2.DB_TYPE)
             .newDefaultKnimeToExternalMappingConfiguration();
     }

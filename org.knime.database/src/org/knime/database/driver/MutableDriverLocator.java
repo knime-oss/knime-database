@@ -54,7 +54,7 @@ import java.util.Set;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 
 /**
  *
@@ -162,7 +162,7 @@ public class MutableDriverLocator implements DBDriverLocator {
 
     @Override
     public AttributeCollection getAttributes() {
-        return DBConnectionManager.getAttributes();
+        return DBConnectionManagerAttributes.getAttributes();
     }
 
     /**
@@ -183,31 +183,52 @@ public class MutableDriverLocator implements DBDriverLocator {
         m_driverName = driverName;
     }
 
+    /**
+     * @param driverFiles paths to the driver files
+     */
     public void setDriverFiles(final String[] driverFiles) {
         m_driverFiles.clear();
         m_driverFiles.addAll(Arrays.asList(driverFiles));
     }
 
+    /**
+     * @param driverClassName the name of the driver class
+     */
     public void setDriverClassName(final String driverClassName) {
         m_driverClassName = driverClassName;
     }
 
+    /**
+     * @param dbType unique {@link DBType}
+     */
     public void setDBType(final DBType dbType) {
         m_dbType = dbType;
     }
 
+    /**
+     * @param driverDescription driver description
+     */
     public void setDriverDescription(final String driverDescription) {
         m_driverDescription = driverDescription;
     }
 
+    /**
+     * @param driverFilesToRemove driver files that should be removed
+     */
     public void removeDriverFiles(final String... driverFilesToRemove) {
         m_driverFiles.removeAll(Arrays.asList(driverFilesToRemove));
     }
 
+    /**
+     * @return url template
+     */
     public String getUrlTemplate() {
         return m_urlTemplate;
     }
 
+    /**
+     * @param urlTemplate the jdbc url template
+     */
     public void setUrlTemplate(final String urlTemplate) {
         m_urlTemplate = urlTemplate;
     }

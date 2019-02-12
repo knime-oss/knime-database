@@ -153,6 +153,8 @@ public class DatabaseNodeFactoryClassMapper extends NodeFactoryClassMapper {
             case NODE_PACKAGE_UTILITY + "tablecreator.DBTableCreatorNodeFactory":
                 factory = new DBTableCreateNodeFactory();
                 break;
+            default:
+                break;
         }
 
         return factory;

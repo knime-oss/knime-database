@@ -108,7 +108,7 @@ public class DBJoinerColumnMappingParameters {
         return isLeft(tableIdentifier) ? m_leftFilterColumns : m_rightFilterColumns;
     }
 
-    private boolean isLeft(final TableIdentifier tableIdentifier) {
+    private static boolean isLeft(final TableIdentifier tableIdentifier) {
         return tableIdentifier == TableIdentifier.TABLE_LEFT;
     }
 

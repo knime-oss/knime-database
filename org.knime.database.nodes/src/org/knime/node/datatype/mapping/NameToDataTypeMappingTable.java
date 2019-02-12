@@ -65,7 +65,7 @@ public class NameToDataTypeMappingTable<X> extends DataTypeToTypeMappingTable<X>
      *
      * @param dataModel the tabular data model of the table.
      */
-    public NameToDataTypeMappingTable(@SuppressWarnings("hiding") final DataTypeMappingTableModel<X> dataModel) {
+    public NameToDataTypeMappingTable(final DataTypeMappingTableModel<X> dataModel) {
         super(dataModel);
         final int regexColumnIndex = ((NameToDataTypeMappingTableModel<X>)getTableModel()).getRegexColumnIndex();
         if (regexColumnIndex > -1) {

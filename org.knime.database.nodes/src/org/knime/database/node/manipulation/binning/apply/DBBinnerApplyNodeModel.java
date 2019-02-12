@@ -136,14 +136,17 @@ public final class DBBinnerApplyNodeModel extends AbstractDBBinnerNodeModel {
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
+        //nothing to do
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        //nothing to do
     }
 
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
+        //nothing to do
     }
 
 }

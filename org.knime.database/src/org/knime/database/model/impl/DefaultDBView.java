@@ -55,8 +55,8 @@ public class DefaultDBView extends DefaultDBColumnContainer implements DBView {
 
     /**
      * Constructor for class DefaultDBView.
-     * 
-     * @param viewName
+     *
+     * @param viewName name of the view
      */
     public DefaultDBView(final String viewName) {
         super(viewName);
@@ -65,8 +65,8 @@ public class DefaultDBView extends DefaultDBColumnContainer implements DBView {
     /**
      * Constructor for class DefaultDBTable.
      *
-     * @param viewName
-     * @param schemaName
+     * @param viewName name of the view
+     * @param schemaName name of the schema the view belongs to
      */
     public DefaultDBView(final String viewName, final String schemaName) {
         super(viewName, schemaName);

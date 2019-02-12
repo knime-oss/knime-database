@@ -59,10 +59,17 @@ public class AutoRollback implements AutoCloseable {
 
     private boolean m_committed;
 
-    public AutoRollback(final Connection connection) throws SQLException {
+    /**
+     * @param connection Connection to automatically rollback on close if {@link #commit()} isn't called
+     */
+    public AutoRollback(final Connection connection) {
         m_connection = connection;
     }
 
+    /**
+     * To commit the connection. Otherwise the {@link Connection} is rolled back on close
+     * @throws SQLException if an exception occurred
+     */
     public void commit() throws SQLException {
         m_connection.commit();
         m_committed = true;

@@ -153,7 +153,7 @@ final class DBRenameColumnRegexNodeModel extends DBDataNodeModel {
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
         final DBRenameColumnRegexConfig config = new DBRenameColumnRegexConfig();
-        config.loadValidatedSettingsFrom(settings);
+        config.validateSettings(settings);
     }
 
     @Override

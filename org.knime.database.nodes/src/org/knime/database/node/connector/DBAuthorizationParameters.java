@@ -100,8 +100,8 @@ public class DBAuthorizationParameters extends DBConnectionParameters {
     }
 
     /**
-     * Helper method that returns the user name from the {@link CredentialsProvider} if {@link #useCredential()} returns
-     * {@code true} otherwise it returns the value of the user name field.
+     * Helper method that returns the user name from the {@link CredentialsProvider} if credentials should be used
+     * otherwise it returns the value of the user name field.
      *
      * @return the user name
      */
@@ -117,8 +117,8 @@ public class DBAuthorizationParameters extends DBConnectionParameters {
     }
 
     /**
-     * Helper method that returns the password from the {@link CredentialsProvider} if {@link #useCredential()} returns
-     * {@code true} otherwise it returns the value of the password field.
+     * Helper method that returns the password from the {@link CredentialsProvider} if credentials should be used
+     * returns {@code true} otherwise it returns the value of the password field.
      *
      * @return the password
      */

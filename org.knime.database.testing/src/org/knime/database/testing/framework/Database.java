@@ -178,7 +178,7 @@ public interface Database<V extends DBValidator> {
     /**
      * Builder for the file-based and/or in-memory {@link Database} objects.
      *
-     * @param <B> the type of the {@link DatabaseBuilder}
+     * @param <B> the type of the {@link org.knime.database.testing.framework.Database.DatabaseBuilder}
      * @param <D> the type of the {@link Database}
      *
      * @author Viktor Buria
@@ -231,7 +231,7 @@ public interface Database<V extends DBValidator> {
     /**
      * Builder for the server-based {@link Database} objects.
      *
-     * @param <B> the type of the {@link RemoteDatabaseBuilder}
+     * @param <B> the type of the {@link org.knime.database.testing.framework.Database.RemoteDatabaseBuilder}
      * @param <D> the type of the {@link Database}
      * @author Viktor Buria
      */

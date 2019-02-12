@@ -68,7 +68,7 @@ import org.knime.database.node.connector.DBConnectorUIHelper;
 import org.knime.database.node.util.HistoryPanelHelper;
 
 /**
- * A dialog panel to change {@linkplain DBConnectorSettings connection settings} for the <em>generic database connector
+ * A dialog panel to change connection settings for the <em>generic database connector
  * node</em>.
  *
  * @author Viktor Buria

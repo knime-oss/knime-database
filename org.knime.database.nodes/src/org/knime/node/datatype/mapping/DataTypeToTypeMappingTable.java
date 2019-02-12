@@ -102,19 +102,17 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
                     label.setIcon((Icon)value);
 
                     return component;
-                } else {
-                    return super.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
                 }
-            } else {
-                component =
-                    m_defaultRenderer.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
-                if (component instanceof JLabel && m_originalHorizontalAlignment != -1) {
-                    final JLabel label = (JLabel)component;
-                    label.setHorizontalAlignment(m_originalHorizontalAlignment);
-                    label.setIcon(null);
-                }
-                return component;
+                return super.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
             }
+            component =
+                m_defaultRenderer.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
+            if (component instanceof JLabel && m_originalHorizontalAlignment != -1) {
+                final JLabel label = (JLabel)component;
+                label.setHorizontalAlignment(m_originalHorizontalAlignment);
+                label.setIcon(null);
+            }
+            return component;
         }
 
         @Override
@@ -185,7 +183,7 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
      *
      * @param dataModel the tabular data model of the table.
      */
-    protected DataTypeToTypeMappingTable(@SuppressWarnings("hiding") final DataTypeMappingTableModel<X> dataModel) {
+    protected DataTypeToTypeMappingTable(final DataTypeMappingTableModel<X> dataModel) {
         super(dataModel);
         setRowSelectionAllowed(false);
         tableHeader.setReorderingAllowed(false);
@@ -230,7 +228,7 @@ public class DataTypeToTypeMappingTable<X> extends JTable {
 
     @Override
     @SuppressWarnings("unchecked")
-    public void setModel(@SuppressWarnings("hiding") final TableModel dataModel) {
+    public void setModel(final TableModel dataModel) {
         if (!(Objects.requireNonNull(dataModel, "dataModel") instanceof DataTypeMappingTableModel)) {
             throw new IllegalArgumentException(
                 "dataModel must be a " + DataTypeMappingTableModel.class.getTypeName() + " instance.");

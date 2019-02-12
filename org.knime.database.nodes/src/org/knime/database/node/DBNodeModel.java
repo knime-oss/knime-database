@@ -123,10 +123,11 @@ public abstract class DBNodeModel extends NodeModel {
      * @throws IOException if an exception occurs
      * @throws CanceledExecutionException if the operation was canceled by the user
      * @see #loadInternals(File, ExecutionMonitor)
+     * @see #saveAdditionalInternals(File, ExecutionMonitor)
      */
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
-
+        //overwrite if you want load node internal state
     }
 
     @Override
@@ -143,10 +144,11 @@ public abstract class DBNodeModel extends NodeModel {
      * @throws IOException if an exception occurs
      * @throws CanceledExecutionException if the operation was canceled by the user
      * @see #saveInternals(File, ExecutionMonitor)
+     * @see #loadAdditionalInternals(File, ExecutionMonitor)
      */
     protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
-
+        //overwrite you want to save node internal state
     }
 
     @Override

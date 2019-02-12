@@ -196,7 +196,7 @@ public class AutoCompletionResolver {
 
     //----------------------- Add auto-completions -----------------------//
 
-    private void addSQLKeywords(final String[] sqlKeywords) throws SQLException {
+    private void addSQLKeywords(final String[] sqlKeywords) {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_KEYWORD, key -> new HashSet<>());
 
@@ -213,8 +213,7 @@ public class AutoCompletionResolver {
         });
     }
 
-    private void addSQLFunctions(final String[] sqlFunctions, final DBAggregationFunctionSet aggregationFunctionSet)
-        throws SQLException {
+    private void addSQLFunctions(final String[] sqlFunctions, final DBAggregationFunctionSet aggregationFunctionSet) {
         final Set<Completion> completions =
             m_completions.computeIfAbsent(CompletionType.SQL_FUNCTION, key -> new HashSet<>());
 

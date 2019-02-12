@@ -164,7 +164,7 @@ public class SQL92DBSQLDialect
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
     /**
-     * Attribute that contains the literal keyword or keyword for {@code CREATE [ { GLOBAL | LOCAL } TEMPORARY ] TABLE}
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ ( GLOBAL | LOCAL ) TEMPORARY ] TABLE}
      * statements.
      */
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
@@ -766,18 +766,18 @@ public class SQL92DBSQLDialect
         // This needs could also be the result of the evaluation of conformance with the standard.
         if (getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)) {
             outerSelectStatement =
-                createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData, aggValues);
-            innerStatement = createInnerStatementForCasePivot(outerSelectStatement, queryString, groupByColumns,
-                pivotColumnData, aggValues, pivotParameters);
+                createOuterSelectStatementForCasePivot(groupByColumns);
+            innerStatement = createInnerStatementForCasePivot(outerSelectStatement, queryString, pivotColumnData,
+                aggValues, pivotParameters);
             outerGroupByStatement =
-                createOuterSelectStatementForCasePivot(queryString, groupByColumns, pivotColumnData, aggValues);
+                createOuterSelectStatementForCasePivot(groupByColumns);
         } else {
             outerSelectStatement =
                 createOuterSelectStatement(queryString, groupByColumns, pivotColumnData, aggValues, pivotParameters);
             innerStatement =
-                createInnerStatement(queryString, groupByColumns, pivotColumnData, aggValues, pivotParameters);
+                createInnerStatement(queryString, groupByColumns, pivotColumnData, aggValues);
             outerGroupByStatement =
-                createOuterGroupByStatement(queryString, groupByColumns, pivotColumnData, aggValues);
+                createOuterGroupByStatement(groupByColumns, pivotColumnData, aggValues);
         }
         return new SQLQuery(getResultStatement(outerSelectStatement, innerStatement, outerGroupByStatement).toString());
     }
@@ -901,8 +901,7 @@ public class SQL92DBSQLDialect
     }
 
     private StringBuilder createInnerStatement(final String query, final List<String> groupByColumnsList,
-        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
-        final PivotParameters pivotParameters) {
+        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues) {
 
         final StringBuilder aggregationValueBuilder = new StringBuilder();
         int idx = 1;
@@ -961,8 +960,8 @@ public class SQL92DBSQLDialect
     }
 
     private StringBuilder createInnerStatementForCasePivot(final String outerSelectStatement, final String query,
-        final List<String> groupByColumnsList, final List<PivotColumnData> pivotColumnDatas,
-        final List<Pair<String, DBAggregationFunction>> aggValues, final PivotParameters pivotParameters) {
+        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues,
+        final PivotParameters pivotParameters) {
 
         final StringBuilder innerStatementBuilder = new StringBuilder();
         final boolean noGroupByColumns = outerSelectStatement.isEmpty();
@@ -999,7 +998,7 @@ public class SQL92DBSQLDialect
         return innerStatementBuilder;
     }
 
-    private String createOuterGroupByStatement(final String query, final List<String> groupByColumnsList,
+    private String createOuterGroupByStatement(final List<String> groupByColumnsList,
         final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues) {
         final StringBuilder outerGroupByStatement = new StringBuilder();
         for (String columnName : groupByColumnsList) {
@@ -1055,8 +1054,7 @@ public class SQL92DBSQLDialect
         return outerSelectStatement.toString();
     }
 
-    private String createOuterSelectStatementForCasePivot(final String query, final List<String> groupByColumnsList,
-        final List<PivotColumnData> pivotColumnDatas, final List<Pair<String, DBAggregationFunction>> aggValues) {
+    private String createOuterSelectStatementForCasePivot(final List<String> groupByColumnsList) {
         final String delimitedQualifierPrefix = delimit("T") + '.';
         final String outerSelectStatement = groupByColumnsList.stream()
             .map(columnName -> delimitedQualifierPrefix.concat(delimit(columnName))).collect(Collectors.joining(", "));
@@ -1128,8 +1126,8 @@ public class SQL92DBSQLDialect
         }
     }
 
-    private StringBuilder getResultStatement(final String outerSelectStatement, final StringBuilder innerStatement,
-        final String outerGroupByStatement) {
+    private static StringBuilder getResultStatement(final String outerSelectStatement,
+        final StringBuilder innerStatement, final String outerGroupByStatement) {
         final StringBuilder result = new StringBuilder();
         result.append(" SELECT ").append(outerSelectStatement).append(innerStatement);
         if (!outerGroupByStatement.isEmpty()) {

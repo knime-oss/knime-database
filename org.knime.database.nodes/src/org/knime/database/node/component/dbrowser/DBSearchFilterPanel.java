@@ -100,6 +100,7 @@ public class DBSearchFilterPanel extends JPanel {
 
             @Override
             public void keyTyped(final KeyEvent e) {
+                //nothing to do
             }
 
             @Override
@@ -111,6 +112,7 @@ public class DBSearchFilterPanel extends JPanel {
 
             @Override
             public void keyPressed(final KeyEvent e) {
+                //nothing to do
             }
         });
 

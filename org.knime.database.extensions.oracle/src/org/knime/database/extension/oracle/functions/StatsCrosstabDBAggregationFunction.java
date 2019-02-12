@@ -122,7 +122,7 @@ public final class StatsCrosstabDBAggregationFunction extends AbstractColumnFunc
      *
      * @return Description for return value parameters
      */
-    public String getReturnDescription() {
+    public static String getReturnDescription() {
         return "(CHISQ_OBS: Observed value of chi-squared, " + "CHISQ_SIG: Significance of observed chi-squared, "
             + "CHISQ_DF: Degree of freedom for chi-squared, " + "PHI-COEFFICIENT: Phi coefficient, "
             + "CRAMERS_V: Cramer's V statistic, " + "CONT_COEFFICIENT: Contingency coefficient, "

@@ -71,6 +71,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.node.utility.tablecreator.DBTableCreateNodeModel;
 
 /**
  * A configuration class to store the settings of DBTable.
@@ -565,6 +566,9 @@ public class DBTableCreatorConfiguration {
      * @throws InvalidSettingsException if settings are invalid
      */
     public void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
+        if (StringUtils.isEmpty(getTableName())) {
+            throw new InvalidSettingsException(DBTableCreateNodeModel.MSG_EMPTY_TABLE);
+        }
         saveSettingsForModel(settings);
     }
 
@@ -687,9 +691,8 @@ public class DBTableCreatorConfiguration {
 
             return Optional.of(message.toString());
 
-        } else {
-            return Optional.empty();
         }
+        return Optional.empty();
     }
 
     private void replaceColumns(final Map<String, String> changedColumns, final List<RowElement> elements) {

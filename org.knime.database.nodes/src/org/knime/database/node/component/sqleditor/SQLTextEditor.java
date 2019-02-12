@@ -288,6 +288,7 @@ public class SQLTextEditor {
                             if (panel.getSize().height == panel.getMinimumSize().height) {
                                 m_editorAndPreviewSplitPane.setDividerLocation(.5);
                             }
+                            //$FALL-THROUGH$
                         default:
                             break;
                     }

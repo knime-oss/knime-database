@@ -121,7 +121,7 @@ public final class StatsWsrTestDBAggregationFunction extends AbstractColumnFunct
      *
      * @return Description for return value parameters
      */
-    public String getReturnDescription() {
+    public static String getReturnDescription() {
         return "(STATISTIC: The observed value of Z, " + "ONE_SIDED_SIG: One-tailed significance of Z, "
             + "TWO_SIDED_SIG: Two-tailed significance of Z)";
     }

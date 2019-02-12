@@ -99,7 +99,7 @@ import org.knime.database.testing.framework.util.DataTableFromCSV;
  *
  * @author Mor Kalla
  */
-@SuppressWarnings("javadoc")
+@SuppressWarnings({"javadoc", "deprecation"})
 public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
 
     private static String createAggregationMethodColumnName(final String columnName,

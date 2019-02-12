@@ -148,7 +148,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
 
             @Override
             public void popupMenuCanceled(final PopupMenuEvent e) {
-
+                //nothing to do
             }
         });
     }

@@ -85,15 +85,14 @@ public class DefaultSearchFilter implements SearchFilter {
             if (!m_regex.matcher(object.getName()).matches()) {
                 if (!iterator.hasNext()) {
                     return false;
-                } else {
-                    boolean nothingMatches = true;
-                    while (iterator.hasNext()) {
-                        if (m_regex.matcher(iterator.next().getName()).matches()) {
-                            nothingMatches &= false;
-                        }
-                    }
-                    return !nothingMatches;
                 }
+                boolean nothingMatches = true;
+                while (iterator.hasNext()) {
+                    if (m_regex.matcher(iterator.next().getName()).matches()) {
+                        nothingMatches &= false;
+                    }
+                }
+                return !nothingMatches;
             }
         }
         return true;

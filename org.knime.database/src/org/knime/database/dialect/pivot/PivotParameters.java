@@ -75,11 +75,11 @@ public class PivotParameters {
     /**
      * Constructor for class PivotParameters.
      *
-     * @param query
-     * @param groupByColumns
-     * @param pivotElements
-     * @param aggregationValues
-     * @param columnNameCreator
+     * @param query input query
+     * @param groupByColumns group by column names
+     * @param pivotElements pivot elements
+     * @param aggregationValues aggregation column names and functions
+     * @param columnNameCreator pivot column name creator
      */
     public PivotParameters(final SQLQuery query, final List<String> groupByColumns,
         final Map<DataColumnSpec, Set<Object>> pivotElements,

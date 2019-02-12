@@ -389,13 +389,11 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
             return (externalType == null || externalType.isEmpty())
                 && productionPathCell == ProductionPathCellValue.EMPTY;
-        } else {
-            final DataTypeCellValue dataTypeCell = (DataTypeCellValue)row.getValueAt(getSourceTypeColumnIndex());
-            final ConsumptionPathCellValue consumptionPathCell =
-                (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
-
-            return dataTypeCell == DataTypeCellValue.EMPTY && consumptionPathCell == ConsumptionPathCellValue.EMPTY;
         }
+        final DataTypeCellValue dataTypeCell = (DataTypeCellValue)row.getValueAt(getSourceTypeColumnIndex());
+        final ConsumptionPathCellValue consumptionPathCell =
+            (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
+        return dataTypeCell == DataTypeCellValue.EMPTY && consumptionPathCell == ConsumptionPathCellValue.EMPTY;
     }
 
     /**
@@ -804,12 +802,11 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
                 if (sourceType == null) {
                     if (StringUtils.isBlank(sourceValue.toString()) || currentValue == ConsumptionPathCellValue.EMPTY) {
                         return Collections.emptyList();
-                    } else {
-                        final List<ConsumptionPathCellValue> values = new ArrayList<>(2);
-                        values.add(ConsumptionPathCellValue.EMPTY);
-                        values.add(currentValue);
-                        return values;
                     }
+                    final List<ConsumptionPathCellValue> values = new ArrayList<>(2);
+                    values.add(ConsumptionPathCellValue.EMPTY);
+                    values.add(currentValue);
+                    return values;
                 }
                 final Collection<ConsumptionPath> consumptionPaths =
                     getMappingService().getConsumptionPathsFor(sourceType);

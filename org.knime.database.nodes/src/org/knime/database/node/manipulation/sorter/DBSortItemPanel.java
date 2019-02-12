@@ -141,7 +141,7 @@ public class DBSortItemPanel extends JPanel {
 
     private JComboBox<DataColumnSpec> createComboBox(final Vector<DataColumnSpec> columns,
         final DataColumnSpec selectedColumn) {
-        final JComboBox<DataColumnSpec> comboBox = new JComboBox<DataColumnSpec>(columns);
+        final JComboBox<DataColumnSpec> comboBox = new JComboBox<>(columns);
         final ColumnComboBoxRenderer renderer = new ColumnComboBoxRenderer();
         renderer.attachTo(comboBox);
         comboBox.setLightWeightPopupEnabled(false);
@@ -210,9 +210,8 @@ public class DBSortItemPanel extends JPanel {
     public String getColumnText() {
         if (isColumnSelected()) {
             return getSelectedColumn().getName();
-        } else {
-            final ColumnComboBoxRenderer renderer = (ColumnComboBoxRenderer)m_combo.getRenderer();
-            return renderer.getDefaultValue();
         }
+        final ColumnComboBoxRenderer renderer = (ColumnComboBoxRenderer)m_combo.getRenderer();
+        return renderer.getDefaultValue();
     }
 }

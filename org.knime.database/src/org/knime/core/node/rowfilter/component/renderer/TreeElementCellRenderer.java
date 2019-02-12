@@ -80,7 +80,7 @@ public class TreeElementCellRenderer extends DefaultTreeCellRenderer {
 
     @Override
     public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,
-        final boolean expanded, final boolean leaf, final int row, final boolean hasFocus) {
+        final boolean expanded, final boolean leaf, final int row, @SuppressWarnings("hiding") final boolean hasFocus) {
 
         setBorderSelectionColor(m_defaultBorderSelectionColor);
         setTextNonSelectionColor(m_defaultTextNonSelectionColor);

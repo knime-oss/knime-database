@@ -64,7 +64,7 @@ import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
-import org.mockito.Matchers;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
 @SuppressWarnings("javadoc")
@@ -99,7 +99,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private CreateTableParameters createTableParameters(final DefaultDBTable table) {
+    private static CreateTableParameters createTableParameters(final DefaultDBTable table) {
         final DBColumn[] dbColumns =
             new DBColumn[]{new DBColumn("userid", "INTEGER", false), new DBColumn("username", "varchar(20)", false)};
 
@@ -153,7 +153,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
-            Mockito.verify(executionMonitor).setMessage(Matchers.contains("successfully dropped"));
+            Mockito.verify(executionMonitor).setMessage(ArgumentMatchers.contains("successfully dropped"));
         }
     }
 
@@ -175,7 +175,7 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
             structureManipulator.dropTable(executionMonitor, parameters);
 
             // then
-            Mockito.verify(executionMonitor).setMessage(Matchers.contains("does not exist in database"));
+            Mockito.verify(executionMonitor).setMessage(ArgumentMatchers.contains("does not exist in database"));
         }
     }
 

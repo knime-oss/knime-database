@@ -195,6 +195,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     private final Consumer<DBObject> m_selectionHandler;
 
     private final Runnable m_emptyRefreshListener = () -> {
+        //nothing to do
     };
 
     private final Runnable m_defaultTreeRefreshListener = () -> {
@@ -479,9 +480,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         final DBMetadata filteredMetadata = new FilteredDBMetadata(metadata, filter);
         if (filter instanceof TableSearchFilter) {
             return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(true));
-        } else {
-            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(false));
         }
+        return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(false));
     }
 
     private static void addColumnsToNode(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {

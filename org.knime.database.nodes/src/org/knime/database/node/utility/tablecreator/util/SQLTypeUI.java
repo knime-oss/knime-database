@@ -128,9 +128,8 @@ public class SQLTypeUI implements Comparable<SQLTypeUI> {
         final SQLTypeUI other = (SQLTypeUI)obj;
         if (m_type == null) {
             return other.m_type == null;
-        } else {
-            return m_type.equals(other.m_type);
         }
+        return m_type.equals(other.m_type);
     }
 
     @Override

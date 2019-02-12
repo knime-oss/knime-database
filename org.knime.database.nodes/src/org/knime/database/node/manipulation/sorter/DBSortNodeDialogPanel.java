@@ -98,7 +98,7 @@ class DBSortNodeDialogPanel extends JPanel {
     DBSortNodeDialogPanel() {
         final BoxLayout boxLayout = new BoxLayout(this, BoxLayout.Y_AXIS);
         super.setLayout(boxLayout);
-        m_components = new Vector<DBSortItemPanel>();
+        m_components = new Vector<>();
     }
 
     /**
@@ -182,7 +182,7 @@ class DBSortNodeDialogPanel extends JPanel {
     }
 
     private Vector<DataColumnSpec> getComboBoxValues(final DataTableSpec spec) {
-        final Vector<DataColumnSpec> values = new Vector<DataColumnSpec>();
+        final Vector<DataColumnSpec> values = new Vector<>();
         values.add(NOSORT);
         spec.stream().forEach(values::add);
         return values;

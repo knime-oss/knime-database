@@ -73,7 +73,6 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.util.SharedIcons;
 import org.knime.core.util.Pair;
 import org.knime.database.node.component.AbstractPropertiesTableModel.CellData;
@@ -269,8 +268,6 @@ class PropertiesTable extends JTable {
 
     private static final UIDefaults.LazyValue LAZY_VALUE_TYPE_RENDERER = t -> new ValueTypeRenderer();
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(PropertiesTable.class);
-
     private static final Map<ValueType, Pair<Icon, String>> VALUE_TYPE_VISUALS;
 
     private static final Pair<Icon, String> UNKNOWN_TYPE_VISUALS =
@@ -332,7 +329,7 @@ class PropertiesTable extends JTable {
     }
 
     @Override
-    public void setModel(@SuppressWarnings("hiding") final TableModel dataModel) {
+    public void setModel(final TableModel dataModel) {
         if (!(Objects.requireNonNull(dataModel, "dataModel") instanceof AbstractPropertiesTableModel<?>)) {
             throw new IllegalArgumentException(
                 "dataModel must be an " + AbstractPropertiesTableModel.class.getSimpleName() + '.');

@@ -132,7 +132,7 @@ public final class StatsBinomialTestDBAggregationFunction
      *
      * @return Description for return value parameters
      */
-    public String getReturnDescription() {
+    public static String getReturnDescription() {
         return "(TWO-SIDED-PROB: Probability that given population proportion could"
             + " result in the observed proportion or a more extreme one, "
             + "EXACT-PROB: Probability that given population proportion could result"

@@ -70,7 +70,7 @@ import org.junit.rules.ExpectedException;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.TestResources;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -309,7 +309,7 @@ public class DBDriverRegistryTest {
 
     private DBDriverWrapper createDriverWrapper(final String id, final String name, final String driverClassName,
         final DBType dbType) {
-        final DBDriverLocator locator = new AbstractDriverLocator(DBConnectionManager.getAttributes()) {
+        final DBDriverLocator locator = new AbstractDriverLocator(DBConnectionManagerAttributes.getAttributes()) {
             @Override
             public URLTemplates getURLTemplates() {
                 return EMPTY_URL_TEMPLATES;

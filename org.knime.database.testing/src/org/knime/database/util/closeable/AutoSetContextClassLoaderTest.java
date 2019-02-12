@@ -61,6 +61,7 @@ public class AutoSetContextClassLoaderTest extends AbstractTest {
     public void canRestoreContextClassLoader() throws Exception {
         // given
         final ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+        @SuppressWarnings("resource")
         final ClassLoader newClassLoader = new URLClassLoader(new URL[0], originalClassLoader);
 
         // when

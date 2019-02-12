@@ -137,9 +137,8 @@ public class DerivablePropertiesTableModel
                         final FlowVariable flowVariable = flowVariables.get(value);
                         if (flowVariable == null) {
                             return new CellData(value, SharedIcons.TYPE_DEFAULT.get(), true);
-                        } else {
-                            return new CellData(value, getIconFor(flowVariable), false);
                         }
+                        return new CellData(value, getIconFor(flowVariable), false);
                     default:
                         values = null;
                         break;

@@ -66,7 +66,7 @@ import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionParameters;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
@@ -124,7 +124,7 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
                 assertThat(connection.getMetaData().getDatabaseProductName(),
                     is(getValidator().getDatabaseProductName()));
                 try (Statement statement = connection.createStatement()) {
-                    assertThat(statement.execute(attributeValues.get(DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY)),
+                    assertThat(statement.execute(attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY)),
                         is(Boolean.TRUE));
                 }
             }

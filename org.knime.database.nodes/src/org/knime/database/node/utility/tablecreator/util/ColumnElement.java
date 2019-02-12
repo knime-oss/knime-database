@@ -256,9 +256,8 @@ class ColumnElement extends SQLTypeHolderElement {
         }
         if (getSqlType() == null) {
             return other.getSqlType() == null;
-        } else {
-            return getSqlType().equals(other.getSqlType());
         }
+        return getSqlType().equals(other.getSqlType());
     }
 
 }

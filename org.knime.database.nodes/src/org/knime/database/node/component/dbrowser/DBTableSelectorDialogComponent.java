@@ -97,7 +97,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
      * @param borderLabel of the component
      * @param buttonText text of button that will open the dialog
-     * @param dialogTitle
+     * @param dialogTitle title of the dialog
      */
     public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
         final boolean viewEnabled, final String borderLabel, final String buttonText, final String dialogTitle) {

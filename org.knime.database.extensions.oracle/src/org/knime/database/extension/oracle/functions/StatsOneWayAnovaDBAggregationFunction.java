@@ -129,7 +129,7 @@ public final class StatsOneWayAnovaDBAggregationFunction extends AbstractColumnF
      *
      * @return Description for return value parameters
      */
-    public String getReturnDescription() {
+    public static String getReturnDescription() {
         return "(SIG: Significance, " + "SUM_SQUARES_BETWEEN: Sum of squares between groups, "
             + "SUM_SQUARES_WITHIN: Sum of squares within groups, " + "DF_BETWEEN: Degree of freedom between groups, "
             + "DF_WITHIN: Degree of freedom within groups, " + "MEAN_SQUARES_BETWEEN: Mean squares between groups, "

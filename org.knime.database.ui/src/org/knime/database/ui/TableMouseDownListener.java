@@ -148,11 +148,14 @@ public class TableMouseDownListener implements Listener {
         }
     }
 
+    /**
+     * @return true if the content has changed
+     */
     public boolean isContentChanged() {
         return m_contentChanged;
     }
 
-    private void log(final String logEntry) {
+    private static void log(final String logEntry) {
         LOGGER.info(logEntry);
     }
 }

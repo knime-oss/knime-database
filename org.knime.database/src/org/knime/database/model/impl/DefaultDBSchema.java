@@ -62,9 +62,9 @@ public class DefaultDBSchema implements DBSchema {
 
     /**
      * Constructor for class DefaultDBSchema.
-     * 
-     * @param name
-     * @param columnContainers
+     *
+     * @param name schema name
+     * @param columnContainers e.g. tables or views
      */
     public DefaultDBSchema(final String name, final Collection<DBColumnContainer> columnContainers) {
         super();

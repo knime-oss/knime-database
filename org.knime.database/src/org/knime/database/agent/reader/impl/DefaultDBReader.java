@@ -66,7 +66,6 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.append.AppendedColumnRow;
 import org.knime.core.data.container.CellFactory;
-import org.knime.core.data.container.CloseableRowIterator;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProductionPath;
@@ -146,66 +145,6 @@ public class DefaultDBReader implements DBReader {
                 ResultSet rs = stmt.executeQuery(query.getQuery());
                 DBRowOutput result = readResult(exec, fileStoreFactory, rs, externalToKnime, 0)) {
             return function.apply(result);
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * NOTE: the row index will always start with '0' even if the passed query has an offset (e.g. created with
-     * {@link org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage#createLimitQueryWithOffset(SQLQuery, long, long)}).
-     */
-    @SuppressWarnings("resource")
-    @Override
-    public CloseableRowIterator readIterator(final SQLQuery query,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) throws SQLException, InvalidSettingsException {
-        // The Connection must not be in autocommit mode.
-        // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        try {
-            final Connection connection = m_connectionProvider.getConnection(null);
-            final AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-            final Statement stmt = connection.createStatement();
-            final ResultSet rs = stmt.executeQuery(query.getQuery());
-            final DBRowOutput result = readResult(new ExecutionMonitor(), rs, externalToKnime, 0);
-            return new CloseableRowIterator() {
-
-                private boolean m_isClosed = false;
-
-                @Override
-                public DataRow next() {
-                    DataRow row = result.next();
-                    if (!hasNext() && !m_isClosed) {
-                        close();
-                    }
-                    return row;
-                }
-
-                @Override
-                public boolean hasNext() {
-                    return result.hasNext();
-                }
-
-                @Override
-                public void close() {
-                    if (!m_isClosed) {
-                        //close in reverse order of instantiation
-                        try {
-                            result.close();
-                            rs.close();
-                            stmt.close();
-                            setAutoCommit.close();
-                            connection.close();
-                            m_isClosed = true;
-                        } catch (SQLException | IOException e) {
-                            //should never happen!
-                            throw new RuntimeException(e);
-                        }
-                    }
-                }
-            };
-        } catch (CanceledExecutionException e) {
-            // can never happen
-            throw new RuntimeException(e);
         }
     }
 

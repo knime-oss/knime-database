@@ -60,7 +60,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.RowKey;
-import org.knime.core.data.container.CloseableRowIterator;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
@@ -170,45 +169,6 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
             Assert.assertThat(result, CoreMatchers.is(getType() == Oracle.DB_TYPE ? "1.0" : "1"));
-        }
-    }
-
-    /**
-     * Tests the
-     * {@link DBReader#readIterator(SQLQuery, org.knime.datatype.mapping.DataTypeMappingConfiguration)}-method.
-     *
-     * @throws Exception
-     */
-    @Test
-    public void testReaderIterator() throws Exception {
-
-        // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
-                    Statement stmt = connection.createStatement()) {
-                stmt.execute("CREATE TABLE users (userid " + getIntegerFor(session) + " )");
-                stmt.execute("INSERT INTO users VALUES(1)");
-                stmt.execute("INSERT INTO users VALUES(5)");
-                stmt.execute("INSERT INTO users VALUES(3)");
-            }
-
-            final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
-
-            try (CloseableRowIterator iterator =
-                session.getAgent(DBReader.class).readIterator(sqlQuery, createExternalToKnimeMapping())) {
-
-                assertThat(iterator.hasNext(), is(true));
-                assertThat(iterator.next().getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "1.0" : "1"));
-
-                assertThat(iterator.hasNext(), is(true));
-                assertThat(iterator.next().getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "5.0" : "5"));
-
-                assertThat(iterator.hasNext(), is(true));
-                assertThat(iterator.next().getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "3.0" : "3"));
-
-                assertThat(iterator.hasNext(), is(false));
-            }
         }
     }
 

@@ -56,6 +56,8 @@ import java.awt.event.WindowListener;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -72,10 +74,8 @@ import javax.swing.SwingUtilities;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTable;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.DirectAccessTable.UnknownRowCountException;
-import org.knime.core.data.DoubleValue;
 import org.knime.core.data.RowKey;
-import org.knime.core.data.container.CloseableRowIterator;
+import org.knime.core.data.chunk.DataRowChunks;
 import org.knime.core.data.container.DataContainer;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.filestore.FileStoreFactory;
@@ -83,9 +83,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.port.PageableDataTable;
 import org.knime.core.node.port.PortObject;
-import org.knime.core.node.port.PortObject.PortObjectSerializer;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectZipInputStream;
 import org.knime.core.node.port.PortObjectZipOutputStream;
@@ -99,7 +97,6 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -113,7 +110,7 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDataPortObject extends AbstractDBPortObject implements PageableDataTable {
+public class DBDataPortObject extends AbstractDBPortObject implements PortObject, DataRowChunks {
 
     /**
      * A serializer for {@link DBSessionPortObject}s.
@@ -468,7 +465,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PageableDa
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
     }
 
-    /////////// PageableDataTable ///////////
+    /////////// DataRowChunks ///////////
 
     /**
      * {@inheritDoc}
@@ -482,84 +479,24 @@ public class DBDataPortObject extends AbstractDBPortObject implements PageableDa
      * {@inheritDoc}
      */
     @Override
-    public CloseableRowIterator iterator(final long from, final long size) {
+    public List<DataRow> getChunk(final long from, final long size) {
         final DBSession dbSession = getDBSession();
         final SQLQuery limitQuery =
             dbSession.getDialect().dataManipulation().createLimitQueryWithOffset(getData().getQuery(), from, size);
         final DBReader reader = dbSession.getAgent(DBReader.class);
         try {
-            return new FixRowIdRowIterator(reader.readIterator(limitQuery, resolveDataTypeMappingConfiguration()),
-                from);
-        } catch (SQLException | InvalidSettingsException e) {
-            throw new IllegalStateException("Problem initializing the DB table iterator", e);
+            List<DataRow> chunk = new ArrayList<>();
+            return reader.read(dbRow -> {
+                int idx = 0;
+                while (dbRow.hasNext()) {
+                    DataRow fixedRowKeyRow = new DefaultRow(RowKey.createRowKey(from + idx), dbRow.next());
+                    chunk.add(fixedRowKeyRow);
+                    idx++;
+                }
+                return chunk;
+            }, new ExecutionMonitor(), limitQuery, resolveDataTypeMappingConfiguration());
+        } catch (SQLException | InvalidSettingsException | CanceledExecutionException | IOException e) {
+            throw new IllegalStateException("Problem reading chunk of data rows", e);
         }
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public long calcTotalRowCount() throws UnknownRowCountException {
-        try {
-            return getTotalCountFromDatabase(new ExecutionMonitor());
-        } catch (CanceledExecutionException | InvalidSettingsException | SQLException | IOException e) {
-            throw new UnknownRowCountException("Could not determine table size", e);
-        }
-    }
-
-    private long getTotalCountFromDatabase(final ExecutionMonitor exec)
-        throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        final DBSession dbSession = getDBSession();
-        final DBSQLDialect dialect = dbSession.getDialect();
-        final SQLQuery countQuery = new SQLQuery(dialect.dataManipulation().selectCount().getPart() + " FROM ("
-            + getData().getQuery() + "\n) " + dialect.getTempTableName());
-
-        final ReaderFunction<Long> counterFunction =
-            rowOutput -> rowOutput.hasNext() ? (long)((DoubleValue)rowOutput.next().getCell(0)).getDoubleValue() : 0;
-
-        final long totalCount = dbSession.getAgent(DBReader.class).read(counterFunction, exec, countQuery,
-            resolveDataTypeMappingConfiguration());
-        return totalCount;
-    }
-
-    private final class FixRowIdRowIterator extends CloseableRowIterator {
-
-        private CloseableRowIterator m_delegate;
-        private long m_from;
-        private long m_rowIdx = 0;
-
-        public FixRowIdRowIterator(final CloseableRowIterator delegate, final long from) {
-            m_delegate = delegate;
-            m_from = from;
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public void close() {
-            m_delegate.close();
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public boolean hasNext() {
-            return m_delegate.hasNext();
-        }
-
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        public DataRow next() {
-            DataRow row = m_delegate.next();
-            DataRow fixedRow = new DefaultRow(RowKey.createRowKey(m_from + m_rowIdx), row);
-            m_rowIdx++;
-            return fixedRow;
-        }
-
-    }
-
 }

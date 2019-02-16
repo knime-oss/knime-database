@@ -75,7 +75,7 @@ public class OracleDBConnectorNodeModelTest extends NodeModelTest<OracleDBConnec
     public void canCreateNode_andThrowException() throws Throwable {
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(ConnectorMessages.EMPTY_DRIVER_LIST);
+        m_thrown.expectMessage(ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED);
 
         // when
         final PortObjectSpec[] configuredPortObjectsSpec = createNodeWithoutInputPorts();

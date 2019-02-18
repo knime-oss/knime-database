@@ -47,6 +47,7 @@ package org.knime.database.agent.loader;
 import static java.util.Objects.requireNonNull;
 
 import org.knime.base.filehandling.remote.files.RemoteFile;
+import org.knime.database.model.DBTable;
 
 /**
  * The parameters of a data loading operation into a database table from, or through a file.
@@ -61,13 +62,14 @@ public class DBLoadTableRemoteDirectoryParameters<F> extends DBLoadTableParamete
     /**
      * Constructs a {@link DBLoadTableRemoteDirectoryParameters} object.
      *
-     * @param directory the directory to store the data file at.
+     * @param table the table to insert data into.
      * @param truncate whether to truncate the table before loading the data.
+     * @param directory the directory to store the data file at.
      * @param additionalSettings the object containing file format and/or additional settings. Optional.
      */
-    public DBLoadTableRemoteDirectoryParameters(final RemoteFile<?> directory, final boolean truncate,
-        final F additionalSettings) {
-        super(truncate, additionalSettings);
+    public DBLoadTableRemoteDirectoryParameters(final DBTable table, final boolean truncate,
+        final RemoteFile<?> directory, final F additionalSettings) {
+        super(table, truncate, additionalSettings);
         m_directory = requireNonNull(directory, "directory");
     }
 

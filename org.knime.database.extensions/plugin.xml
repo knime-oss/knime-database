@@ -75,12 +75,12 @@
       <Agent
             dbTypes="h2"
             factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/> 
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <!-- MSSQL -->
       <Agent
             dbTypes="mssqlserver"
             factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/> 
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <Agent
             dbTypes="mssqlserver"
             factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
@@ -97,7 +97,7 @@
       <Agent
             dbTypes="msaccess"
             factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/> 
+            interface="org.knime.database.agent.sampling.DBSampling"/>
    </extension>
 
    <!-- Dialects -->
@@ -134,8 +134,8 @@
 
    <extension point="org.knime.database.AggregationFunction">
 
-      <!-- ************************** Common ************************** -->      
-                  
+      <!-- ************************** Common ************************** -->
+
       <!-- BitAndDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction$Factory"
@@ -149,7 +149,7 @@
       <!-- GroupConcatDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction$Factory"
-            dbTypes="h2,mysql,sqlite"/>                        
+            dbTypes="h2,mysql,sqlite"/>
 
       <!-- GroupConcatDBAggregationFunction with STRING_AGG -->
       <AggregationFunction
@@ -159,18 +159,18 @@
       <!-- StdDevPopDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction$Factory"
-            dbTypes="h2,mysql,postgres"/>            
+            dbTypes="h2,mysql,postgres"/>
 
       <!-- StdDevSampDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction$Factory"
-            dbTypes="h2,mysql,postgres"/>            
-            
+            dbTypes="h2,mysql,postgres"/>
+
       <!-- VarPopDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction$Factory"
             dbTypes="h2,mysql,postgres"/>
-            
+
       <!--VarSampDBAggregationFunction  -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
@@ -180,26 +180,26 @@
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction$Factory"
             dbTypes="postgres"/>
-            
+
       <!-- CovarPopDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.CovarPopDBAggregationFunction$Factory"
             dbTypes="postgres"/>
-            
+
       <!-- CovarSampDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction$Factory"
             dbTypes="postgres"/>
-            
+
       <!-- RegrAvgXDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.RegrAvgXDBAggregationFunction$Factory"
             dbTypes="postgres"/>
-            
+
       <!-- RegrAvgYDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.RegrAvgYDBAggregationFunction$Factory"
-            dbTypes="postgres"/>            
+            dbTypes="postgres"/>
 
       <!-- RegrCountDBAggregationFunction -->
       <AggregationFunction
@@ -295,9 +295,9 @@
             dbTypes="mssqlserver"/>
 
    </extension>
-   
+
    <!-- Connector Nodes -->
-   
+
    <extension
          point="org.knime.workbench.repository.nodes">
       <node
@@ -339,7 +339,7 @@
    </extension>
 
    <!-- File Extensions -->
-   
+
    <extension
            point="org.knime.workbench.repository.registeredFileExtensions">
       <FileExtensionMapping
@@ -370,7 +370,7 @@
               NodeFactory="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeFactory">
          <FileExtension
                  extension=".mdb"/>
-         <FileExtension 
+         <FileExtension
                  extension=".accdb"/>
       </FileExtensionMapping>
    </extension>
@@ -380,8 +380,8 @@
             classMapper="org.knime.database.extension.DatabaseConnectorNodeFactoryClassMapper">
       </NodeFactoryClassMapper>
    </extension>
-   
-      <extension
+
+   <extension
          point="org.knime.database.DBTypeMappingService">
          <!-- H2 -->
       <DBTypeMappingService
@@ -414,6 +414,10 @@
             supplier="org.knime.database.extension.mssql.MSSQLServerTypeMappingServiceSupplier">
       </DBTypeMappingService>
    </extension>
-   
-   
+
+   <!-- Loader node implementations -->
+   <extension point="org.knime.database.nodes.LoaderNode">
+      <LoaderNode dbTypes="mysql" class="org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNode"/>
+      <LoaderNode dbTypes="postgres" class="org.knime.database.node.io.load.impl.ConnectedCsvLoaderNode"/>
+   </extension>
 </plugin>

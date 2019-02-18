@@ -86,7 +86,7 @@ public class SQLStatementParser {
      *            Connector)
      * @param dataSpec the input data specification
      * @param inputQuery the initial query from the input port
-     * @return the parsed SQL statement wrapped into the {@link SQLQuery} and the list of data columns for substitution
+     * @return the parsed SQL statement wrapped in the {@link SQLQuery} and the list of data columns for substitution
      */
     public Pair<SQLQuery, List<String>> parseSQLStatement(final String sqlStatement, final DataTableSpec dataSpec,
         final String inputQuery) {

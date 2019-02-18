@@ -248,6 +248,15 @@ public class DefaultDBSession implements CloseableDBSession {
     }
 
     @Override
+    public boolean hasAgent(final Class<?> type) {
+        if (!Objects.requireNonNull(type, "type").isInterface()) {
+            throw new IllegalArgumentException("type is not an interface: " + type.getTypeName());
+        }
+        return m_agents.get(type) != null
+            || DBAgentRegistry.getInstance().getFactory(m_sessionInfo.getDBType(), type) != null;
+    }
+
+    @Override
     public void validate() throws IllegalStateException {
         final String validationQuery = m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY);
         Throwable error = null;
@@ -297,7 +306,7 @@ public class DefaultDBSession implements CloseableDBSession {
         try {
             final DatabaseMetaData metaData = connection.getMetaData();
             return (metaData.getNumericFunctions() + "," + metaData.getStringFunctions() + ","
-                    + metaData.getSystemFunctions() + "," + metaData.getTimeDateFunctions()).split(",");
+                + metaData.getSystemFunctions() + "," + metaData.getTimeDateFunctions()).split(",");
         } catch (Exception e) {
             LOGGER.warn("Couldn't fetch SQL functions from database. ", e);
             return EMPTY_STRING_ARRAY;

@@ -73,7 +73,7 @@ public class SettingsModelCsvFileFormat extends SettingsModel {
     }
 
     /**
-     * Gets the file writer settings wrapped into this settings model.
+     * Gets the file writer settings wrapped in this settings model.
      * <p>
      * The returned object is to be used for updating the values to be saved, but the {@link FileWriterSettings}
      * instance itself must not be stored elsewhere, because it may be replaced as a result of the value loading
@@ -137,7 +137,6 @@ public class SettingsModelCsvFileFormat extends SettingsModel {
         m_fileWriterSettings.saveSettingsTo(fileFormatSettings);
     }
 
-    @SuppressWarnings("unused")
     @Override
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         new FileWriterSettings(settings.getNodeSettings(m_configName));

@@ -50,7 +50,6 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.MouseEvent;
-import java.lang.reflect.InvocationTargetException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Enumeration;
@@ -81,7 +80,9 @@ import javax.swing.tree.TreeSelectionModel;
 import org.knime.core.data.DataType;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.util.InvocationTargetRuntimeException;
 import org.knime.core.node.util.SharedIcons;
+import org.knime.core.node.util.ViewUtils;
 import org.knime.core.util.Pair;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.agent.metadata.DBMetadataReader;
@@ -299,10 +300,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
             action.run();
         } else {
             try {
-                SwingUtilities.invokeAndWait(action);
-            } catch (final InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            } catch (final InvocationTargetException exception) {
+                ViewUtils.invokeAndWaitInEDT(action);
+            } catch (final InvocationTargetRuntimeException exception) {
                 final Throwable cause = exception.getCause();
                 LOGGER.error("Evaluation cancellation error.", cause == null ? exception : cause);
             }

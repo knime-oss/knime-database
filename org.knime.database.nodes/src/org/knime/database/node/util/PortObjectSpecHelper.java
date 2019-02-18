@@ -135,7 +135,7 @@ final class PortObjectSpecHelper {
         final Class<? extends PortObjectSpec> portClass) throws InvalidSettingsException {
 
         if (portSpec != null && Objects.requireNonNull(portClass, "portClass") != portSpec.getClass()) {
-            throw new InvalidSettingsException(portSpec.getClass().getSimpleName() + " is invalid port type, the "
+            throw new InvalidSettingsException(portSpec.getClass().getSimpleName() + " is invalid port type, "
                 + portClass.getSimpleName() + " is required.");
         }
     }

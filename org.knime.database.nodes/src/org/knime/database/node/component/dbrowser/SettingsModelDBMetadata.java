@@ -61,32 +61,79 @@ import org.knime.database.model.impl.DefaultDBTable;
 /**
  * Settings model for database metadata.
  *
- * @author Andisa Dewi, KNIME.com, Berlin, Germany
+ * @author Noemi Balassa
  */
 public class SettingsModelDBMetadata extends SettingsModel {
 
-    /**No table name error message.*/
+    /**
+     * No table name error message.
+     */
     public static final String MSG_NO_TABLE_NAME = "Please provide the table name";
 
     private static final String SCHEMA = "schema";
 
     private static final String TABLE = "table";
 
-    private String m_schema;
+    private String m_schema = "";
 
-    private String m_table;
+    private String m_table = "";
 
     private final String m_configName;
 
     /**
-     * Constructor for the settingsmodel
+     * Constructs a {@link SettingsModelDBMetadata} object.
      *
-     * @param configName the config name
+     * @param configName the key of the configuration element containing the data of the settings model.
      */
     public SettingsModelDBMetadata(final String configName) {
-        m_schema = "";
-        m_table = "";
         m_configName = configName;
+    }
+
+    /**
+     * Get the schema name.
+     *
+     * @return schema the schema name
+     */
+    public String getSchema() {
+        return m_schema;
+    }
+
+    /**
+     * Get the table name.
+     *
+     * @return table the table name
+     */
+    public String getTable() {
+        return m_table;
+    }
+
+    /**
+     * Set the schema and table values.
+     *
+     * @param schema the schema name
+     * @param table the table name
+     */
+    public void setValues(final String schema, final String table) {
+        boolean changed = false;
+        changed = setSchema(schema) || changed;
+        changed = setTable(table) || changed;
+        if (changed) {
+            notifyChangeListeners();
+        }
+    }
+
+    /**
+     * Gets the {@link DBTable} representation of this metadata.
+     *
+     * @return a {@link DBTable} that contains the same schema and table names.
+     */
+    public DBTable toDBTable() {
+        return new DefaultDBTable(m_table, m_schema);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + " ('" + m_configName + "')";
     }
 
     @SuppressWarnings("unchecked")
@@ -108,36 +155,30 @@ public class SettingsModelDBMetadata extends SettingsModel {
     @Override
     protected void loadSettingsForDialog(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final Config config;
-        try {
-            config = settings.getConfig(m_configName);
-            setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table));
-        } catch (InvalidSettingsException ex) {
-            throw new NotConfigurableException(ex.getMessage());
-        }
-
-    }
-
-    @Override
-    protected void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
-        saveSettingsForModel(settings);
-
-    }
-
-    @Override
-    protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final Config config = settings.getConfig(m_configName);
-        final String table = config.getString(TABLE, m_table);
-        if (StringUtils.isEmpty(table)) {
-            throw new InvalidSettingsException(MSG_NO_TABLE_NAME);
+        // Does not prevent the dialog from opening if the configuration is missing.
+        if (settings.containsKey(m_configName)) {
+            try {
+                loadSettingsForModel(settings);
+            } catch (InvalidSettingsException ex) {
+                throw new NotConfigurableException(ex.getMessage(), ex);
+            }
         }
     }
 
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final Config config = settings.getConfig(m_configName);
-        setValues(config.getString(SCHEMA, m_schema), config.getString(TABLE, m_table));
+        final NodeSettingsRO metadataSettings = settings.getNodeSettings(m_configName);
+        setValues(metadataSettings.getString(SCHEMA, m_schema), metadataSettings.getString(TABLE, m_table));
+    }
 
+    @Override
+    protected void prependChangeListener(final ChangeListener l) {
+        super.prependChangeListener(l);
+    }
+
+    @Override
+    protected void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
+        saveSettingsForModel(settings);
     }
 
     @Override
@@ -147,32 +188,12 @@ public class SettingsModelDBMetadata extends SettingsModel {
         config.addString(TABLE, m_table);
     }
 
-    /**
-     * Gets the {@link DBTable} representation of this metadata.
-     *
-     * @return a {@link DBTable} that contains the same schema and table names.
-     */
-    public DBTable toDBTable() {
-        return new DefaultDBTable(m_table, m_schema);
-    }
-
     @Override
-    public String toString() {
-        return getClass().getSimpleName() + " ('" + m_configName + "')";
-    }
-
-    /**
-     * Set the schema and table values.
-     *
-     * @param schema the schema name
-     * @param table the table name
-     */
-    public void setValues(final String schema, final String table) {
-        boolean changed = false;
-        changed = setSchema(schema) || changed;
-        changed = setTable(table) || changed;
-        if (changed) {
-            notifyChangeListeners();
+    protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final Config config = settings.getConfig(m_configName);
+        final String table = config.getString(TABLE, m_table);
+        if (StringUtils.isEmpty(table)) {
+            throw new InvalidSettingsException(MSG_NO_TABLE_NAME);
         }
     }
 
@@ -198,26 +219,4 @@ public class SettingsModelDBMetadata extends SettingsModel {
         return !sameValue;
     }
 
-    /**
-     * Get the schema name.
-     *
-     * @return schema the schema name
-     */
-    public String getSchema() {
-        return m_schema;
-    }
-
-    /**
-     * Get the table name.
-     *
-     * @return table the table name
-     */
-    public String getTable() {
-        return m_table;
-    }
-
-    @Override
-    protected void prependChangeListener(final ChangeListener l) {
-        super.prependChangeListener(l);
-    }
 }

@@ -5,11 +5,16 @@ Bundle-SymbolicName: org.knime.database.nodes;singleton:=true
 Bundle-Version: 3.8.0.qualifier
 Bundle-ClassPath: knime-db-nodes.jar
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
-Export-Package: org.knime.database.node.connector,
+Export-Package: org.knime.database.node.component.dbrowser,
+  org.knime.database.node.component.format.file,
+  org.knime.database.node.connector,
   org.knime.database.node.connector.domain,
   org.knime.database.node.connector.file,
   org.knime.database.node.connector.server,
   org.knime.database.node.datatype.mapping,
+  org.knime.database.node.io.load,
+  org.knime.database.node.io.load.impl,
+  org.knime.database.port,
   org.knime.node.datatype.mapping
 Require-Bundle: org.knime.base;bundle-version="[3.6.0,4.0.0)",
   org.knime.base.filehandling;bundle-version="[3.0.0,4.0.0)",

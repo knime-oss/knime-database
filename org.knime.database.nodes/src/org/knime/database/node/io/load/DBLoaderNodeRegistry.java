@@ -42,42 +42,71 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load.file;
+package org.knime.database.node.io.load;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.eclipse.core.runtime.IConfigurationElement;
+import org.knime.core.node.NodeLogger;
+import org.knime.database.DBType;
+import org.knime.database.DBTypes;
+import org.knime.database.util.ExtensionPoints;
 
 /**
- * Factory class for the database file loader node.
+ * Registry for database loader dialog and model logic implementations.
  *
  * @author Noemi Balassa
  */
-public class DBFileLoaderNodeFactory extends NodeFactory<DBFileLoaderNodeModel> {
+final class DBLoaderNodeRegistry {
 
-    @Override
-    public DBFileLoaderNodeModel createNodeModel() {
-        return new DBFileLoaderNodeModel();
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBLoaderNodeRegistry.class);
+
+    private static final String EXTENSION_POINT_ATTRIBUTE_CLASS = "class";
+
+    private static final String EXTENSION_POINT_ID = "org.knime.database.nodes.LoaderNode";
+
+    private static final DBLoaderNodeRegistry INSTANCE = new DBLoaderNodeRegistry();
+
+    private final Map<DBType, DBLoaderNode> m_implementations = new HashMap<>();
+
+    /**
+     * Gets the singleton instance of this class.
+     *
+     * @return the only {@link DBLoaderNodeRegistry} instance.
+     */
+    static DBLoaderNodeRegistry getInstance() {
+        return INSTANCE;
     }
 
-    @Override
-    protected int getNrNodeViews() {
-        return 0;
+    private DBLoaderNodeRegistry() {
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE_CLASS,
+            DBLoaderNode.class, this::registerImplementation);
     }
 
-    @Override
-    public NodeView<DBFileLoaderNodeModel> createNodeView(final int viewIndex, final DBFileLoaderNodeModel nodeModel) {
-        return null;
+    /**
+     * Gets the {@linkplain DBLoaderNode implementation} of the database loader dialog and model logic for the database
+     * type.
+     *
+     * @param dbType the database type to get the implementation for.
+     * @return a registered implementation, or {@code null} if there is no implementation registered for the database
+     *         type.
+     */
+    DBLoaderNode getImplementation(final DBType dbType) {
+        return m_implementations.get(dbType);
     }
 
-    @Override
-    protected boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    protected NodeDialogPane createNodeDialogPane() {
-        return new DBFileLoaderNodeDialog();
+    private void registerImplementation(final DBLoaderNode implementation, final IConfigurationElement configuration) {
+        final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
+        final Map<DBType, DBLoaderNode> implementations = m_implementations;
+        for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
+            if (implementations.putIfAbsent(dbType, implementation) != null) {
+                LOGGER.warnWithFormat(
+                    "Duplicate database loader implementation for %s."
+                        + " The implementation %s is not registered. Extension: %s",
+                    dbType, implementation.getClass(), extensionNamespace);
+            }
+        }
     }
 
 }

@@ -91,7 +91,7 @@ public final class DBNodeDialogHelper {
      * Validates and casts the given port object specification to the {@linkplain DBSessionPortObjectSpec}.
      *
      * @param spec the {@linkplain PortObjectSpec} object
-     * @param notNull when {@code true} DO NOT allow an empty port object specification, otherwise {@code false}.
+     * @param notNull if {@code true} then empty port object specification is <strong>not</strong> allowed.
      * @return the {@linkplain DBSessionPortObjectSpec} object
      * @throws NotConfigurableException if validation of port object specification has failed
      */

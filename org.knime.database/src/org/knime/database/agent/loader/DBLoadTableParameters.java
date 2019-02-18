@@ -44,7 +44,11 @@
  */
 package org.knime.database.agent.loader;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.Optional;
+
+import org.knime.database.model.DBTable;
 
 /**
  * The parameters of a data loading operation into a database table.
@@ -61,15 +65,19 @@ public class DBLoadTableParameters<S> {
 
     private final Optional<S> m_additionalSettings;
 
+    private final DBTable m_table;
+
     private final boolean m_truncate;
 
     /**
      * Constructs a {@link DBLoadTableParameters} object.
      *
+     * @param table the table to insert data into.
      * @param truncate whether to truncate the table before loading the data.
      * @param additionalSettings the object containing additional settings. Optional.
      */
-    public DBLoadTableParameters(final boolean truncate, final S additionalSettings) {
+    public DBLoadTableParameters(final DBTable table, final boolean truncate, final S additionalSettings) {
+        m_table = requireNonNull(table, "table");
         m_truncate = truncate;
         m_additionalSettings = Optional.ofNullable(additionalSettings);
     }
@@ -81,6 +89,15 @@ public class DBLoadTableParameters<S> {
      */
     public Optional<S> getAdditionalSettings() {
         return m_additionalSettings;
+    }
+
+    /**
+     * Gets the table to insert data into.
+     *
+     * @return a {@link DBTable} object.
+     */
+    public DBTable getTable() {
+        return m_table;
     }
 
     /**

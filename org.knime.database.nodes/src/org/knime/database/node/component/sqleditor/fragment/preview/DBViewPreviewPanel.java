@@ -52,7 +52,6 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
@@ -80,6 +79,8 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.tableview.TableView;
+import org.knime.core.node.util.InvocationTargetRuntimeException;
+import org.knime.core.node.util.ViewUtils;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
@@ -236,10 +237,8 @@ public class DBViewPreviewPanel extends JPanel {
             cancelEvaluationOnEDT();
         } else {
             try {
-                SwingUtilities.invokeAndWait(this::cancelEvaluationOnEDT);
-            } catch (final InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            } catch (final InvocationTargetException exception) {
+                ViewUtils.invokeAndWaitInEDT(this::cancelEvaluationOnEDT);
+            } catch (final InvocationTargetRuntimeException exception) {
                 final Throwable cause = exception.getCause();
                 LOGGER.error("Evaluation cancellation error.", cause == null ? exception : cause);
             }

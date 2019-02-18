@@ -42,41 +42,29 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load.file;
+package org.knime.database.node.io.load.impl;
 
-import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
-import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
-import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
-import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
-import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
-import org.knime.database.node.component.format.file.DialogComponentCsvFileFormat;
-import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
+import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
+
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.DBType;
+import org.knime.database.node.io.load.DBLoaderNode;
 
 /**
- * The node dialog for the <em>database file loader</em> node.
+ * Abstract loader node that does not use a file connection.
  *
+ * @param <D> the type of the non-standard dialog component container object. May be {@link Void} if not used.
+ * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
  */
-public class DBFileLoaderNodeDialog extends DefaultNodeSettingsPane {
-
-    private final DialogComponentCsvFileFormat m_fileFormatComponent;
-
-    private final DBTableSelectorDialogComponent m_tableSelectorComponent;
-
-    private final DialogComponentBoolean m_truncateComponent;
-
-    /**
-     * Constructs a {@link DBFileLoaderNodeDialog}.
-     */
-    public DBFileLoaderNodeDialog() {
-        m_tableSelectorComponent = new DBTableSelectorDialogComponent(new SettingsModelDBMetadata("tableName"), 1,
-            false, null, "Select a table", "Database Metadata Browser");
-        addDialogComponent(m_tableSelectorComponent);
-        m_truncateComponent = new DialogComponentBoolean(new SettingsModelBoolean("truncate", false), "Truncate");
-        addDialogComponent(m_truncateComponent);
-        createNewTab("Advanced");
-        m_fileFormatComponent = new DialogComponentCsvFileFormat(new SettingsModelCsvFileFormat("fileFormat"));
-        addDialogComponent(m_fileFormatComponent);
+public abstract class UnconnectedLoaderNode<D, M> extends DBLoaderNode<D, M> {
+    @Override
+    protected void validateInputPortsForModel(final PortObjectSpec[] specs) throws InvalidSettingsException {
+        if (specs[2] != null) {
+            final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
+            throw new InvalidSettingsException("File connection is not required for loading data into the "
+                + dbType.getName() + " database." + " Please remove the file connection.");
+        }
     }
-
 }

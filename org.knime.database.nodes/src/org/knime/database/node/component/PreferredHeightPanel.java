@@ -63,7 +63,6 @@ public class PreferredHeightPanel extends JPanel {
      * Constructs a {@link PreferredHeightPanel} with a double buffer and {@link FlowLayout}.
      */
     public PreferredHeightPanel() {
-
     }
 
     /**

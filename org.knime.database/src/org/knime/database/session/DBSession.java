@@ -131,6 +131,16 @@ public interface DBSession extends DBTypeProvider {
     DBSessionInformation getSessionInformation();
 
     /**
+     * Gets whether a database agent is available for the argument type.
+     *
+     * @param type the {@link Class} representing the agent interface type.
+     * @return {@code true} iff an implementation of the agent type is available.
+     * @throws IllegalArgumentException if {@code type} is not an {@linkplain Class#isInterface() interface}.
+     * @throws NullPointerException if {@code type} is {@code null}.
+     */
+    boolean hasAgent(Class<?> type);
+
+    /**
      * Validate this session and throw an {@link IllegalStateException} if the connection to database cannot be
      * established.
      *

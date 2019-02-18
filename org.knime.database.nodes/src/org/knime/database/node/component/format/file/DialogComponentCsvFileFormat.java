@@ -46,15 +46,15 @@ package org.knime.database.node.component.format.file;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.US_ASCII;
-import static java.nio.charset.StandardCharsets.UTF_16;
-import static java.nio.charset.StandardCharsets.UTF_16BE;
-import static java.nio.charset.StandardCharsets.UTF_16LE;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Objects.requireNonNull;
 import static org.knime.base.node.io.csvwriter.FileWriterSettings.escapeString;
 import static org.knime.base.node.io.csvwriter.FileWriterSettings.unescapeString;
 
 import java.awt.Component;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -78,14 +78,11 @@ import org.knime.core.node.port.PortObjectSpec;
  */
 public class DialogComponentCsvFileFormat extends DialogComponent {
 
-    private static final Charset[] STANDARD_CHARSETS = {UTF_8, ISO_8859_1, UTF_16, UTF_16BE, UTF_16LE, US_ASCII};
+    private static final Charset[] STANDARD_CHARSETS = {UTF_8, ISO_8859_1, US_ASCII};
 
     private final JComboBox<Charset> m_charset;
 
     private final JTextField m_columnSeparator = new JTextField(null, 3);
-
-    // Not visible.
-    //private final JTextField m_decimalSeparator = new JTextField(null, 2);
 
     private final JComboBox<FileWriterSettings.LineEnding> m_lineEnding;
 
@@ -96,7 +93,12 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
     private final JTextField m_quoteReplacement = new JTextField(null, 5);
 
     /**
-     * Constructs a {@link DialogComponentCsvFileFormat} object.
+     * Constructs a {@link DialogComponentCsvFileFormat} object with the allowed character sets listed below.
+     * <ul>
+     * <li>{@linkplain StandardCharsets#UTF_8 UTF-8}</li>
+     * <li>{@linkplain StandardCharsets#ISO_8859_1 ISO 8859-1}</li>
+     * <li>{@linkplain StandardCharsets#US_ASCII ASCII}</li>
+     * </ul>
      *
      * @param model the settings model of the dialog component.
      */
@@ -104,26 +106,32 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
         super(model);
         m_charset = new JComboBox<>(STANDARD_CHARSETS);
         m_lineEnding = new JComboBox<>(FileWriterSettings.LineEnding.values());
-        // Layout
-        final JPanel formPanel = new JPanel(new SpringLayout());
-        final SpringLayout layout = new SpringLayout();
-        formPanel.setLayout(layout);
-        formPanel.add(new JLabel("Column separator:"));
-        formPanel.add(m_columnSeparator);
-        formPanel.add(new JLabel("Missing value pattern:"));
-        formPanel.add(m_missingValue);
-        formPanel.add(new JLabel("Quote:"));
-        formPanel.add(m_quote);
-        formPanel.add(new JLabel("Quote replacement:"));
-        formPanel.add(m_quoteReplacement);
-        //panel.add(new JLabel("Decimal separator:"));
-        //panel.add(m_decimalSeparator);
-        formPanel.add(new JLabel("Line ending:"));
-        formPanel.add(m_lineEnding);
-        formPanel.add(new JLabel("Character set:"));
-        formPanel.add(m_charset);
-        arrangeComponents(formPanel);
-        getComponentPanel().add(formPanel);
+        initialize();
+    }
+
+    /**
+     * Constructs a {@link DialogComponentCsvFileFormat} object with the specified allowed character sets.
+     *
+     * @param model the settings model of the dialog component.
+     * @param charsets the allowed character set options.
+     * @throws IllegalArgumentException if {@code charsets} is {@linkplain List#isEmpty() empty}.
+     * @throws NullPointerException if {@code charsets} or any of its elements is {@code null}.
+     */
+    public DialogComponentCsvFileFormat(final SettingsModelCsvFileFormat model, final List<Charset> charsets) {
+        super(model);
+        final int charsetCount = requireNonNull(charsets, "charsets").size();
+        if (charsetCount == 0) {
+            throw new IllegalArgumentException("charsets must not be empty.");
+        }
+        final Charset[] charsetArray = charsets.toArray(new Charset[0]);
+        for (int i = 0; i < charsetCount; ++i) {
+            if (charsetArray[i] == null) {
+                throw new NullPointerException("charsets[" + i + ']');
+            }
+        }
+        m_charset = new JComboBox<>(charsetArray);
+        m_lineEnding = new JComboBox<>(FileWriterSettings.LineEnding.values());
+        initialize();
     }
 
     @Override
@@ -137,7 +145,6 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
         final String charsetName = settings.getCharacterEncoding();
         m_charset.setSelectedItem(StringUtils.isBlank(charsetName) ? UTF_8 : Charset.forName(charsetName));
         m_columnSeparator.setText(escapeString(settings.getColSeparator()));
-        //m_decimalSeparator.setText(String.valueOf(settings.getDecimalSeparator()));
         m_lineEnding.setSelectedItem(settings.getLineEndingMode());
         m_quote.setText(settings.getQuoteBegin());
         m_quoteReplacement.setText(settings.getQuoteReplacement());
@@ -156,7 +163,6 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
     protected void setEnabledComponents(final boolean enabled) {
         m_charset.setEnabled(enabled);
         m_columnSeparator.setEnabled(enabled);
-        //m_decimalSeparator.setEnabled(enabled);
         m_lineEnding.setEnabled(enabled);
         m_missingValue.setEnabled(enabled);
         m_quote.setEnabled(enabled);
@@ -216,13 +222,31 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
             Spring.sum(totalHorizontalPadding, Spring.sum(maximumWidth, maximumWidth)));
     }
 
+    private void initialize() {
+        // Layout
+        final JPanel formPanel = new JPanel(new SpringLayout());
+        final SpringLayout layout = new SpringLayout();
+        formPanel.setLayout(layout);
+        formPanel.add(new JLabel("Column separator:"));
+        formPanel.add(m_columnSeparator);
+        formPanel.add(new JLabel("Missing value pattern:"));
+        formPanel.add(m_missingValue);
+        formPanel.add(new JLabel("Quote:"));
+        formPanel.add(m_quote);
+        formPanel.add(new JLabel("Quote replacement:"));
+        formPanel.add(m_quoteReplacement);
+        formPanel.add(new JLabel("Line ending:"));
+        formPanel.add(m_lineEnding);
+        formPanel.add(new JLabel("Character set:"));
+        formPanel.add(m_charset);
+        arrangeComponents(formPanel);
+        getComponentPanel().add(formPanel);
+    }
+
     private void updateModel() {
         final FileWriterSettings settings = ((SettingsModelCsvFileFormat)getModel()).getFileWriterSettings();
         settings.setCharacterEncoding(((Charset)m_charset.getSelectedItem()).name());
         settings.setColSeparator(unescapeString(m_columnSeparator.getText()));
-        //final String decimalSeparator = m_decimalSeparator.getText();
-        //settings.setDecimalSeparator(
-        //    decimalSeparator == null || decimalSeparator.isEmpty() ? '.' : decimalSeparator.charAt(0));
         settings.setLineEndingMode((FileWriterSettings.LineEnding)m_lineEnding.getSelectedItem());
         settings.setMissValuePattern(m_missingValue.getText());
         final String quote = m_quote.getText();

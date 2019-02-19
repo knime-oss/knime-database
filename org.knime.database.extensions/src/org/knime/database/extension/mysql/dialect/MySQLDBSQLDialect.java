@@ -239,4 +239,9 @@ public class MySQLDBSQLDialect extends SQL92DBSQLDialect {
             new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + "\n)")};
     }
 
+    @Override
+    public SQLQuery createLimitQueryWithOffset(final SQLQuery query, final long offset, final long count) {
+        return new SQLQuery(selectAll().getPart() + "FROM "
+            + asTable('(' + query.getQuery() + "\n)", getTempTableName()) + " LIMIT " + count + " OFFSET " + offset);
+    }
 }

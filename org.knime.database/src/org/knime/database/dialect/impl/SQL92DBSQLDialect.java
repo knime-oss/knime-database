@@ -806,8 +806,8 @@ public class SQL92DBSQLDialect
 
     @Override
     public SQLQuery createLimitQueryWithOffset(final SQLQuery query, final long offset, final long count) {
-        return new SQLQuery(asTable(selectAll().getPart() + "FROM (" + query.getQuery() + "\n)", getTempTableName())
-            + " LIMIT " + count + " OFFSET " + offset);
+        // Not part of the standard.
+        throw new UnsupportedOperationException("OFFSET is not part of the SQL-92 syntax.");
     }
 
     /**

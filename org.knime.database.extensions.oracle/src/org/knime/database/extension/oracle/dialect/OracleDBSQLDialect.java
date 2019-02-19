@@ -271,4 +271,10 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
         return new SQLQuery(asTable(selectPart.getPart() + " FROM (" + query.getQuery() + ")", getTempTableName())
             + " WHERE rownum <= " + count);
     }
+
+    @Override
+    public SQLQuery createLimitQueryWithOffset(final SQLQuery query, final long offset, final long count) {
+        return new SQLQuery(selectAll().getPart() + "FROM "
+            + asTable('(' + query.getQuery() + "\n)", getTempTableName()) + " LIMIT " + count + " OFFSET " + offset);
+    }
 }

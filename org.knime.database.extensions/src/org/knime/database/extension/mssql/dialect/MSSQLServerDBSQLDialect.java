@@ -274,4 +274,14 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
             getTempTableName()));
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public SQLQuery createLimitQueryWithOffset(final SQLQuery query, final long offset, final long count) {
+        return new SQLQuery(
+            selectAll().getPart() + "FROM " + asTable('(' + query.getQuery() + "\n)", getTempTableName()) + "OFFSET "
+                + offset + " ROWS FETCH NEXT " + count + " ROWS ONLY");
+    }
+
 }

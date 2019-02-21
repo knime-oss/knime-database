@@ -56,6 +56,7 @@ import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -260,8 +261,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                     m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
                 m_dataColumns = parsingResult.getSecond();
                 final SQLQuery query = parsingResult.getFirst();
-
-                m_outputConfig = createOutputConfig(exec, dbPortSpec, tableSpec, query);
+                final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+                m_outputConfig = createOutputConfig(exec, fsf, dbPortSpec, tableSpec, query);
 
                 outputTableSpec = m_outputConfig.getOutputDataSpec();
             } catch (Exception e) {
@@ -284,8 +285,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return new DataTableSpec[]{outputTableSpec, m_outputErrorSpec};
     }
 
-    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final DBPortObject dbPortObject,
-        final DataTableSpec paramsSpec, final SQLQuery query)
+    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactory fsf,
+        final DBPortObject dbPortObject, final DataTableSpec paramsSpec, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final DBSession session = dbPortObject.getDBSession();
 
@@ -305,7 +306,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 
         final DBReader reader = session.getAgent(DBReader.class);
-        return reader.createOutputConfig(exec, inputConfig, knimeToExternal, externalToKnime, query);
+        return reader.createOutputConfig(exec, fsf, inputConfig, knimeToExternal, externalToKnime, query);
     }
 
     private static DataTableSpec createErrorDataTableSpec(final DataTableSpec inputDataSpec) {
@@ -351,7 +352,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
             final SQLQuery query = parsingResult.getFirst();
 
-            m_outputConfig = createOutputConfig(exec, dataObject, paramsSpec, query);
+            m_outputConfig = createOutputConfig(exec, FileStoreFactory.createFileStoreFactory(exec),
+                dataObject, paramsSpec, query);
         }
 
         final BufferedDataTableRowOutput dataOutput =

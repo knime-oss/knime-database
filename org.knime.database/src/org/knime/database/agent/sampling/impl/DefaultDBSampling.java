@@ -61,6 +61,7 @@ import java.util.TreeMap;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.MissingCell;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -236,8 +237,9 @@ public class DefaultDBSampling implements DBSampling {
         final ReaderFunction<Integer> counterFunction =
             rowOutput -> rowOutput.hasNext() ? (int)((DoubleValue)rowOutput.next().getCell(0)).getDoubleValue() : 0;
 
+        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
         final int totalCount =
-            m_session.getAgent(DBReader.class).read(counterFunction, exec, countQuery, externalToKnime);
+            m_session.getAgent(DBReader.class).read(exec, fsf, counterFunction, countQuery, externalToKnime);
         return totalCount;
     }
 
@@ -390,8 +392,9 @@ public class DefaultDBSampling implements DBSampling {
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
-        return m_session.getAgent(DBReader.class).read(classCounterFunction, exec, classNamesAndCountQuery,
-            externalToKnime);
+        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+        return m_session.getAgent(DBReader.class).read(exec, fsf, classCounterFunction,
+            classNamesAndCountQuery, externalToKnime);
     }
 
     private static Comparator<Object> getComparator() {

@@ -70,6 +70,7 @@ import javax.swing.SwingUtilities;
 
 import org.knime.core.data.DataTable;
 import org.knime.core.data.container.DataContainer;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -274,8 +275,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
             return null;
         }
 
-        private boolean loadTablePreview(final ExecutionMonitor monitor) {
-            Objects.requireNonNull(monitor, "monitor");
+        private boolean loadTablePreview(final ExecutionMonitor exec) {
+            Objects.requireNonNull(exec, "monitor");
             if (m_window == null) {
                 return false;
             }
@@ -301,7 +302,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
 
                 @Override
                 protected void doneWithContext() {
-                    if (m_executionMonitor.get() != monitor) {
+                    if (m_executionMonitor.get() != exec) {
                         // This is no longer the current operation. (It has been canceled.)
                         return;
                     }
@@ -338,8 +339,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                         setName(dataView.getName());
                     }
                     // Only remove the monitor of this load operation.
-                    // Not in a finally block to allow canceling if an exception slips through.
-                    if (!m_executionMonitor.compareAndSet(monitor, null)) {
+                    // Not in a finally block to allow cancelling if an exception slips through.
+                    if (!m_executionMonitor.compareAndSet(exec, null)) {
                         // This should never happen.
                         LOGGER.warn("The execution monitor has been replaced on a thred other than the EDT.");
                     }
@@ -363,8 +364,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                     };
                     final DataTypeMappingConfigurationData externalToKnime = getExternalToKnimeTypeMapping();
                     try {
-                        return reader.read(function, monitor, limitQuery,
-                            externalToKnime.resolve(
+                        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+                        return reader.read(exec, fsf, function, limitQuery, externalToKnime.resolve(
                                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSession.getDBType()),
                                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
                     } catch (CanceledExecutionException | Error | InvalidSettingsException | IOException

@@ -49,7 +49,9 @@ import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.concurrent.ExecutionException;
 
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
@@ -75,9 +77,14 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 public final class DBTestHelper {
 
     /**
-     * A dummy value of the {@link ExecutionMonitor}.
+     * A dummy value of the {@link ExecutionContext}.
      */
     public static final ExecutionMonitor EXECUTION_MONITOR = new ExecutionMonitor();
+
+    /**
+     * A dummy value of the {@link FileStoreFactory}.
+     */
+    public static final FileStoreFactory FILE_STORE_FACTORY = FileStoreFactory.createNotInWorkflowFileStoreFactory();
 
     private DBTestHelper() {
         throw new UnsupportedOperationException();
@@ -85,7 +92,7 @@ public final class DBTestHelper {
 
     /**
      * Gets string representation of INTEGER SQL Type by the given session.
-     * 
+     *
      * @param session the {@link DBSession} object
      * @return the INTEGER SQL type as {@link String}
      */

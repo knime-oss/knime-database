@@ -63,6 +63,7 @@ import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.MissingCell;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -156,8 +157,8 @@ final class DBPivotNodeModel extends DBDataNodeModel {
 
             return values;
         };
-
-        return dbReader.read(function, exec, valueQuery, externalToKnime);
+        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+        return dbReader.read(exec, fsf, function, valueQuery, externalToKnime);
     }
 
     /**

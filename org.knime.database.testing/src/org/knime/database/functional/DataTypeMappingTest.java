@@ -46,6 +46,8 @@
 package org.knime.database.functional;
 
 import static org.knime.database.TestResources.DATA_TYPE_MAPPING_CSV_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -95,7 +97,6 @@ import org.knime.core.data.time.period.PeriodCell;
 import org.knime.core.data.time.period.PeriodCellFactory;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
@@ -145,8 +146,6 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     private static final boolean FAIL_ON_ERROR = true;
 
     private static final UIParameters UI_PARAMETERS = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
-
-    private static final ExecutionMonitor EXECUTION_MONITOR = new ExecutionMonitor();
 
     private static final String STRING = "string";
 
@@ -1033,8 +1032,8 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
-        return dbReader.read(readerFunction, EXECUTION_MONITOR, query,
-            getExternalToKnimeMapping(session, columnTypeMap));
+        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, readerFunction,
+            query, getExternalToKnimeMapping(session, columnTypeMap));
     }
 
     private void insertTestData(final DBSession session, final String typeUnderTest, final int expectedRowNumbers)

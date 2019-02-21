@@ -88,12 +88,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -104,8 +104,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, true, 3, 5, false, null, false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -126,12 +126,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -141,8 +141,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, true, 30, 5, false, null, false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -163,12 +163,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -178,8 +178,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, false, 3, 22, false, null, false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -200,12 +200,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -215,8 +215,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, true, 5, 5, false, null, false, 0, true);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -233,12 +233,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -248,8 +248,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, false, 5, 22, false, null, true, 123456, true);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -269,12 +269,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -288,7 +288,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
             m_thrown.expectMessage("Random seeding is not supported by this database");
 
             // when
-            samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            samplingAgent.createSamplingQuery(exec, parameters,
+                createExternalToKnimeMapping());
         }
     }
 
@@ -297,12 +298,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -312,8 +313,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, false, 5, 35, true, "username", false, 0);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -338,12 +339,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -354,8 +355,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, true, 100, 5, false, null, false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -370,12 +371,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -386,8 +387,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, false, 100, 0, false, null, false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -405,12 +406,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -421,8 +422,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, true, 100, 0, true, "username", false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -440,12 +441,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -456,8 +457,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, true, 0, 0, true, "username", false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final SQLQuery samplingQuery = samplingResult.getQuery();
@@ -475,12 +476,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("users", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
-            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+            DBWriterTestHelper.insertData(exec, dbWriter, createKnimeToExternalMapping(), table,
                 GENERAL_PATH + "insert_null.csv", 1, true);
 
             final DBSampling samplingAgent = session.getAgent(DBSampling.class);
@@ -491,8 +492,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
                 new DBSamplingParameters(query, false, 0, 50, true, "username", false, 0, false);
 
             // when
-            final DBSamplingResult samplingResult =
-                samplingAgent.createSamplingQuery(executionMonitor, parameters, createExternalToKnimeMapping());
+            final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(
+                exec, parameters, createExternalToKnimeMapping());
 
             // then
             final String samplingQueryString = samplingResult.getQuery().toString();

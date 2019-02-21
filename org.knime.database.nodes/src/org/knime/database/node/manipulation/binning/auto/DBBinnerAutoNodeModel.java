@@ -137,7 +137,7 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
             throw new InvalidSettingsException(e);
         }
 
-        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(exec, dbPortSpec, 
+        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(exec, dbPortSpec,
             () -> createDBDataObject(exec, session, data, pmmlPortObject, externalToKnime));
 
         return new PortObjectSpec[]{newDataSpec, ppmlSpec};

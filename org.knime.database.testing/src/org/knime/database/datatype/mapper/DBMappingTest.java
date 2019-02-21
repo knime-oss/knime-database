@@ -87,6 +87,7 @@ import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
+import org.knime.database.testing.framework.util.DBTestHelper;
 
 /**
  *
@@ -277,8 +278,8 @@ public class DBMappingTest extends AbstractDBTest {
                 DBSource testSource = new DBSource(rs)) {
             long rowKey = 0;
             while (testSource.next()) {
-                final DataRow row =
-                    MappingFramework.map(RowKey.createRowKey(rowKey++), testSource, mapping, parameters, null);
+                final DataRow row = MappingFramework.map(RowKey.createRowKey(rowKey++), DBTestHelper.FILE_STORE_FACTORY,
+                    testSource, mapping, parameters);
                 container.addRowToTable(row);
             }
         }

@@ -107,8 +107,8 @@ final class DBSampleNodeModel extends DBDataNodeModel {
             m_config.getAbsoluteCount().getIntValue(), m_config.getRelativeFraction().getDoubleValue(),
             isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
             Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
-
-        final DBSamplingResult result = samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
+        final DBSamplingResult result =
+                samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
 
         result.getWarningMessage().ifPresent(this::setWarningMessage);
 

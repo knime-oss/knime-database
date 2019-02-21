@@ -45,6 +45,8 @@
 
 package org.knime.database.functional;
 
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 
 import java.sql.Connection;
@@ -55,7 +57,6 @@ import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
@@ -100,13 +101,11 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 stmt.execute("INSERT INTO users VALUES(1)");
             }
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
             final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
 
             // when
-            final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
-                sqlQuery, createExternalToKnimeMapping());
+            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+                this::readTheFirstValue, sqlQuery, createExternalToKnimeMapping());
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
@@ -130,13 +129,11 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 stmt.execute("INSERT INTO " + dialect.delimit("users") + " VALUES(1)");
             }
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
             final SQLQuery sqlQuery = dialect.dataManipulation().createSelectStatement(null, "users");
 
             // when
-            final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
-                sqlQuery, createExternalToKnimeMapping());
+            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+                this::readTheFirstValue, sqlQuery, createExternalToKnimeMapping());
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.
@@ -158,13 +155,11 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 stmt.execute("INSERT INTO " + dialect.delimit("USers") + " VALUES(1)");
             }
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
             final SQLQuery sqlQuery = dialect.dataManipulation().createSelectStatement(null, "USers");
 
             // when
-            final String result = session.getAgent(DBReader.class).read(this::readTheFirstValue, executionMonitor,
-                sqlQuery, createExternalToKnimeMapping());
+            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+                this::readTheFirstValue, sqlQuery, createExternalToKnimeMapping());
 
             // then
             // FIXME (AP-10101): The result is 1.0 only with the new mapping framework.

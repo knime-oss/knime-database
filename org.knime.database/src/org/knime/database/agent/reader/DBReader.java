@@ -49,7 +49,9 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
 
+import org.knime.core.data.container.CellFactory;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -69,46 +71,47 @@ public interface DBReader {
 
     /**
      * Reads the table from database.
-     *
-     * @param <R> generic type for return value
-     * @param readerFunction behavior that how reader should process the data
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @param readerFunction behavior that how reader should process the data
      * @param query the {@link SQLQuery} to execute
      * @param externalToKnime the configuration that contains the data type mapping rules
+     * @param <R> generic type for return value
      * @return {@code R}, based on the exact ReaderFunction
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from database
      * @throws IOException if an I/O error occurs
      */
-    <R> R read(ReaderFunction<R> readerFunction, ExecutionMonitor exec, SQLQuery query,
-        DataTypeMappingConfiguration<SQLType> externalToKnime)
+    <R> R read(ExecutionMonitor exec, FileStoreFactory fileStoreFactory, ReaderFunction<R> readerFunction,
+        SQLQuery query, DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
     /**
      * Reads the table from database using the given {@link ProductionPath}s indipendend from the returned
      * column specifications.
-     *
-     * @param <R> generic type for return value
-     * @param readerFunction behavior that how reader should process the data
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @param readerFunction behavior that how reader should process the data
      * @param query the {@link SQLQuery} to execute
      * @param dbTableSpec {@link DBTableSpec} that is expected
      * @param productionPaths the {@link ProductionPath}s to use
+     * @param <R> generic type for return value
      * @return {@code R}, based on the exact ReaderFunction
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from database
      * @throws IOException if an I/O error occurs
      */
-    <R> R read(ReaderFunction<R> readerFunction, ExecutionContext exec, SQLQuery query,
-        DBTableSpec dbTableSpec, ProductionPath[] productionPaths)
+    <R> R read(ExecutionMonitor exec, FileStoreFactory fileStoreFactory, ReaderFunction<R> readerFunction,
+        SQLQuery query, DBTableSpec dbTableSpec, ProductionPath[] productionPaths)
                 throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException;
 
     /**
      * Creates an instance of {@code OutputConfig}.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param inputConfig the input parameters object for the {@link DBReader}
      * @param knimeToExternal the configuration that contains the input data type mapping rules
      * @param externalToKnime the configuration that contains the output data type mapping rules
@@ -118,8 +121,8 @@ public interface DBReader {
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if database is not available or SQL query can't be executed
      */
-    OutputConfig createOutputConfig(ExecutionMonitor exec, InputConfig inputConfig,
-        DataTypeMappingConfiguration<SQLType> knimeToExternal,
+    OutputConfig createOutputConfig(ExecutionMonitor exec, FileStoreFactory fileStoreFactory,
+        InputConfig inputConfig, DataTypeMappingConfiguration<SQLType> knimeToExternal,
         DataTypeMappingConfiguration<SQLType> externalToKnime, SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 

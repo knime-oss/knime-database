@@ -45,6 +45,9 @@
 
 package org.knime.database.agent.reader;
 
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,7 +57,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.connection.impl.DBConnectionManager;
@@ -79,9 +81,6 @@ public class DBReaderDBTest extends AbstractDBTest {
     private DBSession m_session;
 
     @Mock
-    private ExecutionMonitor m_executionMonitor;
-
-    @Mock
     private DBConnectionManager m_dbConnectionManager;
 
     @Mock
@@ -101,9 +100,9 @@ public class DBReaderDBTest extends AbstractDBTest {
             + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
         setDatabase(H2Database.builder().withInitialScript(initScript).build());
 
-        Mockito.when(m_dbConnectionManager.getConnection(m_executionMonitor)).thenReturn(getDatabase().connect());
+        Mockito.when(m_dbConnectionManager.getConnection(EXECUTION_MONITOR)).thenReturn(getDatabase().connect());
 
-        Mockito.when(m_dbConnectionManager.getConnection(m_executionMonitor)).thenReturn(getDatabase().connect());
+        Mockito.when(m_dbConnectionManager.getConnection(EXECUTION_MONITOR)).thenReturn(getDatabase().connect());
 
         Mockito.when(m_session.getAgent(DBReader.class))
             .thenReturn(new DefaultDBReader(m_dbConnectionManager, m_dialect));
@@ -127,7 +126,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         };
 
         // when
-        final List<String> dataRowList = dbReader.read(function, m_executionMonitor, sqlQuery, DBTypeMappingRegistry
+        final List<String> dataRowList = dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, function, sqlQuery, DBTypeMappingRegistry
             .getInstance().getDBTypeMappingService(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
 
         // then

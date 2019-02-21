@@ -73,6 +73,7 @@ import javax.swing.border.EmptyBorder;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTable;
 import org.knime.core.data.container.DataContainer;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.internal.CorePlugin;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -397,8 +398,8 @@ public class DBViewPreviewPanel extends JPanel {
         return titlePanel;
     }
 
-    private void loadDataTable(final ExecutionMonitor monitor) {
-        Objects.requireNonNull(monitor, "monitor");
+    private void loadDataTable(final ExecutionMonitor exec) {
+        Objects.requireNonNull(exec, "monitor");
         removeOutcomePanelContent();
         m_evalButton.setText(BUTTON_TEXT_CANCEL);
         m_progressLabel.setText("Fetching 10 rows from the database...");
@@ -410,7 +411,7 @@ public class DBViewPreviewPanel extends JPanel {
 
             @Override
             protected void doneWithContext() {
-                if (m_executionMonitor.get() != monitor) {
+                if (m_executionMonitor.get() != exec) {
                     // This is no longer the current operation. (It has been canceled.)
                     return;
                 }
@@ -450,8 +451,8 @@ public class DBViewPreviewPanel extends JPanel {
                     m_progressLabel.setText("Preview results:");
                 }
                 // Only remove the monitor of this load operation.
-                // Not in a finally block to allow canceling if an exception slips through.
-                if (!m_executionMonitor.compareAndSet(monitor, null)) {
+                // Not in a finally block to allow cancelling if an exception slips through.
+                if (!m_executionMonitor.compareAndSet(exec, null)) {
                     // This should never happen.
                     LOGGER.warn("The execution monitor has been replaced on a thred other than the EDT.");
                 }
@@ -474,7 +475,9 @@ public class DBViewPreviewPanel extends JPanel {
                             container.close();
                             return container.getTable();
                         };
-                        results.m_results = reader.read(function, monitor, limitQuery, m_externalToKnimeSupplier.get());
+                        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+                        results.m_results = reader.read(exec, fsf, function, limitQuery,
+                            m_externalToKnimeSupplier.get());
                     } catch (final CanceledExecutionException canceledException) {
                         if (LOGGER.isDebugEnabled()) {
                             LOGGER.debug("Preview data retrieval: " + canceledException.getMessage(),

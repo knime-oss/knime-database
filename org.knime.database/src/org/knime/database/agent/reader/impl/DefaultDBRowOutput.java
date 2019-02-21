@@ -52,8 +52,10 @@ import java.sql.SQLException;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.RowKey;
+import org.knime.core.data.container.CellFactory;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
 import org.knime.database.datatype.mapping.DBDestination;
@@ -86,24 +88,27 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private boolean m_resultSetClosed;
 
+    private final FileStoreFactory m_fileStoreFactory;
+
     /**
      * Constructs the {@code DefaultDBRowOutput} object.
-     *
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param dataTableSpec the data table specification
      * @param dbTableSpec the array of {@linkplain DBColumn database columns}
      * @param resultSet the {@link ResultSet} to iterate throw
      * @param paths the array of {@link ProductionPath}s
      * @param parameter {@link DBParameter} that need to be in sync with the {@link ProductionPath}s
      */
-    public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final ProductionPath[] paths,
+    public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
+        final DBColumn[] dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
         final DBParameter<DBDestination, DBSource>[] parameter) {
-        this(dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
+        this(fileStoreFactory, dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
     }
 
     /**
      * Constructs the {@code DefaultDBRowOutput} object with the initial row index.
      *
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param dataTableSpec the data table specification
      * @param dbTableSpec the array of {@linkplain DBColumn database columns}
      * @param resultSet the {@link ResultSet} to iterate throw
@@ -111,9 +116,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param parameters {@link DBParameter}s that need to be in sync with the {@link ProductionPath}s
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
-    public DefaultDBRowOutput(final DataTableSpec dataTableSpec, final DBColumn[] dbTableSpec,
+    public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
+        final DBColumn[] dbTableSpec,
         final ResultSet resultSet, final ProductionPath[] paths, final DBParameter<DBDestination,
         DBSource>[] parameters, final long rowIndex) {
+        m_fileStoreFactory = fileStoreFactory;
         m_knimeTableSpec = dataTableSpec;
         m_dbTableSpec = dbTableSpec;
         m_dbSource = new DBSource(resultSet);
@@ -164,7 +171,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
     public DataRow next() {
         final DataRow result;
         try {
-            result = MappingFramework.map(RowKey.createRowKey(m_rowIndex++), m_dbSource, m_paths, m_parameters, null);
+            result = MappingFramework.map(RowKey.createRowKey(m_rowIndex++), m_fileStoreFactory, m_dbSource, m_paths,
+                m_parameters);
         } catch (final Exception exception) {
             LOGGER.error("Exception reading data row: " + exception.getMessage(), exception);
             throw new IllegalStateException(exception.getMessage(), exception);

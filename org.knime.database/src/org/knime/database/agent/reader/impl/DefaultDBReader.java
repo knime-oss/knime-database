@@ -65,14 +65,15 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.append.AppendedColumnRow;
+import org.knime.core.data.container.CellFactory;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.JoinedRow;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
@@ -125,7 +126,8 @@ public class DefaultDBReader implements DBReader {
     }
 
     @Override
-    public <R> R read(final ReaderFunction<R> function, final ExecutionMonitor exec, final SQLQuery query,
+    public <R> R read(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+        final ReaderFunction<R> function, final SQLQuery query,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         exec.checkCanceled();
@@ -135,14 +137,15 @@ public class DefaultDBReader implements DBReader {
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
-                DBRowOutput result = readResult(exec, rs, externalToKnime, 0)) {
+                DBRowOutput result = readResult(exec, fileStoreFactory, rs, externalToKnime, 0)) {
             return function.apply(result);
         }
     }
 
     @Override
-    public <R> R read(final ReaderFunction<R> function, final ExecutionContext exec, final SQLQuery query,
-        final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths)
+    public <R> R read(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+        final ReaderFunction<R> function, final SQLQuery query, final DBTableSpec dbTableSpec,
+        final ProductionPath[] productionPaths)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
         exec.checkCanceled();
         // The Connection must not be in autocommit mode.
@@ -151,7 +154,7 @@ public class DefaultDBReader implements DBReader {
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
-                DBRowOutput result = readResult(exec, rs, dbTableSpec, productionPaths, 0)) {
+                DBRowOutput result = readResult(exec, fileStoreFactory, rs, dbTableSpec, productionPaths, 0)) {
             return function.apply(result);
         }
     }
@@ -160,6 +163,7 @@ public class DefaultDBReader implements DBReader {
      * Reads the result from the database.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param rs {@link ResultSet} to loop over
      * @param dbTableSpec {@link DBTableSpec}
      * @param productionPaths {@link ProductionPath}s
@@ -169,23 +173,24 @@ public class DefaultDBReader implements DBReader {
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from the database
      */
-    protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
-        final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths, final long startRowIndex)
-        throws CanceledExecutionException, InvalidSettingsException, SQLException {
+    protected DBRowOutput readResult(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+        final ResultSet rs, final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths,
+        final long startRowIndex) throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
 
         final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
             DBParameter.createDefault(productionPaths.length);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
-        return new DefaultDBRowOutput(knimeTableSpec, dbTableSpec.getColumns(), rs, productionPaths,
-            dataTypeMappingParameters, startRowIndex);
+        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbTableSpec.getColumns(), rs,
+            productionPaths, dataTypeMappingParameters, startRowIndex);
     }
 
     /**
      * Reads the result from the database.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param rs {@link ResultSet} to loop over
      * @param externalToKnime the configuration that contains the data type mapping rules
      * @param startRowIndex the initial row index
@@ -194,8 +199,8 @@ public class DefaultDBReader implements DBReader {
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from the database
      */
-    protected DBRowOutput readResult(final ExecutionMonitor exec, final ResultSet rs,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime, final long startRowIndex)
+    protected DBRowOutput readResult(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+        final ResultSet rs, final DataTypeMappingConfiguration<SQLType> externalToKnime, final long startRowIndex)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
 
@@ -208,13 +213,13 @@ public class DefaultDBReader implements DBReader {
             DBParameter.createDefault(productionPaths.length);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
-        return new DefaultDBRowOutput(knimeTableSpec, dbColSpec, rs, productionPaths, dataTypeMappingParameters,
-            startRowIndex);
+        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbColSpec, rs, productionPaths,
+            dataTypeMappingParameters, startRowIndex);
     }
 
     @Override
-    public OutputConfig createOutputConfig(final ExecutionMonitor exec, final InputConfig inputConfig,
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+    public OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+        final InputConfig inputConfig, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
@@ -236,7 +241,7 @@ public class DefaultDBReader implements DBReader {
                 final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
                 DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
                 outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
-                return new OutputConfig(query, outputDataSpec, dbColumns, productionPaths);
+                return new OutputConfig(fileStoreFactory, query, outputDataSpec, dbColumns, productionPaths);
             }
         }
     }
@@ -313,8 +318,9 @@ public class DefaultDBReader implements DBReader {
                         exec.checkCanceled();
 
                         try (DBRowOutput inputRowResult =
-                            new DefaultDBRowOutput(outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(), rs,
-                                productionPaths, outputDataTypeMappingParameters, startRowIndex)) {
+                            new DefaultDBRowOutput(outputConfig.getFileStoreFactory(),
+                                outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(),
+                                rs, productionPaths, outputDataTypeMappingParameters, startRowIndex)) {
                             startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
                                 DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
                         } catch (IOException e) {

@@ -46,6 +46,8 @@
 package org.knime.database.functional;
 
 import static org.knime.database.TestResources.DB_WRITER_NO_CAT_CSV_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
@@ -117,8 +119,6 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             final DBColumn userIdColumn = new DBColumn("userid", getIntegerFor(session), false);
             final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
@@ -130,7 +130,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                         new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
                 .build();
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
-            structureManipulator.createTable(executionMonitor, tableParameters);
+            structureManipulator.createTable(EXECUTION_MONITOR, tableParameters);
 
             final ExecuteParameters executeParameters =
                 makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
@@ -143,11 +143,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
             // when
-            dbWriter.insert(executionMonitor, table, insertParameters);
+            dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);
 
             // then
             final Map<Integer, List<String>> readedData =
-                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
+                readData(session, createSelectColumnsQuery(session.getDialect()));
             // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
@@ -182,9 +182,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            createTableAndInsertData(session, executionMonitor, table);
+            createTableAndInsertData(session, table);
 
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "update.csv");
@@ -195,11 +194,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                 new String[]{"username"}, new String[]{"userid"}, createKnimeToExternalMapping());
 
             // when
-            dbWriter.update(executionMonitor, table, updateParameters);
+            dbWriter.update(EXECUTION_MONITOR, table, updateParameters);
 
             // then
             final Map<Integer, List<String>> readedData =
-                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
+                readData(session, createSelectColumnsQuery(session.getDialect()));
             // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
@@ -228,8 +227,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private void createTableAndInsertData(final CloseableDBSession session, final ExecutionMonitor executionMonitor,
-        final DefaultDBTable table)
+    private void createTableAndInsertData(final CloseableDBSession session, final DefaultDBTable table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException, ExecutionException {
         final DBColumn userIdColumn = new DBColumn("userid", getIntegerFor(session), false);
         final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
@@ -242,7 +240,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                         new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
                 .build();
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
-        structureManipulator.createTable(executionMonitor, tableParameters);
+        structureManipulator.createTable(EXECUTION_MONITOR, tableParameters);
 
         final ExecuteParameters executeParameters =
             makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "insertDuplicateErrors.csv");
@@ -253,7 +251,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             new String[]{"userid", "username"}, createKnimeToExternalMapping());
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
-        dbWriter.insert(executionMonitor, table, insertParameters);
+        dbWriter.insert(EXECUTION_MONITOR, table, insertParameters);
     }
 
     @Test
@@ -262,10 +260,10 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            createTableAndInsertData(session, executionMonitor, table);
+            createTableAndInsertData(session, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "delete.csv");
@@ -276,11 +274,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                 new String[]{"username", "userid"}, createKnimeToExternalMapping());
 
             // when
-            dbWriter.delete(executionMonitor, table, deleteParameters);
+            dbWriter.delete(exec, table, deleteParameters);
 
             // then
             final Map<Integer, List<String>> readedData =
-                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
+                readData(session, createSelectColumnsQuery(session.getDialect()));
             // FIXME (AP-10101): The double parsing is only necessary with the new mapping framework.
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
@@ -299,10 +297,10 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+            final ExecutionMonitor exec = new ExecutionMonitor();
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
-            createTableAndInsertData(session, executionMonitor, table);
+            createTableAndInsertData(session, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
             final ExecuteParameters executeParameters = makeDataFromCSVFile(DB_WRITER_NO_CAT_CSV_PATH + "merge.csv");
@@ -312,11 +310,11 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                 new String[]{"username"}, new String[]{"userid"}, createKnimeToExternalMapping());
 
             // when
-            dbWriter.merge(executionMonitor, table, mergeParameters);
+            dbWriter.merge(exec, table, mergeParameters);
 
             // then
             final Map<Integer, List<String>> readedData =
-                readData(session, executionMonitor, createSelectColumnsQuery(session.getDialect()));
+                readData(session, createSelectColumnsQuery(session.getDialect()));
 
             final List<Integer> userIdColumnData =
                 readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
@@ -329,15 +327,14 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private Map<Integer, List<String>> readData(final DBSession session, final ExecutionMonitor executionMonitor,
-        final String sqlSelectStmt)
+    private Map<Integer, List<String>> readData(final DBSession session, final String sqlSelectStmt)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
         final SQLQuery sqlQuery = new SQLQuery(sqlSelectStmt);
 
-        final DBDataObject dbDataOBject = session.getAgent(DBMetadataReader.class).getDBDataObject(executionMonitor,
+        final DBDataObject dbDataOBject = session.getAgent(DBMetadataReader.class).getDBDataObject(EXECUTION_MONITOR,
             sqlQuery, createExternalToKnimeMapping());
 
         final int columnCount = dbDataOBject.getDBTableSpec().getColumnCount();
@@ -357,7 +354,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return readDataMap;
         };
 
-        return dbReader.read(function, executionMonitor, sqlQuery, createExternalToKnimeMapping());
+        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, function, sqlQuery, createExternalToKnimeMapping());
     }
 
     private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {

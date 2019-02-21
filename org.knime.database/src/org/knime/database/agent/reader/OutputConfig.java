@@ -48,7 +48,9 @@ package org.knime.database.agent.reader;
 import java.util.Objects;
 
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.container.CellFactory;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.database.SQLQuery;
 import org.knime.database.model.DBColumn;
 
@@ -67,20 +69,31 @@ public class OutputConfig {
 
     private final ProductionPath[] m_productionPaths;
 
+    private final FileStoreFactory m_fileStoreFactory;
+
     /**
-     * Constructs an oputput data configuration.
-     *
+     * Constructs an output data configuration.
+     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param query the {@link SQLQuery} object
      * @param outputDataSpec the input data specification
      * @param dbColumns the array of database columns
      * @param productionPaths the production paths for the results obtained from the database
      */
-    public OutputConfig(final SQLQuery query, final DataTableSpec outputDataSpec, final DBColumn[] dbColumns,
-        final ProductionPath[] productionPaths) {
+    public OutputConfig(final FileStoreFactory fileStoreFactory, final SQLQuery query,
+        final DataTableSpec outputDataSpec, final DBColumn[] dbColumns, final ProductionPath[] productionPaths) {
+        m_fileStoreFactory = fileStoreFactory;
         m_query = Objects.requireNonNull(query, "query");
         m_outputDataSpec = Objects.requireNonNull(outputDataSpec, "outputDataSpec");
         m_dbColumns = Objects.requireNonNull(dbColumns, "dbColumns");
         m_productionPaths = Objects.requireNonNull(productionPaths, "productionPaths");
+    }
+
+    /**
+     * Returns the fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @return the fileStoreFactory
+     */
+    public FileStoreFactory getFileStoreFactory() {
+        return m_fileStoreFactory;
     }
 
     /**

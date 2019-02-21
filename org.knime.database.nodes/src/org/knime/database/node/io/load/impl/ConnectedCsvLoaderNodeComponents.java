@@ -44,69 +44,51 @@
  */
 package org.knime.database.node.io.load.impl;
 
-import static java.util.Objects.requireNonNull;
+import static org.knime.database.node.io.load.impl.ConnectedCsvLoaderNodeSettings.SETTINGS_KEY_TARGET_FOLDER;
 
 import java.nio.charset.Charset;
 import java.util.List;
 
+import org.knime.base.filehandling.remote.dialog.DialogComponentRemoteFileChooser;
+import org.knime.base.filehandling.remote.dialog.RemoteFileChooser;
 import org.knime.base.filehandling.remote.dialog.RemoteFileChooserPanel;
-import org.knime.base.filehandling.remote.files.ConnectionMonitor;
+import org.knime.core.node.defaultnodesettings.SettingsModelString;
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.database.node.io.load.DBLoaderNode.DialogDelegate;
 
 /**
- * Node dialog components and corresponding node model settings for {@link ConnectedCsvLoaderNode}.
+ * Node dialog components and corresponding settings for {@link ConnectedCsvLoaderNode}.
  *
  * @author Noemi Balassa
  */
 public class ConnectedCsvLoaderNodeComponents extends UnconnectedCsvLoaderNodeComponents {
 
-    /**
-     * The key for the target folder path string in the node dialog and model settings.
-     */
-    public static final String SETTINGS_KEY_TARGET_FOLDER = "targetFolder";
+    private final DialogComponentRemoteFileChooser m_targetFolderComponent;
 
-    private ConnectionMonitor<?> m_connectionMonitor;
-
-    private String m_targetFolder;
-
-    private RemoteFileChooserPanel m_targetFolderComponent;
+    private final SettingsModelString m_targetFolderModel;
 
     /**
      * Constructs a {@link ConnectedCsvLoaderNodeComponents} object.
      *
-     * @param createComponents the indicator of whether to create dialog components for the model settings.
+     * @param dialogDelegate the delegate of the node dialog to create components for.
      */
-    public ConnectedCsvLoaderNodeComponents(final boolean createComponents) {
-        super(createComponents);
+    public ConnectedCsvLoaderNodeComponents(final DialogDelegate dialogDelegate) {
+        super(dialogDelegate);
+        m_targetFolderModel = createTargetFolderModel();
+        m_targetFolderComponent = createTargetFolderComponent(m_targetFolderModel);
     }
 
     /**
      * Constructs a {@link ConnectedCsvLoaderNodeComponents} object.
      *
-     * @param createComponents the indicator of whether to create dialog components for the model settings.
+     * @param dialogDelegate the delegate of the node dialog to create components for.
      * @param charsets the allowed character set options.
-     * @throws IllegalArgumentException if {@code charsets} is {@linkplain List#isEmpty() empty}.
      * @throws NullPointerException if {@code charsets} or any of its elements is {@code null}.
      */
-    public ConnectedCsvLoaderNodeComponents(final boolean createComponents, final List<Charset> charsets) {
-        super(createComponents, charsets);
-    }
-
-    /**
-     * Gets the monitor of open file connections.
-     *
-     * @return a {@link ConnectionMonitor} object.
-     */
-    public ConnectionMonitor<?> getConnectionMonitor() {
-        return m_connectionMonitor;
-    }
-
-    /**
-     * Gets the target folder for copying/uploading the file.
-     *
-     * @return a folder path string.
-     */
-    public String getTargetFolder() {
-        return m_targetFolder;
+    public ConnectedCsvLoaderNodeComponents(final DialogDelegate dialogDelegate, final List<Charset> charsets) {
+        super(dialogDelegate, charsets);
+        m_targetFolderModel = createTargetFolderModel();
+        m_targetFolderComponent = createTargetFolderComponent(m_targetFolderModel);
     }
 
     /**
@@ -114,36 +96,39 @@ public class ConnectedCsvLoaderNodeComponents extends UnconnectedCsvLoaderNodeCo
      *
      * @return a {@link RemoteFileChooserPanel} object.
      */
-    public RemoteFileChooserPanel getTargetFolderComponent() {
+    public DialogComponentRemoteFileChooser getTargetFolderComponent() {
         return m_targetFolderComponent;
     }
 
     /**
-     * Sets the monitor of open file connections.
+     * Gets the settings model of the target folder for copying/uploading the file.
      *
-     * @param connectionMonitor a {@link ConnectionMonitor} object.
+     * @return a {@linkplain SettingsModelString} object that contains a folder path string.
      */
-    public void setConnectionMonitor(final ConnectionMonitor<?> connectionMonitor) {
-        m_connectionMonitor = connectionMonitor;
+    public SettingsModelString getTargetFolderModel() {
+        return m_targetFolderModel;
     }
 
     /**
-     * Sets the target folder for copying/uploading the file.
+     * Creates the target folder component.
      *
-     * @param targetFolder a folder path string.
+     * @param targetFolderModel the already created target folder settings model.
+     * @return a {@link DialogComponentRemoteFileChooser} object.
      */
-    public void setTargetFolder(final String targetFolder) {
-        m_targetFolder = targetFolder;
+    protected DialogComponentRemoteFileChooser
+        createTargetFolderComponent(final SettingsModelString targetFolderModel) {
+        return new DialogComponentRemoteFileChooser(targetFolderModel, "Target folder", false, 2, "targetHistory",
+            RemoteFileChooser.SELECT_DIR, getDialogDelegate().getDialog()
+                .createFlowVariableModel(SETTINGS_KEY_TARGET_FOLDER, FlowVariable.Type.STRING));
     }
 
     /**
-     * Sets the non-standard target folder chooser dialog component.
+     * Creates the target folder settings model.
      *
-     * @param targetFolderComponent a {@link RemoteFileChooserPanel} object.
-     * @throws NullPointerException if {@code targetFolderComponent} is {@code null}.
+     * @return a {@link SettingsModelString} object.
      */
-    public void setTargetFolderComponent(final RemoteFileChooserPanel targetFolderComponent) {
-        m_targetFolderComponent = requireNonNull(targetFolderComponent);
+    protected SettingsModelString createTargetFolderModel() {
+        return new SettingsModelString(SETTINGS_KEY_TARGET_FOLDER, "");
     }
 
 }

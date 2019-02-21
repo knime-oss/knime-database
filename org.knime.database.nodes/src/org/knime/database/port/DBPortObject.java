@@ -90,14 +90,14 @@ public interface DBPortObject {
     /**
      * Gets the configuration that contains the KNIME to external data type mapping rules.
      *
-     * @return the {@link DataTypeMappingConfiguration} object to set.
+     * @return a {@link DataTypeMappingConfiguration} object.
      */
     DataTypeMappingConfigurationData getKnimeToExternalTypeMapping();
 
     /**
      * Gets the configuration that contains the external to KNIME data type mapping rules.
      *
-     * @return the {@link DataTypeMappingConfiguration} object to set.
+     * @return a {@link DataTypeMappingConfiguration} object.
      */
     DataTypeMappingConfigurationData getExternalToKnimeTypeMapping();
 

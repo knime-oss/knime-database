@@ -56,6 +56,7 @@ import java.util.List;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -64,6 +65,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBType;
 import org.knime.database.SettingsModelDBType;
 import org.knime.database.node.io.load.DBLoaderNode.DialogBuilder;
+import org.knime.database.node.io.load.DBLoaderNode.DialogDelegate;
 import org.knime.database.session.DBSession;
 
 /**
@@ -144,15 +146,22 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
         final DBType dbType = session.getDBType();
         final SettingsModelDBType dbTypeModel = m_dbTypeModel;
         dbTypeModel.loadSettingsForDialog(settings, specs);
-        // The value of m_dbTypeModel can be inspected to confirm the settings, but it cannot be used in
-        // the condition, because it does not reflect the UI last shown to the user without saving (OK/Apply).
-        if (!dbType.equals(m_dbType)) {
+        // The value of m_dbTypeModel cannot be used in the condition, because it
+        // does not reflect the UI last shown to the user without saving (OK/Apply).
+        boolean compatibleSettings = dbType.equals(m_dbType);
+        if (compatibleSettings) {
+            m_implementation.validateInputPortsForDialog(specs);
+        } else {
             final DBLoaderNode<?, ?> implementation = DBLoaderNodeRegistry.getInstance().getImplementation(dbType);
             if (implementation == null) {
                 throw new NotConfigurableException(
                     "Data loading is not supported for the current database type: " + dbType.getName());
             }
             implementation.validateInputPortsForDialog(specs);
+            // We have to test early.
+            // When we update the UI, (flow variable) listeners save and load the settings,
+            // which results in dbTypeModel's value being updated to the current database type.
+            compatibleSettings = dbType.equals(dbTypeModel.getDbType());
             updateImplementation(implementation);
             m_dbType = dbType;
             callBuildDialog(new DialogBuilder(this));
@@ -160,10 +169,10 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
             if (!tabTitles.isEmpty()) {
                 setSelected(tabTitles.get(0));
             }
-        } else {
-            m_implementation.validateInputPortsForDialog(specs);
         }
-        callLoadSettingsFrom(settings, specs);
+        // Load the original settings only if they were for the current database type.
+        // Otherwise load empty settings to update the components' stored port object specifications.
+        callLoadSettingsFrom(compatibleSettings ? settings : new NodeSettings("empty"), specs);
     }
 
     /**
@@ -207,7 +216,7 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
     private <T> void updateImplementation(final DBLoaderNode<T, ?> implementation) {
         removeAllCustomTabs();
         m_implementation = implementation;
-        final T customComponents = implementation.createCustomDialogComponents();
+        final T customComponents = implementation.createCustomDialogComponents(new DialogDelegate(this));
         m_customComponents = customComponents;
         final List<DialogComponent> dialogComponents = m_dialogComponents;
         dialogComponents.clear();

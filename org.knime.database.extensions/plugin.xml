@@ -417,7 +417,7 @@
 
    <!-- Loader node implementations -->
    <extension point="org.knime.database.nodes.LoaderNode">
-      <LoaderNode dbTypes="mysql" class="org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNode"/>
+      <LoaderNode dbTypes="mysql" class="org.knime.database.extension.mysql.node.io.load.MySQLLoaderNode"/>
       <LoaderNode dbTypes="postgres" class="org.knime.database.node.io.load.impl.ConnectedCsvLoaderNode"/>
    </extension>
 </plugin>

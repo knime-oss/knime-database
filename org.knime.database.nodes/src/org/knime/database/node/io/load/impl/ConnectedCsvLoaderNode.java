@@ -44,12 +44,20 @@
  */
 package org.knime.database.node.io.load.impl;
 
+import static java.nio.file.Files.delete;
 import static java.util.Arrays.asList;
-import static org.knime.database.node.io.load.impl.ConnectedCsvLoaderNodeComponents.SETTINGS_KEY_TARGET_FOLDER;
+import static org.knime.base.filehandling.NodeUtils.encodePath;
+import static org.knime.base.filehandling.NodeUtils.resetGBC;
+import static org.knime.base.filehandling.remote.files.RemoteFileFactory.createRemoteFile;
+import static org.knime.core.util.FileUtil.createTempFile;
+import static org.knime.database.util.CsvFiles.writeCsv;
+import static org.knime.database.util.RemoteFiles.copyLocalFile;
+import static org.knime.database.util.RemoteFiles.resolveFileName;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.net.URI;
+import java.nio.file.Path;
 import java.util.List;
 
 import javax.swing.Box;
@@ -58,27 +66,27 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.base.filehandling.NodeUtils;
 import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformation;
-import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformationPortObjectSpec;
-import org.knime.base.filehandling.remote.dialog.RemoteFileChooser;
-import org.knime.base.filehandling.remote.dialog.RemoteFileChooserPanel;
 import org.knime.base.filehandling.remote.files.ConnectionMonitor;
-import org.knime.base.filehandling.remote.files.RemoteFileFactory;
+import org.knime.base.filehandling.remote.files.RemoteFile;
+import org.knime.base.node.io.csvwriter.FileWriterSettings;
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.workflow.FlowVariable;
-import org.knime.database.agent.loader.DBLoadTableRemoteDirectoryParameters;
+import org.knime.database.agent.loader.DBLoadTableFileParameters;
+import org.knime.database.agent.loader.DBLoader;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Minimal implementation of the loader node that loads data into a single table through a CSV file and uses a file
@@ -87,7 +95,7 @@ import org.knime.database.port.DBDataPortObjectSpec;
  * @author Noemi Balassa
  */
 public class ConnectedCsvLoaderNode
-    extends ConnectedLoaderNode<ConnectedCsvLoaderNodeComponents, ConnectedCsvLoaderNodeComponents> {
+    extends ConnectedLoaderNode<ConnectedCsvLoaderNodeComponents, ConnectedCsvLoaderNodeSettings> {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ConnectedCsvLoaderNode.class);
 
     private static Box createBox(final boolean horizontal) {
@@ -124,7 +132,7 @@ public class ConnectedCsvLoaderNode
         // Targer folder
         final JPanel fileChooserPanel = new PreferredHeightPanel(new GridBagLayout());
         final GridBagConstraints constraints = new GridBagConstraints();
-        NodeUtils.resetGBC(constraints);
+        resetGBC(constraints);
         constraints.anchor = GridBagConstraints.WEST;
         constraints.fill = GridBagConstraints.NONE;
         constraints.gridwidth = 1;
@@ -135,13 +143,8 @@ public class ConnectedCsvLoaderNode
         constraints.fill = GridBagConstraints.HORIZONTAL;
         constraints.gridx = 1;
         constraints.weightx = 1;
-        final RemoteFileChooserPanel remoteFileChooserPanel = new RemoteFileChooserPanel(fileChooserPanel,
-            "Target folder", false, "targetHistory", RemoteFileChooser.SELECT_DIR,
-            builder.getDialog().createFlowVariableModel("targetFolder", FlowVariable.Type.STRING), null);
-        customComponents.setTargetFolderComponent(remoteFileChooserPanel);
-        fileChooserPanel.add(remoteFileChooserPanel.getPanel(), constraints);
+        fileChooserPanel.add(customComponents.getTargetFolderComponent().getComponentPanel(), constraints);
         optionsBox.add(fileChooserPanel);
-        // Filler
         builder.addTab(Integer.MAX_VALUE, "Options", optionsPanel, true);
         // Advanced
         final JPanel advancedPanel = createPanel();
@@ -153,109 +156,87 @@ public class ConnectedCsvLoaderNode
 
     @Override
     protected DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
-        final List<SettingsModel> settingsModels, final ConnectedCsvLoaderNodeComponents customSettings)
+        final List<SettingsModel> settingsModels, final ConnectedCsvLoaderNodeSettings customSettings)
         throws InvalidSettingsException {
-        if (StringUtils.isBlank(customSettings.getTargetFolder())) {
+        if (StringUtils.isBlank(customSettings.getTargetFolderModel().getStringValue())) {
             throw new InvalidSettingsException("The target folder is missing.");
         }
         return null;
     }
 
     @Override
-    protected Object createAgentParameters(final ExecutionParameters<ConnectedCsvLoaderNodeComponents> parameters)
-        throws Exception {
-        final ConnectedCsvLoaderNodeComponents customSettings = parameters.getCustomSettings();
-        String targetFolder = customSettings.getTargetFolder();
-        if (!targetFolder.endsWith("/")) {
-            targetFolder += '/';
-        }
-        final ConnectionInformation connectionInformation =
-            parameters.getConnectionInformationPortObject().getConnectionInformation();
-        final URI targetFolderUri = new URI(connectionInformation.toURI() + NodeUtils.encodePath(targetFolder));
-        LOGGER.debugWithFormat("Target folder URI: \"%s\"", targetFolderUri);
-        return new DBLoadTableRemoteDirectoryParameters<>(
-            customSettings.getTableNameModel().toDBTable(), false, RemoteFileFactory.createRemoteFile(targetFolderUri,
-                connectionInformation, customSettings.getConnectionMonitor()),
-            customSettings.getFileFormatModel().getFileWriterSettings());
+    protected ConnectedCsvLoaderNodeComponents createCustomDialogComponents(final DialogDelegate dialogDelegate) {
+        return new ConnectedCsvLoaderNodeComponents(dialogDelegate);
     }
 
     @Override
-    protected ConnectedCsvLoaderNodeComponents createCustomDialogComponents() {
-        return new ConnectedCsvLoaderNodeComponents(true);
-    }
-
-    @Override
-    protected ConnectedCsvLoaderNodeComponents createCustomModelSettings() {
-        return new ConnectedCsvLoaderNodeComponents(false);
+    protected ConnectedCsvLoaderNodeSettings createCustomModelSettings(final ModelDelegate modelDelegate) {
+        return new ConnectedCsvLoaderNodeSettings(modelDelegate);
     }
 
     @Override
     protected List<DialogComponent> createDialogComponents(final ConnectedCsvLoaderNodeComponents customComponents) {
-        return asList(customComponents.getTableNameComponent(), customComponents.getFileFormatComponent());
+        return asList(customComponents.getTargetFolderComponent(), customComponents.getTableNameComponent(),
+            customComponents.getFileFormatComponent());
     }
 
     @Override
-    protected List<SettingsModel> createSettingsModels(final ConnectedCsvLoaderNodeComponents customSettings) {
-        return asList(customSettings.getTableNameModel(), customSettings.getFileFormatModel());
+    protected List<SettingsModel> createSettingsModels(final ConnectedCsvLoaderNodeSettings customSettings) {
+        return asList(customSettings.getTargetFolderModel(), customSettings.getTableNameModel(),
+            customSettings.getFileFormatModel());
     }
 
     @Override
-    protected DBTable getOutputTable(final ExecutionParameters<ConnectedCsvLoaderNodeComponents> parameters) {
-        return parameters.getCustomSettings().getTableNameModel().toDBTable();
-    }
-
-    @Override
-    protected DBDataPortObject load(final ExecutionParameters<ConnectedCsvLoaderNodeComponents> parameters)
+    protected DBDataPortObject load(final ExecutionParameters<ConnectedCsvLoaderNodeSettings> parameters)
         throws Exception {
-        final ConnectedCsvLoaderNodeComponents customSettings = parameters.getCustomSettings();
-        final ConnectionMonitor<?> connectionMonitor = new ConnectionMonitor<>();
-        customSettings.setConnectionMonitor(connectionMonitor);
+        final DBSessionPortObject sessionPortObject = parameters.getSessionPortObject();
+        final DBSession session = sessionPortObject.getDBSession();
+        final ExecutionContext executionContext = parameters.getExecutionContext();
+        final ConnectedCsvLoaderNodeSettings customSettings = parameters.getCustomSettings();
+        final DBTable table = parameters.getCustomSettings().getTableNameModel().toDBTable();
+        // Create and write to the temporary file
+        final Path temporaryFile = createTempFile("knime2postgresql", ".csv").toPath();
         try {
-            return super.load(parameters);
+            final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
+            writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
+            // Upload the file
+            final ConnectionMonitor<?> connectionMonitor = new ConnectionMonitor<>();
+            try {
+                String targetFolder = customSettings.getTargetFolderModel().getStringValue();
+                if (!targetFolder.endsWith("/")) {
+                    targetFolder += '/';
+                }
+                final ConnectionInformation connectionInformation =
+                    parameters.getConnectionInformationPortObject().getConnectionInformation();
+                final RemoteFile<?> targetDirectory =
+                    createRemoteFile(new URI(connectionInformation.toURI() + encodePath(targetFolder)),
+                        connectionInformation, connectionMonitor);
+                LOGGER.debugWithFormat("Target folder URI: \"%s\"", targetDirectory.getURI());
+                final RemoteFile<?> targetFile = resolveFileName(targetDirectory, temporaryFile);
+                try {
+                    LOGGER.debugWithFormat("Target file URI: \"%s\"", targetFile.getURI());
+                    copyLocalFile(temporaryFile, targetFile, executionContext);
+                    LOGGER.debug("The content has been copied to the target file.");
+                    // Load the data
+                    session.getAgent(DBLoader.class).load(executionContext,
+                        new DBLoadTableFileParameters<>(targetFile.getFullName(), table, fileWriterSettings));
+                } finally {
+                    if (targetFile.exists() && !targetFile.delete()) {
+                        customSettings.getModelDelegate().setWarning("The target file could not be deleted.");
+                    }
+                }
+            } finally {
+                connectionMonitor.closeAll();
+            }
         } finally {
-            connectionMonitor.closeAll();
-            customSettings.setConnectionMonitor(null);
+            delete(temporaryFile);
         }
-    }
-
-    @Override
-    protected void loadDialogSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs,
-        final List<DialogComponent> dialogComponents, final ConnectedCsvLoaderNodeComponents customComponents)
-        throws NotConfigurableException {
-        final ConnectionInformation connectionInformation =
-            ((ConnectionInformationPortObjectSpec)specs[2]).getConnectionInformation();
-        final RemoteFileChooserPanel targetFolderComponent = customComponents.getTargetFolderComponent();
-        targetFolderComponent.setConnectionInformation(connectionInformation);
-        super.loadDialogSettingsFrom(settings, specs, dialogComponents, customComponents);
-        final String targetFolder = settings.getString(SETTINGS_KEY_TARGET_FOLDER, "");
-        customComponents.setTargetFolder(targetFolder);
-        targetFolderComponent.setSelection(targetFolder);
-    }
-
-    @Override
-    protected void loadValidatedModelSettingsFrom(final NodeSettingsRO settings,
-        final List<SettingsModel> settingsModels, final ConnectedCsvLoaderNodeComponents customSettings)
-        throws InvalidSettingsException {
-        super.loadValidatedModelSettingsFrom(settings, settingsModels, customSettings);
-        customSettings.setTargetFolder(settings.getString(SETTINGS_KEY_TARGET_FOLDER));
-    }
-
-    @Override
-    protected void saveDialogSettingsTo(final NodeSettingsWO settings, final List<DialogComponent> dialogComponents,
-        final ConnectedCsvLoaderNodeComponents customComponents) throws InvalidSettingsException {
-        final String targetFolder = customComponents.getTargetFolderComponent().getSelection();
-        if (StringUtils.isBlank(targetFolder)) {
-            throw new InvalidSettingsException("The target folder is required.");
-        }
-        super.saveDialogSettingsTo(settings, dialogComponents, customComponents);
-        customComponents.setTargetFolder(targetFolder);
-        settings.addString(SETTINGS_KEY_TARGET_FOLDER, targetFolder);
-    }
-
-    @Override
-    protected void saveModelSettingsTo(final NodeSettingsWO settings, final List<SettingsModel> settingsModels,
-        final ConnectedCsvLoaderNodeComponents customSettings) {
-        super.saveModelSettingsTo(settings, settingsModels, customSettings);
-        settings.addString(SETTINGS_KEY_TARGET_FOLDER, customSettings.getTargetFolder());
+        // Output
+        return new DBDataPortObject(sessionPortObject,
+            session.getAgent(DBMetadataReader.class).getDBDataObject(executionContext, table.getSchemaName(),
+                table.getName(),
+                sessionPortObject.getExternalToKnimeTypeMapping().resolve(
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
     }
 }

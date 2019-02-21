@@ -44,18 +44,31 @@
  */
 package org.knime.database.node.io.load.impl;
 
+import static java.nio.file.Files.delete;
 import static java.util.Arrays.asList;
+import static org.knime.core.util.FileUtil.createTempFile;
+import static org.knime.database.util.CsvFiles.writeCsv;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
+import org.knime.base.node.io.csvwriter.FileWriterSettings;
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
-import org.knime.database.agent.loader.DBLoadTableParameters;
+import org.knime.database.agent.loader.DBLoadTableFileParameters;
+import org.knime.database.agent.loader.DBLoader;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.model.DBTable;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Minimal implementation of the loader node that loads data into a single table through a CSV file and does not use a
@@ -64,7 +77,7 @@ import org.knime.database.model.DBTable;
  * @author Noemi Balassa
  */
 public class UnconnectedCsvLoaderNode
-    extends UnconnectedLoaderNode<UnconnectedCsvLoaderNodeComponents, UnconnectedCsvLoaderNodeComponents> {
+    extends UnconnectedLoaderNode<UnconnectedCsvLoaderNodeComponents, UnconnectedCsvLoaderNodeSettings> {
     private static Box createBox(final boolean horizontal) {
         final Box box;
         if (horizontal) {
@@ -99,21 +112,13 @@ public class UnconnectedCsvLoaderNode
     }
 
     @Override
-    protected DBLoadTableParameters<?>
-        createAgentParameters(final ExecutionParameters<UnconnectedCsvLoaderNodeComponents> parameters) {
-        final UnconnectedCsvLoaderNodeComponents customSettings = parameters.getCustomSettings();
-        return new DBLoadTableParameters<>(customSettings.getTableNameModel().toDBTable(), false,
-            customSettings.getFileFormatModel().getFileWriterSettings());
+    protected UnconnectedCsvLoaderNodeComponents createCustomDialogComponents(final DialogDelegate dialogDelegate) {
+        return new UnconnectedCsvLoaderNodeComponents(dialogDelegate);
     }
 
     @Override
-    protected UnconnectedCsvLoaderNodeComponents createCustomDialogComponents() {
-        return new UnconnectedCsvLoaderNodeComponents(true);
-    }
-
-    @Override
-    protected UnconnectedCsvLoaderNodeComponents createCustomModelSettings() {
-        return new UnconnectedCsvLoaderNodeComponents(false);
+    protected UnconnectedCsvLoaderNodeSettings createCustomModelSettings(final ModelDelegate modelDelegate) {
+        return new UnconnectedCsvLoaderNodeSettings(modelDelegate);
     }
 
     @Override
@@ -122,12 +127,35 @@ public class UnconnectedCsvLoaderNode
     }
 
     @Override
-    protected List<SettingsModel> createSettingsModels(final UnconnectedCsvLoaderNodeComponents customSettings) {
+    protected List<SettingsModel> createSettingsModels(final UnconnectedCsvLoaderNodeSettings customSettings) {
         return asList(customSettings.getTableNameModel(), customSettings.getFileFormatModel());
     }
 
     @Override
-    protected DBTable getOutputTable(final ExecutionParameters<UnconnectedCsvLoaderNodeComponents> parameters) {
-        return parameters.getCustomSettings().getTableNameModel().toDBTable();
+    protected DBDataPortObject load(final ExecutionParameters<UnconnectedCsvLoaderNodeSettings> parameters)
+        throws Exception {
+        final DBSessionPortObject sessionPortObject = parameters.getSessionPortObject();
+        final DBSession session = sessionPortObject.getDBSession();
+        final ExecutionContext executionContext = parameters.getExecutionContext();
+        final UnconnectedCsvLoaderNodeSettings customSettings = parameters.getCustomSettings();
+        final DBTable table = parameters.getCustomSettings().getTableNameModel().toDBTable();
+        // Create and write to the temporary file
+        final Path temporaryFile = createTempFile("knime2mysql", ".csv").toPath();
+        try {
+            final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
+            writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
+            // Load the data
+            session.getAgent(DBLoader.class).load(executionContext,
+                new DBLoadTableFileParameters<>(temporaryFile.toString(), table, fileWriterSettings));
+        } finally {
+            delete(temporaryFile);
+        }
+        // Output
+        return new DBDataPortObject(sessionPortObject,
+            session.getAgent(DBMetadataReader.class).getDBDataObject(executionContext, table.getSchemaName(),
+                table.getName(),
+                sessionPortObject.getExternalToKnimeTypeMapping().resolve(
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
     }
 }

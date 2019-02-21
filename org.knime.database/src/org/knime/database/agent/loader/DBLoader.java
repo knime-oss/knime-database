@@ -49,8 +49,6 @@ import java.sql.SQLException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.streamable.DataTableRowInput;
-import org.knime.core.node.streamable.RowInput;
 
 /**
  * Interface that declares methods for loading data into a database, often from or through a file.
@@ -60,18 +58,16 @@ import org.knime.core.node.streamable.RowInput;
 public interface DBLoader {
 
     /**
-     * Loads data into a database table.
+     * Loads data into the database.
      *
      * @param executionMonitor the {@link ExecutionMonitor} for propagating progress information and detecting
      *            cancellation.
-     * @param rowInput the streamable data to insert into the database. May be a {@link DataTableRowInput} if the data
-     *            source is a complete table.
      * @param parameters customizable parameters required for controlling the operation.
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws Exception if any other error occurs.
      * @throws IOException if an I/O error occurs.
      * @throws SQLException if a database error occurs.
      */
-    void load(ExecutionMonitor executionMonitor, RowInput rowInput, Object parameters) throws Exception;
+    void load(ExecutionMonitor executionMonitor, Object parameters) throws Exception;
 
 }

@@ -48,10 +48,11 @@ import static java.util.Objects.requireNonNull;
 
 import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.model.DBTable;
 
 /**
- * The parameters of a data loading operation into a database table.
+ * The parameters of a data loading operation from a file into a database table.
  * <p>
  * The {@linkplain #getAdditionalSettings() additional settings property} allows simple incorporation of already
  * existing configuration objects without the need of defining subclasses each time.
@@ -61,24 +62,27 @@ import org.knime.database.model.DBTable;
  *            {@link Void} if not used.
  * @author Noemi Balassa
  */
-public class DBLoadTableParameters<S> {
+public class DBLoadTableFileParameters<S> {
 
     private final Optional<S> m_additionalSettings;
 
+    private final String m_filePath;
+
     private final DBTable m_table;
 
-    private final boolean m_truncate;
-
     /**
-     * Constructs a {@link DBLoadTableParameters} object.
+     * Constructs a {@link DBLoadTableFileParameters} object.
      *
+     * @param filePath the path string of the file to load data from.
      * @param table the table to insert data into.
-     * @param truncate whether to truncate the table before loading the data.
      * @param additionalSettings the object containing additional settings. Optional.
      */
-    public DBLoadTableParameters(final DBTable table, final boolean truncate, final S additionalSettings) {
+    public DBLoadTableFileParameters(final String filePath, final DBTable table, final S additionalSettings) {
+        if (StringUtils.isBlank(requireNonNull(filePath, "filePath"))) {
+            throw new IllegalArgumentException("filePath must not be blank.");
+        }
+        m_filePath = filePath;
         m_table = requireNonNull(table, "table");
-        m_truncate = truncate;
         m_additionalSettings = Optional.ofNullable(additionalSettings);
     }
 
@@ -92,21 +96,21 @@ public class DBLoadTableParameters<S> {
     }
 
     /**
+     * Gets the path string of the file to load data from.
+     *
+     * @return a non-blank {@link String}.
+     */
+    public String getFilePath() {
+        return m_filePath;
+    }
+
+    /**
      * Gets the table to insert data into.
      *
      * @return a {@link DBTable} object.
      */
     public DBTable getTable() {
         return m_table;
-    }
-
-    /**
-     * Gets whether to truncate the table before loading the data or to append to the existing rows.
-     *
-     * @return {@code true} iff the table is to be truncated before loading the data.
-     */
-    public boolean getTruncate() {
-        return m_truncate;
     }
 
 }

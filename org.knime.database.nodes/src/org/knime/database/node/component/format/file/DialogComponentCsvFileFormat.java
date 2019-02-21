@@ -84,7 +84,8 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
 
     private final JTextField m_columnSeparator = new JTextField(null, 3);
 
-    private final JComboBox<FileWriterSettings.LineEnding> m_lineEnding;
+    private final JComboBox<FileWriterSettings.LineEnding> m_lineEnding =
+        new JComboBox<>(FileWriterSettings.LineEnding.values());
 
     private final JTextField m_missingValue = new JTextField(null, 10);
 
@@ -105,7 +106,6 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
     public DialogComponentCsvFileFormat(final SettingsModelCsvFileFormat model) {
         super(model);
         m_charset = new JComboBox<>(STANDARD_CHARSETS);
-        m_lineEnding = new JComboBox<>(FileWriterSettings.LineEnding.values());
         initialize();
     }
 
@@ -130,29 +130,12 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
             }
         }
         m_charset = new JComboBox<>(charsetArray);
-        m_lineEnding = new JComboBox<>(FileWriterSettings.LineEnding.values());
         initialize();
     }
 
     @Override
     public void setToolTipText(final String text) {
         getComponentPanel().setToolTipText(text);
-    }
-
-    @Override
-    protected void updateComponent() {
-        final FileWriterSettings settings = ((SettingsModelCsvFileFormat)getModel()).getFileWriterSettings();
-        final String charsetName = settings.getCharacterEncoding();
-        m_charset.setSelectedItem(StringUtils.isBlank(charsetName) ? UTF_8 : Charset.forName(charsetName));
-        m_columnSeparator.setText(escapeString(settings.getColSeparator()));
-        m_lineEnding.setSelectedItem(settings.getLineEndingMode());
-        m_quote.setText(settings.getQuoteBegin());
-        m_quoteReplacement.setText(settings.getQuoteReplacement());
-    }
-
-    @Override
-    protected void validateSettingsBeforeSave() throws InvalidSettingsException {
-        updateModel();
     }
 
     @Override
@@ -167,6 +150,25 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
         m_missingValue.setEnabled(enabled);
         m_quote.setEnabled(enabled);
         m_quoteReplacement.setEnabled(enabled);
+    }
+
+    @Override
+    protected void updateComponent() {
+        final SettingsModelCsvFileFormat model = (SettingsModelCsvFileFormat)getModel();
+        final FileWriterSettings settings = model.getFileWriterSettings();
+        final String charsetName = settings.getCharacterEncoding();
+        m_charset.setSelectedItem(StringUtils.isBlank(charsetName) ? UTF_8 : Charset.forName(charsetName));
+        m_columnSeparator.setText(escapeString(settings.getColSeparator()));
+        m_lineEnding.setSelectedItem(settings.getLineEndingMode());
+        m_missingValue.setText(settings.getMissValuePattern());
+        m_quote.setText(settings.getQuoteBegin());
+        m_quoteReplacement.setText(settings.getQuoteReplacement());
+        setEnabledComponents(model.isEnabled());
+    }
+
+    @Override
+    protected void validateSettingsBeforeSave() throws InvalidSettingsException {
+        updateModel();
     }
 
     private void arrangeComponents(final JPanel panel) {
@@ -225,8 +227,6 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
     private void initialize() {
         // Layout
         final JPanel formPanel = new JPanel(new SpringLayout());
-        final SpringLayout layout = new SpringLayout();
-        formPanel.setLayout(layout);
         formPanel.add(new JLabel("Column separator:"));
         formPanel.add(m_columnSeparator);
         formPanel.add(new JLabel("Missing value pattern:"));
@@ -241,6 +241,7 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
         formPanel.add(m_charset);
         arrangeComponents(formPanel);
         getComponentPanel().add(formPanel);
+        updateComponent();
     }
 
     private void updateModel() {

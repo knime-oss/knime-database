@@ -77,6 +77,7 @@ import org.knime.database.SettingsModelDBType;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.io.load.DBLoaderNode.ExecutionParameters;
+import org.knime.database.node.io.load.DBLoaderNode.ModelDelegate;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -209,6 +210,15 @@ public class DBLoaderNodeModel extends DBNodeModel {
         callValidateSettings(settings);
     }
 
+    /**
+     * Sets an optional warning message.
+     *
+     * @param message the warning message to set. It may be {@code null}.
+     */
+    void setWarning(final String message) {
+        super.setWarningMessage(message);
+    }
+
     @SuppressWarnings("unchecked")
     private <T> DBDataPortObjectSpec callConfigureModel(final PortObjectSpec[] inSpecs)
         throws InvalidSettingsException {
@@ -255,7 +265,7 @@ public class DBLoaderNodeModel extends DBNodeModel {
 
     private <T> void updateImplementation(final DBLoaderNode<?, T> implementation) {
         m_implementation = implementation;
-        final T customSettings = implementation.createCustomModelSettings();
+        final T customSettings = implementation.createCustomModelSettings(new ModelDelegate(this));
         m_customSettings = customSettings;
         final List<SettingsModel> settingsModels = m_settingsModels;
         settingsModels.clear();

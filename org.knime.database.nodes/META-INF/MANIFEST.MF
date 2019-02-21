@@ -1,6 +1,6 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: KNIME databases nodes
+Bundle-Name: KNIME database nodes
 Bundle-SymbolicName: org.knime.database.nodes;singleton:=true
 Bundle-Version: 3.8.0.qualifier
 Bundle-ClassPath: knime-db-nodes.jar

@@ -42,44 +42,42 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.agent.loader;
+package org.knime.database.extension.mysql.node.io.load;
 
-import static java.util.Objects.requireNonNull;
-
-import org.knime.base.filehandling.remote.files.RemoteFile;
-import org.knime.database.model.DBTable;
+import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
+import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNode;
+import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeComponents;
+import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeSettings;
 
 /**
- * The parameters of a data loading operation into a database table from, or through a file.
+ * Implementation of the loader node for the MySQL database.
  *
- * @param <F> the type of the parameter describing the file format and/or other additional settings.
  * @author Noemi Balassa
  */
-public class DBLoadTableRemoteDirectoryParameters<F> extends DBLoadTableParameters<F> {
+public class MySQLLoaderNode extends UnconnectedCsvLoaderNode {
+    private static final String DEFAULT_MISSING_VALUE_PATTERN = "\\N";
 
-    private final RemoteFile<?> m_directory;
-
-    /**
-     * Constructs a {@link DBLoadTableRemoteDirectoryParameters} object.
-     *
-     * @param table the table to insert data into.
-     * @param truncate whether to truncate the table before loading the data.
-     * @param directory the directory to store the data file at.
-     * @param additionalSettings the object containing file format and/or additional settings. Optional.
-     */
-    public DBLoadTableRemoteDirectoryParameters(final DBTable table, final boolean truncate,
-        final RemoteFile<?> directory, final F additionalSettings) {
-        super(table, truncate, additionalSettings);
-        m_directory = requireNonNull(directory, "directory");
+    @Override
+    protected UnconnectedCsvLoaderNodeComponents createCustomDialogComponents(final DialogDelegate dialogDelegate) {
+        return new UnconnectedCsvLoaderNodeComponents(dialogDelegate) {
+            @Override
+            protected SettingsModelCsvFileFormat createFileFormatModel() {
+                final SettingsModelCsvFileFormat settingsModel = super.createFileFormatModel();
+                settingsModel.getFileWriterSettings().setMissValuePattern(DEFAULT_MISSING_VALUE_PATTERN);
+                return settingsModel;
+            }
+        };
     }
 
-    /**
-     * Gets the directory to store the data file at.
-     *
-     * @return a {@link RemoteFile} object with all the information about the directory.
-     */
-    public RemoteFile<?> getDirectory() {
-        return m_directory;
+    @Override
+    protected UnconnectedCsvLoaderNodeSettings createCustomModelSettings(final ModelDelegate modelDelegate) {
+        return new UnconnectedCsvLoaderNodeSettings(modelDelegate) {
+            @Override
+            protected SettingsModelCsvFileFormat createFileFormatModel() {
+                final SettingsModelCsvFileFormat settingsModel = super.createFileFormatModel();
+                settingsModel.getFileWriterSettings().setMissValuePattern(DEFAULT_MISSING_VALUE_PATTERN);
+                return settingsModel;
+            }
+        };
     }
-
 }

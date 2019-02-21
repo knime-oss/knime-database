@@ -44,6 +44,8 @@
  */
 package org.knime.database.node.io.load.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.nio.charset.Charset;
 import java.util.List;
 
@@ -51,55 +53,60 @@ import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.format.file.DialogComponentCsvFileFormat;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
+import org.knime.database.node.io.load.DBLoaderNode.DialogDelegate;
 
 /**
- * Node dialog components and corresponding node model settings for {@link UnconnectedCsvLoaderNode}.
+ * Node dialog components and corresponding settings for {@link UnconnectedCsvLoaderNode}.
  *
  * @author Noemi Balassa
  */
 public class UnconnectedCsvLoaderNodeComponents {
 
+    private final DialogDelegate m_dialogDelegate;
+
     private final DialogComponentCsvFileFormat m_fileFormatComponent;
 
-    private final SettingsModelCsvFileFormat m_fileFormatModel = new SettingsModelCsvFileFormat("fileFormat");
+    private final SettingsModelCsvFileFormat m_fileFormatModel;
 
     private final DBTableSelectorDialogComponent m_tableNameComponent;
 
-    private final SettingsModelDBMetadata m_tableNameModel = new SettingsModelDBMetadata("tableName");
+    private final SettingsModelDBMetadata m_tableNameModel;
 
     /**
-     * Constructs a {@link UnconnectedCsvLoaderNodeComponents} object.
+     * Constructs an {@link UnconnectedCsvLoaderNodeComponents} object.
      *
-     * @param createComponents the indicator of whether to create dialog components for the model settings.
+     * @param dialogDelegate the delegate of the node dialog to create components for.
      */
-    public UnconnectedCsvLoaderNodeComponents(final boolean createComponents) {
-        if (createComponents) {
-            m_fileFormatComponent = new DialogComponentCsvFileFormat(m_fileFormatModel);
-            m_tableNameComponent = new DBTableSelectorDialogComponent(m_tableNameModel, 1, false, null,
-                "Select a table", "Database Metadata Browser");
-        } else {
-            m_fileFormatComponent = null;
-            m_tableNameComponent = null;
-        }
+    public UnconnectedCsvLoaderNodeComponents(final DialogDelegate dialogDelegate) {
+        m_dialogDelegate = requireNonNull(dialogDelegate, "dialogDelegate");
+        m_fileFormatModel = createFileFormatModel();
+        m_fileFormatComponent = createFileFormatComponent(m_fileFormatModel);
+        m_tableNameModel = createTableNameModel();
+        m_tableNameComponent = createTableNameComponent(m_tableNameModel);
     }
 
     /**
-     * Constructs a {@link UnconnectedCsvLoaderNodeComponents} object.
+     * Constructs an {@link UnconnectedCsvLoaderNodeComponents} object.
      *
-     * @param createComponents the indicator of whether to create dialog components for the model settings.
+     * @param dialogDelegate the delegate of the node dialog to create components for.
      * @param charsets the allowed character set options.
-     * @throws IllegalArgumentException if {@code charsets} is {@linkplain List#isEmpty() empty}.
      * @throws NullPointerException if {@code charsets} or any of its elements is {@code null}.
      */
-    public UnconnectedCsvLoaderNodeComponents(final boolean createComponents, final List<Charset> charsets) {
-        if (createComponents) {
-            m_fileFormatComponent = new DialogComponentCsvFileFormat(m_fileFormatModel, charsets);
-            m_tableNameComponent = new DBTableSelectorDialogComponent(m_tableNameModel, 1, false, null,
-                "Select a table", "Database Metadata Browser");
-        } else {
-            m_fileFormatComponent = null;
-            m_tableNameComponent = null;
-        }
+    public UnconnectedCsvLoaderNodeComponents(final DialogDelegate dialogDelegate, final List<Charset> charsets) {
+        m_dialogDelegate = requireNonNull(dialogDelegate, "dialogDelegate");
+        m_fileFormatModel = createFileFormatModel();
+        m_fileFormatComponent = createFileFormatComponent(m_fileFormatModel, charsets);
+        m_tableNameModel = createTableNameModel();
+        m_tableNameComponent = createTableNameComponent(m_tableNameModel);
+    }
+
+    /**
+     * Gets the delegate of the node dialog the components have been created for.
+     *
+     * @return a {@link DialogDelegate} object.
+     */
+    public DialogDelegate getDialogDelegate() {
+        return m_dialogDelegate;
     }
 
     /**
@@ -136,6 +143,57 @@ public class UnconnectedCsvLoaderNodeComponents {
      */
     public SettingsModelDBMetadata getTableNameModel() {
         return m_tableNameModel;
+    }
+
+    /**
+     * Creates the file format component.
+     *
+     * @param fileFormatModel the already created file format settings model.
+     * @return a {@link DialogComponentCsvFileFormat} object.
+     */
+    protected DialogComponentCsvFileFormat createFileFormatComponent(final SettingsModelCsvFileFormat fileFormatModel) {
+        return new DialogComponentCsvFileFormat(fileFormatModel);
+    }
+
+    /**
+     * Creates the file format component.
+     *
+     * @param fileFormatModel the already created file format settings model.
+     * @param charsets the allowed character set options.
+     * @return a {@link DialogComponentCsvFileFormat} object.
+     */
+    protected DialogComponentCsvFileFormat createFileFormatComponent(final SettingsModelCsvFileFormat fileFormatModel,
+        final List<Charset> charsets) {
+        return new DialogComponentCsvFileFormat(fileFormatModel, charsets);
+    }
+
+    /**
+     * Creates the file format settings model.
+     *
+     * @return a {@link SettingsModelCsvFileFormat} object.
+     */
+    protected SettingsModelCsvFileFormat createFileFormatModel() {
+        return new SettingsModelCsvFileFormat("fileFormat");
+    }
+
+    /**
+     * Creates the table name component.
+     *
+     * @param tableNameModel the already created table name settings model.
+     * @return a {@link DBTableSelectorDialogComponent} object.
+     */
+    protected DBTableSelectorDialogComponent createTableNameComponent(final SettingsModelDBMetadata tableNameModel) {
+        return new DBTableSelectorDialogComponent(m_tableNameModel, 1, false, null, "Select a table",
+            "Database Metadata Browser");
+    }
+
+    /**
+     * Creates the table name settings model.
+     *
+     * @return a {@link SettingsModelDBMetadata} object.
+     */
+    protected SettingsModelDBMetadata createTableNameModel() {
+        return new SettingsModelDBMetadata("tableName");
     }
 
 }

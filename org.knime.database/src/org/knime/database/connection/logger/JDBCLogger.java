@@ -175,7 +175,7 @@ public class JDBCLogger {
      */
     public void logConnectionOpened(final Loggable loggable, final DBConnectionParameters parameters) {
         final StringBuilder message = new StringBuilder();
-        message.append(loggable.getConnectionID()).append(". Connection opened for URL ");
+        message.append(loggable.getConnectionID()).append(". Get connection from pool for URL ");
         message.append(parameters.getJdbcUrl());
 
         final String userName = parameters.getUser();
@@ -192,7 +192,7 @@ public class JDBCLogger {
      * @param loggable a wrapped connection that was closed.
      */
     public void logConnectionClosed(final Loggable loggable) {
-        m_jdbcLogger.info(loggable.getConnectionID() + ". Connection closed");
+        m_jdbcLogger.info(loggable.getConnectionID() + ". Connection returned to pool");
     }
 
 }

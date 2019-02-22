@@ -186,6 +186,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
     @Override
     public void close() throws Exception {
+        LOGGER.debug("Closing connection pool for session: " + m_sessionInfo);
         m_connectionManager.close();
     }
 

@@ -55,6 +55,8 @@ import org.junit.rules.ExpectedException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeModel;
 import org.knime.database.node.connector.ConnectorMessages;
@@ -73,9 +75,17 @@ public class OracleDBConnectorNodeModelTest extends NodeModelTest<OracleDBConnec
 
     @Test
     public void canCreateNode_andThrowException() throws Throwable {
+
+        final String errorMessage;
+        if (DBDriverRegistry.getInstance().getDrivers(Oracle.DB_TYPE).isEmpty()) {
+            errorMessage = ConnectorMessages.EMPTY_DRIVER_LIST;
+        } else {
+            errorMessage = ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
+        }
+
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(ConnectorMessages.EMPTY_DRIVER_LIST);
+        m_thrown.expectMessage(errorMessage);
 
         // when
         final PortObjectSpec[] configuredPortObjectsSpec = createNodeWithoutInputPorts();

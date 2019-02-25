@@ -74,8 +74,8 @@ import javax.swing.SwingUtilities;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTable;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DirectAccessTable;
 import org.knime.core.data.RowKey;
-import org.knime.core.data.chunk.DataRowChunks;
 import org.knime.core.data.container.DataContainer;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.filestore.FileStoreFactory;
@@ -110,7 +110,7 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDataPortObject extends AbstractDBPortObject implements PortObject, DataRowChunks {
+public class DBDataPortObject extends AbstractDBPortObject implements PortObject, DirectAccessTable {
 
     /**
      * A serializer for {@link DBSessionPortObject}s.
@@ -465,7 +465,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
     }
 
-    /////////// DataRowChunks ///////////
+    /////////// DirectTableAccess ///////////
 
     /**
      * {@inheritDoc}
@@ -479,7 +479,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
      * {@inheritDoc}
      */
     @Override
-    public List<DataRow> getChunk(final long from, final long size) {
+    public List<DataRow> getRows(final long from, final int size, final ExecutionMonitor exec) {
         final DBSession dbSession = getDBSession();
         final SQLQuery limitQuery =
             dbSession.getDialect().dataManipulation().createLimitQueryWithOffset(getData().getQuery(), from, size);
@@ -494,9 +494,17 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                     idx++;
                 }
                 return chunk;
-            }, new ExecutionMonitor(), limitQuery, resolveDataTypeMappingConfiguration());
+            }, exec == null ? new ExecutionMonitor() : exec, limitQuery, resolveDataTypeMappingConfiguration());
         } catch (SQLException | InvalidSettingsException | CanceledExecutionException | IOException e) {
-            throw new IllegalStateException("Problem reading chunk of data rows", e);
+            throw new IllegalStateException("Problem reading data rows from " + from + " to " + (from + size - 1), e);
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public long getRowCount() throws UnknownRowCountException {
+        throw new UnknownRowCountException("No row count for db table available - might be too expensive to calculate");
     }
 }

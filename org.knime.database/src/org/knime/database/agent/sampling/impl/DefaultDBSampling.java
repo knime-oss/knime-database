@@ -231,8 +231,8 @@ public class DefaultDBSampling implements DBSampling {
     private int getTotalCountFromDatabase(final ExecutionMonitor exec, final DBSamplingParameters parameters,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        final SQLQuery countQuery = new SQLQuery(m_dialect.dataManipulation().selectCount().getPart() + " FROM ("
-            + parameters.getQuery() + "\n) " + m_dialect.getTempTableName());
+        final SQLQuery countQuery = new SQLQuery(m_dialect.asTable(m_dialect.dataManipulation().selectCount().getPart()
+            + " FROM (" + parameters.getQuery() + "\n)", m_dialect.getTempTableName()));
 
         final ReaderFunction<Integer> counterFunction =
             rowOutput -> rowOutput.hasNext() ? (int)((DoubleValue)rowOutput.next().getCell(0)).getDoubleValue() : 0;
@@ -356,8 +356,9 @@ public class DefaultDBSampling implements DBSampling {
 
                 final String valueEquation = (className == null) ? " is null" : "='" + className + "'";
 
-                final SQLQuery sql = new SQLQuery(m_dialect.dataManipulation().selectAll() + "FROM (" + query + "\n) "
-                    + tableName + " WHERE " + tableName + "." + delimitedColumn + valueEquation);
+                final SQLQuery sql = new SQLQuery(m_dialect.dataManipulation().selectAll()
+                    + m_dialect.asTable("FROM (" + query + "\n)", tableName)
+                    + " WHERE " + m_dialect.delimit(tableName) + "." + delimitedColumn + valueEquation);
 
                 final SQLQuery limitQuery =
                     parameters.isSeed() ? getRandomQueryWithSeed(sql, valueToLimit, parameters.getSeedNumber())
@@ -380,15 +381,15 @@ public class DefaultDBSampling implements DBSampling {
     }
 
     private int getStratifiedTotalCountFromDatabase(final ExecutionMonitor exec, final SQLQuery query,
-        final String quatedClassName, final String tableName, final ReaderFunction<Integer> classCounterFunction,
+        final String delimitedClassName, final String tableName, final ReaderFunction<Integer> classCounterFunction,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-
-        final StringBuilder builder =
-            new StringBuilder(m_dialect.dataManipulation().selectColumns(tableName + "." + quatedClassName).getPart());
+        final String delimitedTable = m_dialect.delimit(tableName);
+        final StringBuilder builder = new StringBuilder(
+            m_dialect.dataManipulation().selectColumns(delimitedTable + "." + delimitedClassName).getPart());
         builder.append(", " + m_dialect.dataManipulation().getCountFunction().getPart() + "FROM ");
-        builder.append("( " + query + "\n ) " + tableName + " ");
-        builder.append(m_dialect.dataManipulation().groupBy() + tableName + "." + quatedClassName);
+        builder.append(m_dialect.asTable("( " + query + "\n )", tableName) + " ");
+        builder.append(m_dialect.dataManipulation().groupBy() + delimitedTable + "." + delimitedClassName);
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 

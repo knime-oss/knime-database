@@ -61,7 +61,7 @@ import org.knime.database.model.DBSchemaObject;
 
 /**
  * The dialect for Microsoft Access database based on the UCanAcces driver.
- * 
+ *
  * @see <a href="http://ucanaccess.sourceforge.net/site.html#home">UCanAcces</a>
  * @author Gal Rubinstein
  *

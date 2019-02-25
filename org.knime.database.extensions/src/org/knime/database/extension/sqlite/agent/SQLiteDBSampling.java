@@ -70,7 +70,8 @@ public class SQLiteDBSampling extends DefaultDBSampling {
     @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
         final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
+        return new SQLQuery(getDialect().asTable(selectPart.getPart()
+            + " FROM (" + query.getQuery() + "\n)", getTempTableName())
             + " ORDER BY RANDOM() LIMIT " + count);
     }
 

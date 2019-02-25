@@ -246,8 +246,8 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return new SQLCommand[]{new SQLCommand("SELECT * INTO " + createFullName(schemaObject) + " FROM ("
-            + sql.getQuery() + "\n) AS " + getTempTableName())};
+        return new SQLCommand[]{new SQLCommand(asTable("SELECT * INTO " + createFullName(schemaObject) + " FROM ("
+            + sql.getQuery() + "\n)",  getTempTableName()))};
     }
 
     @Override
@@ -270,7 +270,8 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
-        return new SQLQuery("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) " + getTempTableName());
+        return new SQLQuery(asTable("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n)",
+            getTempTableName()));
     }
 
 }

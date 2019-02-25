@@ -79,8 +79,7 @@ public class DefaultDBSorter implements DBSorter {
 
         final StringBuilder queryBuilder =
             new StringBuilder(m_dialect.dataManipulation().selectAll().getPart() + " FROM ");
-        queryBuilder.append("(" + query.getQuery() + "\n)");
-        queryBuilder.append(" " + m_dialect.getTempTableName() + " ");
+        queryBuilder.append(m_dialect.asTable("(" + query.getQuery() + "\n)", m_dialect.getTempTableName()) + " ");
 
         final DBSortItem[] sortItems = IntStream.range(0, columns.length)
             .mapToObj(i -> new DBSortItem(columns[i], sortOrders[i])).toArray(DBSortItem[]::new);

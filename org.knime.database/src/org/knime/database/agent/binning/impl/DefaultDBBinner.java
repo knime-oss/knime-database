@@ -180,7 +180,8 @@ public class DefaultDBBinner implements DBBinner {
             final String delimitedAppendColumn = m_dialect.delimit(append);
 
             if (isFromNegativeInfinityToInfinity(boundaries)) {
-                selectQuery.append("'" + naming.get(0) + "' " + m_dialect.delimit(append) + " FROM (" + query + "\n) T"
+                selectQuery.append("'" + naming.get(0) + "' " + m_dialect.delimit(append)
+                    + m_dialect.asTable(" FROM (" + query + "\n)", "T")
                     + " WHERE " + delimitedSelectedColumn + "= " + delimitedSelectedColumn);
                 return new SQLQuery(selectQuery.toString());
             }
@@ -191,7 +192,8 @@ public class DefaultDBBinner implements DBBinner {
                 final StringBuilder wherePart = new StringBuilder();
 
                 wherePart
-                    .append("'" + naming.get(i) + "' " + delimitedAppendColumn + " FROM (" + query + "\n) T WHERE ");
+                    .append("'" + naming.get(i) + "' " + delimitedAppendColumn
+                        + m_dialect.asTable(" FROM (" + query + "\n)",  "T") + " WHERE ");
 
                 if (isFromNegativeInfinity(boundaries.get(i))) {
                     wherePart.append(delimitedSelectedColumn + rightBorder + boundaries.get(i).getSecond());
@@ -212,11 +214,11 @@ public class DefaultDBBinner implements DBBinner {
         return new SQLQuery(resultQuery.toString());
     }
 
-    private static void appendNullValueHandling(final StringBuilder resultQuery, final StringBuilder selectQuery,
+    private void appendNullValueHandling(final StringBuilder resultQuery, final StringBuilder selectQuery,
         final SQLQuery query, final String delimitedSelectedColumn, final String delimitedAppendColumn) {
         resultQuery.append(selectQuery);
-        resultQuery.append("NULL ").append(delimitedAppendColumn).append(" FROM (").append(query).append("\n) T WHERE ")
-            .append(delimitedSelectedColumn).append(" IS NULL ");
+        resultQuery.append("NULL ").append(delimitedAppendColumn).append(" FROM (").append(query)
+            .append(getDialect().asTable("\n)", "T") + " WHERE ").append(delimitedSelectedColumn).append(" IS NULL ");
     }
 
     /**
@@ -334,7 +336,7 @@ public class DefaultDBBinner implements DBBinner {
                 minMaxQuery.append(",");
             }
         }
-        minMaxQuery.append(" FROM (" + query.getQuery() + "\n) T");
+        minMaxQuery.append(getDialect().asTable(" FROM (" + query.getQuery() + "\n)", "T"));
 
         final ReaderFunction<Map<String, Pair<Double, Double>>> readerFunction = rowOutput -> {
 

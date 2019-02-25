@@ -53,7 +53,6 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.DBColumnFilterParameters;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.DBSession;
 
 /**
@@ -77,21 +76,20 @@ public class DefaultDBColumnFilter implements DBColumnFilter {
     @Override
     public SQLQuery createColumnFilteringQuery(final DBColumnFilterParameters columnFilterParameters)
         throws InvalidSettingsException {
-        final DefaultDBTable dbTable = new DefaultDBTable(m_dialect.getTempTableName());
-        final String table = m_dialect.createFullName(dbTable);
-        final String columns = getColumns(dbTable, columnFilterParameters.getFilteredColumn());
+        final String tmpTable = m_dialect.getTempTableName();
+        final String columns = getColumns(tmpTable, columnFilterParameters.getFilteredColumn());
         final StringBuilder sb = new StringBuilder(m_dialect.dataManipulation().selectColumns(columns).getPart())
-            .append("FROM (").append(columnFilterParameters.getSourceQuery()).append(") ").append(table);
+            .append("FROM (").append(m_dialect.asTable(columnFilterParameters.getSourceQuery() + ")", tmpTable));
         return new SQLQuery(sb.toString());
     }
 
-    private String getColumns(final DefaultDBTable dbTable, final List<String> filteredColumnList)
+    private String getColumns(final String table, final List<String> filteredColumnList)
         throws InvalidSettingsException {
         if (filteredColumnList.isEmpty()) {
             throw new InvalidSettingsException("Filtered column list cannot be empty");
         }
-        final String table = m_dialect.createFullName(dbTable);
-        return filteredColumnList.stream().map(c -> String.format("%s.%s", table, m_dialect.delimit(c)))
+        return filteredColumnList.stream().map(c ->
+            String.format("%s.%s", m_dialect.delimit(table), m_dialect.delimit(c)))
             .collect(Collectors.joining(","));
     }
 

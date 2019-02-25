@@ -68,8 +68,8 @@ public class MSSQLServerDBSampling extends DefaultDBSampling {
 
     @Override
     protected SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(
-            "SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) " + getTempTableName() + " ORDER BY NEWID()");
+        return new SQLQuery(getDialect().asTable("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) ",
+            getTempTableName()) + " ORDER BY NEWID()");
     }
 
 }

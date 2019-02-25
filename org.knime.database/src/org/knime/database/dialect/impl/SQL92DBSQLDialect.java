@@ -598,7 +598,7 @@ public class SQL92DBSQLDialect
             }
         }
         final String columnNames = Arrays.stream(columns).map(this::delimit).collect(Collectors.joining(", "));
-        return new SQLQuery("SELECT DISTINCT " + columnNames + " FROM (" + query.getQuery() + "\n) T");
+        return new SQLQuery(asTable("SELECT DISTINCT " + columnNames + " FROM (" + query.getQuery() + "\n)", "T"));
     }
 
     /**
@@ -800,8 +800,8 @@ public class SQL92DBSQLDialect
 
     @Override
     public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(
-            selectAll().getPart() + "FROM (" + query.getQuery() + "\n) " + getTempTableName() + " LIMIT " + count);
+        return new SQLQuery(asTable(selectAll().getPart() + "FROM (" + query.getQuery() + "\n) ",  getTempTableName())
+            + " LIMIT " + count);
     }
 
     /**
@@ -860,8 +860,7 @@ public class SQL92DBSQLDialect
         if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE)) {
             throw new UnsupportedOperationException("The table reference cannot be a derived table.");
         }
-        return new SQLQuery(
-            "SELECT * FROM " + asTable('(' + sql.getQuery() + "\n)", getTempTableName()) + " WHERE 1 = 0");
+        return new SQLQuery(asTable("SELECT * FROM (" + sql.getQuery() + "\n)", getTempTableName()) + " WHERE 1 = 0");
     }
 
     /**

@@ -80,8 +80,8 @@ public class DefaultDBColumnRename implements DBColumnRename {
 
         final String columns = getColumns(originalColumnNames, columnRenames);
 
-        return new SQLQuery(m_dialect.dataManipulation().selectColumns(columns).getPart() + " FROM (" + query.getQuery()
-            + ") " + m_dialect.getTempTableName());
+        return new SQLQuery(m_dialect.asTable(m_dialect.dataManipulation().selectColumns(columns).getPart()
+            + " FROM (" + query.getQuery() + ")", m_dialect.getTempTableName()));
     }
 
     private String getColumns(final String[] originalColumnNames, final Map<String, String> columnRenames) {

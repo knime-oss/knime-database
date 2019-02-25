@@ -151,7 +151,7 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
         }
 
         selectQuery.append(caseQuery);
-        selectQuery.append(" FROM (" + query + "\n) T");
+        selectQuery.append(getDialect().asTable(" FROM (" + query + "\n)", "T"));
         return new SQLQuery(selectQuery.toString());
     }
 

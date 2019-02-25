@@ -91,8 +91,8 @@ public class DefaultDBRowFilter implements DBRowFilter {
         final OperatorRegistry<DBOperatorFunction> operationRegistry) throws InvalidSettingsException {
 
         final StringBuilder queryBuilder = new StringBuilder(m_dialect.dataManipulation().selectAll().getPart());
-        queryBuilder.append("FROM ( " + query.getQuery() + " ) " + m_dialect.getTempTableName() + " \n");
-        queryBuilder.append("WHERE");
+        queryBuilder.append(m_dialect.asTable("FROM ( " + query.getQuery() + " )", m_dialect.getTempTableName()));
+        queryBuilder.append("\nWHERE");
 
         consumeNode(conditionTree, queryBuilder, operationRegistry);
 

@@ -69,15 +69,18 @@ public class MySQLDBSampling extends DefaultDBSampling {
 
     @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
-            + " ORDER BY RAND() LIMIT " + count);
+        return getQuery(query, count, "");
     }
 
     @Override
     public SQLQuery getRandomQueryWithSeed(final SQLQuery query, final long count, final long seed) {
+        return getQuery(query, count, Long.toString(seed));
+    }
+
+    private SQLQuery getQuery(final SQLQuery query, final long count, final String seed) {
         final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
+        return new SQLQuery(getDialect().asTable(selectPart.getPart()
+            + " FROM (" + query.getQuery() + "\n)", getTempTableName())
             + " ORDER BY RAND(" + seed + ") LIMIT " + count);
     }
 

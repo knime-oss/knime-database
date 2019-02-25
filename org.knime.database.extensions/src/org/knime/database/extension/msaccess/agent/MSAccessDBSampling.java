@@ -91,8 +91,9 @@ public class MSAccessDBSampling extends DefaultDBSampling {
 
     private SQLQuery createRandomSeedQuery(final SQLQuery query, final long count, final long seed) {
         final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
-        + " ORDER BY RND(" + seed + ") LIMIT " + count);
+        return new SQLQuery(getDialect().asTable(selectPart.getPart()
+            + " FROM (" + query.getQuery() + "\n)", getTempTableName())
+            + " ORDER BY RND(" + seed + ") LIMIT " + count);
     }
 
 }

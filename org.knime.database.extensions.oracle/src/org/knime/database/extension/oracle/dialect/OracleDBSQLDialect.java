@@ -230,7 +230,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
         return new SQLCommand[]{
-            new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + "\n)")};
+            new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + ")")};
     }
 
     @Override
@@ -268,7 +268,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
     @Override
     public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
         final SQLPart selectPart = dataManipulation().selectAll();
-        return new SQLQuery(selectPart.getPart() + " FROM (" + query.getQuery() + "\n) " + getTempTableName()
+        return new SQLQuery(asTable(selectPart.getPart() + " FROM (" + query.getQuery() + ")", getTempTableName())
             + " WHERE rownum <= " + count);
     }
 }

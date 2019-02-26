@@ -48,6 +48,7 @@ import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.unmodifiableMap;
+import static java.util.Objects.requireNonNull;
 import static org.knime.base.node.io.csvwriter.FileWriterSettings.escapeString;
 import static org.knime.database.util.CsvFiles.getCharsetFrom;
 import static org.knime.database.util.CsvFiles.getLineSeparatorFrom;
@@ -57,7 +58,6 @@ import java.sql.Connection;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
@@ -102,7 +102,7 @@ public class MySQLDBLoader implements DBLoader {
      * @param session the session to create the agent for.
      */
     public MySQLDBLoader(final DBSession session) {
-        m_session = Objects.requireNonNull(session, "session");
+        m_session = requireNonNull(session, "session");
     }
 
     @Override

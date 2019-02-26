@@ -146,10 +146,13 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
         final DBType dbType = session.getDBType();
         final SettingsModelDBType dbTypeModel = m_dbTypeModel;
         dbTypeModel.loadSettingsForDialog(settings, specs);
+        // We have to test early.
+        // When we update the UI, (flow variable) listeners save and load the settings,
+        // which results in dbTypeModel's value being updated to the current database type.
+        final boolean compatibleSettings = dbType.equals(dbTypeModel.getDbType());
         // The value of m_dbTypeModel cannot be used in the condition, because it
         // does not reflect the UI last shown to the user without saving (OK/Apply).
-        boolean compatibleSettings = dbType.equals(m_dbType);
-        if (compatibleSettings) {
+        if (dbType.equals(m_dbType)) {
             m_implementation.validateInputPortsForDialog(specs);
         } else {
             final DBLoaderNode<?, ?> implementation = DBLoaderNodeRegistry.getInstance().getImplementation(dbType);
@@ -158,10 +161,6 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
                     "Data loading is not supported for the current database type: " + dbType.getName());
             }
             implementation.validateInputPortsForDialog(specs);
-            // We have to test early.
-            // When we update the UI, (flow variable) listeners save and load the settings,
-            // which results in dbTypeModel's value being updated to the current database type.
-            compatibleSettings = dbType.equals(dbTypeModel.getDbType());
             updateImplementation(implementation);
             m_dbType = dbType;
             callBuildDialog(new DialogBuilder(this));

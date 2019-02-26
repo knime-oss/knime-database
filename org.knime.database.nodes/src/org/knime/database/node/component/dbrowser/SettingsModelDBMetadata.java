@@ -192,7 +192,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         final Config config = settings.getConfig(m_configName);
         final String table = config.getString(TABLE, m_table);
-        if (StringUtils.isEmpty(table)) {
+        if (StringUtils.isBlank(table)) {
             throw new InvalidSettingsException(MSG_NO_TABLE_NAME);
         }
     }

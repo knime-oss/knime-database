@@ -195,13 +195,13 @@ public class ConnectedCsvLoaderNode
         final ConnectedCsvLoaderNodeSettings customSettings = parameters.getCustomSettings();
         final DBTable table = parameters.getCustomSettings().getTableNameModel().toDBTable();
         // Create and write to the temporary file
-        final Path temporaryFile = createTempFile("knime2postgresql", ".csv").toPath();
-        try {
+        final Path temporaryFile = createTempFile("knime2db", ".csv").toPath();
+        try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {
             final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
             writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
             // Upload the file
             final ConnectionMonitor<?> connectionMonitor = new ConnectionMonitor<>();
-            try {
+            try (AutoCloseable connectionMonitorCloser = () -> connectionMonitor.closeAll()) {
                 String targetFolder = customSettings.getTargetFolderModel().getStringValue();
                 if (!targetFolder.endsWith("/")) {
                     targetFolder += '/';
@@ -213,23 +213,19 @@ public class ConnectedCsvLoaderNode
                         connectionInformation, connectionMonitor);
                 LOGGER.debugWithFormat("Target folder URI: \"%s\"", targetDirectory.getURI());
                 final RemoteFile<?> targetFile = resolveFileName(targetDirectory, temporaryFile);
-                try {
+                try (AutoCloseable targetFileDeleter = () -> {
+                    if (targetFile.exists() && !targetFile.delete()) {
+                        customSettings.getModelDelegate().setWarning("The target file could not be deleted.");
+                    }
+                }) {
                     LOGGER.debugWithFormat("Target file URI: \"%s\"", targetFile.getURI());
                     copyLocalFile(temporaryFile, targetFile, executionContext);
                     LOGGER.debug("The content has been copied to the target file.");
                     // Load the data
                     session.getAgent(DBLoader.class).load(executionContext,
                         new DBLoadTableFileParameters<>(targetFile.getFullName(), table, fileWriterSettings));
-                } finally {
-                    if (targetFile.exists() && !targetFile.delete()) {
-                        customSettings.getModelDelegate().setWarning("The target file could not be deleted.");
-                    }
                 }
-            } finally {
-                connectionMonitor.closeAll();
             }
-        } finally {
-            delete(temporaryFile);
         }
         // Output
         return new DBDataPortObject(sessionPortObject,

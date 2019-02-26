@@ -140,15 +140,13 @@ public class UnconnectedCsvLoaderNode
         final UnconnectedCsvLoaderNodeSettings customSettings = parameters.getCustomSettings();
         final DBTable table = parameters.getCustomSettings().getTableNameModel().toDBTable();
         // Create and write to the temporary file
-        final Path temporaryFile = createTempFile("knime2mysql", ".csv").toPath();
-        try {
+        final Path temporaryFile = createTempFile("knime2db", ".csv").toPath();
+        try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {
             final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
             writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
             // Load the data
             session.getAgent(DBLoader.class).load(executionContext,
                 new DBLoadTableFileParameters<>(temporaryFile.toString(), table, fileWriterSettings));
-        } finally {
-            delete(temporaryFile);
         }
         // Output
         return new DBDataPortObject(sessionPortObject,

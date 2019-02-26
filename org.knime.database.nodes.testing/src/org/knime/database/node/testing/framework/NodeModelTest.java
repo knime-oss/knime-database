@@ -139,7 +139,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
      * @return {@link PortObjectSpec}
      * @throws Throwable
      */
-    protected PortObjectSpec[] connectToInPorts(final PortObjectSpec[] portSpecs) throws Throwable {
+    protected PortObjectSpec[] connectToInPorts(final PortObjectSpec... portSpecs) throws Throwable {
         return m_nodeModelInvoker.configureModel(portSpecs);
     }
 
@@ -173,7 +173,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
      * @throws Throwable
      */
     protected PortObjectSpec[] closeConfigureDialog(final NodeSettingsRO settings,
-        final PortObjectSpec[] portObjectSpecs) throws Throwable {
+        final PortObjectSpec... portObjectSpecs) throws Throwable {
         validateConfigureDialog(settings);
         m_nodeModelInvoker.resetModel();
         m_nodeModelInvoker.loadSettingsFrom(settings);
@@ -185,7 +185,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
      * @return {@link PortObject}
      * @throws Throwable
      */
-    protected PortObject[] executeNode(final PortObject[] portObjects) throws Throwable {
+    protected PortObject[] executeNode(final PortObject... portObjects) throws Throwable {
         final PortObject[] fixedPortObjects = new PortObject[portObjects.length + 1];
         // Adds NULL as a first element; it is required for the node processing framework.
         System.arraycopy(portObjects, 0, fixedPortObjects, 1, portObjects.length);
@@ -218,7 +218,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
      * @return {@link PortObjectSpec}
      * @throws Throwable
      */
-    protected PortObjectSpec[] resetNode(final PortObjectSpec[] portObjectSpecs) throws Throwable {
+    protected PortObjectSpec[] resetNode(final PortObjectSpec... portObjectSpecs) throws Throwable {
         m_nodeModelInvoker.resetModel();
         return m_nodeModelInvoker.configureModel(portObjectSpecs);
     }

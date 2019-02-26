@@ -49,10 +49,12 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DBUnionFullJoiner;
+import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.h2.agent.H2DBLoader;
 import org.knime.database.extension.h2.agent.H2DBSampling;
 
 /**
@@ -77,6 +79,7 @@ public class H2AgentFactory extends AbstractDBAgentFactory {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new H2DBSampling(parameters.getSession()));
         putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSession()));
+        putCreator(DBLoader.class, parameters -> new H2DBLoader(parameters.getSession()));
     }
 
 }

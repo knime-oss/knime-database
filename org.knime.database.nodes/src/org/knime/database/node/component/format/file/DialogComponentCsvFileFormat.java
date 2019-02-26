@@ -253,11 +253,7 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
         final String quote = m_quote.getText();
         settings.setQuoteBegin(quote);
         settings.setQuoteEnd(quote);
-        settings.setQuoteMode(FileWriterSettings.quoteMode.STRINGS);
         settings.setQuoteReplacement(m_quoteReplacement.getText());
-        settings.setReplaceSeparatorInStrings(false);
-        settings.setWriteColumnHeader(false);
-        settings.setWriteRowID(false);
     }
 
 }

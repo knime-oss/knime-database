@@ -55,16 +55,17 @@ import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeSettings;
  * @author Noemi Balassa
  */
 public class MySQLLoaderNode extends UnconnectedCsvLoaderNode {
-    private static final String DEFAULT_MISSING_VALUE_PATTERN = "\\N";
+    private static SettingsModelCsvFileFormat setDefaults(final SettingsModelCsvFileFormat settingsModel) {
+        settingsModel.getFileWriterSettings().setMissValuePattern("\\N");
+        return settingsModel;
+    }
 
     @Override
     protected UnconnectedCsvLoaderNodeComponents createCustomDialogComponents(final DialogDelegate dialogDelegate) {
         return new UnconnectedCsvLoaderNodeComponents(dialogDelegate) {
             @Override
             protected SettingsModelCsvFileFormat createFileFormatModel() {
-                final SettingsModelCsvFileFormat settingsModel = super.createFileFormatModel();
-                settingsModel.getFileWriterSettings().setMissValuePattern(DEFAULT_MISSING_VALUE_PATTERN);
-                return settingsModel;
+                return setDefaults(super.createFileFormatModel());
             }
         };
     }
@@ -74,9 +75,7 @@ public class MySQLLoaderNode extends UnconnectedCsvLoaderNode {
         return new UnconnectedCsvLoaderNodeSettings(modelDelegate) {
             @Override
             protected SettingsModelCsvFileFormat createFileFormatModel() {
-                final SettingsModelCsvFileFormat settingsModel = super.createFileFormatModel();
-                settingsModel.getFileWriterSettings().setMissValuePattern(DEFAULT_MISSING_VALUE_PATTERN);
-                return settingsModel;
+                return setDefaults(super.createFileFormatModel());
             }
         };
     }

@@ -110,7 +110,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
 
         addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosing(final WindowEvent event) {
+            public void windowClosed(final WindowEvent event) {
                 m_panel.cancelExecutingOperations();
             }
         });

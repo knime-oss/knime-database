@@ -277,10 +277,9 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
 
                     m_sqlEditor.initialize(session, externalToKnimeSupplier);
                     m_toolFrame.setSQLDialect(session.getDialect());
-                    m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
                     m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
+                    m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
                     m_toolFrame.updateDBColumns(dbSpec);
-                    m_toolFrame.updateMetadataBrowserUI();
 
                     m_completionResolver.setDBSession(session);
                     m_completionResolver.refreshCommonCompletions();
@@ -288,8 +287,8 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
                     m_externalToKnimeComponent
                         .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
                 } else {
-                    m_toolFrame.setMetadataReader(null);
                     m_toolFrame.setDataTypeMapping(null);
+                    m_toolFrame.setMetadataReader(null);
                     m_toolFrame.updateDBColumns(null);
 
                     m_completionResolver.setDBSession(null);

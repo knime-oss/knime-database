@@ -252,21 +252,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         m_cellRenderer = new DBMetadataTreeBrowserCellRenderer(m_selectedElementFilter);
 
         m_tree = createTree();
-
-        if (m_metadataReader == null) {
-            metadataNotAvailable();
-            updateFetchTimeInformation();
-        } else {
-            if (m_metadataReader.getMetadata().isPresent()) {
-                m_scrollPane.setViewportView(m_tree);
-                updateTreeFilter(null);
-                updateFetchTimeInformation();
-            } else {
-                m_infoMessage.setBackground(m_tree.getBackground());
-                m_scrollPane.setViewportView(m_infoMessage);
-                refreshMetadata();
-            }
-        }
+        m_infoMessage.setBackground(m_tree.getBackground());
 
         m_refreshButton.addActionListener(e -> refreshMetadata());
         m_refreshButton.setPreferredSize(new Dimension(25, 25));
@@ -275,6 +261,18 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         refreshPanel.add(m_fetchTimeLabel);
         refreshPanel.add(m_refreshButton);
         resetRefreshPanel();
+
+        if (m_metadataReader == null) {
+            metadataNotAvailable();
+            updateFetchTimeInformation();
+        } else {
+            if (m_metadataReader.getMetadata().isPresent()) {
+                updateTreeFilter(null);
+                updateFetchTimeInformation();
+            } else {
+                refreshMetadata();
+            }
+        }
 
         super.setBorder(new EmptyBorder(0, 5, 0, 5));
 
@@ -317,7 +315,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private void metadataNotAvailable() {
         m_refreshButton.setEnabled(false);
-
         m_infoMessage.setText("Metadata is not available.\n\nPlease check the database connection configuration.");
         m_scrollPane.setViewportView(m_infoMessage);
     }

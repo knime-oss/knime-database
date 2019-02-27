@@ -130,6 +130,8 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
      */
     public void setMetadataReader(final DBMetadataReader metadataReader) {
         m_metadataBrowser.setMetadataReader(metadataReader);
+        m_metadataBrowser.updateFetchTimeInformation();
+        m_metadataBrowser.updateTreeFilter(m_searchFilter.getSearchFilter());
     }
 
     /**
@@ -264,16 +266,6 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
                 completion.setIcon(CompletionType.MDB_COLUMN.getIcon());
                 completions.add(completion);
             }
-        }
-    }
-
-    /**
-     * Updates the metadata browser UI.
-     */
-    public void updateMetadataBrowserUI() {
-        if (m_metadataBrowser != null) {
-            m_metadataBrowser.updateFetchTimeInformation();
-            m_metadataBrowser.updateTreeFilter(m_searchFilter.getSearchFilter());
         }
     }
 

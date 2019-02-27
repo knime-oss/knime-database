@@ -209,6 +209,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
         }
         m_externalToKnimeComponent.loadSettingsFrom(settings, specs);
         try {
+            m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
             if (session != null) {
                 m_toolFrame.setSQLDialect(session.getDialect());
                 m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
@@ -220,7 +221,6 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
                 m_completionResolver.setDBSession(null);
                 m_sqlEditor.initialize(null, null);
             }
-            m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
             m_completionResolver.refreshCommonCompletions();
         } catch (final SQLException e) {
             throw new NotConfigurableException(e.getMessage(), e);

@@ -203,17 +203,16 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
                 m_sqlEditor.initialize(session, () -> externalToKnime);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
-                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
                 m_toolFrame.setDataTypeMapping(() -> externalToKnime);
-                m_toolFrame.updateMetadataBrowserUI();
+                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
                 m_toolFrame.updateDBColumns(dbSpec);
 
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
             } else {
                 m_sqlEditor.initialize(null, null);
-                m_toolFrame.setMetadataReader(null);
                 m_toolFrame.setDataTypeMapping(null);
+                m_toolFrame.setMetadataReader(null);
                 m_toolFrame.updateDBColumns(null);
 
                 m_completionResolver.setDBSession(null);

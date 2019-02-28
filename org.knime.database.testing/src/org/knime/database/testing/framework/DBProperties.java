@@ -46,18 +46,30 @@
 package org.knime.database.testing.framework;
 
 import java.io.InputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 
 /**
- * Database properties helper class for an integration testing.
- * 
+ * Database properties helper class for an integration testing. Database properties are evaluated in the following
+ * order:
+ * <ul>
+ * <li>System properties
+ * <li>Environment variables
+ * <li>database.properties file in the src folder
+ * <li>database-default.properties file in the src folder
+ * </ul>
+ *
  * @author Viktor Buria
  */
 public final class DBProperties {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBProperties.class);
 
     /**
      * Enable or disable database from a testing cycle.
@@ -101,7 +113,7 @@ public final class DBProperties {
 
     /**
      * Enables testing of in-memory databases only like H2, SQLite and MS Access(UCanAccess).
-     * 
+     *
      */
     public static final String IN_MEMORY_ONLY = "in_memory_only";
 
@@ -119,6 +131,9 @@ public final class DBProperties {
             defaultProperties.load(defaultInput);
             DB_PROPERTIES = new Properties(defaultProperties);
             DB_PROPERTIES.load(input);
+            final StringWriter buf = new StringWriter();
+            DB_PROPERTIES.list(new PrintWriter(buf));
+            LOGGER.info("Properties: " + buf.toString());
         } catch (final Throwable ignored) {
             throw new IllegalStateException("Could not find property file: " + DEFAULT_PROPERTIES_FILE);
         }
@@ -126,7 +141,7 @@ public final class DBProperties {
 
     /**
      * Finds common database property.
-     * 
+     *
      * @param key a name of the property to find
      * @return the property value
      */
@@ -136,7 +151,7 @@ public final class DBProperties {
 
     /**
      * Finds database property by database type only.
-     * 
+     *
      * @param key a name of the property to find
      * @param type the {@link DBType}
      * @return the property value
@@ -150,7 +165,7 @@ public final class DBProperties {
     /**
      * Finds property by database type, dialect and driver. If could not find than try to find property by database type
      * only.
-     * 
+     *
      * @param key a name of the property to find
      * @param id the {@link Database.ID}
      * @return the property value
@@ -165,6 +180,10 @@ public final class DBProperties {
     private static Optional<String> get(final String key, final String prefix) {
         final String propertyKey = prefix + key;
         final String systemProperty = System.getProperty(propertyKey, System.getenv().get(propertyKey));
+        if (systemProperty != null) {
+            LOGGER.info("System or environment property found for key: " 
+                    + propertyKey + " with value " + systemProperty);
+        }
         return Optional.ofNullable(systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey));
     }
 

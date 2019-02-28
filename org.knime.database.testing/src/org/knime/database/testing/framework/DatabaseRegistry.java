@@ -100,8 +100,9 @@ public final class DatabaseRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseRegistry.class);
 
-    // Register proprietary IBM Db2 driver.
+    // Register proprietary drivers.
     static {
+        LOGGER.info("In memory flag:" + isInMemoryOnly());
         if (!isInMemoryOnly()) {
             final List<DBDriverLocator> driverLocators = new ArrayList<>();
             if (isEnabled(Oracle.DB_TYPE)) {
@@ -123,28 +124,35 @@ public final class DatabaseRegistry {
         try {
 
             if (isEnabled(H2.DB_TYPE)) {
+                LOGGER.info("H2 enabled");
                 databases.add(H2Database.builder(H2DBSQLDialect.ID, H2DriverLocator.DRIVER_ID).build());
             }
             if (isEnabled(SQLite.DB_TYPE)) {
+                LOGGER.info("SQLite enabled");
                 databases.add(SQLiteDatabase.builder(SQLiteDBSQLDialect.ID, SQLiteDriverLocator.DRIVER_ID).build());
             }
             if (isEnabled(MSAccess.DB_TYPE)) {
+                LOGGER.info("Access enabled");
                 databases.add(MSAccessDatabase.builder(MSAccessDBSQLDialect.ID, MSAccessDriverLocator.DRIVER_ID).build());
             }
             if (!isInMemoryOnly()) {
                 if (isEnabled(MySQL.DB_TYPE)) {
+                    LOGGER.info("MySQL enabled");
                     databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID).build());
                     databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID).build());
                 }
                 if (isEnabled(Postgres.DB_TYPE)) {
+                    LOGGER.info("Postgres enabled");
                     databases.add(PostgreSQLDatabase.builder(PostgreSQLDBSQLDialect.ID,
                         PostgresDriverLocator.DRIVER_ID).build());
                 }
                 if (isEnabled(Oracle.DB_TYPE)) {
+                    LOGGER.info("Oracle enabled");
                     databases.add(OracleDatabase.builder(OracleDBSQLDialect.ID,
                         OracleTestDriverLocator.DRIVER_ID).build());
                 }
                 if (isEnabled(MSSQLServer.DB_TYPE)) {
+                    LOGGER.info("MS SQL enabled");
                     databases.add(MSSQLServerDatabase
                         .builder(MSSQLServerDBSQLDialect.ID, MSSQLServerDriverLocator.DRIVER_ID).build());
                     databases.add(MSSQLServerDatabase
@@ -152,6 +160,7 @@ public final class DatabaseRegistry {
                         .withProprietaryDriver().build());
                 }
                 if (isEnabled(Db2.DB_TYPE)) {
+                    LOGGER.info("DB2 enabled");
                     databases.add(DB2Database.builder(Db2DBSQLDialect.ID, DB2DriverLocator.DRIVER_ID).build());
                 }
             }

@@ -60,6 +60,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.JButton;
@@ -480,13 +481,32 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
      */
     @Override
     public List<DataRow> getRows(final long from, final int size, final ExecutionMonitor exec) {
+        if (size < 0 || from + size < 0 || from < 0) {
+            throw new IndexOutOfBoundsException("Length and/or offset can not be negative.");
+        }
         final DBSession dbSession = getDBSession();
-        final SQLQuery limitQuery =
-            dbSession.getDialect().dataManipulation().createLimitQueryWithOffset(getData().getQuery(), from, size);
+        SQLQuery limitQuery;
+        final AtomicBoolean withOffset = new AtomicBoolean();
+        try {
+            limitQuery =
+                dbSession.getDialect().dataManipulation().createLimitQueryWithOffset(getData().getQuery(), from, size);
+            withOffset.set(true);
+        } catch (UnsupportedOperationException e) {
+            limitQuery = dbSession.getDialect().dataManipulation().createLimitQuery(getData().getQuery(), from + size);
+            withOffset.set(false);
+        }
         final DBReader reader = dbSession.getAgent(DBReader.class);
         try {
             List<DataRow> chunk = new ArrayList<>();
             return reader.read(dbRow -> {
+                if (!withOffset.get()) {
+                    //fall-back if a query with offset is not possible
+                    //-> iterate manually till offset
+                    for (int i = 0; i < from; i++) {
+                        assert dbRow.hasNext();
+                        dbRow.next();
+                    }
+                }
                 int idx = 0;
                 while (dbRow.hasNext()) {
                     DataRow fixedRowKeyRow = new DefaultRow(RowKey.createRowKey(from + idx), dbRow.next());

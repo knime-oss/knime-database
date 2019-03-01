@@ -231,7 +231,7 @@ public class H2DBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLQuery createLimitQueryWithOffset(final SQLQuery query, final long offset, final long count) {
-        return new SQLQuery(selectAll().getPart() + "FROM "
-            + asTable('(' + query.getQuery() + "\n)", getTempTableName()) + " LIMIT " + count + " OFFSET " + offset);
+        return new SQLQuery(asTable(selectAll().getPart() + "FROM (" + query.getQuery() + "\n)", getTempTableName())
+            + " LIMIT " + count + " OFFSET " + offset);
     }
 }

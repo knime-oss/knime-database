@@ -58,7 +58,7 @@ import javax.swing.JComboBox;
 import javax.swing.JTextField;
 import javax.swing.border.Border;
 
-import org.knime.core.node.rowfilter.ValidationResult.OperandError;
+import org.knime.base.data.filter.row.dialog.ValidationResult.OperandError;
 
 /**
  * Simple combo box component for database panels.

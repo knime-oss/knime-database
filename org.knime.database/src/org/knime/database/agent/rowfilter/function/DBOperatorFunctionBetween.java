@@ -47,8 +47,8 @@ package org.knime.database.agent.rowfilter.function;
 
 import java.util.Objects;
 
+import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
 import org.knime.core.data.DataType;
-import org.knime.core.node.rowfilter.model.ColumnSpec;
 
 /**
  * <em>BETWEEN</em> functions for the database operator.

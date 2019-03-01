@@ -54,10 +54,10 @@ import java.time.LocalTime;
 
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.knime.base.data.filter.row.dialog.registry.OperatorValue;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.rowfilter.registry.OperatorValue;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;

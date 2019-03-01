@@ -55,15 +55,16 @@ import java.util.concurrent.ExecutionException;
 import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
+import org.knime.base.data.filter.row.dialog.component.DefaultGroupTypes;
+import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
+import org.knime.base.data.filter.row.dialog.model.Condition;
+import org.knime.base.data.filter.row.dialog.model.Group;
+import org.knime.base.data.filter.row.dialog.model.Node;
+import org.knime.base.data.filter.row.dialog.model.Operation;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.rowfilter.model.ColumnSpec;
-import org.knime.core.node.rowfilter.model.Condition;
-import org.knime.core.node.rowfilter.model.Group;
-import org.knime.core.node.rowfilter.model.Node;
-import org.knime.core.node.rowfilter.model.Operation;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
@@ -140,7 +141,7 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
             condition2.setColumnSpec(new ColumnSpec("vendorid", StringCell.TYPE));
             condition2.setOperation(new Operation(DBOperators.EQUAL, new String[]{"SPIKE"}));
 
-            final Group group = new Group(1, DBGroupTypes.OR);
+            final Group group = new Group(1, DefaultGroupTypes.OR);
 
             final Node root = new Node(group);
             root.addChild(new Node(condition1));

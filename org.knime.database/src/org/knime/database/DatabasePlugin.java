@@ -74,17 +74,17 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.apache.commons.io.IOUtils;
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.knime.base.data.filter.row.dialog.OperatorPanel;
+import org.knime.base.data.filter.row.dialog.OperatorValidation;
+import org.knime.base.data.filter.row.dialog.panel.SingleDateTimeFieldPanel;
+import org.knime.base.data.filter.row.dialog.panel.TwoDateTimeFieldsPanel;
+import org.knime.base.data.filter.row.dialog.registry.OperatorValue;
+import org.knime.base.data.filter.row.dialog.validation.SingleDateTimeOperandValidation;
+import org.knime.base.data.filter.row.dialog.validation.TwoDateTimeOperandsValidation;
 import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.rowfilter.OperatorPanel;
-import org.knime.core.node.rowfilter.OperatorValidation;
-import org.knime.core.node.rowfilter.panel.SingleDateTimeFieldPanel;
-import org.knime.core.node.rowfilter.panel.TwoDateTimeFieldsPanel;
-import org.knime.core.node.rowfilter.registry.OperatorValue;
-import org.knime.core.node.rowfilter.validation.SingleOperandValidation;
-import org.knime.core.node.rowfilter.validation.TwoOperandsValidation;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionBetween;
@@ -494,8 +494,8 @@ public class DatabasePlugin extends Plugin {
         // Functions
         final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getDefaultInstance();
 
-        final OperatorValidation oneOperandValidation = new SingleOperandValidation();
-        final OperatorValidation twoOperandsValidation = new TwoOperandsValidation();
+        final OperatorValidation oneOperandValidation = new SingleDateTimeOperandValidation();
+        final OperatorValidation twoOperandsValidation = new TwoDateTimeOperandsValidation();
 
         final Supplier<OperatorPanel> oneFieldPanel = DBSingleFieldPanel::new;
         final Supplier<OperatorPanel> twoFieldsPanel = DBTwoFieldsPanel::new;

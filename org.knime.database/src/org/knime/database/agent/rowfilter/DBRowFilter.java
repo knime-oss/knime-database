@@ -45,10 +45,10 @@
 
 package org.knime.database.agent.rowfilter;
 
+import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
+import org.knime.base.data.filter.row.dialog.model.Node;
+import org.knime.base.data.filter.row.dialog.registry.OperatorRegistry;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.rowfilter.model.ColumnSpec;
-import org.knime.core.node.rowfilter.model.Node;
-import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 

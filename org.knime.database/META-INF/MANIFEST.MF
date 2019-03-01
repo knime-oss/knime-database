@@ -8,13 +8,7 @@ Bundle-ClassPath: knime-db-core.jar,
   lib/tomcatJDBC/tomcat-juli-9.0.2.jar
 Bundle-Activator: org.knime.database.DatabasePlugin
 Bundle-Vendor: KNIME AG
-Export-Package: org.knime.core.node.rowfilter,
-  org.knime.core.node.rowfilter.component,
-  org.knime.core.node.rowfilter.model,
-  org.knime.core.node.rowfilter.panel,
-  org.knime.core.node.rowfilter.registry,
-  org.knime.core.node.rowfilter.validation,
-  org.knime.database,
+Export-Package: org.knime.database,
   org.knime.database.agent,
   org.knime.database.agent.binning,
   org.knime.database.agent.binning.impl,

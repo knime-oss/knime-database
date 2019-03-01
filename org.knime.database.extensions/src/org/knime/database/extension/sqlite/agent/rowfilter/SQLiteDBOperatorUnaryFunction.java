@@ -47,7 +47,7 @@ package org.knime.database.extension.sqlite.agent.rowfilter;
 
 import java.util.Objects;
 
-import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
 import org.knime.database.agent.rowfilter.function.DBOperatorParameters;
 import org.knime.database.agent.rowfilter.function.DBOperatorUnaryFunction;
 

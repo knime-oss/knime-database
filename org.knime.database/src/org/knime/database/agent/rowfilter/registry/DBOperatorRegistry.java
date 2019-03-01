@@ -51,13 +51,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.knime.base.data.filter.row.dialog.DateTimeOperatorRegistry;
+import org.knime.base.data.filter.row.dialog.OperatorPanel;
+import org.knime.base.data.filter.row.dialog.OperatorValidation;
+import org.knime.base.data.filter.row.dialog.model.Operator;
+import org.knime.base.data.filter.row.dialog.registry.AbstractOperatorRegistry;
+import org.knime.base.data.filter.row.dialog.registry.OperatorKey;
+import org.knime.base.data.filter.row.dialog.registry.OperatorRegistry;
 import org.knime.core.data.DataType;
-import org.knime.core.node.rowfilter.OperatorPanel;
-import org.knime.core.node.rowfilter.OperatorValidation;
-import org.knime.core.node.rowfilter.model.Operator;
-import org.knime.core.node.rowfilter.registry.AbstractOperatorRegistry;
-import org.knime.core.node.rowfilter.registry.OperatorKey;
-import org.knime.core.node.rowfilter.registry.OperatorRegistry;
 import org.knime.database.DBType;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 
@@ -66,7 +67,8 @@ import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
  *
  * @author Viktor Buria
  */
-public final class DBOperatorRegistry extends AbstractOperatorRegistry<DBOperatorFunction> {
+public final class DBOperatorRegistry extends AbstractOperatorRegistry<DBOperatorFunction>
+    implements DateTimeOperatorRegistry<DBOperatorFunction> {
 
     private static final Map<DBType, DBOperatorRegistry> REGISTRIES = new HashMap<>();
 

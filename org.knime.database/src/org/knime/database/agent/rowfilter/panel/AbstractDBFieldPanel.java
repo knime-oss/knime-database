@@ -54,7 +54,7 @@ import java.util.function.Consumer;
 
 import javax.swing.JPanel;
 
-import org.knime.core.node.rowfilter.OperatorPanel;
+import org.knime.base.data.filter.row.dialog.OperatorPanel;
 
 /**
  * Abstract database operator panel.

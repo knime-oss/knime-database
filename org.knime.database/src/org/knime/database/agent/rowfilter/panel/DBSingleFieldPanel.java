@@ -51,11 +51,11 @@ import java.util.stream.Collectors;
 
 import javax.swing.JPanel;
 
+import org.knime.base.data.filter.row.dialog.OperatorPanel;
+import org.knime.base.data.filter.row.dialog.OperatorPanelParameters;
+import org.knime.base.data.filter.row.dialog.ValidationResult;
+import org.knime.base.data.filter.row.dialog.ValidationResult.OperandError;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.rowfilter.OperatorPanel;
-import org.knime.core.node.rowfilter.OperatorPanelParameters;
-import org.knime.core.node.rowfilter.ValidationResult;
-import org.knime.core.node.rowfilter.ValidationResult.OperandError;
 import org.knime.database.agent.rowfilter.panel.fetch.FetchPossibleValuesButton;
 
 /**

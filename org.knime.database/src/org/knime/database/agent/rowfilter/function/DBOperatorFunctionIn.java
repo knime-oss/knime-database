@@ -49,7 +49,7 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
 
 /**
  * <em>IN</em> function for the database operator.

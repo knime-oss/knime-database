@@ -47,7 +47,7 @@ package org.knime.database.agent.rowfilter.panel;
 
 import java.sql.SQLType;
 
-import org.knime.core.node.rowfilter.OperatorPanelParameters;
+import org.knime.base.data.filter.row.dialog.OperatorPanelParameters;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.rowfilter.panel.fetch.DBPanelPossibleValuesReader;
 import org.knime.database.session.DBSession;

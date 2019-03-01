@@ -45,7 +45,7 @@
 
 package org.knime.database.agent.rowfilter;
 
-import org.knime.core.node.rowfilter.model.Operator;
+import org.knime.base.data.filter.row.dialog.model.Operator;
 
 /**
  * Defines and registers default set of database operators and panels.

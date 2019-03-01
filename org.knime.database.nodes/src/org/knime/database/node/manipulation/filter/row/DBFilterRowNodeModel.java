@@ -47,20 +47,20 @@ package org.knime.database.node.manipulation.filter.row;
 
 import java.sql.SQLType;
 
+import org.knime.base.data.filter.row.dialog.component.DefaultGroupTypes;
+import org.knime.base.data.filter.row.dialog.component.RowFilterConfig;
+import org.knime.base.data.filter.row.dialog.model.GroupType;
+import org.knime.base.data.filter.row.dialog.model.Node;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.rowfilter.component.RowFilterConfig;
-import org.knime.core.node.rowfilter.model.GroupType;
-import org.knime.core.node.rowfilter.model.Node;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.rowfilter.DBGroupTypes;
 import org.knime.database.agent.rowfilter.DBRowFilter;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.node.DBDataNodeModel;
@@ -88,7 +88,7 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
     /**
      * Available {@link GroupType}s for the database Row Filter.
      */
-    static final GroupType[] GROUP_TYPES = new GroupType[]{DBGroupTypes.AND, DBGroupTypes.OR};
+    static final GroupType[] GROUP_TYPES = new GroupType[]{DefaultGroupTypes.AND, DefaultGroupTypes.OR};
 
     private final RowFilterConfig m_config = new RowFilterConfig(CFG_CONDITIONS, GROUP_TYPES);
 

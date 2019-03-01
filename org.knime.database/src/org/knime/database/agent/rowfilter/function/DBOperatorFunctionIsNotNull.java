@@ -47,7 +47,7 @@ package org.knime.database.agent.rowfilter.function;
 
 import java.util.Objects;
 
-import org.knime.core.node.rowfilter.model.ColumnSpec;
+import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
 
 /**
  * <em>IS NOT NULL</em> function for the database operator.

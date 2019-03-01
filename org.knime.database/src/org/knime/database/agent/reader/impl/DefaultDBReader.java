@@ -129,7 +129,8 @@ public class DefaultDBReader implements DBReader {
      * {@inheritDoc}
      *
      * NOTE: the row index will always start with '0' even if the passed query has an offset (e.g. created with
-     * {@link org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage#createLimitQueryWithOffset(SQLQuery, long, long)}).
+     * {@link org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage
+     * #createLimitQueryWithOffset(SQLQuery, long, long)}).
      */
     @Override
     public <R> R read(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,

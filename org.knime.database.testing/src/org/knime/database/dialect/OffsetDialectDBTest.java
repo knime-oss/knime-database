@@ -48,12 +48,17 @@ package org.knime.database.dialect;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.fail;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
+
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.database.SQLQuery;
+import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -65,24 +70,40 @@ import org.knime.database.testing.framework.util.DataTableBuilder;
 /**
  * Tests the
  * {@link DBSQLDialect.DataManipulationLanguage#createLimitQueryWithOffset(org.knime.database.SQLQuery, long, long)}-method.
- * 
+ *
  * @author Martin Horn, KNIME GmbH, Konstanz, Germany
  */
 public class OffsetDialectDBTest extends AbstractParametrizedDBTest {
 
+    /**
+     * DBs that don't support 'offset'-query, i.e. don't implement
+     * {@link DBSQLDialect.DataManipulationLanguage#createLimitQueryWithOffset(SQLQuery, long, long)}.
+     */
+    private static final List<Class<?>> DB_NO_OFFSET_SUPPORT = Arrays.asList(MSSQLServerDBSQLDialect.class);
+
     @SuppressWarnings("javadoc")
-    public OffsetDialectDBTest(String testsetName, Database<?> database) {
+    public OffsetDialectDBTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
     }
 
     /**
      * Tests the correct functioning of a limited query with an offset.
-     * 
+     *
      * @throws Exception
      */
     @Test
     public void testLimitOffsetQuery() throws Exception {
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+            final DBSQLDialect dialect = session.getDialect();
+            if(DB_NO_OFFSET_SUPPORT.contains(dialect.getClass())) {
+                try {
+                    dialect.dataManipulation().createLimitQueryWithOffset(null, 10, 0);
+                } catch (UnsupportedOperationException e) {
+                    return;
+                }
+                fail("DB " + dialect.getClass().getSimpleName()
+                    + " doesn't support 'offset'-queries but neither throws the expected exception");
+            }
 
             // create table
             final DefaultDBTable table = new DefaultDBTable("EMPLOYEE");
@@ -100,8 +121,6 @@ public class OffsetDialectDBTest extends AbstractParametrizedDBTest {
                 new String[]{"name", "age"});
 
             // actual test
-            final DBSQLDialect dialect = session.getDialect();
-
             final SQLQuery selectQuery =
                 dialect.dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
 

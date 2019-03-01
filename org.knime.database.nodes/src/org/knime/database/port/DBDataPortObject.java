@@ -372,6 +372,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                         container.close();
                         return container.getTable();
                     };
+                    final DataTypeMappingConfigurationData externalToKnime = getExternalToKnimeTypeMapping();
                     try {
                         final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
                         return reader.read(exec, fsf, function, limitQuery, externalToKnime.resolve(
@@ -498,7 +499,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
         final DBReader reader = dbSession.getAgent(DBReader.class);
         try {
             List<DataRow> chunk = new ArrayList<>();
-            return reader.read(dbRow -> {
+            final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+            return reader.read(exec == null ? new ExecutionMonitor() : exec, fsf, dbRow -> {
                 if (!withOffset.get()) {
                     //fall-back if a query with offset is not possible
                     //-> iterate manually till offset
@@ -514,7 +516,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                     idx++;
                 }
                 return chunk;
-            }, exec == null ? new ExecutionMonitor() : exec, limitQuery, resolveDataTypeMappingConfiguration());
+            }, limitQuery, resolveDataTypeMappingConfiguration());
         } catch (SQLException | InvalidSettingsException | CanceledExecutionException | IOException e) {
             throw new IllegalStateException("Problem reading data rows from " + from + " to " + (from + size - 1), e);
         }

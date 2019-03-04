@@ -96,7 +96,7 @@ public class DirectAccessTableTest {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (2, 'Anna')");
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (3, 'Emma')");
 
-        DBDataObject dataObj = DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
+        final DBDataObject dataObj = DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
             .with("USERID", IntCell.TYPE, JDBCType.INTEGER).with("USERNAME", StringCell.TYPE, JDBCType.VARCHAR).build();
         m_dbDataPortObject = new DBDataPortObject(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING_DATA,
             EXTERNAL_TO_KNIME_MAPPING_DATA, dataObj);
@@ -115,7 +115,7 @@ public class DirectAccessTableTest {
 
     @Test
     public void testGetAllRows() {
-        List<DataRow> rows = m_dbDataPortObject.getRows(0, 3, new ExecutionMonitor());
+        final List<DataRow> rows = m_dbDataPortObject.getRows(0, 3, new ExecutionMonitor());
         assertThat("Unexpected number of rows", rows.size(), is(3));
         assertThat("Unexpected row", rows.get(0).getCell(1).toString(), is("John"));
         assertThat("Unexpected row", rows.get(2).getCell(1).toString(), is("Emma"));
@@ -123,41 +123,41 @@ public class DirectAccessTableTest {
 
     @Test
     public void testGetRowsWithOffset() {
-        List<DataRow> rows = m_dbDataPortObject.getRows(1, 2, new ExecutionMonitor());
+        final List<DataRow> rows = m_dbDataPortObject.getRows(1, 2, new ExecutionMonitor());
         assertThat("Unexpected number of rows", rows.size(), is(2));
         assertThat("Unexpected row", rows.get(0).getCell(1).toString(), is("Anna"));
         assertThat("Unexpected row", rows.get(1).getCell(1).toString(), is("Emma"));
 
-        assertThat("Wrong row key", rows.get(0).getKey(), is(RowKey.createRowKey(1l)));
+        assertThat("Wrong row key", rows.get(0).getKey(), is(RowKey.createRowKey(1L)));
     }
 
     @Test
     public void testGetRowsWithExceedingLength() {
-        List<DataRow> rows = m_dbDataPortObject.getRows(1, 3, new ExecutionMonitor());
+        final List<DataRow> rows = m_dbDataPortObject.getRows(1, 3, new ExecutionMonitor());
         assertThat("Unexpected number of rows", rows.size(), is(2));
         assertThat("Unexpected row", rows.get(0).getCell(1).toString(), is("Anna"));
         assertThat("Unexpected row", rows.get(1).getCell(1).toString(), is("Emma"));
 
-        assertThat("Wrong row key", rows.get(0).getKey(), is(RowKey.createRowKey(1l)));
+        assertThat("Wrong row key", rows.get(0).getKey(), is(RowKey.createRowKey(1L)));
     }
 
     @Test
     public void testGetRowsWithTooLargeFromIndex() {
-        List<DataRow> rows = m_dbDataPortObject.getRows(4, 3, new ExecutionMonitor());
+        final List<DataRow> rows = m_dbDataPortObject.getRows(4, 3, new ExecutionMonitor());
         assertThat("Result list expected to be empty", rows.isEmpty(), is(true));
     }
 
     @Test
     public void testGetRowsForDBThatDoesNotSupportOffset() {
-        DBDataPortObject dbDataPortObject = new DBDataPortObject(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING_DATA,
+        final DBDataPortObject dbDataPortObject = new DBDataPortObject(TEST_SESSION_ID, KNIME_TO_EXTERNAL_MAPPING_DATA,
             EXTERNAL_TO_KNIME_MAPPING_DATA, m_dbDataPortObject.getData()) {
 
             @Override
             public DBSession getDBSession() {
-                DBSession session = super.getDBSession();
-                DBSession dbSessionMock = mock(DBSession.class);
-                DBSQLDialect dialectMock = mock(DBSQLDialect.class);
-                DBSQLDialect.DataManipulationLanguage langMock = mock(DBSQLDialect.DataManipulationLanguage.class);
+                final DBSession session = super.getDBSession();
+                final DBSession dbSessionMock = mock(DBSession.class);
+                final DBSQLDialect dialectMock = mock(DBSQLDialect.class);
+                final DBSQLDialect.DataManipulationLanguage langMock = mock(DBSQLDialect.DataManipulationLanguage.class);
                 when(dbSessionMock.getAgent(any())).thenAnswer(a -> session.getAgent(a.getArgument(0)));
                 when(dbSessionMock.getDialect()).thenReturn(dialectMock);
                 when(dialectMock.dataManipulation()).thenReturn(langMock);
@@ -169,12 +169,12 @@ public class DirectAccessTableTest {
                 return dbSessionMock;
             }
         };
-        List<DataRow> rows = dbDataPortObject.getRows(1, 2, new ExecutionMonitor());
+        final List<DataRow> rows = dbDataPortObject.getRows(1, 2, new ExecutionMonitor());
         assertThat("Unexpected number of rows", rows.size(), is(2));
         assertThat("Unexpected row", rows.get(0).getCell(1).toString(), is("Anna"));
         assertThat("Unexpected row", rows.get(1).getCell(1).toString(), is("Emma"));
 
-        assertThat("Wrong row key", rows.get(0).getKey(), is(RowKey.createRowKey(1l)));
+        assertThat("Wrong row key", rows.get(0).getKey(), is(RowKey.createRowKey(1L)));
     }
 
     @Rule

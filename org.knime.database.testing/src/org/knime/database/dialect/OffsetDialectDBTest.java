@@ -1,6 +1,5 @@
 /*
  * ------------------------------------------------------------------------
- *
  *  Copyright by KNIME AG, Zurich, Switzerland
  *  Website: http://www.knime.com; Email: contact@knime.com
  *
@@ -41,8 +40,7 @@
  *  propagated with or for interoperation with KNIME.  The owner of a Node
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
- * ---------------------------------------------------------------------
- *
+ * ------------------------------------------------------------------------
  */
 package org.knime.database.dialect;
 
@@ -95,7 +93,7 @@ public class OffsetDialectDBTest extends AbstractParametrizedDBTest {
     public void testLimitOffsetQuery() throws Exception {
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
             final DBSQLDialect dialect = session.getDialect();
-            if(DB_NO_OFFSET_SUPPORT.contains(dialect.getClass())) {
+            if (DB_NO_OFFSET_SUPPORT.contains(dialect.getClass())) {
                 try {
                     dialect.dataManipulation().createLimitQueryWithOffset(null, 10, 0);
                 } catch (UnsupportedOperationException e) {
@@ -126,8 +124,8 @@ public class OffsetDialectDBTest extends AbstractParametrizedDBTest {
 
             final SQLQuery limitWithOffsetQuery =
                 dialect.dataManipulation().createLimitQueryWithOffset(selectQuery, 1, 1);
-            Object[][] result = getValidator().executeQuery(limitWithOffsetQuery.getQuery(), null, column("name", String.class),
-                column("age", Integer.class));
+            final Object[][] result = getValidator().executeQuery(limitWithOffsetQuery.getQuery(), null,
+                column("name", String.class), column("age", Integer.class));
             assertThat("Unexpected number of row", 1, is(result.length));
             assertThat("Unexpected row", "John", is(result[0][0]));
         }

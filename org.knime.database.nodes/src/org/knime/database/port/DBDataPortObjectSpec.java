@@ -274,9 +274,6 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
         return new DBDataObjectView(getData());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataTableSpec getDataTableSpec() {
         return getData().getKNIMETableSpec();

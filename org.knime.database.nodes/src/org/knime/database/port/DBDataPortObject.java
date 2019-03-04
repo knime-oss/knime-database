@@ -468,18 +468,11 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
     }
 
     /////////// DirectTableAccess ///////////
-
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public DataTableSpec getDataTableSpec() {
         return getData().getKNIMETableSpec();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<DataRow> getRows(final long from, final int size, final ExecutionMonitor exec) {
         if (size < 0 || from + size < 0 || from < 0) {
@@ -498,7 +491,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
         }
         final DBReader reader = dbSession.getAgent(DBReader.class);
         try {
-            List<DataRow> chunk = new ArrayList<>();
+            final List<DataRow> chunk = new ArrayList<>();
             final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
             return reader.read(exec == null ? new ExecutionMonitor() : exec, fsf, dbRow -> {
                 if (!withOffset.get()) {
@@ -511,7 +504,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                 }
                 int idx = 0;
                 while (dbRow.hasNext()) {
-                    DataRow fixedRowKeyRow = new DefaultRow(RowKey.createRowKey(from + idx), dbRow.next());
+                    final DataRow fixedRowKeyRow = new DefaultRow(RowKey.createRowKey(from + idx), dbRow.next());
                     chunk.add(fixedRowKeyRow);
                     idx++;
                 }
@@ -522,9 +515,6 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public long getRowCount() throws UnknownRowCountException {
         throw new UnknownRowCountException("No row count for db table available - might be too expensive to calculate");

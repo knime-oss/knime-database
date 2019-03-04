@@ -174,7 +174,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
     /**
      * Makes sure that the
-     * {@link DBReader#read(org.knime.database.agent.reader.ReaderFunction, ExecutionMonitor, SQLQuery, org.knime.datatype.mapping.DataTypeMappingConfiguration)}-method
+     * {@link DBReader#read(org.knime.database.agent.reader.ReaderFunction, ExecutionMonitor, SQLQuery,
+     * org.knime.datatype.mapping.DataTypeMappingConfiguration)}-method
      * always starts with row id 0 even if the sql-query has an offset.
      *
      * @throws Exception
@@ -194,16 +195,16 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             }
 
             final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users LIMIT 1 OFFSET 1");
-            DataRow result =
+            final DataRow result =
                 session.getAgent(DBReader.class).read(new ExecutionMonitor(), DBTestHelper.FILE_STORE_FACTORY, row -> {
                     assertThat(row.hasNext(), is(true));
-                    DataRow dataRow = row.next();
+                    final DataRow dataRow = row.next();
                     assertThat(row.hasNext(), is(false));
                     return dataRow;
                 }, sqlQuery, createExternalToKnimeMapping());
 
             assertThat("Unexpected row", result.getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "5.0" : "5"));
-            assertThat("Row doesn't start with index 0", result.getKey(), is(RowKey.createRowKey(0l)));
+            assertThat("Row doesn't start with index 0", result.getKey(), is(RowKey.createRowKey(0L)));
         }
     }
 

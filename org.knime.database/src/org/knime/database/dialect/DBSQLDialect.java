@@ -220,7 +220,7 @@ public interface DBSQLDialect {
          * @param offset the number of rows to skip, i.e. starting with row offset+1
          * @param count the count to limit
          * @return the {@link SQLQuery} object with limited count
-         * @throws UnsupportedOperationException if offset > 0 and offset-queries are not supported by the database
+         * @throws UnsupportedOperationException if offset &gt; 0 and offset-queries are not supported by the database
          *             implementation
          */
         SQLQuery createLimitQueryWithOffset(SQLQuery query, long offset, long count)

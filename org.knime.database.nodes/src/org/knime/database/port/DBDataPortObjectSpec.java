@@ -54,7 +54,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.config.Config;
-import org.knime.core.node.port.HasDataTableSpec;
+import org.knime.core.node.port.DataTableSpecProvider;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
@@ -76,7 +76,7 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  *
  * @author Tobias Koetter, KNIME
  */
-public final class DBDataPortObjectSpec extends AbstractDBPortObject implements HasDataTableSpec {
+public final class DBDataPortObjectSpec extends AbstractDBPortObject implements PortObjectSpec, DataTableSpecProvider {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDataPortObjectSpec.class);
 

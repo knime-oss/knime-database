@@ -60,7 +60,7 @@ import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
-import org.knime.database.agent.loader.DBLoadTableFileParameters;
+import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -146,7 +146,7 @@ public class UnconnectedCsvLoaderNode
             writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
             // Load the data
             session.getAgent(DBLoader.class).load(executionContext,
-                new DBLoadTableFileParameters<>(temporaryFile.toString(), table, fileWriterSettings));
+                new DBLoadTableFromFileParameters<>(null, temporaryFile.toString(), table, fileWriterSettings));
         }
         // Output
         return new DBDataPortObject(sessionPortObject,

@@ -44,26 +44,35 @@
  */
 package org.knime.database.extension.postgres.agent;
 
+import static java.lang.invoke.MethodHandles.publicLookup;
+import static java.lang.invoke.MethodType.methodType;
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.unmodifiableMap;
 import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.database.util.CsvFiles.getCharsetFrom;
 
+import java.io.InputStream;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles.Lookup;
 import java.nio.charset.Charset;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.agent.loader.DBLoadTableFileParameters;
+import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
+import org.knime.database.agent.loader.DBLoadTableFromStreamParameters;
+import org.knime.database.agent.loader.DBLoadTableParameters;
 import org.knime.database.agent.loader.DBLoader;
+import org.knime.database.agent.loader.DBLoaderMode;
+import org.knime.database.driver.DBDriver;
 import org.knime.database.session.DBSession;
 
 /**
@@ -84,12 +93,43 @@ public class PostgreSQLDBLoader implements DBLoader {
         CHARACTER_SET_NAME_MAPPING = unmodifiableMap(map);
     }
 
+    private static String createSql(final DBLoadTableParameters<FileWriterSettings> loadParameters,
+        final DBSession session, final boolean stream) {
+        final FileWriterSettings fileWriterSettings = loadParameters.getAdditionalSettings().get();
+        final String databaseCharsetName = getDatabaseCharsetName(getCharsetFrom(fileWriterSettings));
+        final StringBuilder sqlBuffer = new StringBuilder("COPY ")
+            .append(session.getDialect().createFullName(loadParameters.getTable())).append(" FROM ");
+        if (stream) {
+            sqlBuffer.append("STDIN");
+        } else {
+            final DBLoadTableFromFileParameters<FileWriterSettings> loadFromFileParameters =
+                (DBLoadTableFromFileParameters<FileWriterSettings>)loadParameters;
+            sqlBuffer.append('\'').append(loadFromFileParameters.getFilePath()).append('\'');
+        }
+        sqlBuffer.append(" (FORMAT csv") // Forced line break.
+            .append(", ENCODING '").append(databaseCharsetName).append('\'') // Forced line break.
+            .append(", DELIMITER '").append(fileWriterSettings.getColSeparator()).append('\'');
+        final String quote = fileWriterSettings.getQuoteBegin();
+        if (!isBlank(quote)) {
+            sqlBuffer.append(", QUOTE '").append(quote).append('\'');
+        }
+        final String nullString = fileWriterSettings.getMissValuePattern();
+        if (!isBlank(nullString)) {
+            sqlBuffer.append(", NULL '").append(nullString).append('\'');
+        }
+        return sqlBuffer.append(')').toString();
+    }
+
     private static String getDatabaseCharsetName(final Charset charset) {
         final String databaseCharsetName = CHARACTER_SET_NAME_MAPPING.get(charset);
         if (databaseCharsetName == null) {
             throw new IllegalArgumentException("Unsupported character set: " + charset.name());
         }
         return databaseCharsetName;
+    }
+
+    private static SQLException streamDriverTypeException() {
+        return new SQLException("The required driver type could not be found. Loading from a stream is not possible.");
     }
 
     private final DBSession m_session;
@@ -104,33 +144,50 @@ public class PostgreSQLDBLoader implements DBLoader {
     }
 
     @Override
+    @SuppressWarnings("resource")
     public void load(final ExecutionMonitor executionMonitor, final Object parameters) throws Exception {
         @SuppressWarnings("unchecked")
-        final DBLoadTableFileParameters<FileWriterSettings> loadParameters =
-            (DBLoadTableFileParameters<FileWriterSettings>)parameters;
-        final Optional<FileWriterSettings> additionalSettings = loadParameters.getAdditionalSettings();
-        if (!additionalSettings.isPresent()) {
+        final DBLoadTableParameters<FileWriterSettings> loadParameters =
+            (DBLoadTableParameters<FileWriterSettings>)requireNonNull(parameters, "parameters");
+        final DBLoaderMode mode = requireNonNull(loadParameters.getMode(), "parameters.mode");
+        final boolean stream = mode.hasNature(DBLoaderMode.Nature.STREAM);
+        if (!loadParameters.getAdditionalSettings().isPresent()) {
             throw new IllegalArgumentException("Missing file writer settings.");
         }
-        final FileWriterSettings fileWriterSettings = additionalSettings.get();
-        final String databaseCharsetName = getDatabaseCharsetName(getCharsetFrom(fileWriterSettings));
         final DBSession session = m_session;
-        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
-                Statement statement = connection.createStatement()) {
-            final StringBuilder sqlBuffer =
-                new StringBuilder("COPY ").append(session.getDialect().createFullName(loadParameters.getTable()))
-                    .append(" FROM '").append(loadParameters.getFilePath()).append("' (FORMAT csv")
-                    .append(", ENCODING '").append(databaseCharsetName).append('\'') // Forced line break.
-                    .append(", DELIMITER '").append(fileWriterSettings.getColSeparator()).append('\'');
-            final String quote = fileWriterSettings.getQuoteBegin();
-            if (!StringUtils.isBlank(quote)) {
-                sqlBuffer.append(", QUOTE '").append(quote).append('\'');
+        final String sql = createSql(loadParameters, session, stream);
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
+            if (stream) {
+                final DBLoadTableFromStreamParameters<FileWriterSettings> loadFromStreamParameters =
+                    (DBLoadTableFromStreamParameters<FileWriterSettings>)loadParameters;
+                final DBDriver driver = session.getDriver();
+                final Class<?> nativeConnectionClass = driver.getDriverClass("org.postgresql.jdbc.PgConnection", false)
+                    .orElseThrow(PostgreSQLDBLoader::streamDriverTypeException);
+                final Class<?> copyManagerClass = driver.getDriverClass("org.postgresql.copy.CopyManager", false)
+                    .orElseThrow(PostgreSQLDBLoader::streamDriverTypeException);
+                final Connection nativeConnection = (Connection)connection.unwrap(nativeConnectionClass);
+                final Lookup lookup = publicLookup();
+                final MethodHandle getCopyApiHandle =
+                    lookup.findVirtual(nativeConnectionClass, "getCopyAPI", methodType(copyManagerClass));
+                final Object copyManager = getCopyApiHandle.invoke(nativeConnection);
+                final MethodHandle copyInHandle = lookup.findVirtual(copyManagerClass, "copyIn",
+                    methodType(long.class, String.class, InputStream.class));
+                final long rows =
+                    (long)copyInHandle.invoke(copyManager, sql, loadFromStreamParameters.getInputStream());
+                if (rows != -1L) {
+                    LOGGER.debugWithFormat("Loaded rows: %d", rows);
+                }
+            } else {
+                try (Statement statement = connection.createStatement()) {
+                    statement.execute(sql);
+                }
             }
-            final String nullString = fileWriterSettings.getMissValuePattern();
-            if (!StringUtils.isBlank(nullString)) {
-                sqlBuffer.append(", NULL '").append(nullString).append('\'');
+        } catch (final Throwable throwable) {
+            if (throwable instanceof Exception) {
+                throw (Exception)throwable;
+            } else {
+                throw new SQLException(throwable.getMessage(), throwable);
             }
-            statement.execute(sqlBuffer.append(')').toString());
         }
     }
 

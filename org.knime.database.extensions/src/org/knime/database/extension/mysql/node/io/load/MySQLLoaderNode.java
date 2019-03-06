@@ -44,25 +44,45 @@
  */
 package org.knime.database.extension.mysql.node.io.load;
 
+import static java.util.Arrays.asList;
+import static java.util.Collections.unmodifiableSet;
+import static org.knime.database.agent.loader.DBLoaderMode.LOCAL_TEMPORARY_FILE;
+import static org.knime.database.agent.loader.DBLoaderMode.MEMORY_STREAM;
+import static org.knime.database.agent.loader.DBLoaderMode.REMOTE_TEMPORARY_FILE;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNode;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeComponents;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeSettings;
+import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNode;
+import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeComponents;
+import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeSettings;
 
 /**
  * Implementation of the loader node for the MySQL database.
  *
  * @author Noemi Balassa
  */
-public class MySQLLoaderNode extends UnconnectedCsvLoaderNode {
+public class MySQLLoaderNode extends ConnectableCsvLoaderNode {
+    private static final Set<DBLoaderMode> MODES = unmodifiableSet(new LinkedHashSet<>(
+        asList(MEMORY_STREAM, LOCAL_TEMPORARY_FILE, REMOTE_TEMPORARY_FILE)));
+
     private static SettingsModelCsvFileFormat setDefaults(final SettingsModelCsvFileFormat settingsModel) {
         settingsModel.getFileWriterSettings().setMissValuePattern("\\N");
         return settingsModel;
     }
 
+    /**
+     * Constructs a {@link MySQLLoaderNode} object.
+     */
+    public MySQLLoaderNode() {
+        super(MODES);
+    }
+
     @Override
-    protected UnconnectedCsvLoaderNodeComponents createCustomDialogComponents(final DialogDelegate dialogDelegate) {
-        return new UnconnectedCsvLoaderNodeComponents(dialogDelegate) {
+    protected ConnectableCsvLoaderNodeComponents createCustomDialogComponents(final DialogDelegate dialogDelegate) {
+        return new ConnectableCsvLoaderNodeComponents(dialogDelegate, getModes()) {
             @Override
             protected SettingsModelCsvFileFormat createFileFormatModel() {
                 return setDefaults(super.createFileFormatModel());
@@ -71,8 +91,8 @@ public class MySQLLoaderNode extends UnconnectedCsvLoaderNode {
     }
 
     @Override
-    protected UnconnectedCsvLoaderNodeSettings createCustomModelSettings(final ModelDelegate modelDelegate) {
-        return new UnconnectedCsvLoaderNodeSettings(modelDelegate) {
+    protected ConnectableCsvLoaderNodeSettings createCustomModelSettings(final ModelDelegate modelDelegate) {
+        return new ConnectableCsvLoaderNodeSettings(modelDelegate) {
             @Override
             protected SettingsModelCsvFileFormat createFileFormatModel() {
                 return setDefaults(super.createFileFormatModel());

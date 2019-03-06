@@ -76,7 +76,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.loader.DBLoadTableFileParameters;
+import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -125,8 +125,8 @@ public class ConnectedCsvLoaderNode
         // Table name
         final JPanel tableNamePanel = new PreferredHeightPanel();
         tableNamePanel.setLayout(new BoxLayout(tableNamePanel, BoxLayout.Y_AXIS));
-        final Box tableNameBox = createBox(false);
         tableNamePanel.add(customComponents.getTableNameComponent().getComponentPanel());
+        final Box tableNameBox = createBox(false);
         tableNameBox.add(tableNamePanel);
         optionsBox.add(tableNameBox);
         // Targer folder
@@ -223,7 +223,7 @@ public class ConnectedCsvLoaderNode
                     LOGGER.debug("The content has been copied to the target file.");
                     // Load the data
                     session.getAgent(DBLoader.class).load(executionContext,
-                        new DBLoadTableFileParameters<>(targetFile.getFullName(), table, fileWriterSettings));
+                        new DBLoadTableFromFileParameters<>(null, targetFile.getFullName(), table, fileWriterSettings));
                 }
             }
         }

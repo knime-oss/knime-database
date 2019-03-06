@@ -55,7 +55,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.agent.loader.DBLoadTableFileParameters;
+import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.session.DBSession;
 
@@ -82,8 +82,8 @@ public class H2DBLoader implements DBLoader {
     @Override
     public void load(final ExecutionMonitor executionMonitor, final Object parameters) throws Exception {
         @SuppressWarnings("unchecked")
-        final DBLoadTableFileParameters<FileWriterSettings> loadParameters =
-            (DBLoadTableFileParameters<FileWriterSettings>)parameters;
+        final DBLoadTableFromFileParameters<FileWriterSettings> loadParameters =
+            (DBLoadTableFromFileParameters<FileWriterSettings>)parameters;
         final Optional<FileWriterSettings> additionalSettings = loadParameters.getAdditionalSettings();
         if (!additionalSettings.isPresent()) {
             throw new IllegalArgumentException("Missing file writer settings.");

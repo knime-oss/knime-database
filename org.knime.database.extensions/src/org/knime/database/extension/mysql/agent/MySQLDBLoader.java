@@ -44,6 +44,8 @@
  */
 package org.knime.database.extension.mysql.agent;
 
+import static java.lang.invoke.MethodHandles.publicLookup;
+import static java.lang.invoke.MethodType.methodType;
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -53,8 +55,12 @@ import static org.knime.base.node.io.csvwriter.FileWriterSettings.escapeString;
 import static org.knime.database.util.CsvFiles.getCharsetFrom;
 import static org.knime.database.util.CsvFiles.getLineSeparatorFrom;
 
+import java.io.InputStream;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles.Lookup;
 import java.nio.charset.Charset;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
@@ -64,8 +70,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.agent.loader.DBLoadTableFileParameters;
+import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
+import org.knime.database.agent.loader.DBLoadTableFromStreamParameters;
+import org.knime.database.agent.loader.DBLoadTableParameters;
 import org.knime.database.agent.loader.DBLoader;
+import org.knime.database.agent.loader.DBLoaderMode;
+import org.knime.database.driver.DBDriver;
 import org.knime.database.session.DBSession;
 
 /**
@@ -86,12 +96,38 @@ public class MySQLDBLoader implements DBLoader {
         CHARACTER_SET_NAME_MAPPING = unmodifiableMap(map);
     }
 
+    private static String createSql(final DBLoadTableParameters<FileWriterSettings> loadParameters,
+        final DBSession session, final boolean stream) {
+        final FileWriterSettings fileWriterSettings = loadParameters.getAdditionalSettings().get();
+        final String databaseCharsetName = getDatabaseCharsetName(getCharsetFrom(fileWriterSettings));
+        final StringBuilder sqlBuffer = new StringBuilder("LOAD DATA LOCAL INFILE '");
+        if (!stream) {
+            final DBLoadTableFromFileParameters<FileWriterSettings> loadFromFileParameters =
+                (DBLoadTableFromFileParameters<FileWriterSettings>)loadParameters;
+            sqlBuffer.append(loadFromFileParameters.getFilePath().replace("\\", "\\\\"));
+        }
+        sqlBuffer.append("' INTO TABLE ").append(session.getDialect().createFullName(loadParameters.getTable()))
+            .append(" CHARACTER SET ").append(databaseCharsetName) // Forced line break.
+            .append(" FIELDS TERMINATED BY '").append(escapeString(fileWriterSettings.getColSeparator())).append('\'');
+        final String quote = fileWriterSettings.getQuoteBegin();
+        if (!StringUtils.isBlank(quote)) {
+            sqlBuffer.append(" OPTIONALLY ENCLOSED BY '").append(quote).append('\'');
+        }
+        sqlBuffer.append(" LINES TERMINATED BY '")
+            .append(getLineSeparatorFrom(fileWriterSettings).replace("\n", "\\n").replace("\r", "\\r")).append('\'');
+        return sqlBuffer.toString();
+    }
+
     private static String getDatabaseCharsetName(final Charset charset) {
         final String databaseCharsetName = CHARACTER_SET_NAME_MAPPING.get(charset);
         if (databaseCharsetName == null) {
             throw new IllegalArgumentException("Unsupported character set: " + charset.name());
         }
         return databaseCharsetName;
+    }
+
+    private static SQLException streamDriverTypeException() {
+        return new SQLException("The required driver type could not be found. Loading from a stream is not possible.");
     }
 
     private final DBSession m_session;
@@ -106,33 +142,68 @@ public class MySQLDBLoader implements DBLoader {
     }
 
     @Override
+    @SuppressWarnings("resource")
     public void load(final ExecutionMonitor executionMonitor, final Object parameters) throws Exception {
         @SuppressWarnings("unchecked")
-        final DBLoadTableFileParameters<FileWriterSettings> loadParameters =
-            (DBLoadTableFileParameters<FileWriterSettings>)parameters;
-        final Optional<FileWriterSettings> additionalSettings = loadParameters.getAdditionalSettings();
-        if (!additionalSettings.isPresent()) {
+        final DBLoadTableParameters<FileWriterSettings> loadParameters =
+            (DBLoadTableParameters<FileWriterSettings>)requireNonNull(parameters, "parameters");
+        final DBLoaderMode mode = requireNonNull(loadParameters.getMode(), "parameters.mode");
+        final boolean stream = mode.hasNature(DBLoaderMode.Nature.STREAM);
+        if (!loadParameters.getAdditionalSettings().isPresent()) {
             throw new IllegalArgumentException("Missing file writer settings.");
         }
-        final FileWriterSettings fileWriterSettings = additionalSettings.get();
-        final String databaseCharsetName = getDatabaseCharsetName(getCharsetFrom(fileWriterSettings));
         final DBSession session = m_session;
-        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
-                Statement statement = connection.createStatement()) {
-            final StringBuilder sqlBuffer =
-                new StringBuilder("LOAD DATA LOCAL INFILE '").append(loadParameters.getFilePath().replace("\\", "\\\\"))
-                    .append("' INTO TABLE ").append(session.getDialect().createFullName(loadParameters.getTable()))
-                    .append(" CHARACTER SET ").append(databaseCharsetName) // Forced line break.
-                    .append(" FIELDS TERMINATED BY '").append(escapeString(fileWriterSettings.getColSeparator()))
-                    .append('\'');
-            final String quote = fileWriterSettings.getQuoteBegin();
-            if (!StringUtils.isBlank(quote)) {
-                sqlBuffer.append(" OPTIONALLY ENCLOSED BY '").append(quote).append('\'');
+        final String sql = createSql(loadParameters, session, stream);
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
+            if (stream) {
+                final DBLoadTableFromStreamParameters<FileWriterSettings> loadFromStreamParameters =
+                    (DBLoadTableFromStreamParameters<FileWriterSettings>)loadParameters;
+                final DBDriver driver = session.getDriver();
+                final Optional<Class<?>> optionalNativeConnectionClass =
+                    driver.getDriverClass("com.mysql.jdbc.JDBC4Connection", false);
+                final boolean version5;
+                final Class<?> nativeConnectionClass;
+                if (optionalNativeConnectionClass.isPresent()) {
+                    // MySQL 5
+                    nativeConnectionClass = optionalNativeConnectionClass.get();
+                    version5 = true;
+                } else {
+                    // MySQL 8
+                    nativeConnectionClass = driver.getDriverClass("com.mysql.cj.jdbc.ConnectionImpl", false)
+                        .orElseThrow(MySQLDBLoader::streamDriverTypeException);
+                    version5 = false;
+                }
+                final Connection nativeConnection = (Connection)connection.unwrap(nativeConnectionClass);
+                final Lookup lookup = publicLookup();
+                if (version5) {
+                    final MethodHandle setAllowLoadLocalInfileHandle = lookup.findVirtual(nativeConnectionClass,
+                        "setAllowLoadLocalInfile", methodType(void.class, boolean.class));
+                    setAllowLoadLocalInfileHandle.invoke(nativeConnection, true);
+                }
+                try (Statement statement = connection.createStatement()) {
+                    final Class<?> nativeStatementClass = driver.getDriverClass(version5
+                        // MySQL 5
+                        ? "com.mysql.jdbc.StatementImpl"
+                        // MySQL 8
+                        : "com.mysql.cj.jdbc.StatementImpl", false)
+                        .orElseThrow(MySQLDBLoader::streamDriverTypeException);
+                    final Statement nativeStatement = (Statement)statement.unwrap(nativeStatementClass);
+                    final MethodHandle setLocalInfileInputStreamHandle = lookup.findVirtual(nativeStatementClass,
+                        "setLocalInfileInputStream", methodType(void.class, InputStream.class));
+                    setLocalInfileInputStreamHandle.invoke(nativeStatement, loadFromStreamParameters.getInputStream());
+                    statement.execute(sql);
+                }
+            } else {
+                try (Statement statement = connection.createStatement()) {
+                    statement.execute(sql);
+                }
             }
-            sqlBuffer.append(" LINES TERMINATED BY '")
-                .append(getLineSeparatorFrom(fileWriterSettings).replace("\n", "\\n").replace("\r", "\\r"))
-                .append('\'');
-            statement.execute(sqlBuffer.toString());
+        } catch (final Throwable throwable) {
+            if (throwable instanceof Exception) {
+                throw (Exception)throwable;
+            } else {
+                throw new SQLException(throwable.getMessage(), throwable);
+            }
         }
     }
 

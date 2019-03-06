@@ -423,6 +423,6 @@
    <extension point="org.knime.database.nodes.LoaderNode">
       <LoaderNode dbTypes="h2" class="org.knime.database.extension.h2.node.io.load.H2LoaderNode"/>
       <LoaderNode dbTypes="mysql" class="org.knime.database.extension.mysql.node.io.load.MySQLLoaderNode"/>
-      <LoaderNode dbTypes="postgres" class="org.knime.database.node.io.load.impl.ConnectedCsvLoaderNode"/>
+      <LoaderNode dbTypes="postgres" class="org.knime.database.extension.postgres.node.io.load.PostgreSQLLoaderNode"/>
    </extension>
 </plugin>

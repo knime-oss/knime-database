@@ -127,7 +127,7 @@ public class DBLoaderNodeModel extends DBNodeModel {
                 throw new InvalidSettingsException(
                     "Data loading is not supported for the current database type: " + dbType.getName());
             }
-            implementation.validateInputPortsForModel(inSpecs);
+            callValidateInputPortsForModel(implementation, inSpecs);
             final StringBuilder messageBuffer = new StringBuilder("The database type has been changed");
             final DBType previousDbType = m_dbTypeModel.getDbType();
             if (previousDbType != null) {
@@ -142,7 +142,7 @@ public class DBLoaderNodeModel extends DBNodeModel {
             throw new InvalidSettingsException(
                 "Data loading is not supported for the current database type: " + dbType.getName());
         }
-        implementation.validateInputPortsForModel(inSpecs);
+        callValidateInputPortsForModel(inSpecs);
         return new PortObjectSpec[]{callConfigureModel(inSpecs)};
     }
 
@@ -240,6 +240,19 @@ public class DBLoaderNodeModel extends DBNodeModel {
         if (implementation != null) {
             implementation.saveModelSettingsTo(settings, m_unmodifiableSettingsModels, (T)m_customSettings);
         }
+    }
+
+    private <T> void callValidateInputPortsForModel(final DBLoaderNode<?, T> implementation,
+        final PortObjectSpec[] specs) throws InvalidSettingsException {
+        final T customSettings = implementation.createCustomModelSettings(new ModelDelegate(this));
+        final List<SettingsModel> settingsModels = implementation.createSettingsModels(customSettings);
+        implementation.validateInputPortsForModel(specs, settingsModels, customSettings);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> void callValidateInputPortsForModel(final PortObjectSpec[] specs) throws InvalidSettingsException {
+        final DBLoaderNode<?, T> implementation = (DBLoaderNode<?, T>)m_implementation;
+        implementation.validateInputPortsForModel(specs, m_unmodifiableSettingsModels, (T)m_customSettings);
     }
 
     @SuppressWarnings("unchecked")

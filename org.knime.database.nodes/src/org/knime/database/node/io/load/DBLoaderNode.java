@@ -47,6 +47,7 @@ package org.knime.database.node.io.load;
 import static java.util.Objects.requireNonNull;
 
 import java.awt.Component;
+import java.awt.Dimension;
 import java.util.List;
 
 import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformationPortObject;
@@ -99,6 +100,15 @@ public abstract class DBLoaderNode<D, M> {
          */
         public NodeDialogPane getDialog() {
             return m_dialog;
+        }
+
+        /**
+         * Gets the current input port object specifications.
+         *
+         * @return an unmodifiable list of {@link PortObjectSpec} objects.
+         */
+        public List<PortObjectSpec> getInputPortObjectSpecifications() {
+            return m_dialog.getInputPortObjectSpecifications();
         }
     }
 
@@ -169,6 +179,16 @@ public abstract class DBLoaderNode<D, M> {
         public int addTab(final int index, final String title, final Component component,
             final boolean wrapInScrollPane) {
             return m_dialog.addCustomTab(index, title, component, wrapInScrollPane);
+        }
+
+        /**
+         * Sets the preferred size of the main dialog panel.
+         *
+         * @param preferredSize the preferred size of the dialog panel, or {@code null} not to have a fixed preferred
+         *            size.
+         */
+        public void setPreferredSize(final Dimension preferredSize) {
+            m_dialog.getPanel().setPreferredSize(preferredSize);
         }
     }
 
@@ -314,8 +334,10 @@ public abstract class DBLoaderNode<D, M> {
      * @param dialogDelegate the delegate of the node dialog requesting the component creation. If needed, the reference
      *            to the delegate, or to the wrapped node dialog, can be stored in the result.
      * @return a non-standard object of type {@code M} for storing node dialog components.
+     * @throws NotConfigurableException if the dialog component configuration is unsuccessful and the window cannot be
+     *             opened.
      */
-    protected D createCustomDialogComponents(final DialogDelegate dialogDelegate) {
+    protected D createCustomDialogComponents(final DialogDelegate dialogDelegate) throws NotConfigurableException {
         return null;
     }
 
@@ -440,30 +462,29 @@ public abstract class DBLoaderNode<D, M> {
 
     /**
      * Validates the connections of the node's input ports before the configuration of the dialog.
-     * <p>
-     * The default implementation of this method calls {@link #validateInputPortsForModel(PortObjectSpec[])} and wraps
-     * any {@link InvalidSettingsException} throws in a {@link NotConfigurableException}.
-     * </p>
      *
      * @param specs the input port object specifications to validate.
+     * @param dialogComponents the unmodifiable list of standard dialog components, created by
+     *            {@link #createDialogComponents(Object)}.
+     * @param customComponents the object for storing non-standard node dialog components, created by
+     *            {@link #createCustomDialogComponents(DialogDelegate)}. It may be {@code null}.
      * @throws NotConfigurableException if any of the input connections, or the lack of a any of them, prevents the
      *             dialog from opening.
      */
-    protected void validateInputPortsForDialog(final PortObjectSpec[] specs) throws NotConfigurableException {
-        try {
-            validateInputPortsForModel(specs);
-        } catch (final InvalidSettingsException exception) {
-            throw new NotConfigurableException(exception.getMessage(), exception);
-        }
-    }
+    protected abstract void validateInputPortsForDialog(PortObjectSpec[] specs, List<DialogComponent> dialogComponents,
+        D customComponents) throws NotConfigurableException;
 
     /**
      * Validates the connections of the node's input ports before the configuration of the model.
      *
      * @param specs the input port object specifications to validate.
+     * @param settingsModels the unmodifiable list of settings models created by {@link #createSettingsModels(Object)}.
+     * @param customSettings the non-standard object for storing node model settings, created by
+     *            {@link #createCustomModelSettings(ModelDelegate)}. It may be {@code null}.
      * @throws InvalidSettingsException if any of the input connections of the node is not valid.
      */
-    protected abstract void validateInputPortsForModel(PortObjectSpec[] specs) throws InvalidSettingsException;
+    protected abstract void validateInputPortsForModel(PortObjectSpec[] specs, List<SettingsModel> settingsModels,
+        M customSettings) throws InvalidSettingsException;
 
     /**
      * Validates the node model settings.

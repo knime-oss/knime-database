@@ -44,6 +44,7 @@
  */
 package org.knime.database.node.io.load;
 
+import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableList;
 import static org.knime.database.node.util.DBNodeDialogHelper.asDBSessionPortObjectSpec;
 
@@ -92,6 +93,8 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
     private final Collection<String> m_customTabTitles = new HashSet<>();
 
     private final List<DialogComponent> m_dialogComponents = new LinkedList<>();
+
+    private List<PortObjectSpec> m_inputPortObjectSpecifications;
 
     private final List<DialogComponent> m_unmodifiableDialogComponents = unmodifiableList(m_dialogComponents);
 
@@ -143,6 +146,7 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
     protected final void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DBSession session = asDBSessionPortObjectSpec(specs[1], true).getDBSession();
+        m_inputPortObjectSpecifications = unmodifiableList(asList(specs));
         final DBType dbType = session.getDBType();
         final SettingsModelDBType dbTypeModel = m_dbTypeModel;
         dbTypeModel.loadSettingsForDialog(settings, specs);
@@ -152,17 +156,15 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
         final boolean compatibleSettings = dbType.equals(dbTypeModel.getDbType());
         // The value of m_dbTypeModel cannot be used in the condition, because it
         // does not reflect the UI last shown to the user without saving (OK/Apply).
-        if (dbType.equals(m_dbType)) {
-            m_implementation.validateInputPortsForDialog(specs);
-        } else {
+        if (!dbType.equals(m_dbType)) {
             final DBLoaderNode<?, ?> implementation = DBLoaderNodeRegistry.getInstance().getImplementation(dbType);
             if (implementation == null) {
                 throw new NotConfigurableException(
                     "Data loading is not supported for the current database type: " + dbType.getName());
             }
-            implementation.validateInputPortsForDialog(specs);
             updateImplementation(implementation);
             m_dbType = dbType;
+            getPanel().setPreferredSize(null);
             callBuildDialog(new DialogBuilder(this));
             final List<String> tabTitles = getTabTitles();
             if (!tabTitles.isEmpty()) {
@@ -172,6 +174,7 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
         // Load the original settings only if they were for the current database type.
         // Otherwise load empty settings to update the components' stored port object specifications.
         callLoadSettingsFrom(compatibleSettings ? settings : new NodeSettings("empty"), specs);
+        callValidateInputPortsForDialog(specs);
     }
 
     /**
@@ -193,6 +196,15 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
         callSaveSettingsTo(settings);
     }
 
+    /**
+     * Gets the current input port object specifications.
+     *
+     * @return an unmodifiable list of {@link PortObjectSpec} objects.
+     */
+    List<PortObjectSpec> getInputPortObjectSpecifications() {
+        return m_inputPortObjectSpecifications;
+    }
+
     @SuppressWarnings("unchecked")
     private <T> void callBuildDialog(final DialogBuilder builder) {
         final DBLoaderNode<T, ?> implementation = (DBLoaderNode<T, ?>)m_implementation;
@@ -201,7 +213,7 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
 
     @SuppressWarnings("unchecked")
     private <T> void callLoadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-            throws NotConfigurableException {
+        throws NotConfigurableException {
         final DBLoaderNode<T, ?> implementation = (DBLoaderNode<T, ?>)m_implementation;
         implementation.loadDialogSettingsFrom(settings, specs, m_unmodifiableDialogComponents, (T)m_customComponents);
     }
@@ -212,7 +224,13 @@ public class DBLoaderNodeDialog extends NodeDialogPane {
         implementation.saveDialogSettingsTo(settings, m_unmodifiableDialogComponents, (T)m_customComponents);
     }
 
-    private <T> void updateImplementation(final DBLoaderNode<T, ?> implementation) {
+    @SuppressWarnings("unchecked")
+    private <T> void callValidateInputPortsForDialog(final PortObjectSpec[] specs) throws NotConfigurableException {
+        final DBLoaderNode<T, ?> implementation = (DBLoaderNode<T, ?>)m_implementation;
+        implementation.validateInputPortsForDialog(specs, m_unmodifiableDialogComponents, (T)m_customComponents);
+    }
+
+    private <T> void updateImplementation(final DBLoaderNode<T, ?> implementation) throws NotConfigurableException {
         removeAllCustomTabs();
         m_implementation = implementation;
         final T customComponents = implementation.createCustomDialogComponents(new DialogDelegate(this));

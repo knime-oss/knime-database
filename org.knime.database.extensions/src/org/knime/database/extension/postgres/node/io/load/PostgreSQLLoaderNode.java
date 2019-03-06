@@ -42,75 +42,32 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.agent.loader;
+package org.knime.database.extension.postgres.node.io.load;
 
-import static java.util.Objects.requireNonNull;
+import static java.util.Arrays.asList;
+import static java.util.Collections.unmodifiableSet;
+import static org.knime.database.agent.loader.DBLoaderMode.MEMORY_STREAM;
+import static org.knime.database.agent.loader.DBLoaderMode.REMOTE_TEMPORARY_FILE;
 
-import java.util.Optional;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
-import org.apache.commons.lang3.StringUtils;
-import org.knime.database.model.DBTable;
+import org.knime.database.agent.loader.DBLoaderMode;
+import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNode;
 
 /**
- * The parameters of a data loading operation from a file into a database table.
- * <p>
- * The {@linkplain #getAdditionalSettings() additional settings property} allows simple incorporation of already
- * existing configuration objects without the need of defining subclasses each time.
- * </p>
+ * Implementation of the loader node for the PostgreSQL database.
  *
- * @param <S> the type of the parameter containing additional settings, e.g. intermediate format specification(s).
- *            {@link Void} if not used.
  * @author Noemi Balassa
  */
-public class DBLoadTableFileParameters<S> {
-
-    private final Optional<S> m_additionalSettings;
-
-    private final String m_filePath;
-
-    private final DBTable m_table;
+public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
+    private static final Set<DBLoaderMode> MODES =
+        unmodifiableSet(new LinkedHashSet<>(asList(MEMORY_STREAM, REMOTE_TEMPORARY_FILE)));
 
     /**
-     * Constructs a {@link DBLoadTableFileParameters} object.
-     *
-     * @param filePath the path string of the file to load data from.
-     * @param table the table to insert data into.
-     * @param additionalSettings the object containing additional settings. Optional.
+     * Constructs a {@link PostgreSQLLoaderNode} object.
      */
-    public DBLoadTableFileParameters(final String filePath, final DBTable table, final S additionalSettings) {
-        if (StringUtils.isBlank(requireNonNull(filePath, "filePath"))) {
-            throw new IllegalArgumentException("filePath must not be blank.");
-        }
-        m_filePath = filePath;
-        m_table = requireNonNull(table, "table");
-        m_additionalSettings = Optional.ofNullable(additionalSettings);
+    public PostgreSQLLoaderNode() {
+        super(MODES);
     }
-
-    /**
-     * Gets the optional additional settings.
-     *
-     * @return an {@link Optional}, either containing the additional settings or {@linkplain Optional#empty() empty}.
-     */
-    public Optional<S> getAdditionalSettings() {
-        return m_additionalSettings;
-    }
-
-    /**
-     * Gets the path string of the file to load data from.
-     *
-     * @return a non-blank {@link String}.
-     */
-    public String getFilePath() {
-        return m_filePath;
-    }
-
-    /**
-     * Gets the table to insert data into.
-     *
-     * @return a {@link DBTable} object.
-     */
-    public DBTable getTable() {
-        return m_table;
-    }
-
 }

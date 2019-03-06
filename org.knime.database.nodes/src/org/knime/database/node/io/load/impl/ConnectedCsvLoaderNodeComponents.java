@@ -92,7 +92,7 @@ public class ConnectedCsvLoaderNodeComponents extends UnconnectedCsvLoaderNodeCo
     }
 
     /**
-     * Gets the non-standard target folder chooser dialog component.
+     * Gets the target folder chooser dialog component.
      *
      * @return a {@link RemoteFileChooserPanel} object.
      */

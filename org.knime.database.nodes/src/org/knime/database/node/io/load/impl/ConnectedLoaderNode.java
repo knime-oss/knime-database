@@ -46,8 +46,13 @@ package org.knime.database.node.io.load.impl;
 
 import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
 
+import java.util.List;
+
 import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformationPortObjectSpec;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.defaultnodesettings.DialogComponent;
+import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBType;
 import org.knime.database.node.io.load.DBLoaderNode;
@@ -61,7 +66,28 @@ import org.knime.database.node.io.load.DBLoaderNode;
  */
 public abstract class ConnectedLoaderNode<D, M> extends DBLoaderNode<D, M> {
     @Override
-    protected void validateInputPortsForModel(final PortObjectSpec[] specs) throws InvalidSettingsException {
+    protected void validateInputPortsForDialog(final PortObjectSpec[] specs,
+        final List<DialogComponent> dialogComponents, final D customComponents) throws NotConfigurableException {
+        try {
+            validateFileConnection(specs);
+        } catch (final InvalidSettingsException exception) {
+            throw new NotConfigurableException(exception.getMessage(), exception);
+        }
+    }
+
+    @Override
+    protected void validateInputPortsForModel(final PortObjectSpec[] specs, final List<SettingsModel> settingsModels,
+        final M customSettings) throws InvalidSettingsException {
+        validateFileConnection(specs);
+    }
+
+    /**
+     * Validates that the required file connection is available.
+     *
+     * @param specs the input port object specifications to validate.
+     * @throws InvalidSettingsException if the file connection is not available.
+     */
+    protected void validateFileConnection(final PortObjectSpec[] specs) throws InvalidSettingsException {
         final ConnectionInformationPortObjectSpec connectionInformationPortObjectSpec =
             (ConnectionInformationPortObjectSpec)specs[2];
         if (connectionInformationPortObjectSpec == null) {

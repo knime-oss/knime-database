@@ -48,6 +48,7 @@ import static java.nio.file.Files.newOutputStream;
 import static java.util.Objects.requireNonNull;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.Charset;
 import java.nio.file.Path;
@@ -94,13 +95,38 @@ public final class CsvFiles {
     }
 
     /**
-     * Writes the content of a local file to a remote file. The remote parent directories are created if needed, and the
-     * remote file is overwritten if it exists.
+     * Writes the rows from the input to a stream in CSV format.
+     *
+     * @param rowInput the streamable data to write to the stream.
+     * @param stream the stream to write to.
+     * @param settings the settings specifying the format of the CSV content to write.
+     * @param executionMonitor the {@link ExecutionMonitor} for propagating progress information and detecting
+     *            cancellation.
+     * @throws CanceledExecutionException if the execution gets canceled or interrupted.
+     * @throws IOException if an I/O error occurs.
+     * @throws NullPointerException if {@code rowInput}, {@code file}, {@code settings}, or {@code executionMonitor} is
+     *             {@code null}.
+     */
+    public static void writeCsv(final RowInput rowInput, final OutputStream stream, final FileWriterSettings settings,
+        final ExecutionMonitor executionMonitor) throws CanceledExecutionException, IOException {
+        requireNonNull(rowInput, "rowInput");
+        try (CSVWriter writer = new CSVWriter(
+            new OutputStreamWriter(requireNonNull(stream, "stream"), getCharsetFrom(settings)), settings)) {
+            writer.write(rowInput, requireNonNull(executionMonitor, "executionMonitor"));
+        } catch (final InterruptedException interruptedException) {
+            final CanceledExecutionException canceledException = new CanceledExecutionException();
+            canceledException.initCause(interruptedException);
+            throw canceledException;
+        }
+    }
+
+    /**
+     * Writes the rows from the input to a CSV file.
      *
      * @param rowInput the streamable data to write to the file.
      * @param file the path to the local file to write to. If the file already exists, it is overwritten, otherwise it
      *            is created. The parent directory must already exist.
-     * @param settings the settings specifying how to write the CSV file.
+     * @param settings the settings specifying the format of the CSV content to write.
      * @param executionMonitor the {@link ExecutionMonitor} for propagating progress information and detecting
      *            cancellation.
      * @throws CanceledExecutionException if the execution gets canceled or interrupted.
@@ -111,14 +137,8 @@ public final class CsvFiles {
     public static void writeCsv(final RowInput rowInput, final Path file, final FileWriterSettings settings,
         final ExecutionMonitor executionMonitor) throws CanceledExecutionException, IOException {
         requireNonNull(rowInput, "rowInput");
-        try (CSVWriter writer = new CSVWriter(
-            new OutputStreamWriter(newOutputStream(requireNonNull(file, "file")), getCharsetFrom(settings)),
-            settings)) {
-            writer.write(rowInput, requireNonNull(executionMonitor, "executionMonitor"));
-        } catch (final InterruptedException interruptedException) {
-            final CanceledExecutionException canceledException = new CanceledExecutionException();
-            canceledException.initCause(interruptedException);
-            throw canceledException;
+        try (OutputStream stream = newOutputStream(requireNonNull(file, "file"))) {
+            writeCsv(rowInput, stream, settings, executionMonitor);
         }
     }
 

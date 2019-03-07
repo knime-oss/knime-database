@@ -48,6 +48,7 @@ package org.knime.database.agent.reader.impl;
 import java.io.IOException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.NoSuchElementException;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
@@ -142,11 +143,6 @@ public class DefaultDBRowOutput implements DBRowOutput {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * NOTE: method has side-effects - need to be called before any call of {@link #next()}!!
-     */
     @Override
     public boolean hasNext() {
         if (m_resultSetClosed) {
@@ -172,13 +168,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * NOTE: call {@link #hasNext()} first!
-     */
     @Override
     public DataRow next() {
+        if (!hasNext()) {
+            throw new NoSuchElementException();
+        }
         final DataRow result;
         try {
             result = MappingFramework.map(RowKey.createRowKey(m_rowIndex++), m_fileStoreFactory, m_dbSource, m_paths,
@@ -190,6 +184,14 @@ public class DefaultDBRowOutput implements DBRowOutput {
         // Advance only if successful
         m_beforeNext = false;
         return result;
+    }
+
+    @Override
+    public void skipNext() {
+        if (!hasNext()) {
+            throw new NoSuchElementException();
+        }
+        m_beforeNext = false;
     }
 
     private void closeResultSet() {

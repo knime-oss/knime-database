@@ -47,6 +47,7 @@ package org.knime.database;
 
 import java.io.Closeable;
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
@@ -75,5 +76,12 @@ public interface DBRowOutput extends Closeable, Iterator<DataRow> {
      * @return an index of the current row
      */
     long getRowIndex();
+
+    /**
+     * Allows to skip the next {@link DataRow}.
+     *
+     * @throws NoSuchElementException if the iteration has no more elements
+     */
+    void skipNext();
 
 }

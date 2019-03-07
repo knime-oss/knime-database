@@ -498,8 +498,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                     //fall-back if a query with offset is not possible
                     //-> iterate manually till offset
                     for (int i = 0; i < from; i++) {
-                        assert dbRow.hasNext();
-                        dbRow.next();
+                        dbRow.skipNext();
                     }
                 }
                 int idx = 0;

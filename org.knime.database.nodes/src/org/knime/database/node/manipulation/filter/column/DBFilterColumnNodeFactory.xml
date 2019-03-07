@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode icon="./db_column_filter.png" type="Manipulator">
+<knimeNode icon="./db_column_filter.png" type="Manipulator"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Column Filter (Labs)</name>
     
     <shortDescription>
         The DB Column Filter allows columns to be excluded from the input
         database table.
     </shortDescription>
-    
+
     <fullDescription>
         <intro>
             This node allows columns to be filtered from the input database 
@@ -18,15 +19,15 @@
         </intro>
         
         <tab name="Manual Selection">
-			<option name="Include">
-				This list contains the names of the columns in the input table
-				that are included in the output table.
-			</option>
-			
-			<option name="Exclude">
-				This list contains the names of the columns in the input table
-				that are excluded from the output table.
-			</option>
+            <option name="Include">
+                This list contains the names of the columns in the input table
+                that are included in the output table.
+            </option>
+
+            <option name="Exclude">
+                This list contains the names of the columns in the input table
+                that are excluded from the output table.
+            </option>
 
             <option name="Filter">
                 Use one of these fields to filter either the Include or Exclude
@@ -59,24 +60,24 @@
         </tab>
 
         <tab name="Wildcard/Regex Selection">
-        	<option name="">
-				Type a search pattern which matches columns to move into the
-				Include list. You can use either Wildcards ('?' matching any
-				character, '*' matching a sequence of any characters) or Regex.
-				You can specify if your pattern should be case sensitive.
-			</option>
+            <option name="">
+                Type a search pattern which matches columns to move into the
+                Include list. You can use either Wildcards ('?' matching any
+                character, '*' matching a sequence of any characters) or Regex.
+                You can specify if your pattern should be case sensitive.
+            </option>
         </tab>
 
         <tab name="Type selection">
-        	<option name="">
-				Select the column types that you want to include. Column types
-				that are currently not present are depicted in italic.
-			</option>
+            <option name="">
+                Select the column types that you want to include. Column types
+                that are currently not present are depicted in italic.
+            </option>
         </tab>
 
-		<link href="https://www.knime.com/knime-introductory-course/chapter3/section1/column-filter">
-			KNIME E-Learning Course: Column Filter
-		</link>
+        <link href="https://www.knime.com/knime-introductory-course/chapter3/section1/column-filter">
+            KNIME E-Learning Course: Column Filter
+        </link>
 
         <link href="http://download.oracle.com/javase/6/docs/api/java/util/regex/Pattern.html">
             Java API documentation about regex patterns

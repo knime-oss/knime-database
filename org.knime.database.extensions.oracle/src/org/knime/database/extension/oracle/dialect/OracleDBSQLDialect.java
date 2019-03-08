@@ -51,7 +51,6 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.knime.database.SQLCommand;
-import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
@@ -267,14 +266,7 @@ public class OracleDBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
-        final SQLPart selectPart = dataManipulation().selectAll();
-        return new SQLQuery(asTable(selectPart.getPart() + " FROM (" + query.getQuery() + ")", getTempTableName())
+        return new SQLQuery(asTable(selectAll().getPart() + " FROM (" + query.getQuery() + ")", getTempTableName())
             + " WHERE rownum <= " + count);
-    }
-
-    @Override
-    public SQLQuery createLimitQueryWithOffset(final SQLQuery query, final long offset, final long count) {
-        return new SQLQuery(asTable(selectAll().getPart() + "FROM (" + query.getQuery() + "\n)", getTempTableName())
-            + " LIMIT " + count + " OFFSET " + offset);
     }
 }

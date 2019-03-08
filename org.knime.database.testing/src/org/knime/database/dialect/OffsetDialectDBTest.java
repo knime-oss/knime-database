@@ -56,7 +56,7 @@ import org.junit.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.database.SQLQuery;
-import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
+import org.knime.database.extension.oracle.dialect.OracleDBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -77,7 +77,7 @@ public class OffsetDialectDBTest extends AbstractParametrizedDBTest {
      * DBs that don't support 'offset'-query, i.e. don't implement
      * {@link DBSQLDialect.DataManipulationLanguage#createLimitQueryWithOffset(SQLQuery, long, long)}.
      */
-    private static final List<Class<?>> DB_NO_OFFSET_SUPPORT = Arrays.asList(MSSQLServerDBSQLDialect.class);
+    private static final List<Class<?>> DB_NO_OFFSET_SUPPORT = Arrays.asList(OracleDBSQLDialect.class);
 
     @SuppressWarnings("javadoc")
     public OffsetDialectDBTest(final String testsetName, final Database<?> database) {

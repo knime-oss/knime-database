@@ -62,9 +62,11 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.RowKey;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBRowOutput;
+import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -185,7 +187,6 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
             try (Connection connection = session.getConnectionProvider().getConnection(null);
                     Statement stmt = connection.createStatement()) {
                 stmt.execute("CREATE TABLE users (userid " + getIntegerFor(session) + " )");
@@ -194,16 +195,28 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
                 stmt.execute("INSERT INTO users VALUES(3)");
             }
 
-            final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users LIMIT 1 OFFSET 1");
+            final DBType dbType = getType();
+            final boolean oracle = dbType == Oracle.DB_TYPE;
+            final String query;
+            if (oracle) {
+                query = "SELECT userid FROM (SELECT * FROM (SELECT users.*,rownum AS rn FROM users WHERE rownum <= 2) WHERE rn > 1)";
+            } else if (dbType == MSSQLServer.DB_TYPE) {
+                query = "SELECT * FROM users ORDER BY (SELECT NULL) OFFSET 1 ROW FETCH NEXT 1 ROW ONLY";
+            } else {
+                query = "SELECT * FROM users LIMIT 1 OFFSET 1";
+            }
+
+            // when
             final DataRow result =
                 session.getAgent(DBReader.class).read(new ExecutionMonitor(), DBTestHelper.FILE_STORE_FACTORY, row -> {
                     assertThat(row.hasNext(), is(true));
                     final DataRow dataRow = row.next();
                     assertThat(row.hasNext(), is(false));
                     return dataRow;
-                }, sqlQuery, createExternalToKnimeMapping());
+                }, new SQLQuery(query), createExternalToKnimeMapping());
 
-            assertThat("Unexpected row", result.getCell(0).toString(), is(getType() == Oracle.DB_TYPE ? "5.0" : "5"));
+            // then
+            assertThat("Unexpected row", result.getCell(0).toString(), is(oracle ? "5.0" : "5"));
             assertThat("Row doesn't start with index 0", result.getKey(), is(RowKey.createRowKey(0L)));
         }
     }

@@ -273,4 +273,10 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         return new SQLQuery(asTable("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n)",
             getTempTableName()));
     }
+
+    @Override
+    public SQLQuery createLimitQueryWithOffset(final SQLQuery query, final long offset, final long count) {
+        return new SQLQuery(asTable(selectAll().getPart() + "FROM (" + query.getQuery() + "\n)", getTempTableName())
+            + " ORDER BY (SELECT NULL) OFFSET " + offset + " ROWS FETCH NEXT " + count + " ROWS ONLY");
+    }
 }

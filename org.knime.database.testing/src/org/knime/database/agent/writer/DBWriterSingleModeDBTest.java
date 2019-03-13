@@ -92,10 +92,8 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canInsertRowsToDatabase() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
 
@@ -123,10 +121,8 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDeleteFromDatabase() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -155,10 +151,8 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canUpdateDatabase() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -188,10 +182,8 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canMergeDatabase() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);

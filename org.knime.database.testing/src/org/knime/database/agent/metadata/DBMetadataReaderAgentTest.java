@@ -111,7 +111,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGetSQLKeywords() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             // when
             final String[] keywords = session.getSQLKeywords();
@@ -125,7 +125,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGetFunctions() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             // when
             final String[] functions = session.getSQLFunctions();
@@ -139,7 +139,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canReadDatabaseName() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final String expectedDbName;
             try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);) {
@@ -159,7 +159,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canReadDatabaseSchemas() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
@@ -179,7 +179,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGetTablesFromDatabaseSchema() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
@@ -213,7 +213,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
         assumeThat(getType(), not(equalTo(MSAccess.DB_TYPE)));
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
@@ -244,7 +244,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGetDBDataObjectBySchemaAndTable() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = createTable(session, "user2");
 
@@ -264,7 +264,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGetDBDataObjectByQuery() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = createTable(session, "user3");
 
@@ -287,7 +287,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGetDBDataObjectByQueryAndDataTypeMapping() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = createTable(session, "user4");
 
@@ -357,7 +357,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
     public void canFetchMetadata() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("user", "");
             final DBColumn userIdColumn = new DBColumn("userid", "INTEGER", false);

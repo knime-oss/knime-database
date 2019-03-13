@@ -61,6 +61,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
@@ -89,7 +91,7 @@ public final class DBHelper {
 
     /**
      * Executes the given SQL query.
-     * 
+     *
      * @param sql the SQl query
      * @throws SQLException if database throws an exception
      */
@@ -102,7 +104,7 @@ public final class DBHelper {
 
     /**
      * Executes the given SQL query and returns a result.
-     * 
+     *
      * @param sql the SQL query
      * @param function the {@link ResultSetFunction} object
      * @param <R> type of the result to return
@@ -119,7 +121,7 @@ public final class DBHelper {
 
     /**
      * Executes the given query and return result as two dimensional array.
-     * 
+     *
      * @param sql the SQL query
      * @return the two dimensional array representation of the {@link ResultSet} object
      * @throws SQLException if database throws an exception
@@ -142,7 +144,7 @@ public final class DBHelper {
 
     /**
      * Checks if database schema contains the given table.
-     * 
+     *
      * @param name the table name
      * @return {@code true} if table exists in a database, otherwise {@code false}
      * @throws SQLException if database thtows an exception
@@ -154,25 +156,31 @@ public final class DBHelper {
 
     /**
      * Register default DB Session for testing purposes.
+     *
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    public static synchronized void registerDefaultDBSession() {
+    public static synchronized void registerDefaultDBSession() throws CanceledExecutionException, SQLException {
         registerDBSession(TEST_SESSION_ID, TEST_JDBC_URL);
     }
 
     /**
      * Register different than default DB Session for testing purposes.
+     *
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    public static synchronized void registerNonDefaultDBSession() {
+    public static synchronized void registerNonDefaultDBSession() throws CanceledExecutionException, SQLException {
         registerDBSession(TEST_SESSION_ID_OTHER, JDBC_URL_OTHER);
     }
 
-    private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) {
+    private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) throws CanceledExecutionException, SQLException {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
         final DBConnectionParameters connectionParameters = new DBConnectionParameters(jdbcUrl, "", "");
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT,
             sessionId, driverDefinition, connectionParameters, Collections.emptyMap());
 
-        DBSessionCache.getInstance().getOrCreate(sessionInfo, TestConstants.EMPTY_VARIABLE_CONTEXT);
+        DBSessionCache.getInstance().getOrCreate(sessionInfo, TestConstants.EMPTY_VARIABLE_CONTEXT, new ExecutionMonitor());
     }
 
     /**
@@ -193,9 +201,9 @@ public final class DBHelper {
 
     /**
      * Represents a function that accepts a result set object and produces a result.
-     * 
+     *
      * @param <R> the type of the result of the function
-     * 
+     *
      * @author Viktor Buria
      */
     @FunctionalInterface

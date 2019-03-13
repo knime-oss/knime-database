@@ -73,6 +73,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.data.def.IntCell;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.DBDataObject;
@@ -92,7 +93,7 @@ public class DBPortSerializerTest {
     private File m_portFile;
 
     @Before
-    public void setUp() throws IOException {
+    public void setUp() throws CanceledExecutionException, IOException, SQLException {
         m_portFile = Files.createTempFile("db_port_", ".zip").toFile();
 
         DBHelper.registerDefaultDBSession();

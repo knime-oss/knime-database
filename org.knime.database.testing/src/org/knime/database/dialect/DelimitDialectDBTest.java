@@ -46,6 +46,7 @@
 package org.knime.database.dialect;
 
 import static org.junit.Assert.assertThat;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import java.util.Collections;
 
@@ -79,7 +80,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDelimitIdentifier() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -98,7 +99,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     @Test
     public void failDelimitIdentifier_withNullInput() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -114,7 +115,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     public void skipDelimitIdentifier_withDelimitDisabled() throws Exception {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(),
-            Collections.singletonMap(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING.getId(), ""))) {
+            Collections.singletonMap(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING.getId(), ""), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -129,7 +130,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDelimitTableName_withEmptySchema() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -148,7 +149,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDelimitTableName_withSchema() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -169,7 +170,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDelimitTableName_withoutSchema() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -188,7 +189,7 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDelimit_withExpression() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 

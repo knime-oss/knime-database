@@ -45,6 +45,8 @@
 
 package org.knime.database.session.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -52,12 +54,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBType;
@@ -119,13 +121,19 @@ public class DefaultDBSession implements CloseableDBSession {
      *
      * @param sessionInfo {@link DBSessionInformation}
      * @param variableContext the provider of the currently available variables.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    DefaultDBSession(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
-        m_sessionInfo = Objects.requireNonNull(sessionInfo, "sessionInfo");
+    DefaultDBSession(final DBSessionInformation sessionInfo, final VariableContext variableContext,
+        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+        m_sessionInfo = requireNonNull(sessionInfo, "sessionInfo");
+        requireNonNull(variableContext, "variableContext");
+        requireNonNull(monitor, "monitor");
 
         final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
         final DBDriverWrapper driverWrapper =
-            Objects.requireNonNull(driverRegistry.getDriver(m_sessionInfo.getDriverDefinition()), "driver");
+            requireNonNull(driverRegistry.getDriver(m_sessionInfo.getDriverDefinition()), "driver");
 
         final Map<String, ? extends Serializable> attributeValues = sessionInfo.getAttributeValues();
         final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
@@ -146,11 +154,11 @@ public class DefaultDBSession implements CloseableDBSession {
             .ifPresent(attributeValueRepositoryBuilder::withMappings);
 
         m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionParameters(),
-            attributeValueRepositoryBuilder.build(), driverWrapper, variableContext);
+            attributeValueRepositoryBuilder.build(), driverWrapper, variableContext, monitor);
 
         String[] sqlKeywords;
         String[] sqlFunctions;
-        try (Connection connection = m_connectionManager.getConnection(null)) {
+        try (Connection connection = m_connectionManager.getConnection(monitor)) {
             sqlKeywords = fetchSQLKeywords(connection);
             sqlFunctions = fetchSQLFunctions(connection);
         } catch (CanceledExecutionException | SQLException e) {
@@ -186,13 +194,13 @@ public class DefaultDBSession implements CloseableDBSession {
 
     @Override
     public void close() throws Exception {
-        LOGGER.debug("Closing connection pool for session: " + m_sessionInfo);
+        LOGGER.debug("Closing the connection manager of the session: " + m_sessionInfo);
         m_connectionManager.close();
     }
 
     @Override
     public <T> T getAgent(final Class<T> type) {
-        if (!Objects.requireNonNull(type, "type").isInterface()) {
+        if (!requireNonNull(type, "type").isInterface()) {
             throw new IllegalArgumentException("type is not an interface: " + type.getTypeName());
         }
         return type.cast(m_agents.computeIfAbsent(type, this::createAgent));
@@ -250,7 +258,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
     @Override
     public boolean hasAgent(final Class<?> type) {
-        if (!Objects.requireNonNull(type, "type").isInterface()) {
+        if (!requireNonNull(type, "type").isInterface()) {
             throw new IllegalArgumentException("type is not an interface: " + type.getTypeName());
         }
         return m_agents.get(type) != null
@@ -258,11 +266,11 @@ public class DefaultDBSession implements CloseableDBSession {
     }
 
     @Override
-    public void validate() throws IllegalStateException {
+    public void validate(final ExecutionMonitor monitor) throws IllegalStateException {
         final String validationQuery = m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY);
         Throwable error = null;
         boolean valid = false;
-        try (Connection connection = m_connectionManager.getConnection(null)) {
+        try (Connection connection = m_connectionManager.getConnection(monitor)) {
             if (StringUtils.isBlank(validationQuery)) {
                 valid = connection.isValid(0);
             } else {

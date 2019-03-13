@@ -54,7 +54,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.connection.impl.AbstractArrayWrapper;
 
 /**
- * {@link Array} wrapper that assigns an {@link ExecutionMonitor} for reporting or receiving execution.
+ * {@link Array} wrapper that assigns an {@link ExecutionMonitor} for reporting or receiving execution updates.
  *
  * @author Noemi Balassa
  */

@@ -198,7 +198,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void stringTypeTest() throws Exception {
         //given
         final String typeUnderTest = STRING;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -249,7 +249,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void intTypeTest() throws Exception {
         //given
         final String typeUnderTest = INTEGER;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -300,7 +300,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void longTypeTest() throws Exception {
         //given
         final String typeUnderTest = LONG;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -351,7 +351,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void doubleTypeTest() throws Exception {
         //given
         final String typeUnderTest = DOUBLE;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -440,7 +440,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void booleanTypeTest() throws Exception {
         //given
         final String typeUnderTest = BOOLEAN;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -514,7 +514,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void localDateTypeTest() throws Exception {
         //given
         final String typeUnderTest = DATE;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -571,7 +571,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void localTimeTypeTest() throws Exception {
         //given
         final String typeUnderTest = TIME;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -635,7 +635,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void localDateTimeTypeTest() throws Exception {
         //given
         final String typeUnderTest = DATE_TIME;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -709,7 +709,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void zonedDateTimeTypeTest() throws Exception {
         //given
         final String typeUnderTest = ZONED_DATE_TIME;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -785,7 +785,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void durationTypeTest() throws Exception {
         //given
         final String typeUnderTest = DURATION;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -837,7 +837,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void periodTypeTest() throws Exception {
         //given
         final String typeUnderTest = PERIOD;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -890,7 +890,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void bitVectorTypeTest() throws Exception {
         //given
         final String typeUnderTest = BIT_VECTOR;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -910,7 +910,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void byteVectorTypeTest() throws Exception {
         //given
         final String typeUnderTest = BYTE_VECTOR;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -930,7 +930,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void uriTypeTest() throws Exception {
         //given
         final String typeUnderTest = URI;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 
@@ -950,7 +950,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     public void jsonTypeTest() throws Exception {
         //given
         final String typeUnderTest = JSON;
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             createTable(session, typeUnderTest);
 

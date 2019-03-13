@@ -60,10 +60,11 @@ import org.knime.database.connection.impl.AbstractResultSetWrapper;
  */
 public class LoggedResultSet extends AbstractResultSetWrapper {
 
-    private static Statement requireMonitoredStatement(final Statement statement) {
+    private static Statement requireLoggedStatement(final Statement statement) {
         if (statement != null && !(statement instanceof LoggedStatement)
-            && !(statement instanceof LoggedPreparedStatement) && !(statement instanceof LoggedCallableStatement)) {
-            throw new IllegalArgumentException("statement must be a monitored statement");
+            && !(statement instanceof LoggedPreparedStatement)
+            && !(statement instanceof LoggedCallableStatement)) {
+            throw new IllegalArgumentException("statement must be a logged statement.");
         }
         return statement;
     }
@@ -80,7 +81,7 @@ public class LoggedResultSet extends AbstractResultSetWrapper {
      *             {@link LoggedConnection}, {@link LoggedPreparedStatement}, or {@link LoggedCallableStatement}.
      */
     public LoggedResultSet(final LoggedConnection connection, final Statement statement, final ResultSet resultSet) {
-        super(requireMonitoredStatement(statement), resultSet);
+        super(requireLoggedStatement(statement), resultSet);
         m_connection = Objects.requireNonNull(connection, "connection");
     }
 

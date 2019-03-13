@@ -174,7 +174,7 @@ public class LoggedConnection extends AbstractConnectionWrapper implements Logga
      * @param statement the {@link Statement} object that produced the result set. May be {@code null}.
      * @param resultSet the {@link ResultSet} object to wrap.
      * @return the wrapped {@link ResultSet} object.
-     * @throws SQLException if a database access error occurs or called on a closed instance.
+     * @throws SQLException if a database access error occurs or this method is called on a closed connection.
      */
     ResultSet wrap(final Statement statement, final ResultSet resultSet) throws SQLException {
         return resultSet instanceof LoggedResultSet ? resultSet

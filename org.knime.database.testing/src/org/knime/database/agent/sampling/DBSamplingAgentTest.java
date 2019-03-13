@@ -86,10 +86,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withAbsoluteCount_andTakeFromTop() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -124,10 +122,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withAbsoluteCount_andRandom_whenAbsoluteIsLargerThanRowNumber() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -161,10 +157,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withRelativeFraction_andTakeFromTop() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -198,10 +192,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withAbsoluteCount_andRandom() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -231,10 +223,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         Assume.assumeTrue(supportRandomSeeed());
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -267,10 +257,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
         Assume.assumeFalse(supportRandomSeeed());
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -296,10 +284,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withRelativeFraction_andStratifiedColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -337,10 +323,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withAbsoluteCount_andTooMuchAbsoluteCountValue() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -369,10 +353,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withFractaionValue_andZeroPercent() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -404,10 +386,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withAbsoluteStratified_andTooMuchRows() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -439,10 +419,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withAbsoluteStratified_andZeroRows() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -474,10 +452,8 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canSampling_withRelativeStratified_andNullValues() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);

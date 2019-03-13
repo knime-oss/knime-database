@@ -48,16 +48,19 @@ package org.knime.database.connection;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.fail;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.AbstractConnectionWrapper;
 import org.knime.database.connection.impl.DBConnectionManager;
@@ -68,6 +71,9 @@ import org.knime.database.testing.framework.Database;
 @SuppressWarnings("javadoc")
 @RunWith(Parameterized.class)
 public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest {
+
+    @Rule
+    public ExpectedException m_expectedException = ExpectedException.none();
 
     public DefaultDBConnectionManagerDBTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
@@ -83,16 +89,18 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         // when
         try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
-            database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT);
+            database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
                 // then
-                Connection connection = connectionManager.getConnection(new ExecutionMonitor())) {
+                Connection connection = connectionManager.getConnection(EXECUTION_MONITOR)) {
             assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
         }
     }
 
     @Test
-    public void canCreateDatabaseConnection_withoutExecutionMonitor() throws Exception {
+    public void cannotCreateConnectionManager_withoutExecutionMonitor() throws Exception {
         // given
+        m_expectedException.expect(NullPointerException.class);
+        m_expectedException.expectMessage(is("monitor"));
         final Database<?> database = getDatabase();
         final DBConnectionParameters connectionParameters =
             new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
@@ -100,10 +108,27 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         // when
         try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
-            database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT);
+            database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, null)) {
+            fail("Connection manager has been created without execution monitor.");
+        }
+    }
+
+    @Test
+    public void cannotAcquireDatabaseConnection_withoutExecutionMonitor() throws Exception {
+        // given
+        m_expectedException.expect(NullPointerException.class);
+        m_expectedException.expectMessage(is("monitor"));
+        final Database<?> database = getDatabase();
+        final DBConnectionParameters connectionParameters =
+            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
+        final AttributeValueRepository attributeValues =
+            AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
+        // when
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
+            database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
                 // then
                 Connection connection = connectionManager.getConnection(null)) {
-            assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
+            fail("Connection has been acquired without execution monitor.");
         }
     }
 
@@ -116,8 +141,8 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         final AttributeValueRepository attributeValues =
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
-            database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT);
-                Connection connection = connectionManager.getConnection(new ExecutionMonitor());
+            database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
+                Connection connection = connectionManager.getConnection(EXECUTION_MONITOR);
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());
 

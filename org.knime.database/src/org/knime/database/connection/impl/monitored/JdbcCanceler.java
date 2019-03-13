@@ -47,12 +47,10 @@ package org.knime.database.connection.impl.monitored;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadFactory;
@@ -72,14 +70,11 @@ public class JdbcCanceler implements AutoCloseable {
     private static class ConnectionAcquisitionCanceler implements Runnable {
         private static final NodeLogger LOGGER = NodeLogger.getLogger(ConnectionAcquisitionCanceler.class);
 
-        private final Future<Connection> m_connectionFuture;
-
         private final ExecutionMonitor m_monitor;
 
         private final Thread m_executingThread;
 
-        ConnectionAcquisitionCanceler(final Future<Connection> connectionFuture, final ExecutionMonitor monitor) {
-            m_connectionFuture = Objects.requireNonNull(connectionFuture, "connectionFuture");
+        ConnectionAcquisitionCanceler(final ExecutionMonitor monitor) {
             m_monitor = Objects.requireNonNull(monitor, "monitor");
             m_executingThread = Thread.currentThread();
         }
@@ -91,9 +86,7 @@ public class JdbcCanceler implements AutoCloseable {
             } catch (final CanceledExecutionException exception) {
                 try {
                     LOGGER.debug("Canceling the connection acquisition.");
-                    if (m_connectionFuture.cancel(true)) {
-                        m_executingThread.interrupt();
-                    }
+                    m_executingThread.interrupt();
                     LOGGER.debug("The connection acquisition has been canceled.");
                 } catch (Error | RuntimeException error) {
                     LOGGER.error("Connection acquisition could not be canceled: " + error, error);
@@ -170,14 +163,12 @@ public class JdbcCanceler implements AutoCloseable {
     /**
      * Constructs a {link JdbcCanceler}.
      *
-     * @param connectionFuture the SQL {@link Connection} acquisition's {@link Future}.
-     * @param monitor the {@link ExecutionMonitor}.
+     * @param monitor the {@link ExecutionMonitor} for detecting cancellation.
      * @param pollingPeriod the time interval in milliseconds that defines, how frequently to check the cancellation
      *            state.
      */
-    public JdbcCanceler(final Future<Connection> connectionFuture, final ExecutionMonitor monitor,
-        final int pollingPeriod) {
-        m_canceler = new ConnectionAcquisitionCanceler(connectionFuture, monitor);
+    public JdbcCanceler(final ExecutionMonitor monitor, final int pollingPeriod) {
+        m_canceler = new ConnectionAcquisitionCanceler(monitor);
         m_future = CANCELER_EXECUTOR.scheduleAtFixedRate(m_canceler, 0L, pollingPeriod, MILLISECONDS);
     }
 
@@ -185,7 +176,7 @@ public class JdbcCanceler implements AutoCloseable {
      * Constructs a {link JdbcCanceler}.
      *
      * @param statement the SQL {@link Statement}.
-     * @param monitor the {@link ExecutionMonitor}.
+     * @param monitor the {@link ExecutionMonitor} for detecting cancellation.
      * @param pollingPeriod the time interval in milliseconds that defines, how frequently to check the cancellation
      *            state.
      */

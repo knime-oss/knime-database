@@ -98,7 +98,8 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
     @Test
     public void whenFilteringColumns_thenTheColumnNamesAreCorrect() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable dbTable = getTable(session);
             final DBSQLDialect dialect = session.getDialect();
             final List<String> columnList = Arrays.asList(new String[]{"vendorid", "incomeday"});
@@ -110,7 +111,7 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
             final SQLQuery filtereQuery =
                 session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(columnFilterParameters);
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(new ExecutionMonitor());
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(filtereQuery.getQuery());) {
 
@@ -128,7 +129,8 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
 
     private void countTest(final List<String> filteredColumns, final int expect) throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable dbTable = getTable(session);
             final DBSQLDialect dialect = session.getDialect();
             final String fullSelect =
@@ -139,7 +141,7 @@ public class DBColumnFilterTest extends AbstractParametrizedDBTest {
             final SQLQuery filtereQuery =
                 session.getAgent(DBColumnFilter.class).createColumnFilteringQuery(columnFilterParameters);
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(new ExecutionMonitor());
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(filtereQuery.getQuery());) {
 

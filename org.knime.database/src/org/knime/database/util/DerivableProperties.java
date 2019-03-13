@@ -84,6 +84,12 @@ public class DerivableProperties implements Serializable {
 
         private final String m_value;
 
+        /**
+         * Constructs a {@link Value} object.
+         *
+         * @param type the type of the property value.
+         * @param value the raw property value.
+         */
         Value(final ValueType type, final String value) {
             m_type = Objects.requireNonNull(type, "type");
             m_value = Objects.requireNonNull(value, "value");
@@ -172,6 +178,12 @@ public class DerivableProperties implements Serializable {
 
         private final boolean m_restricted;
 
+        /**
+         * Constructs a {@link ValueType} object.
+         *
+         * @param restricted the indicator of whether the possible values of properties of the value type are restricted
+         *            or any string input is allowed.
+         */
         ValueType(final boolean restricted) {
             m_restricted = restricted;
         }
@@ -316,12 +328,12 @@ public class DerivableProperties implements Serializable {
      * @throws NullPointerException if {@code variableContext} is {@code null}.
      */
     public Properties getDerivedProperties(final VariableContext variableContext) {
-        final Properties hierarchicalProps = getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
-        //!!!be sure to use the flattened properties since the default property mechanism does not work when someone
-        //calls the map methods e.g. keys() or keySet() which is the case for some JDBC drivers like Impala!!!
-        final Set<String> propertyNames = hierarchicalProps.stringPropertyNames();
+        final Properties hierarchicalProperties = getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
+        // Be sure to use the flattened properties since the default property mechanism does not work when someone
+        // calls the map methods e.g. keys() or keySet() which is the case for some JDBC drivers like Impala!
+        final Set<String> propertyNames = hierarchicalProperties.stringPropertyNames();
         final Properties flatProps = new Properties();
-        propertyNames.stream().forEach(key -> flatProps.setProperty(key, hierarchicalProps.getProperty(key)));
+        propertyNames.stream().forEach(key -> flatProps.setProperty(key, hierarchicalProperties.getProperty(key)));
         return flatProps;
     }
 

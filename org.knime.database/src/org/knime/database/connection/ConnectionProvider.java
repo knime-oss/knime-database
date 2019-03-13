@@ -62,10 +62,10 @@ public interface ConnectionProvider {
     /**
      * Gets a database connection.
      *
-     * @param monitor the execution monitor to be assigned to the connection. Optional, may be {@code null} if not
-     *            available.
+     * @param monitor the execution monitor to be assigned to the connection.
      * @return a {@link Connection} to the database.
      * @throws CanceledExecutionException if the execution has been cancelled.
+     * @throws NullPointerException if {@code monitor} is {@code null}.
      * @throws SQLException if a database error occurs.
      */
     Connection getConnection(ExecutionMonitor monitor) throws CanceledExecutionException, SQLException;

@@ -46,6 +46,7 @@
 package org.knime.database.agent.rowfilter;
 
 import static org.knime.database.TestResources.DB_STATEMENT_GENERATION_CSV_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -98,9 +99,9 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreatesFilteredStatement_withOneFilter() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
-            prepareData(session);
+            prepareData(session, EXECUTION_MONITOR);
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -125,9 +126,9 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreatesFilteredStatement_withTwoFilters() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
-            prepareData(session);
+            prepareData(session, EXECUTION_MONITOR);
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -162,9 +163,9 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreatesPossibleValuesStatement() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
-            prepareData(session);
+            prepareData(session, EXECUTION_MONITOR);
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -180,10 +181,9 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private void prepareData(final DBSession session)
+    private void prepareData(final DBSession session, final ExecutionMonitor executionMonitor)
         throws InvalidSettingsException, IOException, SQLException, CanceledExecutionException, ExecutionException {
 
-        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
         final DBColumn[] columns = {new DBColumn("vendorid", "varchar(10)", true),

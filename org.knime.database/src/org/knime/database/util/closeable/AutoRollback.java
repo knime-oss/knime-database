@@ -49,7 +49,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
- * Add auto-rollback capability for the try-with-resource syntax
+ * Add auto-rollback capability for the try-with-resource syntax.
  *
  * @author Viktor Buria, KNIME
  */
@@ -60,15 +60,18 @@ public class AutoRollback implements AutoCloseable {
     private boolean m_committed;
 
     /**
-     * @param connection Connection to automatically rollback on close if {@link #commit()} isn't called
+     * Constructs an {@link AutoRollback} object.
+     *
+     * @param connection the database connection to roll back automatically on close if {@link #commit()} is not called.
      */
     public AutoRollback(final Connection connection) {
         m_connection = connection;
     }
 
     /**
-     * To commit the connection. Otherwise the {@link Connection} is rolled back on close
-     * @throws SQLException if an exception occurred
+     * Commits the changes. Otherwise the changes are rolled back on close.
+     *
+     * @throws SQLException if an exception occurred.
      */
     public void commit() throws SQLException {
         m_connection.commit();

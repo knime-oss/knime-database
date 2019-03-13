@@ -49,7 +49,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
- * Add reset-auto-commit capability for the try-with-resource syntax
+ * Add reset-auto-commit capability for the try-with-resource syntax.
  *
  * @author Viktor Buria, KNIME
  */
@@ -60,6 +60,8 @@ public class AutoSetAutoCommit implements AutoCloseable {
     private final boolean m_originalAutoCommit;
 
     /**
+     * Constructs an {@link AutoSetAutoCommit} object.
+     *
      * @param connection {@link Connection} to set the autocommit flag
      * @param autoCommit status to set
      * @throws SQLException if an exception occurred

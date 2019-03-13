@@ -101,10 +101,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canInsertRowsToDatabase() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
 
@@ -134,10 +132,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDeleteFromDatabase_whenRowCountIsGreaterThanBatchSize() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -167,10 +163,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canDeleteFromDatabase_whenRowCountIsLessThanBatchSize() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -200,10 +194,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test(expected = ExecutionException.class)
     public void canDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -241,10 +233,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canUpdateDatabase_whenRowCountIsGreaterThanBatchSize() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -280,10 +270,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canUpdateDatabase_whenRowCountIsLessThanBatchSize() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -316,10 +304,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canMergeDatabase() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -349,10 +335,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canMergeDatabase_withPrimaryKeyProblemsInTheSameBatch() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);

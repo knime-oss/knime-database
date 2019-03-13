@@ -70,6 +70,7 @@ import org.knime.core.data.DirectAccessTable.UnknownRowCountException;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.dialect.DBSQLDialect;
@@ -89,7 +90,7 @@ public class DirectAccessTableTest {
     private DBDataPortObject m_dbDataPortObject;
 
     @Before
-    public void createTableAndDBDataPortObject() throws SQLException {
+    public void createTableAndDBDataPortObject() throws CanceledExecutionException, SQLException {
         DBHelper.registerDefaultDBSession();
         DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20))");
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (1, 'John')");

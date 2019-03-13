@@ -46,7 +46,7 @@
 package org.knime.database.util.closeable;
 
 /**
- * Add auto-context restoring capability for the try-with-resource syntax
+ * Add auto-context restoring capability for the try-with-resource syntax.
  *
  * @author Viktor Buria, KNIME
  */
@@ -55,6 +55,7 @@ public class AutoSetContextClassLoader implements AutoCloseable {
     private final ClassLoader m_originalClassLoader;
 
     /**
+     * Constructs an {@link AutoSetContextClassLoader} object.
      *
      * @param classLoader new ContextClassLoader for a current thread
      */

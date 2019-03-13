@@ -52,6 +52,7 @@ import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 import java.sql.SQLException;
 
 import org.junit.After;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeModel;
 import org.knime.database.DBDataObject;
@@ -82,14 +83,17 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
 
     /**
      * Register default DB Session for testing purpose.
+     *
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    protected void registerDBSession() {
+    protected void registerDBSession() throws CanceledExecutionException, SQLException {
         DBHelper.registerDefaultDBSession();
     }
 
     /**
      * Gets the default database session ID for the node model tests.
-     * 
+     *
      * @return an instance of {@link DBSessionID}
      */
     protected static DBSessionID getSessionID() {
@@ -98,7 +102,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
 
     /**
      * Creates the session port object specification.
-     * 
+     *
      * @return a new instance of the {@link DBSessionPortObjectSpec}
      */
     protected static DBSessionPortObjectSpec createDBSessionPortObjectSpec() {
@@ -109,7 +113,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
 
     /**
      * Creates the session port object.
-     * 
+     *
      * @return a new instance of the {@link DBSessionPortObject}
      */
     protected static DBSessionPortObject createDBSessionPortObject() {
@@ -133,7 +137,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
 
     /**
      * Creates the database data port object.
-     * 
+     *
      * @param dataObject the {@link DBDataObject} object
      * @return a new instance of the {@link DBDataPortObject}
      */

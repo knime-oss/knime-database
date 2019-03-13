@@ -45,10 +45,13 @@
 
 package org.knime.database.session.impl;
 
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.VariableContext;
 import org.knime.database.session.CloseableDBSession;
@@ -104,9 +107,8 @@ public final class DBSessionCache {
      * @throws IllegalStateException if database session is not available
      */
     public DBSession find(final DBSessionID sessionID) throws IllegalStateException {
-        return get(sessionID).orElseThrow(
-            () -> new IllegalStateException("DB session with ID: " + sessionID + " not found in session cache."
-                + " Please reset the corresponding connector node."));
+        return get(sessionID).orElseThrow(() -> new IllegalStateException("DB session with ID: " + sessionID
+            + " not found in session cache." + " Please reset the corresponding connector node."));
     }
 
     /**
@@ -115,15 +117,23 @@ public final class DBSessionCache {
      *
      * @param sessionInfo {@link DBSessionInformation}
      * @param variableContext the provider of the currently available variables.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
      * @return the {@link DBSession} created from the provided {@link DBSessionInformation}
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    public DBSession getOrCreate(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
-        return get(sessionInfo.getID()).orElseGet(() -> {
+    public DBSession getOrCreate(final DBSessionInformation sessionInfo, final VariableContext variableContext,
+        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+        final Optional<DBSession> existingSession = get(sessionInfo.getID());
+        final DBSession session;
+        if (existingSession.isPresent()) {
+            session = existingSession.get();
+        } else {
             LOGGER.debugWithFormat("New database session: %s", sessionInfo);
-            final DBSession session = DBSessionFactory.create(sessionInfo, variableContext);
+            session = DBSessionFactory.create(sessionInfo, variableContext, monitor);
             m_cache.put(session.getID(), session);
-            return session;
-        });
+        }
+        return session;
     }
 
     /**

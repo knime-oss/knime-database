@@ -47,6 +47,7 @@ package org.knime.database.dialect;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.fail;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 
 import java.util.Arrays;
@@ -91,7 +92,7 @@ public class OffsetDialectDBTest extends AbstractParametrizedDBTest {
      */
     @Test
     public void testLimitOffsetQuery() throws Exception {
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
             final DBSQLDialect dialect = session.getDialect();
             if (DB_NO_OFFSET_SUPPORT.contains(dialect.getClass())) {
                 try {

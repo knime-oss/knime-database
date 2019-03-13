@@ -47,6 +47,7 @@ package org.knime.database.node.connector;
 
 import java.io.File;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Objects;
 import java.util.Optional;
@@ -150,14 +151,14 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         if (m_sessionInfo == null) {
             m_sessionInfo = createSessionInfo();
         }
-        final DBSession session = registerSession();
+        final DBSession session = registerSession(exec);
         final DBType dbType = session.getDBType();
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
         final DataTypeMappingConfiguration<SQLType> knimeToExternal =
-                m_knimeToExternalMappingConfig.getDataTypeMappingConfiguration(mappingService);
+            m_knimeToExternalMappingConfig.getDataTypeMappingConfiguration(mappingService);
         final DataTypeMappingConfiguration<SQLType> externalToKnime =
-                m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService);
+            m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService);
 
         return new PortObject[]{
             new DBSessionPortObject(session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
@@ -187,19 +188,19 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
             final String dbTypeID = m_settings.getDBType();
             final DBType dbType = DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeID).orElse(DBType.DEFAULT);
             final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
-                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
             final DataTypeMappingConfiguration<SQLType> origExternalToKnimeConf =
-                    m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService);
+                m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService);
             if (origExternalToKnimeConf.getTypeRules().isEmpty() && origExternalToKnimeConf.getNameRules().isEmpty()) {
                 final DataTypeMappingConfiguration<SQLType> combinedConf =
-                        origExternalToKnimeConf.with(mappingService.newDefaultExternalToKnimeMappingConfiguration());
+                    origExternalToKnimeConf.with(mappingService.newDefaultExternalToKnimeMappingConfiguration());
                 m_externalToKnimeMappingConfig.setDataTypeMappingConfiguration(combinedConf);
             }
             final DataTypeMappingConfiguration<SQLType> origKnimeToExternalConf =
-                    m_knimeToExternalMappingConfig.getDataTypeMappingConfiguration(mappingService);
+                m_knimeToExternalMappingConfig.getDataTypeMappingConfiguration(mappingService);
             if (origKnimeToExternalConf.getTypeRules().isEmpty() && origKnimeToExternalConf.getNameRules().isEmpty()) {
                 final DataTypeMappingConfiguration<SQLType> combinedConf =
-                        origKnimeToExternalConf.with(mappingService.newDefaultKnimeToExternalMappingConfiguration());
+                    origKnimeToExternalConf.with(mappingService.newDefaultKnimeToExternalMappingConfiguration());
                 m_knimeToExternalMappingConfig.setDataTypeMappingConfiguration(combinedConf);
             }
         } catch (InvalidSettingsException e) {
@@ -234,7 +235,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         throws IOException, CanceledExecutionException {
         m_sessionInfo = DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, getCredentialsProvider());
         try {
-            registerSession();
+            registerSession(exec);
         } catch (final Exception exception) {
             throw new IOException(exception.getMessage(), exception);
         }
@@ -301,15 +302,11 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
             connectionParameters, m_settings.getAttributeValues());
     }
 
-    /**
-     * Creates and registers the session.
-     *
-     * @return the {@link DBSessionID} that identifies the registered session.
-     */
-    private DBSession registerSession() {
+    private DBSession registerSession(final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
         Objects.requireNonNull(m_sessionInfo, "m_sessionInfo must not be null");
-        final DBSession session = DBSessionCache.getInstance().getOrCreate(m_sessionInfo, getVariableContext());
-        session.validate();
+        final DBSession session =
+            DBSessionCache.getInstance().getOrCreate(m_sessionInfo, getVariableContext(), monitor);
+        session.validate(monitor);
         return session;
     }
 

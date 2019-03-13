@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.writer;
 
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+
 import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -57,7 +59,6 @@ import org.junit.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
@@ -93,7 +94,7 @@ public class InsertAsSelectDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canInsertAsSelect() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
             createInsertAsSelectTables(session);
             final DefaultDBColumn[] cols =
                 new DefaultDBColumn[]{new DefaultDBColumn("vendorid", JDBCType.VARCHAR, "VARCHAR(10)"),
@@ -114,7 +115,7 @@ public class InsertAsSelectDBTest extends AbstractParametrizedDBTest {
             Mockito.when(sourceDBData.getDBTableSpec()).thenReturn(spec);
 
             //when
-            session.getAgent(DBWriter.class).insertAsSelect(new ExecutionMonitor(), targetTable, sourceDBData);
+            session.getAgent(DBWriter.class).insertAsSelect(EXECUTION_MONITOR, targetTable, sourceDBData);
 
             //then
             final int rowCount = getValidator().queryRowNumbers(targetTable.getName(), "");

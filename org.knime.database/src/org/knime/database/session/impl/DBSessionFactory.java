@@ -45,6 +45,10 @@
 
 package org.knime.database.session.impl;
 
+import java.sql.SQLException;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.VariableContext;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionInformation;
@@ -65,11 +69,14 @@ public final class DBSessionFactory {
      *
      * @param sessionInfo {@link DBSessionInformation}
      * @param variableContext the provider of the currently available variables.
-     * @return a {@link DBSession} object
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @return a {@link DBSession} object.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    public static DBSession create(final DBSessionInformation sessionInfo, final VariableContext variableContext) {
-        //TODO: Improve later (transactions, other session types)
-        return new DefaultDBSession(sessionInfo, variableContext);
+    public static DBSession create(final DBSessionInformation sessionInfo, final VariableContext variableContext,
+        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+        return new DefaultDBSession(sessionInfo, variableContext, monitor);
     }
 
 }

@@ -45,6 +45,7 @@
 
 package org.knime.database.session;
 
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBTypeProvider;
 import org.knime.database.attribute.Attribute;
@@ -144,8 +145,10 @@ public interface DBSession extends DBTypeProvider {
      * Validate this session and throw an {@link IllegalStateException} if the connection to database cannot be
      * established.
      *
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
      * @throws IllegalStateException if this session is invalid.
+     * @throws NullPointerException if {@code monitor} is {@code null}.
      */
-    void validate() throws IllegalStateException;
+    void validate(ExecutionMonitor monitor) throws IllegalStateException;
 
 }

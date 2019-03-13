@@ -77,13 +77,13 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canDropTable() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final CreateTableParameters tableParameters = createTableParameters(table);
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             structureManipulator.createTable(executionMonitor, tableParameters);
@@ -109,13 +109,13 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canDropTableWithCascade() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final CreateTableParameters tableParameters = createTableParameters(table);
 
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             structureManipulator.createTable(executionMonitor, tableParameters);
@@ -134,13 +134,13 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canDropTableWithFailIfNotExists() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
             final CreateTableParameters tableParameters = createTableParameters(table);
 
-            final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             structureManipulator.createTable(executionMonitor, tableParameters);
@@ -160,12 +160,12 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canDropTable_whenTableNotExists() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
 
-            final ExecutionMonitor executionMonitor = Mockito.spy(new ExecutionMonitor());
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
@@ -182,13 +182,13 @@ public class DropTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test(expected = SQLException.class)
     public void shouldThrowException_whenDropTableWithFailIfNotExists_andTableNotExists() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final String userTable = "user_table";
             final DefaultDBTable table = new DefaultDBTable(userTable, "");
 
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 

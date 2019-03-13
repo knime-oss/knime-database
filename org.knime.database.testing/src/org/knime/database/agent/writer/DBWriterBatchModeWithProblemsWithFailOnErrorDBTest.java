@@ -106,10 +106,8 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
     @Test(expected = SQLException.class)
     public void failInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
 
@@ -137,10 +135,8 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
     @Test(expected = SQLException.class)
     public void failOnInsertRowsToDatabase_whenThereIsAnInvalidColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
 
@@ -161,10 +157,8 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
     @Test(expected = ExecutionException.class)
     public void failDeleteFromDatabase_whenInterruptTheRowPolling() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -202,10 +196,8 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
     @Test(expected = CanceledExecutionException.class)
     public void failUpdateDatabase_whenUserCancels() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);

@@ -157,7 +157,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateOutputConfig() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -193,7 +193,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateOutputConfig_withInputColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -230,7 +230,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateOutputConfig_withAllInputColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -269,7 +269,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     public void canReadFromTable() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -318,7 +318,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     public void canReadFromTable_withInputColumns() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -368,7 +368,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     public void canReadFromTable_withAllInputColumns() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -419,7 +419,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     public void canReadFromTable_andIncludeEmptyResults() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -481,7 +481,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
 
         // given
         m_expectedException.expect(new SQLRootExceptionMatcher());
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 
@@ -527,7 +527,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
         assumeThat(getType(), not(equalTo(MSAccess.DB_TYPE)));
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBReader reader = createParametrizedReader(session);
 

@@ -54,6 +54,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.DBType;
@@ -140,25 +141,27 @@ public final class DBSessionTestHelper {
 
     /**
      * Creates a closable database session.
-     * 
+     *
      * @param database the {@link Database} object
+     * @param monitor the {@link ExecutionMonitor} object
      * @return the {@link CloseableDBSession} object
      * @throws Exception if cannot create a database session object
      */
-    public static CloseableDBSession createDBSession(final Database<?> database) throws Exception {
-        return createDBSession(database, SESSION_ATTRIBUTES);
+    public static CloseableDBSession createDBSession(final Database<?> database, final ExecutionMonitor monitor) throws Exception {
+        return createDBSession(database, SESSION_ATTRIBUTES, monitor);
     }
 
     /**
      * Creates a closable database session with the given attributes.
-     * 
+     *
      * @param database the {@link Database} object
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
+     * @param monitor the {@link ExecutionMonitor} object
      * @return the {@link CloseableDBSession} object
      * @throws Exception if cannot create a database session object
      */
     public static CloseableDBSession createDBSession(final Database<?> database,
-        final Map<String, ? extends Serializable> attributeValues) throws Exception {
+        final Map<String, ? extends Serializable> attributeValues, final ExecutionMonitor monitor) throws Exception {
 
         final DBType type = database.getType();
 
@@ -175,7 +178,7 @@ public final class DBSessionTestHelper {
             createSessionID(database, attributeValues), driverDefinition, connectionParameters, attributeValues);
 
         final CloseableDBSession session =
-            (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT));
+            (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT, monitor));
         Mockito.doNothing().when(session).close();
 
         return session;

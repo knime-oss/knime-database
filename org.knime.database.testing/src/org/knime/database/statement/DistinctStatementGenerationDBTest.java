@@ -46,6 +46,7 @@
 package org.knime.database.statement;
 
 import static org.knime.database.TestResources.DB_STATEMENT_GENERATION_CSV_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -90,7 +91,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     private static void assertSelectCount(final CloseableDBSession session, final SQLQuery distinctQuery,
         final int expectedCount) throws CanceledExecutionException, SQLException {
         final String countQuery = String.format("SELECT COUNT(*) FROM ( %s ) T", distinctQuery.getQuery());
-        try (Connection connection = session.getConnectionProvider().getConnection(null);
+        try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(countQuery);) {
             rs.next();
@@ -112,7 +113,7 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     @Test(expected = IllegalArgumentException.class)
     public void failToGenerateDistinctStatement_withoutColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final SQLQuery query = new SQLQuery("SELECT * FROM users");
 
@@ -124,9 +125,9 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     @Test
     public void canGenerateDistinctStatement_withOneColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
-            createTableAndInsertValues(session);
+            createTableAndInsertValues(session, EXECUTION_MONITOR);
 
             final DBSQLDialect dialect = session.getDialect();
             final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users"));
@@ -142,9 +143,9 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
     @Test
     public void canGenerateDistinctStatement_withMoreThanOneColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
-            createTableAndInsertValues(session);
+            createTableAndInsertValues(session, EXECUTION_MONITOR);
 
             final DBSQLDialect dialect = session.getDialect();
             final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("users"));
@@ -158,13 +159,12 @@ public class DistinctStatementGenerationDBTest extends AbstractParametrizedDBTes
         }
     }
 
-    private void createTableAndInsertValues(final DBSession session)
+    private void createTableAndInsertValues(final DBSession session, final ExecutionMonitor executionMonitor)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, ExecutionException, IOException {
         final DefaultDBTable table = new DefaultDBTable("users");
         final DBColumn[] columns = {new DBColumn("name", "varchar(10)", true), new DBColumn("age", "INTEGER", true)};
         final CreateTableParameters tableParams =
             CreateTableParameters.builder(table, columns, new DBUniqueConstraint[]{}).build();
-        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
         final DataTableFromCSV dataTableFromCSV =

@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.rowfilter.function;
 
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+
 import org.hamcrest.Matchers;
 import org.junit.Assert;
 import org.junit.Test;
@@ -66,7 +68,7 @@ public class DBOperatorFunctionLikeTest extends AbstractDBOperatorFunctionTest {
     @Test
     public void canApplyLikeFunction() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             prepareData(session);
 
@@ -91,7 +93,7 @@ public class DBOperatorFunctionLikeTest extends AbstractDBOperatorFunctionTest {
     @Test
     public void canHandleSpecialSymbols() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             prepareData(session);
 

@@ -309,7 +309,7 @@ public abstract class AbstractStatementWrapper implements Statement {
      *
      * @param resultSet the {@link ResultSet} object to wrap.
      * @return the wrapped {@link ResultSet} object.
-     * @throws SQLException if a database access error occurs or called on a closed instance.
+     * @throws SQLException if a database access error occurs or this method is called on a closed statement.
      */
     protected abstract ResultSet wrap(ResultSet resultSet) throws SQLException;
 

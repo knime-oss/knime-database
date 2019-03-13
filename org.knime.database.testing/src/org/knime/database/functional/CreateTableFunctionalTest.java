@@ -87,7 +87,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateTable() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final String userTable = "user_table";
 
@@ -101,7 +102,6 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final CreateTableParameters tableParameters =
                 CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
             structureManipulator.createTable(executionMonitor, tableParameters);
@@ -115,7 +115,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     public void canCreateTableWithPrimaryKey() throws Exception {
         // given
         final String tableWithPK = "table_with_pk";
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             Assert.assertThat(getValidator().hasTable(tableWithPK), is(FALSE));
 
@@ -129,7 +130,6 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
                 .builder(table, dbColumns,
                     new DBUniqueConstraint[]{new DBUniqueConstraint("pk01", Collections.singleton(dbColumns[0]), true)})
                 .build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
             structureManipulator.createTable(executionMonitor, tableParameters);
@@ -163,7 +163,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
         // given
         final String tempTable = "temp_table";
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             Assert.assertThat(getValidator().hasTable(tempTable), is(FALSE));
 
@@ -175,7 +176,6 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final CreateTableParameters tableParameters =
                 CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).withTemporary(true).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             // when
             structureManipulator.createTable(executionMonitor, tableParameters);
@@ -193,7 +193,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     public void canHandleIfNotExistsCase() throws Exception {
         // given
         final String userTable = "user_table";
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             Assert.assertThat(getValidator().hasTable(userTable), is(FALSE));
 
@@ -205,7 +206,6 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final CreateTableParameters.Builder builder =
                 CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]);
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             structureManipulator.createTable(executionMonitor, builder.build());
 
@@ -222,7 +222,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateTableAsSelect() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
@@ -237,7 +238,6 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
             final CreateTableParameters tableParameters =
                 CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
 
             structureManipulator.createTable(executionMonitor, tableParameters);
 

@@ -58,6 +58,7 @@ public final class Predicates {
     /**
      * Returns a {@link Predicate} that always evaluates to {@code true}.
      *
+     * @param <T> the type of the input to the predicate.
      * @return a {@link Predicate} always evaluating to {@code true}.
      */
     @SuppressWarnings("unchecked") // The Object parameter is never used.

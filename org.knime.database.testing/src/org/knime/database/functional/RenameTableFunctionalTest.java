@@ -80,8 +80,8 @@ public class RenameTableFunctionalTest extends AbstractParametrizedDBTest {
     public void canRenameATable() throws Exception {
         // given
         final Database<?> database = getDatabase();
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database, executionMonitor)) {
 
             final DefaultDBTable sourceTable = new DefaultDBTable("users");
             final DefaultDBTable targetTable = new DefaultDBTable("tmp");

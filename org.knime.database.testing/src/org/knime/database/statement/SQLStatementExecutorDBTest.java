@@ -46,6 +46,7 @@
 package org.knime.database.statement;
 
 import static org.junit.Assert.assertThat;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -55,7 +56,6 @@ import java.util.Arrays;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.Test;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLCommand;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.session.CloseableDBSession;
@@ -87,14 +87,14 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canExecuteStatements() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final SQLCommand[] statements =
                 createSQLStatemens(new String[]{"CREATE TABLE A(id int)", "INSERT INTO A VALUES(1)"});
 
-            session.getAgent(DBStructureManipulator.class).executeStatements(new ExecutionMonitor(), statements);
+            session.getAgent(DBStructureManipulator.class).executeStatements(EXECUTION_MONITOR, statements);
 
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery("SELECT * FROM A")) {
 
@@ -112,14 +112,14 @@ public class SQLStatementExecutorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canExecuteStatements_withEmptyLinesInAStatement() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final SQLCommand[] statements =
                 createSQLStatemens(new String[]{"\nCREATE TABLE A(id int)\n", "INSERT INTO A VALUES(1)\n"});
 
-            session.getAgent(DBStructureManipulator.class).executeStatements(new ExecutionMonitor(), statements);
+            session.getAgent(DBStructureManipulator.class).executeStatements(EXECUTION_MONITOR, statements);
 
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery("SELECT * FROM A")) {
 

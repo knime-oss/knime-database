@@ -81,6 +81,18 @@ public class MonitoredConnection extends AbstractConnectionWrapper {
         m_pollingPeriod = pollingPeriod;
     }
 
+    /**
+     * Prepares for the argument statement being canceled through this connection's monitor.
+     *
+     * @param statement the statement to be canceled in response to a cancellation event.
+     * @return a {@link JdbcCanceler} object.
+     */
+    // Needs to be protected for testing reasons.
+    protected JdbcCanceler prepareForCancellation(final Statement statement) {
+        Objects.requireNonNull(statement, "statement");
+        return new JdbcCanceler(statement, m_monitor, m_pollingPeriod);
+    }
+
     @Override
     protected Array wrap(final Array array) throws SQLException {
         return array instanceof MonitoredArray ? array : new MonitoredArray(this, array);
@@ -111,24 +123,12 @@ public class MonitoredConnection extends AbstractConnectionWrapper {
     }
 
     /**
-     * Prepares for the argument statement being canceled through this connection's monitor.
-     *
-     * @param statement the statement to be canceled in response to a cancellation event.
-     * @return a {@link JdbcCanceler} object.
-     */
-    // Needs to be protected for testing reasons.
-    protected JdbcCanceler prepareForCancellation(final Statement statement) {
-        Objects.requireNonNull(statement, "statement");
-        return new JdbcCanceler(statement, m_monitor, m_pollingPeriod);
-    }
-
-    /**
      * Wraps a {@link ResultSet} object.
      *
      * @param statement the {@link Statement} object that produced the result set. May be {@code null}.
      * @param resultSet the {@link ResultSet} object to wrap.
      * @return the wrapped {@link ResultSet} object.
-     * @throws SQLException if a database access error occurs or called on a closed instance.
+     * @throws SQLException if a database access error occurs or this method is called on a closed instance.
      */
     ResultSet wrap(final Statement statement, final ResultSet resultSet) throws SQLException {
         return resultSet instanceof MonitoredResultSet ? resultSet

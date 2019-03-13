@@ -130,7 +130,7 @@ public abstract class AbstractArrayWrapper implements Array {
      *
      * @param resultSet the {@link ResultSet} object to wrap.
      * @return the wrapped {@link ResultSet} object.
-     * @throws SQLException if a database access error occurs or called on a closed instance.
+     * @throws SQLException if a database access error occurs.
      */
     protected abstract ResultSet wrap(ResultSet resultSet) throws SQLException;
 

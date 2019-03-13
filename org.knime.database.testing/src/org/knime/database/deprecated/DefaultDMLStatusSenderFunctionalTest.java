@@ -48,6 +48,7 @@ package org.knime.database.deprecated;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -114,8 +115,8 @@ public class DefaultDMLStatusSenderFunctionalTest extends AbstractParametrizedDB
     @Ignore
     public void canSendDMLStatusesWithValidWarnings_whenWarningListenerIsAvailable() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase());
-                Connection connection = session.getConnectionProvider().getConnection(null);
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR);
+                Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                 PreparedStatement ps1 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");
                 PreparedStatement ps2 = connection.prepareStatement("INSERT INTO user1 (userid, username) VALUES (?,?)");) {
 

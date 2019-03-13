@@ -171,10 +171,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateBinnerQuery_withOneColumn_andAppendColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users1", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -214,10 +212,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateBinnerQuery_withOneColumn_andWithoutAnAppendColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users2", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -261,10 +257,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateBinnerQuery_withTwoColumns_andAppendColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users3", "");
             createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -326,10 +320,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateBinnerQuery_withTwoColumns_andAppendOnlyOneColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users4", "");
             createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -400,10 +392,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateBinnerQuery_withCountColumn_andAppendColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
-
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users1", "");
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);

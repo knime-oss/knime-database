@@ -128,7 +128,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateTheRightPivotStatement_withoutGroups() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
             createTable(session, table);
@@ -161,7 +161,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
 
@@ -178,7 +178,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateTheRightPivotStatement_withoutGroupsAndValues() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
             createTable(session, table);
@@ -210,7 +210,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
 
@@ -227,7 +227,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateTheRightPivotStatement_withoutValues() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -260,7 +260,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             final SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(pivotQuery.getQuery());) {
 
@@ -277,7 +277,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateTheRightPivotStatement() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
             createTable(session, table);
@@ -335,7 +335,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateTheRightPivotStatement_withNullValues() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
             final DBColumn[] columns = {new DBColumn("vendorid", "varchar(10)", false),
@@ -405,7 +405,7 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
     @Test
     public void canHandleMissingPivotValue() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             // create table
             final DefaultDBTable table = new DefaultDBTable("dailyincome");

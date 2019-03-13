@@ -85,7 +85,8 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canReturnTheOriginalQuery_whenNoRenamedColumnsFound() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -93,7 +94,6 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             final DBSQLDialect dialect = session.getDialect();
@@ -104,7 +104,7 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
                 new String[]{"vendorid", "incomeday", "incomeamount"}, Collections.emptyMap());
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(renamedQuery.getQuery())) {
 
@@ -123,7 +123,8 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canReturnTheOriginalQuery_withOneRenamedColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -131,7 +132,6 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             final DBSQLDialect dialect = session.getDialect();
@@ -143,7 +143,7 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
                 Collections.singletonMap("vendorid", "myNewColumnName"));
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(renamedQuery.getQuery())) {
 
@@ -162,7 +162,8 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canReturnTheOriginalQuery_withAllRenamedColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -170,7 +171,6 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             final DBSQLDialect dialect = session.getDialect();
@@ -186,7 +186,7 @@ public class DBColumnRenameAgentTest extends AbstractParametrizedDBTest {
                 new String[]{"vendorid", "incomeday", "incomeamount"}, renamedColumns);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(renamedQuery.getQuery())) {
 

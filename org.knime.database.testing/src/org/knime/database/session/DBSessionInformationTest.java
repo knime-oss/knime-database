@@ -49,6 +49,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import org.junit.Test;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -65,7 +66,7 @@ public class DBSessionInformationTest extends AbstractParametrizedDBTest {
     @Test
     public void canReturnHtmlString_whenNotNull() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
             final DBSessionInformation sessionInformation = session.getSessionInformation();
             assert sessionInformation != null;
             // when

@@ -117,7 +117,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canInsertToDatabase() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             final DBColumn userIdColumn = new DBColumn("userid", getIntegerFor(session), false);
@@ -180,7 +180,7 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canUpdateDatabase() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             createTableAndInsertData(session, table);
@@ -258,10 +258,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canDeleteFromDatabase() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             createTableAndInsertData(session, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -295,10 +293,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
     public void canMergeInDatabase() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("user1", "");
             createTableAndInsertData(session, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);

@@ -132,7 +132,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
     @Test
     public void canGenerateGroupByStatement_withoutValuesInDBithCountStar() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -140,7 +141,6 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             final DBSQLDialect dialect = session.getDialect();
@@ -160,7 +160,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -177,7 +177,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
     @Test
     public void canGenerateGroupByStatement_withoutValuesInDB_withoutCountStar() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -185,7 +186,6 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             final DBSQLDialect dialect = session.getDialect();
@@ -205,7 +205,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -222,7 +222,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
     @Test
     public void canGenerateGroupByStatement_withValuesInDB_withCountStar() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -230,7 +231,6 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
@@ -254,7 +254,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -281,7 +281,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
     @Test
     public void canGenerateGroupByStatement_withValuesInDB_withoutGroupByColumn() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -289,7 +290,6 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
@@ -313,7 +313,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -334,7 +334,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
     @Test
     public void canGenerateGroupByStatement_withValuesInDB_withoutCountStar() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -342,7 +343,6 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income.csv");
@@ -366,7 +366,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 
@@ -392,7 +392,8 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
     @Test
     public void canGenerateGroupByStatement_withValuesInDB_withoutCountStar_withNullValues() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -400,7 +401,6 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 new DBColumn("incomeday", "varchar(10)", false), new DBColumn("incomeamount", "INTEGER", false)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             insertData(session, table, executionMonitor, DB_STATEMENT_GENERATION_CSV_PATH + "daily_income_null.csv");
@@ -424,7 +424,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
             final SQLQuery groupByQuery = dialect.dataManipulation().createGroupByStatement(groupByParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(groupByQuery.getQuery())) {
 

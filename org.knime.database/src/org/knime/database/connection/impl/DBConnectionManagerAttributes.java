@@ -75,25 +75,6 @@ public abstract class DBConnectionManagerAttributes {
     public static final Attribute<Integer> ATTRIBUTE_FETCH_SIZE;
 
     /**
-     * Attribute that contains the connection pool size.
-     */
-    public static final Attribute<Integer> ATTRIBUTE_POOL_SIZE;
-
-    /**
-     * Attribute that allows removal of evicted connections if they exceed the
-     * {@linkplain #ATTRIBUTE_EVICTABLE_IDLE_TIME evictable idle time}.
-     * <p>
-     * If set to {@code true} then enable removal of evicted connections.
-     * </p>
-     */
-    public static final Attribute<Boolean> ATTRIBUTE_EVICTION_ENABLED;
-
-    /**
-     * Attribute that defines a time interval in seconds before an idle connection would be eligible for eviction.
-     */
-    public static final Attribute<Integer> ATTRIBUTE_EVICTABLE_IDLE_TIME;
-
-    /**
      * Attribute that contains the query for validating that a connection is usable.
      */
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
@@ -139,16 +120,6 @@ public abstract class DBConnectionManagerAttributes {
 
     private static final int DEFAULT_FETCH_SIZE = 10_000;
 
-    private static final int DEFAULT_POOL_SIZE = 1;
-
-    private static final int MINIMUM_POOL_SIZE = 1;
-
-    private static final boolean DEFAULT_EVICTION_ENABLED = false;
-
-    private static final int DEFAULT_EVICTABLE_IDLE_TIME = 60;
-
-    private static final int MINIMUM_EVICTABLE_IDLE_TIME = 10;
-
     private static final String DEFAULT_VALIDATION_QUERY = "";
 
     private static final boolean DEFAULT_METADATA_IN_CONFIGURE_ENABLED = true;
@@ -175,21 +146,9 @@ public abstract class DBConnectionManagerAttributes {
                 fetchSize -> fetchSize >= 0);
 
         // Connection
-        ATTRIBUTE_POOL_SIZE = builder.setGroup(new AttributeGroup("knime.db.connection", "Connection")).add(
-            Accessibility.EDITABLE, "knime.db.connection.pool_size", DEFAULT_POOL_SIZE, "Pool size",
-            "The size of the connection pool.<p><strong>Valid range:</strong> [1,)</p>",
-            poolSize -> poolSize >= MINIMUM_POOL_SIZE);
-        ATTRIBUTE_EVICTION_ENABLED = builder.add(Accessibility.EDITABLE, "knime.db.connection.eviction.enabled",
-            DEFAULT_EVICTION_ENABLED, "Eviction",
-            "If set to <code>true</code> and a connection is not used for longer than the \"Eviction idle time\" "
-                + "setting, then the connection becomes eligible for closing and removal to recover resources.");
-        ATTRIBUTE_EVICTABLE_IDLE_TIME =
-            builder.add(Accessibility.EDITABLE, "knime.db.connection.eviction.idle_time", DEFAULT_EVICTABLE_IDLE_TIME,
-                "Eviction idle time", "Time interval in seconds before an idle connection can be evicted."
-                    + "<p><strong>Valid range:</strong> [10,)</p>",
-                timeout -> timeout >= MINIMUM_EVICTABLE_IDLE_TIME);
-        ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE, "knime.db.connection.validation_query",
-            DEFAULT_VALIDATION_QUERY, "Validation query",
+        ATTRIBUTE_VALIDATION_QUERY = builder.setGroup(new AttributeGroup("knime.db.connection", "Connection")).add(
+            Accessibility.EDITABLE, "knime.db.connection.validation_query", DEFAULT_VALIDATION_QUERY,
+            "Validation query",
             "The query to be executed for validating that a connection is ready for use."
                 + "<br>If no query is specified KNIME calls the Connection.isValid() method to validate the connection."
                 + "<br>Only errors are checked, no result is required.");

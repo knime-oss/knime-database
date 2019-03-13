@@ -48,6 +48,7 @@ package org.knime.database.agent.operation;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.knime.database.TestResources.GENERAL_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -94,7 +95,7 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
     public void checkMinusOperationSupport() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             //when
             final boolean supportMinusOperation =
@@ -116,10 +117,8 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
         Assume.assumeFalse(MySQL.DB_TYPE == getType());
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users2", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -154,10 +153,8 @@ public class DBSetOperationAgentTest extends AbstractParametrizedDBTest {
         Assume.assumeFalse(MySQL.DB_TYPE == getType());
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-
-            final ExecutionMonitor exec = new ExecutionMonitor();
-
+        final ExecutionMonitor exec = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
             final DefaultDBTable table = new DefaultDBTable("users2", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);

@@ -124,7 +124,8 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateJoinedStatement_withDifferentColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -132,7 +133,6 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             final DBSQLDialect dialect = session.getDialect();
@@ -153,7 +153,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery joinQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(joinQuery.getQuery())) {
 
@@ -170,7 +170,8 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateJoinedStatement_withTheSameColumns() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
             final DefaultDBTable table = new DefaultDBTable("dailyincome");
 
@@ -178,7 +179,6 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
                 new DBColumn("incomeday", "varchar(10)", true), new DBColumn("incomeamount", "INTEGER", true)};
             final CreateTableParameters tableParams =
                 CreateTableParameters.builder(table, columns, new DBUniqueConstraint[0]).build();
-            final ExecutionMonitor executionMonitor = new ExecutionMonitor();
             session.getAgent(DBStructureManipulator.class).createTable(executionMonitor, tableParams);
 
             final DBSQLDialect dialect = session.getDialect();
@@ -199,7 +199,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery joinQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(joinQuery.getQuery())) {
 
@@ -216,9 +216,10 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
     @Test
     public void canGenerateJoinedStatement_withFullJoin() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
 
-            prepareData(session);
+            prepareData(session, executionMonitor);
 
             final DBSQLDialect dialect = session.getDialect();
             final SQLQuery leftQuery = new SQLQuery("SELECT * FROM " + dialect.delimit("customer"));
@@ -248,7 +249,7 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
                     "[SQLITE_ERROR] SQL error or missing database (RIGHT and FULL OUTER JOINs are not currently supported)");
             }
 
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();
                     ResultSet rs = stmt.executeQuery(joinedQuery.getQuery())) {
 
@@ -268,10 +269,9 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
         }
     }
 
-    private void prepareData(final DBSession session)
+    private void prepareData(final DBSession session, final ExecutionMonitor executionMonitor)
         throws InvalidSettingsException, IOException, SQLException, CanceledExecutionException, ExecutionException {
 
-        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         DefaultDBTable table = new DefaultDBTable("customer");
 
         final DBColumn[] columns =

@@ -100,9 +100,9 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithManuallyGivenSelect() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement()) {
                 stmt.execute("CREATE TABLE users (userid " + getIntegerFor(session) + " )");
                 stmt.execute("INSERT INTO users VALUES(1)");
@@ -125,11 +125,11 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void canReadFromManuallyInsertedTableWithSELECTFromAPI() throws Exception {
         // given
         final Database<?> database = getDatabase();
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database)) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database, EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement()) {
 
                 stmt.execute("CREATE TABLE " + dialect.delimit("users") + " (userid " + getIntegerFor(session) + " )");
@@ -151,11 +151,11 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     @Test
     public void canReadFromManuallyInsertedTableWithUpperAndLowerCase() throws Exception {
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             final DBSQLDialect dialect = session.getDialect();
 
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement()) {
 
                 stmt.execute("CREATE TABLE " + dialect.delimit("USers") + " (userid " + getIntegerFor(session) + ")");
@@ -186,8 +186,8 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
     public void testRowKeysReadWithOffset() throws Exception {
 
         // given
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase())) {
-            try (Connection connection = session.getConnectionProvider().getConnection(null);
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                     Statement stmt = connection.createStatement()) {
                 stmt.execute("CREATE TABLE users (userid " + getIntegerFor(session) + " )");
                 stmt.execute("INSERT INTO users VALUES(1)");

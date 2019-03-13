@@ -65,7 +65,7 @@ public class MonitoredResultSet extends AbstractResultSetWrapper {
         if (statement != null && !(statement instanceof MonitoredStatement)
             && !(statement instanceof MonitoredPreparedStatement)
             && !(statement instanceof MonitoredCallableStatement)) {
-            throw new IllegalArgumentException("statement must be a monitored statement");
+            throw new IllegalArgumentException("statement must be a monitored statement.");
         }
         return statement;
     }
@@ -78,7 +78,7 @@ public class MonitoredResultSet extends AbstractResultSetWrapper {
      * @param connection the {@link MonitoredConnection} object that indirectly or directly produces the result set.
      * @param statement the {@link Statement} object that produces the result set. May be {@code null}.
      * @param resultSet the {@link ResultSet} object to wrap.
-     * @throws IllegalArgumentException if {@code statement} is not {@code null} and not an instance of either
+     * @throws IllegalArgumentException if {@code statement} is not {@code null} and not an instance of
      *             {@link MonitoredStatement}, {@link MonitoredPreparedStatement}, or
      *             {@link MonitoredCallableStatement}.
      */

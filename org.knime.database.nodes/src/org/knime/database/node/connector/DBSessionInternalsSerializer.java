@@ -58,20 +58,19 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.config.ConfigRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.ConfigWO;
-import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
-import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.node.component.attribute.Attributes;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
+import org.knime.database.util.ThrowingFunction;
 
 /**
  * Save and restore of Serializer This class provide functionality to save and restore a {@link DBSessionInformation}
@@ -109,18 +108,6 @@ public final class DBSessionInternalsSerializer {
 
     private static final String KEY_DRIVER_DESCRIPTION = "driverDescription";
 
-    private static final String KEY_DB_URL = "dbURL";
-
-    private static final String KEY_DB_USER = "dbUser";
-
-    private static final String KEY_DB_PASSWORD = "dbPassword";
-
-    private static final String KEY_AUTHENTICATION_TYPE = "authenticationType";
-
-    private static final String KEY_CREDENTIALS = "credentials";
-
-    private static final String ENCRYPTION_KEY = "c-rH4Tkyk";
-
     /**
      * Stores database session configuration to the node internals.
      *
@@ -132,31 +119,15 @@ public final class DBSessionInternalsSerializer {
         throws IOException {
         final NodeSettings settings = new NodeSettings("db_session");
 
-        final ConfigWO sessionConfig = settings.addConfig(CONFIG_SESSION_INFO);
-        sessionConfig.addString(KEY_SESSION_ID, sessionInfo.getID().toString());
+        final NodeSettingsWO sessionSettings = settings.addNodeSettings(CONFIG_SESSION_INFO);
+        sessionSettings.addString(KEY_SESSION_ID, sessionInfo.getID().toString());
 
         final DBType dbType = sessionInfo.getDBType();
-        sessionConfig.addString(KEY_DB_TYPE_ID, dbType.getId());
+        sessionSettings.addString(KEY_DB_TYPE_ID, dbType.getId());
 
-        sessionConfig.addString(KEY_DB_DIALECT_ID, sessionInfo.getDialectId());
+        sessionSettings.addString(KEY_DB_DIALECT_ID, sessionInfo.getDialectId());
 
-        final DBConnectionParameters connectionParameters = sessionInfo.getConnectionParameters();
-        sessionConfig.addString(KEY_DB_URL, connectionParameters.getJdbcUrl());
-
-        if (connectionParameters instanceof DBAuthorizationParameters) {
-            final DBAuthorizationParameters authParameters = (DBAuthorizationParameters)connectionParameters;
-            sessionConfig.addString(KEY_AUTHENTICATION_TYPE, authParameters.getAuthenticationType().name());
-
-            if (authParameters.getAuthenticationType() == AuthenticationType.CREDENTIALS) {
-                sessionConfig.addString(KEY_CREDENTIALS, authParameters.getCredential());
-            } else {
-                sessionConfig.addString(KEY_DB_USER, connectionParameters.getUser());
-                sessionConfig.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, connectionParameters.getPassword());
-            }
-        } else {
-            sessionConfig.addString(KEY_DB_USER, connectionParameters.getUser());
-            sessionConfig.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, connectionParameters.getPassword());
-        }
+        sessionInfo.getConnectionController().saveInternalsTo(sessionSettings);
 
         final DBDriverDefinition driverDefinition = sessionInfo.getDriverDefinition();
         final ConfigWO driverConfig = settings.addConfig(CONFIG_DRIVER_DEFINITION);
@@ -177,13 +148,15 @@ public final class DBSessionInternalsSerializer {
     /**
      * Restores a database session configuration from the node internals.
      *
-     * @param nodeInternDir a folder for internal configurations
-     * @param credentialsProvider the {@link CredentialsProvider} for accessing credential variables for a workflow
-     * @return restored {@link DBSessionInformation} object
+     * @param nodeInternDir the folder for internal configurations.
+     * @param connectionControllerLoader the loader of the expected {@link DBConnectionController} implementation from
+     *            the internal settings.
+     * @return a {@link DBSessionInformation} object.
      * @throws IOException if any I/O issue has accrued
      */
     public static DBSessionInformation loadFromInternals(final File nodeInternDir,
-        final CredentialsProvider credentialsProvider) throws IOException {
+        final ThrowingFunction<NodeSettingsRO, DBConnectionController, InvalidSettingsException> // Forced line break.
+        connectionControllerLoader) throws IOException {
         final NodeSettingsRO settings;
         final File sessionFile = new File(nodeInternDir, FILE_DB_SESSION);
         try (InputStream inStream = Files.newInputStream(sessionFile.toPath())) {
@@ -191,43 +164,31 @@ public final class DBSessionInternalsSerializer {
         }
 
         try {
-            final ConfigRO sessionConfig = settings.getConfig(CONFIG_SESSION_INFO);
-            final DBSessionID sessionId = new DBSessionID(sessionConfig.getString(KEY_SESSION_ID));
+            final NodeSettingsRO sessionSettings = settings.getNodeSettings(CONFIG_SESSION_INFO);
+            final DBSessionID sessionId = new DBSessionID(sessionSettings.getString(KEY_SESSION_ID));
 
-            final String dbTypeId = StringUtils.stripToEmpty(sessionConfig.getString(KEY_DB_TYPE_ID));
+            final String dbTypeId = StringUtils.stripToEmpty(sessionSettings.getString(KEY_DB_TYPE_ID));
             // Try fixing the obviously corrupted (empty) database type configurations.
             final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
                 : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
 
-            final String dialectId = sessionConfig.getString(KEY_DB_DIALECT_ID);
+            final String dialectId = sessionSettings.getString(KEY_DB_DIALECT_ID);
 
-            final String dbUrl = sessionConfig.getString(KEY_DB_URL);
-            final String user = sessionConfig.getString(KEY_DB_USER, null);
-            final String password = sessionConfig.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, null);
-            DBConnectionParameters connectionParameters = new DBConnectionParameters(dbUrl, user, password);
+            final DBConnectionController connectionController = connectionControllerLoader.apply(sessionSettings);
 
-            if (credentialsProvider != null) {
-                final String authType = sessionConfig.getString(KEY_AUTHENTICATION_TYPE, null);
-                if (authType != null) {
-                    final String credential = sessionConfig.getString(KEY_CREDENTIALS, null);
-                    connectionParameters = new DBAuthorizationParameters(credentialsProvider, connectionParameters,
-                        AuthenticationType.valueOf(authType), credential);
-                }
-            }
-
-            final ConfigRO driverConfig = settings.getConfig(CONFIG_DRIVER_DEFINITION);
-            final String driverId = driverConfig.getString(KEY_DRIVER_ID);
-            final String driverName = driverConfig.getString(KEY_DRIVER_NAME);
-            final Version driverVersion = new Version(driverConfig.getString(KEY_DRIVER_VERSION));
-            final String driverClass = driverConfig.getString(KEY_DRIVER_CLASS);
-            final String driverDescription = driverConfig.getString(KEY_DRIVER_DESCRIPTION);
+            final NodeSettingsRO driverSettings = settings.getNodeSettings(CONFIG_DRIVER_DEFINITION);
+            final String driverId = driverSettings.getString(KEY_DRIVER_ID);
+            final String driverName = driverSettings.getString(KEY_DRIVER_NAME);
+            final Version driverVersion = new Version(driverSettings.getString(KEY_DRIVER_VERSION));
+            final String driverClass = driverSettings.getString(KEY_DRIVER_CLASS);
+            final String driverDescription = driverSettings.getString(KEY_DRIVER_DESCRIPTION);
             final DBDriverDefinition driverDefinition = new DBDriverDefinition(driverId, driverName, driverVersion,
                 driverClass, dbType, driverDescription, Origin.CONFIG);
 
             final Map<String, Serializable> attributeValues = new HashMap<>();
-            Attributes.loadAttributeValues(attributeValues, settings.getConfig(CONFIG_ATTRIBUTES));
+            Attributes.loadAttributeValues(attributeValues, settings.getNodeSettings(CONFIG_ATTRIBUTES));
 
-            return new DefaultDBSessionInformation(dbType, dialectId, sessionId, driverDefinition, connectionParameters,
+            return new DefaultDBSessionInformation(dbType, dialectId, sessionId, driverDefinition, connectionController,
                 attributeValues);
         } catch (InvalidSettingsException e) {
             throw new IOException(e);

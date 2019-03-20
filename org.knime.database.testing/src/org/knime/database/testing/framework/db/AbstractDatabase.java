@@ -54,8 +54,9 @@ import java.util.Objects;
 import java.util.Properties;
 
 import org.knime.database.DBType;
+import org.knime.database.connection.BasicDBConnectionController;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.JDBCLoggerConfig;
@@ -69,7 +70,7 @@ import org.knime.database.testing.framework.Database;
  * Abstract database object implementation.
  *
  * @param <V> the type of the {@link DBValidator}
- * 
+ *
  * @author Viktor Buria
  */
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
@@ -111,11 +112,11 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     private boolean m_disposed = false;
 
-    private final DBConnectionParameters m_connectionParameters;
+    private final DBConnectionController m_connectionController;
 
     /**
      * Constructs a {@link AbstractDatabase} object.
-     * 
+     *
      * @param databaseVO the value object for database parameters
      * @param dbValidatorSupplier a supplier for the {@link DBValidator} object
      * @throws SQLException if a database throw an exception
@@ -130,12 +131,12 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         m_jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
         m_janitorConnection = createConnection(m_driver, getJanitorConnectionUrl(databaseVO), m_jdbcProperties);
         m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
-        m_connectionParameters = new DBConnectionParameters(m_url, getUrl(), getPassword());
+        m_connectionController = new BasicDBConnectionController(m_url, getUrl(), getPassword());
     }
 
     /**
      * Removed all tables and views from a database schema under test.
-     * 
+     *
      * @param connection the {@link Connection} object
      * @throws SQLException if a database throw an exception
      */
@@ -190,7 +191,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
     public synchronized Connection connect() throws SQLException {
         checkDisposed();
         final Connection connection = new LoggedConnection(createConnection(m_driver, m_url, m_jdbcProperties),
-            m_connectionParameters, JDBC_LOGGER);
+            m_connectionController.getConnectionDescription(), JDBC_LOGGER);
         m_openConnections.add(connection);
         return connection;
     }
@@ -231,7 +232,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     /**
      * Value Object for database parameters.
-     * 
+     *
      * @author Viktor Buria
      */
     protected static class DatabaseVO {
@@ -268,7 +269,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         /**
          * Gets a database type.
-         * 
+         *
          * @return the {@link DBType} object.
          */
         public DBType getType() {
@@ -277,7 +278,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         /**
          * Gets a database dialect ID.
-         * 
+         *
          * @return the database {@link DBSQLDialect} id
          */
         public String getDialect() {
@@ -286,7 +287,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         /**
          * Gets a database driver.
-         * 
+         *
          * @return the {@link DBDriverWrapper} object.
          */
         public DBDriverWrapper getDriver() {
@@ -295,7 +296,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         /**
          * Gets a database URL.
-         * 
+         *
          * @return the database {@link URL} object
          */
         public String getUrl() {
@@ -304,7 +305,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         /**
          * Gets a database JDBC properties.
-         * 
+         *
          * @return the JDBC {@link Properties}
          */
         public Properties getJdbcProperties() {
@@ -314,7 +315,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         /**
          * Sets an enriched database connection URL to use it for the first connection to database. In-memory databases
          * can be configured during a start-up by specialized connection parameters from the initial URL.
-         * 
+         *
          * @param initialUrl the database connection URL
          * @return the {@link DatabaseVO} object
          */
@@ -326,7 +327,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
         /**
          * Gets an enriched database connection URL for the first connection to database.
-         * 
+         *
          * @return the database connection URL for a first connection and initialization
          */
         public String getInitialUrl() {

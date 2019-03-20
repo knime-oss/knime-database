@@ -3,9 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: KNIME databases core functionality
 Bundle-SymbolicName: org.knime.database;singleton:=true
 Bundle-Version: 3.8.0.qualifier
-Bundle-ClassPath: knime-db-core.jar,
-  lib/tomcatJDBC/tomcat-jdbc-9.0.2.jar,
-  lib/tomcatJDBC/tomcat-juli-9.0.2.jar
+Bundle-ClassPath: knime-db-core.jar
 Bundle-Activator: org.knime.database.DatabasePlugin
 Bundle-Vendor: KNIME AG
 Export-Package: org.knime.database,

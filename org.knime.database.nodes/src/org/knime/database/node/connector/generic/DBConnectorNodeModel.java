@@ -51,12 +51,14 @@ import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.connection.DBConnectionController;
+import org.knime.database.connection.VariablyAuthenticatedDBConnectionController;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
 import org.knime.database.node.connector.ConnectorMessages;
-import org.knime.database.node.connector.DBAuthorizationParameters;
 import org.knime.database.node.connector.DBSessionSettings;
 
 /**
@@ -74,14 +76,18 @@ class DBConnectorNodeModel extends AbstractDBConnectorNodeModel<DBConnectorSetti
     }
 
     @Override
-    protected DBConnectionParameters createConnectionParameters(final DBConnectorSettings sessionSettings) {
+    protected DBConnectionController createConnectionController(final NodeSettingsRO internalSettings)
+        throws InvalidSettingsException {
+        return new VariablyAuthenticatedDBConnectionController(internalSettings, getCredentialsProvider());
+    }
+
+    @Override
+    protected DBConnectionController createConnectionController(final DBConnectorSettings sessionSettings) {
         final SettingsModelAuthentication authentication = getSettings().getAuthenticationModel();
-
-        final DBConnectionParameters parameters = new DBConnectionParameters(sessionSettings.getDBUrl(),
-            authentication.getUserName(getCredentialsProvider()), authentication.getPassword(getCredentialsProvider()));
-
-        return new DBAuthorizationParameters(getCredentialsProvider(), parameters,
-            authentication.getAuthenticationType(), authentication.getCredential());
+        final CredentialsProvider credentialsProvider = getCredentialsProvider();
+        return new VariablyAuthenticatedDBConnectionController(sessionSettings.getDBUrl(),
+            authentication.getUserName(credentialsProvider), authentication.getPassword(credentialsProvider),
+            authentication.getAuthenticationType(), authentication.getCredential(), credentialsProvider);
     }
 
     @Override

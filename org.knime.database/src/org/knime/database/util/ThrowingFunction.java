@@ -42,67 +42,24 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-
-package org.knime.database.connection;
-
-import java.util.Objects;
+package org.knime.database.util;
 
 /**
- * Database connection manager parameters.
+ * Represents a function that accepts one argument, produces a result, and may throw a checked exception.
  *
- * @author Tobias Koetter
+ * @param <T> the type of the input to the function.
+ * @param <R> the type of the result of the function.
+ * @param <E> the type of the checked (or runtime) exception the function may throw.
+ * @author Noemi Balassa
  */
-public class DBConnectionParameters {
-
-    private final String m_jdbcUrl;
-
-    private final String m_user;
-
-    private final String m_password;
-
+@FunctionalInterface
+public interface ThrowingFunction<T, R, E extends Exception> {
     /**
-     * Constructs a {@link DBConnectionParameters}.
+     * Applies this function to the given argument.
      *
-     * @param jdbcUrl the database connection URL as {@link String}.
-     * @param user the name of a database user.
-     * @param password the password of a database user.
+     * @param t the function argument.
+     * @return the function result.
+     * @throws E if the function deems necessary.
      */
-    public DBConnectionParameters(final String jdbcUrl, final String user, final String password) {
-        m_jdbcUrl = Objects.requireNonNull(jdbcUrl, "jdbcUrl");
-        m_user = user;
-        m_password = password;
-    }
-
-    /**
-     * Gets the JDBC connection URL of the database to which to connect.
-     *
-     * @return the JDBC connection URL as {@link String}
-     */
-    public String getJdbcUrl() {
-        return m_jdbcUrl;
-    }
-
-    /**
-     * Gets the database user name.
-     *
-     * @return the optional user name
-     */
-    public String getUser() {
-        return m_user;
-    }
-
-    /**
-     * Gets the database user password.
-     *
-     * @return the optional password
-     */
-    public String getPassword() {
-        return m_password;
-    }
-
-    @Override
-    public String toString() {
-        return "DBConnectionParameters=(user=" + m_user + ", pwd length="
-            + (m_password != null ? m_password.length() : 0) + ", jdbc url=" + m_jdbcUrl + ")";
-    }
+    R apply(T t) throws E;
 }

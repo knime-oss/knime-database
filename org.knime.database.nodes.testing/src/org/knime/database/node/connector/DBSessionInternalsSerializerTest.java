@@ -63,7 +63,8 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.util.Version;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.BasicDBConnectionController;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
@@ -78,9 +79,9 @@ public class DBSessionInternalsSerializerTest {
     private static DBSessionInformation creatDBSessionInfo() {
         final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", "test driver",
             new Version(2, 0, 0), "driver.class", H2.DB_TYPE, "driver description", Origin.CONFIG);
-        final DBConnectionParameters connectionParameters = new DBConnectionParameters("url", "user", "password");
+        final DBConnectionController connectionController = new BasicDBConnectionController("url", "user", "password");
         return new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT, new DBSessionID("session_id"),
-            driverDefinition, connectionParameters, Collections.emptyMap());
+            driverDefinition, connectionController, Collections.emptyMap());
     }
 
     private File m_nodeInternDir;
@@ -115,15 +116,14 @@ public class DBSessionInternalsSerializerTest {
         canSaveToInternals();
 
         // when
-        final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir, null);
+        final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir, BasicDBConnectionController::new);
 
         // then
         final DBSessionInformation expectedSession = creatDBSessionInfo();
         assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
         assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
         assertThat(sessionInfo.getDialectId(), samePropertyValuesAs(expectedSession.getDialectId()));
-        assertThat(sessionInfo.getConnectionParameters(),
-            samePropertyValuesAs(expectedSession.getConnectionParameters()));
+        assertThat(sessionInfo.getConnectionController(), samePropertyValuesAs(expectedSession.getConnectionController()));
         assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
     }
 

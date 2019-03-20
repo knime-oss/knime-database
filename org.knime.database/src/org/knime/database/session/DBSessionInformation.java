@@ -50,7 +50,7 @@ import java.util.Map;
 
 import org.knime.database.DBTypeProvider;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 
@@ -64,7 +64,7 @@ public interface DBSessionInformation extends DBTypeProvider {
     /**
      * Message for when no information is available.
      */
-    String HTML_NO_DATA = "<html><body><strong>No Session Information Available</strong></body></html>";
+    String HTML_NO_DATA = "<html><body><strong>No session information is available.</strong></body></html>";
 
     /**
      * Gets the HTML representation of a {@link DBSessionInformation}.
@@ -93,16 +93,16 @@ public interface DBSessionInformation extends DBTypeProvider {
     /**
      * Gets the {@link DBDriverDefinition}.
      *
-     * @return the {@link DBDriverDefinition}.
+     * @return a {@link DBDriverDefinition} object.
      */
     DBDriverDefinition getDriverDefinition();
 
     /**
-     * Gets the {@link DBConnectionParameters}.
+     * Gets the {@link DBConnectionController}.
      *
-     * @return the {@link DBConnectionParameters}.
+     * @return a {@link DBConnectionController} object.
      */
-    DBConnectionParameters getConnectionParameters();
+    DBConnectionController getConnectionController();
 
     /**
      * Gets raw mapping of attribute IDs to values received from the user settings.

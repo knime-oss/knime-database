@@ -45,6 +45,9 @@
 
 package org.knime.database.session.impl;
 
+import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.HashMap;
@@ -52,10 +55,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.session.DBSessionID;
@@ -78,10 +80,12 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     // Simple key-value representation.
     private static void appendHtmlSection(final StringBuilder sb, final String title, final String value) {
-        sb.append("<strong>").append(title).append(":</strong>&nbsp;&nbsp;");
-        sb.append("<code>").append(StringUtils.isNotBlank(value) ? value : NOT_AVAILABLE).append("</code>");
-        sb.append("<br/><br/>");
+        sb.append("<strong>").append(title).append(":</strong>&nbsp;");
+        sb.append("<code>").append(isBlank(value) ? NOT_AVAILABLE : value).append("</code>");
+        sb.append("<br>");
     }
+
+    private final DBConnectionController m_connectionController;
 
     private final DBType m_type;
 
@@ -91,8 +95,6 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
 
     private final DBDriverDefinition m_driverDefinition;
 
-    private final DBConnectionParameters m_connectionParameters;
-
     private final Map<String, ? extends Serializable> m_attributeValues;
 
     /**
@@ -101,14 +103,14 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * @param type {@link DBType}
      * @param dialectName the name of the chosen {@link DBSQLDialect}.
      * @param driverDefinition {@link DBDriverDefinition}
-     * @param connProperties {@link DBConnectionParameters}
+     * @param connectionController {@link DBConnectionController}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      *
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectName,
-        final DBDriverDefinition driverDefinition, final DBConnectionParameters connProperties,
+        final DBDriverDefinition driverDefinition, final DBConnectionController connectionController,
         final Map<String, ? extends Serializable> attributeValues) {
-        this(type, dialectName, new DBSessionID(), driverDefinition, connProperties, attributeValues);
+        this(type, dialectName, new DBSessionID(), driverDefinition, connectionController, attributeValues);
     }
 
     /**
@@ -118,19 +120,19 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * @param dialectId the ID of the chosen {@link DBSQLDialect}.
      * @param id the unique id of this session
      * @param driverDefinition {@link DBDriverDefinition}
-     * @param connectionParameters {@link DBConnectionParameters}
+     * @param connectionController {@link DBConnectionController}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
     public DefaultDBSessionInformation(final DBType type, final String dialectId, final DBSessionID id,
-        final DBDriverDefinition driverDefinition, final DBConnectionParameters connectionParameters,
+        final DBDriverDefinition driverDefinition, final DBConnectionController connectionController,
         final Map<String, ? extends Serializable> attributeValues) {
-        m_type = Objects.requireNonNull(type, "type");
-        m_dialectId = Objects.requireNonNull(dialectId, "dialectId");
-        m_id = Objects.requireNonNull(id, "id");
-        m_driverDefinition = Objects.requireNonNull(driverDefinition, "driverDefinition");
-        m_connectionParameters = Objects.requireNonNull(connectionParameters, "connectionParameters");
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues").isEmpty()
-            ? Collections.emptyMap() : Collections.unmodifiableMap(new HashMap<>(attributeValues));
+        m_type = requireNonNull(type, "type");
+        m_dialectId = requireNonNull(dialectId, "dialectId");
+        m_id = requireNonNull(id, "id");
+        m_driverDefinition = requireNonNull(driverDefinition, "driverDefinition");
+        m_connectionController = requireNonNull(connectionController, "connectionController");
+        m_attributeValues = requireNonNull(attributeValues, "attributeValues").isEmpty() ? Collections.emptyMap()
+            : Collections.unmodifiableMap(new HashMap<>(attributeValues));
     }
 
     @Override
@@ -154,8 +156,8 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     }
 
     @Override
-    public DBConnectionParameters getConnectionParameters() {
-        return m_connectionParameters;
+    public DBConnectionController getConnectionController() {
+        return m_connectionController;
     }
 
     @Override
@@ -166,15 +168,16 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     @Override
     public String toHtmlString() {
         final StringBuilder sb = new StringBuilder("<html><body>");
-        appendHtmlSection(sb, "Database Type", getDBType(), DBType::getName);
-        appendHtmlSection(sb, "Database URL", getConnectionParameters(), DBConnectionParameters::getJdbcUrl);
+        appendHtmlSection(sb, "Database type", getDBType(), DBType::getName);
+        appendHtmlSection(sb, "Connection", getConnectionController(),
+            DBConnectionController::getConnectionDescription);
         return sb.append("</body></html>").toString();
     }
 
     @Override
     public String toString() {
         return "DefaultDBSessionInformation(id=" + m_id + ", dbType=" + m_type + ", driverDefinition="
-            + m_driverDefinition + ", connectionParameters=" + m_connectionParameters + ", dialectId=" + m_dialectId
+            + m_driverDefinition + ", connectionController=" + m_connectionController + ", dialectId=" + m_dialectId
             + ", attributeValues=" + m_attributeValues + ')';
     }
 

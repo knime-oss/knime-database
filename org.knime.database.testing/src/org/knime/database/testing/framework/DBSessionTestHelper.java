@@ -60,7 +60,8 @@ import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.DBType;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.BasicDBConnectionController;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
@@ -147,7 +148,8 @@ public final class DBSessionTestHelper {
      * @return the {@link CloseableDBSession} object
      * @throws Exception if cannot create a database session object
      */
-    public static CloseableDBSession createDBSession(final Database<?> database, final ExecutionMonitor monitor) throws Exception {
+    public static CloseableDBSession createDBSession(final Database<?> database, final ExecutionMonitor monitor)
+        throws Exception {
         return createDBSession(database, SESSION_ATTRIBUTES, monitor);
     }
 
@@ -171,11 +173,11 @@ public final class DBSessionTestHelper {
 
         final DBDriverDefinition driverDefinition = driver.getDriverDefinition();
 
-        final DBConnectionParameters connectionParameters =
-            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionController connectionController =
+            new BasicDBConnectionController(database.getUrl(), database.getUser(), database.getPassword());
 
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(type, dialect,
-            createSessionID(database, attributeValues), driverDefinition, connectionParameters, attributeValues);
+            createSessionID(database, attributeValues), driverDefinition, connectionController, attributeValues);
 
         final CloseableDBSession session =
             (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT, monitor));

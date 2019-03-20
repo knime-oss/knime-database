@@ -45,16 +45,16 @@
 
 package org.knime.database.connection.logger;
 
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeLogger.LEVEL;
-import org.knime.database.connection.DBConnectionParameters;
 
 /**
  * Logger that shows all JDBC calls on INFO level (exception ResultSet calls).
@@ -171,18 +171,17 @@ public class JDBCLogger {
      * Called whenever a new connection is created.
      *
      * @param loggable a wrapped connection that was created.
-     * @param parameters a {@link DBConnectionParameters} for the wrapped connection.
+     * @param description the description of the connection. May be {@code null}, but preferably it should contain the
+     *            most crucial details without exposing any sensitive information.
      */
-    public void logConnectionOpened(final Loggable loggable, final DBConnectionParameters parameters) {
-        final StringBuilder message = new StringBuilder();
-        message.append(loggable.getConnectionID()).append(". Get connection from pool for URL ");
-        message.append(parameters.getJdbcUrl());
-
-        final String userName = parameters.getUser();
-        if (StringUtils.isNotBlank(userName)) {
-            message.append(" and user ").append(userName);
+    public void logConnectionOpened(final Loggable loggable, final String description) {
+        final StringBuilder message = new StringBuilder().append(loggable.getConnectionID())
+            .append(". The connection has been opened (borrowed)");
+        if (isNotBlank(description)) {
+            message.append(": ").append(description);
+        } else {
+            message.append('.');
         }
-
         m_jdbcLogger.info(message.toString());
     }
 
@@ -192,7 +191,7 @@ public class JDBCLogger {
      * @param loggable a wrapped connection that was closed.
      */
     public void logConnectionClosed(final Loggable loggable) {
-        m_jdbcLogger.info(loggable.getConnectionID() + ". Connection returned to pool");
+        m_jdbcLogger.info(loggable.getConnectionID() + ". The connection has been closed (relinquished).");
     }
 
 }

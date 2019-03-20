@@ -50,9 +50,11 @@ import static org.knime.database.node.connector.ConnectorMessages.DATABASE_IN_TH
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.BasicDBConnectionController;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
 import org.knime.database.node.connector.ConnectorMessages;
 import org.knime.database.node.connector.DBLocationType;
@@ -77,8 +79,14 @@ public abstract class FileDBConnectorNodeModel<S extends FileDBConnectorSettings
     }
 
     @Override
-    protected DBConnectionParameters createConnectionParameters(final S settings) {
-        return new DBConnectionParameters(settings.getDBUrl(), null, null);
+    protected DBConnectionController createConnectionController(final NodeSettingsRO internalSettings)
+        throws InvalidSettingsException {
+        return new BasicDBConnectionController(internalSettings);
+    }
+
+    @Override
+    protected DBConnectionController createConnectionController(final S settings) {
+        return new BasicDBConnectionController(settings.getDBUrl(), null, null);
     }
 
     @Override

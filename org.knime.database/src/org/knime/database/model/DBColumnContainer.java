@@ -75,7 +75,7 @@ public interface DBColumnContainer extends DBSchemaObject {
      * @param executionMonitor the {@link ExecutionMonitor}
      * @param externalToKnime the configuration that contains the data type mapping rules
      * @return an {@link Iterable} of {@link DBColumn} and {@link DataType} {@link Pair} objects
-     * @throws CanceledExecutionException  if the operation was canceled by the use
+     * @throws CanceledExecutionException if the operation was canceled by the user
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if a database throws exception
      */

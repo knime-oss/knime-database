@@ -237,6 +237,9 @@ public class AttributeValueRepository implements Serializable {
      * @param attribute the {@link Attribute} whose overridden or {@linkplain Attribute#getDefaultValue() default} value
      *            to get.
      * @return the overridden or {@linkplain Attribute#getDefaultValue() default} value of {@code attribute}.
+     * @throws IllegalArgumentException if this repository has not been created with a definition of the attribute to
+     *             get, or the already known definition's type is not compatible with the argument's.
+     * @throws IllegalStateException if the corresponding value cannot be converted to the attribute's defined type.
      * @throws NullPointerException if {@code attribute} is {@code null}.
      */
     public <T extends Serializable> T get(final Attribute<T> attribute) {

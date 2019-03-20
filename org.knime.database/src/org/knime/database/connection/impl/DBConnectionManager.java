@@ -51,7 +51,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
-import java.util.Properties;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -62,8 +61,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.impl.enhanced.EnhancedConnection;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.impl.managed.ManagedConnection;
@@ -78,7 +76,7 @@ import org.knime.database.driver.DBDriverWrapper;
  *
  * @author Noemi Balassa
  */
-public class DBConnectionManager extends DBConnectionManagerAttributes implements ConnectionProvider, AutoCloseable {
+public class DBConnectionManager extends DBConnectionManagerAttributes implements AutoCloseable {
 
     private static final int CONNECTION_ACQUISITION_POLLING_PERIOD = 125;
 
@@ -98,7 +96,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         m_connectionAvailable = lock.newCondition();
     }
 
-    private final DBConnectionParameters m_connectionParameters;
+    private final DBConnectionController m_controller;
 
     private final DBDriverWrapper m_driverWrapper;
 
@@ -109,8 +107,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
     /**
      * Constructs a {@link DBConnectionManager} object.
      *
-     * @param connectionParameters the {@linkplain Properties properties} that describe the crucial connection
-     *            parameters.
+     * @param controller the data container and controller of a subset of connection management operations.
      * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
      *            values}.
      * @param driverWrapper the wrapper class that associates driver information with the driver class.
@@ -119,12 +116,11 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    public DBConnectionManager(final DBConnectionParameters connectionParameters,
-        final AttributeValueRepository attributeValues, final DBDriverWrapper driverWrapper,
-        final VariableContext variableContext, final ExecutionMonitor monitor)
+    public DBConnectionManager(final DBConnectionController controller, final AttributeValueRepository attributeValues,
+        final DBDriverWrapper driverWrapper, final VariableContext variableContext, final ExecutionMonitor monitor)
         throws CanceledExecutionException, SQLException {
         super(attributeValues);
-        m_connectionParameters = requireNonNull(connectionParameters, "connectionParameters");
+        m_controller = requireNonNull(controller, "controller");
         m_driverWrapper = requireNonNull(driverWrapper, "driverWrapper");
         requireNonNull(monitor, "monitor");
         m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
@@ -209,7 +205,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
             // Do not wrap the connection if JDBC logger is not enabled.
             return connection;
         }
-        return new LoggedConnection(connection, m_connectionParameters, m_jdbcLogger);
+        return new LoggedConnection(connection, m_controller.getConnectionDescription(), m_jdbcLogger);
     }
 
     private Connection addMonitoring(final Connection connection, final ExecutionMonitor monitor) {
@@ -245,23 +241,11 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
             LOGGER.error(DRIVER_CREATION_FAILED, throwable);
             throw new SQLException(DRIVER_CREATION_FAILED, throwable);
         }
-        final AttributeValueRepository attributeValues = getAttributeValues();
-        final Properties jdbcProperties =
-            attributeValues.get(ATTRIBUTE_JDBC_PROPERTIES).getDerivedProperties(variableContext);
-        final DBConnectionParameters connectionParameters = m_connectionParameters;
-        final String user = connectionParameters.getUser();
-        final String password = connectionParameters.getPassword();
-        if (user != null) {
-            jdbcProperties.setProperty("user", user);
-        }
-        if (password != null) {
-            jdbcProperties.setProperty("password", password);
-        }
         monitor.checkCanceled();
         try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
             // In case connect hangs, cancellation tries to interrupt the thread.
             // Other options are database specific, e.g. socket timeouts.
-            m_connection = driver.connect(connectionParameters.getJdbcUrl(), jdbcProperties);
+            m_connection = createConnection(m_controller, getAttributeValues(), driver, variableContext, monitor);
         }
         monitor.checkCanceled();
     }

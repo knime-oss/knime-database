@@ -45,6 +45,7 @@
 
 package org.knime.database.session;
 
+import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
@@ -66,7 +67,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.BasicDBConnectionController;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -109,11 +111,13 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
             final DBDriverDefinition driverDefinition = sessionInformation.getDriverDefinition();
             assertThat(driverDefinition, is(database.getDriver().getDriverDefinition()));
 
-            final DBConnectionParameters connectionParameters = sessionInformation.getConnectionParameters();
-            assertThat(connectionParameters, notNullValue());
-            assertThat(connectionParameters.getJdbcUrl(), is(database.getUrl()));
-            assertThat(connectionParameters.getUser(), is(database.getUser()));
-            assertThat(connectionParameters.getPassword(), is(database.getPassword()));
+            final DBConnectionController connectionController = sessionInformation.getConnectionController();
+            assertThat(connectionController, notNullValue());
+            assertThat(connectionController, is(instanceOf(BasicDBConnectionController.class)));
+            final BasicDBConnectionController basicConnectionController = (BasicDBConnectionController)connectionController;
+            assertThat(basicConnectionController.getJdbcUrl(), is(database.getUrl()));
+            assertThat(basicConnectionController.getUser(), is(database.getUser()));
+            assertThat(basicConnectionController.getPassword(), is(database.getPassword()));
 
             final AttributeValueRepository attributeValues = session.getAttributeValues();
             assertThat(attributeValues, notNullValue());

@@ -53,10 +53,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
-import org.knime.database.connection.DBConnectionParameters;
 import org.knime.database.connection.impl.AbstractConnectionWrapper;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.Loggable;
@@ -81,17 +79,17 @@ public class LoggedConnection extends AbstractConnectionWrapper implements Logga
      * Constructs a {@link LoggedConnection}.
      *
      * @param connection the {@link Connection} object to wrap.
-     * @param parameters the database connection parameters.
+     * @param description the description of the connection. May be {@code null}, but preferably it should contain the
+     *            most crucial details without exposing any sensitive information.
      * @param jdbcLogger the instance of the {@link JDBCLogger}.
      */
-    public LoggedConnection(final Connection connection, final DBConnectionParameters parameters,
-        final JDBCLogger jdbcLogger) {
+    public LoggedConnection(final Connection connection, final String description, final JDBCLogger jdbcLogger) {
         super(connection);
 
         m_connectionID = CONNECTION_COUNTER.incrementAndGet();
         m_jdbcLogger = jdbcLogger;
 
-        m_jdbcLogger.logConnectionOpened(this, Objects.requireNonNull(parameters, "parameters"));
+        m_jdbcLogger.logConnectionOpened(this, description);
     }
 
     /**

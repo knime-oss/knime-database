@@ -65,7 +65,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -112,14 +112,6 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     private DBSessionInformation m_sessionInfo;
 
     /**
-     * Creates {@linkplain DBConnectionParameters connection parameters} for a given {@link DBSessionSettings}.
-     *
-     * @param sessionSettings the {@link DBSessionSettings} with data for the connection parameters to create
-     * @return the newly created {@link DBConnectionParameters} object
-     */
-    protected abstract DBConnectionParameters createConnectionParameters(S sessionSettings);
-
-    /**
      * Constructs an {@link AbstractDBConnectorNodeModel}.
      *
      * @param settings the model settings
@@ -128,6 +120,25 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
         super(new PortType[]{}, new PortType[]{DBSessionPortObject.TYPE});
         m_settings = settings;
     }
+
+    /**
+     * Creates a {@linkplain DBConnectionController} from the given {@link NodeSettingsRO internal node settings}.
+     *
+     * @param internalSettings the internal settings with data for the connection controller to create.
+     * @return a {@link DBConnectionController} object.
+     * @throws InvalidSettingsException if the settings are not valid.
+     * @throws NullPointerException if {@code internalSettings} is {@code null}.
+     */
+    protected abstract DBConnectionController createConnectionController(NodeSettingsRO internalSettings)
+        throws InvalidSettingsException;
+
+    /**
+     * Creates a {@linkplain DBConnectionController} from the given {@link DBSessionSettings}.
+     *
+     * @param sessionSettings the {@link DBSessionSettings} with data for the connection controller to create.
+     * @return a {@link DBConnectionController} object.
+     */
+    protected abstract DBConnectionController createConnectionController(S sessionSettings);
 
     /**
      * Gets the model settings.
@@ -233,7 +244,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     @Override
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
-        m_sessionInfo = DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, getCredentialsProvider());
+        m_sessionInfo = DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, this::createConnectionController);
         try {
             registerSession(exec);
         } catch (final Exception exception) {
@@ -296,10 +307,10 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
             return substitute;
         });
 
-        final DBConnectionParameters connectionParameters = createConnectionParameters(m_settings);
+        final DBConnectionController connectionController = createConnectionController(m_settings);
 
         return new DefaultDBSessionInformation(dbType, dialectId, sessionID, driver.getDriverDefinition(),
-            connectionParameters, m_settings.getAttributeValues());
+            connectionController, m_settings.getAttributeValues());
     }
 
     private DBSession registerSession(final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {

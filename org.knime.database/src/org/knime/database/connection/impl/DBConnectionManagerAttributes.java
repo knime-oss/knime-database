@@ -52,6 +52,7 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeGroup;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.AbstractConnectionProvider;
 import org.knime.database.util.DerivableProperties;
 
 /**
@@ -62,7 +63,7 @@ import org.knime.database.util.DerivableProperties;
  *
  * @author Viktor Buria
  */
-public abstract class DBConnectionManagerAttributes {
+public abstract class DBConnectionManagerAttributes extends AbstractConnectionProvider {
 
     /**
      * Attribute that contains the JDBC properties.

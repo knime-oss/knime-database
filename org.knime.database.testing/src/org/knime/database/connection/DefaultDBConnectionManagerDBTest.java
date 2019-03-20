@@ -72,6 +72,10 @@ import org.knime.database.testing.framework.Database;
 @RunWith(Parameterized.class)
 public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest {
 
+    private static DBConnectionController createConnectionController(final Database<?> database) {
+        return new BasicDBConnectionController(database.getUrl(), database.getUser(), database.getPassword());
+    }
+
     @Rule
     public ExpectedException m_expectedException = ExpectedException.none();
 
@@ -83,12 +87,11 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
     public void canCreateDatabaseConnection_withExecutionMonitor() throws Exception {
         // given
         final Database<?> database = getDatabase();
-        final DBConnectionParameters connectionParameters =
-            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionController connectionController = createConnectionController(database);
         final AttributeValueRepository attributeValues =
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         // when
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController, attributeValues,
             database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
                 // then
                 Connection connection = connectionManager.getConnection(EXECUTION_MONITOR)) {
@@ -102,12 +105,11 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         m_expectedException.expect(NullPointerException.class);
         m_expectedException.expectMessage(is("monitor"));
         final Database<?> database = getDatabase();
-        final DBConnectionParameters connectionParameters =
-            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionController connectionController = createConnectionController(database);
         final AttributeValueRepository attributeValues =
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         // when
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController, attributeValues,
             database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, null)) {
             fail("Connection manager has been created without execution monitor.");
         }
@@ -119,12 +121,11 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
         m_expectedException.expect(NullPointerException.class);
         m_expectedException.expectMessage(is("monitor"));
         final Database<?> database = getDatabase();
-        final DBConnectionParameters connectionParameters =
-            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionController connectionController = createConnectionController(database);
         final AttributeValueRepository attributeValues =
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
         // when
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController, attributeValues,
             database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
                 // then
                 Connection connection = connectionManager.getConnection(null)) {
@@ -136,11 +137,10 @@ public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest
     public void canReturnProxiedConnectionFromResultSet() throws Exception {
         // given
         final Database<?> database = getDatabase();
-        final DBConnectionParameters connectionParameters =
-            new DBConnectionParameters(database.getUrl(), database.getUser(), database.getPassword());
+        final DBConnectionController connectionController = createConnectionController(database);
         final AttributeValueRepository attributeValues =
             AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes()).build();
-        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionParameters, attributeValues,
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController, attributeValues,
             database.getDriver(), DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
                 Connection connection = connectionManager.getConnection(EXECUTION_MONITOR);
                 Statement statement = connection.createStatement();

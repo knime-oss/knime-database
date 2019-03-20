@@ -63,7 +63,8 @@ import java.util.Properties;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.connection.DBConnectionParameters;
+import org.knime.database.connection.BasicDBConnectionController;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
@@ -176,9 +177,9 @@ public final class DBHelper {
 
     private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) throws CanceledExecutionException, SQLException {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
-        final DBConnectionParameters connectionParameters = new DBConnectionParameters(jdbcUrl, "", "");
+        final DBConnectionController connectionController = new BasicDBConnectionController(jdbcUrl, "", "");
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT,
-            sessionId, driverDefinition, connectionParameters, Collections.emptyMap());
+            sessionId, driverDefinition, connectionController, Collections.emptyMap());
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo, TestConstants.EMPTY_VARIABLE_CONTEXT, new ExecutionMonitor());
     }

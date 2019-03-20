@@ -58,6 +58,7 @@ import java.util.function.Function;
  *
  * @author Noemi Balassa
  */
+@FunctionalInterface
 public interface TriFunction<T, U, V, R> {
     /**
      * Applies this function to the given arguments.

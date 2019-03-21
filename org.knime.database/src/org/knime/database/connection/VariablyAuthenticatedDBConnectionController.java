@@ -83,8 +83,6 @@ public class VariablyAuthenticatedDBConnectionController extends BasicDBConnecti
      * @param credentialsProvider the {@link CredentialsProvider} object for accessing the credential variables of the
      *            workflow.
      * @throws InvalidSettingsException if the settings are not valid.
-     * @throws NullPointerException if {@code internalSettings} or the JDBC URL in {@code internalSettings} is
-     *             {@code null}.
      */
     public VariablyAuthenticatedDBConnectionController(final NodeSettingsRO internalSettings,
         final CredentialsProvider credentialsProvider) throws InvalidSettingsException {

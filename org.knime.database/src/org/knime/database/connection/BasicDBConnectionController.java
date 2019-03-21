@@ -99,8 +99,6 @@ public class BasicDBConnectionController extends DBConnectionController {
      *
      * @param internalSettings the internal settings to load from.
      * @throws InvalidSettingsException if the settings are not valid.
-     * @throws NullPointerException if {@code internalSettings} or the JDBC URL in {@code internalSettings} is
-     *             {@code null}.
      */
     public BasicDBConnectionController(final NodeSettingsRO internalSettings) throws InvalidSettingsException {
         // Backward compatible with the preview version. Nested settings for the controller would be better.

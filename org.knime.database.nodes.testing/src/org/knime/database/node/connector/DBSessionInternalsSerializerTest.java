@@ -46,6 +46,7 @@
 package org.knime.database.node.connector;
 
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.samePropertyValuesAs;
 import static org.junit.Assert.assertThat;
@@ -57,14 +58,15 @@ import java.nio.file.Files;
 import java.util.Collections;
 
 import org.apache.commons.io.FileUtils;
-import org.hamcrest.Matchers;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Version;
 import org.knime.database.connection.BasicDBConnectionController;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.connection.VariablyAuthenticatedDBConnectionController;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
@@ -76,12 +78,19 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 @SuppressWarnings("javadoc")
 public class DBSessionInternalsSerializerTest {
 
-    private static DBSessionInformation creatDBSessionInfo() {
+    private static DBSessionInformation creatDBSessionInfo(final DBConnectionController connectionController) {
         final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", "test driver",
             new Version(2, 0, 0), "driver.class", H2.DB_TYPE, "driver description", Origin.CONFIG);
-        final DBConnectionController connectionController = new BasicDBConnectionController("url", "user", "password");
         return new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT, new DBSessionID("session_id"),
             driverDefinition, connectionController, Collections.emptyMap());
+    }
+
+    private static DBSessionInformation creatDBSessionInfoWithBasicConnectionController() {
+        return creatDBSessionInfo(new BasicDBConnectionController("url", "user", "password"));
+    }
+
+    private static DBSessionInformation creatDBSessionInfoWithVariablyAuthenticatedConnectionController() {
+        return creatDBSessionInfo(new VariablyAuthenticatedDBConnectionController("url", "user", "password", AuthenticationType.USER_PWD, null, null));
     }
 
     private File m_nodeInternDir;
@@ -97,9 +106,9 @@ public class DBSessionInternalsSerializerTest {
     }
 
     @Test
-    public void canSaveToInternals() throws IOException {
+    public void canSaveToInternalsWithBasicConnectionController() throws IOException {
         // given
-        final DBSessionInformation sessionInfo = creatDBSessionInfo();
+        final DBSessionInformation sessionInfo = creatDBSessionInfoWithBasicConnectionController();
 
         // when
         DBSessionInternalsSerializer.saveToInternals(sessionInfo, m_nodeInternDir);
@@ -107,19 +116,51 @@ public class DBSessionInternalsSerializerTest {
         // then
         final File file = new File(m_nodeInternDir, DBSessionInternalsSerializer.FILE_DB_SESSION);
         assertTrue(file.exists());
-        Assert.assertThat((int)FileUtils.sizeOf(file), Matchers.greaterThan(0));
+        Assert.assertThat((int)FileUtils.sizeOf(file), greaterThan(0));
     }
 
     @Test
-    public void canLoadFromInternals() throws IOException {
+    public void canSaveToInternalsWithVariablyAuthenticatedConnectionController() throws IOException {
         // given
-        canSaveToInternals();
+        final DBSessionInformation sessionInfo = creatDBSessionInfoWithVariablyAuthenticatedConnectionController();
+
+        // when
+        DBSessionInternalsSerializer.saveToInternals(sessionInfo, m_nodeInternDir);
+
+        // then
+        final File file = new File(m_nodeInternDir, DBSessionInternalsSerializer.FILE_DB_SESSION);
+        assertTrue(file.exists());
+        Assert.assertThat((int)FileUtils.sizeOf(file), greaterThan(0));
+    }
+
+    @Test
+    public void canLoadFromInternalsWithBasicConnectionController() throws IOException {
+        // given
+        canSaveToInternalsWithBasicConnectionController();
 
         // when
         final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir, BasicDBConnectionController::new);
 
         // then
-        final DBSessionInformation expectedSession = creatDBSessionInfo();
+        final DBSessionInformation expectedSession = creatDBSessionInfoWithBasicConnectionController();
+        assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
+        assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
+        assertThat(sessionInfo.getDialectId(), samePropertyValuesAs(expectedSession.getDialectId()));
+        assertThat(sessionInfo.getConnectionController(), samePropertyValuesAs(expectedSession.getConnectionController()));
+        assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
+    }
+
+    @Test
+    public void canLoadFromInternalsWithVariablyAuthenticatedConnectionController() throws IOException {
+        // given
+        canSaveToInternalsWithVariablyAuthenticatedConnectionController();
+
+        // when
+        final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir,
+            internalSettings -> new VariablyAuthenticatedDBConnectionController(internalSettings, null));
+
+        // then
+        final DBSessionInformation expectedSession = creatDBSessionInfoWithVariablyAuthenticatedConnectionController();
         assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
         assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
         assertThat(sessionInfo.getDialectId(), samePropertyValuesAs(expectedSession.getDialectId()));

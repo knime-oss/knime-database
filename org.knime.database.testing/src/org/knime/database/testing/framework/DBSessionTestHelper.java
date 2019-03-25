@@ -55,13 +55,14 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.DBType;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.BasicDBConnectionController;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
@@ -174,7 +175,7 @@ public final class DBSessionTestHelper {
         final DBDriverDefinition driverDefinition = driver.getDriverDefinition();
 
         final DBConnectionController connectionController =
-            new BasicDBConnectionController(database.getUrl(), database.getUser(), database.getPassword());
+            new UserDBConnectionController(database.getUrl(), AuthenticationType.USER_PWD, database.getUser(), database.getPassword(), null, null);
 
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(type, dialect,
             createSessionID(database, attributeValues), driverDefinition, connectionController, attributeValues);

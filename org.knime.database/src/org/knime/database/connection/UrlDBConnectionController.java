@@ -57,79 +57,50 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.VariableContext;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 
 /**
- * Immutable database connection management controller, based on basic authentication information.
+ * Immutable database connection management controller, based only on the connection URL.
  *
  * @author Noemi Balassa
  */
-public class BasicDBConnectionController extends DBConnectionController {
-
-    /**
-     * The key used for password encryption.
-     */
-    protected static final String ENCRYPTION_KEY = "c-rH4Tkyk";
-
-    /**
-     * The settings key of the database user password.
-     */
-    protected static final String KEY_DB_PASSWORD = "dbPassword";
+public class UrlDBConnectionController extends DBConnectionController {
 
     /**
      * The settings key of the database URL.
      */
     protected static final String KEY_DB_URL = "dbURL";
 
-    /**
-     * The settings key of the database user name.
-     */
-    protected static final String KEY_DB_USER = "dbUser";
-
     private static final String NULL_DB_URL = "internalSettings[\"" + KEY_DB_URL + "\"]";
 
     private final String m_jdbcUrl;
 
-    private final String m_user;
-
-    private final String m_password;
-
     /**
-     * Constructs a {@link BasicDBConnectionController} object.
+     * Constructs a {@link UrlDBConnectionController} object.
      *
      * @param internalSettings the internal settings to load from.
      * @throws InvalidSettingsException if the settings are not valid.
      */
-    public BasicDBConnectionController(final NodeSettingsRO internalSettings) throws InvalidSettingsException {
+    public UrlDBConnectionController(final NodeSettingsRO internalSettings) throws InvalidSettingsException {
         // Backward compatible with the preview version. Nested settings for the controller would be better.
         m_jdbcUrl =
             requireNonNull(requireNonNull(internalSettings, "internalSettings").getString(KEY_DB_URL), NULL_DB_URL);
-        m_user = internalSettings.getString(KEY_DB_USER, null);
-        m_password = internalSettings.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, null);
     }
 
     /**
-     * Constructs a {@link BasicDBConnectionController} object.
+     * Constructs a {@link UrlDBConnectionController} object.
      *
      * @param jdbcUrl the database connection URL as a {@link String}.
-     * @param user the optional name of the database user.
-     * @param password the optional password of the database user.
      * @throws NullPointerException if {@code jdbcUrl} is {@code null}.
      */
-    public BasicDBConnectionController(final String jdbcUrl, final String user, final String password) {
+    public UrlDBConnectionController(final String jdbcUrl) {
         m_jdbcUrl = requireNonNull(jdbcUrl, "jdbcUrl");
-        m_user = user;
-        m_password = password;
     }
 
     @Override
     public String getConnectionDescription() {
-        final StringBuilder description = new StringBuilder("URL=\"").append(getJdbcUrl()).append('"');
-        final String user = getUser();
-        if (user != null) {
-            description.append(", user=\"").append(user).append('"');
-        }
-        return description.toString();
+        return "URL=\"" + getJdbcUrl() + '"';
     }
 
     /**
@@ -141,38 +112,16 @@ public class BasicDBConnectionController extends DBConnectionController {
         return m_jdbcUrl;
     }
 
-    /**
-     * Gets the optional database user password.
-     *
-     * @return the password string or {@code null}.
-     */
-    public String getPassword() {
-        return m_password;
-    }
-
-    /**
-     * Gets the optional database user name.
-     *
-     * @return the user name string or {@code null}.
-     */
-    public String getUser() {
-        return m_user;
-    }
-
     @Override
     public void saveInternalsTo(final NodeSettingsWO settings) {
         // Backward compatible with the preview version. Nested settings for the controller would be better.
         settings.addString(KEY_DB_URL, m_jdbcUrl);
-        settings.addString(KEY_DB_USER, m_user);
-        settings.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, m_password);
     }
 
     @Override
     public String toString() {
         final StringBuilder buffer = new StringBuilder(getClass().getTypeName()) // Forced line break.
-            .append("=(user=").append(getUser()) // Forced line break.
-            .append(", password=").append(getPassword() != null) // Forced line break.
-            .append(", url=").append(getJdbcUrl());
+            .append("=(url=").append(getJdbcUrl());
         return appendToStringRepresentation(buffer).append(')').toString();
     }
 
@@ -193,18 +142,32 @@ public class BasicDBConnectionController extends DBConnectionController {
     protected Connection createConnection(final AttributeValueRepository attributeValues, final Driver driver,
         final VariableContext variableContext, final ExecutionMonitor monitor)
         throws CanceledExecutionException, SQLException {
+        return driver.connect(getJdbcUrl(), prepareJdbcProperties(attributeValues, variableContext, monitor));
+    }
+
+    /**
+     * Prepares the JDBC properties for a connection to be created by
+     * {@link #createConnection(AttributeValueRepository, Driver, VariableContext, ExecutionMonitor)}.
+     * <p>
+     * The default implementation of this method only returns the derived user properties.
+     * </p>
+     *
+     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     *            values}.
+     * @param variableContext the provider of the currently available variables.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @return a {@link Properties} object.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the preparation of the properties.
+     * @see #createConnection(AttributeValueRepository, Driver, VariableContext, ExecutionMonitor)
+     */
+    protected Properties prepareJdbcProperties(final AttributeValueRepository attributeValues,
+        final VariableContext variableContext, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
         final Properties jdbcProperties =
             getDerivableJdbcProperties(attributeValues).getDerivedProperties(variableContext);
-        final String user = getUser();
-        final String password = getPassword();
-        if (user != null) {
-            jdbcProperties.setProperty("user", user);
-        }
-        if (password != null) {
-            jdbcProperties.setProperty("password", password);
-        }
         monitor.checkCanceled();
-        return driver.connect(getJdbcUrl(), jdbcProperties);
+        return jdbcProperties;
     }
 
 }

@@ -47,18 +47,31 @@ package org.knime.database.connection;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
+import java.sql.SQLException;
+import java.util.Properties;
+
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.VariableContext;
+import org.knime.database.attribute.AttributeValueRepository;
 
 /**
- * Database connection management controller, based on basic authentication information or credential variables.
+ * Database connection management controller, based on user authentication information defined by the authentication
+ * type.
  *
  * @author Noemi Balassa
  */
-public class VariablyAuthenticatedDBConnectionController extends BasicDBConnectionController {
+public class UserDBConnectionController extends UrlDBConnectionController {
+
+    /**
+     * The key used for password encryption.
+     */
+    protected static final String ENCRYPTION_KEY = "c-rH4Tkyk";
 
     /**
      * The settings key of the authentication type.
@@ -70,21 +83,35 @@ public class VariablyAuthenticatedDBConnectionController extends BasicDBConnecti
      */
     private static final String KEY_CREDENTIALS = "credentials";
 
+    /**
+     * The settings key of the database user password.
+     */
+    protected static final String KEY_DB_PASSWORD = "dbPassword";
+
+    /**
+     * The settings key of the database user name.
+     */
+    protected static final String KEY_DB_USER = "dbUser";
+
     private final AuthenticationType m_authenticationType;
 
     private final String m_credential;
 
     private final CredentialsProvider m_credentialsProvider;
 
+    private final String m_password;
+
+    private final String m_user;
+
     /**
-     * Constructs a {@link VariablyAuthenticatedDBConnectionController} object.
+     * Constructs a {@link UserDBConnectionController} object.
      *
      * @param internalSettings the internal settings to load from.
      * @param credentialsProvider the {@link CredentialsProvider} object for accessing the credential variables of the
      *            workflow.
      * @throws InvalidSettingsException if the settings are not valid.
      */
-    public VariablyAuthenticatedDBConnectionController(final NodeSettingsRO internalSettings,
+    public UserDBConnectionController(final NodeSettingsRO internalSettings,
         final CredentialsProvider credentialsProvider) throws InvalidSettingsException {
         // Backward compatible with the preview version. Nested settings for the controller would be better.
         super(internalSettings);
@@ -95,27 +122,31 @@ public class VariablyAuthenticatedDBConnectionController extends BasicDBConnecti
         }
         m_credential = internalSettings.getString(KEY_CREDENTIALS, null);
         m_credentialsProvider = credentialsProvider;
+        m_user = internalSettings.getString(KEY_DB_USER, null);
+        m_password = internalSettings.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, null);
     }
 
     /**
-     * Constructs a {@link VariablyAuthenticatedDBConnectionController} object.
+     * Constructs a {@link UserDBConnectionController} object.
      *
      * @param jdbcUrl the database connection URL as a {@link String}.
-     * @param user the name of the database user.
-     * @param password the password of the database user.
      * @param authenticationType the {@linkplain AuthenticationType authentication type}.
+     * @param user the optional name of the database user.
+     * @param password the optional password of the database user.
      * @param credential the optional identifier of the user credential variables.
      * @param credentialsProvider the {@link CredentialsProvider} object for accessing the credential variables of the
      *            workflow.
      * @throws NullPointerException if {@code jdbcUrl} or {@code authenticationType} is {@code null}.
      */
-    public VariablyAuthenticatedDBConnectionController(final String jdbcUrl, final String user, final String password,
-        final AuthenticationType authenticationType, final String credential,
+    public UserDBConnectionController(final String jdbcUrl, final AuthenticationType authenticationType,
+        final String user, final String password, final String credential,
         final CredentialsProvider credentialsProvider) {
-        super(jdbcUrl, user, password);
+        super(jdbcUrl);
         m_authenticationType = requireNonNull(authenticationType, "authenticationType");
         m_credential = credential;
         m_credentialsProvider = credentialsProvider;
+        m_user = user;
+        m_password = password;
     }
 
     /**
@@ -127,6 +158,16 @@ public class VariablyAuthenticatedDBConnectionController extends BasicDBConnecti
         return m_authenticationType;
     }
 
+    @Override
+    public String getConnectionDescription() {
+        final StringBuilder description = new StringBuilder("URL=\"").append(getJdbcUrl()).append('"');
+        final String user = getUser();
+        if (user != null) {
+            description.append(", user=\"").append(user).append('"');
+        }
+        return description.toString();
+    }
+
     /**
      * Gets the optional identifier of the user credential variables.
      *
@@ -136,22 +177,30 @@ public class VariablyAuthenticatedDBConnectionController extends BasicDBConnecti
         return m_credential;
     }
 
-    @Override
+    /**
+     * Gets the optional database user password.
+     *
+     * @return the password string or {@code null}.
+     */
     public String getPassword() {
         if (hasCredentials()) {
             final String credential = getCredential();
             return isBlank(credential) ? null : m_credentialsProvider.get(credential).getPassword();
         }
-        return super.getPassword();
+        return m_password;
     }
 
-    @Override
+    /**
+     * Gets the optional database user name.
+     *
+     * @return the user name string or {@code null}.
+     */
     public String getUser() {
         if (hasCredentials()) {
             final String credential = getCredential();
             return isBlank(credential) ? null : m_credentialsProvider.get(credential).getLogin();
         }
-        return super.getUser();
+        return m_user;
     }
 
     @Override
@@ -160,11 +209,19 @@ public class VariablyAuthenticatedDBConnectionController extends BasicDBConnecti
         settings.addString(KEY_DB_URL, getJdbcUrl());
         final AuthenticationType authenticationType = m_authenticationType;
         settings.addString(KEY_AUTHENTICATION_TYPE, authenticationType.name());
-        if (authenticationType == AuthenticationType.CREDENTIALS) {
-            settings.addString(KEY_CREDENTIALS, m_credential);
-        } else {
-            settings.addString(KEY_DB_USER, getUser());
-            settings.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, getPassword());
+        switch (authenticationType) {
+            case CREDENTIALS:
+                settings.addString(KEY_CREDENTIALS, m_credential);
+                break;
+            case USER:
+                settings.addString(KEY_DB_USER, getUser());
+                break;
+            case USER_PWD:
+                settings.addString(KEY_DB_USER, getUser());
+                settings.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, getPassword());
+                break;
+            default:
+                break;
         }
     }
 
@@ -172,7 +229,36 @@ public class VariablyAuthenticatedDBConnectionController extends BasicDBConnecti
     protected StringBuilder appendToStringRepresentation(final StringBuilder buffer) {
         return buffer // Forced line break.
             .append(", authenticationType=").append(getAuthenticationType()) // Forced line break.
-            .append(", credential=").append(getCredential());
+            .append(", credential=").append(getCredential()) // Forced line break.
+            .append(", user=").append(getUser()) // Forced line break.
+            .append(", password=").append(getPassword() != null);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * This implementation of the method adds (or replaces) the {@code "user"} and {@code "password"} properties with
+     * their non-{@code null} {@linkplain #getUser() user name} and {@linkplain #getPassword() password} values. If
+     * {@link #getUser()} or {@link #getPassword()} returns {@code null}, the corresponding property keeps its derived
+     * value.
+     * </p>
+     */
+    @Override
+    protected Properties prepareJdbcProperties(final AttributeValueRepository attributeValues,
+        final VariableContext variableContext, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        final Properties jdbcProperties =
+            getDerivableJdbcProperties(attributeValues).getDerivedProperties(variableContext);
+        final String user = getUser();
+        final String password = getPassword();
+        if (user != null) {
+            jdbcProperties.setProperty("user", user);
+        }
+        if (password != null) {
+            jdbcProperties.setProperty("password", password);
+        }
+        monitor.checkCanceled();
+        return jdbcProperties;
     }
 
     private boolean hasCredentials() {

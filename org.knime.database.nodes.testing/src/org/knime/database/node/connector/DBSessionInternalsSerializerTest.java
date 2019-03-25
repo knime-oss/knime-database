@@ -64,9 +64,9 @@ import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Version;
-import org.knime.database.connection.BasicDBConnectionController;
 import org.knime.database.connection.DBConnectionController;
-import org.knime.database.connection.VariablyAuthenticatedDBConnectionController;
+import org.knime.database.connection.UrlDBConnectionController;
+import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
@@ -86,11 +86,11 @@ public class DBSessionInternalsSerializerTest {
     }
 
     private static DBSessionInformation creatDBSessionInfoWithBasicConnectionController() {
-        return creatDBSessionInfo(new BasicDBConnectionController("url", "user", "password"));
+        return creatDBSessionInfo(new UrlDBConnectionController("url"));
     }
 
     private static DBSessionInformation creatDBSessionInfoWithVariablyAuthenticatedConnectionController() {
-        return creatDBSessionInfo(new VariablyAuthenticatedDBConnectionController("url", "user", "password", AuthenticationType.USER_PWD, null, null));
+        return creatDBSessionInfo(new UserDBConnectionController("url", AuthenticationType.USER_PWD, "user", "password", null, null));
     }
 
     private File m_nodeInternDir;
@@ -139,7 +139,7 @@ public class DBSessionInternalsSerializerTest {
         canSaveToInternalsWithBasicConnectionController();
 
         // when
-        final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir, BasicDBConnectionController::new);
+        final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir, UrlDBConnectionController::new);
 
         // then
         final DBSessionInformation expectedSession = creatDBSessionInfoWithBasicConnectionController();
@@ -157,7 +157,7 @@ public class DBSessionInternalsSerializerTest {
 
         // when
         final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir,
-            internalSettings -> new VariablyAuthenticatedDBConnectionController(internalSettings, null));
+            internalSettings -> new UserDBConnectionController(internalSettings, null));
 
         // then
         final DBSessionInformation expectedSession = creatDBSessionInfoWithVariablyAuthenticatedConnectionController();

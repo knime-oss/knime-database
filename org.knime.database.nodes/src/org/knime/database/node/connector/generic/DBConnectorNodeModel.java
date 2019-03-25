@@ -56,7 +56,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.connection.DBConnectionController;
-import org.knime.database.connection.VariablyAuthenticatedDBConnectionController;
+import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
 import org.knime.database.node.connector.ConnectorMessages;
 import org.knime.database.node.connector.DBSessionSettings;
@@ -78,16 +78,16 @@ class DBConnectorNodeModel extends AbstractDBConnectorNodeModel<DBConnectorSetti
     @Override
     protected DBConnectionController createConnectionController(final NodeSettingsRO internalSettings)
         throws InvalidSettingsException {
-        return new VariablyAuthenticatedDBConnectionController(internalSettings, getCredentialsProvider());
+        return new UserDBConnectionController(internalSettings, getCredentialsProvider());
     }
 
     @Override
     protected DBConnectionController createConnectionController(final DBConnectorSettings sessionSettings) {
         final SettingsModelAuthentication authentication = getSettings().getAuthenticationModel();
         final CredentialsProvider credentialsProvider = getCredentialsProvider();
-        return new VariablyAuthenticatedDBConnectionController(sessionSettings.getDBUrl(),
+        return new UserDBConnectionController(sessionSettings.getDBUrl(), authentication.getAuthenticationType(),
             authentication.getUserName(credentialsProvider), authentication.getPassword(credentialsProvider),
-            authentication.getAuthenticationType(), authentication.getCredential(), credentialsProvider);
+            authentication.getCredential(), credentialsProvider);
     }
 
     @Override

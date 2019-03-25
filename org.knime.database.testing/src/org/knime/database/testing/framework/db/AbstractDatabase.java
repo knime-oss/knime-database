@@ -53,10 +53,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
 
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.DBType;
-import org.knime.database.connection.BasicDBConnectionController;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.JDBCLoggerConfig;
@@ -131,7 +132,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         m_jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
         m_janitorConnection = createConnection(m_driver, getJanitorConnectionUrl(databaseVO), m_jdbcProperties);
         m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
-        m_connectionController = new BasicDBConnectionController(m_url, getUrl(), getPassword());
+        m_connectionController = new UserDBConnectionController(m_url, AuthenticationType.USER_PWD, getUrl(), getPassword(), null, null);
     }
 
     /**

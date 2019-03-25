@@ -67,8 +67,8 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.BasicDBConnectionController;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -113,8 +113,8 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
 
             final DBConnectionController connectionController = sessionInformation.getConnectionController();
             assertThat(connectionController, notNullValue());
-            assertThat(connectionController, is(instanceOf(BasicDBConnectionController.class)));
-            final BasicDBConnectionController basicConnectionController = (BasicDBConnectionController)connectionController;
+            assertThat(connectionController, is(instanceOf(UserDBConnectionController.class)));
+            final UserDBConnectionController basicConnectionController = (UserDBConnectionController)connectionController;
             assertThat(basicConnectionController.getJdbcUrl(), is(database.getUrl()));
             assertThat(basicConnectionController.getUser(), is(database.getUser()));
             assertThat(basicConnectionController.getPassword(), is(database.getPassword()));

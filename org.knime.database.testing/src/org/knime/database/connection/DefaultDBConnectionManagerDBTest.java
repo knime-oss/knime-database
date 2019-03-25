@@ -61,6 +61,7 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.AbstractConnectionWrapper;
 import org.knime.database.connection.impl.DBConnectionManager;
@@ -73,7 +74,7 @@ import org.knime.database.testing.framework.Database;
 public class DefaultDBConnectionManagerDBTest extends AbstractParametrizedDBTest {
 
     private static DBConnectionController createConnectionController(final Database<?> database) {
-        return new BasicDBConnectionController(database.getUrl(), database.getUser(), database.getPassword());
+        return new UserDBConnectionController(database.getUrl(), AuthenticationType.USER_PWD, database.getUser(), database.getPassword(), null, null);
     }
 
     @Rule

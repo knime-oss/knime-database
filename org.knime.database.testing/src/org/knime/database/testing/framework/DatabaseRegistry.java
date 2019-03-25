@@ -45,11 +45,17 @@
 
 package org.knime.database.testing.framework;
 
+import static java.util.Collections.emptyList;
+import static java.util.Collections.singleton;
+import static java.util.Collections.unmodifiableCollection;
+import static java.util.Objects.requireNonNull;
 import static org.knime.database.testing.framework.DBProperties.IN_MEMORY_ONLY;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 import org.knime.core.node.NodeLogger;
@@ -90,6 +96,7 @@ import org.knime.database.testing.framework.db.OracleDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase.OracleTestDriverLocator;
 import org.knime.database.testing.framework.db.PostgreSQLDatabase;
 import org.knime.database.testing.framework.db.SQLiteDatabase;
+import org.knime.database.util.ThrowingBiFunction;
 
 /**
  * Helper class to handle databases for an integration testing needs.
@@ -97,6 +104,46 @@ import org.knime.database.testing.framework.db.SQLiteDatabase;
  * @author Viktor Buria
  */
 public final class DatabaseRegistry {
+
+    /**
+     * A description of a {@link DatabaseRegistry} initialization error.
+     *
+     * @author Noemi Balassa
+     */
+    public static class ErrorDescription {
+        private final Database.ID m_id;
+
+        private final Throwable m_throwable;
+
+        /**
+         * Constructs an {@link ErrorDescription} object.
+         *
+         * @param id the identifier of the database the registry was unable to initialize.
+         * @param throwable the {@link Throwable} that describes the error.
+         */
+        ErrorDescription(final Database.ID id, final Throwable throwable) {
+            m_id = requireNonNull(id, "id");
+            m_throwable = requireNonNull(throwable, "throwable");
+        }
+
+        /**
+         * Gets the identifier of the database the registry was unable to initialize.
+         *
+         * @return a {@link Database.ID} object.
+         */
+        public Database.ID getDatabaseId() {
+            return m_id;
+        }
+
+        /**
+         * Gets the {@link Throwable} that describes the error.
+         *
+         * @return a {@link Throwable} object.
+         */
+        public Throwable getThrowable() {
+            return m_throwable;
+        }
+    }
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseRegistry.class);
 
@@ -118,76 +165,110 @@ public final class DatabaseRegistry {
     /**
      * An array of databases for integration testing.
      */
-    public static final Database<?>[] AVAILABLE_DATABASES;
+    static final Database<?>[] AVAILABLE_DATABASES;
+
+    private static Collection<ErrorDescription> initializationErrorDescriptions;
     static {
         final List<Database<?>> databases = new ArrayList<>();
-        try {
-
-            if (isEnabled(H2.DB_TYPE)) {
-                LOGGER.info("H2 enabled");
-                databases.add(H2Database.builder(H2DBSQLDialect.ID, H2DriverLocator.DRIVER_ID).build());
-            }
-            if (isEnabled(SQLite.DB_TYPE)) {
-                LOGGER.info("SQLite enabled");
-                databases.add(SQLiteDatabase.builder(SQLiteDBSQLDialect.ID, SQLiteDriverLocator.DRIVER_ID).build());
-            }
-            if (isEnabled(MSAccess.DB_TYPE)) {
-                LOGGER.info("Access enabled");
-                databases.add(MSAccessDatabase.builder(MSAccessDBSQLDialect.ID, MSAccessDriverLocator.DRIVER_ID).build());
-            }
-            if (!isInMemoryOnly()) {
-                if (isEnabled(MySQL.DB_TYPE)) {
-                    LOGGER.info("MySQL enabled");
-                    databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID).build());
-                    databases.add(MySQLDatabase.builder(MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID).build());
-                }
-                if (isEnabled(Postgres.DB_TYPE)) {
-                    LOGGER.info("Postgres enabled");
-                    databases.add(PostgreSQLDatabase.builder(PostgreSQLDBSQLDialect.ID,
-                        PostgresDriverLocator.DRIVER_ID).build());
-                }
-                if (isEnabled(Oracle.DB_TYPE)) {
-                    LOGGER.info("Oracle enabled");
-                    databases.add(OracleDatabase.builder(OracleDBSQLDialect.ID,
-                        OracleTestDriverLocator.DRIVER_ID).build());
-                }
-                if (isEnabled(MSSQLServer.DB_TYPE)) {
-                    LOGGER.info("MS SQL enabled");
-                    databases.add(MSSQLServerDatabase
-                        .builder(MSSQLServerDBSQLDialect.ID, MSSQLServerDriverLocator.DRIVER_ID).build());
-                    databases.add(MSSQLServerDatabase
-                        .builder(MSSQLServerDBSQLDialect.ID, MSSQLServerOfficialDriverLocator.DRIVER_ID)
-                        .withProprietaryDriver().build());
-                }
-                if (isEnabled(Db2.DB_TYPE)) {
-                    LOGGER.info("DB2 enabled");
-                    databases.add(DB2Database.builder(Db2DBSQLDialect.ID, DB2DriverLocator.DRIVER_ID).build());
-                }
-            }
-        } catch (final SQLException e) {
-            throw new RuntimeException("Cannot initialize available databases.", e);
+        final List<ErrorDescription> errorDescriptions = new ArrayList<>();
+        addDatabaseIfEnabled(H2.DB_TYPE, H2DBSQLDialect.ID, H2DriverLocator.DRIVER_ID,
+            (dialect, driver) -> H2Database.builder(dialect, driver).build(), databases, errorDescriptions);
+        addDatabaseIfEnabled(SQLite.DB_TYPE, SQLiteDBSQLDialect.ID, SQLiteDriverLocator.DRIVER_ID,
+            (dialect, driver) -> SQLiteDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+        addDatabaseIfEnabled(MSAccess.DB_TYPE, MSAccessDBSQLDialect.ID, MSAccessDriverLocator.DRIVER_ID,
+            (dialect, driver) -> MSAccessDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+        if (!isInMemoryOnly()) {
+            addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID,
+                (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID,
+                (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            addDatabaseIfEnabled(Postgres.DB_TYPE, PostgreSQLDBSQLDialect.ID, PostgresDriverLocator.DRIVER_ID,
+                (dialect, driver) -> PostgreSQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            addDatabaseIfEnabled(Oracle.DB_TYPE, OracleDBSQLDialect.ID, OracleTestDriverLocator.DRIVER_ID,
+                (dialect, driver) -> OracleDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, MSSQLServerDBSQLDialect.ID, MSSQLServerDriverLocator.DRIVER_ID,
+                (dialect, driver) -> MSSQLServerDatabase.builder(dialect, driver).build(), databases,
+                errorDescriptions);
+            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, MSSQLServerDBSQLDialect.ID,
+                MSSQLServerOfficialDriverLocator.DRIVER_ID,
+                (dialect, driver) -> MSSQLServerDatabase.builder(dialect, driver).withProprietaryDriver().build(),
+                databases, errorDescriptions);
+            addDatabaseIfEnabled(Db2.DB_TYPE, Db2DBSQLDialect.ID, DB2DriverLocator.DRIVER_ID,
+                (dialect, driver) -> DB2Database.builder(dialect, driver).build(), databases, errorDescriptions);
         }
         AVAILABLE_DATABASES = databases.toArray(new Database<?>[0]);
+        initializationErrorDescriptions =
+            errorDescriptions.isEmpty() ? emptyList() : unmodifiableCollection(errorDescriptions);
+    }
+
+    /**
+     * Gets the first available database found of the given database type.
+     *
+     * @param type the type of the database to get.
+     * @return an {@link Optional} describing the database, or an empty {@link Optional} if there is no available
+     *         database of the given type.
+     */
+    public static Optional<Database<?>> getFirstAvailableDatabaseOf(final DBType type) {
+        requireNonNull(type, "type");
+        for (final Database<?> database : AVAILABLE_DATABASES) {
+            if (type.equals(database.getId().getType())) {
+                return Optional.of(database);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Gets the description of the errors that occurred during the initialization of the {@link DatabaseRegistry} class.
+     *
+     * @return a collection of {@link ErrorDescription} objects, which is empty if no error occurred.
+     * @throws UnsupportedOperationException if this method is called more than once.
+     */
+    public static Collection<ErrorDescription> getInitializationErrorDescriptions() {
+        final Collection<ErrorDescription> errorDescriptions = initializationErrorDescriptions;
+        if (errorDescriptions == null) {
+            throw new UnsupportedOperationException("The initialization error descriptions can be obtained only once.");
+        }
+        initializationErrorDescriptions = null;
+        return errorDescriptions;
+    }
+
+    private static void addDatabaseIfEnabled(final DBType type, final String dialect, final String driver,
+        final ThrowingBiFunction<String, String, Database<?>, SQLException> databaseFunction,
+        final Collection<Database<?>> databases, final Collection<ErrorDescription> errorDescriptions) {
+        requireNonNull(type, "type");
+        requireNonNull(dialect, "dialect");
+        requireNonNull(driver, "driver");
+        requireNonNull(databaseFunction, "databaseFunction");
+        requireNonNull(databases, "databases");
+        requireNonNull(errorDescriptions, "errorDescriptions");
+        if (isEnabled(type)) {
+            LOGGER.infoWithFormat("%s is enabled.", type.getName());
+            try {
+                databases.add(databaseFunction.apply(dialect, driver));
+            } catch (final Throwable throwable) {
+                errorDescriptions.add(new ErrorDescription(Database.id(type, dialect, driver), throwable));
+            }
+        }
     }
 
     private static DBDriverLocator registerDriver(final DBType type,
-        final Function<String[], DBDriverLocator> driverLocatorFunction) {
-        final String[] driverFiles = getDriverPaths(type);
-        final DBDriverLocator driverLocator = driverLocatorFunction.apply(driverFiles);
+        final Function<Collection<String>, DBDriverLocator> driverLocatorFunction) {
+        final DBDriverLocator driverLocator = driverLocatorFunction.apply(getDriverPaths(type));
         LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator);
         return driverLocator;
     }
 
-    private static Boolean isEnabled(final DBType type) {
-        return Boolean.valueOf(DBProperties.get(DBProperties.ENABLE, type));
+    private static boolean isEnabled(final DBType type) {
+        return Boolean.parseBoolean(DBProperties.get(DBProperties.ENABLE, type));
     }
 
-    private static Boolean isInMemoryOnly() {
-        return Boolean.valueOf(DBProperties.get(IN_MEMORY_ONLY));
+    private static boolean isInMemoryOnly() {
+        return Boolean.parseBoolean(DBProperties.get(IN_MEMORY_ONLY));
     }
 
-    private static String[] getDriverPaths(final DBType type) {
-        return new String[]{DBProperties.get(DBProperties.DRIVER_PATH, type)};
+    private static Collection<String> getDriverPaths(final DBType type) {
+        return singleton(DBProperties.get(DBProperties.DRIVER_PATH, type));
     }
 
     private DatabaseRegistry() {

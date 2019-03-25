@@ -51,6 +51,7 @@ import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.testing.framework.DBSessionTestHelper.createDBSession;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import java.sql.Connection;
@@ -72,7 +73,6 @@ import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
-import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
 
 /**
@@ -96,7 +96,7 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
     @Test
     public void canCreateDBSession() throws Exception {
         final Database<?> database = getDatabase();
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(database, EXECUTION_MONITOR)) {
+        try (CloseableDBSession session = createDBSession(database, EXECUTION_MONITOR)) {
 
             // DBSessionInformation
 
@@ -153,8 +153,8 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    public void shouldThrowIllegalArgumentException_whenAskedForClass() throws Exception {
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+    public void shouldThrowIllegalArgumentException_whenAskedForAgentClass() throws Exception {
+        try (CloseableDBSession session = createDBSession(getDatabase(), EXECUTION_MONITOR)) {
             // expect
             m_expectedException.expect(IllegalArgumentException.class);
             m_expectedException
@@ -165,8 +165,8 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    public void shouldThrowNotFoundException_whenAskedForNonRegisteredInterface() throws Exception {
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+    public void shouldThrowNotFoundException_whenAskedForNonRegisteredAgentInterface() throws Exception {
+        try (CloseableDBSession session = createDBSession(getDatabase(), EXECUTION_MONITOR)) {
             // expect
             m_expectedException.expect(DBComponentNotFoundException.class);
             m_expectedException.expectMessage(is("No agent factory is registered for " + getType()
@@ -177,8 +177,8 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
     }
 
     @Test
-    public void shouldThrowNPE_whenAskedForNull() throws Exception {
-        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+    public void shouldThrowNPE_whenAskedForNullAgent() throws Exception {
+        try (CloseableDBSession session = createDBSession(getDatabase(), EXECUTION_MONITOR)) {
             // expect
             m_expectedException.expect(NullPointerException.class);
             m_expectedException.expectMessage(is("type"));

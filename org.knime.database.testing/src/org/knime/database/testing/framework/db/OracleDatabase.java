@@ -51,9 +51,11 @@ import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Collection;
 import java.util.Objects;
 
 import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.oracle.AbstractOracleDriverLocator;
 import org.knime.database.extension.oracle.Oracle;
@@ -144,15 +146,23 @@ public final class OracleDatabase extends AbstractDatabase<OracleDBValidator> {
      */
     public static class OracleTestDriverLocator extends AbstractOracleDriverLocator {
 
-        /**Unique driver id.*/
+        /**
+         * Unique driver id.
+         */
         public static final String DRIVER_ID = "Oracle Test Driver";
 
         /**
-         * Constructor.
-         * @param driverFiles the driver file locations
+         * Constructs an {@link OracleTestDriverLocator} object.
+         *
+         * @param driverPaths the the driver file and directory path strings.
          */
-        public OracleTestDriverLocator(final String[] driverFiles) {
-            super(DRIVER_ID, driverFiles);
+        public OracleTestDriverLocator(final Collection<String> driverPaths) {
+            super(DRIVER_ID, driverPaths);
+        }
+
+        @Override
+        public Origin getOrigin() {
+            return Origin.CONFIG;
         }
 
     }

@@ -46,6 +46,7 @@
 package org.knime.database.session.impl;
 
 import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 import java.io.Serializable;
 import java.sql.Connection;
@@ -57,7 +58,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
@@ -76,6 +76,8 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriver;
+import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
@@ -108,6 +110,8 @@ public class DefaultDBSession implements CloseableDBSession {
 
     private final DBSQLDialect m_dialect;
 
+    private final DBDriverWrapper m_driverWrapper;
+
     private final DBSessionInformation m_sessionInfo;
 
     private final String[] m_sqlKeywords;
@@ -131,9 +135,26 @@ public class DefaultDBSession implements CloseableDBSession {
         requireNonNull(variableContext, "variableContext");
         requireNonNull(monitor, "monitor");
 
+        final DBType dbType = sessionInfo.getDBType();
+
         final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
         final DBDriverWrapper driverWrapper =
-            requireNonNull(driverRegistry.getDriver(m_sessionInfo.getDriverDefinition()), "driver");
+            driverRegistry.getDriver(sessionInfo.getDriverDefinition().getId()).orElseThrow(() -> {
+                final DBDriverDefinition definition = sessionInfo.getDriverDefinition();
+                LOGGER.error("No database driver is available for the ID \"" + definition.getId()
+                    + "\". The last definition stored in the session: " + definition);
+                return new IllegalArgumentException(
+                    "Database driver could not be found: \"" + definition.getId() + '"');
+            });
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
+            LOGGER.error("Database driver \"" + driverDefinition.getId()
+                + "\" is not compatible with the database type \"" + dbType.getName()
+                + "\". The last compatible definition stored in the session: " + sessionInfo.getDriverDefinition());
+            throw new IllegalArgumentException("Database driver \"" + driverDefinition.getId()
+                + "\" is not compatible with the database type \"" + dbType.getName() + "\".");
+        }
+        m_driverWrapper = driverWrapper;
 
         final Map<String, ? extends Serializable> attributeValues = sessionInfo.getAttributeValues();
         final AttributeValueRepository.Builder attributeValueRepositoryBuilder = AttributeValueRepository.builder()
@@ -153,7 +174,7 @@ public class DefaultDBSession implements CloseableDBSession {
         driverRegistry.getAdditionalDriverAttributeValues(driverId)
             .ifPresent(attributeValueRepositoryBuilder::withMappings);
 
-        m_connectionManager = new DBConnectionManager(m_sessionInfo.getConnectionController(),
+        m_connectionManager = new DBConnectionManager(sessionInfo.getConnectionController(),
             attributeValueRepositoryBuilder.build(), driverWrapper, variableContext, monitor);
 
         String[] sqlKeywords;
@@ -167,8 +188,6 @@ public class DefaultDBSession implements CloseableDBSession {
         }
         m_sqlKeywords = sqlKeywords;
         m_sqlFunctions = sqlFunctions;
-
-        final DBType dbType = sessionInfo.getDBType();
 
         final String dialectId = sessionInfo.getDialectId();
         final DBSQLDialectRegistry dialectRegistry = DBSQLDialectRegistry.getInstance();
@@ -247,6 +266,11 @@ public class DefaultDBSession implements CloseableDBSession {
     }
 
     @Override
+    public DBDriver getDriver() {
+        return m_driverWrapper;
+    }
+
+    @Override
     public DBSessionID getID() {
         return m_sessionInfo.getID();
     }
@@ -271,7 +295,7 @@ public class DefaultDBSession implements CloseableDBSession {
         Throwable error = null;
         boolean valid = false;
         try (Connection connection = m_connectionManager.getConnection(monitor)) {
-            if (StringUtils.isBlank(validationQuery)) {
+            if (isBlank(validationQuery)) {
                 valid = connection.isValid(0);
             } else {
                 try (Statement statement = connection.createStatement();

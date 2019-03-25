@@ -108,6 +108,8 @@ public final class DBSessionInternalsSerializer {
 
     private static final String KEY_DRIVER_DESCRIPTION = "driverDescription";
 
+    private static final String KEY_DRIVER_ORIGIN = "driverOrigin";
+
     /**
      * Stores database session configuration to the node internals.
      *
@@ -136,6 +138,7 @@ public final class DBSessionInternalsSerializer {
         driverConfig.addString(KEY_DRIVER_VERSION, driverDefinition.getVersion().toString());
         driverConfig.addString(KEY_DRIVER_CLASS, driverDefinition.getDriverClass());
         driverConfig.addString(KEY_DRIVER_DESCRIPTION, driverDefinition.getDescription());
+        driverConfig.addString(KEY_DRIVER_ORIGIN, driverDefinition.getOrigin().name());
 
         Attributes.saveAttributeValues(sessionInfo.getAttributeValues(), settings.addConfig(CONFIG_ATTRIBUTES));
 
@@ -182,8 +185,11 @@ public final class DBSessionInternalsSerializer {
             final Version driverVersion = new Version(driverSettings.getString(KEY_DRIVER_VERSION));
             final String driverClass = driverSettings.getString(KEY_DRIVER_CLASS);
             final String driverDescription = driverSettings.getString(KEY_DRIVER_DESCRIPTION);
-            final DBDriverDefinition driverDefinition = new DBDriverDefinition(driverId, driverName, driverVersion,
-                driverClass, dbType, driverDescription, Origin.CONFIG);
+            // Backward compatible with the preview version that did not store the origin.
+            final String driverOrigin = driverSettings.getString(KEY_DRIVER_ORIGIN, null);
+            final DBDriverDefinition driverDefinition =
+                new DBDriverDefinition(driverId, driverName, driverVersion, driverClass, dbType, driverDescription,
+                    driverOrigin == null ? Origin.UNKNOWN : Origin.valueOf(driverOrigin));
 
             final Map<String, Serializable> attributeValues = new HashMap<>();
             Attributes.loadAttributeValues(attributeValues, settings.getNodeSettings(CONFIG_ATTRIBUTES));

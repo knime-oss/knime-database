@@ -184,13 +184,13 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
 
     private String requireExistingDialect(final String dialect) {
         DBSQLDialectRegistry.getInstance().getFactory(m_type, dialect)
-            .orElseThrow(() -> new IllegalArgumentException("Can't find a SQL dialect by ID " + dialect));
+            .orElseThrow(() -> new IllegalArgumentException("SQL dialect not found: \"" + dialect + "\"."));
         return dialect;
     }
 
     private static DBDriverWrapper requireExistingDriver(final String driver) {
         Objects.requireNonNull(driver, "driver");
         return DRIVER_REGISTRY.getDriver(driver)
-            .orElseThrow(() -> new IllegalArgumentException("Can't find a driver by ID " + driver));
+            .orElseThrow(() -> new IllegalArgumentException("Driver not found: \"" + driver + "\"."));
     }
 }

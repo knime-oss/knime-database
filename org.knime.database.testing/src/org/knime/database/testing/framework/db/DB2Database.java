@@ -45,6 +45,8 @@
 
 package org.knime.database.testing.framework.db;
 
+import static java.util.Collections.emptySet;
+import static java.util.Collections.unmodifiableSet;
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 import static org.knime.database.testing.framework.DBProperties.DATABASE;
 import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
@@ -53,15 +55,18 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
+import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.URLTemplates;
@@ -160,10 +165,11 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
      *
      * @author Viktor Buria
      */
-    @SuppressWarnings("static-access")
     public static class DB2DriverLocator extends AbstractDriverLocator {
 
-        /**Driver id. */
+        /**
+         * Driver id.
+         */
         public static final String DRIVER_ID = "IBM Db2";
 
         /**
@@ -175,25 +181,25 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
 
         static {
             final AttributeCollection.Builder builder =
-                AttributeCollection.builder(DBConnectionManager.getAttributes());
+                AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
             final DerivableProperties properties = new DerivableProperties();
             properties.setDerivableProperty("retrieveMessagesFromServerOnGetMessage", ValueType.LITERAL, "true");
-            builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_JDBC_PROPERTIES, properties);
-            ATTRIBUTE_VALIDATION_QUERY =
-                builder.add(Accessibility.EDITABLE, DBConnectionManager.ATTRIBUTE_VALIDATION_QUERY, "VALUES 0");
+            builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, properties);
+            ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE,
+                DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "VALUES 0");
             ATTRIBUTES = builder.build();
         }
 
-        private final String[] m_driverFiles;
+        private final Set<String> m_driverPaths;
 
         /**
          * Constructs a {@link DB2DriverLocator} object.
          *
-         * @param driverFiles an arrays of the driver file paths
+         * @param driverPaths the the driver file and directory path strings.
          */
-        public DB2DriverLocator(final String[] driverFiles) {
+        public DB2DriverLocator(final Collection<String> driverPaths) {
             super(ATTRIBUTES);
-            m_driverFiles = Objects.requireNonNull(driverFiles, "driverFiles");
+            m_driverPaths = driverPaths.isEmpty() ? emptySet() : unmodifiableSet(new LinkedHashSet<>(driverPaths));
         }
 
         @Override
@@ -212,13 +218,18 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         }
 
         @Override
-        public String[] getDriverFiles() {
-            return m_driverFiles;
+        public String getDriverClassName() {
+            return "com.ibm.db2.jcc.DB2Driver";
         }
 
         @Override
-        public String getDriverClassName() {
-            return "com.ibm.db2.jcc.DB2Driver";
+        public Collection<String> getDriverPaths() {
+            return m_driverPaths;
+        }
+
+        @Override
+        public Origin getOrigin() {
+            return Origin.CONFIG;
         }
 
         @Override
@@ -229,8 +240,8 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         @Override
         public String toString() {
             return "DB2DriverLocator [dbType=" + getDBType() + ", driverId=" + getDriverId() + ", driverName="
-                + getDriverName() + ", driverFiles=" + Arrays.toString(getDriverFiles()) + ", driverClassName="
-                + getDriverClassName() + "]";
+                + getDriverName() + ", driverFiles=" + getDriverPaths() + ", driverClassName=" + getDriverClassName()
+                + "]";
         }
     }
 }

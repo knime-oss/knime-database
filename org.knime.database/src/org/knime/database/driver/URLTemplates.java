@@ -49,9 +49,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 /**
- * This class should contains URL Templates and related operations
+ * This class contains URL templates and related operations.
  *
  * @author Viktor Buria, KNIME
  */
@@ -61,6 +62,8 @@ public class URLTemplates {
     private final Map<String, URLTemplate> m_templateMap = new LinkedHashMap<>();
 
     /**
+     * Constructs a {@link URLTemplates} object.
+     *
      * @param templates {@link URLTemplate}s
      */
     public URLTemplates(final URLTemplate... templates) {
@@ -72,12 +75,22 @@ public class URLTemplates {
     }
 
     /**
-     * Get all available URL templates
+     * Gets all the available URL templates.
      *
      * @return {@link URLTemplate}
      */
     public Collection<URLTemplate> getAll() {
         return Collections.unmodifiableCollection(m_templateMap.values());
+    }
+
+    /**
+     * Gets the first URL template if at least one is available.
+     *
+     * @return an {@link Optional} describing the first URL template, or an empty {@link Optional} if this object does
+     *         not contain any URL templates.
+     */
+    public Optional<URLTemplate> getFirst() {
+        return m_templateMap.values().stream().findFirst();
     }
 
 }

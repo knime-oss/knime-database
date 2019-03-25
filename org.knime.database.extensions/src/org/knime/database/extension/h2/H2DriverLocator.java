@@ -45,7 +45,10 @@
 
 package org.knime.database.extension.h2;
 
+import static java.util.Collections.emptySet;
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
+
+import java.util.Collection;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
@@ -63,7 +66,9 @@ import org.knime.database.driver.URLTemplates;
  * @author Viktor Buria, KNIME
  */
 public class H2DriverLocator extends AbstractDriverLocator {
-    /**Driver id. */
+    /**
+     * Driver id.
+     */
     public static final String DRIVER_ID = "H2";
 
     /**
@@ -102,11 +107,6 @@ public class H2DriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public String[] getDriverFiles() {
-        return null;
-    }
-
-    @Override
     public String getDriverClassName() {
         return "org.h2.Driver";
     }
@@ -114,6 +114,11 @@ public class H2DriverLocator extends AbstractDriverLocator {
     @Override
     public DBType getDBType() {
         return H2.DB_TYPE;
+    }
+
+    @Override
+    public Collection<String> getDriverPaths() {
+        return emptySet();
     }
 
     @Override

@@ -45,6 +45,10 @@
 
 package org.knime.database.driver;
 
+import static java.util.Collections.emptyMap;
+import static java.util.Collections.emptySet;
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.io.Serializable;
 import java.net.MalformedURLException;
@@ -57,30 +61,28 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Driver;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.NavigableSet;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.preferences.DefaultScope;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attributes;
-import org.knime.database.driver.DBDriverDefinition.Field;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.util.ArchivePaths;
 import org.knime.database.util.ExtensionPoints;
@@ -107,11 +109,6 @@ public final class DBDriverRegistry {
     public static final String PREFERENCE_KEY_DATABASE_TYPE = "database_type";
 
     /**
-     * Eclipse preference key for the driver name field.
-     */
-    public static final String PREFERENCE_KEY_NAME = "name";
-
-    /**
      * Eclipse preference key for the driver description field.
      */
     public static final String PREFERENCE_KEY_DESCRIPTION = "description";
@@ -122,6 +119,11 @@ public final class DBDriverRegistry {
     public static final String PREFERENCE_KEY_DRIVER_CLASS = "driver_class";
 
     /**
+     * Eclipse preference key for the driver name field.
+     */
+    public static final String PREFERENCE_KEY_NAME = "name";
+
+    /**
      * Eclipse preference key for the driver URL template field.
      */
     public static final String PREFERENCE_KEY_URL_TEMPLATE = "url_template";
@@ -130,6 +132,11 @@ public final class DBDriverRegistry {
      * Eclipse preference key for the driver version field.
      */
     public static final String PREFERENCE_KEY_VERSION = "version";
+
+    /**
+     * Eclipse preference node name for the paths node.
+     */
+    public static final String PREFERENCE_NODE_PATHS = "paths";
 
     /**
      * The name of the extension point that is used to read available database drivers.
@@ -154,17 +161,18 @@ public final class DBDriverRegistry {
 
     private static final String PREFERENCE_PATH_RESERVED_ATTRIBUTES = "attributes/reserved";
 
-    private volatile Map<String, Map<String, Serializable>> m_additionalDriverAttributeValues = Collections.emptyMap();
+    private volatile Map<String, Map<String, Serializable>> m_additionalDriverAttributeValues = emptyMap();
 
-    // FIXME: Add lazy behavior? The driver class lookup may take a while.
-    private final Map<DBDriverDefinition, DBDriverWrapper> m_extensionDrivers;
+    private final Map<String, DBDriverWrapper> m_extensionDrivers;
 
     private volatile Map<String, Map<String, Set<String>>> m_reservedDriverAttributeEntryKeys;
 
-    private volatile Map<DBDriverDefinition, DBDriverWrapper> m_userDrivers = Collections.emptyMap();
+    private volatile Map<String, DBDriverWrapper> m_userDrivers = emptyMap();
 
     /**
-     * @return the driver node qualifier in the eclipse preferences
+     * Gets the driver node qualifier in the eclipse preferences.
+     *
+     * @return a non-{@code null} {@link String}.
      */
     public static String getDriversNodeQualifier() {
         final Bundle bundle = FrameworkUtil.getBundle(DBDriverRegistry.class);
@@ -174,9 +182,9 @@ public final class DBDriverRegistry {
     }
 
     /**
-     * Use this function to get the single instance of the {@link DBDriverRegistry}
+     * Gets the singleton {@link DBDriverRegistry} instance.
      *
-     * @return the single instance available
+     * @return the only {@link DBDriverRegistry} instance.
      */
     public static DBDriverRegistry getInstance() {
         return INSTANCE;
@@ -186,10 +194,15 @@ public final class DBDriverRegistry {
      * Loads the locator of the driver with the specified identifier from an Eclipse preferences node.
      *
      * @param driverNode the Eclipse preferences node of the driver.
-     * @return a {@link MutableDriverLocator} object or {@code null} the node does not locate a driver class.
+     * @param origin the {@linkplain Origin origin} of the driver.
+     * @return a {@link UserDriverLocator} object or {@code null} if the node does not locate a driver class.
+     * @throws IllegalArgumentException if {@code origin} is not either {@link Origin#USER USER} or
+     *             {@link Origin#USER_DEFAULT USER_DEFAULT}.
+     * @throws NullPointerException if {@code driverNode} or {@code origin} is {@code null}.
      */
-    public static MutableDriverLocator loadDriverLocatorFromPreferences(final Preferences driverNode) {
-        final String id = driverNode.name();
+    public static UserDriverLocator loadDriverLocatorFromPreferences(final Preferences driverNode,
+        final Origin origin) {
+        final String id = requireNonNull(driverNode, "driverNode").name();
         final String driverClass = driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, null);
         if (driverClass == null) {
             return null;
@@ -197,15 +210,13 @@ public final class DBDriverRegistry {
         final String dbTypeId = StringUtils.stripToEmpty(driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""));
         final DBType dbType = dbTypeId.isEmpty() ? DBType.DEFAULT
             : DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeId);
-        final MutableDriverLocator locator = new MutableDriverLocator(id, id,
-            driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""), dbType, driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""),
-            driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""), driverNode.get(PREFERENCE_KEY_VERSION, ""));
+        Map<Integer, String> paths = null;
         try {
-            if (driverNode.nodeExists("paths")) {
-                final Preferences driverPathsNode = driverNode.node("paths");
+            if (driverNode.nodeExists(PREFERENCE_NODE_PATHS)) {
+                final Preferences driverPathsNode = driverNode.node(PREFERENCE_NODE_PATHS);
                 final String[] keys = driverPathsNode.keys();
                 if (keys.length > 0) {
-                    final Map<Integer, String> paths = new TreeMap<>();
+                    paths = new TreeMap<>();
                     for (final String key : keys) {
                         final Integer index;
                         try {
@@ -222,12 +233,15 @@ public final class DBDriverRegistry {
                             }
                         }
                     }
-                    locator.setDriverPaths(paths.values());
                 }
             }
         } catch (final BackingStoreException exception) {
             LOGGER.error("Database driver paths for driver \"" + id + "\" could not be loaded.", exception);
         }
+        final UserDriverLocator locator = new UserDriverLocator(id, driverNode.get(PREFERENCE_KEY_NAME, id),
+            paths == null ? emptySet() : paths.values(), driverNode.get(PREFERENCE_KEY_DRIVER_CLASS, ""), dbType,
+            driverNode.get(PREFERENCE_KEY_DESCRIPTION, ""), driverNode.get(PREFERENCE_KEY_URL_TEMPLATE, ""),
+            driverNode.get(PREFERENCE_KEY_VERSION, ""), origin);
         return locator;
     }
 
@@ -287,59 +301,64 @@ public final class DBDriverRegistry {
     }
 
     private static Collection<DBDriverLocator> collectUserDriverLocators() {
-        Collection<DBDriverLocator> result = Collections.emptyList();
-        final Preferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+        final Collection<DBDriverLocator> locators = new LinkedList<>();
+        final Set<String> driverIds = new HashSet<>();
+        final String driversNodeQualifier = getDriversNodeQualifier();
+        collectUserDriverLocators(InstanceScope.INSTANCE.getNode(driversNodeQualifier), Origin.USER, locators,
+            driverIds);
+        collectUserDriverLocators(DefaultScope.INSTANCE.getNode(driversNodeQualifier), Origin.USER_DEFAULT, locators,
+            driverIds);
+        return locators;
+    }
+
+    private static void collectUserDriverLocators(final Preferences driversNode, final Origin origin,
+        final Collection<DBDriverLocator> locators, final Set<String> driverIds) {
         if (driversNode != null) {
             try {
-                final String[] childrenNames = driversNode.childrenNames();
-                if (childrenNames.length > 0) {
-                    result = new ArrayList<>(childrenNames.length);
-                }
-                for (final String driverId : childrenNames) {
-                    final DBDriverLocator locator = loadDriverLocatorFromPreferences(driversNode.node(driverId));
-                    if (locator != null) {
-                        result.add(locator);
+                for (final String driverId : driversNode.childrenNames()) {
+                    if (!driverIds.contains(driverId)) {
+                        final DBDriverLocator locator =
+                            loadDriverLocatorFromPreferences(driversNode.node(driverId), origin);
+                        if (locator != null) {
+                            driverIds.add(driverId);
+                            locators.add(locator);
+                        }
                     }
                 }
             } catch (final BackingStoreException exception) {
                 LOGGER.error(exception.getMessage(), exception);
             }
         }
-        return result;
     }
 
     @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
     private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
         final IConfigurationElement configuration)
         throws ClassNotFoundException, IllegalAccessException, InstantiationException, IOException {
-        final Origin origin;
         final URLClassLoader classLoader;
         if (configuration != null) {
-            origin = Origin.EXTENSION;
             final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
-            final URL[] urls = createURLs(locator.getDriverFiles(), configuration);
+            final URL[] urls = createURLs(locator.getDriverPaths(), configuration);
             if (urls == null || urls.length == 0) {
-                LOGGER.debug("No valid file urls found for extension driver ("
-                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".");
+                LOGGER.debug("No valid file urls found for extension driver (" + locator.getDriverId() + ") \""
+                    + locator.getDriverName() + "\".");
             }
-            classLoader = URLClassLoader.newInstance(urls,
-                bundle.adapt(BundleWiring.class).getClassLoader());
+            classLoader = URLClassLoader.newInstance(urls, bundle.adapt(BundleWiring.class).getClassLoader());
         } else {
-            origin = Origin.USER;
-            final URL[] urls = createURLs(locator.getDriverFiles());
+            final URL[] urls = createURLs(locator.getDriverPaths());
             if (urls == null || urls.length == 0) {
-                LOGGER.warn("No valid file urls found for user driver ("
-                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".");
+                LOGGER.warn("No valid file urls found for user driver (" + locator.getDriverId() + ") \""
+                    + locator.getDriverName() + "\".");
             }
             classLoader = URLClassLoader.newInstance(urls);
         }
         try {
             final Driver driver = createDriver(locator.getDriverClassName(), classLoader);
-            final DBDriverWrapper wrapper = new DBDriverWrapper(locator, driver, origin);
+            final DBDriverWrapper wrapper = new DBDriverWrapper(locator, driver);
             return wrapper;
         } catch (final Throwable throwable) {
-            LOGGER.error("Database driver wrapper creation failed for driver ("
-                    + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".");
+            LOGGER.error("Database driver wrapper creation failed for driver (" + locator.getDriverId() + ") \""
+                + locator.getDriverName() + "\".");
             // Something went wrong, the class loader is no longer needed.
             classLoader.close();
             throw throwable;
@@ -353,13 +372,12 @@ public final class DBDriverRegistry {
         return driverClass.newInstance();
     }
 
-    private static URL[] createURLs(final String[] origins) throws MalformedURLException {
-        if (origins == null || origins.length == 0) {
+    private static URL[] createURLs(final Collection<String> origins) throws MalformedURLException {
+        if (origins == null || origins.isEmpty()) {
             return EMPTY_URL_ARRAY;
         }
         final List<Path> paths = new ArrayList<>();
-        for (int length = origins.length, i = 0; i < length; i++) {
-            final String origin = origins[i];
+        for (final String origin : origins) {
             if (origin != null) {
                 final Path originPath = Paths.get(origin);
                 if (Files.isDirectory(originPath, LinkOption.NOFOLLOW_LINKS)) {
@@ -393,34 +411,27 @@ public final class DBDriverRegistry {
         return urls;
     }
 
-    private static URL[] createURLs(final String[] paths, final IConfigurationElement configuration) {
+    private static URL[] createURLs(final Collection<String> paths, final IConfigurationElement configuration) {
         final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
-        return paths == null || paths.length == 0 ? EMPTY_URL_ARRAY : Arrays.stream(paths)
+        return paths == null || paths.isEmpty() ? EMPTY_URL_ARRAY : paths.stream()
             .map(path -> FileLocator.find(bundle, new org.eclipse.core.runtime.Path(path), null)).toArray(URL[]::new);
     }
 
-    private static Optional<Map.Entry<DBDriverDefinition, DBDriverWrapper>>
-        getDriver(final Map<DBDriverDefinition, DBDriverWrapper> map, final String id) {
-        return map.entrySet().stream().filter(entry -> id.equals(entry.getKey().getId())).findFirst();
-    }
-
-    private static Map<DBDriverDefinition, DBDriverWrapper> loadExtensionDrivers() {
-        final Map<DBDriverDefinition, DBDriverWrapper> extensionDrivers =
-            new HashMap<>(INITIAL_EXTENSION_DRIVER_MAP_CAPACITY);
+    private static Map<String, DBDriverWrapper> loadExtensionDrivers() {
+        final Map<String, DBDriverWrapper> extensionDrivers = new HashMap<>(INITIAL_EXTENSION_DRIVER_MAP_CAPACITY);
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBDriverLocator.class,
             (locator, configuration) -> {
                 try {
                     LOGGER.debug("Register new database driver for extension "
-                            + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": "
-                            + "(" + locator.getDriverId() + ") \"" + locator.getDriverName() + "\"");
+                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": " + "("
+                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\"");
                     final DBDriverWrapper wrapper = createDriverWrapper(locator, configuration);
-                    final DBDriverWrapper old = extensionDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                    final DBDriverWrapper old = extensionDrivers.put(wrapper.getDriverDefinition().getId(), wrapper);
                     if (old != null) {
                         LOGGER.info("Extension database driver replaced: " + old.toString());
                     }
                     LOGGER.debug("Successfull registered database driver for extension "
-                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": "
-                        + wrapper.toString());
+                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": " + wrapper.toString());
                 } catch (final Throwable throwable) {
                     LOGGER.error("Failed to load database driver (" + locator.getDriverId() + ") \""
                         + locator.getDriverName() + "\" from extension "
@@ -462,41 +473,28 @@ public final class DBDriverRegistry {
      * @return the registered {@link DBDriverWrapper} instance or {@linkplain Optional#isPresent() none} if not found.
      */
     public Optional<DBDriverWrapper> getDriver(final String id) {
-        Optional<Map.Entry<DBDriverDefinition, DBDriverWrapper>> entry = getDriver(m_userDrivers, id);
-        if (!entry.isPresent()) {
-            entry = getDriver(m_extensionDrivers, id);
+        DBDriverWrapper driverWrapper = m_userDrivers.get(id);
+        if (driverWrapper == null) {
+            driverWrapper = m_extensionDrivers.get(id);
         }
-        return entry.map(Map.Entry::getValue);
+        return Optional.ofNullable(driverWrapper);
     }
 
     /**
-     * Searches for a driver following the rules of the driver lookup tree.
+     * Gets all the available drivers for the given database type.
      *
-     * @param definition the {@link DBDriverDefinition}
-     * @return {@link DBDriverWrapper}
-     */
-    public DBDriverWrapper getDriver(final DBDriverDefinition definition) {
-        DBDriverWrapper wrapper = m_userDrivers.get(Objects.requireNonNull(definition, "definition"));
-        if (wrapper == null) {
-            wrapper = m_extensionDrivers.get(definition);
-            if (wrapper == null) {
-                wrapper = getClosestVersion(definition);
-            }
-        }
-        return wrapper;
-    }
-
-    /**
-     * @param type the {@link DBType}
-     * @return all {@link DBDriverDefinition}s that are compatible with the given {@link DBType}
+     * @param type the database type to get the drivers for.
+     * @return the list of {@link DBDriverWrapper} objects compatible with the given database type.
      */
     public List<DBDriverWrapper> getDrivers(final DBType type) {
         return Collections.unmodifiableList(getSortedUniqueDrivers(type));
     }
 
     /**
-     * @param type the {@link DBType}
-     * @return the {@link DBDriverDefinition} with the highest version that is compatible with the given {@link DBType}
+     * Gets the latest (according to semantic version) driver available for the given database type.
+     *
+     * @param type the database type to get the latest driver for.
+     * @return the {@link DBDriverWrapper} with the highest version that is compatible with the given database type.
      */
     public DBDriverWrapper getLatestDriver(final DBType type) {
         final List<DBDriverWrapper> drivers = getSortedUniqueDrivers(type);
@@ -541,14 +539,14 @@ public final class DBDriverRegistry {
      * @param locators the {@link DBDriverLocator} objects to register.
      */
     public void registerUserDrivers(final Collection<DBDriverLocator> locators) {
-        Objects.requireNonNull(locators, "locators");
-        final Map<DBDriverDefinition, DBDriverWrapper> userDrivers = new HashMap<>(locators.size());
+        requireNonNull(locators, "locators");
+        final Map<String, DBDriverWrapper> userDrivers = new HashMap<>(locators.size());
         for (final DBDriverLocator locator : locators) {
             try {
-                LOGGER.debug("Register user database driver ("
-                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\"");
+                LOGGER.debug("Register user database driver (" + locator.getDriverId() + ") \""
+                    + locator.getDriverName() + "\"");
                 final DBDriverWrapper wrapper = createDriverWrapper(locator, null);
-                final DBDriverWrapper old = userDrivers.put(wrapper.getDriverDefinition(), wrapper);
+                final DBDriverWrapper old = userDrivers.put(wrapper.getDriverDefinition().getId(), wrapper);
                 if (old != null) {
                     LOGGER.info("User database driver replaced: " + old.toString());
                 }
@@ -568,113 +566,43 @@ public final class DBDriverRegistry {
      * @param userDrivers the driver {@linkplain DBDriverDefinition definition} to {@linkplain DBDriverWrapper wrapper}
      *            mapping to set.
      */
-    void setUserDrivers(final Map<DBDriverDefinition, DBDriverWrapper> userDrivers) {
-        m_userDrivers = Objects.requireNonNull(userDrivers, "userDrivers");
-    }
-
-    private <T extends Collection<DBDriverDefinition>> T addDefinitions(final T collection,
-        final Predicate<? super DBDriverDefinition> predicate) {
-        m_extensionDrivers.keySet().stream().filter(predicate).forEach(collection::add);
-        // Replace or add.
-        m_userDrivers.keySet().stream().filter(predicate).forEach(collection::add);
-        return collection;
-    }
-
-    /**
-     * Gets the {@link DBDriverWrapper} with the closest version definition to the argument's. The database type, driver
-     * class, and driver definition ID must be the same. The closest lower version number is only chosen if there is no
-     * higher. If no driver fulfilling these requirements is found then the search is attempted again so that only the
-     * database type and driver class must be the same.
-     * <p>
-     * If no driver is found, but other drivers with the same ID are registered, then an error message that lists them
-     * is logged.
-     * </p>
-     *
-     * @param definition the {@link DBDriverDefinition} of the driver whose closest to find.
-     * @return the found {@link DBDriverWrapper} or {@code null}.
-     */
-    private DBDriverWrapper getClosestVersion(final DBDriverDefinition definition) {
-        Objects.requireNonNull(definition, "definition");
-        final NavigableSet<DBDriverDefinition> filteredDefinitions =
-            addDefinitions(new TreeSet<>(), d -> definition.equals(d, Field.DB_TYPE, Field.DRIVER_CLASS, Field.ID));
-        if (filteredDefinitions.isEmpty()) {
-            addDefinitions(filteredDefinitions, d -> definition.equals(d, Field.ID));
-            if (!filteredDefinitions.isEmpty()) {
-                LOGGER.errorWithFormat("Driver(s) of the same ID but different definition found: %s",
-                    filteredDefinitions);
-            }
-            return getClosestVersionWithDifferentId(definition);
-        }
-        DBDriverDefinition found = filteredDefinitions.ceiling(definition);
-        if (found == null) {
-            found = filteredDefinitions.lower(definition);
-        }
-        LOGGER.warnWithFormat("Driver with closest (preferably higher) version to %s found: %s", definition, found);
-        return getWrapper(found);
-    }
-
-    private DBDriverWrapper getClosestVersionWithDifferentId(final DBDriverDefinition definition) {
-        Objects.requireNonNull(definition, "definition");
-        final NavigableSet<DBDriverDefinition> filteredDefinitions =
-            addDefinitions(new TreeSet<>(), d -> definition.equals(d, Field.DB_TYPE, Field.DRIVER_CLASS));
-        if (filteredDefinitions.isEmpty()) {
-
-            LOGGER.errorWithFormat(
-                "No driver registered for the same database type and having the same driver class as %s found."
-                    + " The available drivers: %s",
-                definition, addDefinitions(new TreeSet<>(), d -> true));
-            return null;
-        }
-        DBDriverDefinition found = filteredDefinitions.ceiling(definition);
-        if (found == null) {
-            found = filteredDefinitions.lower(definition);
-        }
-        LOGGER.warnWithFormat(
-            definition.getVersion().equals(found.getVersion())
-                ? "Driver with a different ID but the same definition as %s found: %s"
-                : "Driver with a different ID and version but the same driver class as %s found: %s",
-            definition, found);
-        return getWrapper(found);
+    void setUserDrivers(final Map<String, DBDriverWrapper> userDrivers) {
+        m_userDrivers = requireNonNull(userDrivers, "userDrivers");
     }
 
     private List<DBDriverWrapper> getSortedUniqueDrivers(final DBType type) {
-        Objects.requireNonNull(type, "type");
-        final Map<DBDriverDefinition, DBDriverWrapper> sortedMap;
-        if (DBType.DEFAULT.equals(type)) {
-            sortedMap = new TreeMap<>(m_extensionDrivers);
-            sortedMap.putAll(m_userDrivers); // Replace extension drivers if needed.
-        } else {
-            sortedMap = new TreeMap<>();
-            m_userDrivers.forEach((definition, wrapper) -> {
-                if (type.equals(definition.getDBType())) {
+        requireNonNull(type, "type");
+        final Set<String> driverIds = new HashSet<>();
+        final Map<DBDriverDefinition, DBDriverWrapper> sortedMap = new TreeMap<>();
+        final Consumer<DBDriverWrapper> consumer = DBType.DEFAULT.equals(type) ? wrapper -> {
+            final DBDriverDefinition definition = wrapper.getDriverDefinition();
+            final String id = definition.getId();
+            if (!driverIds.contains(id)) {
+                sortedMap.put(definition, wrapper);
+                driverIds.add(id);
+            }
+        } : wrapper -> {
+            final DBDriverDefinition definition = wrapper.getDriverDefinition();
+            if (type.equals(definition.getDBType())) {
+                final String id = definition.getId();
+                if (!driverIds.contains(id)) {
                     sortedMap.put(definition, wrapper);
+                    driverIds.add(id);
                 }
-            });
-            m_extensionDrivers.forEach((definition, wrapper) -> {
-                if (type.equals(definition.getDBType())) {
-                    sortedMap.putIfAbsent(definition, wrapper);
-                }
-            });
-        }
+            }
+        };
+        m_userDrivers.values().forEach(consumer);
+        m_extensionDrivers.values().forEach(consumer);
         return new ArrayList<>(sortedMap.values());
     }
 
-    private DBDriverWrapper getWrapper(final DBDriverDefinition definition) {
-        final DBDriverWrapper wrapper =
-            (definition.getOrigin() == Origin.EXTENSION ? m_extensionDrivers : m_userDrivers).get(definition);
-        if (wrapper == null) {
-            LOGGER.errorWithFormat("Driver is missing: %s", definition);
-        }
-        return wrapper;
-    }
-
     private void setAdditionalDriverAttributeValues(final Map<String, Map<String, Serializable>> attributeValues) {
-        m_additionalDriverAttributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        m_additionalDriverAttributeValues = requireNonNull(attributeValues, "attributeValues");
         LOGGER.debugWithFormat("Additional driver attributes:%s", m_additionalDriverAttributeValues);
     }
 
     private void setReservedDriverAttributeEntryKeys(final Map<String, Map<String, Set<String>>> attributeEntryKeys) {
-        m_reservedDriverAttributeEntryKeys = Objects.requireNonNull(attributeEntryKeys, "attributeEntryKeys");
+        m_reservedDriverAttributeEntryKeys = requireNonNull(attributeEntryKeys, "attributeEntryKeys");
         LOGGER.debugWithFormat("Reserved driver attributes:%s", m_reservedDriverAttributeEntryKeys);
     }
 }

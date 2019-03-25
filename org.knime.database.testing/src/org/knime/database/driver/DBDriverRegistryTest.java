@@ -51,18 +51,21 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.when;
 
 import java.sql.Driver;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -72,6 +75,8 @@ import org.knime.database.DBType;
 import org.knime.database.TestResources;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition.Origin;
+import org.knime.database.extension.h2.H2DriverLocator;
+import org.knime.database.extension.postgres.PostgresDriverLocator;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -80,18 +85,18 @@ import org.mockito.junit.MockitoRule;
 public class DBDriverRegistryTest {
     private static final URLTemplates EMPTY_URL_TEMPLATES = new URLTemplates();
 
-    private static Map<DBDriverDefinition, DBDriverWrapper> createDriverMap(final DBDriverWrapper... wrappers) {
+    private static Map<String, DBDriverWrapper> createDriverMap(final DBDriverWrapper... wrappers) {
         final int size = Objects.requireNonNull(wrappers, "wrappers").length;
         switch (size) {
             case 0:
                 return Collections.emptyMap();
             case 1:
                 final DBDriverWrapper onlyWrapper = wrappers[0];
-                return Collections.singletonMap(onlyWrapper.getDriverDefinition(), onlyWrapper);
+                return Collections.singletonMap(onlyWrapper.getDriverDefinition().getId(), onlyWrapper);
             default:
-                final Map<DBDriverDefinition, DBDriverWrapper> map = new HashMap<>(size);
+                final Map<String, DBDriverWrapper> map = new HashMap<>(size);
                 for (final DBDriverWrapper wrapper : wrappers) {
-                    map.put(wrapper.getDriverDefinition(), wrapper);
+                    map.put(wrapper.getDriverDefinition().getId(), wrapper);
                 }
                 return map;
         }
@@ -114,6 +119,40 @@ public class DBDriverRegistryTest {
     }
 
     @Test
+    public void canReturnDriverClassFromDependency() {
+        // Given
+        final String h2ConnectionClassName = "org.h2.jdbc.JdbcConnection";
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(H2DriverLocator.DRIVER_ID).get();
+        try {
+            Class.forName(h2ConnectionClassName, false, driver.getClass().getClassLoader());
+            fail("The class is available from the driver wrapper's class loader: " + h2ConnectionClassName);
+        } catch (final ClassNotFoundException notFoundException) {
+            // Expected.
+        }
+        // When
+        final Optional<Class<?>> connectorClass = driver.getDriverClass(h2ConnectionClassName, false);
+        // Then
+        assertTrue(connectorClass.isPresent());
+    }
+
+    @Test
+    public void canReturnDriverClassFromLibrary() {
+        // Given
+        final String postgreSqlConnectionClassName = "org.postgresql.jdbc.PgConnection";
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(PostgresDriverLocator.DRIVER_ID).get();
+        try {
+            Class.forName(postgreSqlConnectionClassName, false, driver.getClass().getClassLoader());
+            fail("The class is available from the driver wrapper's class loader: " + postgreSqlConnectionClassName);
+        } catch (final ClassNotFoundException notFoundException) {
+            // Expected.
+        }
+        // When
+        final Optional<Class<?>> connectorClass = driver.getDriverClass(postgreSqlConnectionClassName, false);
+        // Then
+        assertTrue(connectorClass.isPresent());
+    }
+
+    @Test
     public void canReturnDriversByDBType() {
         // Given
         when(m_dummyDriverMock.getMajorVersion()).thenReturn(1);
@@ -124,9 +163,9 @@ public class DBDriverRegistryTest {
         // When
         final List<DBDriverWrapper> drivers = m_registry.getDrivers(TestResources.DATABASE_TYPE_1);
         // Then
-        Assert.assertThat(drivers, is(notNullValue()));
-        Assert.assertThat(drivers, hasSize(1));
-        Assert.assertThat(drivers.get(0), is(equalTo(wrapper)));
+        assertThat(drivers, is(notNullValue()));
+        assertThat(drivers, hasSize(1));
+        assertThat(drivers.get(0), is(equalTo(wrapper)));
     }
 
     @Test
@@ -143,9 +182,9 @@ public class DBDriverRegistryTest {
         // When
         final List<DBDriverWrapper> drivers = m_registry.getDrivers(DBType.DEFAULT);
         // Then
-        Assert.assertThat(drivers, is(notNullValue()));
-        Assert.assertThat(drivers, hasSize(2));
-        Assert.assertThat(drivers, contains(wrapper1, wrapper2));
+        assertThat(drivers, is(notNullValue()));
+        assertThat(drivers, hasSize(2));
+        assertThat(drivers, contains(wrapper1, wrapper2));
     }
 
     @Test
@@ -219,15 +258,22 @@ public class DBDriverRegistryTest {
         when(m_dummyDriverMock.getMinorVersion()).thenReturn(2);
         final DBDriverWrapper wrapper2 = createDriverWrapper("DEFINITION_ID_1", "DEFINITION_NAME_1",
             "DRIVER_CLASS_NAME_2", TestResources.DATABASE_TYPE_2);
-        m_registry.setUserDrivers(createDriverMap(wrapper1, wrapper2));
+        m_registry.setUserDrivers(createDriverMap(wrapper1, wrapper2)); // wrapper2 replaces wrapper1
         // When
-        final DBDriverWrapper driverFound = m_registry.getDriver(wrapper1.getDriverDefinition());
+        final DBDriverWrapper driverFound = m_registry.getDriver(wrapper1.getDriverDefinition().getId()).get();
+        final List<DBDriverWrapper> type1Drivers = m_registry.getDrivers(TestResources.DATABASE_TYPE_1);
+        final List<DBDriverWrapper> type2Drivers = m_registry.getDrivers(TestResources.DATABASE_TYPE_2);
         // Then
-        assertThat(driverFound, is(wrapper1));
+        assertThat(driverFound, is(wrapper2));
+        assertThat(type1Drivers, is(notNullValue()));
+        assertThat(type1Drivers, is(empty()));
+        assertThat(type2Drivers, is(notNullValue()));
+        assertThat(type2Drivers, hasSize(1));
+        assertThat(type2Drivers, contains(wrapper2));
     }
 
     @Test
-    public void notSameDefinitionIdButTypeClassnameMatch() {
+    public void notRegistered() {
         // Given
         when(m_dummyDriverMock.getMajorVersion()).thenReturn(1);
         when(m_dummyDriverMock.getMinorVersion()).thenReturn(1);
@@ -239,72 +285,9 @@ public class DBDriverRegistryTest {
             "DRIVER_CLASS_NAME_2", TestResources.DATABASE_TYPE_2);
         m_registry.setUserDrivers(createDriverMap(wrapper1, wrapper2));
         // When
-        final DBDriverDefinition driverDefinitionSearched =
-            new DBDriverDefinition("DEFINITION_ID_NONEXISTENT", "DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0),
-                "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_1, "", Origin.USER);
-        final DBDriverWrapper driver = m_registry.getDriver(driverDefinitionSearched);
+        final Optional<DBDriverWrapper> driver = m_registry.getDriver("NOT_REGISTERED_ID");
         // Then
-        assertThat(driver, is(wrapper1));
-    }
-
-    @Test
-    public void notSameDefinitionIdAndClassnameDoesNotMatch() {
-        // Given
-        when(m_dummyDriverMock.getMajorVersion()).thenReturn(1);
-        when(m_dummyDriverMock.getMinorVersion()).thenReturn(1);
-        final DBDriverWrapper wrapper1 = createDriverWrapper("DEFINITION_ID_1", "DEFINITION_NAME_1",
-            "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_1);
-        when(m_dummyDriverMock.getMajorVersion()).thenReturn(2);
-        when(m_dummyDriverMock.getMinorVersion()).thenReturn(2);
-        final DBDriverWrapper wrapper2 = createDriverWrapper("DEFINITION_ID_2", "DEFINITION_NAME_2",
-            "DRIVER_CLASS_NAME_2", TestResources.DATABASE_TYPE_2);
-        m_registry.setUserDrivers(createDriverMap(wrapper1, wrapper2));
-        // When
-        final DBDriverDefinition driverDefinitionSearched =
-            new DBDriverDefinition("DEFINITION_ID_NONEXISTENT", "DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0),
-                "DRIVER_CLASS_NAME_NONEXISTENT", TestResources.DATABASE_TYPE_1, "", Origin.USER);
-        final DBDriverWrapper driverFound = m_registry.getDriver(driverDefinitionSearched);
-        // Then
-        assertNull(driverFound);
-    }
-
-    @Test
-    public void notSameDefinitionIdAndTypeDoesNotMatch() {
-        // Given
-        when(m_dummyDriverMock.getMajorVersion()).thenReturn(1);
-        when(m_dummyDriverMock.getMinorVersion()).thenReturn(1);
-        final DBDriverWrapper wrapper1 = createDriverWrapper("DEFINITION_ID_1", "DEFINITION_NAME_1",
-            "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_1);
-        when(m_dummyDriverMock.getMajorVersion()).thenReturn(2);
-        when(m_dummyDriverMock.getMinorVersion()).thenReturn(2);
-        final DBDriverWrapper wrapper2 = createDriverWrapper("DEFINITION_ID_2", "DEFINITION_NAME_2",
-            "DRIVER_CLASS_NAME_2", TestResources.DATABASE_TYPE_2);
-        m_registry.setUserDrivers(createDriverMap(wrapper1, wrapper2));
-        // When
-        final DBDriverDefinition driverDefinitionSearched =
-            new DBDriverDefinition("DEFINITION_ID_NONEXISTENT", "DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0),
-                "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_UNKNOWN, "", Origin.USER);
-        final DBDriverWrapper driverFound = m_registry.getDriver(driverDefinitionSearched);
-        // Then
-        assertNull(driverFound);
-    }
-
-    @Test
-    public void notSameDefinitionIdAndNotSameVersion() {
-        // Given
-        when(m_dummyDriverMock.getMajorVersion()).thenReturn(1);
-        when(m_dummyDriverMock.getMinorVersion()).thenReturn(0);
-        final DBDriverWrapper wrapper1 = createDriverWrapper("DEFINITION_ID_1", "DEFINITION_NAME_1",
-            "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_1);
-        when(m_dummyDriverMock.getMinorVersion()).thenReturn(2);
-        final DBDriverWrapper wrapper12 = createDriverWrapper("DEFINITION_ID_1_2", "DEFINITION_NAME_1_2",
-            "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_1);
-        m_registry.setUserDrivers(createDriverMap(wrapper1, wrapper12));
-        final DBDriverDefinition driverDefinitionSearched =
-            new DBDriverDefinition("DEFINITION_ID_NONEXISTENT", "DEFINITION_NAME_NONEXISTENT", new Version(1, 1, 0),
-                "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_1, "", Origin.USER);
-        final DBDriverWrapper driverFound = m_registry.getDriver(driverDefinitionSearched);
-        assertThat(driverFound, is(wrapper12));
+        assertFalse(driver.isPresent());
     }
 
     private DBDriverWrapper createDriverWrapper(final String id, final String name, final String driverClassName,
@@ -331,15 +314,20 @@ public class DBDriverRegistryTest {
             }
 
             @Override
-            public String[] getDriverFiles() {
+            public String getDriverClassName() {
+                return driverClassName;
+            }
+
+            @Override
+            public Collection<String> getDriverPaths() {
                 return null;
             }
 
             @Override
-            public String getDriverClassName() {
-                return driverClassName;
+            public Origin getOrigin() {
+                return Origin.CONFIG;
             }
         };
-        return new DBDriverWrapper(locator, m_dummyDriverMock, Origin.USER);
+        return new DBDriverWrapper(locator, m_dummyDriverMock);
     }
 }

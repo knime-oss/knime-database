@@ -45,7 +45,7 @@
 
 package org.knime.database.node.connector;
 
-import static org.hamcrest.Matchers.is;
+import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
@@ -56,11 +56,14 @@ import static org.knime.database.node.TestConstants.TEST_JDBC_URL;
 import java.io.Serializable;
 import java.util.Collection;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.extension.sqlite.SQLiteDriverLocator;
 import org.knime.database.node.TestConstants;
 import org.knime.database.util.DerivableProperties;
 
@@ -93,6 +96,9 @@ public class DBSessionSettingsTest {
             found == null || attribute.getValueType() == found.getValueType() ? (Attribute<T>)found : null;
         return result;
     }
+
+    @Rule
+    public final ExpectedException m_expectedException = ExpectedException.none();
 
     @Test
     public void canSaveAndLoadSettings() throws InvalidSettingsException {
@@ -145,7 +151,7 @@ public class DBSessionSettingsTest {
             DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
     }
 
-    @Test(expected = InvalidSettingsException.class)
+    @Test
     public void shouldThrowException_whenDriverIdIsInvalid() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
@@ -153,6 +159,28 @@ public class DBSessionSettingsTest {
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
+
+        // expect
+        m_expectedException.expect(InvalidSettingsException.class);
+        m_expectedException.expectMessage(is("Could not find the [driver ID is invalid] database driver."));
+
+        // when
+        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
+            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+    }
+
+    @Test
+    public void shouldThrowException_whenDriverIsIncompatible() throws InvalidSettingsException {
+        // given
+        final DBSessionSettings sessionSettings = createValidSessionSettings();
+        sessionSettings.setDriver(SQLiteDriverLocator.DRIVER_ID);
+
+        final NodeSettings nodeSettings = new NodeSettings("node_settings");
+        sessionSettings.saveSettingsTo(nodeSettings);
+
+        // expect
+        m_expectedException.expect(InvalidSettingsException.class);
+        m_expectedException.expectMessage(is("The [SQLite] database driver is not compatible with the [H2] database type."));
 
         // when
         sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,

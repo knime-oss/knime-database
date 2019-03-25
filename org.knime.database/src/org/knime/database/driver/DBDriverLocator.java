@@ -45,10 +45,14 @@
 
 package org.knime.database.driver;
 
+import java.sql.Driver;
+import java.util.Collection;
+
 import org.knime.database.DBTypeProvider;
+import org.knime.database.driver.DBDriverDefinition.Origin;
 
 /**
- * The interface for the extension point / extensions
+ * A container for the location of database driver files and {@link Driver} class name.
  *
  * @author Tamas_Pacsay
  */
@@ -68,11 +72,11 @@ public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
     String getDriverName();
 
     /**
-     * Gets the relative path of the driver files.
+     * Gets the {@link Collection} of driver path strings.
      *
-     * @return the relative path of the driver files
+     * @return an unmodifiable {@link Collection} of the paths of files and directories that contain driver classes.
      */
-    String[] getDriverFiles();
+    Collection<String> getDriverPaths();
 
     /**
      * Gets the name of the driver class.
@@ -80,4 +84,11 @@ public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
      * @return the name of the driver class
      */
     String getDriverClassName();
+
+    /**
+     * Gets the {@linkplain Origin origin} of this {@link DBDriverLocator}.
+     *
+     * @return an {@link Origin} constant.
+     */
+    Origin getOrigin();
 }

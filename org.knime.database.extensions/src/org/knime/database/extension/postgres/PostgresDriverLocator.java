@@ -45,7 +45,10 @@
 
 package org.knime.database.extension.postgres;
 
+import static java.util.Collections.singleton;
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
+
+import java.util.Collection;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
@@ -64,7 +67,9 @@ import org.knime.database.driver.URLTemplates;
  */
 public class PostgresDriverLocator extends AbstractDriverLocator {
 
-    /**Driver id. */
+    /**
+     * Driver id.
+     */
     public static final String DRIVER_ID = "PostgreSQL";
 
     /**
@@ -103,11 +108,6 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public String[] getDriverFiles() {
-        return new String[]{"lib/postgresql/postgresql-42.2.2.jar"};
-    }
-
-    @Override
     public String getDriverClassName() {
         return "org.postgresql.Driver";
     }
@@ -115,6 +115,11 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
     @Override
     public DBType getDBType() {
         return Postgres.DB_TYPE;
+    }
+
+    @Override
+    public Collection<String> getDriverPaths() {
+        return singleton("lib/postgresql/postgresql-42.2.2.jar");
     }
 
     @Override

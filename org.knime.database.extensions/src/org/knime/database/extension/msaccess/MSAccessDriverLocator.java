@@ -45,7 +45,10 @@
 
 package org.knime.database.extension.msaccess;
 
+import static java.util.Arrays.asList;
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
+
+import java.util.Collection;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
@@ -67,7 +70,9 @@ import org.knime.database.util.DerivableProperties.ValueType;
  */
 public class MSAccessDriverLocator extends AbstractDriverLocator {
 
-    /**Driver id. */
+    /**
+     * Driver id.
+     */
     public static final String DRIVER_ID = "msaccess";
 
     /**
@@ -116,13 +121,6 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public String[] getDriverFiles() {
-        return new String[]{"lib/msaccess/ucanaccess-4.0.4.jar", "lib/msaccess/hsqldb-2.3.1.jar",
-            "lib/msaccess/jackcess-2.1.11.jar", "lib/msaccess/commons-lang-2.6.jar",
-            "lib/msaccess/commons-logging-1.1.3.jar"};
-    }
-
-    @Override
     public String getDriverClassName() {
         return "net.ucanaccess.jdbc.UcanaccessDriver";
     }
@@ -130,6 +128,13 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
     @Override
     public DBType getDBType() {
         return MSAccess.DB_TYPE;
+    }
+
+    @Override
+    public Collection<String> getDriverPaths() {
+        return asList("lib/msaccess/ucanaccess-4.0.4.jar", "lib/msaccess/hsqldb-2.3.1.jar",
+            "lib/msaccess/jackcess-2.1.11.jar", "lib/msaccess/commons-lang-2.6.jar",
+            "lib/msaccess/commons-logging-1.1.3.jar");
     }
 
     @Override

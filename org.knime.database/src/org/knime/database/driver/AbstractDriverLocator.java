@@ -49,6 +49,7 @@ import java.util.Objects;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.driver.DBDriverDefinition.Origin;
 
 /**
  * Abstract class for database driver locators.
@@ -70,5 +71,10 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
     @Override
     public AttributeCollection getAttributes() {
         return m_attributes;
+    }
+
+    @Override
+    public Origin getOrigin() {
+        return Origin.EXTENSION;
     }
 }

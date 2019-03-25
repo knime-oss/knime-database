@@ -46,24 +46,24 @@
 package org.knime.database.driver;
 
 /**
- * This class represent a URL Template entity itself
+ * A named representation of a URL template.
  *
- * @author Viktor Buria, KNIME
+ * @author Viktor Buria
  */
 public class URLTemplate {
 
     /**
-     * Default Name
+     * Default Name.
      */
     public static final String NAME_DEFAULT = "default";
 
     /**
-     * Oracle SID
+     * System/site identifier.
      */
     public static final String NAME_SID = "SID";
 
     /**
-     * Oracle Service Name
+     * Service name.
      */
     public static final String NAME_SERVICE = "Service Name";
 
@@ -72,6 +72,8 @@ public class URLTemplate {
     private final String m_template;
 
     /**
+     * Constructs a {@link URLTemplate} object.
+     *
      * @param name define URL Template name
      * @param template URL Template itself
      */
@@ -81,6 +83,8 @@ public class URLTemplate {
     }
 
     /**
+     * Gets the name of this URL template.
+     *
      * @return the name
      */
     public String getName() {
@@ -88,6 +92,8 @@ public class URLTemplate {
     }
 
     /**
+     * Gets the URL template.
+     *
      * @return the template
      */
     public String getTemplate() {

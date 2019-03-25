@@ -46,6 +46,7 @@
 package org.knime.database.node.connector;
 
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_FOUND;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_COMPATIBLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
@@ -73,6 +74,7 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.component.attribute.Attributes;
 
 /**
@@ -258,21 +260,27 @@ public class DBSessionSettings {
     public void validate(final VariableContext variableContext, final boolean includingExternalResources)
         throws InvalidSettingsException {
         final String dbTypeId = StringUtils.stripToEmpty(m_dbType);
-        final Optional<DBType> dbType =
-            dbTypeId.isEmpty() ? Optional.empty() : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId);
-        if (!dbType.isPresent()) {
-            throw new InvalidSettingsException(String.format(DATABASE_TYPE_IS_NOT_FOUND, dbTypeId));
-        }
+        final DBType dbType = (dbTypeId.isEmpty() ? Optional.<DBType> empty()
+            : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId))
+                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_TYPE_IS_NOT_FOUND, dbTypeId)));
 
         final String dialect = m_dialect;
         if (StringUtils.isBlank(dialect)
-            || !DBSQLDialectRegistry.getInstance().getFactory(dbType.get(), dialect).isPresent()) {
+            || !DBSQLDialectRegistry.getInstance().getFactory(dbType, dialect).isPresent()) {
             throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialect));
         }
 
         final String driver = m_driver;
         if (StringUtils.isBlank(driver) || !DBDriverRegistry.getInstance().getDriver(driver).isPresent()) {
             throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driver));
+        } else {
+            final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driver)
+                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driver)));
+            final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+            if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
+                throw new InvalidSettingsException(
+                    String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driver, dbType.getName()));
+            }
         }
 
         if (StringUtils.isBlank(m_dbUrl)) {

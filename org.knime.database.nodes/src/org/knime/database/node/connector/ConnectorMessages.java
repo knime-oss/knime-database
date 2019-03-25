@@ -78,6 +78,12 @@ public final class ConnectorMessages {
     public static final String DATABASE_DIALECT_IS_NOT_FOUND = "Could not find the [%s] database dialect.";
 
     /**
+     * Message when database driver was not found by id.
+     */
+    public static final String DATABASE_DRIVER_IS_NOT_COMPATIBLE =
+        "The [%s] database driver is not compatible with the [%s] database type.";
+
+    /**
      * Message when database driver was not selected.
      */
     public static final String DATABASE_DRIVER_IS_NOT_SELECTED = "Please select a driver name.";

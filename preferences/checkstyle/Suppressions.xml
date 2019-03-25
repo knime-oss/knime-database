@@ -20,10 +20,8 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:TestConstants)\.java$"/>
 
     <!-- database project -->
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]datatype[\\/]converter[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]pivot[\\/].+\.java$"/>
-    <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]driver[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]function[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]model[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/](?:SQLQuery|DBType|DBRowOutput)\.java$"/>

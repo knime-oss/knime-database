@@ -45,6 +45,8 @@
 
 package org.knime.database.ui;
 
+import static java.util.Arrays.asList;
+
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.HashMap;
@@ -84,7 +86,9 @@ import org.eclipse.swt.widgets.Text;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
-import org.knime.database.driver.MutableDriverLocator;
+import org.knime.database.driver.DBDriverDefinition.Origin;
+import org.knime.database.driver.URLTemplate;
+import org.knime.database.driver.UserDriverLocator;
 import org.knime.database.ui.generalhelper.DriverClassFinder;
 
 /**
@@ -100,6 +104,8 @@ public class DriverEditorDialog extends TrayDialog {
 
     private static final Image DECORATOR_IMAGE_REQUIRED =
         FieldDecorationRegistry.getDefault().getFieldDecoration(FieldDecorationRegistry.DEC_REQUIRED).getImage();
+
+    private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
     private static final int HSPAN_DRIVER_NAME_TEXT_FIELD = 3;
 
@@ -119,7 +125,7 @@ public class DriverEditorDialog extends TrayDialog {
 
     private Combo m_dbTypeCombo;
 
-    private final MutableDriverLocator m_driverLocator;
+    private UserDriverLocator m_driverLocator;
 
     private Text m_driverNameText;
 
@@ -153,12 +159,14 @@ public class DriverEditorDialog extends TrayDialog {
     private final Set<String> m_driverIds;
 
     /**
-     * @param shell the parent object
-     * @param driverLocator the data to create / edit
-     * @param driverIds the IDs of the stored drivers for a new one, or {@code null} if a stored driver is edited.
+     * Constructs a {@link DriverEditorDialog} object.
+     *
+     * @param shell the parent shell.
+     * @param driverLocator the user driver locator being created or edited.
+     * @param driverIds the IDs of the stored drivers when a new locator is created, or {@code null} if a the locator is
+     *            edited.
      */
-    public DriverEditorDialog(final Shell shell, final MutableDriverLocator driverLocator,
-        final Set<String> driverIds) {
+    public DriverEditorDialog(final Shell shell, final UserDriverLocator driverLocator, final Set<String> driverIds) {
         super(shell);
         m_driverLocator = driverLocator;
         m_driverIds = driverIds;
@@ -169,7 +177,7 @@ public class DriverEditorDialog extends TrayDialog {
      *
      * @return the MutableDriverLocator that has been created / modified in this dialog.
      */
-    public MutableDriverLocator getSettableDriverLocator() {
+    public UserDriverLocator getDriverLocator() {
         return m_driverLocator;
     }
 
@@ -180,8 +188,8 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void createLibrariesGroup(final Composite parent) {
-        m_librarySelectorComposite =
-            new LibrarySelectorComposite(m_driverLocator.getDriverFiles(), "Libraries", parent, SWT.BORDER | SWT.NONE);
+        m_librarySelectorComposite = new LibrarySelectorComposite(
+            m_driverLocator.getDriverPaths().toArray(EMPTY_STRING_ARRAY), "Libraries", parent, SWT.BORDER | SWT.NONE);
         final GridData librarySelectorCompositeGridData = new GridData(GridData.FILL, GridData.FILL, true, true);
         librarySelectorCompositeGridData.horizontalSpan = 8;
         m_librarySelectorComposite.setLayoutData(librarySelectorCompositeGridData);
@@ -296,16 +304,10 @@ public class DriverEditorDialog extends TrayDialog {
             return;
         }
 
-        final MutableDriverLocator driverLocator = m_driverLocator;
-        driverLocator.setDriverId(m_driverNameText.getText());
-        driverLocator.setDriverName(m_driverNameText.getText());
         final DBType dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
-        driverLocator.setDBType(dbType);
-        driverLocator.setDriverDescription(m_driverDescText.getText());
-        driverLocator.setUrlTemplate(m_driverURLText.getText());
-        driverLocator.setDriverFiles(m_librarySelectorComposite.getDriverFiles());
-        driverLocator.setDriverClassName(driverClassName);
-        driverLocator.setVersion(m_classVersions.getOrDefault(driverClassName, ""));
+        m_driverLocator = new UserDriverLocator(m_driverNameText.getText(), m_driverNameText.getText(),
+            asList(m_librarySelectorComposite.getDriverFiles()), driverClassName, dbType, m_driverDescText.getText(),
+            m_driverURLText.getText(), m_classVersions.getOrDefault(driverClassName, ""), Origin.USER);
 
         // TODO (AP-9134): Define the derived attributes.
         //if (m_knimePropertiesEditor != null && m_knimePropertiesEditor.isContentChanged()) {
@@ -484,13 +486,12 @@ public class DriverEditorDialog extends TrayDialog {
         }
         m_dbTypeCombo.select(m_dbTypeCombo.indexOf(dbTypeId));
 
-        if (m_driverLocator.getDriverDescription() != null) {
-            m_driverDescText.setText(m_driverLocator.getDriverDescription());
+        final String description = m_driverLocator.getDriverDescription();
+        if (description != null) {
+            m_driverDescText.setText(description);
         }
 
-        if (m_driverLocator.getUrlTemplate() != null) {
-            m_driverURLText.setText(m_driverLocator.getUrlTemplate());
-        }
+        m_driverLocator.getURLTemplates().getFirst().map(URLTemplate::getTemplate).ifPresent(m_driverURLText::setText);
 
         loadDriverClasses();
         final String driverClassName = m_driverLocator.getDriverClassName();

@@ -46,9 +46,7 @@
 package org.knime.database.driver;
 
 import java.sql.Driver;
-import java.util.EnumSet;
 import java.util.Objects;
-import java.util.Set;
 
 import org.apache.commons.lang3.Validate;
 import org.knime.core.util.Version;
@@ -68,45 +66,27 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
      */
     public enum Origin {
             /**
-             * The {@link DBDriverWrapper} originates from node configuration (or test case).
+             * The driver's origin is a node configuration (or test case).
              */
             CONFIG,
             /**
-             * The {@link DBDriverWrapper} originates from an extension.
+             * The driver's origin is an extension.
              */
             EXTENSION,
             /**
-             * The {@link DBDriverWrapper} originates from user preferences.
+             * The driver's origin is a definition in the user preferences.
              */
-            USER
-    }
-
-    /**
-     * The {@link DBDriverDefinition} fields for selecting which of them to check for equality.
-     *
-     * @author Noemi Balassa
-     */
-    public enum Field {
+            USER,
             /**
-             * The {@link DBDriverDefinition#getDBType() dbType} field.
+             * The driver's origin is a definition in the default user preferences. The default preferences may come
+             * from e.g. a server managed profile.
              */
-            DB_TYPE,
+            USER_DEFAULT,
             /**
-             * The {@link DBDriverDefinition#getDriverClass() driverClass} field.
+             * The driver's origin is not known. This value can be used for backward compatibility, when origin is
+             * missing from the old data.
              */
-            DRIVER_CLASS,
-            /**
-             * The {@link DBDriverDefinition#getId() ID} field.
-             */
-            ID,
-            /**
-             * The {@link DBDriverDefinition#getName() name} field.
-             */
-            NAME,
-            /**
-             * The {@link DBDriverDefinition#getVersion() version} field.
-             */
-            VERSION
+            UNKNOWN,
     }
 
     private final DBType m_dbType;
@@ -252,46 +232,9 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
             && (m_version == null ? other.m_version == null : m_version.equals(other.m_version));
     }
 
-    /**
-     * Indicated whether the argument object is <em>equal to</em> this one, based on the selected fields.
-     * <p>
-     * Very similar to {@link #equals(Object)}, but only those fields are required to be equal that are listed as
-     * {@link Field} arguments.
-     * </p>
-     * <p>
-     * <strong>Warning!</strong> The method is used extensively by the driver registry and session, changes may cause
-     * severe errors.
-     * </p>
-     *
-     * @param object the object to test.
-     * @param field a mandatory field to be chosen as the basis of the comparison.
-     * @param fields optional additional fields chosen to be the basis of the comparison.
-     * @return {@code true} iff this {@link DBDriverDefinition} is the same as {@code object}, ignoring any fields not
-     *         listed.
-     * @see #equals(Object)
-     */
-    public boolean equals(final Object object, final Field field, final Field... fields) {
-        if (this == object) {
-            return true;
-        }
-        if (object == null || getClass() != object.getClass()) {
-            return false;
-        }
-        final DBDriverDefinition other = (DBDriverDefinition)object;
-        final Set<Field> fieldSet = EnumSet.of(Objects.requireNonNull(field, "field"), fields);
-        return (!fieldSet.contains(Field.DB_TYPE) || (m_dbType == null ? other.m_dbType == null
-            // ATTENTION! Do not remove DBType.DEFAULT.equals(m_dbType).
-            : DBType.DEFAULT.equals(m_dbType) || m_dbType.equals(other.m_dbType)))
-            && (!fieldSet.contains(Field.DRIVER_CLASS) || Objects.equals(m_driverClass, other.m_driverClass))
-            && (!fieldSet.contains(Field.ID) || Objects.equals(m_id, other.m_id))
-            && (!fieldSet.contains(Field.NAME) || Objects.equals(m_name, other.m_name))
-            && (!fieldSet.contains(Field.VERSION) || Objects.equals(m_version, other.m_version));
-    }
-
     @Override
     public String toString() {
         return "DBDriverDefinition(id=" + m_id + ", name=" + m_name + ", version=" + m_version + ", driverClass="
-                + m_driverClass + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin
-                + ")";
+            + m_driverClass + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin + ")";
     }
 }

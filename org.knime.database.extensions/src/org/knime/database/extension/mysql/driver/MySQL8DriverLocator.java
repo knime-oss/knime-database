@@ -45,6 +45,10 @@
 
 package org.knime.database.extension.mysql.driver;
 
+import static java.util.Collections.singleton;
+
+import java.util.Collection;
+
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
@@ -58,7 +62,9 @@ import org.knime.database.connection.impl.DBConnectionManagerAttributes;
  */
 public class MySQL8DriverLocator extends AbstractMySQLDriverLocator {
 
-    /**Driver id. */
+    /**
+     * Driver id.
+     */
     public static final String DRIVER_ID = "MySQL 8";
 
     /**
@@ -97,13 +103,13 @@ public class MySQL8DriverLocator extends AbstractMySQLDriverLocator {
     }
 
     @Override
-    public String[] getDriverFiles() {
-        return new String[]{"lib/mysql8/mysql-connector-java-8.0.11.jar"};
+    public String getDriverClassName() {
+        return "com.mysql.cj.jdbc.Driver";
     }
 
     @Override
-    public String getDriverClassName() {
-        return "com.mysql.cj.jdbc.Driver";
+    public Collection<String> getDriverPaths() {
+        return singleton("lib/mysql8/mysql-connector-java-8.0.11.jar");
     }
 
 }

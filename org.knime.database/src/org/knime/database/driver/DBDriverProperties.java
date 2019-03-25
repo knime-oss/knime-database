@@ -50,6 +50,7 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeOrigin;
 
 /**
+ * Database driver properties.
  *
  * @author Viktor Buria
  */
@@ -64,6 +65,8 @@ public interface DBDriverProperties extends AttributeOrigin {
     AttributeCollection getAttributes();
 
     /**
+     * Gets the URL templates of this driver.
+     *
      * @return URL Templates definition for the given Driver
      */
     URLTemplates getURLTemplates();

@@ -47,21 +47,26 @@ package org.knime.database.driver;
 
 import java.sql.Driver;
 import java.util.Objects;
+import java.util.Optional;
 
+import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Version;
 import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.driver.DBDriverDefinition.Origin;
 
 /**
  * The class that associates driver information with the driver class.
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBDriverWrapper implements DBDriverProperties {
+public class DBDriverWrapper implements DBDriver, DBDriverProperties {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverWrapper.class);
 
     private final AttributeCollection m_attributes;
 
     private final Driver m_driver;
+
+    private final ClassLoader m_driverClassLoader;
 
     private final DBDriverDefinition m_driverDefinition;
 
@@ -72,36 +77,18 @@ public class DBDriverWrapper implements DBDriverProperties {
      *
      * @param locator the {@linkplain DBDriverLocator driver locator}.
      * @param driver the instantiated {@link Driver}.
-     * @param origin the {@linkplain Origin origin} of the driver definition.
      * @throws NullPointerException if {@code locator} or {@code driver} is {@code null}.
      */
-    public DBDriverWrapper(final DBDriverLocator locator, final Driver driver, final Origin origin) {
+    public DBDriverWrapper(final DBDriverLocator locator, final Driver driver) {
         Objects.requireNonNull(locator, "locator");
         Objects.requireNonNull(driver, "driver");
         m_driverDefinition = new DBDriverDefinition(locator.getDriverId(), locator.getDriverName(),
             new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0), locator.getDriverClassName(),
-            locator.getDBType(), "", origin);
+            locator.getDBType(), "", locator.getOrigin());
         m_driver = driver;
+        m_driverClassLoader = driver.getClass().getClassLoader();
         m_attributes = locator.getAttributes();
         m_urlTemplates = locator.getURLTemplates();
-    }
-
-    /**
-     * Gets the driver definition data member.
-     *
-     * @return {@link DBDriverDefinition} - the description of the driver
-     */
-    public DBDriverDefinition getDriverDefinition() {
-        return m_driverDefinition;
-    }
-
-    /**
-     * Gets the driver data member.
-     *
-     * @return an instance of the {@link Driver}
-     */
-    public Driver getDriver() {
-        return m_driver;
     }
 
     @Override
@@ -115,7 +102,31 @@ public class DBDriverWrapper implements DBDriverProperties {
      * @return a driver {@link ClassLoader}
      */
     public ClassLoader getClassLoader() {
-        return m_driver.getClass().getClassLoader();
+        return m_driverClassLoader;
+    }
+
+    /**
+     * Gets the driver data member.
+     *
+     * @return an instance of the {@link Driver}
+     */
+    public Driver getDriver() {
+        return m_driver;
+    }
+
+    @Override
+    public DBDriverDefinition getDriverDefinition() {
+        return m_driverDefinition;
+    }
+
+    @Override
+    public Optional<Class<?>> getDriverClass(final String name, final boolean initialize) {
+        try {
+            return Optional.of(Class.forName(name, initialize, m_driverClassLoader));
+        } catch (final ClassNotFoundException notFoundException) {
+            LOGGER.debugWithFormat("Driver class not found: \"%s\"", name);
+            return Optional.empty();
+        }
     }
 
     @Override

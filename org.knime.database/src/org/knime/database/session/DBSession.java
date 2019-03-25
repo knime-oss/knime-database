@@ -52,6 +52,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.driver.DBDriver;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 
 /**
@@ -110,11 +111,25 @@ public interface DBSession extends DBTypeProvider {
 
     /**
      * Gets the {@link DBSQLDialect} that provides low-level methods for creating SQL statements and fragments
-     * e.g.&nbsp;a select statement or delimiting identifiers.
+     * e.g.&nbsp;a select statement or delimited identifiers.
      *
      * @return a {@link DBSQLDialect} implementation.
      */
     DBSQLDialect getDialect();
+
+    /**
+     * Gets an object representing the database driver that is being used by this session.
+     * <p>
+     * The returned driver's {@linkplain DBDriver#getDriverDefinition() definition} may be different from the definition
+     * {@linkplain DBSessionInformation#getDriverDefinition() obtainable from} {@linkplain #getSessionInformation() the
+     * session information}. This can happen e.g. when the definition loaded as part of the session information does not
+     * match the definition of the driver currently associated with the same ID, or if no driver could be found with the
+     * stored ID and the latest driver compatible with the database type is being used.
+     * </p>
+     *
+     * @return a {@link DBDriver} implementation.
+     */
+    DBDriver getDriver();
 
     /**
      * Gets the unique ID of this {@link DBSession}.

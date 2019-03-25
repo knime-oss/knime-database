@@ -294,16 +294,6 @@ public abstract class TableEditor extends FieldEditor {
      */
     protected abstract void copyTableItem(TableItem oldItem, TableItem newItem);
 
-    /**
-     * Creates and returns a new item for the m_table.
-     * <p>
-     * Subclasses must implement this method.
-     * </p>
-     *
-     * @return a new item
-     */
-    protected abstract String getNewInputObject();
-
     @Override
     public int getNumberOfControls() {
         return 2;
@@ -428,6 +418,7 @@ public abstract class TableEditor extends FieldEditor {
         m_removeButton.setEnabled(enabled);
         m_upButton.setEnabled(enabled);
         m_downButton.setEnabled(enabled);
+        selectionChanged();
     }
 
     /**

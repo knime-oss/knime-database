@@ -45,7 +45,10 @@
 
 package org.knime.database.extension.sqlite;
 
+import static java.util.Collections.singleton;
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
+
+import java.util.Collection;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
@@ -64,7 +67,9 @@ import org.knime.database.driver.URLTemplates;
  */
 public class SQLiteDriverLocator extends AbstractDriverLocator {
 
-    /**Driver id. */
+    /**
+     * Driver id.
+     */
     public static final String DRIVER_ID = "SQLite";
 
     /**
@@ -103,11 +108,6 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public String[] getDriverFiles() {
-        return new String[]{"lib/sqlite/sqlite-jdbc-3.23.1.jar"};
-    }
-
-    @Override
     public String getDriverClassName() {
         return "org.sqlite.JDBC";
     }
@@ -115,6 +115,11 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
     @Override
     public DBType getDBType() {
         return SQLite.DB_TYPE;
+    }
+
+    @Override
+    public Collection<String> getDriverPaths() {
+        return singleton("lib/sqlite/sqlite-jdbc-3.23.1.jar");
     }
 
     @Override

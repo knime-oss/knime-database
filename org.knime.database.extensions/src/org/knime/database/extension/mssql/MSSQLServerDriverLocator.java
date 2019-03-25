@@ -45,7 +45,10 @@
 
 package org.knime.database.extension.mssql;
 
+import static java.util.Collections.singleton;
 import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
+
+import java.util.Collection;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
@@ -64,7 +67,9 @@ import org.knime.database.driver.URLTemplates;
  */
 public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
-    /**Driver id. */
+    /**
+     * Driver id.
+     */
     public static final String DRIVER_ID = "jTDS for Microsoft SQL Server";
 
     /**
@@ -103,11 +108,6 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public String[] getDriverFiles() {
-        return new String[]{"lib/jtds/jtds-1.3.1.jar"};
-    }
-
-    @Override
     public String getDriverClassName() {
         return "net.sourceforge.jtds.jdbc.Driver";
     }
@@ -115,6 +115,11 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
     @Override
     public DBType getDBType() {
         return MSSQLServer.DB_TYPE;
+    }
+
+    @Override
+    public Collection<String> getDriverPaths() {
+        return singleton("lib/jtds/jtds-1.3.1.jar");
     }
 
     @Override

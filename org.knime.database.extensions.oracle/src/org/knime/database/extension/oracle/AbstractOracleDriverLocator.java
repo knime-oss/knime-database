@@ -45,8 +45,14 @@
 
 package org.knime.database.extension.oracle;
 
+import static java.util.Collections.emptySet;
+import static java.util.Collections.unmodifiableSet;
 import static org.knime.database.driver.URLTemplate.NAME_SERVICE;
 import static org.knime.database.driver.URLTemplate.NAME_SID;
+
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
@@ -69,8 +75,8 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
      */
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
     private static final AttributeCollection ATTRIBUTES;
-    private final String m_driverID;
-    private final String[] m_driverFiles;
+    private final String m_driverId;
+    private final Set<String> m_driverPaths;
 
     static {
         final AttributeCollection.Builder builder =
@@ -80,29 +86,26 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
         ATTRIBUTES = builder.build();
     }
 
-    /**Constructor for class OracleDriverLocator.
-     * @param driverID the unique driver id
-     * @param driverFiles the relative driver file locations
+    /**
+     * Constructs an {@link AbstractOracleDriverLocator} object.
+     *
+     * @param driverId the unique driver identifier.
+     * @param driverPaths the the driver file and directory path strings.
      */
-    public AbstractOracleDriverLocator(final String driverID, final String... driverFiles) {
+    public AbstractOracleDriverLocator(final String driverId, final Collection<String> driverPaths) {
         super(ATTRIBUTES);
-        m_driverID = driverID;
-        m_driverFiles = driverFiles;
+        m_driverId = driverId;
+        m_driverPaths = driverPaths.isEmpty() ? emptySet() : unmodifiableSet(new LinkedHashSet<>(driverPaths));
     }
 
     @Override
     public String getDriverId() {
-        return m_driverID;
+        return m_driverId;
     }
 
     @Override
     public String getDriverName() {
         return getDriverId();
-    }
-
-    @Override
-    public String[] getDriverFiles() {
-        return m_driverFiles;
     }
 
     @Override
@@ -113,6 +116,11 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
     @Override
     public DBType getDBType() {
         return Oracle.DB_TYPE;
+    }
+
+    @Override
+    public Collection<String> getDriverPaths() {
+        return m_driverPaths;
     }
 
     @Override

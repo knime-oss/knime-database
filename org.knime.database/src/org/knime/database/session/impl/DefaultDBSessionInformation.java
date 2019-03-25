@@ -101,16 +101,16 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
      * Constructs a {@link DefaultDBSessionInformation}.
      *
      * @param type {@link DBType}
-     * @param dialectName the name of the chosen {@link DBSQLDialect}.
+     * @param dialectId the ID of the chosen {@link DBSQLDialect}.
      * @param driverDefinition {@link DBDriverDefinition}
      * @param connectionController {@link DBConnectionController}
      * @param attributeValues the {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      *
      */
-    public DefaultDBSessionInformation(final DBType type, final String dialectName,
+    public DefaultDBSessionInformation(final DBType type, final String dialectId,
         final DBDriverDefinition driverDefinition, final DBConnectionController connectionController,
         final Map<String, ? extends Serializable> attributeValues) {
-        this(type, dialectName, new DBSessionID(), driverDefinition, connectionController, attributeValues);
+        this(type, dialectId, new DBSessionID(), driverDefinition, connectionController, attributeValues);
     }
 
     /**

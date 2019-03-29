@@ -53,11 +53,10 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.EtchedBorder;
 
-import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
-import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.RTextScrollPane;
+import org.knime.database.node.component.sqleditor.SQLTextEditor;
+import org.knime.rsyntaxtextarea.KnimeSyntaxTextArea;
 
 /**
  * Panel used to define additional SQL statement.
@@ -68,7 +67,7 @@ public class AdditionalSQLStatementPanel extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private final RSyntaxTextArea m_editor = createEditor();
+    private final KnimeSyntaxTextArea m_editor = SQLTextEditor.createEditor();
 
     private final JButton m_clear = new JButton("Clear");
 
@@ -95,26 +94,6 @@ public class AdditionalSQLStatementPanel extends JPanel {
         add(editorLabel, BorderLayout.NORTH);
         add(editorScrollPane, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
-    }
-
-    /**
-     * Creates and initializes an SQL syntax editor.
-     *
-     * @return the newly created editor
-     */
-    private static RSyntaxTextArea createEditor() {
-        final RSyntaxTextArea editor = new RSyntaxTextArea();
-        editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
-        editor.setCodeFoldingEnabled(true);
-        editor.setAntiAliasingEnabled(true);
-        editor.setAutoIndentEnabled(true);
-        editor.setFadeCurrentLineHighlight(true);
-        editor.setHighlightCurrentLine(true);
-        editor.setLineWrap(false);
-        editor.setRoundedSelectionEdges(true);
-        editor.setBorder(new EtchedBorder());
-        editor.setTabSize(4);
-        return editor;
     }
 
     /**

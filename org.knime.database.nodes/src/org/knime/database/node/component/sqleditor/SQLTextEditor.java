@@ -64,6 +64,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.node.component.sqleditor.fragment.preview.DBViewPreviewPanel;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.rsyntaxtextarea.KnimeSyntaxTextArea;
 
 /**
  * The SQL text editor with an integrated find &amp; replace tool bar.
@@ -96,7 +97,7 @@ public class SQLTextEditor {
 
     private static final Dimension DEFAULT_PREFERRED_SIZE = new Dimension(550, 400);
 
-    private final RSyntaxTextArea m_editor;
+    private final KnimeSyntaxTextArea m_editor;
 
     private final JComponent m_editorComponent;
 
@@ -219,9 +220,14 @@ public class SQLTextEditor {
         }
     }
 
-    private static RSyntaxTextArea createEditor() {
+    /**
+     * Creates a {@link KnimeSyntaxTextArea} for SQL editing.
+     *
+     * @return a {@link KnimeSyntaxTextArea} for SQL editing
+     */
+    public static KnimeSyntaxTextArea createEditor() {
 
-        final RSyntaxTextArea editor = new RSyntaxTextArea();
+        final KnimeSyntaxTextArea editor = new KnimeSyntaxTextArea();
         editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
         editor.setCodeFoldingEnabled(true);
         editor.setAntiAliasingEnabled(true);

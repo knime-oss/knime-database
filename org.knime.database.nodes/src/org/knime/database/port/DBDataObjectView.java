@@ -46,7 +46,6 @@
 package org.knime.database.port;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -58,15 +57,13 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
 
-import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
-import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rtextarea.CaretStyle;
 import org.fife.ui.rtextarea.ConfigurableCaret;
-import org.fife.ui.rtextarea.RTextArea;
 import org.fife.ui.rtextarea.RTextScrollPane;
 import org.knime.database.DBDataObject;
+import org.knime.database.node.component.sqleditor.SQLTextEditor;
+import org.knime.rsyntaxtextarea.KnimeSyntaxTextArea;
 
 /**
  * Display component for DB data (DB Query) tab.
@@ -86,8 +83,7 @@ public class DBDataObjectView extends JPanel {
         super(new GridBagLayout());
         super.setName("DB Query");
         //editor setup
-        final RSyntaxTextArea editor = new RSyntaxTextArea(RTextArea.OVERWRITE_MODE);
-        editor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
+        final KnimeSyntaxTextArea editor = SQLTextEditor.createEditor();
         editor.setText(data.getQuery().getQuery());
         editor.setEditable(false);
         editor.setLineWrap(true);
@@ -95,7 +91,6 @@ public class DBDataObjectView extends JPanel {
         caret.setVisible(false);
         editor.setCaret(caret);
         editor.setHighlightCurrentLine(false);
-        editor.setBorder(new LineBorder(Color.BLACK, 1));
         //editor scroll panel setup
         final RTextScrollPane editorScrollPane = new RTextScrollPane(editor);
         editorScrollPane.setBorder(new EmptyBorder(5, 5, 5, 5));

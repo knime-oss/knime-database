@@ -80,13 +80,26 @@ public class SettingsModelDBMetadata extends SettingsModel {
 
     private final String m_configName;
 
+    private boolean m_optional;
+
     /**
      * Constructs a {@link SettingsModelDBMetadata} object.
      *
      * @param configName the key of the configuration element containing the data of the settings model.
      */
     public SettingsModelDBMetadata(final String configName) {
+        this(configName, false);
+    }
+
+    /**
+     * Constructs a {@link SettingsModelDBMetadata} object.
+     *
+     * @param configName the key of the configuration element containing the data of the settings model.
+     * @param optional <code>true</code> if the table name is optional
+     */
+    public SettingsModelDBMetadata(final String configName, final boolean optional) {
         m_configName = configName;
+        m_optional = optional;
     }
 
     /**
@@ -192,7 +205,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     protected void validateSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         final Config config = settings.getConfig(m_configName);
         final String table = config.getString(TABLE, m_table);
-        if (StringUtils.isBlank(table)) {
+        if (!m_optional && StringUtils.isBlank(table)) {
             throw new InvalidSettingsException(MSG_NO_TABLE_NAME);
         }
     }

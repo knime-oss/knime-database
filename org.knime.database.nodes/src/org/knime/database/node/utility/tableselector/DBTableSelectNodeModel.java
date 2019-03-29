@@ -163,7 +163,7 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
      * @return the {@link SettingsModelDBMetadata}
      */
     static SettingsModelDBMetadata createModel() {
-        return new SettingsModelDBMetadata("dbTable");
+        return new SettingsModelDBMetadata("dbTable", true);
     }
 
     private final SettingsModelDBMetadata m_model = createModel();
@@ -227,6 +227,11 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
             final String query = settings.getString(CFG_SQL_STATEMENT);
             if (StringUtils.isBlank(query)) {
                 throw new InvalidSettingsException(MESSAGE_QUERY_MUST_BE_ENTERED);
+            }
+        } else {
+            final SettingsModelDBMetadata tableModel = m_model.createCloneWithValidatedValue(settings);
+            if (StringUtils.isBlank(tableModel.getTable())) {
+                throw new InvalidSettingsException(SettingsModelDBMetadata.MSG_NO_TABLE_NAME);
             }
         }
         m_externalToKnime.validateSettings(settings);

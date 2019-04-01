@@ -47,6 +47,8 @@ package org.knime.database.driver;
 
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.emptySet;
+import static java.util.Collections.unmodifiableList;
+import static java.util.Collections.unmodifiableMap;
 import static java.util.Objects.requireNonNull;
 
 import java.io.IOException;
@@ -62,7 +64,6 @@ import java.nio.file.Paths;
 import java.sql.Driver;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -255,31 +256,55 @@ public final class DBDriverRegistry {
     }
 
     private static Map<String, Map<String, Serializable>> collectAdditionalDriverAttributeValues() {
-        final Map<String, Map<String, Serializable>> result = new HashMap<>();
-        final Preferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+        final Map<String, Map<String, Serializable>> driverAttributeValues = new HashMap<>();
+        final String driversNodeQualifier = getDriversNodeQualifier();
+        collectAdditionalDriverAttributeValues(DefaultScope.INSTANCE.getNode(driversNodeQualifier),
+            driverAttributeValues);
+        // Instance driver preferences either remove or replace all the default additional attribute values.
+        // Drivers not defined in the instance scope keep their additional attribute values from the default scope.
+        collectAdditionalDriverAttributeValues(InstanceScope.INSTANCE.getNode(driversNodeQualifier),
+            driverAttributeValues);
+        return driverAttributeValues.isEmpty() ? emptyMap() : unmodifiableMap(driverAttributeValues);
+    }
+
+    private static void collectAdditionalDriverAttributeValues(final Preferences driversNode,
+        final Map<String, Map<String, Serializable>> driverAttributeValues) {
         if (driversNode != null) {
             try {
                 for (final String driverId : driversNode.childrenNames()) {
                     final Preferences driverNode = driversNode.node(driverId);
-                    if (!driverNode.nodeExists(PREFERENCE_PATH_ADDITIONAL_ATTRIBUTES)) {
-                        continue;
+                    boolean remove = !driverNode.nodeExists(PREFERENCE_PATH_ADDITIONAL_ATTRIBUTES);
+                    if (!remove) {
+                        final Map<String, Serializable> attributeValues =
+                            Attributes.loadAttributeValues(driverNode.node(PREFERENCE_PATH_ADDITIONAL_ATTRIBUTES));
+                        remove = attributeValues.isEmpty();
+                        if (!remove) {
+                            driverAttributeValues.put(driverId, attributeValues);
+                        }
                     }
-                    final Map<String, Serializable> attributeValues =
-                        Attributes.loadAttributeValues(driverNode.node(PREFERENCE_PATH_ADDITIONAL_ATTRIBUTES));
-                    if (!attributeValues.isEmpty()) {
-                        result.put(driverId, attributeValues);
+                    if (remove) {
+                        driverAttributeValues.remove(driverId);
                     }
                 }
             } catch (final BackingStoreException exception) {
                 LOGGER.error(exception.getMessage(), exception);
             }
         }
-        return result.isEmpty() ? Collections.emptyMap() : result;
     }
 
     private static Map<String, Map<String, Set<String>>> collectReservedDriverAttributeEntryKeys() {
-        final Map<String, Map<String, Set<String>>> result = new HashMap<>();
-        final Preferences driversNode = InstanceScope.INSTANCE.getNode(getDriversNodeQualifier());
+        final Map<String, Map<String, Set<String>>> driverAttributeEntryKeys = new HashMap<>();
+        final String driversNodeQualifier = getDriversNodeQualifier();
+        collectReservedDriverAttributeEntryKeys(DefaultScope.INSTANCE.getNode(driversNodeQualifier),
+            driverAttributeEntryKeys);
+        // Instance driver preferences can only add reserved keys.
+        collectReservedDriverAttributeEntryKeys(InstanceScope.INSTANCE.getNode(driversNodeQualifier),
+            driverAttributeEntryKeys);
+        return driverAttributeEntryKeys.isEmpty() ? emptyMap() : unmodifiableMap(driverAttributeEntryKeys);
+    }
+
+    private static void collectReservedDriverAttributeEntryKeys(final Preferences driversNode,
+        final Map<String, Map<String, Set<String>>> driverAttributeEntryKeys) {
         if (driversNode != null) {
             try {
                 for (final String driverId : driversNode.childrenNames()) {
@@ -290,14 +315,14 @@ public final class DBDriverRegistry {
                     final Map<String, Set<String>> attributeEntryKeys =
                         Attributes.loadAttributeEntryKeys(driverNode.node(PREFERENCE_PATH_RESERVED_ATTRIBUTES));
                     if (!attributeEntryKeys.isEmpty()) {
-                        result.put(driverId, attributeEntryKeys);
+                        driverAttributeEntryKeys.merge(driverId, attributeEntryKeys,
+                            DBDriverRegistry::mergeAttributeEntryKeys);
                     }
                 }
             } catch (final BackingStoreException exception) {
                 LOGGER.error(exception.getMessage(), exception);
             }
         }
-        return result.isEmpty() ? Collections.emptyMap() : result;
     }
 
     private static Collection<DBDriverLocator> collectUserDriverLocators() {
@@ -438,7 +463,18 @@ public final class DBDriverRegistry {
                         + configuration.getDeclaringExtension().getNamespaceIdentifier() + '.', throwable);
                 }
             });
-        return extensionDrivers.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(extensionDrivers);
+        return extensionDrivers.isEmpty() ? emptyMap() : unmodifiableMap(extensionDrivers);
+    }
+
+    private static Map<String, Set<String>> mergeAttributeEntryKeys(
+        final Map<String, Set<String>> existingAttributeEntryKeys,
+        final Map<String, Set<String>> additionalAttributeEntryKeys) {
+        additionalAttributeEntryKeys.forEach((attributeId, entryKeys) -> existingAttributeEntryKeys.merge(attributeId,
+            entryKeys, (existingEntryKeys, additionalEntryKeys) -> {
+                existingEntryKeys.addAll(additionalEntryKeys);
+                return existingEntryKeys;
+            }));
+        return existingAttributeEntryKeys;
     }
 
     /**
@@ -449,7 +485,7 @@ public final class DBDriverRegistry {
      */
     private DBDriverRegistry(final boolean empty) {
         if (empty) {
-            m_extensionDrivers = Collections.emptyMap();
+            m_extensionDrivers = emptyMap();
         } else {
             m_extensionDrivers = loadExtensionDrivers();
             registerUserDrivers();
@@ -487,7 +523,7 @@ public final class DBDriverRegistry {
      * @return the list of {@link DBDriverWrapper} objects compatible with the given database type.
      */
     public List<DBDriverWrapper> getDrivers(final DBType type) {
-        return Collections.unmodifiableList(getSortedUniqueDrivers(type));
+        return unmodifiableList(getSortedUniqueDrivers(type));
     }
 
     /**
@@ -515,7 +551,7 @@ public final class DBDriverRegistry {
      */
     public Map<String, Set<String>> getReservedDriverAttributeEntryKeys(final String id) {
         final Map<String, Set<String>> attributeEntryKeys = m_reservedDriverAttributeEntryKeys.get(id);
-        return attributeEntryKeys == null ? Collections.emptyMap() : attributeEntryKeys;
+        return attributeEntryKeys == null ? emptyMap() : attributeEntryKeys;
     }
 
     /**

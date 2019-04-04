@@ -68,7 +68,6 @@ import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.IScopeContext;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.eclipse.jface.dialogs.IDialogConstants;
-import org.eclipse.jface.preference.FieldEditorPreferencePage;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
@@ -219,12 +218,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     private static final String LABEL_EDIT = "Edit";
 
-    private static final String SELECT_DIRECTORY_WITH_JDBC_DRIVER_FILES_TITLE =
-        "Select directory with JDBC driver files";
-
     private final Set<String> m_driverIds = new HashSet<>();
-
-    private final FieldEditorPreferencePage m_page;
 
     private final Set<String> m_removedDriverIds = new HashSet<>();
 
@@ -249,23 +243,15 @@ public class DatabaseDriverTableEditor extends TableEditor {
         return tableItem;
     }
 
-    /**
-     * The last path, or {@code null} if none.
-     */
-    private String m_lastPath;
-
     private Button m_editButton;
 
     /**
      * @param name name of the dialog
      * @param labelText label
      * @param parent parent composite
-     * @param page the preference page for error setting
      */
-    public DatabaseDriverTableEditor(final String name, final String labelText, final Composite parent,
-        final FieldEditorPreferencePage page) {
+    public DatabaseDriverTableEditor(final String name, final String labelText, final Composite parent) {
         super(name, labelText, parent);
-        m_page = page;
     }
 
     /**
@@ -385,13 +371,12 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     protected void doLoad() {
-        final Collection<String> driverIds = m_driverIds;
-        driverIds.clear();
         final Table table = super.getTable();
         if (table != null) {
             try {
                 final IEclipsePreferences driversNode =
                     InstanceScope.INSTANCE.getNode(DBDriverRegistry.getDriversNodeQualifier());
+                final Set<String> driverIds = m_driverIds;
                 for (final String driverNodeName : driversNode.childrenNames()) {
                     if (createTableItem(driversNode.node(driverNodeName), Origin.USER, table,
                         table.getItemCount()) != null) {
@@ -407,7 +392,11 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     protected void doLoadDefault() {
-        m_driverIds.clear();
+        setPresentsDefaultValue(false);
+        m_driverLocators.clear();
+        final Set<String> driverIds = m_driverIds;
+        m_removedDriverIds.addAll(driverIds);
+        driverIds.clear();
         final Table table = super.getTable();
         if (table != null) {
             table.removeAll();
@@ -435,9 +424,10 @@ public class DatabaseDriverTableEditor extends TableEditor {
             }
             changed = true;
         }
-        if (!m_driverLocators.isEmpty()) {
+        final Map<String, UserDriverLocator> driverLocators = m_driverLocators;
+        if (!driverLocators.isEmpty()) {
             final String driverNodeQualifierPrefix = getDriverNodeQualifierPrefix();
-            for (final UserDriverLocator driverLocator : m_driverLocators.values()) {
+            for (final UserDriverLocator driverLocator : driverLocators.values()) {
                 final String driverNodeQualifier = driverNodeQualifierPrefix.concat(driverLocator.getDriverId());
                 final IEclipsePreferences driverNode = InstanceScope.INSTANCE.getNode(driverNodeQualifier);
                 driverNode.put(PREFERENCE_KEY_DATABASE_TYPE, driverLocator.getDBType().getId());
@@ -462,6 +452,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
                     LOGGER.error(exception.getMessage(), exception);
                 }
             }
+            driverLocators.clear();
             changed = true;
         }
         if (changed) {
@@ -471,7 +462,6 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     protected void remove() {
-        setPresentsDefaultValue(false);
         final Table table = getTable();
         final int index = table.getSelectionIndex();
         final TableItem selectedItem = getTable().getItem(index);

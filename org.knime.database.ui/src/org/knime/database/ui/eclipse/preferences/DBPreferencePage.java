@@ -72,7 +72,7 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
     @Override
     protected void createFieldEditors() {
         m_databaseDriverTableEditor = new DatabaseDriverTableEditor(HeadlessPreferencesConstants.P_DATABASE_DRIVERS,
-            "List of database driver preferences:", getFieldEditorParent(), this);
+            "List of database driver preferences:", getFieldEditorParent());
         addField(m_databaseDriverTableEditor);
     }
 

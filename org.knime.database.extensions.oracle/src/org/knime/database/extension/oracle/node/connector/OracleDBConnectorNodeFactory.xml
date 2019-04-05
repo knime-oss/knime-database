@@ -34,21 +34,23 @@
                 The name of the database you want to connect to.
             </option>
             <option name="None">
-                If checked, the authentication is not required.
+                Sending no credentials is required for some Oracle specific logins such as Oracle Wallet. 
+                Please refer to the 
+                <a href="https://docs.oracle.com/middleware/1212/wls/JDBCA/oraclewallet.htm">Oracle documentation</a>
+                for any further setup steps that might be required.
+                <!-- https://stackoverflow.com/questions/7634196/what-is-correct-jdbc-url-syntax-if-oracle-wallets-are-used -->
             </option>
             <option name="Credentials">
                 If checked, the credentials (user and password) are used as defined on
-                the workflow. The credential name
-                links to the specified user and password. Those can be replaced or edited
-                the 'Workflow Credentials'
-                menu available in the workflow's context menu.
-            </option>
-            <option name="Username">
-                Your log-in user name for the database.
+                the workflow. The credential name links to the specified user and password.
             </option>
             <option name="Username &amp; password">
                 Your log-in user name and password for the database. Note that the password 
                 is encrypted before storage and decrypted afterwards for being used internally.
+            </option>
+            <option name="Kerberos">
+                Uses an existing Kerberos ticket for authentication.
+                To configure the KNIME Kerberos settings open the preferences page and go to KNIME-Kerberos. 
             </option>
         </tab>
         <tab name="JDBC Parameters">

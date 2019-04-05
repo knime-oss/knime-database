@@ -86,7 +86,8 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
 
     private final DialogComponentAuthentication m_componentAuthentication =
         new DialogComponentAuthentication(m_modelAuthentication, "Authentication", AuthenticationType.NONE,
-            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
+            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS,
+            AuthenticationType.KERBEROS);
 
     /**
      * Constructs a {@link DBConnectorNodeDialog} object.

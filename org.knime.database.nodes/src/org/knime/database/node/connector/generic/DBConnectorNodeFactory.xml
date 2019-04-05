@@ -52,6 +52,14 @@
                 database. Note that the password is encrypted before storage 
                 and decrypted afterwards for being used internally.
             </option>
+            <option name="Kerberos">
+                Uses an existing Kerberos ticket for authentication.
+                To configure the KNIME Kerberos settings open the preferences page and go to KNIME-Kerberos.
+                <br/>
+                Please refer to the documentation of the database you are connecting to for additional connection
+                parameter such as the Kerberos realm or service principal.
+                These parameters can be set in the <i>JDBC Parameters</i> tab. 
+            </option>
         </tab>
         <tab name="JDBC Parameters">
              <description>

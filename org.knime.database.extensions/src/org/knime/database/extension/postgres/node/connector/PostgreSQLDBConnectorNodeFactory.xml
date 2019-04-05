@@ -33,18 +33,9 @@
             <option name="Database name">
                 The name of the database you want to connect to.
             </option>
-            <option name="None">
-                If checked, the authentication is not required.
-            </option>
             <option name="Credentials">
                 If checked, the credentials (user and password) are used as defined on
-                the workflow. The credential name
-                links to the specified user and password. Those can be replaced or edited
-                the 'Workflow Credentials'
-                menu available in the workflow's context menu.
-            </option>
-            <option name="Username">
-                Your log-in user name for the database.
+                the workflow. The credential name links to the specified user and password.
             </option>
             <option name="Username &amp; password">
                 Your log-in user name and password for the database. Note that the password 

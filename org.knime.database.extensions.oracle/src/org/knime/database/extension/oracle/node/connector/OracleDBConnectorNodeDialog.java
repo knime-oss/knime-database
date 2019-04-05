@@ -45,6 +45,9 @@
 
 package org.knime.database.extension.oracle.node.connector;
 
+import java.util.Arrays;
+
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.database.node.connector.DBConnectorUIHelper;
@@ -70,7 +73,8 @@ public class OracleDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<Ora
         super(new OracleDBConnectorSettings(),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-            new DatabaseServerLocationPanel<>(HISTORY_PREFIX));
+            new DatabaseServerLocationPanel<>(HISTORY_PREFIX), Arrays.asList(AuthenticationType.NONE,
+                AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS, AuthenticationType.KERBEROS));
     }
 
 }

@@ -45,12 +45,15 @@
 
 package org.knime.database.extension.postgres.node.connector;
 
+import java.util.Arrays;
+
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.database.node.connector.DBConnectorUIHelper;
 import org.knime.database.node.connector.domain.DBTypeUI;
-import org.knime.database.node.connector.server.ServerDBConnectorNodeDialog;
 import org.knime.database.node.connector.server.DatabaseServerLocationPanel;
+import org.knime.database.node.connector.server.ServerDBConnectorNodeDialog;
 
 /**
  * A node dialog for the <em>PostreSQL connector node</em>.
@@ -70,7 +73,8 @@ public class PostgreSQLDBConnectorNodeDialog extends ServerDBConnectorNodeDialog
         super(new PostgreSQLDBConnectorSettings(),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-            new DatabaseServerLocationPanel<>(HISTORY_PREFIX));
+            new DatabaseServerLocationPanel<>(HISTORY_PREFIX), Arrays.asList(AuthenticationType.USER_PWD,
+                AuthenticationType.CREDENTIALS));
     }
 
 }

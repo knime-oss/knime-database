@@ -22,7 +22,7 @@
                 Additional drivers can be registered via KNIME's preference 
                 page "KNIME -> Databases (Labs)".
             </option>
-            <option name="File">
+            <option name="Location">
                 The path to the MSAccess database file.
             </option>
             

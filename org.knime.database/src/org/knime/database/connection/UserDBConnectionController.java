@@ -47,6 +47,8 @@ package org.knime.database.connection;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
+import java.sql.Connection;
+import java.sql.Driver;
 import java.sql.SQLException;
 import java.util.Properties;
 
@@ -59,6 +61,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.kerberos.api.KerberosProvider;
 
 /**
  * Database connection management controller, based on user authentication information defined by the authentication
@@ -204,6 +207,23 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     @Override
+    protected Connection createConnection(final AttributeValueRepository attributeValues, final Driver driver,
+        final VariableContext variableContext, final ExecutionMonitor monitor)
+                throws CanceledExecutionException, SQLException {
+        if (AuthenticationType.KERBEROS == getAuthenticationType()) {
+            try {
+                return KerberosProvider.doWithKerberosAuthBlocking(() ->
+                    super.createConnection(attributeValues, driver, variableContext, monitor), monitor);
+            } catch (CanceledExecutionException | SQLException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new SQLException(e.getMessage(), e);
+            }
+        }
+        return super.createConnection(attributeValues, driver, variableContext, monitor);
+    }
+
+    @Override
     public void saveInternalsTo(final NodeSettingsWO settings) {
         // Backward compatible with the preview version. Nested settings for the controller would be better.
         settings.addString(KEY_DB_URL, getJdbcUrl());
@@ -227,11 +247,25 @@ public class UserDBConnectionController extends UrlDBConnectionController {
 
     @Override
     protected StringBuilder appendToStringRepresentation(final StringBuilder buffer) {
-        return buffer // Forced line break.
-            .append(", authenticationType=").append(getAuthenticationType()) // Forced line break.
-            .append(", credential=").append(getCredential()) // Forced line break.
-            .append(", user=").append(getUser()) // Forced line break.
-            .append(", password=").append(getPassword() != null);
+        buffer.append(", authenticationType=").append(getAuthenticationType());
+        switch (getAuthenticationType()) {
+            case CREDENTIALS:
+                buffer.append(", credential=").append(getCredential());
+                break;
+            case USER:
+                buffer.append(", user=").append(getUser());
+                break;
+            case USER_PWD:
+                buffer.append(", user=").append(getUser())  // Forced line break.
+                    .append(", password=").append(getPassword() != null);
+                break;
+            case KERBEROS:
+            //no additional information to show
+            default:
+                break;
+        }
+        return buffer;
+
     }
 
     /**

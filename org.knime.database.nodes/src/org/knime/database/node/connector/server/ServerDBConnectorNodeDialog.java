@@ -48,6 +48,9 @@ package org.knime.database.node.connector.server;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_PANEL;
 
 import java.awt.GridBagConstraints;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
 
 import javax.swing.JPanel;
 
@@ -59,6 +62,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponentAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.util.Pair;
 import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
 import org.knime.database.node.connector.ConfigurationPanel;
 
@@ -76,9 +80,7 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
 
     private final SettingsModelAuthentication m_modelAuthentication = getSettings().getAuthenticationModel();
 
-    private final DialogComponentAuthentication m_componentAuthentication =
-        new DialogComponentAuthentication(m_modelAuthentication, "Authentication", AuthenticationType.NONE,
-            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS);
+    private final DialogComponentAuthentication m_componentAuthentication;
 
     /**
      * Constructs a {@link ServerDBConnectorNodeDialog}.
@@ -89,7 +91,43 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
      */
     protected ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
         final DatabaseServerLocationPanel<S> remoteConnectionPanel) {
+        this(settings, configurationPanel, remoteConnectionPanel, Arrays.asList(AuthenticationType.NONE,
+            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS));
+    }
+
+
+    /**
+     * Constructs a {@link ServerDBConnectorNodeDialog}.
+     *
+     * @param settings the connector settings
+     * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
+     * @param remoteConnectionPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
+     * @param authenticationTypes supported {@link AuthenticationType}s
+     */
+    protected ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
+        final DatabaseServerLocationPanel<S> remoteConnectionPanel,
+        final Collection<AuthenticationType> authenticationTypes) {
+        this(settings, configurationPanel, remoteConnectionPanel, authenticationTypes, null);
+    }
+
+    /**
+     * Constructs a {@link ServerDBConnectorNodeDialog}.
+     *
+     * @param settings the connector settings
+     * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
+     * @param remoteConnectionPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
+     * @param authenticationTypes supported {@link AuthenticationType}s
+     * @param namingMap The map containing the {@link AuthenticationType} as key and a pair
+     *          consisting of the label and the tooltip String for the radio buttons for authentication types
+     */
+    private ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
+        final DatabaseServerLocationPanel<S> remoteConnectionPanel,
+        final Collection<AuthenticationType> authenticationTypes,
+        final Map<AuthenticationType, Pair<String, String>> namingMap) {
         super(settings, configurationPanel);
+
+        m_componentAuthentication = new DialogComponentAuthentication(m_modelAuthentication, "Authentication",
+            authenticationTypes, namingMap);
 
         m_locationPanel = remoteConnectionPanel;
 

@@ -90,7 +90,7 @@ public class DialogComponentLoaderMode extends DialogComponent {
 
     private static final Border BORDER_INSETS = createEmptyBorder(0, 0, 10, 10);
 
-    private static final Insets INSETS_DESCRIPTION = new Insets(0, 5, 0, 0);
+    private static final Insets INSETS_DESCRIPTION = new Insets(0, 30, 0, 0);
 
     private static final Insets INSETS_LABEL = new Insets(5, 5, 0, 0);
 
@@ -153,6 +153,8 @@ public class DialogComponentLoaderMode extends DialogComponent {
         listConstraints.weightx = 1;
         listConstraints.weighty = 0;
         final GridBagConstraints itemConstraints = new GridBagConstraints();
+        Font nameLabelFont = new JLabel().getFont();
+        nameLabelFont = nameLabelFont.deriveFont(nameLabelFont.getStyle() | Font.BOLD);
         JRadioButton firstModeRadioButton = null;
         for (final DBLoaderMode mode : modes) {
             if (mode == null) {
@@ -160,7 +162,8 @@ public class DialogComponentLoaderMode extends DialogComponent {
             }
             final JPanel modePanel = new PreferredHeightPanel(new GridBagLayout());
             modeIdToMode.put(mode.getId(), mode);
-            final JRadioButton modeRadioButton = new JRadioButton();
+            final JRadioButton modeRadioButton = new JRadioButton(mode.getName());
+            modeRadioButton.setFont(nameLabelFont);
             if (firstModeRadioButton == null) {
                 firstModeRadioButton = modeRadioButton;
             }
@@ -172,23 +175,15 @@ public class DialogComponentLoaderMode extends DialogComponent {
             modeButtonGroup.add(modeRadioButton);
             modeIdToRadioButton.put(modeId, modeRadioButton);
             itemConstraints.anchor = GridBagConstraints.WEST;
-            itemConstraints.fill = GridBagConstraints.NONE;
+            itemConstraints.fill = GridBagConstraints.HORIZONTAL;
             itemConstraints.gridheight = 1;
             itemConstraints.gridwidth = 1;
             itemConstraints.gridx = 0;
             itemConstraints.gridy = 0;
             itemConstraints.insets = INSETS_LABEL;
-            itemConstraints.weightx = 0;
+            itemConstraints.weightx = 1;
             itemConstraints.weighty = 0;
             modePanel.add(modeRadioButton, itemConstraints);
-            itemConstraints.fill = GridBagConstraints.HORIZONTAL;
-            itemConstraints.gridheight = 1;
-            itemConstraints.gridx = 1;
-            itemConstraints.weightx = 1;
-            final JLabel nameLabel = new JLabel(mode.getName());
-            final Font labelFont = nameLabel.getFont();
-            nameLabel.setFont(labelFont.deriveFont(labelFont.getStyle() | Font.BOLD));
-            modePanel.add(nameLabel, itemConstraints);
             final String description = mode.getDescription();
             if (description != null) {
                 itemConstraints.gridy = 1;

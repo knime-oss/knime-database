@@ -171,8 +171,12 @@ public class DefaultDBSession implements CloseableDBSession {
             }
         }
 
-        driverRegistry.getAdditionalDriverAttributeValues(driverId)
-            .ifPresent(attributeValueRepositoryBuilder::withMappings);
+        driverRegistry.getAdditionalDriverAttributeValues(driverId).ifPresent(mappings -> {
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.debugWithFormat("Additional driver attributes: %s", mappings.keySet().toString());
+            }
+            attributeValueRepositoryBuilder.withMappings(mappings);
+        });
 
         m_connectionManager = new DBConnectionManager(sessionInfo.getConnectionController(),
             attributeValueRepositoryBuilder.build(), driverWrapper, variableContext, monitor);

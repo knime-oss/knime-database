@@ -53,6 +53,8 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 
 /**
  * This class contains the MySQL 5 driver definition. The definition will be used by Eclipse extensions API to create a
@@ -68,6 +70,11 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
     public static final String DRIVER_ID = "MySQL 5";
 
     /**
+     * Attribute that contains the JDBC properties.
+     */
+    public static final Attribute<DerivableProperties> ATTRIBUTE_JDBC_PROPERTIES;
+
+    /**
      * Attribute that contains the query for validating that a connection is usable.
      */
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
@@ -79,7 +86,11 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
 
     static {
         final AttributeCollection.Builder builder =
-                AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
+            AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
+        final DerivableProperties jdbcProperties = new DerivableProperties();
+        jdbcProperties.setDerivableProperty("allowLoadLocalInfile", ValueType.LITERAL, "true");
+        ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE,
+            DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
         ATTRIBUTE_VALIDATION_QUERY =
             builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
         ATTRIBUTES = builder.build();

@@ -69,7 +69,6 @@ import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.NodeLogger;
 import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
 import org.knime.database.agent.loader.DBLoadTableFromStreamParameters;
 import org.knime.database.agent.loader.DBLoadTableParameters;
@@ -85,8 +84,6 @@ import org.knime.database.session.DBSession;
  */
 public class MySQLDBLoader implements DBLoader {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(MySQLDBLoader.class);
-
     private static final Map<Charset, String> CHARACTER_SET_NAME_MAPPING;
     static {
         final Map<Charset, String> map = new HashMap<>();
@@ -97,10 +94,14 @@ public class MySQLDBLoader implements DBLoader {
     }
 
     private static String createSql(final DBLoadTableParameters<FileWriterSettings> loadParameters,
-        final DBSession session, final boolean stream) {
+        final DBSession session, final boolean remote, final boolean stream) {
         final FileWriterSettings fileWriterSettings = loadParameters.getAdditionalSettings().get();
         final String databaseCharsetName = getDatabaseCharsetName(getCharsetFrom(fileWriterSettings));
-        final StringBuilder sqlBuffer = new StringBuilder("LOAD DATA LOCAL INFILE '");
+        final StringBuilder sqlBuffer = new StringBuilder("LOAD DATA ");
+        if (!remote) {
+            sqlBuffer.append("LOCAL ");
+        }
+        sqlBuffer.append("INFILE '");
         if (!stream) {
             final DBLoadTableFromFileParameters<FileWriterSettings> loadFromFileParameters =
                 (DBLoadTableFromFileParameters<FileWriterSettings>)loadParameters;
@@ -153,45 +154,31 @@ public class MySQLDBLoader implements DBLoader {
             throw new IllegalArgumentException("Missing file writer settings.");
         }
         final DBSession session = m_session;
-        final String sql = createSql(loadParameters, session, stream);
+        final String sql = createSql(loadParameters, session, mode.hasNature(DBLoaderMode.Nature.REMOTE_FILE), stream);
         try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
             if (stream) {
                 final DBLoadTableFromStreamParameters<FileWriterSettings> loadFromStreamParameters =
                     (DBLoadTableFromStreamParameters<FileWriterSettings>)loadParameters;
                 final DBDriver driver = session.getDriver();
-                final Optional<Class<?>> optionalNativeConnectionClass =
-                    driver.getDriverClass("com.mysql.jdbc.JDBC4Connection", false);
-                final boolean version5;
-                final Class<?> nativeConnectionClass;
-                if (optionalNativeConnectionClass.isPresent()) {
+                final Optional<Class<?>> optionalNativeStatementClass =
+                    driver.getDriverClass("com.mysql.jdbc.StatementImpl", false);
+                final Class<?> nativeStatementClass = optionalNativeStatementClass.isPresent()
                     // MySQL 5
-                    nativeConnectionClass = optionalNativeConnectionClass.get();
-                    version5 = true;
-                } else {
+                    ? optionalNativeStatementClass.get()
                     // MySQL 8
-                    nativeConnectionClass = driver.getDriverClass("com.mysql.cj.jdbc.ConnectionImpl", false)
+                    : driver.getDriverClass("com.mysql.cj.jdbc.StatementImpl", false)
                         .orElseThrow(MySQLDBLoader::streamDriverTypeException);
-                    version5 = false;
-                }
-                final Connection nativeConnection = (Connection)connection.unwrap(nativeConnectionClass);
                 final Lookup lookup = publicLookup();
-                if (version5) {
-                    final MethodHandle setAllowLoadLocalInfileHandle = lookup.findVirtual(nativeConnectionClass,
-                        "setAllowLoadLocalInfile", methodType(void.class, boolean.class));
-                    setAllowLoadLocalInfileHandle.invoke(nativeConnection, true);
-                }
                 try (Statement statement = connection.createStatement()) {
-                    final Class<?> nativeStatementClass = driver.getDriverClass(version5
-                        // MySQL 5
-                        ? "com.mysql.jdbc.StatementImpl"
-                        // MySQL 8
-                        : "com.mysql.cj.jdbc.StatementImpl", false)
-                        .orElseThrow(MySQLDBLoader::streamDriverTypeException);
                     final Statement nativeStatement = (Statement)statement.unwrap(nativeStatementClass);
                     final MethodHandle setLocalInfileInputStreamHandle = lookup.findVirtual(nativeStatementClass,
                         "setLocalInfileInputStream", methodType(void.class, InputStream.class));
                     setLocalInfileInputStreamHandle.invoke(nativeStatement, loadFromStreamParameters.getInputStream());
-                    statement.execute(sql);
+                    try {
+                        statement.execute(sql);
+                    } finally {
+                        setLocalInfileInputStreamHandle.invoke(nativeStatement, null);
+                    }
                 }
             } else {
                 try (Statement statement = connection.createStatement()) {

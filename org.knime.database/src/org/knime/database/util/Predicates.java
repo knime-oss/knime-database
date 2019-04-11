@@ -48,7 +48,7 @@ package org.knime.database.util;
 import java.util.function.Predicate;
 
 /**
- * Static utility methods to work with {@linkplain Predicate predicates}.
+ * Static utility methods for working with {@linkplain Predicate predicates}.
  *
  * @author Noemi Balassa
  */

@@ -56,6 +56,7 @@ import static org.knime.base.filehandling.remote.files.RemoteFileFactory.createR
 import static org.knime.core.util.FileUtil.createTempFile;
 import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
 import static org.knime.database.util.CsvFiles.writeCsv;
+import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 import static org.knime.database.util.RemoteFiles.copyLocalFile;
 import static org.knime.database.util.RemoteFiles.resolveFileName;
 
@@ -66,11 +67,13 @@ import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 import java.net.URI;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -378,11 +381,12 @@ public abstract class ConnectableCsvLoaderNode
                         new DBLoadTableFromStreamParameters<>(mode, inputStream, table, fileWriterSettings));
                     try {
                         streamWriterFuture.get();
-                    } catch (final ExecutionException exception) {
-                        final Throwable cause = exception.getCause();
-                        if (cause instanceof Exception) {
-                            throw (Exception)exception.getCause();
-                        }
+                    } catch (final CancellationException cancellationException) {
+                        final String message = "The data loader task has been unexpectedly canceled.";
+                        LOGGER.error(message, cancellationException);
+                        throw new SQLException(message, cancellationException);
+                    } catch (final ExecutionException executionException) {
+                        throwDatabaseExecutionException(executionException);
                     }
                 } finally {
                     if (!streamWriterFuture.isDone()) {

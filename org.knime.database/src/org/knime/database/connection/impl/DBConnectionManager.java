@@ -46,11 +46,20 @@
 package org.knime.database.connection.impl;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.concurrent.Executors.newCachedThreadPool;
+import static org.knime.database.util.Futures.throwCanceledExecutionException;
+import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -78,11 +87,77 @@ import org.knime.database.driver.DBDriverWrapper;
  */
 public class DBConnectionManager extends DBConnectionManagerAttributes implements AutoCloseable {
 
+    private static class ConnectionThreadFactory implements ThreadFactory {
+        private final ThreadGroup m_threadGroup;
+
+        private final String m_threadNamePrefix;
+
+        private final AtomicInteger m_threadNumber = new AtomicInteger();
+
+        ConnectionThreadFactory(final ThreadGroup threadGroup, final String threadNamePrefix) {
+            m_threadGroup = requireNonNull(threadGroup, "threadGroup");
+            m_threadNamePrefix = requireNonNull(threadNamePrefix, "threadNamePrefix");
+        }
+
+        @Override
+        public Thread newThread(final Runnable r) {
+            final Thread thread =
+                new Thread(m_threadGroup, r, m_threadNamePrefix + m_threadNumber.incrementAndGet(), 0);
+            thread.setDaemon(true);
+            thread.setPriority(Thread.NORM_PRIORITY);
+            return thread;
+        }
+    }
+
+    private static final ExecutorService CONNECTION_CREATOR_EXECUTOR =
+        newCachedThreadPool(new ConnectionThreadFactory(new ThreadGroup("KNIME Database Connection Creation"),
+            "KNIME-Database-Connection-Creator-"));
+
+    private static final ExecutorService CONNECTION_CREATION_CANCELER_EXECUTOR = newCachedThreadPool(
+        new ConnectionThreadFactory(new ThreadGroup("KNIME Database Connection Creation Cancellation"),
+            "KNIME-Database-Connection-Creation-Canceler-"));
+
     private static final int CONNECTION_ACQUISITION_POLLING_PERIOD = 125;
 
     private static final String DRIVER_CREATION_FAILED = "Could not instantiate the JDBC driver.";
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectionManager.class);
+
+    private static void cancelConnectionCreation(final Future<? extends Connection> connectionCreatorFuture) {
+        requireNonNull(connectionCreatorFuture, "connectionCreatorFuture");
+        LOGGER.debug("Canceling the connection creation.");
+        CONNECTION_CREATION_CANCELER_EXECUTOR.execute(() -> {
+            boolean retry;
+            do {
+                retry = false;
+                boolean error = false;
+                try {
+                    try (Connection connectionToClose = connectionCreatorFuture.get()) {
+                        LOGGER.debug("The connection whose creation has been canceled will be closed.");
+                    } catch (final ExecutionException executionException) {
+                        final Throwable cause = executionException.getCause();
+                        throw cause == null ? executionException : cause;
+                    }
+                } catch (final CanceledExecutionException canceledException) {
+                    error = true;
+                    // The connection creator stopped on its own.
+                    LOGGER.debug("The connection creation has been canceled.", canceledException);
+                } catch (final CancellationException cancellationException) {
+                    error = true;
+                    LOGGER.error("The connection creation cancellation task has been unexpectedly canceled.",
+                        cancellationException);
+                } catch (final InterruptedException interruptedException) {
+                    retry = true; // Keep trying.
+                } catch (final Throwable throwable) {
+                    error = true;
+                    LOGGER.warn("An error occurred during the cancellation of connection creation.", throwable);
+                }
+                if (!error && !retry) {
+                    LOGGER.debug("The connection whose creation had been canceled has been closed.");
+                }
+            } while (retry);
+        });
+    }
 
     private Connection m_connection;
 
@@ -186,10 +261,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
                 try {
                     m_connectionAvailable.await();
                 } catch (final InterruptedException interruptedException) {
-                    LOGGER.debug("Connection acquisition has been interrupted.");
-                    Thread.currentThread().interrupt();
-                    monitor.checkCanceled(); // This throws after the interrupt.
-                    throw new IllegalStateException("CanceledExecutionException should have been thrown.");
+                    throwCanceledExecutionException(interruptedException, monitor, "Connection acquisition");
                 }
             }
             final ManagedConnection borrowedConnection = new ManagedConnection(m_connection, this);
@@ -243,9 +315,21 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         }
         monitor.checkCanceled();
         try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
-            // In case connect hangs, cancellation tries to interrupt the thread.
-            // Other options are database specific, e.g. socket timeouts.
-            m_connection = createConnection(m_controller, getAttributeValues(), driver, variableContext, monitor);
+            final Future<Connection> connectionCreatorFuture = CONNECTION_CREATOR_EXECUTOR
+                .submit(() -> createConnection(m_controller, getAttributeValues(), driver, variableContext, monitor));
+            try {
+                // In case the connect method hangs, cancellation interrupts the thread.
+                m_connection = connectionCreatorFuture.get();
+            } catch (final CancellationException cancellationException) {
+                final String message = "The connection creation task has been unexpectedly canceled.";
+                LOGGER.error(message, cancellationException);
+                throw new SQLException(message, cancellationException);
+            } catch (final ExecutionException executionException) {
+                throwDatabaseExecutionException(executionException);
+            } catch (final InterruptedException interruptedException) {
+                cancelConnectionCreation(connectionCreatorFuture);
+                throwCanceledExecutionException(interruptedException, monitor, "Connection creation");
+            }
         }
         monitor.checkCanceled();
     }

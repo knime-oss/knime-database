@@ -68,7 +68,9 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -118,6 +120,17 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
         if (StringUtils.isBlank(m_query)) {
             throw new InvalidSettingsException("Please enter a SQL statement");
         }
+
+        final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
+        final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = sessionSpec.getExternalToKnimeTypeMapping()
+                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
+                .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+        if (!externalToKnime.isValid()) {
+            throw new InvalidSettingsException("The data type mapping configuration is not valid.");
+        }
+
         return new PortObjectSpec[]{null};
     }
 

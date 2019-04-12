@@ -248,10 +248,29 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[1]);
 
         final DBSession session = dbPortSpec.getDBSession();
-        final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
+
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+
+        final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
+            .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+
+        if (!externalToKnime.isValid()) {
+            throw new InvalidSettingsException("The input data type mapping configuration is not valid.");
+        }
+
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = dbPortSpec.getKnimeToExternalTypeMapping()
+            .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
+            .with(m_knimeToExternal.getDataTypeMappingConfiguration(mappingService));
+
+        if (!knimeToExternal.isValid()) {
+            throw new InvalidSettingsException("The output data type mapping configuration is not valid.");
+        }
 
         DataTableSpec outputTableSpec = null;
         if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
+            final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
             final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
             try {
                 if (m_sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
@@ -262,7 +281,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
                 m_dataColumns = parsingResult.getSecond();
                 final SQLQuery query = parsingResult.getFirst();
                 final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
-                m_outputConfig = createOutputConfig(exec, fsf, dbPortSpec, tableSpec, query);
+                m_outputConfig =
+                    createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, tableSpec, query);
 
                 outputTableSpec = m_outputConfig.getOutputDataSpec();
             } catch (Exception e) {
@@ -290,10 +310,6 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final DBSession session = dbPortObject.getDBSession();
 
-        final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
-            m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
-            m_failIfExceptionModel.getBooleanValue(), paramsSpec, m_dataColumns);
-
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
@@ -305,8 +321,18 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
             .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 
-        final DBReader reader = session.getAgent(DBReader.class);
-        return reader.createOutputConfig(exec, fsf, inputConfig, knimeToExternal, externalToKnime, query);
+        return createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, paramsSpec, query);
+    }
+
+    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactory fsf,
+        final DBSession session, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DataTableSpec paramsSpec,
+        final SQLQuery query) throws CanceledExecutionException, InvalidSettingsException, SQLException {
+        final InputConfig inputConfig = new InputConfig(m_appendInputColumnsModel.getBooleanValue(),
+            m_includeEmptyResultsModel.getBooleanValue(), m_retainAllColumnsModel.getBooleanValue(),
+            m_failIfExceptionModel.getBooleanValue(), paramsSpec, m_dataColumns);
+        return session.getAgent(DBReader.class).createOutputConfig(exec, fsf, inputConfig, knimeToExternal,
+            externalToKnime, query);
     }
 
     private static DataTableSpec createErrorDataTableSpec(final DataTableSpec inputDataSpec) {
@@ -352,8 +378,8 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
             final SQLQuery query = parsingResult.getFirst();
 
-            m_outputConfig = createOutputConfig(exec, FileStoreFactory.createFileStoreFactory(exec),
-                dataObject, paramsSpec, query);
+            m_outputConfig =
+                createOutputConfig(exec, FileStoreFactory.createFileStoreFactory(exec), dataObject, paramsSpec, query);
         }
 
         final BufferedDataTableRowOutput dataOutput =

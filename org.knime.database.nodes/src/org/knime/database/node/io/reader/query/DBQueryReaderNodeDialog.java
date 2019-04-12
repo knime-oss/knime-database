@@ -179,7 +179,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSessionPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
+        final DBSessionPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0]);
 
         m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
 

@@ -64,6 +64,11 @@ public class DataTypeCellValue implements Serializable {
      */
     public static final DataTypeCellValue EMPTY = new DataTypeCellValue();
 
+    /**
+     * Invalid {@link DataTypeCellValue} instance.
+     */
+    public static final DataTypeCellValue INVALID = new DataTypeCellValue("<invalid KNIME type>");
+
     private static final long serialVersionUID = -1998932860383464337L;
 
     private final transient DataType m_dataType;

@@ -46,7 +46,7 @@
 package org.knime.node.datatype.mapping;
 
 /**
- * An enum providing row types for type mapping dialog.
+ * An enum providing row types for the type mapping dialog.
  *
  * @author Mor Kalla
  */

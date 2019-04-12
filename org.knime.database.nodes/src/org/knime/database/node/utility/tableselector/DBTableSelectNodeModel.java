@@ -193,6 +193,10 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
         final DataTypeMappingConfiguration<SQLType> externalToKnime = createExternalToKnimeTypeMapping(sessionSpec);
 
+        if (!externalToKnime.isValid()) {
+            throw new InvalidSettingsException("The data type mapping configuration is not valid.");
+        }
+
         return new PortObjectSpec[]{DBDataPortObjectSpec.create(exec, sessionSpec.getSessionID(),
             sessionSpec.getKnimeToExternalTypeMapping(), DataTypeMappingConfigurationData.from(externalToKnime),
             () -> createDBDataObject(exec, sessionSpec.getDBSession(), externalToKnime))};

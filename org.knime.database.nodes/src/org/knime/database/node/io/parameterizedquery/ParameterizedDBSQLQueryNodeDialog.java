@@ -224,7 +224,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
 
         m_dataTableSpec = DBNodeDialogHelper.asDataTableSpec(specs[0]);
 
-        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], false);
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1]);
         try {
             m_appendInputColsModel.loadSettingsFrom(settings);
             m_includeEmptyResultsModel.loadSettingsFrom(settings);

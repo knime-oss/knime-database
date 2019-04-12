@@ -151,8 +151,8 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        //call first to initialize the input/output type mapping even if an exception occurs
-        initializeTypeMappingIfNecessary();
+        // Call first to initialize the input/output type mappings even if an exception is thrown later.
+        initializeTypeMapping();
         getSettings().validate(getVariableContext(), DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
         return new PortObjectSpec[]{null};
     }
@@ -189,33 +189,37 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     }
 
     /**
-     * This method ensures that the default type mapping of the give {@link DataTypeMappingService} is copied into the
-     * node models {@link DataTypeMappingConfiguration}s if they are empty which is the case when a new node is created.
+     * This method ensures that the default type mapping of the given {@link DataTypeMappingService} is copied into the
+     * node model's {@link DataTypeMappingConfiguration} if they are empty which is the case when a new node is created.
      * The node dialog itself prevents the user from removing all type mappings so they can only be empty during
-     * Initialisation.
+     * initialization.
+     *
+     * @throws InvalidSettingsException if the type mapping settings are not valid.
      */
-    protected void initializeTypeMappingIfNecessary() {
-        try {
-            final String dbTypeID = m_settings.getDBType();
-            final DBType dbType = DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeID).orElse(DBType.DEFAULT);
-            final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
-            final DataTypeMappingConfiguration<SQLType> origExternalToKnimeConf =
-                m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService);
-            if (origExternalToKnimeConf.getTypeRules().isEmpty() && origExternalToKnimeConf.getNameRules().isEmpty()) {
-                final DataTypeMappingConfiguration<SQLType> combinedConf =
-                    origExternalToKnimeConf.with(mappingService.newDefaultExternalToKnimeMappingConfiguration());
-                m_externalToKnimeMappingConfig.setDataTypeMappingConfiguration(combinedConf);
-            }
-            final DataTypeMappingConfiguration<SQLType> origKnimeToExternalConf =
-                m_knimeToExternalMappingConfig.getDataTypeMappingConfiguration(mappingService);
-            if (origKnimeToExternalConf.getTypeRules().isEmpty() && origKnimeToExternalConf.getNameRules().isEmpty()) {
-                final DataTypeMappingConfiguration<SQLType> combinedConf =
-                    origKnimeToExternalConf.with(mappingService.newDefaultKnimeToExternalMappingConfiguration());
-                m_knimeToExternalMappingConfig.setDataTypeMappingConfiguration(combinedConf);
-            }
-        } catch (InvalidSettingsException e) {
-            LOGGER.warn("Could not initialize type mapping with default rules.", e);
+    protected void initializeTypeMapping() throws InvalidSettingsException {
+        final DBType dbType =
+            DBTypeRegistry.getInstance().getRegisteredDBType(m_settings.getDBType()).orElse(DBType.DEFAULT);
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
+        final DataTypeMappingConfiguration<SQLType> externalToKnimeConfiguration =
+            m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService);
+        if (externalToKnimeConfiguration.getTypeRules().isEmpty()
+            && externalToKnimeConfiguration.getNameRules().isEmpty()) {
+            m_externalToKnimeMappingConfig
+                .setDataTypeMappingConfiguration(mappingService.newDefaultExternalToKnimeMappingConfiguration());
+        }
+        final DataTypeMappingConfiguration<SQLType> knimeToExternalConfiguration =
+            m_knimeToExternalMappingConfig.getDataTypeMappingConfiguration(mappingService);
+        if (knimeToExternalConfiguration.getTypeRules().isEmpty()
+            && knimeToExternalConfiguration.getNameRules().isEmpty()) {
+            m_knimeToExternalMappingConfig
+                .setDataTypeMappingConfiguration(mappingService.newDefaultKnimeToExternalMappingConfiguration());
+        }
+        if (!externalToKnimeConfiguration.isValid()) {
+            throw new InvalidSettingsException("The input data type mapping configuration is not valid.");
+        }
+        if (!knimeToExternalConfiguration.isValid()) {
+            throw new InvalidSettingsException("The output data type mapping configuration is not valid.");
         }
     }
 

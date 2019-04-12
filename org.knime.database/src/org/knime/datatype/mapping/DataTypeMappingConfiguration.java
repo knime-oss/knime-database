@@ -45,10 +45,13 @@
 
 package org.knime.datatype.mapping;
 
+import static java.util.Collections.emptySet;
+import static java.util.Collections.unmodifiableCollection;
 import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -92,6 +95,8 @@ public class DataTypeMappingConfiguration<X> {
 
         private final JavaToDataCellConverterFactory<?> m_converterFactory;
 
+        private final Collection<String> m_errorMessages;
+
         private final X m_externalType;
 
         private final Class<?> m_intermediateType;
@@ -126,6 +131,7 @@ public class DataTypeMappingConfiguration<X> {
             m_converterFactory = null;
             m_productionPath = null;
             m_valid = true;
+            m_errorMessages = emptySet();
         }
 
         /**
@@ -153,6 +159,7 @@ public class DataTypeMappingConfiguration<X> {
             m_converterFactory = null;
             m_productionPath = null;
             m_valid = true;
+            m_errorMessages = emptySet();
         }
 
         /**
@@ -176,6 +183,7 @@ public class DataTypeMappingConfiguration<X> {
             m_columnName = null;
             m_pattern = null;
             m_valid = true;
+            m_errorMessages = emptySet();
         }
 
         /**
@@ -201,6 +209,7 @@ public class DataTypeMappingConfiguration<X> {
             m_consumerFactory = null;
             m_consumptionPath = null;
             m_valid = true;
+            m_errorMessages = emptySet();
         }
 
         /**
@@ -213,6 +222,7 @@ public class DataTypeMappingConfiguration<X> {
             m_consumerFactory = rule.m_consumerFactory;
             m_consumptionPath = rule.m_consumptionPath;
             m_converterFactory = rule.m_converterFactory;
+            m_errorMessages = rule.m_errorMessages;
             m_externalType = rule.m_externalType;
             m_intermediateType = rule.m_intermediateType;
             m_knimeType = rule.m_knimeType;
@@ -229,20 +239,22 @@ public class DataTypeMappingConfiguration<X> {
          * @param knimeType the object that represents the KNIME type to map from.
          * @param intermediateType the object that represents the intermediate Java type.
          * @param externalType the object that represents the external type to map to.
+         * @param errorMessages the messages describing the errors that make the rule invalid.
          */
         public Rule(final String columnName, final boolean regex, final DataType knimeType,
-            final Class<?> intermediateType, final X externalType) {
+            final Class<?> intermediateType, final X externalType, final Collection<String> errorMessages) {
             ensureKnimeToExternal();
-            m_knimeType = requireNonNull(knimeType, "knimeType");
-            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
-            m_externalType = requireNonNull(externalType, "externalType");
+            m_knimeType = knimeType;
+            m_intermediateType = intermediateType;
+            m_externalType = externalType;
             m_columnName = columnName;
-            m_pattern = regex ? Pattern.compile(columnName) : null;
+            m_pattern = regex ? columnName == null ? PATTERN_NONE : Pattern.compile(columnName) : null;
             m_consumerFactory = null;
             m_consumptionPath = null;
             m_converterFactory = null;
             m_productionPath = null;
             m_valid = false;
+            m_errorMessages = unmodifiableCollection(new ArrayList<>(requireNonEmpty(errorMessages, "errorMessages")));
         }
 
         /**
@@ -253,20 +265,22 @@ public class DataTypeMappingConfiguration<X> {
          * @param externalType the object that represents the external type to map from.
          * @param intermediateType the object that represents the intermediate Java type.
          * @param knimeType the object that represents the KNIME type to map to.
+         * @param errorMessages the messages describing the errors that make the rule invalid.
          */
         public Rule(final String columnName, final boolean regex, final X externalType, final Class<?> intermediateType,
-            final DataType knimeType) {
+            final DataType knimeType, final Collection<String> errorMessages) {
             ensureExternalToKnime();
-            m_externalType = requireNonNull(externalType, "externalType");
-            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
-            m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_externalType = externalType;
+            m_intermediateType = intermediateType;
+            m_knimeType = knimeType;
             m_columnName = columnName;
-            m_pattern = regex ? Pattern.compile(columnName) : null;
+            m_pattern = regex ? columnName == null ? PATTERN_NONE : Pattern.compile(columnName) : null;
             m_consumerFactory = null;
             m_consumptionPath = null;
             m_converterFactory = null;
             m_productionPath = null;
             m_valid = false;
+            m_errorMessages = unmodifiableCollection(new ArrayList<>(requireNonEmpty(errorMessages, "errorMessages")));
         }
 
         /**
@@ -275,12 +289,14 @@ public class DataTypeMappingConfiguration<X> {
          * @param externalType the object that represents the external type to map from.
          * @param intermediateType the object that represents the intermediate Java type.
          * @param knimeType the object that represents the KNIME type to map to.
+         * @param errorMessages the messages describing the errors that make the rule invalid.
          */
-        public Rule(final X externalType, final Class<?> intermediateType, final DataType knimeType) {
+        public Rule(final X externalType, final Class<?> intermediateType, final DataType knimeType,
+            final Collection<String> errorMessages) {
             ensureExternalToKnime();
-            m_externalType = requireNonNull(externalType, "externalType");
-            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
-            m_knimeType = requireNonNull(knimeType, "knimeType");
+            m_externalType = externalType;
+            m_intermediateType = intermediateType;
+            m_knimeType = knimeType;
             m_columnName = null;
             m_consumerFactory = null;
             m_consumptionPath = null;
@@ -288,6 +304,7 @@ public class DataTypeMappingConfiguration<X> {
             m_pattern = null;
             m_productionPath = null;
             m_valid = false;
+            m_errorMessages = unmodifiableCollection(new ArrayList<>(requireNonEmpty(errorMessages, "errorMessages")));
         }
 
         /**
@@ -296,12 +313,14 @@ public class DataTypeMappingConfiguration<X> {
          * @param knimeType the object that represents the KNIME type to map from.
          * @param intermediateType the object that represents the intermediate Java type.
          * @param externalType the object that represents the external type to map to.
+         * @param errorMessages the messages describing the errors that make the rule invalid.
          */
-        public Rule(final DataType knimeType, final Class<?> intermediateType, final X externalType) {
+        public Rule(final DataType knimeType, final Class<?> intermediateType, final X externalType,
+            final Collection<String> errorMessages) {
             ensureKnimeToExternal();
-            m_knimeType = requireNonNull(knimeType, "knimeType");
-            m_intermediateType = requireNonNull(intermediateType, "intermediateType");
-            m_externalType = requireNonNull(externalType, "externalType");
+            m_knimeType = knimeType;
+            m_intermediateType = intermediateType;
+            m_externalType = externalType;
             m_columnName = null;
             m_consumerFactory = null;
             m_consumptionPath = null;
@@ -309,6 +328,7 @@ public class DataTypeMappingConfiguration<X> {
             m_pattern = null;
             m_productionPath = null;
             m_valid = false;
+            m_errorMessages = unmodifiableCollection(new ArrayList<>(requireNonEmpty(errorMessages, "errorMessages")));
         }
 
         @Override
@@ -368,6 +388,16 @@ public class DataTypeMappingConfiguration<X> {
         public JavaToDataCellConverterFactory<?> getConverterFactory() {
             ensureExternalToKnime();
             return m_converterFactory;
+        }
+
+        /**
+         * Gets the messages describing the errors that make this rule invalid. If this rules {@linkplain #isValid() is
+         * valid} then the returned collection will be empty.
+         *
+         * @return a non-{@code null} and unmodifiable collection of strings.
+         */
+        public Collection<String> getErrorMessages() {
+            return m_errorMessages;
         }
 
         /**
@@ -472,6 +502,8 @@ public class DataTypeMappingConfiguration<X> {
         }
     }
 
+    private static final Pattern PATTERN_NONE = Pattern.compile("^$");
+
     /**
      * Makes sure that the actual direction is the expected.
      *
@@ -506,6 +538,13 @@ public class DataTypeMappingConfiguration<X> {
         rulesToReplaceOrAdd.keySet().forEach(resultRules::add);
     }
 
+    private static <T> Collection<T> requireNonEmpty(final Collection<T> collection, final String name) {
+        if (requireNonNull(collection, requireNonNull(name, "name")).isEmpty()) {
+            throw new IllegalArgumentException(name.concat(" must not be empty."));
+        }
+        return collection;
+    }
+
     private final DataTypeMappingDirection m_direction;
 
     private final DataTypeMappingService<X, ?, ?> m_mappingService;
@@ -538,29 +577,33 @@ public class DataTypeMappingConfiguration<X> {
      * @param knimeType the object that represents the KNIME type to map from.
      * @param intermediateType the object that represents the intermediate Java type.
      * @param externalType the object that represents the external type to map to.
+     * @param errorMessages the messages describing the errors that make the rule invalid.
      * @return this configuration.
      */
     public DataTypeMappingConfiguration<X> addInvalidRule(final String columnName, final boolean regex,
-        final DataType knimeType, final Class<?> intermediateType, final X externalType) {
+        final DataType knimeType, final Class<?> intermediateType, final X externalType,
+        final Collection<String> errorMessages) {
         ensureKnimeToExternal();
-        m_typeRules.add(new Rule(columnName, regex, knimeType, intermediateType, externalType));
+        m_nameRules.add(new Rule(columnName, regex, knimeType, intermediateType, externalType, errorMessages));
         return this;
     }
 
     /**
-     * Adds a new invalid rule to this configuration from a KNIME type to an external type.
+     * Adds a new invalid rule to this configuration from an external type to a KNIME type.
      *
      * @param columnName the name of the column(s) the rule applies to.
      * @param regex indicates whether {@code columnName} is a regular expression or not.
      * @param externalType the object that represents the external type to map from.
      * @param intermediateType the object that represents the intermediate Java type.
      * @param knimeType the object that represents the KNIME type to map to.
+     * @param errorMessages the messages describing the errors that make the rule invalid.
      * @return this configuration.
      */
     public DataTypeMappingConfiguration<X> addInvalidRule(final String columnName, final boolean regex,
-        final X externalType, final Class<?> intermediateType, final DataType knimeType) {
-        ensureKnimeToExternal();
-        m_typeRules.add(new Rule(columnName, regex, externalType, intermediateType, knimeType));
+        final X externalType, final Class<?> intermediateType, final DataType knimeType,
+        final Collection<String> errorMessages) {
+        ensureExternalToKnime();
+        m_nameRules.add(new Rule(columnName, regex, externalType, intermediateType, knimeType, errorMessages));
         return this;
     }
 
@@ -570,12 +613,13 @@ public class DataTypeMappingConfiguration<X> {
      * @param externalType the object that represents the external type to map from.
      * @param intermediateType the object that represents the intermediate Java type.
      * @param knimeType the object that represents the KNIME type to map to.
+     * @param errorMessages the messages describing the errors that make the rule invalid.
      * @return this configuration.
      */
     public DataTypeMappingConfiguration<X> addInvalidRule(final X externalType, final Class<?> intermediateType,
-        final DataType knimeType) {
+        final DataType knimeType, final Collection<String> errorMessages) {
         ensureExternalToKnime();
-        m_typeRules.add(new Rule(externalType, intermediateType, knimeType));
+        m_typeRules.add(new Rule(externalType, intermediateType, knimeType, errorMessages));
         return this;
     }
 
@@ -585,12 +629,13 @@ public class DataTypeMappingConfiguration<X> {
      * @param knimeType the object that represents the KNIME type to map from.
      * @param intermediateType the object that represents the intermediate Java type.
      * @param externalType the object that represents the external type to map to.
+     * @param errorMessages the messages describing the errors that make the rule invalid.
      * @return this configuration.
      */
     public DataTypeMappingConfiguration<X> addInvalidRule(final DataType knimeType, final Class<?> intermediateType,
-        final X externalType) {
+        final X externalType, final Collection<String> errorMessages) {
         ensureKnimeToExternal();
-        m_typeRules.add(new Rule(knimeType, intermediateType, externalType));
+        m_typeRules.add(new Rule(knimeType, intermediateType, externalType, errorMessages));
         return this;
     }
 
@@ -753,6 +798,25 @@ public class DataTypeMappingConfiguration<X> {
     }
 
     /**
+     * Gets whether all the rules of this configuration are valid.
+     *
+     * @return {@code true} iff every rule is valid.
+     */
+    public boolean isValid() {
+        for (final Rule rule : m_nameRules) {
+            if (!rule.isValid()) {
+                return false;
+            }
+        }
+        for (final Rule rule : m_typeRules) {
+            if (!rule.isValid()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Creates a data type mapping configuration that contains this configuration's rules merged with the argument's.
      *
      * @param configuration the data type mapping configuration whose rules to merge with this configuration's.
@@ -848,11 +912,10 @@ public class DataTypeMappingConfiguration<X> {
     }
 
     private static String createMissingKnimeToExternalMappingMessage(
-            final Map<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> columns) {
+        final Map<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> columns) {
         final boolean plural = requireNonNull(columns, "columns").size() > 1;
         final StringBuilder buffer =
-            new StringBuilder("Output type mapping").append(plural ? "s are" : " is")
-                .append(" missing for column");
+            new StringBuilder("Output type mapping").append(plural ? "s are" : " is").append(" missing for column");
         if (plural) {
             buffer.append('s');
         }
@@ -877,8 +940,8 @@ public class DataTypeMappingConfiguration<X> {
 
     private String createMissingExternalToKnimeMappingMessage(final Map<ExternalDataColumnSpec<X>, Rule> columns) {
         final boolean plural = requireNonNull(columns, "columns").size() > 1;
-        final StringBuilder buffer = new StringBuilder("Input type mapping").append(plural ? "s are" : " is")
-                .append(" missing for column");
+        final StringBuilder buffer =
+            new StringBuilder("Input type mapping").append(plural ? "s are" : " is").append(" missing for column");
         if (plural) {
             buffer.append('s');
         }

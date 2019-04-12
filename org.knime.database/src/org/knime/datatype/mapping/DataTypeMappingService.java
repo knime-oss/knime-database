@@ -45,6 +45,8 @@
 
 package org.knime.datatype.mapping;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.Collection;
 
 import org.knime.core.data.DataType;
@@ -82,6 +84,29 @@ public interface DataTypeMappingService<X, S extends Source<X>, D extends Destin
      * @return an object that describes an external data type.
      */
     X convertStringToExternalType(String string);
+
+    /**
+     * Creates a new {@link DataTypeMappingConfiguration} with the default mappings of the database.
+     *
+     * @param direction the direction of the data type mapping.
+     * @return a {@link DataTypeMappingConfiguration} object.
+     */
+    default DataTypeMappingConfiguration<X>
+        createDefaultMappingConfiguration(final DataTypeMappingDirection direction) {
+        requireNonNull(direction, "direction");
+        final DataTypeMappingConfiguration<X> configuration;
+        switch (direction) {
+            case EXTERNAL_TO_KNIME:
+                configuration = newDefaultExternalToKnimeMappingConfiguration();
+                break;
+            case KNIME_TO_EXTERNAL:
+                configuration = newDefaultKnimeToExternalMappingConfiguration();
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown direction: " + direction.name());
+        }
+        return configuration;
+    }
 
     /**
      * Creates a new, empty {@link DataTypeMappingConfiguration}.

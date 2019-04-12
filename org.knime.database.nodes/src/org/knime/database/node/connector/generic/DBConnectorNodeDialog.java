@@ -69,7 +69,6 @@ import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
-import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
 /**
  * A node dialog to change the <em>generic database connector node</em>.
@@ -84,10 +83,9 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
 
     private final SettingsModelAuthentication m_modelAuthentication = getSettings().getAuthenticationModel();
 
-    private final DialogComponentAuthentication m_componentAuthentication =
-        new DialogComponentAuthentication(m_modelAuthentication, "Authentication", AuthenticationType.NONE,
-            AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS,
-            AuthenticationType.KERBEROS);
+    private final DialogComponentAuthentication m_componentAuthentication = new DialogComponentAuthentication(
+        m_modelAuthentication, "Authentication", AuthenticationType.NONE, AuthenticationType.USER,
+        AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS, AuthenticationType.KERBEROS);
 
     /**
      * Constructs a {@link DBConnectorNodeDialog} object.
@@ -105,13 +103,11 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
 
                 // ExternalToKnime
                 refreshDataTypeMapping(mappingService, getExternalToKnimeComponent(),
-                    mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME),
-                    mappingService.newDefaultExternalToKnimeMappingConfiguration());
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
                 // KnimeToExternal
                 refreshDataTypeMapping(mappingService, getKnimeToExternalComponent(),
-                    mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL),
-                    mappingService.newDefaultKnimeToExternalMappingConfiguration());
+                    DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
             } catch (InvalidSettingsException e) {
                 LOGGER.warn("Could not refresh type mapping with " + dbType.getName() + " rules.", e);
@@ -122,22 +118,15 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
     }
 
     private static void refreshDataTypeMapping(final DBTypeMappingService<?, ?> mappingService,
-        final DialogComponentDataTypeMapping<SQLType> mappingComponent,
-        final DataTypeMappingConfiguration<SQLType> inputMappingConfig,
-        final DataTypeMappingConfiguration<SQLType> defaultMappingConfig) throws InvalidSettingsException {
-
+        final DialogComponentDataTypeMapping<SQLType> mappingComponent, final DataTypeMappingDirection direction)
+        throws InvalidSettingsException {
+        final DataTypeMappingConfiguration<SQLType> emptyMappingConfiguration =
+            mappingService.createMappingConfiguration(direction);
+        final DataTypeMappingConfiguration<SQLType> defaultMappingConfiguration =
+            mappingService.createDefaultMappingConfiguration(direction);
         mappingComponent.setMappingService(mappingService);
-
-        mappingComponent.setInputDataTypeMappingConfiguration(inputMappingConfig);
-
-        final SettingsModelDataTypeMapping<SQLType> dataTypeMappingModel = mappingComponent.getDataTypeMappingModel();
-
-        final DataTypeMappingConfiguration<SQLType> origMappingConfig =
-            dataTypeMappingModel.getDataTypeMappingConfiguration(mappingService);
-
-        final DataTypeMappingConfiguration<SQLType> combinedConfig = origMappingConfig.with(defaultMappingConfig);
-        dataTypeMappingModel.setDataTypeMappingConfiguration(combinedConfig);
-
+        mappingComponent.setInputDataTypeMappingConfiguration(emptyMappingConfiguration);
+        mappingComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(defaultMappingConfiguration);
         mappingComponent.updateComponent();
     }
 

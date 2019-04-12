@@ -45,6 +45,8 @@
 
 package org.knime.node.datatype.mapping;
 
+import static java.util.Collections.emptySet;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -182,10 +184,12 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 final ProductionPath productionPath = findProductionPath(row);
                 final DataTypeMappingConfiguration<X>.Rule rule =
                     getInputDataTypeMappingConfiguration().new Rule(productionPath);
-                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
+                final Optional<DataTypeMappingConfiguration<X>.Rule> foundInputRule =
                     rules.stream().filter(r -> r.equals(rule)).findFirst();
-                if (inputRule.isPresent()) {
-                    final ProductionPath inputProductionPath = inputRule.get().getProductionPath();
+                if (foundInputRule.isPresent()) {
+                    final DataTypeMappingConfiguration<X>.Rule inputRule = foundInputRule.get();
+                    assert inputRule.isValid();
+                    final ProductionPath inputProductionPath = inputRule.getProductionPath();
                     if (inputProductionPath.equals(rule.getProductionPath())) {
                         row.setRowType(DataTypeMappingTableRowType.INPUT);
                     } else {
@@ -197,11 +201,13 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
                 final ConsumptionPath consumptionPath = findConsumptionPath(row);
                 final DataTypeMappingConfiguration<X>.Rule rule =
                     getInputDataTypeMappingConfiguration().new Rule(knimeType, consumptionPath);
-                final Optional<DataTypeMappingConfiguration<X>.Rule> inputRule =
+                final Optional<DataTypeMappingConfiguration<X>.Rule> foundInputRule =
                     rules.stream().filter(r -> r.equals(rule)).findFirst();
-                if (inputRule.isPresent()) {
-                    final DataType inputKnimeType = inputRule.get().getKnimeType();
-                    final ConsumptionPath inputConsumptionPath = inputRule.get().getConsumptionPath();
+                if (foundInputRule.isPresent()) {
+                    final DataTypeMappingConfiguration<X>.Rule inputRule = foundInputRule.get();
+                    assert inputRule.isValid();
+                    final DataType inputKnimeType = inputRule.getKnimeType();
+                    final ConsumptionPath inputConsumptionPath = inputRule.getConsumptionPath();
                     if (inputKnimeType.equals(rule.getKnimeType())
                         && inputConsumptionPath.equals(rule.getConsumptionPath())) {
                         row.setRowType(DataTypeMappingTableRowType.INPUT);
@@ -217,30 +223,45 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
         final DataTypeMappingConfiguration<X>.Rule rule) {
         final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
 
-        final DataTypeMappingTableRowModel row = new DataTypeMappingTableRowModel(rowType,
-            getExternalSourceTypeColumnCell(mappingService), getTypeMappingProductionPathCell());
+        final boolean valid = rule == null || rule.isValid();
+        final DataTypeMappingTableRowModel row =
+            new DataTypeMappingTableRowModel(rowType, valid, rule == null ? emptySet() : rule.getErrorMessages(),
+                getExternalSourceTypeColumnCell(mappingService), getTypeMappingProductionPathCell());
 
-        if (rule == null) {
-            row.setValueAt(ProductionPathCellValue.EMPTY, 1);
+        if (valid) {
+            if (rule == null) {
+                row.setValueAt(ProductionPathCellValue.EMPTY, 1);
+            } else {
+                final X externalType = rule.getExternalType();
+                if (externalType != null) {
+                    row.setValueAt(mappingService.convertExternalTypeToString(externalType), 0);
+                }
+                final ProductionPath productionPath = rule.getProductionPath();
+                if (productionPath == null) {
+                    final DataType knimeType = rule.getKnimeType();
+                    if (knimeType == null) {
+                        row.setValueAt(ProductionPathCellValue.EMPTY, 1);
+                    } else {
+                        final Class<?> intermediateType = rule.getIntermediateType();
+                        final String text =
+                            "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName()) + " \u2192 "
+                                + knimeType.getName();
+                        row.setValueAt(new ProductionPathCellValue(text), 1);
+                    }
+                } else {
+                    row.setValueAt(new ProductionPathCellValue(productionPath), 1);
+                }
+            }
         } else {
             final X externalType = rule.getExternalType();
-            if (externalType != null) {
-                row.setValueAt(mappingService.convertExternalTypeToString(externalType), 0);
-            }
-            final ProductionPath productionPath = rule.getProductionPath();
-            if (productionPath == null) {
-                final DataType knimeType = rule.getKnimeType();
-                if (knimeType == null) {
-                    row.setValueAt(ProductionPathCellValue.EMPTY, 1);
-                } else {
-                    final Class<?> intermediateType = rule.getIntermediateType();
-                    final String text = "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName())
-                        + " \u2192 " + knimeType.getName();
-                    row.setValueAt(new ProductionPathCellValue(text), 1);
-                }
-            } else {
-                row.setValueAt(new ProductionPathCellValue(productionPath), 1);
-            }
+            row.setValueAt(externalType == null ? "<invalid external type>"
+                : mappingService.convertExternalTypeToString(externalType), 0);
+            final Class<?> intermediateType = rule.getIntermediateType();
+            final DataType knimeType = rule.getKnimeType();
+            final String text = "\u2192 "
+                + (intermediateType == null ? "<invalid intermediate type>" : intermediateType.getSimpleName())
+                + " \u2192 " + (knimeType == null ? "<invalid KNIME type>" : knimeType.getName());
+            row.setValueAt(new ProductionPathCellValue(text), 1);
         }
         return row;
     }
@@ -297,29 +318,44 @@ public class DataTypeToTypeMappingTableModel<X> extends DataTypeMappingTableMode
     private DataTypeMappingTableRowModel createKnimeToExternalRow(final DataTypeMappingTableRowType rowType,
         final DataTypeMappingConfiguration<X>.Rule rule) {
         final DataTypeMappingService<X, ?, ?> mappingService = getMappingService();
-        final DataTypeMappingTableRowModel row = new DataTypeMappingTableRowModel(rowType,
-            getKNIMESourceTypeColumnCell(mappingService), getTypeMappingConsumptionPathCell());
+        final boolean valid = rule == null || rule.isValid();
+        final DataTypeMappingTableRowModel row =
+            new DataTypeMappingTableRowModel(rowType, valid, rule == null ? emptySet() : rule.getErrorMessages(),
+                getKNIMESourceTypeColumnCell(mappingService), getTypeMappingConsumptionPathCell());
 
-        if (rule == null) {
-            row.setValueAt(DataTypeCellValue.EMPTY, 0);
-            row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
+        if (valid) {
+            if (rule == null) {
+                row.setValueAt(DataTypeCellValue.EMPTY, 0);
+                row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
+            } else {
+                final DataType knimeType = rule.getKnimeType();
+                row.setValueAt(knimeType == null ? DataTypeCellValue.EMPTY : new DataTypeCellValue(knimeType), 0);
+                final ConsumptionPath consumptionPath = rule.getConsumptionPath();
+                if (consumptionPath == null) {
+                    final X externalType = rule.getExternalType();
+                    if (externalType == null) {
+                        row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
+                    } else {
+                        final Class<?> intermediateType = rule.getIntermediateType();
+                        final String text =
+                            "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName()) + " \u2192 "
+                                + mappingService.convertExternalTypeToString(externalType);
+                        row.setValueAt(new ConsumptionPathCellValue(text), 1);
+                    }
+                } else {
+                    row.setValueAt(new ConsumptionPathCellValue(consumptionPath), 1);
+                }
+            }
         } else {
             final DataType knimeType = rule.getKnimeType();
-            row.setValueAt(knimeType == null ? DataTypeCellValue.EMPTY : new DataTypeCellValue(knimeType), 0);
-            final ConsumptionPath consumptionPath = rule.getConsumptionPath();
-            if (consumptionPath == null) {
-                final X externalType = rule.getExternalType();
-                if (externalType == null) {
-                    row.setValueAt(ConsumptionPathCellValue.EMPTY, 1);
-                } else {
-                    final Class<?> intermediateType = rule.getIntermediateType();
-                    final String text = "\u2192 " + (intermediateType == null ? "?" : intermediateType.getSimpleName())
-                        + " \u2192 " + mappingService.convertExternalTypeToString(externalType);
-                    row.setValueAt(new ConsumptionPathCellValue(text), 1);
-                }
-            } else {
-                row.setValueAt(new ConsumptionPathCellValue(consumptionPath), 1);
-            }
+            row.setValueAt(knimeType == null ? DataTypeCellValue.INVALID : new DataTypeCellValue(knimeType), 0);
+            final Class<?> intermediateType = rule.getIntermediateType();
+            final X externalType = rule.getExternalType();
+            final String text = "\u2192 "
+                + (intermediateType == null ? "<invalid intermediate type>" : intermediateType.getSimpleName())
+                + " \u2192 " + (externalType == null ? "<invalid external type>"
+                    : mappingService.convertExternalTypeToString(externalType));
+            row.setValueAt(new ConsumptionPathCellValue(text), 1);
         }
         return row;
     }

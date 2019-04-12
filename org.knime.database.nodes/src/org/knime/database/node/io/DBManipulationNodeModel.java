@@ -198,6 +198,10 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
             .with(m_config.getKnimeToExternalMapping().getDataTypeMappingConfiguration(mappingService));
 
+        if (!knimeToExternal.isValid()) {
+            throw new InvalidSettingsException("The data type mapping configuration is not valid.");
+        }
+
         final DataTypeMappingConfiguration<SQLType> externalToKnime = sessionSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 

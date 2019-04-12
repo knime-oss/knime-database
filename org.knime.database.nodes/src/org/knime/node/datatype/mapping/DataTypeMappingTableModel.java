@@ -45,6 +45,8 @@
 
 package org.knime.node.datatype.mapping;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -149,16 +151,50 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
         private DataTypeMappingTableRowType m_rowType;
 
+        private final String m_toolTipText;
+
+        private final boolean m_valid;
+
         /**
          * Constructs a {@link DataTypeMappingTableRowModel}.
          *
-         * @param rowType the {@link DataTypeMappingTableRowType} object
+         * @param rowType the type of the row.
+         * @param valid the indicator of whether the row is valid.
+         * @param errorMessages the messages describing the errors that make the rule invalid.
          * @param cells the cells of the row.
          */
-        DataTypeMappingTableRowModel(final DataTypeMappingTableRowType rowType,
-            final DataTypeMappingTableCellModel<?>... cells) {
-            m_rowType = rowType;
+        DataTypeMappingTableRowModel(final DataTypeMappingTableRowType rowType, final boolean valid,
+            final Collection<String> errorMessages, final DataTypeMappingTableCellModel<?>... cells) {
+            m_rowType = requireNonNull(rowType, "rowType");
+            m_valid = valid;
+            if (errorMessages.isEmpty()) {
+                m_toolTipText = null;
+            } else {
+                final StringBuilder toolTipText = new StringBuilder("<html>");
+                for (final String errorMessage : errorMessages) {
+                    toolTipText.append("<p>").append(errorMessage).append("</p>");
+                }
+                m_toolTipText = toolTipText.append("</html>").toString();
+            }
             m_cells = cells;
+        }
+
+        /**
+         * Gets the row type.
+         *
+         * @return a {@link DataTypeMappingTableRowType} object.
+         */
+        public DataTypeMappingTableRowType getRowType() {
+            return m_rowType;
+        }
+
+        /**
+         * Gets the tool tip text of this row.
+         *
+         * @return a string or {@code null}.
+         */
+        public String getToolTipText() {
+            return m_toolTipText;
         }
 
         /**
@@ -185,6 +221,24 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         }
 
         /**
+         * Gets whether this row model is valid or not.
+         *
+         * @return {@code true} iff this row is valid.
+         */
+        public boolean isValid() {
+            return m_valid;
+        }
+
+        /**
+         * Sets the row type.
+         *
+         * @param rowType the row type to set.
+         */
+        public void setRowType(final DataTypeMappingTableRowType rowType) {
+            m_rowType = rowType;
+        }
+
+        /**
          * Sets the value of the cell at the specified column index.
          *
          * @param value the value to set.
@@ -193,25 +247,6 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         void setValueAt(final Object value, final int columnIndex) {
             m_cells[columnIndex].setValue(value, this);
         }
-
-        /**
-         * Gets the row type.
-         *
-         * @return the {@link DataTypeMappingTableRowType} object
-         */
-        public DataTypeMappingTableRowType getRowType() {
-            return m_rowType;
-        }
-
-        /**
-         * Sets the row type.
-         *
-         * @param rowType the {@link DataTypeMappingTableRowType} object
-         */
-        public void setRowType(final DataTypeMappingTableRowType rowType) {
-            m_rowType = rowType;
-        }
-
     }
 
     /**
@@ -329,26 +364,6 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
-     * Sets the received configuration that contains the data type mapping rules.
-     *
-     * @param inputDataTypeMappingConfiguration the {@link DataTypeMappingConfiguration} object to set.
-     */
-    public void
-        setInputDataTypeMappingConfiguration(final DataTypeMappingConfiguration<X> inputDataTypeMappingConfiguration) {
-        m_inputDataTypeMappingConfiguration = inputDataTypeMappingConfiguration;
-    }
-
-    /**
-     * Gets the row type by row index.
-     *
-     * @param rowIndex the index of the row
-     * @return the {@link DataTypeMappingTableRowType} object
-     */
-    public DataTypeMappingTableRowType getRowType(final int rowIndex) {
-        return m_rows.get(rowIndex).getRowType();
-    }
-
-    /**
      * Appends a new row to the end of the tabular data.
      */
     public void addRow() {
@@ -376,33 +391,24 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
-     * Checks if the row is empty or not.
+     * Gets the row type by row index.
      *
-     * @param row the given {@link DataTypeMappingTableRowModel} to check
-     * @return if the row is empty or not
+     * @param rowIndex the index of the row
+     * @return the {@link DataTypeMappingTableRowType} object
      */
-    boolean isRowEmpty(final DataTypeMappingTableRowModel row) {
-        if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-            final String externalType = (String)row.getValueAt(getSourceTypeColumnIndex());
-            final ProductionPathCellValue productionPathCell =
-                (ProductionPathCellValue)row.getValueAt(getMappingColumnIndex());
-
-            return (externalType == null || externalType.isEmpty())
-                && productionPathCell == ProductionPathCellValue.EMPTY;
-        }
-        final DataTypeCellValue dataTypeCell = (DataTypeCellValue)row.getValueAt(getSourceTypeColumnIndex());
-        final ConsumptionPathCellValue consumptionPathCell =
-            (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
-        return dataTypeCell == DataTypeCellValue.EMPTY && consumptionPathCell == ConsumptionPathCellValue.EMPTY;
+    public DataTypeMappingTableRowType getRowType(final int rowIndex) {
+        return m_rows.get(rowIndex).getRowType();
     }
 
     /**
-     * Checks if rows has duplications or not.
+     * Sets the received configuration that contains the data type mapping rules.
      *
-     * @param rows the rows of the table
-     * @throws InvalidSettingsException if rows has duplicate keys
+     * @param inputDataTypeMappingConfiguration the {@link DataTypeMappingConfiguration} object to set.
      */
-    abstract void validateDuplications(List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException;
+    public void
+        setInputDataTypeMappingConfiguration(final DataTypeMappingConfiguration<X> inputDataTypeMappingConfiguration) {
+        m_inputDataTypeMappingConfiguration = inputDataTypeMappingConfiguration;
+    }
 
     @Override
     public Class<?> getColumnClass(final int columnIndex) {
@@ -440,6 +446,16 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     @Override
     public int getRowCount() {
         return m_rows.size();
+    }
+
+    /**
+     * Gets the tool tip text of the row at the speicified index.
+     *
+     * @param rowIndex the index of the row.
+     * @return a string or {@code null}.
+     */
+    public String getRowToolTipText(final int rowIndex) {
+        return m_rows.get(rowIndex).getToolTipText();
     }
 
     @Override
@@ -500,7 +516,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(final int rowIndex, final int columnIndex) {
-        return columnIndex != m_lastColumnColumnIndex;
+        return columnIndex != m_lastColumnColumnIndex && isRowValid(rowIndex);
     }
 
     /**
@@ -517,6 +533,16 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      */
     public boolean isCustomValueAllowed(final int rowIndex, final int columnIndex) {
         return false;
+    }
+
+    /**
+     * Gets whether the row at the speicified index is valid.
+     *
+     * @param rowIndex the index of the row.
+     * @return {@code true} iff the row is valid.
+     */
+    public boolean isRowValid(final int rowIndex) {
+        return m_rows.get(rowIndex).isValid();
     }
 
     /**
@@ -563,191 +589,6 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
     }
 
     /**
-     * Gets the received data type mapping configuration. (Not to be mutated.)
-     *
-     * @return a {@link DataTypeMappingConfiguration} object
-     */
-    protected DataTypeMappingConfiguration<X> getInputDataTypeMappingConfiguration() {
-        return m_inputDataTypeMappingConfiguration;
-    }
-
-    /**
-     * Appends a new row that is created from a type mapping rule to the end of the tabular data, without firing any
-     * events.
-     *
-     * @param rule the rule whose data to create the row to be appended from.
-     * @param rowType type of the row
-     */
-    void addRow(final DataTypeMappingConfiguration<X>.Rule rule, final DataTypeMappingTableRowType rowType) {
-        m_rows.add(createRow(rowType, Objects.requireNonNull(rule, "rule")));
-    }
-
-    /**
-     * Adds all rows for the rules in a mapping configuration.
-     * <p>
-     * This method is called from {@link #setRowsFrom(DataTypeMappingConfiguration, DataTypeMappingConfiguration)}.
-     * </p>
-     *
-     * @param inputConfiguration the configuration that contains the input data type mapping rules.
-     * @param configuration the configuration that contains the data type mapping rules.
-     * @see #setRowsFrom(DataTypeMappingConfiguration, DataTypeMappingConfiguration)
-     */
-    abstract void addRowsFrom(DataTypeMappingConfiguration<X> inputConfiguration,
-        DataTypeMappingConfiguration<X> configuration);
-
-    /**
-     * Adds a rule to a mapping configuration based on a row's data.
-     *
-     * @param row whose data to turn into a rule.
-     * @param configuration the configuration that is to contain the data type mapping rule.
-     * @throws InvalidSettingsException the values to be added to the rule are not valid.
-     */
-    abstract void addRule(DataTypeMappingTableRowModel row, DataTypeMappingConfiguration<X> configuration)
-        throws InvalidSettingsException;
-
-    /**
-     * Creates a new row to be added to this table.
-     *
-     * @param rowType the {@link DataTypeMappingTableRowType} object
-     * @param rule the rule whose data to create the row from. Optional. If {@code null} an empty row will be created.
-     * @return the created row.
-     */
-    abstract DataTypeMappingTableRowModel createRow(DataTypeMappingTableRowType rowType,
-        DataTypeMappingConfiguration<X>.Rule rule);
-
-    /**
-     * Gets the index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
-     *
-     * @return a column index; {@code -1} if there is no <em>add/delete rows</em> column in this table.
-     */
-    int getLastColumnIndex() {
-        return m_lastColumnColumnIndex;
-    }
-
-    /**
-     * Gets the source table's column names.
-     *
-     * @return the collection of column names. May be {@code null}.
-     */
-    Collection<String> getSourceColumnNames() {
-        return m_sourceColumnNames;
-    }
-
-    /**
-     * Gets the external source table's columns.
-     *
-     * @return the collection of column types. May be {@code null}.
-     */
-    Collection<ExternalDataColumnSpec<X>> getExternalSourceColumnSpecs() {
-        return m_externalSourceColumns;
-    }
-
-    /**
-     * Gets the KNIME source table's columns.
-     *
-     * @return the collection of column types. May be {@code null}.
-     */
-    Collection<DataColumnSpec> getKnimeSourceColumnSpecs() {
-        return m_knimeSourceColumns;
-    }
-
-    /**
-     * Gets the data type mapping service for this model to use.
-     *
-     * @param <S> the type that represents the external source.
-     * @param <D> the type that represents the external destination.
-     * @return a {@link DataTypeMappingService} object.
-     * @throws IllegalStateException if no data type mapping service is available.
-     */
-    @SuppressWarnings("unchecked") // The source and destination types are unspecified.
-    // The type parameters can be used when getting a service to denote the same (not known) type.
-    <S extends Source<X>, D extends Destination<X>> DataTypeMappingService<X, S, D> getMappingService() {
-        final DataTypeMappingService<X, S, D> service = (DataTypeMappingService<X, S, D>)m_mappingServiceSupplier.get();
-        if (service == null) {
-            throw new IllegalStateException("Data type mapping service is not available.");
-        }
-        return service;
-    }
-
-    /**
-     * Resets the row status based on to the input configuration.
-     *
-     * @param row the {@link DataTypeMappingTableRowModel} to reset
-     * @throws InvalidSettingsException if settings are invalid
-     */
-    abstract void resetRowValue(DataTypeMappingTableRowModel row);
-
-    /**
-     * Sets the source table's column names.
-     *
-     * @param sourceColumnNames the collection of column names. May be {@code null}.
-     */
-    void setSourceColumnNames(final Collection<String> sourceColumnNames) {
-        m_sourceColumnNames = sourceColumnNames;
-    }
-
-    /**
-     * Sets the external source table's columns.
-     *
-     * @param externalSourceColumns the collection of columns. May be {@code null}.
-     */
-    void setExternalSourceColumnSpecs(final Collection<ExternalDataColumnSpec<X>> externalSourceColumns) {
-        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
-            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        m_externalSourceColumns = externalSourceColumns;
-    }
-
-    /**
-     * Sets the KNIME source table's columns.
-     *
-     * @param knimeSourceColumns the collection of columns. May be {@code null}.
-     */
-    void setKnimeSourceColumnSpecs(final Collection<DataColumnSpec> knimeSourceColumns) {
-        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
-            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        m_knimeSourceColumns = knimeSourceColumns;
-    }
-
-    /**
-     * Updates the row status based on to the input configuration.
-     *
-     * @param row the {@link DataTypeMappingTableRowModel} whose status to update.
-     */
-    abstract void updateRowStatus(DataTypeMappingTableRowModel row);
-
-    /**
-     * Gets the index of the type mapping column.
-     *
-     * @return a column index; {@code -1} if there is no mapping column in this table.
-     */
-    abstract int getMappingColumnIndex();
-
-    /**
-     * Gets the index of the source type column.
-     *
-     * @return a column index; {@code -1} if there is no source type column in this table.
-     */
-    abstract int getSourceTypeColumnIndex();
-
-    /**
-     * Finds consumption path from row.
-     *
-     * @param row the given row object
-     * @return the consumption paths if any
-     */
-    protected ConsumptionPath findConsumptionPath(final DataTypeMappingTableRowModel row) {
-        final ConsumptionPathCellValue cellValue = (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
-        if (cellValue == ConsumptionPathCellValue.EMPTY) {
-            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " must not be empty.");
-        }
-        final ConsumptionPath consumptionPath = cellValue.getConsumptionPath();
-        if (consumptionPath == null) {
-            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " contains invalid value.");
-        }
-        return consumptionPath;
-    }
-
-    /**
      * Finds consumption path from row.
      *
      * @param row the given row object
@@ -782,6 +623,15 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
         }
         final DataType knimeType = dataTypeValue.getDataType();
         return knimeType;
+    }
+
+    /**
+     * Gets the received data type mapping configuration. (Not to be mutated.)
+     *
+     * @return a {@link DataTypeMappingConfiguration} object
+     */
+    protected DataTypeMappingConfiguration<X> getInputDataTypeMappingConfiguration() {
+        return m_inputDataTypeMappingConfiguration;
     }
 
     /**
@@ -872,6 +722,211 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
                 return values;
             }
         };
+    }
+
+    /**
+     * Appends a new row that is created from a type mapping rule to the end of the tabular data, without firing any
+     * events.
+     *
+     * @param rule the rule whose data to create the row to be appended from.
+     * @param rowType type of the row
+     */
+    void addRow(final DataTypeMappingConfiguration<X>.Rule rule, final DataTypeMappingTableRowType rowType) {
+        m_rows.add(createRow(rowType, Objects.requireNonNull(rule, "rule")));
+    }
+
+    /**
+     * Adds all rows for the rules in a mapping configuration.
+     * <p>
+     * This method is called from {@link #setRowsFrom(DataTypeMappingConfiguration, DataTypeMappingConfiguration)}.
+     * </p>
+     *
+     * @param inputConfiguration the configuration that contains the input data type mapping rules.
+     * @param configuration the configuration that contains the data type mapping rules.
+     * @see #setRowsFrom(DataTypeMappingConfiguration, DataTypeMappingConfiguration)
+     */
+    abstract void addRowsFrom(DataTypeMappingConfiguration<X> inputConfiguration,
+        DataTypeMappingConfiguration<X> configuration);
+
+    /**
+     * Adds a rule to a mapping configuration based on a row's data.
+     *
+     * @param row whose data to turn into a rule.
+     * @param configuration the configuration that is to contain the data type mapping rule.
+     * @throws InvalidSettingsException the values to be added to the rule are not valid.
+     */
+    abstract void addRule(DataTypeMappingTableRowModel row, DataTypeMappingConfiguration<X> configuration)
+        throws InvalidSettingsException;
+
+    /**
+     * Creates a new row to be added to this table.
+     *
+     * @param rowType the {@link DataTypeMappingTableRowType} object
+     * @param rule the rule whose data to create the row from. Optional. If {@code null} an empty row will be created.
+     * @return the created row.
+     */
+    abstract DataTypeMappingTableRowModel createRow(DataTypeMappingTableRowType rowType,
+        DataTypeMappingConfiguration<X>.Rule rule);
+
+    /**
+     * Gets the index of the column that contains the <em>add row</em> header and <em>delete row</em> cells.
+     *
+     * @return a column index; {@code -1} if there is no <em>add/delete rows</em> column in this table.
+     */
+    int getLastColumnIndex() {
+        return m_lastColumnColumnIndex;
+    }
+
+    /**
+     * Gets the source table's column names.
+     *
+     * @return the collection of column names. May be {@code null}.
+     */
+    Collection<String> getSourceColumnNames() {
+        return m_sourceColumnNames;
+    }
+
+    /**
+     * Gets the external source table's columns.
+     *
+     * @return the collection of column types. May be {@code null}.
+     */
+    Collection<ExternalDataColumnSpec<X>> getExternalSourceColumnSpecs() {
+        return m_externalSourceColumns;
+    }
+
+    /**
+     * Gets the KNIME source table's columns.
+     *
+     * @return the collection of column types. May be {@code null}.
+     */
+    Collection<DataColumnSpec> getKnimeSourceColumnSpecs() {
+        return m_knimeSourceColumns;
+    }
+
+    /**
+     * Gets the index of the type mapping column.
+     *
+     * @return a column index; {@code -1} if there is no mapping column in this table.
+     */
+    abstract int getMappingColumnIndex();
+
+    /**
+     * Gets the data type mapping service for this model to use.
+     *
+     * @param <S> the type that represents the external source.
+     * @param <D> the type that represents the external destination.
+     * @return a {@link DataTypeMappingService} object.
+     * @throws IllegalStateException if no data type mapping service is available.
+     */
+    @SuppressWarnings("unchecked") // The source and destination types are unspecified.
+    // The type parameters can be used when getting a service to denote the same (not known) type.
+    <S extends Source<X>, D extends Destination<X>> DataTypeMappingService<X, S, D> getMappingService() {
+        final DataTypeMappingService<X, S, D> service = (DataTypeMappingService<X, S, D>)m_mappingServiceSupplier.get();
+        if (service == null) {
+            throw new IllegalStateException("Data type mapping service is not available.");
+        }
+        return service;
+    }
+
+    /**
+     * Gets the index of the source type column.
+     *
+     * @return a column index; {@code -1} if there is no source type column in this table.
+     */
+    abstract int getSourceTypeColumnIndex();
+
+    /**
+     * Checks if the row is empty or not.
+     *
+     * @param row the given {@link DataTypeMappingTableRowModel} to check
+     * @return if the row is empty or not
+     */
+    boolean isRowEmpty(final DataTypeMappingTableRowModel row) {
+        if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            final String externalType = (String)row.getValueAt(getSourceTypeColumnIndex());
+            final ProductionPathCellValue productionPathCell =
+                (ProductionPathCellValue)row.getValueAt(getMappingColumnIndex());
+
+            return (externalType == null || externalType.isEmpty())
+                && productionPathCell == ProductionPathCellValue.EMPTY;
+        }
+        final DataTypeCellValue dataTypeCell = (DataTypeCellValue)row.getValueAt(getSourceTypeColumnIndex());
+        final ConsumptionPathCellValue consumptionPathCell =
+            (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
+        return dataTypeCell == DataTypeCellValue.EMPTY && consumptionPathCell == ConsumptionPathCellValue.EMPTY;
+    }
+
+    /**
+     * Resets the row status based on to the input configuration.
+     *
+     * @param row the {@link DataTypeMappingTableRowModel} to reset
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    abstract void resetRowValue(DataTypeMappingTableRowModel row);
+
+    /**
+     * Sets the source table's column names.
+     *
+     * @param sourceColumnNames the collection of column names. May be {@code null}.
+     */
+    void setSourceColumnNames(final Collection<String> sourceColumnNames) {
+        m_sourceColumnNames = sourceColumnNames;
+    }
+
+    /**
+     * Sets the external source table's columns.
+     *
+     * @param externalSourceColumns the collection of columns. May be {@code null}.
+     */
+    void setExternalSourceColumnSpecs(final Collection<ExternalDataColumnSpec<X>> externalSourceColumns) {
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
+            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        m_externalSourceColumns = externalSourceColumns;
+    }
+
+    /**
+     * Sets the KNIME source table's columns.
+     *
+     * @param knimeSourceColumns the collection of columns. May be {@code null}.
+     */
+    void setKnimeSourceColumnSpecs(final Collection<DataColumnSpec> knimeSourceColumns) {
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingDirection(),
+            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        m_knimeSourceColumns = knimeSourceColumns;
+    }
+
+    /**
+     * Updates the row status based on to the input configuration.
+     *
+     * @param row the {@link DataTypeMappingTableRowModel} whose status to update.
+     */
+    abstract void updateRowStatus(DataTypeMappingTableRowModel row);
+
+    /**
+     * Checks if rows has duplications or not.
+     *
+     * @param rows the rows of the table
+     * @throws InvalidSettingsException if rows has duplicate keys
+     */
+    abstract void validateDuplications(List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException;
+
+    /**
+     * Finds consumption path from row.
+     *
+     * @param row the given row object
+     * @return the consumption paths if any
+     */
+    protected ConsumptionPath findConsumptionPath(final DataTypeMappingTableRowModel row) {
+        final ConsumptionPathCellValue cellValue = (ConsumptionPathCellValue)row.getValueAt(getMappingColumnIndex());
+        if (cellValue == ConsumptionPathCellValue.EMPTY) {
+            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " must not be empty.");
+        }
+        final ConsumptionPath consumptionPath = cellValue.getConsumptionPath();
+        if (consumptionPath == null) {
+            throw new IllegalStateException(getColumnName(getMappingColumnIndex()) + " contains invalid value.");
+        }
+        return consumptionPath;
     }
 
 }

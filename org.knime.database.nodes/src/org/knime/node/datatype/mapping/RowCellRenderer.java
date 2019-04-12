@@ -45,11 +45,17 @@
 
 package org.knime.node.datatype.mapping;
 
+import static java.awt.Font.BOLD;
+import static java.awt.Font.PLAIN;
+
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 import java.sql.SQLType;
 
+import javax.swing.BorderFactory;
 import javax.swing.JTable;
+import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
 
 /**
@@ -61,23 +67,34 @@ public class RowCellRenderer extends DefaultTableCellRenderer {
 
     private static final long serialVersionUID = -6874327705350164397L;
 
+    private static final Border BORDER_INVALID = BorderFactory.createLineBorder(Color.RED);
+
+    private boolean m_originalBorderStored = false;
+
+    private Border m_originalBorder;
+
     @Override
-    public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean isSelected,
+    public Component getTableCellRendererComponent(final JTable table, final Object value, final boolean selected,
         final boolean hasFocus, final int row, final int column) {
 
         @SuppressWarnings("unchecked")
         final DataTypeMappingTableModel<SQLType> model = (DataTypeMappingTableModel<SQLType>)table.getModel();
         final Component component =
-            super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            super.getTableCellRendererComponent(table, value, selected, hasFocus, row, column);
 
         final DataTypeMappingTableRowType rowType = model.getRowType(row);
         final Font font = component.getFont();
-        if (DataTypeMappingTableRowType.CHANGED == rowType || DataTypeMappingTableRowType.NEW == rowType) {
-            component.setFont(new Font(font.getName(), Font.BOLD, font.getSize()));
-        } else {
-            component.setFont(new Font(font.getName(), Font.PLAIN, font.getSize()));
+        final int style =
+            DataTypeMappingTableRowType.CHANGED == rowType || DataTypeMappingTableRowType.NEW == rowType ? BOLD : PLAIN;
+        if (font.getStyle() != style) {
+            component.setFont(font.deriveFont(style));
         }
-
+        if (!m_originalBorderStored) {
+            m_originalBorder = getBorder();
+            m_originalBorderStored = true;
+        }
+        setBorder(model.isRowValid(row) ? m_originalBorder : BORDER_INVALID);
+        setToolTipText(model.getRowToolTipText(row));
         return component;
 
     }

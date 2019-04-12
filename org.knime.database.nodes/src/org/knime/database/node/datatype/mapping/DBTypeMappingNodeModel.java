@@ -101,6 +101,10 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
             .with(m_config.getDataTypeMappingConfiguration(mappingService));
 
+        if (!outputConfiguration.isValid()) {
+            throw new InvalidSettingsException("The data type mapping configuration is not valid.");
+        }
+
         final DBDataObject newDBDataObject = applyMappingToInputData(dbPortSpec, outputConfiguration);
 
         return new PortObjectSpec[]{

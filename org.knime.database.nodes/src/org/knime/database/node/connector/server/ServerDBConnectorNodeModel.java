@@ -97,8 +97,8 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        //call first to initialize the input/output type mapping even if an exception occurs
-        initializeTypeMappingIfNecessary();
+        // Call first to initialize the input/output type mappings even if an exception is thrown later.
+        initializeTypeMapping();
         final int port = getSettings().getPort();
         if (getSettings().getDriver() == null) {
             getSettings().logEmptyDriverMessage();

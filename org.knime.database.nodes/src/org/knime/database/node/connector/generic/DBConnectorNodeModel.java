@@ -92,8 +92,8 @@ class DBConnectorNodeModel extends AbstractDBConnectorNodeModel<DBConnectorSetti
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        //call first to initialize the input/output type mapping even if an exception occurs
-        initializeTypeMappingIfNecessary();
+        // Call first to initialize the input/output type mappings even if an exception is thrown later.
+        initializeTypeMapping();
         if (StringUtils.isBlank(getSettings().getDBType())) {
             throw new InvalidSettingsException(DATABASE_TYPE_IS_NOT_SELETCED);
         }

@@ -1,0 +1,36 @@
+#!groovy
+def BN = BRANCH_NAME == "master" || BRANCH_NAME.startsWith("releases/") ? BRANCH_NAME : "master"
+  
+library "knime-pipeline@$BN"
+
+def IMAGE = 'knime/mysql8'
+
+properties([
+  buildDiscarder(logRotator(numToKeepStr: '5'))
+])
+
+node('docker') {
+    stage('Clean Workspace') {
+      cleanWs()
+    }
+
+    stage('Checkout Sources') {
+        checkout scm
+    }
+
+    stage('Build Image') {
+        dir(knimetools.jenkinsfileDir()) {
+            dockerTools.build(IMAGE)
+        }
+    }
+
+    stage('Push Image') {
+        dockerTools.push(IMAGE, 'latest')
+    }
+
+    stage('Remove Local Image') {
+        sh "docker rmi -f ${IMAGE}"
+    }
+}
+
+/* vim: set ts=4: */

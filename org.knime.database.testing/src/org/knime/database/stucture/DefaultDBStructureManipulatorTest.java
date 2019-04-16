@@ -45,8 +45,6 @@
 
 package org.knime.database.stucture;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -150,21 +148,6 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
         verify(m_executionMonitor).checkCanceled();
     }
 
-    @Test(expected = SQLException.class)
-    public void shouldRollback_whenDropTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
-        // given
-        when(m_dmlDialect.getTableExistsStatement(any(DefaultDBTable.class))).thenReturn(m_query);
-        when(m_ddlDialect.getDropTableStatement(any(DefaultDBTable.class), anyBoolean())).thenReturn(m_command);
-        when(m_connection.createStatement()).thenReturn(m_statement);
-        doThrow(SQLException.class).when(m_connection).commit();
-
-        // when
-        m_structureManipulator.dropTable(m_executionMonitor, m_parameters);
-
-        // then
-        verify(m_connection).rollback();
-    }
-
     @Test(expected = CanceledExecutionException.class)
     public void shouldThrowException_whenCreateTableAndExecutionCanceled()
         throws CanceledExecutionException, SQLException {
@@ -177,19 +160,4 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
         // then
         verify(m_executionMonitor).checkCanceled();
     }
-
-    @Test(expected = SQLException.class)
-    public void shouldRollback_whenCreateTableAndSqlExceptionThrown() throws CanceledExecutionException, SQLException {
-        // given
-        when(m_connection.createStatement()).thenReturn(m_statement);
-        when(m_ddlDialect.getCreateTableStatement(m_createTableParameters)).thenReturn(m_command);
-        doThrow(SQLException.class).when(m_connection).commit();
-
-        // when
-        m_structureManipulator.createTable(m_executionMonitor, m_createTableParameters);
-
-        // then
-        verify(m_connection).rollback();
-    }
-
 }

@@ -65,8 +65,6 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
-import org.knime.database.util.closeable.AutoRollback;
-import org.knime.database.util.closeable.AutoSetAutoCommit;
 
 /**
  * Default {@link DBStructureManipulator} implementation.
@@ -103,12 +101,9 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
-                Statement statement = connection.createStatement();
-                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                AutoRollback autoRollback = new AutoRollback(connection)) {
+                Statement statement = connection.createStatement()) {
             final SQLCommand dropTableCommand =
                 m_dialect.dataDefinition().getDropTableStatement(parameters.getTable(), parameters.isCascade());
-
             if (parameters.isFailIfNotExists() || isTableExists(connection, parameters.getTable())) {
                 statement.execute(dropTableCommand.getSQL());
                 executionMonitor
@@ -117,8 +112,6 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 executionMonitor
                     .setMessage(String.format("Table %s does not exist in database.", parameters.getTable()));
             }
-
-            autoRollback.commit();
         }
     }
 
@@ -126,21 +119,16 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTable(final ExecutionMonitor executionMonitor, final CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
-                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                AutoRollback autoRollback = new AutoRollback(connection)) {
-
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor)) {
             if (parameters.isIfNotExists()
                 && m_attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS).isEmpty()
                 && isTableExists(connection, parameters.getTableName())) {
                 return;
             }
-
             final SQLCommand command = m_dialect.dataDefinition().getCreateTableStatement(parameters);
             try (Statement statement = connection.createStatement()) {
                 statement.execute(command.getSQL());
             }
-            autoRollback.commit();
         }
     }
 
@@ -159,7 +147,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         final SQLQuery ifExistsQuery = m_dialect.dataManipulation().getTableExistsStatement(table);
         final String query = ifExistsQuery.getQuery();
         logger.debug("Execute query: " + query);
-        try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(query)) {
+        try (Statement statement = connection.createStatement();
+                ResultSet rs = statement.executeQuery(query)) {
             logger.debug("Table " + tableName + " exists");
             return true;
         } catch (SQLException ex) {
@@ -174,15 +163,11 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         final SQLQuery sql) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
-                Statement statement = connection.createStatement();
-                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                AutoRollback autoRollback = new AutoRollback(connection)) {
+                Statement statement = connection.createStatement()) {
             final SQLCommand[] commands = m_dialect.dataDefinition().getCreateTableAsSelectStatement(table, sql);
             for (SQLCommand command : commands) {
                 statement.execute(command.getSQL());
             }
-
-            autoRollback.commit();
         }
     }
 
@@ -191,15 +176,11 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
-                Statement statement = connection.createStatement();
-                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                AutoRollback autoRollback = new AutoRollback(connection)) {
-
+                Statement statement = connection.createStatement()) {
             for (SQLCommand stmt : statements) {
                 executionMonitor.checkCanceled();
-                statement.executeUpdate(stmt.getSQL());
+                statement.execute(stmt.getSQL());
             }
-            autoRollback.commit();
         }
     }
 
@@ -207,17 +188,13 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void renameTable(final ExecutionMonitor executionMonitor, final DefaultDBTable sourceTable,
         final DefaultDBTable targetTable) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
-                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                AutoRollback autoRollback = new AutoRollback(connection)) {
-
+        try (Connection connection = m_connectionProvider.getConnection(executionMonitor)) {
             final SQLCommand command = m_dialect.dataManipulation().createRenameCommand(sourceTable.getSchemaName(),
                 sourceTable.getName(), targetTable.getName());
             try (Statement statement = connection.createStatement()) {
                 LOGGER.debug("Executing SQL statement \"" + command.getSQL() + "\"");
                 statement.execute(command.getSQL());
             }
-            autoRollback.commit();
         }
     }
 }

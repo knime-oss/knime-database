@@ -85,6 +85,8 @@ public class AutoCompletionResolver {
 
     private AutoCompletable m_metadataAutoCompletable;
 
+    private AutoCompletion m_currentlyInstalledAutoCompletion;
+
     private DBSession m_session;
 
     /**
@@ -103,10 +105,14 @@ public class AutoCompletionResolver {
      * Installs the {@code AutoCompletion} object into SQL text editor.
      */
     public void installAutoCompletionIntoEditor() {
-        final AutoCompletion autoCompletion = new AutoCompletion(m_completionProvider);
-        autoCompletion.setListCellRenderer(new CompletionCellRenderer());
-        autoCompletion.setParameterAssistanceEnabled(true);
-        autoCompletion.install(m_textEditor);
+        if (m_currentlyInstalledAutoCompletion != null) {
+            m_currentlyInstalledAutoCompletion.uninstall();
+        }
+
+        m_currentlyInstalledAutoCompletion = new AutoCompletion(m_completionProvider);
+        m_currentlyInstalledAutoCompletion.setListCellRenderer(new CompletionCellRenderer());
+        m_currentlyInstalledAutoCompletion.setParameterAssistanceEnabled(true);
+        m_currentlyInstalledAutoCompletion.install(m_textEditor);
     }
 
     /**

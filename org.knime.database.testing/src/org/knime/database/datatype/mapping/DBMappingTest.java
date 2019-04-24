@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.datatype.mapper;
+package org.knime.database.datatype.mapping;
 
 import static org.junit.Assert.assertEquals;
 
@@ -80,11 +80,6 @@ import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
-import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
-import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBParameter;
-import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DBTestHelper;

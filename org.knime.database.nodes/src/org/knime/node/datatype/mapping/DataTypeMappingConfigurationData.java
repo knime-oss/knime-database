@@ -46,6 +46,7 @@
 package org.knime.node.datatype.mapping;
 
 import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -139,8 +140,14 @@ public final class DataTypeMappingConfigurationData {
         String columnName = null;
         try {
             columnName = ruleSettings.getString(SETTINGS_KEY_NAME);
+            if (isBlank(columnName)) {
+                columnName = null;
+                final String message = "The column name is blank.";
+                errorMessages.add(message);
+                LOGGER.warn(message);
+            }
         } catch (final InvalidSettingsException exception) {
-            final String message = "Column name is missing.";
+            final String message = "The column name is missing.";
             errorMessages.add(message);
             LOGGER.warn(message, exception);
         }
@@ -194,10 +201,12 @@ public final class DataTypeMappingConfigurationData {
             try {
                 intermediateType = Class.forName(intermediateTypeClassName, false,
                     DataTypeMappingConfigurationData.class.getClassLoader());
-            } catch (final ClassNotFoundException exception) {
+            } catch (final Throwable throwable) {
                 errorMessages.add("The intermediate type could not be resolved.");
-                LOGGER.warn("The intermediate type could not be resolved: \"" + intermediateTypeClassName + '"',
-                    exception);
+                LOGGER.warn(
+                    "The intermediate type could not be resolved: "
+                        + (intermediateTypeClassName == null ? null : '"' + intermediateTypeClassName + '"'),
+                    throwable);
             }
         } catch (final InvalidSettingsException exception) {
             final String message = "The intermediate type is missing.";
@@ -251,9 +260,9 @@ public final class DataTypeMappingConfigurationData {
                     final ConfigRO ruleSettings = nameRuleSettings.getConfig(key);
                     final String columnName = loadColumnName(ruleSettings, errorMessages);
                     final boolean regex = loadRegex(ruleSettings, errorMessages);
-                    final DataType knimeType = loadKnimeType(ruleSettings, errorMessages);
                     final ConsumptionPath consumptionPath =
                         loadConsumptionPath(ruleSettings, consumerRegistry, errorMessages);
+                    final DataType knimeType = loadKnimeType(ruleSettings, errorMessages);
                     if (errorMessages.isEmpty()) {
                         configuration.addRule(columnName, regex, knimeType, consumptionPath);
                     } else {
@@ -327,9 +336,9 @@ public final class DataTypeMappingConfigurationData {
                 for (final String key : typeRuleSettings) {
                     errorMessages.clear();
                     final ConfigRO ruleSettings = typeRuleSettings.getConfig(key);
-                    final DataType knimeType = loadKnimeType(ruleSettings, errorMessages);
                     final ConsumptionPath consumptionPath =
                         loadConsumptionPath(ruleSettings, consumerRegistry, errorMessages);
+                    final DataType knimeType = loadKnimeType(ruleSettings, errorMessages);
                     if (errorMessages.isEmpty()) {
                         configuration.addRule(knimeType, consumptionPath);
                     } else {

@@ -19,6 +19,9 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/](?:TestConstants)\.java$"/>
 
+    <!-- Suppress parameter number validation for Test classes -->
+    <suppress checks="ParameterNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/].+Test\.java$"/>
+
     <!-- database project -->
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]groupby[\\/].+\.java$"/>
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]database[\\/]dialect[\\/]pivot[\\/].+\.java$"/>

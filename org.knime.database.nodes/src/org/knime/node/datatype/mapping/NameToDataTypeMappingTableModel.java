@@ -46,6 +46,7 @@
 package org.knime.node.datatype.mapping;
 
 import static java.util.Collections.emptySet;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -62,7 +63,6 @@ import java.util.stream.Collectors;
 
 import javax.swing.table.TableModel;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.map.ConsumptionPath;
@@ -349,10 +349,10 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
         }
     }
 
-    private DataType getKnimeSourceType(final String columnName, final Boolean isRegex) {
+    private DataType getKnimeSourceType(final String columnName, final boolean isRegex) {
         final Collection<DataColumnSpec> sourceColumns = getKnimeSourceColumnSpecs();
 
-        if (sourceColumns == null || sourceColumns.isEmpty()) {
+        if (columnName == null || sourceColumns == null || sourceColumns.isEmpty()) {
             return null;
         }
 
@@ -386,11 +386,11 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
         return compatibleKNIMETypes;
     }
 
-    private String getExternalSourceType(final String columnName, final Boolean isRegex) {
+    private String getExternalSourceType(final String columnName, final boolean isRegex) {
 
         final Collection<ExternalDataColumnSpec<X>> sourceColumns = getExternalSourceColumnSpecs();
 
-        if (sourceColumns == null || sourceColumns.isEmpty()) {
+        if (columnName == null || sourceColumns == null || sourceColumns.isEmpty()) {
             return "";
         }
 
@@ -442,13 +442,18 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     @Override
                     void setValue(final Object value,
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
-                        final boolean valueChanging = !Objects.equals(getValue(), value);
-                        super.setValue(value, row);
-
-                        final Object regex = row.getValueAt(COLUMN_INDEX_REGEX);
-                        if (valueChanging && regex != null) {
-                            row.setValueAt(getExternalSourceType((String)value, (Boolean)regex),
-                                COLUMN_INDEX_SOURCE_TYPE);
+                        if (!Objects.equals(getValue(), value)) {
+                            super.setValue(value, row);
+                            final Object regex = row.getValueAt(COLUMN_INDEX_REGEX);
+                            if (regex != null) {
+                                final String sourceType = getExternalSourceType((String)value, (boolean)regex);
+                                if (!isBlank(sourceType)) {
+                                    final String currentSourceType = (String)row.getValueAt(COLUMN_INDEX_SOURCE_TYPE);
+                                    if (isBlank(currentSourceType) || !Objects.equals(sourceType, currentSourceType)) {
+                                        row.setValueAt(sourceType, COLUMN_INDEX_SOURCE_TYPE);
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -458,13 +463,16 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     @Override
                     void setValue(final Object value,
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
-                        final boolean valueChanging = !Objects.equals(getValue(), value);
-                        super.setValue(value, row);
-
-                        final Object columnName = row.getValueAt(COLUMN_INDEX_COLUMN_NAME);
-                        if (valueChanging && columnName != null) {
-                            row.setValueAt(getExternalSourceType((String)columnName, (Boolean)value),
-                                COLUMN_INDEX_SOURCE_TYPE);
+                        if (!Objects.equals(getValue(), value)) {
+                            super.setValue(value, row);
+                            final String sourceType =
+                                getExternalSourceType((String)row.getValueAt(COLUMN_INDEX_COLUMN_NAME), (boolean)value);
+                            if (!isBlank(sourceType)) {
+                                final String currentSourceType = (String)row.getValueAt(COLUMN_INDEX_SOURCE_TYPE);
+                                if (isBlank(currentSourceType) || !Objects.equals(sourceType, currentSourceType)) {
+                                    row.setValueAt(sourceType, COLUMN_INDEX_SOURCE_TYPE);
+                                }
+                            }
                         }
                     }
                 }, getExternalSourceTypeColumnCell(mappingService), getTypeMappingProductionPathCell());
@@ -556,14 +564,19 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     @Override
                     void setValue(final Object value,
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
-                        final boolean valueChanging = !Objects.equals(getValue(), value);
-                        super.setValue(value, row);
-
-                        final Object regex = row.getValueAt(COLUMN_INDEX_REGEX);
-                        if (valueChanging && regex != null) {
-                            final DataType dataType = getKnimeSourceType((String)value, (Boolean)regex);
-                            row.setValueAt(dataType == null ? DataTypeCellValue.EMPTY : new DataTypeCellValue(dataType),
-                                COLUMN_INDEX_SOURCE_TYPE);
+                        if (!Objects.equals(getValue(), value)) {
+                            super.setValue(value, row);
+                            final Object regex = row.getValueAt(COLUMN_INDEX_REGEX);
+                            if (regex != null) {
+                                final DataType dataType = getKnimeSourceType((String)value, (boolean)regex);
+                                if (dataType != null) {
+                                    final DataTypeCellValue sourceTypeValue =
+                                        (DataTypeCellValue)row.getValueAt(COLUMN_INDEX_SOURCE_TYPE);
+                                    if (sourceTypeValue == null || !dataType.equals(sourceTypeValue.getDataType())) {
+                                        row.setValueAt(new DataTypeCellValue(dataType), COLUMN_INDEX_SOURCE_TYPE);
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -573,14 +586,17 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                     @Override
                     void setValue(final Object value,
                         @SuppressWarnings("hiding") final DataTypeMappingTableRowModel row) {
-                        final boolean valueChanging = !Objects.equals(getValue(), value);
-                        super.setValue(value, row);
-
-                        final Object columnName = row.getValueAt(COLUMN_INDEX_COLUMN_NAME);
-                        if (valueChanging && columnName != null) {
-                            final DataType dataType = getKnimeSourceType((String)columnName, (Boolean)value);
-                            row.setValueAt(dataType == null ? DataTypeCellValue.EMPTY : new DataTypeCellValue(dataType),
-                                COLUMN_INDEX_SOURCE_TYPE);
+                        if (!Objects.equals(getValue(), value)) {
+                            super.setValue(value, row);
+                            final DataType dataType =
+                                getKnimeSourceType((String)row.getValueAt(COLUMN_INDEX_COLUMN_NAME), (boolean)value);
+                            if (dataType != null) {
+                                final DataTypeCellValue sourceTypeValue =
+                                    (DataTypeCellValue)row.getValueAt(COLUMN_INDEX_SOURCE_TYPE);
+                                if (sourceTypeValue == null || !dataType.equals(sourceTypeValue.getDataType())) {
+                                    row.setValueAt(new DataTypeCellValue(dataType), COLUMN_INDEX_SOURCE_TYPE);
+                                }
+                            }
                         }
                     }
 
@@ -655,7 +671,7 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
 
     private String findColumnName(final DataTypeMappingTableRowModel row) {
         final String columnName = (String)row.getValueAt(COLUMN_INDEX_COLUMN_NAME);
-        if (StringUtils.isBlank(columnName)) {
+        if (isBlank(columnName)) {
             throw new IllegalStateException(getColumnName(COLUMN_INDEX_COLUMN_NAME) + " must not be empty.");
         }
         return columnName;

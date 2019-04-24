@@ -253,6 +253,7 @@ public class DriverEditorDialog extends TrayDialog {
     @Override
     protected Control createContents(final Composite parent) {
         final Control ctl = super.createContents(parent);
+        ctl.requestLayout();
         return ctl;
     }
 

@@ -6,31 +6,32 @@ library "knime-pipeline@$BN"
 def IMAGE = 'knime/postgres'
 
 properties([
-  buildDiscarder(logRotator(numToKeepStr: '5'))
+	buildDiscarder(logRotator(numToKeepStr: '5')),
+	disableConcurrentBuilds()
 ])
 
 node('docker') {
-    stage('Clean Workspace') {
-      cleanWs()
-    }
+	stage('Clean Workspace') {
+		cleanWs()
+	}
 
-    stage('Checkout Sources') {
-        checkout scm
-    }
+	stage('Checkout Sources') {
+		checkout scm
+	}
 
-    stage('Build Image') {
-        dir(knimetools.jenkinsfileDir()) {
-            dockerTools.build(IMAGE)
-        }
-    }
+	stage('Build Image') {
+		dir(knimetools.jenkinsfileDir()) {
+			dockerTools.build(IMAGE)
+		}
+	}
 
-    stage('Push Image') {
-        dockerTools.push(IMAGE, 'latest')
-    }
+	stage('Push Image') {
+		dockerTools.push(IMAGE, 'latest')
+	}
 
-    stage('Remove Local Image') {
-        sh "docker rmi -f ${IMAGE}"
-    }
+	stage('Remove Local Image') {
+		sh "docker rmi -f ${IMAGE}"
+	}
 }
 
 /* vim: set ts=4: */

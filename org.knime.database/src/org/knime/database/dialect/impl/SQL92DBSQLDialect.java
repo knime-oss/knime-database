@@ -387,6 +387,12 @@ public class SQL92DBSQLDialect
     }
 
     @Override
+    public String getUnqualifiedColumnName(final String columnName) {
+        Objects.requireNonNull(columnName, "columnName");
+        return columnName;
+    }
+
+    @Override
     public String columnAs(final DBTable table, final String column, final String expression) {
         return createFullName(table) + "." + delimit(column) + " AS " + delimit(expression);
 

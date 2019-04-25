@@ -57,6 +57,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.database.DBTableSpec;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
@@ -81,7 +82,8 @@ public final class DBMetaDataHelper {
      * @param paths the production paths to be taken to write the external data into KNIME data cells.
      * @return a {@link DataTableSpec} object.
      */
-    public static DataTableSpec createKNIMETableSpec(final DBTableSpec dbTableSpec, final ProductionPath[] paths) {
+    public static DataTableSpec createKNIMETableSpec(final DBTableSpec dbTableSpec,
+        final ProductionPath[] paths) {
         final DBColumn[] dbCols = dbTableSpec.getColumns();
         DataTableSpec spec = null;
         for (int i = 0; i < dbCols.length; i++) {
@@ -115,16 +117,18 @@ public final class DBMetaDataHelper {
     /**
      * Creates an array of database columns from the provided metadata.
      *
+     * @param dialect the {@link DBSQLDialect} used to get the unqualified column name
      * @param metaData the {@link ResultSetMetaData} object
      * @return array of {@link DBColumn}
      * @throws SQLException if metadata is not available
      */
-    public static DBColumn[] createDBTableSpec(final ResultSetMetaData metaData) throws SQLException {
+    public static DBColumn[] createDBTableSpec(final DBSQLDialect dialect, final ResultSetMetaData metaData)
+            throws SQLException {
         final int length = metaData.getColumnCount();
         final DBColumn[] cols = new DBColumn[length];
         for (int i = 0; i < length; i++) {
             final int dbColIdx = i + 1;
-            final String columnName = metaData.getColumnLabel(dbColIdx);
+            final String columnName = dialect.getUnqualifiedColumnName(metaData.getColumnLabel(dbColIdx));
             final String typeName = metaData.getColumnTypeName(dbColIdx);
 
             final SQLType columnType;

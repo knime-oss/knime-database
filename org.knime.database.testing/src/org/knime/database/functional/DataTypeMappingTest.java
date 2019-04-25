@@ -1028,7 +1028,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             return new ArrayList<>(values.values());
         };
 
-        final Map<String, SQLType> columnTypeMap = getValidator().getColumnTypeMappingFor(query.toString());
+        final Map<String, SQLType> columnTypeMap = getValidator().getColumnTypeMappingFor(dialect, query.toString());
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 

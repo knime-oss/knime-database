@@ -102,10 +102,10 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         Mockito.when(m_dbConnectionManager.getConnection(EXECUTION_MONITOR)).thenReturn(getDatabase().connect());
 
-        Mockito.when(m_dbConnectionManager.getConnection(EXECUTION_MONITOR)).thenReturn(getDatabase().connect());
-
         Mockito.when(m_session.getAgent(DBReader.class))
             .thenReturn(new DefaultDBReader(m_dbConnectionManager, m_dialect));
+
+        Mockito.when(m_dialect.getUnqualifiedColumnName("USERNAME")).thenReturn("USERNAME");
 
         final DBReader dbReader = m_session.getAgent(DBReader.class);
         final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
@@ -113,6 +113,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         final ReaderFunction<List<String>> function = dbRowOutput -> {
             final List<String> dataRowList = new ArrayList<>();
 
+            //test that multiple calls to hasNext() have no effect
             dbRowOutput.hasNext();
             dbRowOutput.hasNext();
 
@@ -121,6 +122,7 @@ public class DBReaderDBTest extends AbstractDBTest {
                 dataRowList.add(dataRow.getCell(0).toString());
             }
 
+            //test that a call to hasNext() after reading all rows has no effect
             dbRowOutput.hasNext();
             return dataRowList;
         };

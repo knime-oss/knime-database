@@ -96,10 +96,10 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     private DBMetadata m_metadata;
 
-    private static Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
+    private Pair<DBColumn[], DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
         final DataTypeMappingConfiguration<SQLType> externalToKnime) throws InvalidSettingsException, SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
-        final DBColumn[] dbCols = DBMetaDataHelper.createDBTableSpec(metaData);
+        final DBColumn[] dbCols = DBMetaDataHelper.createDBTableSpec(m_dialect, metaData);
         final DBTableSpec tableSpec = new DefaultDBTableSpec(dbCols);
         final DataTableSpec spec = DBMetaDataHelper.createKNIMETableSpec(tableSpec,
             externalToKnime.getProductionPathsFor(tableSpec.toExternalDataTableSpec()));

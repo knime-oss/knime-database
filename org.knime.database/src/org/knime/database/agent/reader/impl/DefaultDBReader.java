@@ -212,7 +212,7 @@ public class DefaultDBReader implements DBReader {
         exec.checkCanceled();
 
         final ResultSetMetaData resultSetMetaData = rs.getMetaData();
-        final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(resultSetMetaData);
+        final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(m_dialect, resultSetMetaData);
         final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
         final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
         final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
@@ -242,7 +242,7 @@ public class DefaultDBReader implements DBReader {
             }
             try (ResultSet rs = statement.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
-                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(metaData);
+                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(m_dialect, metaData);
                 final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColumns);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
                 final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);

@@ -72,6 +72,7 @@ import java.util.stream.Stream;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.extension.h2.H2DriverLocator;
 import org.knime.database.model.DBColumn;
 import org.knime.database.testing.framework.DBValidator;
@@ -319,11 +320,12 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     @Override
-    public Map<String, SQLType> getColumnTypeMappingFor(final String query) throws SQLException {
+    public Map<String, SQLType> getColumnTypeMappingFor(final DBSQLDialect dialect, final String query)
+            throws SQLException {
         Objects.requireNonNull(query, "query");
 
         return executeQuery(forMetadataOnly(query), rs -> {
-            final DBColumn[] columns = DBMetaDataHelper.createDBTableSpec(rs.getMetaData());
+            final DBColumn[] columns = DBMetaDataHelper.createDBTableSpec(dialect, rs.getMetaData());
 
             return Stream.of(columns)
                 .collect(Collectors.toMap(column -> column.getName().toLowerCase(), DBColumn::getColumnType));

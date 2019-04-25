@@ -355,6 +355,16 @@ public interface DBSQLDialect {
     String delimit(String identifier);
 
     /**
+     * Returns the unqualified column name e.g. the column name without any quotes or qualifiers
+     * such as table name or database name.
+     *
+     * @param columnName the column name where all qualifications such as table name or quotes should be removed
+     * @return the unqualified column name
+     * @throws NullPointerException if {@code columnName} is {@code null}.
+     */
+    String getUnqualifiedColumnName(String columnName);
+
+    /**
      * Creates an expression with delimited column name with expression.
      *
      * @param table the {@link DBTable} object that contains the table name

@@ -366,7 +366,8 @@ public final class DBDriverRegistry {
             final URL[] urls = createURLs(locator.getDriverPaths(), configuration);
             if (urls == null || urls.length == 0) {
                 LOGGER.debug("No valid file urls found for extension driver (" + locator.getDriverId() + ") \""
-                    + locator.getDriverName() + "\".");
+                    + locator.getDriverName() + "\". Loading driver with class loader of bundle "
+                        + bundle.getSymbolicName() + ".");
             }
             classLoader = URLClassLoader.newInstance(urls, bundle.adapt(BundleWiring.class).getClassLoader());
         } else {

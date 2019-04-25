@@ -220,22 +220,22 @@ public class DefaultDBValidator implements DBValidator {
                     if (type == String.class) {
                         row[i] = rs.getString(columnName);
 
-                    } else if (type == Long.class) {
+                    } else if (type == Long.class || type == long.class) {
                         row[i] = rs.getLong(columnName);
 
-                    } else if (type == Integer.class) {
+                    } else if (type == Integer.class || type == int.class) {
                         row[i] = rs.getInt(columnName);
 
-                    } else if (type == Short.class) {
+                    } else if (type == Short.class || type == short.class) {
                         row[i] = rs.getShort(columnName);
 
-                    } else if (type == Byte.class) {
+                    } else if (type == Byte.class || type == byte.class) {
                         row[i] = rs.getByte(columnName);
 
-                    } else if (type == Double.class) {
+                    } else if (type == Double.class || type == double.class) {
                         row[i] = rs.getDouble(columnName);
 
-                    } else if (type == Float.class) {
+                    } else if (type == Float.class || type == float.class) {
                         row[i] = rs.getFloat(columnName);
 
                     } else if (type == Date.class) {

@@ -64,7 +64,7 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 
 /**
  * Default {@link DBStructureManipulator} implementation.
@@ -140,7 +140,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      * @return <code>true</code> if the table exists, <code>false</code> otherwise
      * @throws SQLException if an DB error occurs
      */
-    private boolean isTableExists(final Connection connection, final DefaultDBTable table) throws SQLException {
+    private boolean isTableExists(final Connection connection, final DBTable table) throws SQLException {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
         final String tableName = m_dialect.createFullName(table);
         logger.debug("Checking if table " + tableName + " exists");
@@ -159,8 +159,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     }
 
     @Override
-    public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
-        final SQLQuery sql) throws CanceledExecutionException, SQLException {
+    public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBTable table, final SQLQuery sql)
+        throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
                 Statement statement = connection.createStatement()) {
@@ -185,8 +185,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     }
 
     @Override
-    public void renameTable(final ExecutionMonitor executionMonitor, final DefaultDBTable sourceTable,
-        final DefaultDBTable targetTable) throws CanceledExecutionException, SQLException {
+    public void renameTable(final ExecutionMonitor executionMonitor, final DBTable sourceTable,
+        final DBTable targetTable) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
         try (Connection connection = m_connectionProvider.getConnection(executionMonitor)) {
             final SQLCommand command = m_dialect.dataManipulation().createRenameCommand(sourceTable.getSchemaName(),

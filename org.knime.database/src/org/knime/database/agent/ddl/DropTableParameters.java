@@ -47,7 +47,7 @@ package org.knime.database.agent.ddl;
 
 import java.util.Objects;
 
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 
 /**
  * Input parameters for the DROP database table operation.
@@ -56,7 +56,7 @@ import org.knime.database.model.impl.DefaultDBTable;
  */
 public class DropTableParameters {
 
-    private final DefaultDBTable m_table;
+    private final DBTable m_table;
 
     private final boolean m_cascade;
 
@@ -68,7 +68,7 @@ public class DropTableParameters {
      * @param table table to drop
      * @param cascade <code>true</code> if the CASCADE option should be used to DROP table, otherwise <code>false</code>
      */
-    public DropTableParameters(final DefaultDBTable table, final boolean cascade) {
+    public DropTableParameters(final DBTable table, final boolean cascade) {
         this(table, cascade, false);
     }
 
@@ -80,7 +80,7 @@ public class DropTableParameters {
      * @param failIfNotExists {@code true} if operation should {@code FAIL} when the required table does not exists,
      *            otherwise {@code false}
      */
-    public DropTableParameters(final DefaultDBTable table, final boolean cascade, final boolean failIfNotExists) {
+    public DropTableParameters(final DBTable table, final boolean cascade, final boolean failIfNotExists) {
         Objects.requireNonNull(table);
         m_table = table;
         m_cascade = cascade;
@@ -90,9 +90,9 @@ public class DropTableParameters {
     /**
      * Gets the database table.
      *
-     * @return the {@link DefaultDBTable} object
+     * @return the {@link DBTable} object
      */
-    public DefaultDBTable getTable() {
+    public DBTable getTable() {
         return m_table;
     }
 

@@ -52,7 +52,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.CreateTableParameters;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 
 /**
  * Interface that provides methods to manipulate objects in the DB e.g. by executing DDL statements such as create or
@@ -88,25 +88,25 @@ public interface DBStructureManipulator {
      * Creates a database table by means of the "AS SELECT" statement.
      *
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param table the {@link DefaultDBTable} that describes the table that should be created
+     * @param table the {@link DBTable} that describes the table that should be created
      * @param sql the {@link SQLQuery} that should be used to create the table
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException if any SQL exception was thrown by database
      */
-    void createTableAsSelect(ExecutionMonitor executionMonitor, DefaultDBTable table, SQLQuery sql)
+    void createTableAsSelect(ExecutionMonitor executionMonitor, DBTable table, SQLQuery sql)
         throws CanceledExecutionException, SQLException;
 
     /**
      * Rename a table.
      *
      * @param executionMonitor {@link ExecutionMonitor} to provide progress and cancellation
-     * @param sourceTable the source {@link DefaultDBTable} name.
-     * @param targetTable the target {@link DefaultDBTable} name.
+     * @param sourceTable the source {@link DBTable} name.
+     * @param targetTable the target {@link DBTable} name.
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws SQLException if any SQL exception was thrown by database
      */
-    void renameTable(ExecutionMonitor executionMonitor, DefaultDBTable sourceTable, DefaultDBTable targetTable)
-            throws CanceledExecutionException, SQLException;
+    void renameTable(ExecutionMonitor executionMonitor, DBTable sourceTable, DBTable targetTable)
+        throws CanceledExecutionException, SQLException;
 
     /**
      * Executes SQL statements.

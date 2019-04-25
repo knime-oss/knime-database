@@ -135,6 +135,17 @@ public interface DBValidator {
     }
 
     /**
+     * Creates database column object for the {@link DBValidator} methods.
+     *
+     * @param name a name of the database column
+     * @param javaType the Java type for conversion
+     * @return the new instance of the {@link DBValidator.Column}
+     */
+    static Column column(final String name, final Class<?> javaType) {
+        return new Column(name, javaType);
+    }
+
+    /**
      * Verifies a database metadata by the given {@link MetadataConsumer}.
      *
      * @param consumer the {@link MetadataConsumer} object

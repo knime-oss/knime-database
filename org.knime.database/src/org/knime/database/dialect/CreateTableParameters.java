@@ -45,7 +45,7 @@
 
 package org.knime.database.dialect;
 
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 
 /**
  * Container object for collecting data to create a new table in a database. A Builder design pattern has been used to
@@ -55,7 +55,7 @@ import org.knime.database.model.impl.DefaultDBTable;
  */
 public final class CreateTableParameters {
 
-    private final DefaultDBTable m_table;
+    private final DBTable m_table;
 
     private final DBColumn[] m_columns;
 
@@ -75,12 +75,12 @@ public final class CreateTableParameters {
      * @param uniqueConstraints the unique constraints of the table.
      * @return new instance of Builder
      */
-    public static Builder builder(final DefaultDBTable table, final DBColumn[] columns,
+    public static Builder builder(final DBTable table, final DBColumn[] columns,
         final DBUniqueConstraint[] uniqueConstraints) {
         return new Builder(table, columns, uniqueConstraints);
     }
 
-    private CreateTableParameters(final DefaultDBTable table, final DBColumn[] columns,
+    private CreateTableParameters(final DBTable table, final DBColumn[] columns,
         final DBUniqueConstraint[] uniqueConstraints, final boolean temporary, final boolean ifNotExists,
         final String additionalSQLStatement) {
         if (columns == null || columns.length == 0) {
@@ -97,16 +97,16 @@ public final class CreateTableParameters {
     /**
      * Gets the table name.
      *
-     * @return the {@link DefaultDBTable} object
+     * @return a {@link DBTable} object
      */
-    public DefaultDBTable getTableName() {
+    public DBTable getTableName() {
         return m_table;
     }
 
     /**
      * Gets the columns of the table.
      *
-     * @return the array of {@link DBColumn}
+     * @return an array of {@link DBColumn} objects
      */
     public DBColumn[] getColumns() {
         return m_columns;
@@ -115,7 +115,7 @@ public final class CreateTableParameters {
     /**
      * Gets the unique constraints of the table.
      *
-     * @return the array of {@link DBUniqueConstraint}
+     * @return an array of {@link DBUniqueConstraint} objects
      */
     public DBUniqueConstraint[] getUniqueConstraints() {
         return m_uniqueConstraints;
@@ -156,7 +156,7 @@ public final class CreateTableParameters {
      */
     public static final class Builder {
 
-        private final DefaultDBTable m_table;
+        private final DBTable m_table;
 
         private final DBColumn[] m_columns;
 
@@ -168,8 +168,7 @@ public final class CreateTableParameters {
 
         private String m_additionalSQLStatement;
 
-        private Builder(final DefaultDBTable table, final DBColumn[] columns,
-            final DBUniqueConstraint[] uniqueConstraints) {
+        private Builder(final DBTable table, final DBColumn[] columns, final DBUniqueConstraint[] uniqueConstraints) {
             m_table = table;
             m_columns = columns;
             m_uniqueConstraints = uniqueConstraints;

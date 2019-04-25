@@ -57,6 +57,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
@@ -210,12 +211,24 @@ public final class DatabaseRegistry {
      */
     public static Optional<Database<?>> getFirstAvailableDatabaseOf(final DBType type) {
         requireNonNull(type, "type");
-        for (final Database<?> database : AVAILABLE_DATABASES) {
-            if (type.equals(database.getId().getType())) {
-                return Optional.of(database);
-            }
-        }
-        return Optional.empty();
+        return Stream.of(AVAILABLE_DATABASES).filter(database -> type.equals(database.getId().getType())).findFirst();
+    }
+
+    /**
+     * Gets the first available database found of the given database type and driver.
+     *
+     * @param type the type of the database to get.
+     * @param driver the driver ID of the database to get.
+     * @return an {@link Optional} describing the database, or an empty {@link Optional} if there is no available
+     *         database of the given type and driver.
+     */
+    public static Optional<Database<?>> getFirstAvailableDatabaseOf(final DBType type, final String driver) {
+        requireNonNull(type, "type");
+        requireNonNull(driver, "driver");
+        return Stream.of(AVAILABLE_DATABASES).filter(database -> {
+            final Database.ID id = database.getId();
+            return type.equals(id.getType()) && driver.equals(id.getDriver());
+        }).findFirst();
     }
 
     /**

@@ -124,6 +124,13 @@ public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
+     * Attribute that indicates the capability to insert into a table via a select statement.
+     * @see #createInsertAsSelectStatement(DBSchemaObject, SQLQuery, String...)
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT;
+
+    /**
      * Attribute that indicates {@code CASE} expression capability.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
@@ -149,6 +156,20 @@ public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
 
     /**
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ ( GLOBAL | LOCAL ) TEMPORARY ] TABLE}
+     * statements.
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    /**
+     * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
+     * table reference expressions.
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
+
+    /**
      * Attribute that contains the keyword between the two queries in case of minus operation.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD
@@ -169,23 +190,39 @@ public class PostgreSQLDBSQLDialect extends SQL92DBSQLDialect {
         final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
         // Capabilities
         builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
-        ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
+
+        ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
-        ATTRIBUTE_CAPABILITY_DROP_TABLE =
-            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
-        ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
+
+        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+
+        ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
-            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
-        ATTRIBUTE_CAPABILITY_MINUS_OPERATION =
-            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
+
+        ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT, true);
+
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+
+        ATTRIBUTE_CAPABILITY_MINUS_OPERATION = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
+
         // Etc.
         builder.setGroup(null);
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
+
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS, "IF NOT EXISTS");
 
-        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD =
-            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "EXCEPT");
+        ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD, "AS");
+
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "GLOBAL TEMPORARY");
+
+        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "EXCEPT");
 
         ATTRIBUTES = builder.build();
     }

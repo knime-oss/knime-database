@@ -58,7 +58,6 @@ import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.extension.sqlite.agent.SQLiteDBMetadataReader;
 import org.knime.database.extension.sqlite.agent.SQLiteDBSampling;
 import org.knime.database.extension.sqlite.agent.SQLiteDBSetOperation;
-import org.knime.database.extension.sqlite.agent.SQLiteDBWriter;
 import org.knime.database.session.DBSession;
 
 /**
@@ -88,6 +87,5 @@ public class SQLiteAgentFactory extends AbstractDBAgentFactory {
             return new SQLiteDBMetadataReader(session.getConnectionProvider(), session.getDialect());
         });
         putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);
-        putCreator(DBWriter.class, parameters -> new SQLiteDBWriter(parameters.getSession()));
     }
 }

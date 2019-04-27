@@ -178,13 +178,23 @@ public interface DBSQLDialect {
         SQLPart fromWithJoin(DBJoinFromClauseParameters parameters);
 
         /**
-         * Creates a INSERT statement.
+         * Creates an INSERT statement.
          *
-         * @param schemaObject the schema object for which to create the statement.
+         * @param table the schema object for which to create the statement.
          * @param columnNames column names where to insert
          * @return the insert statement
          */
-        SQLCommand createInsertStatement(DBSchemaObject schemaObject, String... columnNames);
+        SQLCommand createInsertStatement(DBSchemaObject table, String... columnNames);
+
+        /**
+         * Creates an INSERT INTO TABLE AS SELECT statement.
+         *
+         * @param schemaObject the schema object for which to create the statement.
+         * @param query {@link SQLQuery} that returns the data to insert
+         * @param columnNames the name of the columns in the order they are returned by the query
+         * @return the insert into table as select ... statement
+         */
+        SQLCommand createInsertAsSelectStatement(DBSchemaObject schemaObject, SQLQuery query, String... columnNames);
 
         /**
          * Creates a SQL statement for pivoting.

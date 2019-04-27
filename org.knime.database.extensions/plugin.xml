@@ -63,10 +63,6 @@
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
             interface="org.knime.database.agent.operation.DBSetOperation"/>
-       <Agent
-            dbTypes="sqlite"
-            factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
-            interface="org.knime.database.agent.writer.DBWriter"/>
       <!-- H2 -->
       <Agent
             dbTypes="h2"

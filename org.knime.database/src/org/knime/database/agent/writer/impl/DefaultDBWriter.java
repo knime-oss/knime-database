@@ -53,7 +53,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.knime.core.node.CanceledExecutionException;
@@ -311,18 +310,17 @@ public class DefaultDBWriter implements DBWriter {
     @Override
     public void insertAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final DBDataObject source) throws CanceledExecutionException, SQLException {
-        final String columnsList = Arrays.stream(source.getDBTableSpec().getColumns())
-            .map(c -> m_dialect.delimit(c.getName())).collect(Collectors.joining(", "));
-        final String insert = String.format("INSERT INTO %s(%s) (%s)", m_dialect.createFullName(table), columnsList,
-            source.getQuery().getQuery());
+        final String[] columnNames = Arrays.stream(source.getDBTableSpec().getColumns()).map(
+            c -> c.getName()).toArray(String[]::new);
+        final SQLCommand insert = m_dialect.dataManipulation().createInsertAsSelectStatement(table,
+            source.getQuery(), columnNames);
         try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
                 Statement statement = connection.createStatement();
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {
             executionMonitor.checkCanceled();
-            statement.execute(insert);
+            statement.execute(insert.getSQL());
             autoRollback.commit();
         }
     }
-
 }

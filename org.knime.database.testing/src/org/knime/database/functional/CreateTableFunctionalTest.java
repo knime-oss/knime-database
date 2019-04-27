@@ -221,6 +221,8 @@ public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {
 
     @Test
     public void canCreateTableAsSelect() throws Exception {
+        //UCanAccess does not support create table as select with data
+        assumeThat(getType(), not(equalTo(MSAccess.DB_TYPE)));
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {

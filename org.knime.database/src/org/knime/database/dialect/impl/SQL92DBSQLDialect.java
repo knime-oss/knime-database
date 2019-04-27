@@ -138,8 +138,15 @@ public class SQL92DBSQLDialect
 
     /**
      * Attribute that indicates the capability of table references being derived tables.
+     * @see #forMetadataOnly(SQLQuery)
      */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
+
+    /**
+     * Attribute that indicates the capability to insert into a table via a select statement.
+     * @see #createInsertAsSelectStatement(DBSchemaObject, SQLQuery, String...)
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT;
 
     /**
      * Attribute that indicates {@code CASE} expression capability.
@@ -209,6 +216,10 @@ public class SQL92DBSQLDialect
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.table_reference.derived_table", true,
                 "Derived table reference", "Whether table references can be derived tables.");
+        ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT = builder.add(Accessibility.EDITABLE,
+            "knime.db.dialect.sql.insert_into_table_with_select", false,
+            "Insert into table from query", "Whether insertion into a table via a select statement is supported "
+            + "e.g. INSERT INTO T1 (C1) (SELECT C1 FROM T2 )");
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.capability.expression.case", false,
                 "CASE expressions", "Whether CASE expressions are allowed in generated statements.");
@@ -756,6 +767,19 @@ public class SQL92DBSQLDialect
         final String columnNameString = Arrays.stream(columnNames).map(this::delimit).collect(Collectors.joining(", "));
         return new SQLCommand(
             "INSERT INTO " + createFullName(schemaObject) + " (" + columnNameString + ") VALUES " + wildcards);
+    }
+
+    @Override
+    public SQLCommand createInsertAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery query,
+        final String... columnNames) {
+        if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT)) {
+            throw new UnsupportedOperationException("Insert into table from a query is not supported.");
+        }
+        final String columnsList = Arrays.stream(columnNames).map(
+            c -> delimit(c)).collect(Collectors.joining(", "));
+        final String insert = String.format("INSERT INTO %s(%s) (%s)", createFullName(schemaObject), columnsList,
+            query.getQuery());
+        return new SQLCommand(insert);
     }
 
     @Override

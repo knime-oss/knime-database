@@ -152,6 +152,13 @@ public class MSAccessDBSQLDialect extends SQL92DBSQLDialect {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
+     * Attribute that indicates the capability to insert into a table via a select statement.
+     * @see #createInsertAsSelectStatement(DBSchemaObject, SQLQuery, String...)
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT;
+
+    /**
      * Attribute that indicates {@code CASE} expression capability.
      *
      * @see SQL92DBSQLDialect#ATTRIBUTE_CAPABILITY_EXPRESSION_CASE
@@ -175,6 +182,20 @@ public class MSAccessDBSQLDialect extends SQL92DBSQLDialect {
      */
     @SuppressWarnings("hiding")
     public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS;
+
+    /**
+     * Attribute that contains the literal keyword or keyword for {@code CREATE [ ( GLOBAL | LOCAL ) TEMPORARY ] TABLE}
+     * statements.
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY;
+
+    /**
+     * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
+     * table reference expressions.
+     */
+    @SuppressWarnings("hiding")
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD;
 
     /**
      * Attribute that contains the keyword between the two queries in case of minus operation.
@@ -207,27 +228,47 @@ public class MSAccessDBSQLDialect extends SQL92DBSQLDialect {
         final AttributeCollection.Builder builder = AttributeCollection.builder(SQL92DBSQLDialect.ATTRIBUTES);
         // Capabilities
         builder.setGroup(SQL92DBSQLDialect.ATTRIBUTE_GROUP_CAPABILITIES);
-        ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.READ_ONLY,
+
+        ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
-        ATTRIBUTE_CAPABILITY_DROP_TABLE =
-            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
-        ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.READ_ONLY,
+
+        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+
+        ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
-            builder.add(Accessibility.READ_ONLY, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
-        ATTRIBUTE_CAPABILITY_MINUS_OPERATION =
-            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
+
+        ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT, true);
+
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+
+        ATTRIBUTE_CAPABILITY_MINUS_OPERATION = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
+
         // Etc.
         builder.setGroup(null);
+
         //U Can Access library does not support 'if not exists' in DDL statements
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS =
-            builder.add(Accessibility.EDITABLE, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS, "");
-        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD =
-            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "MINUS");
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS, "");
+
+        ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD, "AS");
+
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "GLOBAL TEMPORARY");
+
+        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD = builder.add(Accessibility.HIDDEN,
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "MINUS");
+
         MS_ACCESS_ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING = builder.add(Accessibility.EDITABLE,
             ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING.getId(), "`", "Identifier delimiter (closing)", null);
+
         MS_ACCESS_ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING = builder.add(Accessibility.EDITABLE,
             ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING.getId(), "`", "Identifier delimiter (opening)", null);
+
         ATTRIBUTES = builder.build();
     }
 
@@ -265,8 +306,13 @@ public class MSAccessDBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return new SQLCommand[]{
-            new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + ")  WITH DATA")};
+        throw new UnsupportedOperationException("CREATE TABLE AS SELECT is not supported by the UCanAccess driver");
+        //https://sourceforge.net/p/ucanaccess/discussion/help/thread/fa57f6e5/
+        // the following statement creates the table but does not copy the data
+        //to copy also the data we would need to create another insert into sql command with all the column names e.g.
+        //INSERT INTO T1 (CL1,CL2) SELECT C1, C2 FROM T2; which is complicated
+//        return new SQLCommand[]{
+//         new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS (" + sql.getQuery() + ")  WITH DATA")};
     }
 
     @Override

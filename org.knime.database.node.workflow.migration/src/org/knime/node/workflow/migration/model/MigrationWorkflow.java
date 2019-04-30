@@ -65,7 +65,6 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.workflow.ConnectionContainer;
 import org.knime.core.node.workflow.ConnectionID;
@@ -85,8 +84,6 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
  * @author Noemi Balassa
  */
 public class MigrationWorkflow extends AbstractMigrationWorkflow {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationWorkflow.class);
 
     private static final int MAXIMUM_EXPECTED_PORT_COUNT_PER_DIRECTION = 4;
 
@@ -302,6 +299,11 @@ public class MigrationWorkflow extends AbstractMigrationWorkflow {
     }
 
     @Override
+    public WorkflowManager getWorkflowManager() {
+        return m_manager;
+    }
+
+    @Override
     public String toString() {
         return toString(0);
     }
@@ -378,20 +380,15 @@ public class MigrationWorkflow extends AbstractMigrationWorkflow {
     }
 
     @Override
-    protected WorkflowManager getWorkflowManager() {
-        return m_manager;
-    }
-
-    @Override
     protected void saveNewNodeSettings(final MigrationNode migrationNode, final NodeSettings settings)
         throws MigrationException {
         requireNonNull(migrationNode, "migrationNode").loadNewModelSettings(settings);
     }
 
     @Override
-    protected void setConnectionState(final MigrationNodeConnection connection,
-        final MigrationNodeConnection.State state) {
-        requireNonNull(connection, "connection").setState(state);
+    protected void setConnectionStatus(final MigrationNodeConnection connection,
+        final MigrationNodeConnection.Status status) {
+        requireNonNull(connection, "connection").setStatus(status);
     }
 
     @Override
@@ -406,8 +403,8 @@ public class MigrationWorkflow extends AbstractMigrationWorkflow {
     }
 
     @Override
-    protected void setNodeState(final MigrationNode migrationNode, final MigrationNode.State state) {
-        requireNonNull(migrationNode, "migrationNode").setState(state);
+    protected void setNodeStatus(final MigrationNode migrationNode, final MigrationNode.Status status) {
+        requireNonNull(migrationNode, "migrationNode").setStatus(status);
     }
 
     @Override

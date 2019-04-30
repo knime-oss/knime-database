@@ -45,12 +45,6 @@
 
 package org.knime.node.workflow.migration.action;
 
-import static java.util.Collections.singletonList;
-import static org.eclipse.ui.PlatformUI.getWorkbench;
-import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.hasOpenWorkflows;
-import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.lockWorkflow;
-import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.unlockWorkflow;
-
 import java.util.Iterator;
 
 import org.eclipse.jface.action.IAction;
@@ -73,10 +67,16 @@ import org.knime.workbench.explorer.view.ContentObject;
  *
  * @author Noemi Balassa
  */
-public class MigrateWorkflowAction implements IObjectActionDelegate {
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrateWorkflowAction.class);
+public class WorkflowMigrationAction implements IObjectActionDelegate {
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(WorkflowMigrationAction.class);
 
-    private static boolean isWorkflow(final AbstractExplorerFileStore fileStore) {
+    /**
+     * Returns whether an abstract file store is a workflow.
+     *
+     * @param fileStore the abstract file store to test.
+     * @return {@code true} iff the abstract file store is a workflow.
+     */
+    static boolean isWorkflow(final AbstractExplorerFileStore fileStore) {
         if (fileStore == null) {
             return false;
         }
@@ -96,26 +96,15 @@ public class MigrateWorkflowAction implements IObjectActionDelegate {
             action.setEnabled(false);
             return;
         }
-        if (!lockWorkflow(selectedFileStore)) {
-            showError("Can't Lock for Migration",
-                "The workflow to be migrated is still used by another user/instance. Canceling migration.");
-            return;
-        }
         try {
-            //showInformation("Locked", "Locking successful.");
-            if (hasOpenWorkflows(singletonList(selectedFileStore))) {
-                showError("Can't Migrate",
-                    "The workflow to be migrated is still opened in the editor and has to be closed.");
+            final Shell activeShell = m_activeShell;
+            if (activeShell == null) {
+                LOGGER.error("The workflow migration wizard cannot be opened because no shell is available.");
             } else {
-                try {
-                    getWorkbench().getProgressService()
-                        .busyCursorWhile(new MigrateWorkflowRunnable(selectedFileStore, m_activeShell));
-                } catch (final Exception e) {
-                    LOGGER.error(e.getMessage(), e);
-                }
+                new WorkflowMigrationWizardDialog(activeShell, selectedFileStore).open();
             }
-        } finally {
-            unlockWorkflow(selectedFileStore);
+        } catch (final Exception e) {
+            LOGGER.error(e.getMessage(), e);
         }
     }
 

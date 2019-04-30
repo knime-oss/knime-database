@@ -61,7 +61,7 @@ import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.extension.h2.H2;
-import org.knime.database.extension.postgres.Postgres;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.session.impl.DBSessionFactory;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.knime.database.testing.framework.AbstractTest;
@@ -107,11 +107,11 @@ public class DBSessionFactoryTest extends AbstractTest {
     public void shouldThrowIllegalArgumentException_whenDriverIsNotCompatible() throws Exception {
         // Given
         final Database<?> h2Database = getFirstAvailableDatabaseOf(H2.DB_TYPE).get();
-        final Database<?> postgreSqlDatabase = getFirstAvailableDatabaseOf(Postgres.DB_TYPE).get();
-        final DBSessionInformation sessionInformation = createSessionInformation(postgreSqlDatabase, h2Database.getDriver().getDriverDefinition());
+        final Database<?> sqLiteDatabase = getFirstAvailableDatabaseOf(SQLite.DB_TYPE).get();
+        final DBSessionInformation sessionInformation = createSessionInformation(sqLiteDatabase, h2Database.getDriver().getDriverDefinition());
         // Expect
         m_expectedException.expect(IllegalArgumentException.class);
-        m_expectedException.expectMessage(is("Database driver \"H2\" is not compatible with the database type \"PostgreSQL\"."));
+        m_expectedException.expectMessage(is("Database driver \"H2\" is not compatible with the database type \"SQLite\"."));
         // When
         try (CloseableDBSession session = (CloseableDBSession)DBSessionFactory.create(sessionInformation,
             EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR)) {

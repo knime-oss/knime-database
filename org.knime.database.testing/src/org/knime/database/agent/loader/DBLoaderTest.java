@@ -49,6 +49,7 @@ import static java.nio.file.Files.newInputStream;
 import static java.util.Collections.singleton;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assume.assumeThat;
 import static org.knime.database.testing.framework.DBSessionTestHelper.createDBSession;
 import static org.knime.database.testing.framework.DBValidator.column;
 import static org.knime.database.testing.framework.DatabaseRegistry.getFirstAvailableDatabaseOf;
@@ -58,6 +59,7 @@ import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerF
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.junit.Test;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
@@ -153,7 +155,9 @@ public class DBLoaderTest extends AbstractTest {
     @Test
     public void loadDataIntoMySql5() throws Exception {
         // Given
-        final Database<?> database = getFirstAvailableDatabaseOf(MySQL.DB_TYPE, MySQL5DriverLocator.DRIVER_ID).get();
+        final Optional<Database<?>> optionalDatabase = getFirstAvailableDatabaseOf(MySQL.DB_TYPE, MySQL5DriverLocator.DRIVER_ID);
+        assumeThat(optionalDatabase.isPresent(), is(true));
+        final Database<?> database = optionalDatabase.get();
         try (CloseableDBSession session = createDBSession(database, EXECUTION_MONITOR);
                 AutoCloseable tableDropper = createTable(session)) {
             // When
@@ -173,7 +177,9 @@ public class DBLoaderTest extends AbstractTest {
     @Test
     public void loadDataIntoPostgreSql() throws Exception {
         // Given
-        final Database<?> database = getFirstAvailableDatabaseOf(Postgres.DB_TYPE).get();
+        final Optional<Database<?>> optionalDatabase = getFirstAvailableDatabaseOf(Postgres.DB_TYPE);
+        assumeThat(optionalDatabase.isPresent(), is(true));
+        final Database<?> database = optionalDatabase.get();
         try (CloseableDBSession session = createDBSession(database, EXECUTION_MONITOR);
                 AutoCloseable tableDropper = createTable(session)) {
             // When

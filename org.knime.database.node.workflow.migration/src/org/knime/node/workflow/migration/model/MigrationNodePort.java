@@ -261,7 +261,7 @@ public class MigrationNodePort {
      */
     public boolean isConnected() {
         for (final MigrationNodeConnection connection : m_connections) {
-            if (connection.getState() != MigrationNodeConnection.State.REMOVED) {
+            if (connection.getStatus() != MigrationNodeConnection.Status.REMOVED) {
                 return true;
             }
         }

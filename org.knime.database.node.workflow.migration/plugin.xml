@@ -8,7 +8,7 @@
             id="org.knime.workbench.explorer.view"
             objectClass="org.knime.workbench.explorer.view.ContentObject">
          <action
-               class="org.knime.node.workflow.migration.action.MigrateWorkflowAction"
+               class="org.knime.node.workflow.migration.action.WorkflowMigrationAction"
                enablesFor="+"
                icon="icons/new_knime16.png"
                id="org.knime.workbench.explorer.view.action.migrate-workflow"

@@ -151,16 +151,17 @@ public abstract class AbstractMigrationWorkflow {
         throws MigrationException;
 
     /**
-     * Sets the state of a connection.
+     * Sets the status of a connection.
      *
-     * @param connection the connection whose state to set.
-     * @param state the new state of the connection.
-     * @throws IllegalStateException of the current state of the connection is not the
-     *             {@linkplain org.knime.node.workflow.migration.model.MigrationNodeConnection.State#getPrevious()
-     *             required previous state} of the new state.
-     * @throws NullPointerException if {@code connection} or {@code state} is {@code null}.
+     * @param connection the connection whose status to set.
+     * @param status the new status of the connection.
+     * @throws IllegalStateException of the current status of the connection is not the
+     *             {@linkplain org.knime.node.workflow.migration.model.MigrationNodeConnection.Status#getPrevious()
+     *             required previous status} of the new status.
+     * @throws NullPointerException if {@code connection} or {@code status} is {@code null}.
      */
-    protected abstract void setConnectionState(MigrationNodeConnection connection, MigrationNodeConnection.State state);
+    protected abstract void setConnectionStatus(MigrationNodeConnection connection,
+        MigrationNodeConnection.Status status);
 
     /**
      * Sets the new container of the node within the workflow.
@@ -184,16 +185,16 @@ public abstract class AbstractMigrationWorkflow {
         MigrationNodeMatchResult matchResult);
 
     /**
-     * Sets the state of a node.
+     * Sets the status of a node.
      *
-     * @param migrationNode the node whose state to set.
-     * @param state the new state of the node.
-     * @throws IllegalStateException of the current state of the node is not the
-     *             {@linkplain org.knime.node.workflow.migration.model.MigrationNode.State#getPrevious() required
-     *             previous state} of the new state.
-     * @throws NullPointerException if {@code migrationNode} or {@code state} is {@code null}.
+     * @param migrationNode the node whose status to set.
+     * @param status the new status of the node.
+     * @throws IllegalStateException of the current status of the node is not the
+     *             {@linkplain org.knime.node.workflow.migration.model.MigrationNode.Status#getPrevious() required
+     *             previous status} of the new status.
+     * @throws NullPointerException if {@code migrationNode} or {@code status} is {@code null}.
      */
-    protected abstract void setNodeState(MigrationNode migrationNode, MigrationNode.State state);
+    protected abstract void setNodeStatus(MigrationNode migrationNode, MigrationNode.Status status);
 
     /**
      * Updates the new ports of the node.

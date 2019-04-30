@@ -58,11 +58,11 @@ import org.knime.core.node.workflow.ConnectionContainer.ConnectionType;
 public class MigrationNodeConnection {
 
     /**
-     * The possible states of a connection in a workflow migration model.
+     * The possible statuses of a connection in a workflow migration model.
      *
      * @author Noemi Balassa
      */
-    public enum State {
+    public enum Status {
             /**
              * The connection is not to be changed.
              */
@@ -92,30 +92,30 @@ public class MigrationNodeConnection {
              */
             ADDED(TO_BE_ADDED);
 
-        private final State m_previous;
+        private final Status m_previous;
 
         /**
-         * Constructs a {@link State}.
+         * Constructs a {@link Status}.
          */
-        State() {
+        Status() {
             m_previous = null;
         }
 
         /**
-         * Constructs a {@link State} with a required previous state.
+         * Constructs a {@link Status} with a required previous status.
          *
-         * @param previous a required previous state.
+         * @param previous a required previous status.
          */
-        State(final State previous) {
+        Status(final Status previous) {
             m_previous = requireNonNull(previous, "previous");
         }
 
         /**
-         * Gets the required previous state of the connection.
+         * Gets the required previous status of the connection.
          *
-         * @return the required previous state.
+         * @return the required previous status.
          */
-        public State getPrevious() {
+        public Status getPrevious() {
             return m_previous;
         }
     }
@@ -128,7 +128,7 @@ public class MigrationNodeConnection {
 
     private MigrationNodePort m_sourcePort;
 
-    private State m_state = State.ORIGINAL;
+    private Status m_status = Status.ORIGINAL;
 
     /**
      * Constructs a {@link MigrationNodeConnection}.
@@ -154,7 +154,7 @@ public class MigrationNodeConnection {
         m_connection = requireNonNull(connection, "connection");
         m_sourcePort = requireNonNull(sourcePort, "sourcePort");
         m_destinationPort = requireNonNull(destinationPort, "destinationPort");
-        m_state = State.ADDED;
+        m_status = Status.ADDED;
     }
 
     /**
@@ -199,12 +199,12 @@ public class MigrationNodeConnection {
     }
 
     /**
-     * Gets the state of this connection.
+     * Gets the status of this connection.
      *
-     * @return the state of this connection.
+     * @return the status of this connection.
      */
-    public State getState() {
-        return m_state;
+    public Status getStatus() {
+        return m_status;
     }
 
     /**
@@ -227,7 +227,7 @@ public class MigrationNodeConnection {
 
     @Override
     public String toString() {
-        return "MigrationNodeConnection(id=" + m_id + ", state=" + m_state + ", container=" + m_connection
+        return "MigrationNodeConnection(id=" + m_id + ", status=" + m_status + ", container=" + m_connection
             + ", metaconnection=" + isMetaconnection() + ')';
     }
 
@@ -270,19 +270,19 @@ public class MigrationNodeConnection {
     }
 
     /**
-     * Sets the state of this connection.
+     * Sets the status of this connection.
      *
-     * @param state the new state of the connection.
-     * @throws IllegalStateException of the current state of this connection is not the {@linkplain State#getPrevious()
-     *             required previous state} of the new state.
-     * @throws NullPointerException if {@code state} is {@code null}.
+     * @param status the new status of the connection.
+     * @throws IllegalStateException of the current status of this connection is not the
+     *             {@linkplain Status#getPrevious() required previous status} of the new status.
+     * @throws NullPointerException if {@code status} is {@code null}.
      */
-    void setState(final State state) {
-        if (requireNonNull(state, "state").getPrevious() != m_state) {
+    void setStatus(final Status status) {
+        if (requireNonNull(status, "status").getPrevious() != m_status) {
             throw new IllegalStateException(
-                "Node connection migration state transition is not possible from " + m_state + " to " + state + '.');
+                "Migration node connection status cannot be changed from " + m_status + " to " + status + '.');
         }
-        m_state = state;
+        m_status = status;
     }
 
     private void setId() {

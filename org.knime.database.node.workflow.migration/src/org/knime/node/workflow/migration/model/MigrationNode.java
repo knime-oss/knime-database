@@ -64,7 +64,6 @@ import java.util.Set;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.Node;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -73,10 +72,12 @@ import org.knime.core.node.workflow.ConnectionID;
 import org.knime.core.node.workflow.NativeNodeContainer;
 import org.knime.core.node.workflow.NodeContainer;
 import org.knime.core.node.workflow.NodeID;
+import org.knime.core.node.workflow.NodeID.NodeIDSuffix;
 import org.knime.core.node.workflow.SubNodeContainer;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.util.Pair;
 import org.knime.node.workflow.migration.MigrationException;
+import org.knime.node.workflow.migration.MigrationMessage;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 
@@ -88,11 +89,11 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
 public class MigrationNode {
 
     /**
-     * The possible states of a node in a workflow migration model.
+     * The possible statuses of a node in a workflow migration model.
      *
      * @author Noemi Balassa
      */
-    public enum State {
+    public enum Status {
             /**
              * The node is not to be changed.
              */
@@ -146,30 +147,30 @@ public class MigrationNode {
              */
             ADDED(TO_BE_ADDED);
 
-        private final State m_previous;
+        private final Status m_previous;
 
         /**
-         * Constructs a {@link State}.
+         * Constructs a {@link Status}.
          */
-        State() {
+        Status() {
             m_previous = null;
         }
 
         /**
-         * Constructs a {@link State} with a required previous state.
+         * Constructs a {@link Status} with a required previous status.
          *
-         * @param previous a required previous state.
+         * @param previous a required previous status.
          */
-        State(final State previous) {
+        Status(final Status previous) {
             m_previous = requireNonNull(previous, "previous");
         }
 
         /**
-         * Gets the required previous state of the node.
+         * Gets the required previous status of the node.
          *
-         * @return the required previous state.
+         * @return the required previous status.
          */
-        public State getPrevious() {
+        public Status getPrevious() {
             return m_previous;
         }
     }
@@ -204,8 +205,6 @@ public class MigrationNode {
      */
     public static final String CONFIGURATION_KEY_VARIABLES = "variables";
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationNode.class);
-
     private static void appendPortList(final StringBuilder buffer, final List<MigrationNodePort> ports,
         final int indentSize) {
         if (!ports.isEmpty()) {
@@ -224,6 +223,8 @@ public class MigrationNode {
     private final int m_id;
 
     private MigrationNodeMatchResult m_matchResult = NO_MATCH;
+
+    private List<MigrationMessage<MigrationNode>> m_messages = emptyList();
 
     private NodeMigrationRule m_migrationRule;
 
@@ -253,7 +254,9 @@ public class MigrationNode {
 
     private final boolean m_originalWrappedMetanode;
 
-    private State m_state = State.ORIGINAL;
+    private Status m_status = Status.ORIGINAL;
+
+    private List<MigrationMessage<MigrationNode>> m_unmodifiableMessages = emptyList();
 
     private final MigrationNode m_virtualDestinationNode;
 
@@ -400,6 +403,52 @@ public class MigrationNode {
         m_originalVirtual = virtual;
     }
 
+    /**
+     * Adds a message to this node as the first in the list of messages.
+     *
+     * @param message the message to add.
+     * @throws NullPointerException if {@code message} is {@code null}.
+     */
+    public void addFirstMessage(final MigrationMessage<MigrationNode> message) {
+        requireNonNull(message, "message");
+        getInitializedMessageList().add(0, message);
+    }
+
+    /**
+     * Adds a message to this node as the first in the list of messages.
+     *
+     * @param severity the severity of the message.
+     * @param text the text of the message.
+     * @throws IllegalArgumentException if {@code text} is blank.
+     * @throws NullPointerException if {@code severity} or {@code text} is {@code null}.
+     */
+    public void addFirstMessage(final MigrationMessage.Severity severity, final String text) {
+        getInitializedMessageList().add(0, new MigrationMessage<>(this, severity, text));
+    }
+
+    /**
+     * Adds a message to this node.
+     *
+     * @param message the message to add.
+     * @throws NullPointerException if {@code message} is {@code null}.
+     */
+    public void addMessage(final MigrationMessage<MigrationNode> message) {
+        requireNonNull(message, "message");
+        getInitializedMessageList().add(message);
+    }
+
+    /**
+     * Adds a message to this node.
+     *
+     * @param severity the severity of the message.
+     * @param text the text of the message.
+     * @throws IllegalArgumentException if {@code text} is blank.
+     * @throws NullPointerException if {@code severity} or {@code text} is {@code null}.
+     */
+    public void addMessage(final MigrationMessage.Severity severity, final String text) {
+        getInitializedMessageList().add(new MigrationMessage<>(this, severity, text));
+    }
+
     @Override
     public boolean equals(final Object obj) {
         if (obj == this) {
@@ -431,6 +480,15 @@ public class MigrationNode {
     }
 
     /**
+     * Gets the messages of this node.
+     *
+     * @return an unmodifiable list of {@link MigrationMessage} objects.
+     */
+    public List<MigrationMessage<MigrationNode>> getMessages() {
+        return m_unmodifiableMessages;
+    }
+
+    /**
      * Gets the migration rule that has been successfully matched against this node.
      *
      * @return a {@code NodeMigrationRule} or {@code null}.
@@ -458,6 +516,27 @@ public class MigrationNode {
     }
 
     /**
+     * Gets the new node's unique hierarchical identifier without the <strong>root</strong> workflow's identifier.
+     *
+     * @return a {@link NodeIDSuffix} object.
+     */
+    public NodeIDSuffix getNewAbsoluteNodeIdSuffix() {
+        ensureNew();
+        return NodeIDSuffix.create(m_migrationWorkflow.getWorkflowManager().getProjectWFM().getID(), m_newNode.getID());
+    }
+
+    /**
+     * Gets the new node's unique hierarchical identifier without the <strong>directly containing</strong> workflow's
+     * identifier.
+     *
+     * @return a {@link NodeIDSuffix} object.
+     */
+    public NodeIDSuffix getNewDirectNodeIdSuffix() {
+        ensureNew();
+        return NodeIDSuffix.create(m_migrationWorkflow.getWorkflowManager().getID(), m_newNode.getID());
+    }
+
+    /**
      * Gets the new input ports of this node.
      *
      * @return a list of ports.
@@ -468,7 +547,7 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the new node's unique identifier.
+     * Gets the new node's unique hierarchical identifier.
      *
      * @return a {@link NodeID} object.
      */
@@ -516,6 +595,28 @@ public class MigrationNode {
     }
 
     /**
+     * Gets the original node's unique hierarchical identifier without the <strong>root</strong> workflow's identifier.
+     *
+     * @return a {@link NodeIDSuffix} object.
+     */
+    public NodeIDSuffix getOriginalAbsoluteNodeIdSuffix() {
+        ensureOriginal();
+        return NodeIDSuffix.create(m_migrationWorkflow.getWorkflowManager().getProjectWFM().getID(),
+            m_originalNode.getID());
+    }
+
+    /**
+     * Gets the original node's unique hierarchical identifier without the <strong>directly containing</strong>
+     * workflow's identifier.
+     *
+     * @return a {@link NodeIDSuffix} object.
+     */
+    public NodeIDSuffix getOriginalDirectNodeIdSuffix() {
+        ensureOriginal();
+        return NodeIDSuffix.create(m_migrationWorkflow.getWorkflowManager().getID(), m_originalNode.getID());
+    }
+
+    /**
      * Gets the original input ports of this node.
      *
      * @return a list of ports.
@@ -551,7 +652,7 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the original node's unique identifier.
+     * Gets the original node's unique hierarchical identifier.
      *
      * @return a {@link NodeID} object.
      */
@@ -583,6 +684,16 @@ public class MigrationNode {
     }
 
     /**
+     * Gets the name of the original node.
+     *
+     * @return the name of the original node.
+     */
+    public String getOriginalNodeName() {
+        ensureOriginal();
+        return m_originalNode.getName();
+    }
+
+    /**
      * Gets the variable settings of the original node for reading only.
      *
      * @return a {@link NodeSettingsRO} object.
@@ -604,12 +715,12 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the state of this node.
+     * Gets the status of this node.
      *
-     * @return the state of this node.
+     * @return the status of this node.
      */
-    public State getState() {
-        return m_state;
+    public Status getStatus() {
+        return m_status;
     }
 
     /**
@@ -731,7 +842,7 @@ public class MigrationNode {
         }
         for (final MigrationNodePort port : m_originalInputPorts) {
             if (!port.getConnections().isEmpty()) {
-                // The states of the connections don't affect the result.
+                // The statuses of the connections don't affect the result.
                 return false;
             }
         }
@@ -778,7 +889,7 @@ public class MigrationNode {
     public String toString(final int indentSize) {
         final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
         final StringBuilder buffer = new StringBuilder();
-        addSpace(buffer, indentSize).append("MigrationNode(id=").append(m_id).append(", state=").append(m_state)
+        addSpace(buffer, indentSize).append("MigrationNode(id=").append(m_id).append(", status=").append(m_status)
             .append(", original=").append(m_originalNode == null ? null : m_originalNode.getDisplayLabel())
             .append(", original virtual=").append(m_originalVirtual).append(", original input ports=[");
         appendPortList(buffer, m_originalInputPorts, childIndentSize);
@@ -947,8 +1058,8 @@ public class MigrationNode {
             if (newNode != m_originalNode) {
                 throw new IllegalArgumentException("An original metanode cannot be replaced by another metanode.");
             }
-            if (m_state != State.TO_BE_UPDATED_METANODE) {
-                throw new IllegalStateException("Invalid state for updating a metanode: " + m_state);
+            if (m_status != Status.TO_BE_UPDATED_METANODE) {
+                throw new IllegalStateException("Invalid status for updating a metanode: " + m_status);
             }
         }
         final boolean wrappedMetanodeUpdate =
@@ -958,20 +1069,20 @@ public class MigrationNode {
                 throw new IllegalArgumentException(
                     "An original wrapped metanode cannot be replaced by another wrapped metanode.");
             }
-            if (m_state != State.TO_BE_UPDATED_WRAPPED_METANODE) {
-                throw new IllegalStateException("Invalid state for updating a wrapped metanode: " + m_state);
+            if (m_status != Status.TO_BE_UPDATED_WRAPPED_METANODE) {
+                throw new IllegalStateException("Invalid status for updating a wrapped metanode: " + m_status);
             }
         }
         final boolean virtualNodeUpdate = !metanodeUpdate && !wrappedMetanodeUpdate && m_originalVirtual;
         if (virtualNodeUpdate) {
-            if (m_state != State.TO_BE_UPDATED_VIRTUAL_NODE) {
-                throw new IllegalStateException("Invalid state for updating a virtual node: " + m_state);
+            if (m_status != Status.TO_BE_UPDATED_VIRTUAL_NODE) {
+                throw new IllegalStateException("Invalid status for updating a virtual node: " + m_status);
             }
         }
         m_newNode = newNode;
         updateNewPorts();
         if (metanodeUpdate) {
-            setState(State.UPDATED_METANODE);
+            setStatus(Status.UPDATED_METANODE);
         } else if (wrappedMetanodeUpdate) {
             final SubNodeContainer subNodeContainer = (SubNodeContainer)newNode;
             final WorkflowManager subWorkflowManager = m_migrationSubWorkflow.getWorkflowManager();
@@ -979,9 +1090,9 @@ public class MigrationNode {
                 true);
             m_virtualDestinationNode
                 .setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualOutNodeID()), true);
-            setState(State.UPDATED_WRAPPED_METANODE);
+            setStatus(Status.UPDATED_WRAPPED_METANODE);
         } else if (virtualNodeUpdate) {
-            setState(State.UPDATED_VIRTUAL_NODE);
+            setStatus(Status.UPDATED_VIRTUAL_NODE);
         } else if (newMetanode) {
             if (m_migrationSubWorkflow != null) {
                 throw new IllegalStateException("Sub-workflow is not null when the node is not originally a metanode.");
@@ -992,22 +1103,22 @@ public class MigrationNode {
     }
 
     /**
-     * Sets the state of this node.
+     * Sets the status of this node.
      *
-     * @param state the new state of the node.
-     * @throws IllegalStateException of the current state of this node is not the {@linkplain State#getPrevious()
-     *             required previous state} of the new state.
-     * @throws NullPointerException if {@code state} is {@code null}.
+     * @param status the new status of the node.
+     * @throws IllegalStateException of the current status of this node is not the {@linkplain Status#getPrevious()
+     *             required previous status} of the new status.
+     * @throws NullPointerException if {@code status} is {@code null}.
      */
-    void setState(final State state) {
-        if (requireNonNull(state, "state").getPrevious() != m_state) {
+    void setStatus(final Status status) {
+        if (requireNonNull(status, "status").getPrevious() != m_status) {
             throw new IllegalStateException(
-                "Node migration state transition is not possible from " + m_state + " to " + state + '.');
+                "Migration node status cannot be changed from " + m_status + " to " + status + '.');
         }
-        m_state = state;
-        if (m_originalWrappedMetanode && state == State.TO_BE_UPDATED_WRAPPED_METANODE) {
-            m_virtualSourceNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
-            m_virtualDestinationNode.setState(State.TO_BE_UPDATED_VIRTUAL_NODE);
+        m_status = status;
+        if (m_originalWrappedMetanode && status == Status.TO_BE_UPDATED_WRAPPED_METANODE) {
+            m_virtualSourceNode.setStatus(Status.TO_BE_UPDATED_VIRTUAL_NODE);
+            m_virtualDestinationNode.setStatus(Status.TO_BE_UPDATED_VIRTUAL_NODE);
         }
     }
 
@@ -1057,6 +1168,16 @@ public class MigrationNode {
         if (!m_originalWrappedMetanode) {
             throw new UnsupportedOperationException("The node is not an original wrapped metanode.");
         }
+    }
+
+    private List<MigrationMessage<MigrationNode>> getInitializedMessageList() {
+        List<MigrationMessage<MigrationNode>> messages = m_messages;
+        if (messages.isEmpty()) {
+            messages = new ArrayList<>();
+            m_messages = messages;
+            m_unmodifiableMessages = unmodifiableList(messages);
+        }
+        return messages;
     }
 
 }

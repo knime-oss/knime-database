@@ -166,15 +166,15 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
                 caseQuery.append(" WHEN " + delimitedSelectedColumn + " = " + delimitedSelectedColumn + " THEN '"
                     + naming.get(0) + "'");
             } else if (isFromNegativeInfinity(boundaries.get(i))) {
-                caseQuery.append(" WHEN " + delimitedSelectedColumn + rightBorder + boundaries.get(i).getSecond()
-                    + " THEN '" + naming.get(i) + "'");
+                caseQuery.append(" WHEN " + delimitedSelectedColumn + rightBorder
+                    + getDoubleString(boundaries.get(i).getSecond()) + " THEN '" + naming.get(i) + "'");
             } else if (isToPositiveInfinity(boundaries.get(i))) {
-                caseQuery.append(" WHEN " + delimitedSelectedColumn + leftBorder + boundaries.get(i).getFirst()
-                    + " THEN '" + naming.get(i) + "'");
+                caseQuery.append(" WHEN " + delimitedSelectedColumn + leftBorder
+                    + getDoubleString(boundaries.get(i).getFirst()) + " THEN '" + naming.get(i) + "'");
             } else {
-                caseQuery.append(" WHEN " + delimitedSelectedColumn + leftBorder + boundaries.get(i).getFirst()
-                    + " AND " + delimitedSelectedColumn + rightBorder + boundaries.get(i).getSecond() + " THEN '"
-                    + naming.get(i) + "'");
+                caseQuery.append(" WHEN " + delimitedSelectedColumn + leftBorder
+                    + getDoubleString(boundaries.get(i).getFirst()) + " AND " + delimitedSelectedColumn + rightBorder
+                    + getDoubleString(boundaries.get(i).getSecond()) + " THEN '" + naming.get(i) + "'");
             }
         }
     }

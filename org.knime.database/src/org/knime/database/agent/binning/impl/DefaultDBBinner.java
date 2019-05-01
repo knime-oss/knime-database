@@ -196,12 +196,15 @@ public class DefaultDBBinner implements DBBinner {
                         + m_dialect.asTable(" FROM (" + query + "\n)",  "T") + " WHERE ");
 
                 if (isFromNegativeInfinity(boundaries.get(i))) {
-                    wherePart.append(delimitedSelectedColumn + rightBorder + boundaries.get(i).getSecond());
+                    wherePart.append(delimitedSelectedColumn + rightBorder
+                        + getDoubleString(boundaries.get(i).getSecond()));
                 } else if (isToPositiveInfinity(boundaries.get(i))) {
-                    wherePart.append(delimitedSelectedColumn + leftBorder + boundaries.get(i).getFirst());
+                    wherePart.append(delimitedSelectedColumn + leftBorder
+                        + getDoubleString(boundaries.get(i).getFirst()));
                 } else {
-                    wherePart.append(delimitedSelectedColumn + leftBorder + boundaries.get(i).getFirst() + " AND "
-                        + delimitedSelectedColumn + rightBorder + boundaries.get(i).getSecond());
+                    wherePart.append(delimitedSelectedColumn + leftBorder
+                        + getDoubleString(boundaries.get(i).getFirst()) + " AND "
+                        + delimitedSelectedColumn + rightBorder + getDoubleString(boundaries.get(i).getSecond()));
                 }
 
                 wherePart.append(" UNION ALL ");
@@ -212,6 +215,15 @@ public class DefaultDBBinner implements DBBinner {
             appendNullValueHandling(resultQuery, selectQuery, query, delimitedSelectedColumn, delimitedAppendColumn);
         }
         return new SQLQuery(resultQuery.toString());
+    }
+
+    /**
+     * Returns a String representation for a given double value. Might be overwritten by subclasses.
+     * @param value the double value
+     * @return the String representation for the double value
+     */
+    protected String getDoubleString(final double value) {
+        return Double.toString(value);
     }
 
     private void appendNullValueHandling(final StringBuilder resultQuery, final StringBuilder selectQuery,

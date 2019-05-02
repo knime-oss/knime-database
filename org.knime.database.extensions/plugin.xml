@@ -15,6 +15,41 @@
    <!-- Agents -->
 
    <extension point="org.knime.database.Agent">
+      <!-- H2 -->
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.joiner.DBJoiner"/>
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.loader.DBLoader"/>
+      <!-- MS Access -->
+      <Agent
+            dbTypes="msaccess"
+            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
+            interface="org.knime.database.agent.binning.DBBinner"/>
+      <Agent
+            dbTypes="msaccess"
+            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="msaccess"
+            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+      <!-- MSSQL -->
+      <Agent
+            dbTypes="mssqlserver"
+            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+      <Agent
+            dbTypes="mssqlserver"
+            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
+            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
       <!-- MySQL -->
       <Agent
             dbTypes="mysql"
@@ -63,52 +98,17 @@
             dbTypes="sqlite"
             factory="org.knime.database.extension.sqlite.SQLiteAgentFactory"
             interface="org.knime.database.agent.operation.DBSetOperation"/>
-      <!-- H2 -->
-      <Agent
-            dbTypes="h2"
-            factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.joiner.DBJoiner"/>
-      <Agent
-            dbTypes="h2"
-            factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
-      <Agent
-            dbTypes="h2"
-            factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.loader.DBLoader"/>
-      <!-- MSSQL -->
-      <Agent
-            dbTypes="mssqlserver"
-            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
-      <Agent
-            dbTypes="mssqlserver"
-            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
-            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
-      <!-- MS Access -->
-      <Agent
-            dbTypes="msaccess"
-            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
-            interface="org.knime.database.agent.binning.DBBinner"/>
-      <Agent
-            dbTypes="msaccess"
-            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
-      <Agent
-            dbTypes="msaccess"
-            factory="org.knime.database.extension.msaccess.MSAccessAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
    </extension>
 
    <!-- Dialects -->
 
    <extension point="org.knime.database.SQLDialect">
       <SQLDialect dbTypes="h2" factory="org.knime.database.extension.h2.dialect.H2DBSQLDialect$Factory"/>
+      <SQLDialect dbTypes="msaccess" factory="org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="mssqlserver" factory="org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="mysql" factory="org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="postgres" factory="org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="sqlite" factory="org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect$Factory"/>
-      <SQLDialect dbTypes="msaccess" factory="org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect$Factory"/>
    </extension>
 
    <!-- Drivers  -->
@@ -116,18 +116,18 @@
    <extension point="org.knime.database.Driver">
       <!-- H2 -->
       <Driver locator="org.knime.database.extension.h2.H2DriverLocator"/>
-      <!-- SQLite -->
-      <Driver locator="org.knime.database.extension.sqlite.SQLiteDriverLocator"/>
+      <!-- MS Access -->
+      <Driver locator="org.knime.database.extension.msaccess.MSAccessDriverLocator"/>
+      <!-- MSSQL Server -->
+      <Driver locator="org.knime.database.extension.mssql.MSSQLServerDriverLocator"/>
       <!-- MySQL 5 -->
       <Driver locator="org.knime.database.extension.mysql.driver.MySQL5DriverLocator"/>
       <!-- MySQL 8 -->
       <Driver locator="org.knime.database.extension.mysql.driver.MySQL8DriverLocator"/>
-      <!-- MS Access -->
-      <Driver locator="org.knime.database.extension.msaccess.MSAccessDriverLocator"/>
       <!-- Postgres -->
       <Driver locator="org.knime.database.extension.postgres.PostgresDriverLocator"/>
-      <!-- MSSQL Server -->
-      <Driver locator="org.knime.database.extension.mssql.MSSQLServerDriverLocator"/>
+      <!-- SQLite -->
+      <Driver locator="org.knime.database.extension.sqlite.SQLiteDriverLocator"/>
    </extension>
 
    <!--  Aggregation Functions -->
@@ -135,6 +135,32 @@
    <extension point="org.knime.database.AggregationFunction">
 
       <!-- ************************** Common ************************** -->
+
+      <!-- AvgDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+
+      <!-- CountDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+
+      <!-- MaxDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+
+      <!-- MinDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction$Factory"
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+
+      <!-- SumDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+
 
       <!-- BitAndDBAggregationFunction -->
       <AggregationFunction
@@ -150,11 +176,6 @@
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction$Factory"
             dbTypes="h2,mysql,sqlite"/>
-
-      <!-- GroupConcatDBAggregationFunction with STRING_AGG -->
-      <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction$StringAggregationFactory"
-            dbTypes="postgres"/>
 
       <!-- StdDevPopDBAggregationFunction -->
       <AggregationFunction
@@ -176,6 +197,69 @@
             factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
             dbTypes="h2,mysql,postgres"/>
 
+      <!-- ************************** H2 ************************** -->
+
+      <!-- BoolOrDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.h2.functions.BoolOrDBAggregationFunction$Factory"
+            dbTypes="h2"/>
+
+      <!-- SelectivtyDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.h2.functions.SelectivtyDBAggregationFunction$Factory"
+            dbTypes="h2"/>
+            
+      <!-- ************************** MS Access ************************** -->
+
+      <!-- FirstDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.FirstDBAggregationFunction$Factory"
+            dbTypes="msaccess"/>
+
+      <!-- LastDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.LastDBAggregationFunction$Factory"
+            dbTypes="msaccess"/>
+
+      <!-- ************************** MSSQL Server ************************** -->
+
+      <!-- ChecksumDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.mssql.functions.ChecksumDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- CountBigDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.mssql.functions.CountBigDistinctDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- StdDevDBAggregationFunction for MSSQL Server -->
+      <AggregationFunction
+            factory="org.knime.database.extension.mssql.functions.StdDevDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- StdDevPDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.mssql.functions.StdDevPDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- VarDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.mssql.functions.VarDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- VarPDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.mssql.functions.VarPDBAggregationFunction$Factory"
+            dbTypes="mssqlserver"/>
+
+      <!-- ************************** Postgres ************************** -->
+
+      <!-- ArrayAggDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.extension.postgres.functions.ArrayAggDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
       <!-- CorrDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction$Factory"
@@ -189,6 +273,11 @@
       <!-- CovarSampDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction$Factory"
+            dbTypes="postgres"/>
+
+      <!-- GroupConcatDBAggregationFunction with STRING_AGG -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.GroupConcatDBAggregationFunction$StringAggregationFactory"
             dbTypes="postgres"/>
 
       <!-- RegrAvgXDBAggregationFunction -->
@@ -236,63 +325,12 @@
             factory="org.knime.database.function.aggregation.impl.functions.RegrSYYDBAggregationFunction$Factory"
             dbTypes="postgres"/>
 
-      <!-- ************************** H2 ************************** -->
-
-      <!-- BoolOrDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.h2.functions.BoolOrDBAggregationFunction$Factory"
-            dbTypes="h2"/>
-
-      <!-- SelectivtyDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.h2.functions.SelectivtyDBAggregationFunction$Factory"
-            dbTypes="h2"/>
-
       <!-- ************************** SQLite ************************** -->
 
       <!-- TotalDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.extension.sqlite.functions.TotalDBAggregationFunction$Factory"
             dbTypes="sqlite"/>
-
-      <!-- ************************** Postgres ************************** -->
-
-      <!-- ArrayAggDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.postgres.functions.ArrayAggDBAggregationFunction$Factory"
-            dbTypes="postgres"/>
-
-      <!-- ************************** MSSQL Server ************************** -->
-
-      <!-- ChecksumDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.mssql.functions.ChecksumDBAggregationFunction$Factory"
-            dbTypes="mssqlserver"/>
-
-      <!-- CountBigDistinctDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.mssql.functions.CountBigDistinctDBAggregationFunction$Factory"
-            dbTypes="mssqlserver"/>
-
-      <!-- StdDevDBAggregationFunction for MSSQL Server -->
-      <AggregationFunction
-            factory="org.knime.database.extension.mssql.functions.StdDevDBAggregationFunction$Factory"
-            dbTypes="mssqlserver"/>
-
-      <!-- StdDevPDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.mssql.functions.StdDevPDBAggregationFunction$Factory"
-            dbTypes="mssqlserver"/>
-
-      <!-- VarDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.mssql.functions.VarDBAggregationFunction$Factory"
-            dbTypes="mssqlserver"/>
-
-      <!-- VarPDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.extension.mssql.functions.VarPDBAggregationFunction$Factory"
-            dbTypes="mssqlserver"/>
 
    </extension>
 
@@ -388,30 +426,30 @@
             dbTypeId="h2"
             supplier="org.knime.database.extension.h2.H2TypeMappingServiceSupplier">
       </DBTypeMappingService>
-      <!-- SQLite -->
+      <!-- MS Access -->
       <DBTypeMappingService
-            dbTypeId="sqlite"
-            supplier="org.knime.database.extension.sqlite.SQLiteTypeMappingServiceSupplier">
+            dbTypeId="msaccess"
+            supplier="org.knime.database.extension.msaccess.MSAccessTypeMappingServiceSupplier">
+      </DBTypeMappingService>
+      <!-- MSSQL Server -->
+      <DBTypeMappingService
+            dbTypeId="mssqlserver"
+            supplier="org.knime.database.extension.mssql.MSSQLServerTypeMappingServiceSupplier">
       </DBTypeMappingService>
       <!-- MySQL-->
       <DBTypeMappingService
             dbTypeId="mysql"
             supplier="org.knime.database.extension.mysql.MySQLTypeMappingServiceSupplier">
       </DBTypeMappingService>
-      <!-- MS Access -->
-      <DBTypeMappingService
-            dbTypeId="msaccess"
-            supplier="org.knime.database.extension.msaccess.MSAccessTypeMappingServiceSupplier">
-      </DBTypeMappingService>
       <!-- Postgres -->
       <DBTypeMappingService
             dbTypeId="postgres"
             supplier="org.knime.database.extension.postgres.PostgresTypeMappingServiceSupplier">
       </DBTypeMappingService>
-      <!-- MSSQL Server -->
+      <!-- SQLite -->
       <DBTypeMappingService
-            dbTypeId="mssqlserver"
-            supplier="org.knime.database.extension.mssql.MSSQLServerTypeMappingServiceSupplier">
+            dbTypeId="sqlite"
+            supplier="org.knime.database.extension.sqlite.SQLiteTypeMappingServiceSupplier">
       </DBTypeMappingService>
    </extension>
 

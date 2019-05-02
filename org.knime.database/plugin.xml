@@ -79,16 +79,6 @@
             factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
             dbTypes="default"/>
 
-      <!-- FirstDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.FirstDBAggregationFunction$Factory"
-            dbTypes="default"/>
-
-      <!-- LastDBAggregationFunction -->
-      <AggregationFunction
-            factory="org.knime.database.function.aggregation.impl.functions.LastDBAggregationFunction$Factory"
-            dbTypes="default"/>
-
       <!-- MaxDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"

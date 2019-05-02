@@ -97,7 +97,6 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
     private DefaultDBAggregationFunctionRegistry() {
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, ATTRIBUTE_EXECUTABLE,
             DBAggregationFunctionFactory.class, this::handleExtension);
-        distributeUniversalFunctions();
         addCustomFunction();
     }
 
@@ -120,23 +119,6 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
         }
     }
 
-    private void distributeUniversalFunctions() {
-        final Set<Map.Entry<String, DBAggregationFunctionFactory>> defaultEntries =
-            m_dbTypeToFactories.getOrDefault(DBType.DEFAULT, Collections.emptyMap()).entrySet();
-        if (!defaultEntries.isEmpty()) {
-            for (final Map.Entry<DBType, Map<String, DBAggregationFunctionFactory>> entry : m_dbTypeToFactories
-                .entrySet()) {
-                final DBType dbType = entry.getKey();
-                if (!DBType.DEFAULT.equals(dbType)) {
-                    final Map<String, DBAggregationFunctionFactory> factories = entry.getValue();
-                    for (final Map.Entry<String, DBAggregationFunctionFactory> anyEntry : defaultEntries) {
-                        factories.putIfAbsent(anyEntry.getKey(), anyEntry.getValue());
-                    }
-                }
-            }
-        }
-    }
-
     private void addCustomFunction() {
         final DBAggregationFunctionFactory customFunction = new CustomDBAggregationFunction.Factory();
         for (final Map<String, DBAggregationFunctionFactory> factories : m_dbTypeToFactories.values()) {
@@ -147,8 +129,7 @@ public final class DefaultDBAggregationFunctionRegistry implements DBAggregation
     @Override
     public DBAggregationFunctionSet getAggregationFunctions(final DBType dbType) {
         final Map<String, DBAggregationFunctionFactory> factories = Collections.unmodifiableMap(
-            m_dbTypeToFactories.getOrDefault(dbType, m_dbTypeToFactories.getOrDefault(DBType.DEFAULT,
-                Collections.emptyMap())));
+            m_dbTypeToFactories.getOrDefault(dbType, Collections.emptyMap()));
         return new DefaultDBAggregationFunctionSet(factories);
     }
 }

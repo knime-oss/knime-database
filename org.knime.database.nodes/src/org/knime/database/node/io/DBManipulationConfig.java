@@ -78,7 +78,7 @@ public class DBManipulationConfig implements DBNodeConfig {
     private final DataColumnSpecFilterConfiguration m_setColumns = new DataColumnSpecFilterConfiguration("setColumns");
 
     private final SettingsModelIntegerBounded m_batchSizeModel =
-        new SettingsModelIntegerBounded("batchSize", 100, 1, Integer.MAX_VALUE);
+        new SettingsModelIntegerBounded("batchSize", 1000, 1, Integer.MAX_VALUE);
 
     private final SettingsModelBoolean m_failOnErrorModel = new SettingsModelBoolean("failOnError", true);
 

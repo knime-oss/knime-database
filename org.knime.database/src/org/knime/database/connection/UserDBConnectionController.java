@@ -55,12 +55,14 @@ import java.util.Properties;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.kerberos.api.KerberosProvider;
 
 /**
@@ -70,6 +72,12 @@ import org.knime.kerberos.api.KerberosProvider;
  * @author Noemi Balassa
  */
 public class UserDBConnectionController extends UrlDBConnectionController {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(UserDBConnectionController.class);
+
+    private static final String PROP_KEY_PASSWORD = "password";
+
+    private static final String PROP_KEY_USER = "user";
 
     /**
      * The key used for password encryption.
@@ -268,6 +276,17 @@ public class UserDBConnectionController extends UrlDBConnectionController {
 
     }
 
+    @Override
+    protected Properties getNoneURLProperties(final AttributeValueRepository attributeValues) {
+        final Properties noneURLProperties = super.getNoneURLProperties(attributeValues);
+        if (!attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
+            //pass in the user name and password via the properties instead of appending them to the URL
+            LOGGER.debug("Pass in user name and password via properties");
+            addCredentials(noneURLProperties);
+        }
+        return noneURLProperties;
+    }
+
     /**
      * {@inheritDoc}
      * <p>
@@ -283,16 +302,25 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         throws CanceledExecutionException, SQLException {
         final Properties jdbcProperties =
             getDerivableJdbcProperties(attributeValues).getDerivedProperties(variableContext);
-        final String user = getUser();
-        final String password = getPassword();
-        if (user != null) {
-            jdbcProperties.setProperty("user", user);
-        }
-        if (password != null) {
-            jdbcProperties.setProperty("password", password);
+        if (!attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL)
+                || attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
+            //add the user name and password only to the properties file if we either do not append the parameters
+            //at all to the JDBC url or the user name and password should be explicitly appended to it
+            addCredentials(jdbcProperties);
         }
         monitor.checkCanceled();
         return jdbcProperties;
+    }
+
+    private void addCredentials(final Properties properties) {
+        final String user = getUser();
+        if (user != null) {
+            properties.setProperty(PROP_KEY_USER, user);
+        }
+        final String password = getPassword();
+        if (password != null) {
+            properties.setProperty(PROP_KEY_PASSWORD, password);
+        }
     }
 
     private boolean hasCredentials() {

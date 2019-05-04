@@ -86,6 +86,12 @@ public class H2DriverLocator extends AbstractDriverLocator {
             DBConnectionManagerAttributes.getAttributes());
         ATTRIBUTE_VALIDATION_QUERY =
             builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+        //change only visibility but keep the default values
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
+        builder.add(Accessibility.HIDDEN,
+            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
         ATTRIBUTES = builder.build();
     }
 

@@ -100,6 +100,12 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
         jdbcProperties.setDerivableProperty("newDatabaseVersion", ValueType.LITERAL, "V2016");
         ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE,
             DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
+        //change only visibility but keep the default values
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
+        builder.add(Accessibility.HIDDEN,
+            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
         ATTRIBUTES = builder.build();
     }
 

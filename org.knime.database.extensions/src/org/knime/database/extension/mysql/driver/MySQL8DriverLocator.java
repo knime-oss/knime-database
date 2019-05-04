@@ -49,7 +49,6 @@ import static java.util.Collections.singleton;
 
 import java.util.Collection;
 
-import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
@@ -70,16 +69,6 @@ public class MySQL8DriverLocator extends AbstractMySQLDriverLocator {
     public static final String DRIVER_ID = "MySQL 8";
 
     /**
-     * Attribute that contains the JDBC properties.
-     */
-    public static final Attribute<DerivableProperties> ATTRIBUTE_JDBC_PROPERTIES;
-
-    /**
-     * Attribute that contains the query for validating that a connection is usable.
-     */
-    public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
-
-    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} MySQL drivers.
      */
     public static final AttributeCollection ATTRIBUTES;
@@ -89,10 +78,14 @@ public class MySQL8DriverLocator extends AbstractMySQLDriverLocator {
             AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
         final DerivableProperties jdbcProperties = new DerivableProperties();
         jdbcProperties.setDerivableProperty("allowLoadLocalInfile", ValueType.LITERAL, "true");
-        ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE,
-            DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
-        ATTRIBUTE_VALIDATION_QUERY =
-            builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
+        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+        //change only visibility but keep the default values
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
+        builder.add(Accessibility.HIDDEN,
+            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
         ATTRIBUTES = builder.build();
     }
 

@@ -115,6 +115,29 @@ public abstract class DBConnectionManagerAttributes extends AbstractConnectionPr
     public static final Attribute<Integer> ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD;
 
     /**
+     * Attribute that indicates that the jdbc parameter should be appended to the URL rather then be passed on to the
+     * driver as properties object.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL;
+
+    /**
+     * Attribute that holds the initial JDBC parameter separator in the JDBC URL e.g. the character that precedes
+     * the parameters in the JDBC URL.
+     */
+    public static final Attribute<String> ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR;
+
+    /**
+     * Attribute that holds the JDBC parameter separator e.g. a semicolon.
+     */
+    public static final Attribute<String> ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR;
+
+    /**
+     * Attribute that indicates that the user name and password should be appended to the URL rather then be passed
+     * on to the driver in the properties object.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
@@ -187,6 +210,27 @@ public abstract class DBConnectionManagerAttributes extends AbstractConnectionPr
                 + "<p><strong>Valid range:</strong> [100, 5000]</p>",
             value -> value >= MINIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD
                 && value <= MAXIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD);
+
+        //JDBC parameter
+        ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL = builder
+                .setGroup(new AttributeGroup("knime.db.connection.parameter", "JDBC parameter"))
+                .add(Accessibility.EDITABLE, "knime.db.connection.parameter.append", false,
+                    "Append JDBC parameter to URL", "Enables or disables appending of parameter to the JDBC URL "
+                    + "instead of passing them as properties.");
+
+        ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR = builder.add(Accessibility.EDITABLE,
+            "knime.db.connection.parameter.append.initial.separator", "?", "JDBC URL initial parameter separator",
+            "The character that indicates the start of the parameters in the JDBC URL.");
+
+        ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR = builder.add(Accessibility.EDITABLE,
+            "knime.db.connection.parameter.append.separator", ";", "JDBC URL parameter separator",
+            "The character that separates two JDBC parameter in the JDBC URL.");
+
+        ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL = builder.add(Accessibility.EDITABLE,
+            "knime.db.connection.parameter.append.user_and_password", false, "Append user name and password to URL",
+            "Enables or disables appending of the user name and password to the the JDBC URL instead of passing them "
+            + "as properties.");
+
         ATTRIBUTES = builder.build();
     }
 

@@ -51,7 +51,6 @@ import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 import java.util.Collection;
 
 import org.knime.database.DBType;
-import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
@@ -73,11 +72,6 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
     public static final String DRIVER_ID = "PostgreSQL";
 
     /**
-     * Attribute that contains the query for validating that a connection is usable.
-     */
-    public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
-
-    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} PostgreSQL drivers.
      */
     public static final AttributeCollection ATTRIBUTES;
@@ -85,8 +79,13 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
     static {
         final AttributeCollection.Builder builder =
                 AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
-        ATTRIBUTE_VALIDATION_QUERY =
-            builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
+        //change only visibility but keep the default values
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
+        builder.add(Accessibility.HIDDEN,
+            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
+        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
         ATTRIBUTES = builder.build();
     }
 

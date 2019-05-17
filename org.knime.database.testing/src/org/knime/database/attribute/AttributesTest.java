@@ -80,6 +80,8 @@ public class AttributesTest {
 
     private static final String KEY_0 = "key0";
 
+    private static final String KEY_0_DIFFERENT_CASE = "Key0";
+
     private static final String KEY_1 = "key1";
 
     private static final String KEY_2 = "key2";
@@ -107,7 +109,7 @@ public class AttributesTest {
         // Keys
         final Map<String, Set<String>> keySetMap = new HashMap<>();
         keySetMap.put(ID_ATTRIBUTE_0, unmodifiableSet(new HashSet<>(asList(KEY_0, KEY_2))));
-        keySetMap.put(ID_ATTRIBUTE_1, unmodifiableSet(new HashSet<>(asList(KEY_0))));
+        keySetMap.put(ID_ATTRIBUTE_1, unmodifiableSet(new HashSet<>(asList(KEY_0_DIFFERENT_CASE))));
         keySetMap.put(ID_ATTRIBUTE_2, unmodifiableSet(new HashSet<>(asList(KEY_1))));
         EXPECTED_ATTRIBUTE_ENTRY_KEYS = unmodifiableMap(keySetMap);
         // Values
@@ -124,9 +126,9 @@ public class AttributesTest {
     }
 
     @Test
-    public void canGetMatchingEntryKeys() {
+    public void canGetCaseInsensitivelyMatchingEntryKeys() {
         // When
-        final Map<String, Set<String>> result = Attributes.getMatchingEntryKeys(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
+        final Map<String, Set<String>> result = Attributes.getCaseInsensitivelyMatchingEntryKeys(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
 
         // Then
         final Set<String> set = new HashSet<>(asList(KEY_0));
@@ -161,9 +163,9 @@ public class AttributesTest {
         // Attribute #2
         final Preferences derivablePropertiesPreferences1 = mock(Preferences.class);
         when(derivablePropertiesTypePreferences.node(ID_ATTRIBUTE_1)).thenReturn(derivablePropertiesPreferences1);
-        when(derivablePropertiesPreferences1.keys()).thenReturn(new String[]{KEY_0});
+        when(derivablePropertiesPreferences1.keys()).thenReturn(new String[]{KEY_0_DIFFERENT_CASE});
         // Key #1 of #2
-        when(derivablePropertiesPreferences1.getBoolean(eq(KEY_0), anyBoolean())).thenReturn(true);
+        when(derivablePropertiesPreferences1.getBoolean(eq(KEY_0_DIFFERENT_CASE), anyBoolean())).thenReturn(true);
         // Wildcard
         final Preferences wildcardTypePreferences = mock(Preferences.class);
         when(preferences.node(TYPE_NAME_WILDCARD)).thenReturn(wildcardTypePreferences);
@@ -233,8 +235,8 @@ public class AttributesTest {
     @Test
     public void canTellIfThereIsMatchingEntryKey() {
         // When
-        final boolean result0 = Attributes.isEntryKeyMatching(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
-        final boolean result1 = Attributes.isEntryKeyMatching(EXPECTED_ATTRIBUTE_VALUES, emptyMap());
+        final boolean result0 = Attributes.isEntryKeyCaseInsensitivelyMatching(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
+        final boolean result1 = Attributes.isEntryKeyCaseInsensitivelyMatching(EXPECTED_ATTRIBUTE_VALUES, emptyMap());
 
         // Then
         assertThat(result0, is(true));

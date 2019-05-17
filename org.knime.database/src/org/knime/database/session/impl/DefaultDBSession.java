@@ -161,12 +161,12 @@ public class DefaultDBSession implements CloseableDBSession {
             .withAttributeCollection(driverWrapper.getAttributes()).withMappings(attributeValues);
 
         final String driverId = driverWrapper.getDriverDefinition().getId();
-        final Map<String, Set<String>> reservedAttributeEntryKeys =
-            driverRegistry.getReservedDriverAttributeEntryKeys(driverId);
-        if (!reservedAttributeEntryKeys.isEmpty()) {
-            if (Attributes.isEntryKeyMatching(attributeValues, reservedAttributeEntryKeys)) {
-                LOGGER.errorWithFormat("Reserved attribute entry keys found: ",
-                    Attributes.getMatchingEntryKeys(attributeValues, reservedAttributeEntryKeys));
+        final Map<String, Set<String>> lowerCaseReservedAttributeEntryKeys =
+            driverRegistry.getLowerCaseReservedDriverAttributeEntryKeys(driverId);
+        if (!lowerCaseReservedAttributeEntryKeys.isEmpty()) {
+            if (Attributes.isEntryKeyCaseInsensitivelyMatching(attributeValues, lowerCaseReservedAttributeEntryKeys)) {
+                LOGGER.errorWithFormat("Reserved attribute entry keys found: ", Attributes
+                    .getCaseInsensitivelyMatchingEntryKeys(attributeValues, lowerCaseReservedAttributeEntryKeys));
                 throw new IllegalStateException("An attribute value contains a reserved key.");
             }
         }

@@ -45,6 +45,7 @@
 
 package org.knime.database.node.connector;
 
+import static java.util.Locale.ENGLISH;
 import static org.knime.database.node.util.SwingHelper.actionListener;
 
 import java.awt.GridBagLayout;
@@ -277,13 +278,12 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         if (driver == null) {
             return null;
         }
-        final Set<String> reservedKeys = DBDriverRegistry.getInstance()
-            .getReservedDriverAttributeEntryKeys(driver.getDriverDefinition().getId()).get(attributeId);
-        if (reservedKeys == null || !reservedKeys.contains(key)) {
-            return null;
-        }
-        return "<html>Reserved key.<p>This key value has been reserved"
-            + " in the KNIME database preferences file.</p></html>";
+        final Set<String> lowerCaseReservedKeys = DBDriverRegistry.getInstance()
+            .getLowerCaseReservedDriverAttributeEntryKeys(driver.getDriverDefinition().getId()).get(attributeId);
+        return lowerCaseReservedKeys == null
+            || !lowerCaseReservedKeys.contains(key == null ? null : key.toLowerCase(ENGLISH)) ? null
+                : "<html>Reserved key.<p>This key value has been reserved"
+                    + " in the KNIME database preferences file.</p></html>";
     }
 
     //********************** Connection Settings Tab **********************

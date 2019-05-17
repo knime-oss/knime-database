@@ -45,7 +45,7 @@
 
 package org.knime.database.node.component.attribute;
 
-import static org.knime.database.attribute.Attributes.getMatchingEntryKeys;
+import static org.knime.database.attribute.Attributes.getCaseInsensitivelyMatchingEntryKeys;
 
 import java.io.Serializable;
 import java.util.Arrays;
@@ -243,8 +243,8 @@ public final class Attributes {
         throws InvalidSettingsException {
         Objects.requireNonNull(attributeValues, "attributeValues");
         Objects.requireNonNull(variableContext, "variableContext");
-        final Map<String, Set<String>> matchingEntryKeys = getMatchingEntryKeys(attributeValues,
-            DBDriverRegistry.getInstance().getReservedDriverAttributeEntryKeys(driverId));
+        final Map<String, Set<String>> matchingEntryKeys = getCaseInsensitivelyMatchingEntryKeys(attributeValues,
+            DBDriverRegistry.getInstance().getLowerCaseReservedDriverAttributeEntryKeys(driverId));
         if (!matchingEntryKeys.isEmpty()) {
             final Map<String, Attribute<?>> attributeIdToAttribute = gatherAttributes(dbTypeId, driverId, dialectId);
             final StringBuilder messageBuilder =

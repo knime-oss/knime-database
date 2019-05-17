@@ -45,13 +45,21 @@
 
 package org.knime.database.util;
 
+import static java.util.Collections.emptySet;
+import static java.util.Collections.unmodifiableSet;
+import static java.util.Locale.ENGLISH;
+import static java.util.Objects.requireNonNull;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Serializable;
 import java.io.Writer;
 import java.net.URL;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
@@ -91,8 +99,8 @@ public class DerivableProperties implements Serializable {
          * @param value the raw property value.
          */
         Value(final ValueType type, final String value) {
-            m_type = Objects.requireNonNull(type, "type");
-            m_value = Objects.requireNonNull(value, "value");
+            m_type = requireNonNull(type, "type");
+            m_value = requireNonNull(value, "value");
         }
 
         @Override
@@ -247,8 +255,8 @@ public class DerivableProperties implements Serializable {
     public DerivableProperties(final Properties properties, final DerivableProperties defaults) {
         this.m_defaults = defaults;
         if (properties != null) {
-            properties.stringPropertyNames().forEach(key -> m_map.put(Objects.requireNonNull(key),
-                new Value(ValueType.LITERAL, Objects.requireNonNull(properties.getProperty(key)))));
+            properties.stringPropertyNames().forEach(key -> m_map.put(requireNonNull(key),
+                new Value(ValueType.LITERAL, requireNonNull(properties.getProperty(key)))));
         }
     }
 
@@ -337,13 +345,57 @@ public class DerivableProperties implements Serializable {
         return flatProps;
     }
 
+    /**
+     * Gets a set that contains the current keys of this derivable property set. The key set is <strong>not</strong>
+     * backed by this property set, thus changes are not reflected in the returned set.
+     *
+     * @return an unmodifiable {@linkplain Set set} of {@link String} objects.
+     */
+    public Set<String> getKeySet() {
+        final Set<String> keys = new HashSet<>();
+        addKeys(keys);
+        return keys.isEmpty() ? emptySet() : unmodifiableSet(keys);
+    }
+
+    /**
+     * Gets a set that contains the current keys, converted to lower case using the {@linkplain Locale#ENGLISH English
+     * locale}, of this derivable property set. The key set is <strong>not</strong> backed by this property set, thus
+     * changes are not reflected in the returned set.
+     *
+     * @return an unmodifiable {@linkplain Set set} of {@link String} objects.
+     */
+    public Set<String> getLowerCaseKeySet() {
+        return getLowerCaseKeySet(ENGLISH);
+    }
+
+    /**
+     * Gets a set that contains the current keys, converted to lower case using the specified locale, of this derivable
+     * property set. The key set is <strong>not</strong> backed by this property set, thus changes are not reflected in
+     * the returned set.
+     *
+     * @param locale the {@link Locale} object whose case transformation rules to use.
+     * @return an unmodifiable {@linkplain Set set} of {@link String} objects.
+     * @throws NullPointerException when {@code locale} is {@code null}.
+     */
+    public Set<String> getLowerCaseKeySet(final Locale locale) {
+        requireNonNull(locale, "locale");
+        final Set<String> keys = new HashSet<>();
+        addKeys(keys);
+        if (keys.isEmpty()) {
+            return emptySet();
+        }
+        final Set<String> lowerCaseKeys = new HashSet<>(keys.size());
+        keys.forEach(key -> lowerCaseKeys.add(key.toLowerCase(locale)));
+        return unmodifiableSet(lowerCaseKeys);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(m_defaults, m_map);
     }
 
     /**
-     * Reads a derivable property list from a character stream.
+     * Reads a derivable property set from a character stream.
      *
      * @param reader the input character stream.
      * @throws IOException if an error occurred reading from the character stream.
@@ -385,13 +437,13 @@ public class DerivableProperties implements Serializable {
     /**
      * Maps the key to the derivable value defined by the value type and raw value.
      *
-     * @param key the key to be placed into this property list.
+     * @param key the key to be placed into this property set.
      * @param type the derivable type corresponding to {@code key}.
      * @param value the value corresponding to {@code key}.
-     * @return the previous value of the specified key in this property list, or {@code null} if it did not have one.
+     * @return the previous value of the specified key in this property set, or {@code null} if it did not have one.
      */
     public Value setDerivableProperty(final String key, final ValueType type, final String value) {
-        return m_map.put(Objects.requireNonNull(key, "key"), new Value(type, value));
+        return m_map.put(requireNonNull(key, "key"), new Value(type, value));
     }
 
     /**
@@ -404,7 +456,7 @@ public class DerivableProperties implements Serializable {
     }
 
     /**
-     * Writes this derivable property list to a character stream.
+     * Writes this derivable property set to a character stream.
      *
      * @param writer the output character stream.
      * @throws IOException if an error occurred writing to the character stream.
@@ -434,6 +486,14 @@ public class DerivableProperties implements Serializable {
         getDerivedProperties(variableContext, includingExternalResources);
     }
 
+    private void addKeys(final Collection<String> keys) {
+        keys.addAll(m_map.keySet());
+        final DerivableProperties defaults = m_defaults;
+        if (defaults != null) {
+            defaults.addKeys(keys);
+        }
+    }
+
     private void copyTo(final DerivableProperties derivableProperties) {
         if (m_defaults != null) {
             m_defaults.copyTo(derivableProperties);
@@ -443,7 +503,7 @@ public class DerivableProperties implements Serializable {
 
     private Properties getDerivedProperties(final VariableContext variableContext,
         final boolean includingExternalResources) {
-        Objects.requireNonNull(variableContext, "variableContext");
+        requireNonNull(variableContext, "variableContext");
         final DerivableProperties defaults = m_defaults;
         final Properties properties = new Properties(
             defaults == null ? null : defaults.getDerivedProperties(variableContext, includingExternalResources));

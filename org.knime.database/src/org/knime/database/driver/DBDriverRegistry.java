@@ -49,6 +49,8 @@ import static java.util.Collections.emptyMap;
 import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableList;
 import static java.util.Collections.unmodifiableMap;
+import static java.util.Collections.unmodifiableSet;
+import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
 
 import java.io.IOException;
@@ -68,6 +70,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -167,6 +170,8 @@ public final class DBDriverRegistry {
     private final Map<String, DBDriverWrapper> m_extensionDrivers;
 
     private volatile Map<String, Map<String, Set<String>>> m_reservedDriverAttributeEntryKeys;
+
+    private volatile Map<String, Map<String, Set<String>>> m_lowerCaseReservedDriverAttributeEntryKeys;
 
     private volatile Map<String, DBDriverWrapper> m_userDrivers = emptyMap();
 
@@ -367,7 +372,7 @@ public final class DBDriverRegistry {
             if (urls == null || urls.length == 0) {
                 LOGGER.debug("No valid file urls found for extension driver (" + locator.getDriverId() + ") \""
                     + locator.getDriverName() + "\". Loading driver with class loader of bundle "
-                        + bundle.getSymbolicName() + ".");
+                    + bundle.getSymbolicName() + ".");
             }
             classLoader = URLClassLoader.newInstance(urls, bundle.adapt(BundleWiring.class).getClassLoader());
         } else {
@@ -545,6 +550,18 @@ public final class DBDriverRegistry {
     }
 
     /**
+     * Gets the <em>reserved</em> attribute entry keys, converted to lower case using the {@linkplain Locale#ENGLISH
+     * English locale}, for the driver with the provided id.
+     *
+     * @param id the ID of the driver.
+     * @return the lower case <em>reserved</em> attribute entry keys or an {@linkplain Map#isEmpty() empty} map.
+     */
+    public Map<String, Set<String>> getLowerCaseReservedDriverAttributeEntryKeys(final String id) {
+        final Map<String, Set<String>> attributeEntryKeys = m_lowerCaseReservedDriverAttributeEntryKeys.get(id);
+        return attributeEntryKeys == null ? emptyMap() : attributeEntryKeys;
+    }
+
+    /**
      * Gets the <em>reserved</em> attribute entry keys for the driver with the provided id.
      *
      * @param id the ID of the driver.
@@ -638,8 +655,27 @@ public final class DBDriverRegistry {
         LOGGER.debugWithFormat("Additional driver attributes:%s", m_additionalDriverAttributeValues);
     }
 
-    private void setReservedDriverAttributeEntryKeys(final Map<String, Map<String, Set<String>>> attributeEntryKeys) {
-        m_reservedDriverAttributeEntryKeys = requireNonNull(attributeEntryKeys, "attributeEntryKeys");
+    private void
+        setReservedDriverAttributeEntryKeys(final Map<String, Map<String, Set<String>>> driverAttributeEntryKeys) {
+        m_reservedDriverAttributeEntryKeys = requireNonNull(driverAttributeEntryKeys, "driverAttributeEntryKeys");
+        if (driverAttributeEntryKeys.isEmpty()) {
+            m_lowerCaseReservedDriverAttributeEntryKeys = emptyMap();
+        } else {
+            final Map<String, Map<String, Set<String>>> lowerCaseDriverAttributeEntryKeys =
+                new HashMap<>(driverAttributeEntryKeys.size());
+            driverAttributeEntryKeys.forEach((driverId, attributeEntryKeys) -> {
+                final Map<String, Set<String>> lowerCaseAttributeEntryKeys = new HashMap<>(attributeEntryKeys.size());
+                attributeEntryKeys.forEach((attributeId, entryKeys) -> {
+                    final Set<String> lowerCaseEntryKeys = new HashSet<>(entryKeys.size());
+                    for (final String entryKey : entryKeys) {
+                        lowerCaseEntryKeys.add(entryKey == null ? null : entryKey.toLowerCase(ENGLISH));
+                    }
+                    lowerCaseAttributeEntryKeys.put(attributeId, unmodifiableSet(lowerCaseEntryKeys));
+                });
+                lowerCaseDriverAttributeEntryKeys.put(driverId, unmodifiableMap(lowerCaseAttributeEntryKeys));
+            });
+            m_lowerCaseReservedDriverAttributeEntryKeys = unmodifiableMap(lowerCaseDriverAttributeEntryKeys);
+        }
         LOGGER.debugWithFormat("Reserved driver attributes:%s", m_reservedDriverAttributeEntryKeys);
     }
 }

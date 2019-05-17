@@ -45,16 +45,23 @@
 
 package org.knime.database.attribute;
 
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyMap;
+import static java.util.Collections.emptySet;
+import static java.util.Collections.unmodifiableMap;
+import static java.util.Collections.unmodifiableSet;
+import static java.util.Locale.ENGLISH;
+import static java.util.Objects.requireNonNull;
+
 import java.io.Serializable;
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
-import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.util.DerivableProperties;
@@ -68,54 +75,72 @@ import org.osgi.service.prefs.Preferences;
  * @author Noemi Balassa
  */
 public final class Attributes {
-    private static class EntryKeyMatcherDefinition<T extends Serializable> {
-        private final BiPredicate<T, String> m_predicate;
+    private static class EntryKeyMatcher<T extends Serializable> {
+        private static final Optional<Set<String>> EMPTY_STRING_SET = Optional.of(emptySet());
+
+        private final Function<T, Set<String>> m_keyFuntion;
+
+        private final Function<T, Set<String>> m_lowerCaseKeyFuntion;
 
         private final Class<T> m_type;
 
-        EntryKeyMatcherDefinition(final Class<T> type, final BiPredicate<T, String> predicate) {
-            m_type = Objects.requireNonNull(type, "type");
-            m_predicate = Objects.requireNonNull(predicate, "predicate");
+        EntryKeyMatcher(final Class<T> type, final Function<T, Set<String>> keyFunction,
+            final Function<T, Set<String>> lowerCaseKeyFuntion) {
+            m_type = requireNonNull(type, "type");
+            m_keyFuntion = requireNonNull(keyFunction, "keyFunction");
+            m_lowerCaseKeyFuntion = requireNonNull(lowerCaseKeyFuntion, "lowerCaseKeyFuntion");
         }
 
-        Class<T> getType() {
-            return m_type;
+        <V extends Serializable> Optional<Set<String>> getLowerCaseKeys(final V value) {
+            final Class<T> type = m_type;
+            if (!type.isInstance(value)) {
+                return Optional.empty();
+            }
+            return Optional.of(m_lowerCaseKeyFuntion.apply(type.cast(value)));
         }
 
-        BiPredicate<T, String> getPredicate() {
-            return m_predicate;
-        }
-
-        <V extends Serializable> boolean test(final V value, final String key) {
-            return getPredicate().test(m_type.cast(value), key);
+        <V extends Serializable> Optional<Set<String>> getLowerCaseMatches(final V value,
+            final Collection<String> keys) {
+            if (!m_type.isInstance(value)) {
+                return Optional.empty();
+            }
+            final Set<String> entryKeys = m_keyFuntion.apply(m_type.cast(value));
+            if (entryKeys.isEmpty()) {
+                return EMPTY_STRING_SET;
+            }
+            final Map<String, Set<String>> lowerCaseToKeys = new HashMap<>(entryKeys.size());
+            for (final String entryKey : entryKeys) {
+                lowerCaseToKeys.computeIfAbsent(toLowerCase(entryKey), id -> new HashSet<>()).add(entryKey);
+            }
+            final Set<String> matchingKeys = new HashSet<>();
+            for (final String key : keys) {
+                final Set<String> matchingEntryKeys = lowerCaseToKeys.get(toLowerCase(key));
+                if (matchingEntryKeys != null) {
+                    matchingKeys.addAll(matchingEntryKeys);
+                }
+            }
+            return matchingKeys.isEmpty() ? EMPTY_STRING_SET : Optional.of(unmodifiableSet(matchingKeys));
         }
     }
 
-    private static class KeySetLoaderDefinition<T extends Serializable> extends LoaderDefinition<T, Set<String>> {
-        KeySetLoaderDefinition(final Class<T> type, final PreferencesLoader<Set<String>> loadMethod) {
+    private static class KeySetLoader<T extends Serializable> extends Loader<T, Set<String>> {
+        KeySetLoader(final Class<T> type, final PreferencesLoader<Set<String>> loadMethod) {
             super(type, loadMethod);
         }
     }
 
-    private abstract static class LoaderDefinition<T extends Serializable, R> {
+    private abstract static class Loader<T extends Serializable, R> {
         private final PreferencesLoader<? extends R> m_loadMethod;
-
-        private final Class<T> m_type;
 
         private final String m_typeName;
 
-        LoaderDefinition(final Class<T> type, final PreferencesLoader<? extends R> loadMethod) {
-            m_type = Objects.requireNonNull(type, "type");
-            m_typeName = type.getTypeName();
-            m_loadMethod = Objects.requireNonNull(loadMethod, "loadMethod");
+        Loader(final Class<T> type, final PreferencesLoader<? extends R> loadMethod) {
+            m_typeName = requireNonNull(type, "type").getTypeName();
+            m_loadMethod = requireNonNull(loadMethod, "loadMethod");
         }
 
         R load(final Preferences preferences, final String key) throws BackingStoreException {
             return m_loadMethod.apply(preferences, key);
-        }
-
-        Class<T> getType() {
-            return m_type;
         }
 
         String getTypeName() {
@@ -129,52 +154,96 @@ public final class Attributes {
     }
 
     // Definition of the decoding (load) method for a Java type stored in preferences.
-    private static class TypeDecoderDefinition<T extends Serializable> extends LoaderDefinition<T, T> {
-        TypeDecoderDefinition(final Class<T> type, final PreferencesLoader<? extends T> loadMethod) {
+    private static class TypeDecoder<T extends Serializable> extends Loader<T, T> {
+        TypeDecoder(final Class<T> type, final PreferencesLoader<? extends T> loadMethod) {
             super(type, loadMethod);
         }
     }
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(Attributes.class);
 
-    private static final List<EntryKeyMatcherDefinition<?>> ENTRY_KEY_MATCHERS =
-        Arrays.asList(new EntryKeyMatcherDefinition<>(DerivableProperties.class, DerivableProperties::containsKey));
+    private static final List<EntryKeyMatcher<?>> ENTRY_KEY_MATCHERS =
+        asList(new EntryKeyMatcher<>(DerivableProperties.class, DerivableProperties::getKeySet,
+            DerivableProperties::getLowerCaseKeySet));
 
-    private static final List<KeySetLoaderDefinition<?>> KEY_SET_LOADERS =
-        Arrays.asList(new KeySetLoaderDefinition<>(DerivableProperties.class, Attributes::getEnabledEntryKeys),
-            new KeySetLoaderDefinition<Serializable>(Serializable.class, Attributes::getEnabledEntryKeys) {
+    private static final List<KeySetLoader<?>> KEY_SET_LOADERS =
+        asList(new KeySetLoader<>(DerivableProperties.class, Attributes::getEnabledEntryKeys),
+            new KeySetLoader<Serializable>(Serializable.class, Attributes::getEnabledEntryKeys) {
                 @Override
                 String getTypeName() {
                     return "*";
                 }
             });
 
-    private static final List<TypeDecoderDefinition<?>> TYPE_DECODERS =
-        Arrays.asList(new TypeDecoderDefinition<>(DerivableProperties.class, Attributes::getDerivableProperties));
+    private static final List<TypeDecoder<?>> TYPE_DECODERS =
+        asList(new TypeDecoder<>(DerivableProperties.class, Attributes::getDerivableProperties));
 
     /**
-     * Gets whether any of the attribute values in the first argument contain an entry key that matches a key from the
-     * set associated with the same attribute ID in the second argument.
+     * Gets a mapping of attribute IDs from the first argument associated with entry keys that case-insensitively match
+     * keys from the set associated with the same attribute ID in the second argument.
+     *
+     * @param attributeValues the attribute value mappings.
+     * @param attributeEntryKeys the mapping of attribute identifiers to key sets.
+     * @return a mapping of attribute IDs to entry key strings.
+     */
+    public static Map<String, Set<String>> getCaseInsensitivelyMatchingEntryKeys(
+        final Map<String, ? extends Serializable> attributeValues, final Map<String, Set<String>> attributeEntryKeys) {
+        final Map<String, Set<String>> result = new HashMap<>();
+        entryLoop: for (final Map.Entry<String, ? extends Serializable> attributeValueEntry : attributeValues
+            .entrySet()) {
+            final String attributeId = attributeValueEntry.getKey();
+            final Set<String> keys = attributeEntryKeys.get(attributeId);
+            if (keys != null && !keys.isEmpty()) {
+                final Serializable value = attributeValueEntry.getValue();
+                for (final EntryKeyMatcher<?> entryKeyMatcher : ENTRY_KEY_MATCHERS) {
+                    final Optional<Set<String>> optionalMatchingKeys = entryKeyMatcher.getLowerCaseMatches(value, keys);
+                    if (optionalMatchingKeys.isPresent()) {
+                        final Collection<String> matchingKeys = optionalMatchingKeys.get();
+                        if (!matchingKeys.isEmpty()) {
+                            result.computeIfAbsent(attributeId, id -> new HashSet<>()).addAll(matchingKeys);
+                        }
+                        // Only the first matcher for the value type is used.
+                        continue entryLoop;
+                    }
+                }
+                if (LOGGER.isDebugEnabled()) {
+                    LOGGER.debugWithFormat("No entry key matcher found for attribute value type: %s",
+                        value.getClass().getTypeName());
+                }
+            }
+        }
+        return result.isEmpty() ? emptyMap() : unmodifiableMap(result);
+    }
+
+    /**
+     * Gets whether any of the attribute values in the first argument contain an entry key that case-insensitively
+     * matches a key from the set associated with the same attribute ID in the second argument.
      *
      * @param attributeValues the attribute value mappings to be tested.
      * @param attributeEntryKeys the mapping of attribute identifiers to key sets.
      * @return {@code true} iff both arguments have values associated with the same identifier, and the value in
-     *         {@code attributeValues} contains a key that is an element of the set from {@code attributeEntryKeys}.
+     *         {@code attributeValues} contains a key that case-insensitively matches an element of the corresponding
+     *         set from {@code attributeEntryKeys}.
      */
-    public static boolean isEntryKeyMatching(final Map<String, ? extends Serializable> attributeValues,
+    public static boolean isEntryKeyCaseInsensitivelyMatching(final Map<String, ? extends Serializable> attributeValues,
         final Map<String, Set<String>> attributeEntryKeys) {
         entryLoop: for (final Map.Entry<String, ? extends Serializable> attributeValueEntry : attributeValues
             .entrySet()) {
             final Set<String> keys = attributeEntryKeys.get(attributeValueEntry.getKey());
             if (keys != null && !keys.isEmpty()) {
                 final Serializable value = attributeValueEntry.getValue();
-                for (final EntryKeyMatcherDefinition<?> entryKeyMatcher : ENTRY_KEY_MATCHERS) {
-                    if (entryKeyMatcher.getType().isInstance(value)) {
-                        for (final String key : keys) {
-                            if (entryKeyMatcher.test(value, key)) {
-                                return true;
+                for (final EntryKeyMatcher<?> entryKeyProducer : ENTRY_KEY_MATCHERS) {
+                    final Optional<Set<String>> optionalEntryKeys = entryKeyProducer.getLowerCaseKeys(value);
+                    if (optionalEntryKeys.isPresent()) {
+                        final Set<String> entryKeys = optionalEntryKeys.get();
+                        if (!entryKeys.isEmpty()) {
+                            for (final String key : keys) {
+                                if (entryKeys.contains(toLowerCase(key))) {
+                                    return true;
+                                }
                             }
                         }
+                        // Only the first matcher for the value type is used.
                         continue entryLoop;
                     }
                 }
@@ -188,42 +257,6 @@ public final class Attributes {
     }
 
     /**
-     * Gets a mapping of attribute IDs from the first argument associated with entry keys that match keys from the set
-     * associated with the same attribute ID in the second argument.
-     *
-     * @param attributeValues the attribute value mappings.
-     * @param attributeEntryKeys the mapping of attribute identifiers to key sets.
-     * @return a mapping of attribute IDs to entry key strings.
-     */
-    public static Map<String, Set<String>> getMatchingEntryKeys(
-        final Map<String, ? extends Serializable> attributeValues, final Map<String, Set<String>> attributeEntryKeys) {
-        final Map<String, Set<String>> result = new HashMap<>();
-        entryLoop: for (final Map.Entry<String, ? extends Serializable> attributeValueEntry : attributeValues
-            .entrySet()) {
-            final String attributeId = attributeValueEntry.getKey();
-            final Set<String> keys = attributeEntryKeys.get(attributeId);
-            if (keys != null && !keys.isEmpty()) {
-                final Serializable value = attributeValueEntry.getValue();
-                for (final EntryKeyMatcherDefinition<?> entryKeyMatcher : ENTRY_KEY_MATCHERS) {
-                    if (entryKeyMatcher.getType().isInstance(value)) {
-                        for (final String key : keys) {
-                            if (entryKeyMatcher.test(value, key)) {
-                                result.computeIfAbsent(attributeId, id -> new HashSet<>()).add(key);
-                            }
-                        }
-                        continue entryLoop;
-                    }
-                }
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debugWithFormat("No entry key matcher found for attribute value type: %s",
-                        value.getClass().getTypeName());
-                }
-            }
-        }
-        return result.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(result);
-    }
-
-    /**
      * Loads a mapping from {@link Attribute} {@linkplain Attribute#getId() IDs} to key sets from an Eclipse preferences
      * object.
      *
@@ -234,10 +267,10 @@ public final class Attributes {
      */
     public static Map<String, Set<String>> loadAttributeEntryKeys(final Preferences preferences)
         throws BackingStoreException {
-        Objects.requireNonNull(preferences, "preferences");
+        requireNonNull(preferences, "preferences");
         final Map<String, Set<String>> attributeEntryKeys = new HashMap<>();
         keyLoop: for (final String key : preferences.childrenNames()) {
-            for (final KeySetLoaderDefinition<?> keySetLoader : KEY_SET_LOADERS) {
+            for (final KeySetLoader<?> keySetLoader : KEY_SET_LOADERS) {
                 if (keySetLoader.getTypeName().equals(key)) {
                     final Preferences typedPreferences = preferences.node(key);
                     for (final String attributeId : typedPreferences.childrenNames()) {
@@ -262,10 +295,10 @@ public final class Attributes {
      */
     public static Map<String, Serializable> loadAttributeValues(final Preferences preferences)
         throws BackingStoreException {
-        Objects.requireNonNull(preferences, "preferences");
+        requireNonNull(preferences, "preferences");
         final Map<String, Serializable> attributeValues = new HashMap<>();
         keyLoop: for (final String key : preferences.childrenNames()) {
-            for (final TypeDecoderDefinition<?> typeDecoder : TYPE_DECODERS) {
+            for (final TypeDecoder<?> typeDecoder : TYPE_DECODERS) {
                 if (typeDecoder.getTypeName().equals(key)) {
                     final Preferences typedPreferences = preferences.node(key);
                     for (final String attributeId : typedPreferences.childrenNames()) {
@@ -304,7 +337,7 @@ public final class Attributes {
         final Preferences setPreferences = preferences.node(setKey);
         final String[] keys = setPreferences.keys();
         if (keys.length == 0) {
-            return Collections.emptySet();
+            return emptySet();
         }
         final Set<String> enabledKeys = new HashSet<>();
         for (final String key : keys) {
@@ -312,7 +345,11 @@ public final class Attributes {
                 enabledKeys.add(key);
             }
         }
-        return enabledKeys.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(enabledKeys);
+        return enabledKeys.isEmpty() ? emptySet() : unmodifiableSet(enabledKeys);
+    }
+
+    private static String toLowerCase(final String string) {
+        return string == null ? null : string.toLowerCase(ENGLISH);
     }
 
     private Attributes() {

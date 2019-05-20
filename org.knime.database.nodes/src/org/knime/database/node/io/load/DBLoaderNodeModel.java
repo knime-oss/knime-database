@@ -56,7 +56,6 @@ import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionI
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
@@ -89,8 +88,6 @@ import org.knime.database.session.DBSession;
  * @author Noemi Balassa
  */
 public class DBLoaderNodeModel extends DBNodeModel {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBLoaderNodeModel.class);
 
     private static final InputPortRole[] INPUT_PORT_ROLES =
         {NONDISTRIBUTED_STREAMABLE, NONDISTRIBUTED_NONSTREAMABLE, NONDISTRIBUTED_NONSTREAMABLE};

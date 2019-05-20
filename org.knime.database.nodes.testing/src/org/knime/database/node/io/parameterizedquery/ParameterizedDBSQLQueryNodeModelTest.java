@@ -108,7 +108,7 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
         m_thrown.expectMessage("Data table specification does not contain columns.");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{DataHelper.dataTableSpecBulder().build(), getDataPortObjectSpec()});
+        connectToInPorts(new PortObjectSpec[]{DataHelper.dataTableSpecBuilder().build(), getDataPortObjectSpec()});
     }
 
     @Test
@@ -188,7 +188,7 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
     // Input Data
 
     private static DataTableSpec getInputDataSpec() {
-        return DataHelper.dataTableSpecBulder().with("name", StringCell.TYPE).build();
+        return DataHelper.dataTableSpecBuilder().with("name", StringCell.TYPE).build();
     }
 
     private BufferedDataTable getInputDataTable() {

@@ -45,12 +45,18 @@
 
 package org.knime.database.agent.metadata;
 
+import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.equalToIgnoringCase;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assume.assumeThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 
 import java.sql.Connection;
+import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -76,6 +82,7 @@ import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.DBMetadata;
@@ -304,6 +311,31 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
             Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
             Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
+        }
+    }
+
+    @Test
+    public void canGetDBTableSpec() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+            final DBTable table = createTable(session, "user5");
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+            // when
+            final DBTableSpec tableSpecification =
+                metadataReader.getDBTableSpec(EXECUTION_MONITOR, table.getSchemaName(), table.getName());
+            // then
+            assertThat(tableSpecification, is(notNullValue()));
+            assertThat(tableSpecification.getColumnCount(), is(2));
+            final org.knime.database.model.DBColumn[] columns = tableSpecification.getColumns();
+            assertThat(columns, is(arrayWithSize(2)));
+            final org.knime.database.model.DBColumn firstColumn = columns[0];
+            assertThat(firstColumn, is(notNullValue()));
+            assertThat(firstColumn.getName(), is(equalToIgnoringCase("userid")));
+            assertThat(firstColumn.getColumnType(), is(Oracle.DB_TYPE.equals(getType()) ? JDBCType.NUMERIC : JDBCType.INTEGER));
+            final org.knime.database.model.DBColumn secondColumn = columns[1];
+            assertThat(secondColumn, is(notNullValue()));
+            assertThat(secondColumn.getName(), is(equalToIgnoringCase("username")));
+            assertThat(secondColumn.getColumnType(), is(JDBCType.VARCHAR));
         }
     }
 

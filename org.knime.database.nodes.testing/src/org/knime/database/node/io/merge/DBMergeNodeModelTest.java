@@ -89,7 +89,7 @@ public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
     }
 
     private static DataTableSpec getDataTableSpec() {
-        return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
+        return DataHelper.dataTableSpecBuilder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
     }
 
     @Test

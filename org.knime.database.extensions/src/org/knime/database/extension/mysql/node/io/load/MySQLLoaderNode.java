@@ -51,13 +51,22 @@ import static org.knime.database.agent.loader.DBLoaderMode.MEMORY_STREAM;
 import static org.knime.database.agent.loader.DBLoaderMode.REMOTE_TEMPORARY_FILE;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.defaultnodesettings.SettingsModel;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.loader.DBLoaderMode;
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNode;
 import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeComponents;
 import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeSettings;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * Implementation of the loader node for the MySQL database.
@@ -65,8 +74,8 @@ import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeSettings;
  * @author Noemi Balassa
  */
 public class MySQLLoaderNode extends ConnectableCsvLoaderNode {
-    private static final Set<DBLoaderMode> MODES = unmodifiableSet(new LinkedHashSet<>(
-        asList(MEMORY_STREAM, LOCAL_TEMPORARY_FILE, REMOTE_TEMPORARY_FILE)));
+    private static final Set<DBLoaderMode> MODES =
+        unmodifiableSet(new LinkedHashSet<>(asList(MEMORY_STREAM, LOCAL_TEMPORARY_FILE, REMOTE_TEMPORARY_FILE)));
 
     private static SettingsModelCsvFileFormat setDefaults(final SettingsModelCsvFileFormat settingsModel) {
         settingsModel.getFileWriterSettings().setMissValuePattern("\\N");
@@ -78,6 +87,17 @@ public class MySQLLoaderNode extends ConnectableCsvLoaderNode {
      */
     public MySQLLoaderNode() {
         super(MODES);
+    }
+
+    @Override
+    protected DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
+        final List<SettingsModel> settingsModels, final ConnectableCsvLoaderNodeSettings customSettings)
+        throws InvalidSettingsException {
+        final DataTableSpec tableSpecification = (DataTableSpec)inSpecs[0];
+        final DBSession session = ((DBSessionPortObjectSpec)inSpecs[1]).getDBSession();
+        final SettingsModelDBMetadata tableNameModel = customSettings.getTableNameModel();
+        validateColumns(tableSpecification, session, tableNameModel.getSchema(), tableNameModel.getTable());
+        return super.configureModel(inSpecs, settingsModels, customSettings);
     }
 
     @Override

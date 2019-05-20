@@ -55,6 +55,7 @@ import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
+import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
@@ -77,16 +78,6 @@ public interface DBMetadataReader {
      * @throws SQLException if the database throws an error
      */
     String getDatabaseName(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
-
-    /**
-     * Gets a list of schema from the underlying database.
-     *
-     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @return a list of schema from the underlying database
-     * @throws CanceledExecutionException on client cancellation
-     * @throws SQLException on database error
-     */
-    List<DBSchema> getDBSchemas(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
 
     /**
      * Generates a {@link DBDataObject} based on input SQL query and data type mapping configuration.
@@ -120,15 +111,27 @@ public interface DBMetadataReader {
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
-     * Utility to check to see if a table exist in the underlying database.
+     * Gets a list of schema from the underlying database.
      *
-     * @param exec {@link ExecutionContext} to provide progress
-     * @param table table to search for.
-     * @return {@code true} id table is found, {@code false} otherwise.
-     * @throws CanceledExecutionException if user cancels the execution
-     * @throws SQLException if the database throws an error
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @return a list of schema from the underlying database
+     * @throws CanceledExecutionException on client cancellation
+     * @throws SQLException on database error
      */
-    boolean isTableExist(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
+    List<DBSchema> getDBSchemas(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
+
+    /**
+     * Gets the specification of a database table.
+     *
+     * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @param schema the optional schema of the table.
+     * @param table the name of the table.
+     * @return a {@link DBTableSpec} object.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if a database error occurs.
+     */
+    DBTableSpec getDBTableSpec(ExecutionMonitor exec, String schema, String table)
+        throws CanceledExecutionException, SQLException;
 
     /**
      * Get the metadata.
@@ -137,6 +140,17 @@ public interface DBMetadataReader {
      * @see #refreshMetadata(ExecutionMonitor)
      */
     Optional<DBMetadata> getMetadata();
+
+    /**
+     * Checks whether a table exist in the database.
+     *
+     * @param exec {@link ExecutionContext} to provide progress
+     * @param table table to search for.
+     * @return {@code true} id table is found, {@code false} otherwise.
+     * @throws CanceledExecutionException if user cancels the execution
+     * @throws SQLException if the database throws an error
+     */
+    boolean isExistingTable(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
 
     /**
      * Fetch the metadata from the database.

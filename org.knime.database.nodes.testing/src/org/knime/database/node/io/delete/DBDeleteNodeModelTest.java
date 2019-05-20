@@ -171,7 +171,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
     }
 
     private static DataTableSpec getDataTableSpec() {
-        return DataHelper.dataTableSpecBulder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
+        return DataHelper.dataTableSpecBuilder().with("USERID", IntCell.TYPE).with("USERNAME", StringCell.TYPE).build();
     }
 
     @SuppressWarnings("boxing")

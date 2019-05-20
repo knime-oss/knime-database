@@ -44,10 +44,20 @@
  */
 package org.knime.database.extension.h2.node.io.load;
 
+import java.util.List;
+
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.defaultnodesettings.SettingsModel;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNode;
 import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeComponents;
 import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeSettings;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * Implementation of the loader node for the H2 database.
@@ -58,6 +68,17 @@ public class H2LoaderNode extends UnconnectedCsvLoaderNode {
     private static SettingsModelCsvFileFormat setDefaults(final SettingsModelCsvFileFormat settingsModel) {
         settingsModel.getFileWriterSettings().setWriteColumnHeader(true);
         return settingsModel;
+    }
+
+    @Override
+    protected DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
+        final List<SettingsModel> settingsModels, final UnconnectedCsvLoaderNodeSettings customSettings)
+        throws InvalidSettingsException {
+        final DataTableSpec tableSpecification = (DataTableSpec)inSpecs[0];
+        final DBSession session = ((DBSessionPortObjectSpec)inSpecs[1]).getDBSession();
+        final SettingsModelDBMetadata tableNameModel = customSettings.getTableNameModel();
+        validateColumns(tableSpecification, session, tableNameModel.getSchema(), tableNameModel.getTable());
+        return super.configureModel(inSpecs, settingsModels, customSettings);
     }
 
     @Override

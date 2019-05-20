@@ -48,12 +48,18 @@ import static java.util.Objects.requireNonNull;
 
 import java.awt.Component;
 import java.awt.Dimension;
+import java.sql.SQLException;
 import java.util.List;
+import java.util.Objects;
 
 import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformationPortObject;
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -63,9 +69,14 @@ import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.DBTableSpec;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.session.DBSession;
 
 /**
  * The base class for database loader node implementations.
@@ -288,6 +299,81 @@ public abstract class DBLoaderNode<D, M> {
          */
         public List<SettingsModel> getSettingsModels() {
             return m_settingsModels;
+        }
+    }
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBLoaderNode.class);
+
+    /**
+     * Validates that the column names, in order, of a KNIME table match that of a database table. Only the number and
+     * name of the columns are checked, their types are not.
+     *
+     * @param tableSpecification the specification of the input table.
+     * @param session the current database session.
+     * @param schema the optional database schema of the table.
+     * @param table the name of the database table.
+     * @throws InvalidSettingsException if the two tables' columns don't match.
+     * @throws NullPointerException if {@code session} is {@code null}.
+     */
+    protected static void validateColumns(final DataTableSpec tableSpecification, final DBSession session,
+        final String schema, final String table) throws InvalidSettingsException {
+        requireNonNull(session, "session");
+        requireNonNull(table, "table");
+        if (tableSpecification == null) {
+            throw new InvalidSettingsException("There is no input table.");
+        }
+        final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        final DBTableSpec databaseTableSpecification;
+        try {
+            try {
+                databaseTableSpecification = metadataReader.getDBTableSpec(executionMonitor, schema, table);
+            } catch (final SQLException sqlException) {
+                final boolean existingTable;
+                try {
+                    existingTable = metadataReader.isExistingTable(executionMonitor, new DefaultDBTable(table, schema));
+                } catch (final SQLException secondarySqlException) {
+                    sqlException.addSuppressed(secondarySqlException);
+                    throw sqlException;
+                }
+                if (!existingTable) {
+                    throw new InvalidSettingsException("The database table does not exist.");
+                } else {
+                    throw sqlException;
+                }
+            }
+        } catch (final CanceledExecutionException canceledException) {
+            LOGGER.error(canceledException.getMessage(), canceledException);
+            throw new InvalidSettingsException("The database table specification could not be acquired for validation.",
+                canceledException);
+        } catch (final SQLException sqlException) {
+            LOGGER.error(sqlException.getMessage(), sqlException);
+            throw new InvalidSettingsException("The database table specification could not be acquired for validation.",
+                sqlException);
+        }
+        final String[] columnNames = tableSpecification.getColumnNames();
+        final DBColumn[] databaseColumnNames = databaseTableSpecification.getColumns();
+        final int expectedColumnCount = columnNames.length;
+        String description = null;
+        if (expectedColumnCount != databaseColumnNames.length) {
+            description = String.format("the input column count is %d, the database column count is %d.",
+                expectedColumnCount, databaseColumnNames.length);
+        }
+        if (description == null) {
+            for (int i = 0; i < expectedColumnCount; ++i) {
+                final String columnName = columnNames[i];
+                final String databaseColumnName = databaseColumnNames[i].getName();
+                if (!Objects.equals(columnName, databaseColumnName)) {
+                    description = String.format(
+                        "the input column name at index %d is \"%s\", the database column name is \"%s\".", i + 1,
+                        columnName, databaseColumnName);
+                    break;
+                }
+            }
+        }
+        if (description != null) {
+            throw new InvalidSettingsException(
+                "The input and database column names do not match: ".concat(description));
         }
     }
 

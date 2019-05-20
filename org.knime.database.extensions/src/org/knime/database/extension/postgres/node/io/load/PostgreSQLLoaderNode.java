@@ -50,10 +50,20 @@ import static org.knime.database.agent.loader.DBLoaderMode.MEMORY_STREAM;
 import static org.knime.database.agent.loader.DBLoaderMode.REMOTE_TEMPORARY_FILE;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
+import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.defaultnodesettings.SettingsModel;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.loader.DBLoaderMode;
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNode;
+import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeSettings;
+import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * Implementation of the loader node for the PostgreSQL database.
@@ -69,5 +79,16 @@ public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
      */
     public PostgreSQLLoaderNode() {
         super(MODES);
+    }
+
+    @Override
+    protected DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
+        final List<SettingsModel> settingsModels, final ConnectableCsvLoaderNodeSettings customSettings)
+        throws InvalidSettingsException {
+        final DataTableSpec tableSpecification = (DataTableSpec)inSpecs[0];
+        final DBSession session = ((DBSessionPortObjectSpec)inSpecs[1]).getDBSession();
+        final SettingsModelDBMetadata tableNameModel = customSettings.getTableNameModel();
+        validateColumns(tableSpecification, session, tableNameModel.getSchema(), tableNameModel.getTable());
+        return super.configureModel(inSpecs, settingsModels, customSettings);
     }
 }

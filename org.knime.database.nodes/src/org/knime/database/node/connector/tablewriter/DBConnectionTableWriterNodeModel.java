@@ -115,7 +115,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
 
         final DefaultDBTable table = new DefaultDBTable(m_tableSelectModel.getTable(), m_tableSelectModel.getSchema());
 
-        final boolean tableExist = session.getAgent(DBMetadataReader.class).isTableExist(exec, table);
+        final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
         if (!tableExist) {
             session.getAgent(DBStructureManipulator.class).createTableAsSelect(exec, table, data.getQuery());
         } else {

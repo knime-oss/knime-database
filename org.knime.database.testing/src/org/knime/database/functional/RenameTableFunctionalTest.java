@@ -98,7 +98,7 @@ public class RenameTableFunctionalTest extends AbstractParametrizedDBTest {
 
             structureManipulator.renameTable(executionMonitor, sourceTable, targetTable);
             final boolean tableExist =
-                session.getAgent(DBMetadataReader.class).isTableExist(executionMonitor, targetTable);
+                session.getAgent(DBMetadataReader.class).isExistingTable(executionMonitor, targetTable);
 
             // then
             Assert.assertTrue(tableExist);

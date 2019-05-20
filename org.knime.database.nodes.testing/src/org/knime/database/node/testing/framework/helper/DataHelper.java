@@ -66,7 +66,7 @@ import org.knime.database.model.impl.DefaultDBColumn;
 
 /**
  * KNIME data table helper class.
- * 
+ *
  * @author Viktor Buria
  */
 public final class DataHelper {
@@ -75,16 +75,16 @@ public final class DataHelper {
 
     /**
      * Creates a data table specification builder object.
-     * 
+     *
      * @return the {@link DataTableSpecBuilder} object
      */
-    public static DataTableSpecBuilder dataTableSpecBulder() {
+    public static DataTableSpecBuilder dataTableSpecBuilder() {
         return new DataTableSpecBuilder();
     }
 
     /**
      * KNIME data table specification builder.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class DataTableSpecBuilder {
@@ -99,7 +99,7 @@ public final class DataHelper {
 
         /**
          * Adds a data table column by the given column name and column data type.
-         * 
+         *
          * @param columnName the column name
          * @param type the column {@link DataType}
          * @return self
@@ -112,7 +112,7 @@ public final class DataHelper {
 
         /**
          * Builds KNIME data table specification object.
-         * 
+         *
          * @return the {@link DataTableSpec} object
          */
         public DataTableSpec build() {
@@ -125,7 +125,7 @@ public final class DataHelper {
 
     /**
      * Creates a database data object builder.
-     * 
+     *
      * @param query the SQL query
      * @return the {@link DBDataObjectBuilder} object
      */
@@ -135,7 +135,7 @@ public final class DataHelper {
 
     /**
      * Database data object builder.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class DBDataObjectBuilder {
@@ -153,7 +153,7 @@ public final class DataHelper {
 
         /**
          * Creates a {@link DataTableSpecBuilder} object.
-         * 
+         *
          * @param columnName the column name
          * @param knimeType the KNIME {@link DataType}
          * @param jdbcType the {@link JDBCType}
@@ -168,7 +168,7 @@ public final class DataHelper {
 
         /**
          * Builds a database data object.
-         * 
+         *
          * @return the {@link DBDataObject} object
          */
         public DBDataObject build() {
@@ -190,7 +190,7 @@ public final class DataHelper {
 
     /**
      * Creates a buffered data table object builder.
-     * 
+     *
      * @param spec the {@link DataTableSpec} object
      * @param context the {@link ExecutionContext} object
      * @return the {@link BufferedDataTableBuilder}
@@ -202,7 +202,7 @@ public final class DataHelper {
 
     /**
      * Buffered data table object builder.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class BufferedDataTableBuilder {
@@ -221,7 +221,7 @@ public final class DataHelper {
 
         /**
          * Adds data table row by the given data table cell array.
-         * 
+         *
          * @param row the data table row in a form data cell array
          * @return the {@link BufferedDataTableBuilder}
          */
@@ -232,7 +232,7 @@ public final class DataHelper {
 
         /**
          * Builds a buffered data table object.
-         * 
+         *
          * @return the {@link BufferedDataTable} object
          */
         public BufferedDataTable build() {

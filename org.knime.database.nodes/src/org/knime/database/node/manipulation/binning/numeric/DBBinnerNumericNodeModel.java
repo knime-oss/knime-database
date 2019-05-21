@@ -107,6 +107,7 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
         final boolean multipleColumns = columnToBins.size() > 1;
         validateSupportsCase(session, multipleColumns);
         validateBinNames(columnToBins);
+        checkLongBinColumns(data.getKNIMETableSpec(), columnToBins.keySet());
 
         final DataTableSpec outDataTableSpec =
             AutoBinnerUtility.createNewDataTableSpec(data.getKNIMETableSpec(), m_config.getColumnToAppended());

@@ -49,6 +49,7 @@ import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerF
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
+import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
@@ -59,6 +60,8 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -131,6 +134,31 @@ public final class DBWriterTestHelper {
                     new DBUniqueConstraint[]{
                         new DBUniqueConstraint("primarykey", new HashSet<>(Arrays.asList(userIdColumn)), true)})
                 .build();
+
+        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
+        structureManipulator.createTable(executionMonitor, tableParameters);
+    }
+
+    /**
+     * Creates a table with extreme double values.
+     *
+     * @param session the {@link DBSession} object
+     * @param executionMonitor the {@link ExecutionMonitor} object
+     * @param table the {@link DefaultDBTable} object
+     * @throws CanceledExecutionException if the user cancels
+     * @throws SQLException if something happens in the database
+     */
+    public static void createExtremeTable(final DBSession session, final ExecutionMonitor executionMonitor,
+        final DefaultDBTable table) throws CanceledExecutionException, SQLException {
+
+        final DBTypeMappingService<?, ?> typeMappingService = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        final String typeString = typeMappingService.getColumnType(JDBCType.DOUBLE);
+        final DBColumn userIdColumn = new DBColumn("userid", typeString, false);
+        final DBColumn userNameColumn = new DBColumn("username", "varchar(20)", false);
+        final DBColumn[] dbColumns = new DBColumn[]{userIdColumn, userNameColumn};
+
+        final CreateTableParameters tableParameters =
+            CreateTableParameters.builder(table, dbColumns, new DBUniqueConstraint[0]).build();
 
         final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
         structureManipulator.createTable(executionMonitor, tableParameters);

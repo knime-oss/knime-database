@@ -48,10 +48,13 @@ package org.knime.database.node.manipulation.binning;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.def.LongCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -132,6 +135,29 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
         if (!supportsCase && multipleColumns) {
             throw new InvalidSettingsException("Database does not support \"CASE\". Please choose only one column.");
         }
+    }
+
+    /**
+     * Checks if the selected bin columns are of type long and if this is the case issues a warning.
+     *
+     * @param knimeTableSpec {@link DataTableSpec}
+     * @param binColumns binning column names
+     * @throws InvalidSettingsException if one of the columns is not present in the {@link DataTableSpec}
+     */
+    protected void checkLongBinColumns(final DataTableSpec knimeTableSpec, final Collection<String> binColumns)
+            throws InvalidSettingsException {
+        for (String colNam : binColumns) {
+            final DataColumnSpec colSpec = knimeTableSpec.getColumnSpec(colNam);
+            if (colSpec == null) {
+                throw new InvalidSettingsException("Binning column '" + colNam + "' not found");
+            }
+            if (colSpec.getType().equals(LongCell.TYPE)) {
+                setWarningMessage("Binning column '" + colNam
+                    + "' is of type long which might result in loss of precision for very large bin intervals due to "
+                    + " double representation");
+            }
+        }
+
     }
 
     /**

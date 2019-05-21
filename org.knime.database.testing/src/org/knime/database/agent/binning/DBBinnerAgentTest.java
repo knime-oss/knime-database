@@ -131,6 +131,20 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         return outPMMLPortObject;
     }
 
+
+    private static Map<String, Bin[]> getExtremeColumnToBins() {
+        final Map<String, Bin[]> columns = new HashMap<>();
+
+        final Bin[] bins = new Bin[]{new NumericBin("Bin1", false, Double.NEGATIVE_INFINITY, true, -0.000000001),
+            new NumericBin("Bin2", false, -0.000000001, true, 0),
+            new NumericBin("Bin3", false, 0, true, 100000000.0),
+            new NumericBin("Bin4", false, 100000000.0, true, Double.POSITIVE_INFINITY)};
+
+        columns.put("userid", bins);
+
+        return columns;
+    }
+
     private static Map<String, Bin[]> getColumnToBins() {
         final Map<String, Bin[]> columns = new HashMap<>();
 
@@ -174,10 +188,10 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users1", "");
-            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            DBWriterTestHelper.createExtremeTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
-                GENERAL_PATH + "insert.csv", 1, true);
+                GENERAL_PATH + "insertExtreme.csv", 1, true);
 
             final String delimitedTable = session.getDialect().delimit("users1");
 
@@ -190,7 +204,8 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
             final Map<String, String> appendMap = getColumnToAppend("userid");
             final DataTableSpec outSpec = createNewDataTableSpec(data.getKNIMETableSpec(), appendMap);
 
-            final PMMLPortObject pmmlPortObject = createPMMLPortObject(inSpec, outSpec, appendMap, getColumnToBins());
+            final PMMLPortObject pmmlPortObject =
+                    createPMMLPortObject(inSpec, outSpec, appendMap, getExtremeColumnToBins());
 
             final DBBinner binnerAgent = session.getAgent(DBBinner.class);
 
@@ -205,7 +220,9 @@ public class DBBinnerAgentTest extends AbstractParametrizedDBTest {
                 getValidator().executeQuery(binnerQuery.toString(), null, "username", "userid", "userid_binned");
 
             Assert.assertThat(results[0][0], Matchers.is("Sarah"));
-            Assert.assertThat(results[7][2], Matchers.is("Bin3"));
+            Assert.assertThat(results[0][2], Matchers.is("Bin1"));
+            Assert.assertThat(results[9][0], Matchers.is("Wendy"));
+            Assert.assertThat(results[9][2], Matchers.is("Bin4"));
         }
     }
 

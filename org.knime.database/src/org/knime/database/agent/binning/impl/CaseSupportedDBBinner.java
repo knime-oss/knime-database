@@ -140,6 +140,7 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
 
             appendCases(caseQuery, boundaries, boundariesOpen, naming, delimitedSelectedColumn);
 
+            caseQuery.append("\n");
             caseQuery.append(m_useASOnCase ? " END) AS " : " END) ");
             caseQuery.append(append ? dialect.delimit(appendColumn) : delimitedSelectedColumn);
 
@@ -159,6 +160,7 @@ public class CaseSupportedDBBinner extends DefaultDBBinner {
         final List<Pair<Boolean, Boolean>> boundariesOpen, final List<String> naming,
         final String delimitedSelectedColumn) {
         for (int i = 0; i < boundaries.size(); i++) {
+            caseQuery.append("\n");
             final String leftBorder = (boundariesOpen.get(i).getFirst()) ? " > " : " >= ";
             final String rightBorder = (boundariesOpen.get(i).getSecond()) ? " < " : " <= ";
 

@@ -48,6 +48,7 @@ package org.knime.database.node.manipulation.binning.auto;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -117,10 +118,12 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
+        final String[] includeColumns =
+                m_settings.getFilterConfiguration().applyTo(data.getKNIMETableSpec()).getIncludes();
         final boolean multipleColumns =
-            m_settings.getFilterConfiguration().applyTo(data.getKNIMETableSpec()).getIncludes().length > 1;
+            includeColumns.length > 1;
         validateSupportsCase(session, multipleColumns);
-
+        checkLongBinColumns(data.getKNIMETableSpec(), Arrays.asList(includeColumns));
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
         PMMLPortObjectSpec ppmlSpec = null;

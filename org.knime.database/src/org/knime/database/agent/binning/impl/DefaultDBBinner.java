@@ -48,11 +48,14 @@ package org.knime.database.agent.binning.impl;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
@@ -89,6 +92,16 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author Mor Kalla
  */
 public class DefaultDBBinner implements DBBinner {
+
+    // DecimalFormat.DOUBLE_FRACTION_DIGITS = 340
+    private static final int DOUBLE_FRACTION_DIGIT = 340;
+
+    private static final DecimalFormat FULL_PRECISION =
+            new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
+
+    static {
+        FULL_PRECISION.setMaximumFractionDigits(DOUBLE_FRACTION_DIGIT);
+    }
 
     private static final int BOUNDARY_OPEN_CLOSED = 1;
 
@@ -193,7 +206,7 @@ public class DefaultDBBinner implements DBBinner {
 
                 wherePart
                     .append("'" + naming.get(i) + "' " + delimitedAppendColumn
-                        + m_dialect.asTable(" FROM (" + query + "\n)",  "T") + " WHERE ");
+                        + m_dialect.asTable(" FROM (" + query + ")",  "T") + " WHERE ");
 
                 if (isFromNegativeInfinity(boundaries.get(i))) {
                     wherePart.append(delimitedSelectedColumn + rightBorder
@@ -207,7 +220,7 @@ public class DefaultDBBinner implements DBBinner {
                         + delimitedSelectedColumn + rightBorder + getDoubleString(boundaries.get(i).getSecond()));
                 }
 
-                wherePart.append(" UNION ALL ");
+                wherePart.append("\n UNION ALL \n");
                 resultQuery.append(selectQuery);
                 resultQuery.append(wherePart);
             }
@@ -223,7 +236,7 @@ public class DefaultDBBinner implements DBBinner {
      * @return the String representation for the double value
      */
     protected String getDoubleString(final double value) {
-        return Double.toString(value);
+        return FULL_PRECISION.format(value);
     }
 
     private void appendNullValueHandling(final StringBuilder resultQuery, final StringBuilder selectQuery,

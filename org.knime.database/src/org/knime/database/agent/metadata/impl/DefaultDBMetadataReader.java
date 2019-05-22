@@ -182,8 +182,16 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     @Override
+    public DBTableSpec getDBTableSpec(final ExecutionMonitor exec, final DBTable table)
+        throws CanceledExecutionException, SQLException {
+        return getDBTableSpec(requireNonNull(exec, "exec"), requireNonNull(table, "table").getSchemaName(),
+            table.getName());
+    }
+
+    @Override
     public DBTableSpec getDBTableSpec(final ExecutionMonitor exec, final String schema, final String table)
         throws CanceledExecutionException, SQLException {
+        requireNonNull(exec, "exec");
         final DBSession session = m_sessionReference.get();
         final DBSQLDialect dialect = session.getDialect();
         final DBSQLDialect.DataManipulationLanguage dml = dialect.dataManipulation();

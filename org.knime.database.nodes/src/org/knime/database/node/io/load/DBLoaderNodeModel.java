@@ -220,7 +220,7 @@ public class DBLoaderNodeModel extends DBNodeModel {
     private <T> DBDataPortObjectSpec callConfigureModel(final PortObjectSpec[] inSpecs)
         throws InvalidSettingsException {
         final DBLoaderNode<?, T> implementation = (DBLoaderNode<?, T>)m_implementation;
-        return implementation.configureModel(inSpecs, m_unmodifiableSettingsModels, (T)m_customSettings);
+        return implementation.doConfigureModel(inSpecs, m_unmodifiableSettingsModels, (T)m_customSettings);
     }
 
     @SuppressWarnings("unchecked")

@@ -71,8 +71,10 @@ import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.model.DBColumn;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
+import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -308,30 +310,30 @@ public abstract class DBLoaderNode<D, M> {
      * Validates that the column names, in order, of a KNIME table match that of a database table. Only the number and
      * name of the columns are checked, their types are not.
      *
+     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
      * @param tableSpecification the specification of the input table.
      * @param session the current database session.
-     * @param schema the optional database schema of the table.
-     * @param table the name of the database table.
+     * @param table the database table.
      * @throws InvalidSettingsException if the two tables' columns don't match.
      * @throws NullPointerException if {@code session} is {@code null}.
      */
-    protected static void validateColumns(final DataTableSpec tableSpecification, final DBSession session,
-        final String schema, final String table) throws InvalidSettingsException {
+    protected static void validateColumns(final ExecutionMonitor executionMonitor,
+        final DataTableSpec tableSpecification, final DBSession session, final DBTable table)
+        throws InvalidSettingsException {
         requireNonNull(session, "session");
         requireNonNull(table, "table");
         if (tableSpecification == null) {
             throw new InvalidSettingsException("There is no input table.");
         }
         final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
-        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         final DBTableSpec databaseTableSpecification;
         try {
             try {
-                databaseTableSpecification = metadataReader.getDBTableSpec(executionMonitor, schema, table);
+                databaseTableSpecification = metadataReader.getDBTableSpec(executionMonitor, table);
             } catch (final SQLException sqlException) {
                 final boolean existingTable;
                 try {
-                    existingTable = metadataReader.isExistingTable(executionMonitor, new DefaultDBTable(table, schema));
+                    existingTable = metadataReader.isExistingTable(executionMonitor, table);
                 } catch (final SQLException secondarySqlException) {
                     sqlException.addSuppressed(secondarySqlException);
                     throw sqlException;
@@ -343,9 +345,10 @@ public abstract class DBLoaderNode<D, M> {
                 }
             }
         } catch (final CanceledExecutionException canceledException) {
-            LOGGER.error(canceledException.getMessage(), canceledException);
-            throw new InvalidSettingsException("The database table specification could not be acquired for validation.",
-                canceledException);
+            final String message = canceledException.getMessage();
+            LOGGER.warn(message);
+            LOGGER.debug(message, canceledException);
+            return;
         } catch (final SQLException sqlException) {
             LOGGER.error(sqlException.getMessage(), sqlException);
             throw new InvalidSettingsException("The database table specification could not be acquired for validation.",
@@ -376,6 +379,10 @@ public abstract class DBLoaderNode<D, M> {
                 "The input and database column names do not match: ".concat(description));
         }
     }
+
+    private boolean m_configuringModel;
+
+    private ConfigureExecutionMonitor m_modelConfigurationExecutionMonitor;
 
     /**
      * Constructs the initial state of the loader dialog.
@@ -453,6 +460,36 @@ public abstract class DBLoaderNode<D, M> {
      * @return a list of {@link DialogComponent} objects to manage.
      */
     protected abstract List<DialogComponent> createDialogComponents(D customComponents);
+
+    /**
+     * Creates an execution monitor that gets canceled automatically when the configured
+     * {@link DBConnectionManagerAttributes#ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT} interval passes.
+     * <p>
+     * The execution monitor created by this method should only be used if the implemented model configuration process
+     * may unintentionally exceed the user-specified amount of seconds, e.g. if it may hang without a recovery option or
+     * its own timeout mechanism.
+     * </p>
+     *
+     * @param session the current database session.
+     * @return an {@link ExecutionMonitor} object.
+     * @throws NullPointerException if {@code session} is {@code null}.
+     * @throws UnsupportedOperationException if not called in the
+     *             {@link #configureModel(PortObjectSpec[], List, Object)} method.
+     * @throws IllegalStateException if this method has already been called in the same
+     *             {@link #configureModel(PortObjectSpec[], List, Object)} method.
+     */
+    protected ExecutionMonitor createModelConfigurationExecutionMonitor(final DBSession session) {
+        if (!m_configuringModel) {
+            throw new UnsupportedOperationException(
+                "Creation of a model configuration execution monitor is only permitted in the configureModel method.");
+        }
+        if (m_modelConfigurationExecutionMonitor != null) {
+            throw new IllegalStateException("A model configuration execution monitor already exists.");
+        }
+        final ConfigureExecutionMonitor executionMonitor = new ConfigureExecutionMonitor(session);
+        m_modelConfigurationExecutionMonitor = executionMonitor;
+        return executionMonitor;
+    }
 
     /**
      * Creates a list of settings models. These node model setting holders are managed automatically by default method
@@ -585,6 +622,34 @@ public abstract class DBLoaderNode<D, M> {
         final M customSettings) throws InvalidSettingsException {
         for (final SettingsModel settingsModel : settingsModels) {
             settingsModel.validateSettings(settings);
+        }
+    }
+
+    /**
+     * Configures the loader model, allowing the creation of a model configuration execution monitor.
+     *
+     * @param inSpecs the input port object specifications.
+     * @param settingsModels the unmodifiable list of settings models created by {@link #createSettingsModels(Object)}.
+     * @param customSettings the non-standard object for storing node model settings, created by
+     *            {@link #createCustomModelSettings(ModelDelegate)}. It may be {@code null}.
+     * @return a {@link DBDataPortObjectSpec} object, or {@code null} if no data is available.
+     * @throws InvalidSettingsException if the node cannot be configured.
+     */
+    final DBDataPortObjectSpec doConfigureModel(final PortObjectSpec[] inSpecs,
+        final List<SettingsModel> settingsModels, final M customSettings) throws InvalidSettingsException {
+        if (m_configuringModel) {
+            throw new IllegalStateException("The model is already being configured.");
+        }
+        m_configuringModel = true;
+        try {
+            return configureModel(inSpecs, settingsModels, customSettings);
+        } finally {
+            final ConfigureExecutionMonitor modelConfigurationExecutionMonitor = m_modelConfigurationExecutionMonitor;
+            if (modelConfigurationExecutionMonitor != null) {
+                modelConfigurationExecutionMonitor.taskDone();
+                m_modelConfigurationExecutionMonitor = null;
+            }
+            m_configuringModel = false;
         }
     }
 }

@@ -129,7 +129,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
          * Finalizes an execution monitoring and stops tracking of a timeout condition.
          */
         public void taskDone() {
-            if (!m_future.isDone() && !m_future.isCancelled()) {
+            if (!m_future.isDone()) {
                 m_future.cancel(false);
             }
         }

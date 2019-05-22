@@ -51,7 +51,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
@@ -82,7 +81,7 @@ public interface DBMetadataReader {
     /**
      * Generates a {@link DBDataObject} based on input SQL query and data type mapping configuration.
      *
-     * @param exec {@link ExecutionContext} to provide progress
+     * @param exec {@link ExecutionMonitor} to provide progress
      * @param query {@link SQLQuery} to retrieve the {@link DBDataObject} for
      * @param externalToKnime the configuration that contains the data type mapping rules
      * @return the {@link DBDataObject} for the given {@link SQLQuery}
@@ -97,7 +96,7 @@ public interface DBMetadataReader {
     /**
      * Generates a {@link DBDataObject} based on a schema and table name.
      *
-     * @param exec {@link ExecutionContext} to provide progress
+     * @param exec {@link ExecutionMonitor} to provide progress
      * @param table the name of the table to base the object on
      * @param schema the schema name to base the object on.
      * @param externalToKnime the configuration that contains the data type mapping rules
@@ -124,6 +123,17 @@ public interface DBMetadataReader {
      * Gets the specification of a database table.
      *
      * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @param table the table whose specification to get.
+     * @return a {@link DBTableSpec} object.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if a database error occurs.
+     */
+    DBTableSpec getDBTableSpec(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
+
+    /**
+     * Gets the specification of a database table.
+     *
+     * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
      * @param schema the optional schema of the table.
      * @param table the name of the table.
      * @return a {@link DBTableSpec} object.
@@ -144,7 +154,7 @@ public interface DBMetadataReader {
     /**
      * Checks whether a table exist in the database.
      *
-     * @param exec {@link ExecutionContext} to provide progress
+     * @param exec {@link ExecutionMonitor} to provide progress
      * @param table table to search for.
      * @return {@code true} id table is found, {@code false} otherwise.
      * @throws CanceledExecutionException if user cancels the execution

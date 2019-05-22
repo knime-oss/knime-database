@@ -61,6 +61,7 @@ import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNode;
 import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeSettings;
+import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -88,7 +89,17 @@ public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
         final DataTableSpec tableSpecification = (DataTableSpec)inSpecs[0];
         final DBSession session = ((DBSessionPortObjectSpec)inSpecs[1]).getDBSession();
         final SettingsModelDBMetadata tableNameModel = customSettings.getTableNameModel();
-        validateColumns(tableSpecification, session, tableNameModel.getSchema(), tableNameModel.getTable());
+        validateColumns(createModelConfigurationExecutionMonitor(session), tableSpecification, session,
+            tableNameModel.toDBTable());
         return super.configureModel(inSpecs, settingsModels, customSettings);
+    }
+
+    @Override
+    protected DBDataPortObject load(final ExecutionParameters<ConnectableCsvLoaderNodeSettings> parameters)
+        throws Exception {
+        validateColumns(parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
+            parameters.getSessionPortObject().getDBSession(),
+            parameters.getCustomSettings().getTableNameModel().toDBTable());
+        return super.load(parameters);
     }
 }

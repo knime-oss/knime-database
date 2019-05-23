@@ -74,6 +74,7 @@ import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.driver.DBDriver;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * PostgreSQL data loader.
@@ -132,15 +133,15 @@ public class PostgreSQLDBLoader implements DBLoader {
         return new SQLException("The required driver type could not be found. Loading from a stream is not possible.");
     }
 
-    private final DBSession m_session;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs a {@link PostgreSQLDBLoader} object.
      *
-     * @param session the session to create the agent for.
+     * @param sessionReference the reference to the agent's session.
      */
-    public PostgreSQLDBLoader(final DBSession session) {
-        m_session = requireNonNull(session, "session");
+    public PostgreSQLDBLoader(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
@@ -154,7 +155,7 @@ public class PostgreSQLDBLoader implements DBLoader {
         if (!loadParameters.getAdditionalSettings().isPresent()) {
             throw new IllegalArgumentException("Missing file writer settings.");
         }
-        final DBSession session = m_session;
+        final DBSession session = m_sessionReference.get();
         final String sql = createSql(loadParameters, session, stream);
         try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
             if (stream) {

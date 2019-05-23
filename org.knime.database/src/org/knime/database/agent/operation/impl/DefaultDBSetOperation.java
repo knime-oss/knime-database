@@ -45,10 +45,13 @@
 
 package org.knime.database.agent.operation.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Default implementation of {@link DBSetOperation}.
@@ -57,15 +60,15 @@ import org.knime.database.session.DBSession;
  */
 public class DefaultDBSetOperation implements DBSetOperation {
 
-    private final DBSession m_session;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs a {@link DefaultDBSetOperation} object.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBSetOperation(final DBSession session) {
-        m_session = session;
+    public DefaultDBSetOperation(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     /**
@@ -74,7 +77,7 @@ public class DefaultDBSetOperation implements DBSetOperation {
      * @return the minus keyword
      */
     public String getMinusKeyword() {
-        return m_session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD);
+        return getSession().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD);
     }
 
     /**
@@ -83,15 +86,12 @@ public class DefaultDBSetOperation implements DBSetOperation {
      * @return the {@link DBSession} object
      */
     public DBSession getSession() {
-        return m_session;
+        return m_sessionReference.get();
     }
 
     @Override
     public SQLQuery createMinusQuery(final SQLQuery baseQuery, final SQLQuery minusQuery) {
-        final String minusOperator =
-            m_session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD);
-
-        return new SQLQuery("(" + baseQuery.getQuery() + ") " + minusOperator + " (" + minusQuery.getQuery() + ")");
+        return new SQLQuery("(" + baseQuery.getQuery() + ") " + getMinusKeyword() + " (" + minusQuery.getQuery() + ")");
     }
 
 }

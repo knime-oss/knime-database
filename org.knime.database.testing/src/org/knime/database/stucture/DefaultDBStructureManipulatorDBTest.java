@@ -89,7 +89,7 @@ import org.mockito.junit.MockitoRule;
  *
  * @author Viktor Buria
  */
-@SuppressWarnings({"javadoc", "boxing", "deprecation"})
+@SuppressWarnings({"javadoc", "deprecation"})
 public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
 
     private static final String CREATE_TABLE_SCRIPT =
@@ -102,24 +102,34 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Mock
     private ExecutionMonitor m_executionMonitor;
 
-    private AttributeValueRepository m_attributeValues;
-
-    private DBSQLDialect m_dialect;
+    private DBSessionReference m_sessionReference;
 
     @Before
     public void setUp() {
         final DBSQLDialectFactory dialectFactory = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(H2.DB_TYPE);
-        m_attributeValues =
-            AttributeValueRepository.builder().withAttributeCollection(dialectFactory.getAttributes()).build();
         final DBSession session = Mockito.mock(DBSession.class);
-        Mockito.when(session.getAttributeValues()).thenReturn(m_attributeValues);
-        final DBSessionReference sessionReference = Mockito.mock(DBSessionReference.class);
-        Mockito.when(sessionReference.get()).thenReturn(session);
-        m_dialect = dialectFactory.createDialect(new DBSQLDialectFactoryParameters(sessionReference));
+        final AttributeValueRepository attributeValues = AttributeValueRepository.builder().withAttributeCollection(dialectFactory.getAttributes()).build();
+        Mockito.when(session.getAttributeValues()).thenReturn(attributeValues);
+        final DBSessionReference sessionReference = new DBSessionReference() {
+            @Override
+            public boolean isReferentInitialized() {
+                return true;
+            }
+
+            @Override
+            public DBSession get() {
+                return session;
+            }
+        };
+        final DBSQLDialect dialect = dialectFactory.createDialect(new DBSQLDialectFactoryParameters(sessionReference));
+        Mockito.when(session.getDialect()).thenReturn(dialect);
+        m_sessionReference = sessionReference;
     }
 
     private DefaultDBStructureManipulator createStructureManipulator(final ConnectionProvider connectionProvider) {
-        return new DefaultDBStructureManipulator(m_attributeValues, connectionProvider, m_dialect);
+        final DBSessionReference sessionReference = m_sessionReference;
+        Mockito.when(sessionReference.get().getConnectionProvider()).thenReturn(connectionProvider);
+        return new DefaultDBStructureManipulator(sessionReference);
     }
 
     @Test

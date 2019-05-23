@@ -54,10 +54,10 @@ import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.core.node.NodeLogger;
 import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * H2 data loader.
@@ -66,17 +66,15 @@ import org.knime.database.session.DBSession;
  */
 public class H2DBLoader implements DBLoader {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(H2DBLoader.class);
-
-    private final DBSession m_session;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs an {@link H2DBLoader} object.
      *
-     * @param session the session to create the agent for.
+     * @param sessionReference the reference to the agent's session.
      */
-    public H2DBLoader(final DBSession session) {
-        m_session = requireNonNull(session, "session");
+    public H2DBLoader(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
@@ -90,7 +88,7 @@ public class H2DBLoader implements DBLoader {
         }
         final FileWriterSettings fileWriterSettings = additionalSettings.get();
         final String databaseCharsetName = getCharsetFrom(fileWriterSettings).name();
-        final DBSession session = m_session;
+        final DBSession session = m_sessionReference.get();
         try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement()) {
             final StringBuilder sqlBuffer = new StringBuilder().append("INSERT INTO ")

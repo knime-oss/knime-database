@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.joiner.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,7 +66,7 @@ import org.knime.database.agent.joiner.TableIdentifier;
 import org.knime.database.dialect.DBJoinFromClauseParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Default implementation of {@code DBJoiner}.
@@ -73,15 +75,15 @@ import org.knime.database.session.DBSession;
  */
 public class DefaultDBJoiner implements DBJoiner {
 
-    private final DBSQLDialect m_dialect;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructor for DefaultDBJoiner.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBJoiner(final DBSession session) {
-        m_dialect = session.getDialect();
+    public DefaultDBJoiner(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     /**
@@ -90,22 +92,22 @@ public class DefaultDBJoiner implements DBJoiner {
      * @return the {@link DBSQLDialect} object from session
      */
     public DBSQLDialect getDialect() {
-        return m_dialect;
+        return m_sessionReference.get().getDialect();
     }
 
     @Override
     public SQLQuery createJoinQuery(final DBJoinerQueryParameters queryParameters) {
-
-        final DefaultDBTable leftTempTable = new DefaultDBTable(m_dialect.getTempTableName());
-        final DefaultDBTable rightTempTable = new DefaultDBTable(m_dialect.getTempTableName());
+        final DBSQLDialect dialect = getDialect();
+        final DefaultDBTable leftTempTable = new DefaultDBTable(dialect.getTempTableName());
+        final DefaultDBTable rightTempTable = new DefaultDBTable(dialect.getTempTableName());
 
         final String columns = getAllColumns(leftTempTable, rightTempTable, queryParameters.getLeftColumnMapping(),
             queryParameters.getRightColumnMapping());
 
-        final String delimitedLeftTable = m_dialect.createFullName(leftTempTable);
-        final String delimitedRightTable = m_dialect.createFullName(rightTempTable);
+        final String delimitedLeftTable = dialect.createFullName(leftTempTable);
+        final String delimitedRightTable = dialect.createFullName(rightTempTable);
 
-        final SQLPart selectClause = m_dialect.dataManipulation().selectColumns(columns);
+        final SQLPart selectClause = dialect.dataManipulation().selectColumns(columns);
 
         final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? "AND" : "OR";
 
@@ -114,7 +116,7 @@ public class DefaultDBJoiner implements DBJoiner {
                 delimitedLeftTable, delimitedRightTable, queryParameters.getLeftJoinOnColumns(),
                 queryParameters.getRightJoinOnColumns(), queryParameters.getJoinType(), columnConnection);
 
-        final SQLPart fromClause = m_dialect.dataManipulation().fromWithJoin(joinParameters);
+        final SQLPart fromClause = dialect.dataManipulation().fromWithJoin(joinParameters);
 
         return new SQLQuery(selectClause + " " + fromClause);
     }
@@ -139,7 +141,8 @@ public class DefaultDBJoiner implements DBJoiner {
     }
 
     private String getColumns(final DefaultDBTable table, final Map<String, String> mapping) {
-        return mapping.keySet().stream().map(c -> m_dialect.columnAs(table, c, mapping.get(c)))
+        final DBSQLDialect dialect = getDialect();
+        return mapping.keySet().stream().map(c -> dialect.columnAs(table, c, mapping.get(c)))
             .collect(Collectors.joining(","));
     }
 

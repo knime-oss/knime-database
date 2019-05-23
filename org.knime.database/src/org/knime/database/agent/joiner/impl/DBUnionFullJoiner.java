@@ -51,7 +51,7 @@ import org.knime.database.agent.joiner.DBJoinerQueryParameters;
 import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.dialect.DBJoinFromClauseParameters;
 import org.knime.database.model.impl.DefaultDBTable;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Implementation of {@code DBJoiner} that don't use full join keyword.
@@ -63,10 +63,10 @@ public class DBUnionFullJoiner extends DefaultDBJoiner {
     /**
      * Constructor for DBUnionFullJoiner.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DBUnionFullJoiner(final DBSession session) {
-        super(session);
+    public DBUnionFullJoiner(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override

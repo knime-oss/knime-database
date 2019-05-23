@@ -47,7 +47,7 @@ package org.knime.database.agent;
 
 import java.util.Objects;
 
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Container for the arguments that control the production process of an agent.
@@ -58,17 +58,17 @@ import org.knime.database.session.DBSession;
 public class DBAgentFactoryParameters<T> {
     private final Class<T> m_agentType;
 
-    private final DBSession m_session;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs an {@link DBAgentFactoryParameters} object.
      *
      * @param agentType the type of the agent to be created.
-     * @param session the session to create the agent for.
+     * @param sessionReference the {@linkplain DBSessionReference reference} to the session to create the agent for.
      */
-    public DBAgentFactoryParameters(final Class<T> agentType, final DBSession session) {
+    public DBAgentFactoryParameters(final Class<T> agentType, final DBSessionReference sessionReference) {
         m_agentType = Objects.requireNonNull(agentType, "agentType");
-        m_session = Objects.requireNonNull(session, "session");
+        m_sessionReference = Objects.requireNonNull(sessionReference, "sessionReference");
     }
 
     /**
@@ -81,11 +81,17 @@ public class DBAgentFactoryParameters<T> {
     }
 
     /**
-     * Gets the session that requests the agent creation.
+     * Gets the {@linkplain DBSessionReference reference} to the session that requested the agent creation.
+     * <p>
+     * The reference returned by this method is always disabled and only allows the dereferencing of the session after
+     * the agent creation process. This prevents the agents being created from initiating the creation of other
+     * session-related entities, e.g. other agents, because without considering all the implementation details and
+     * dependencies, such actions could lead to deadlocks or infinite multi-step recursion due to circular dependencies.
+     * </p>
      *
-     * @return the session to create the agent for.
+     * @return the {@linkplain DBSessionReference reference} to the session to create the agent for.
      */
-    public DBSession getSession() {
-        return m_session;
+    public DBSessionReference getSessionReference() {
+        return m_sessionReference;
     }
 }

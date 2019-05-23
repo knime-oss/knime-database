@@ -56,6 +56,8 @@ import org.knime.database.session.DBSessionReference;
  * @author Noemi Balassa
  */
 public class DefaultDBSessionReference implements DBSessionReference {
+    private boolean m_enabled;
+
     private final DefaultDBSession m_session;
 
     /**
@@ -70,14 +72,28 @@ public class DefaultDBSessionReference implements DBSessionReference {
 
     @Override
     public DBSession get() {
-        if (!m_session.isInitialized()) {
-            throw new IllegalStateException("The referent session has not been initialized yet.");
+        if (m_enabled) {
+            final DefaultDBSession session = m_session;
+            if (!session.isInitialized()) {
+                throw new IllegalStateException("The referent session has not been initialized yet.");
+            }
+            return session;
         }
-        return m_session;
+        throw new IllegalStateException("The session cannot be dereferenced.");
     }
 
     @Override
     public boolean isReferentInitialized() {
         return m_session.isInitialized();
+    }
+
+    /**
+     * Enables this session reference.
+     */
+    void enable() {
+        if (m_enabled) {
+            throw new IllegalStateException("This session reference has already been enabled.");
+        }
+        m_enabled = true;
     }
 }

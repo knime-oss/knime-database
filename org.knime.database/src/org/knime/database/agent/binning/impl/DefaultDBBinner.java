@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.binning.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
@@ -82,7 +84,9 @@ import org.knime.database.agent.binning.DBBinnerParameters;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -97,7 +101,7 @@ public class DefaultDBBinner implements DBBinner {
     private static final int DOUBLE_FRACTION_DIGIT = 340;
 
     private static final DecimalFormat FULL_PRECISION =
-            new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
+        new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.ENGLISH));
 
     static {
         FULL_PRECISION.setMaximumFractionDigits(DOUBLE_FRACTION_DIGIT);
@@ -111,18 +115,28 @@ public class DefaultDBBinner implements DBBinner {
 
     private static final int BOUNDARY_CLOSED_CLOSED = 4;
 
-    private final DBSession m_session;
+    private final DBSessionReference m_sessionReference;
 
-    private final DBSQLDialect m_dialect;
+    private final boolean m_useASOnCase;
 
     /**
      * Constructs a {@link DefaultDBBinner} object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBBinner(final DBSession session) {
-        m_session = session;
-        m_dialect = session.getDialect();
+    public DefaultDBBinner(final DBSessionReference sessionReference) {
+        this(sessionReference, false);
+    }
+
+    /**
+     * Constructs a {@link DefaultDBBinner} object.
+     *
+     * @param sessionReference the reference to the agent's session.
+     * @param useASOnCase use {@code AS} keyword to alias the {@code CASE} statements.
+     */
+    public DefaultDBBinner(final DBSessionReference sessionReference, final boolean useASOnCase) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
+        m_useASOnCase = useASOnCase;
     }
 
     /**
@@ -131,7 +145,7 @@ public class DefaultDBBinner implements DBBinner {
      * @return the session
      */
     protected DBSession getSession() {
-        return m_session;
+        return m_sessionReference.get();
     }
 
     /**
@@ -140,98 +154,18 @@ public class DefaultDBBinner implements DBBinner {
      * @return the dialect
      */
     protected DBSQLDialect getDialect() {
-        return m_dialect;
+        return getSession().getDialect();
     }
 
     @Override
     public SQLQuery createBinnerQuery(final DBBinnerParameters parameters) throws InvalidSettingsException {
-
-        final SQLQuery query = parameters.getQuery();
-        final String[] binnedCols = parameters.getBinnedCols();
-        final String[] additionalCols = parameters.getAdditionalCols();
-
-        if (binnedCols.length == 0) {
-            return query;
-        }
-
-        final DBBinnerMaps binnerMaps = createBinnerMaps(parameters.getPmmlPortObject(), parameters.getDataTableSpec());
-        final Map<String, List<Pair<Double, Double>>> boundariesMap = binnerMaps.getBoundariesMap();
-        final Map<String, List<Pair<Boolean, Boolean>>> boundariesOpenMap = binnerMaps.getBoundariesOpenMap();
-        final Map<String, List<String>> namingMap = binnerMaps.getNamingMap();
-        final Map<String, String> appendMap = binnerMaps.getAppendMap();
-
-        if (boundariesMap.size() > 1) {
-            throw new InvalidSettingsException("Database does not support \"CASE\". Please choose only one column.");
-        }
-
-        final StringBuilder resultQuery = new StringBuilder();
-
-        for (Entry<String, List<Pair<Double, Double>>> entry : boundariesMap.entrySet()) {
-            final String selectedColumn = entry.getKey();
-            final List<Pair<Double, Double>> boundaries = entry.getValue();
-            final List<Pair<Boolean, Boolean>> boundariesOpen = boundariesOpenMap.get(selectedColumn);
-            final List<String> naming = namingMap.get(selectedColumn);
-
-            final boolean hasAdditionalColumns = additionalCols.length > 0;
-
-            final String delimitedColumns = hasAdditionalColumns
-                ? Arrays.stream(additionalCols).map(m_dialect::delimit).collect(Collectors.joining(", ")) : "";
-
-            final StringBuilder selectQuery =
-                new StringBuilder(m_dialect.dataManipulation().selectColumns(delimitedColumns).getPart()
-                    + (hasAdditionalColumns ? ", " : ""));
-
-            String append = appendMap.get(selectedColumn);
-            if (append != null) {
-                selectQuery.append(Arrays.stream(binnedCols).map(m_dialect::delimit).collect(Collectors.joining(", ")));
-                selectQuery.append(", ");
-            } else {
-                append = selectedColumn;
-            }
-
-            final String delimitedSelectedColumn = m_dialect.delimit(selectedColumn);
-            final String delimitedAppendColumn = m_dialect.delimit(append);
-
-            if (isFromNegativeInfinityToInfinity(boundaries)) {
-                selectQuery.append("'" + naming.get(0) + "' " + m_dialect.delimit(append)
-                    + m_dialect.asTable(" FROM (" + query + "\n)", "T")
-                    + " WHERE " + delimitedSelectedColumn + "= " + delimitedSelectedColumn);
-                return new SQLQuery(selectQuery.toString());
-            }
-
-            for (int i = 0; i < boundaries.size(); i++) {
-                final String leftBorder = boundariesOpen.get(i).getFirst() ? " > " : " >= ";
-                final String rightBorder = boundariesOpen.get(i).getSecond() ? " < " : " <= ";
-                final StringBuilder wherePart = new StringBuilder();
-
-                wherePart
-                    .append("'" + naming.get(i) + "' " + delimitedAppendColumn
-                        + m_dialect.asTable(" FROM (" + query + ")",  "T") + " WHERE ");
-
-                if (isFromNegativeInfinity(boundaries.get(i))) {
-                    wherePart.append(delimitedSelectedColumn + rightBorder
-                        + getDoubleString(boundaries.get(i).getSecond()));
-                } else if (isToPositiveInfinity(boundaries.get(i))) {
-                    wherePart.append(delimitedSelectedColumn + leftBorder
-                        + getDoubleString(boundaries.get(i).getFirst()));
-                } else {
-                    wherePart.append(delimitedSelectedColumn + leftBorder
-                        + getDoubleString(boundaries.get(i).getFirst()) + " AND "
-                        + delimitedSelectedColumn + rightBorder + getDoubleString(boundaries.get(i).getSecond()));
-                }
-
-                wherePart.append("\n UNION ALL \n");
-                resultQuery.append(selectQuery);
-                resultQuery.append(wherePart);
-            }
-
-            appendNullValueHandling(resultQuery, selectQuery, query, delimitedSelectedColumn, delimitedAppendColumn);
-        }
-        return new SQLQuery(resultQuery.toString());
+        return getSession().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)
+            ? createBinnerQueryWithCaseSupport(parameters) : createBinnerQueryWithoutCaseSupport(parameters);
     }
 
     /**
      * Returns a String representation for a given double value. Might be overwritten by subclasses.
+     *
      * @param value the double value
      * @return the String representation for the double value
      */
@@ -350,13 +284,14 @@ public class DefaultDBBinner implements DBBinner {
     public Map<String, Pair<Double, Double>> createBinnerMaxMinMap(final ExecutionMonitor exec, final SQLQuery query,
         final String[] includeCols, final DataTypeMappingConfiguration<SQLType> externalToKnimeMapping)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        final StringBuilder minMaxQuery = new StringBuilder();
-        minMaxQuery.append("SELECT");
+        final DBSession session = getSession();
+        final DBSQLDialect dialect = session.getDialect();
+        final StringBuilder minMaxQuery = new StringBuilder("SELECT");
         for (int i = 0; i < includeCols.length; i++) {
             minMaxQuery.append(
-                " MAX(" + m_dialect.delimit(includeCols[i]) + ") " + m_dialect.delimit("max_" + includeCols[i]) + ",");
-            minMaxQuery.append(
-                " MIN(" + m_dialect.delimit(includeCols[i]) + ") " + m_dialect.delimit("min_" + includeCols[i]));
+                " MAX(" + dialect.delimit(includeCols[i]) + ") " + dialect.delimit("max_" + includeCols[i]) + ",");
+            minMaxQuery
+                .append(" MIN(" + dialect.delimit(includeCols[i]) + ") " + dialect.delimit("min_" + includeCols[i]));
             if (i < includeCols.length - 1) {
                 minMaxQuery.append(",");
             }
@@ -391,8 +326,198 @@ public class DefaultDBBinner implements DBBinner {
             return maxMinMap;
         };
         final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
-        return m_session.getAgent(DBReader.class).read(exec, fsf, readerFunction,
-            new SQLQuery(minMaxQuery.toString()), externalToKnimeMapping);
+        return session.getAgent(DBReader.class).read(exec, fsf, readerFunction, new SQLQuery(minMaxQuery.toString()),
+            externalToKnimeMapping);
+    }
+
+    /**
+     * Creates the binned statement that may include {@code CASE} statements.
+     *
+     * @param parameters {@link DBBinnerParameters} object
+     * @return the {@link SQLQuery} object.
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    protected SQLQuery createBinnerQueryWithCaseSupport(final DBBinnerParameters parameters)
+        throws InvalidSettingsException {
+
+        final SQLQuery query = parameters.getQuery();
+        final String[] binnedCols = parameters.getBinnedCols();
+        final String[] additionalCols = parameters.getAdditionalCols();
+
+        if (binnedCols.length == 0) {
+            return query;
+        }
+
+        final DBBinnerMaps binnerMaps = createBinnerMaps(parameters.getPmmlPortObject(), parameters.getDataTableSpec());
+        final Map<String, List<Pair<Double, Double>>> boundariesMap = binnerMaps.getBoundariesMap();
+        final Map<String, List<Pair<Boolean, Boolean>>> boundariesOpenMap = binnerMaps.getBoundariesOpenMap();
+        final Map<String, List<String>> namingMap = binnerMaps.getNamingMap();
+        final Map<String, String> appendMap = binnerMaps.getAppendMap();
+
+        final DBSQLDialect dialect = getDialect();
+        final boolean hasAdditionalColumns = additionalCols.length > 0;
+
+        final String delimitedColumns = hasAdditionalColumns
+            ? Arrays.stream(additionalCols).map(dialect::delimit).collect(Collectors.joining(", ")) : "";
+
+        final StringBuilder selectQuery = new StringBuilder(
+            dialect.dataManipulation().selectColumns(delimitedColumns).getPart() + (hasAdditionalColumns ? ", " : ""));
+
+        final StringBuilder caseQuery = new StringBuilder();
+        int counter = 0;
+
+        for (Entry<String, List<Pair<Double, Double>>> entrySet : boundariesMap.entrySet()) {
+            final String selectedColumn = entrySet.getKey();
+            final List<Pair<Double, Double>> boundaries = entrySet.getValue();
+            final List<Pair<Boolean, Boolean>> boundariesOpen = boundariesOpenMap.get(selectedColumn);
+            final List<String> naming = namingMap.get(selectedColumn);
+            final String appendColumn = appendMap.get(selectedColumn);
+
+            final boolean append = appendColumn != null;
+
+            final String delimitedSelectedColumn = dialect.delimit(selectedColumn);
+
+            if (append) {
+                selectQuery.append(delimitedSelectedColumn + ", ");
+            }
+
+            caseQuery.append(" (CASE");
+
+            appendCases(caseQuery, boundaries, boundariesOpen, naming, delimitedSelectedColumn);
+
+            caseQuery.append("\n");
+            caseQuery.append(m_useASOnCase ? " END) AS " : " END) ");
+            caseQuery.append(append ? dialect.delimit(appendColumn) : delimitedSelectedColumn);
+
+            counter++;
+            if (counter < boundariesMap.size()) {
+                caseQuery.append(", ");
+            }
+
+        }
+
+        selectQuery.append(caseQuery);
+        selectQuery.append(getDialect().asTable(" FROM (" + query + "\n)", "T"));
+        return new SQLQuery(selectQuery.toString());
+    }
+
+    /**
+     * Creates the binned statement that does not include any {@code CASE} statements.
+     *
+     * @param parameters {@link DBBinnerParameters} object
+     * @return the {@link SQLQuery} object.
+     * @throws InvalidSettingsException if settings are invalid
+     */
+    protected SQLQuery createBinnerQueryWithoutCaseSupport(final DBBinnerParameters parameters)
+        throws InvalidSettingsException {
+
+        final SQLQuery query = parameters.getQuery();
+        final String[] binnedCols = parameters.getBinnedCols();
+        final String[] additionalCols = parameters.getAdditionalCols();
+
+        if (binnedCols.length == 0) {
+            return query;
+        }
+
+        final DBBinnerMaps binnerMaps = createBinnerMaps(parameters.getPmmlPortObject(), parameters.getDataTableSpec());
+        final Map<String, List<Pair<Double, Double>>> boundariesMap = binnerMaps.getBoundariesMap();
+        final Map<String, List<Pair<Boolean, Boolean>>> boundariesOpenMap = binnerMaps.getBoundariesOpenMap();
+        final Map<String, List<String>> namingMap = binnerMaps.getNamingMap();
+        final Map<String, String> appendMap = binnerMaps.getAppendMap();
+
+        if (boundariesMap.size() > 1) {
+            throw new InvalidSettingsException("Database does not support \"CASE\". Please choose only one column.");
+        }
+
+        final DBSQLDialect dialect = getDialect();
+        final StringBuilder resultQuery = new StringBuilder();
+
+        for (Entry<String, List<Pair<Double, Double>>> entry : boundariesMap.entrySet()) {
+            final String selectedColumn = entry.getKey();
+            final List<Pair<Double, Double>> boundaries = entry.getValue();
+            final List<Pair<Boolean, Boolean>> boundariesOpen = boundariesOpenMap.get(selectedColumn);
+            final List<String> naming = namingMap.get(selectedColumn);
+
+            final boolean hasAdditionalColumns = additionalCols.length > 0;
+
+            final String delimitedColumns = hasAdditionalColumns
+                ? Arrays.stream(additionalCols).map(dialect::delimit).collect(Collectors.joining(", ")) : "";
+
+            final StringBuilder selectQuery =
+                new StringBuilder(dialect.dataManipulation().selectColumns(delimitedColumns).getPart()
+                    + (hasAdditionalColumns ? ", " : ""));
+
+            String append = appendMap.get(selectedColumn);
+            if (append != null) {
+                selectQuery.append(Arrays.stream(binnedCols).map(dialect::delimit).collect(Collectors.joining(", ")));
+                selectQuery.append(", ");
+            } else {
+                append = selectedColumn;
+            }
+
+            final String delimitedSelectedColumn = dialect.delimit(selectedColumn);
+            final String delimitedAppendColumn = dialect.delimit(append);
+
+            if (isFromNegativeInfinityToInfinity(boundaries)) {
+                selectQuery.append("'" + naming.get(0) + "' " + dialect.delimit(append)
+                    + dialect.asTable(" FROM (" + query + "\n)", "T") + " WHERE " + delimitedSelectedColumn + "= "
+                    + delimitedSelectedColumn);
+                return new SQLQuery(selectQuery.toString());
+            }
+
+            for (int i = 0; i < boundaries.size(); i++) {
+                final String leftBorder = boundariesOpen.get(i).getFirst() ? " > " : " >= ";
+                final String rightBorder = boundariesOpen.get(i).getSecond() ? " < " : " <= ";
+                final StringBuilder wherePart = new StringBuilder();
+
+                wherePart.append("'" + naming.get(i) + "' " + delimitedAppendColumn
+                    + dialect.asTable(" FROM (" + query + ")", "T") + " WHERE ");
+
+                if (isFromNegativeInfinity(boundaries.get(i))) {
+                    wherePart
+                        .append(delimitedSelectedColumn + rightBorder + getDoubleString(boundaries.get(i).getSecond()));
+                } else if (isToPositiveInfinity(boundaries.get(i))) {
+                    wherePart
+                        .append(delimitedSelectedColumn + leftBorder + getDoubleString(boundaries.get(i).getFirst()));
+                } else {
+                    wherePart.append(
+                        delimitedSelectedColumn + leftBorder + getDoubleString(boundaries.get(i).getFirst()) + " AND "
+                            + delimitedSelectedColumn + rightBorder + getDoubleString(boundaries.get(i).getSecond()));
+                }
+
+                wherePart.append("\n UNION ALL \n");
+                resultQuery.append(selectQuery);
+                resultQuery.append(wherePart);
+            }
+
+            appendNullValueHandling(resultQuery, selectQuery, query, delimitedSelectedColumn, delimitedAppendColumn);
+        }
+        return new SQLQuery(resultQuery.toString());
+    }
+
+    private void appendCases(final StringBuilder caseQuery, final List<Pair<Double, Double>> boundaries,
+        final List<Pair<Boolean, Boolean>> boundariesOpen, final List<String> naming,
+        final String delimitedSelectedColumn) {
+        for (int i = 0; i < boundaries.size(); i++) {
+            caseQuery.append("\n");
+            final String leftBorder = (boundariesOpen.get(i).getFirst()) ? " > " : " >= ";
+            final String rightBorder = (boundariesOpen.get(i).getSecond()) ? " < " : " <= ";
+
+            if (isFromNegativeInfinityToInfinity(boundaries)) {
+                caseQuery.append(" WHEN " + delimitedSelectedColumn + " = " + delimitedSelectedColumn + " THEN '"
+                    + naming.get(0) + "'");
+            } else if (isFromNegativeInfinity(boundaries.get(i))) {
+                caseQuery.append(" WHEN " + delimitedSelectedColumn + rightBorder
+                    + getDoubleString(boundaries.get(i).getSecond()) + " THEN '" + naming.get(i) + "'");
+            } else if (isToPositiveInfinity(boundaries.get(i))) {
+                caseQuery.append(" WHEN " + delimitedSelectedColumn + leftBorder
+                    + getDoubleString(boundaries.get(i).getFirst()) + " THEN '" + naming.get(i) + "'");
+            } else {
+                caseQuery.append(" WHEN " + delimitedSelectedColumn + leftBorder
+                    + getDoubleString(boundaries.get(i).getFirst()) + " AND " + delimitedSelectedColumn + rightBorder
+                    + getDoubleString(boundaries.get(i).getSecond()) + " THEN '" + naming.get(i) + "'");
+            }
+        }
     }
 
 }

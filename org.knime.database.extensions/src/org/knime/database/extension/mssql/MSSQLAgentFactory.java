@@ -54,7 +54,6 @@ import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.extension.mssql.agent.MSSQLServerDBSampling;
-import org.knime.database.session.DBSession;
 
 /**
  * {@linkplain DBAgentFactory Agent factory} for the MSSQL database.
@@ -76,12 +75,9 @@ public class MSSQLAgentFactory extends AbstractDBAgentFactory {
      */
     public MSSQLAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
-        putCreator(DBSampling.class, parameters -> new MSSQLServerDBSampling(parameters.getSession()));
-        putCreator(DBStructureManipulator.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect());
-        });
+        putCreator(DBSampling.class, parameters -> new MSSQLServerDBSampling(parameters.getSessionReference()));
+        putCreator(DBStructureManipulator.class,
+            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
     }
 
 }

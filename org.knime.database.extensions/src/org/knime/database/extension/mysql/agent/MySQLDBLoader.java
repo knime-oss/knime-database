@@ -76,6 +76,7 @@ import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.driver.DBDriver;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * MySQL data loader.
@@ -131,15 +132,15 @@ public class MySQLDBLoader implements DBLoader {
         return new SQLException("The required driver type could not be found. Loading from a stream is not possible.");
     }
 
-    private final DBSession m_session;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs a {@link MySQLDBLoader} object.
      *
-     * @param session the session to create the agent for.
+     * @param sessionReference the reference to the agent's session.
      */
-    public MySQLDBLoader(final DBSession session) {
-        m_session = requireNonNull(session, "session");
+    public MySQLDBLoader(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
@@ -153,7 +154,7 @@ public class MySQLDBLoader implements DBLoader {
         if (!loadParameters.getAdditionalSettings().isPresent()) {
             throw new IllegalArgumentException("Missing file writer settings.");
         }
-        final DBSession session = m_session;
+        final DBSession session = m_sessionReference.get();
         final String sql = createSql(loadParameters, session, mode.hasNature(DBLoaderMode.Nature.REMOTE_FILE), stream);
         try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
             if (stream) {

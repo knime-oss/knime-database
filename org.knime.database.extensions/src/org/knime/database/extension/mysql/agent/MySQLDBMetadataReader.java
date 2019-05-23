@@ -55,11 +55,10 @@ import java.util.List;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
-import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBSchema;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * MySQL database metadata reader.
@@ -71,11 +70,10 @@ public class MySQLDBMetadataReader extends DefaultDBMetadataReader {
     /**
      * Constructs a {@link MySQLDBMetadataReader} object.
      *
-     * @param connectionProvider the connection supplier
-     * @param dialect the {@link DBSQLDialect} to use for statement creation
+     * @param sessionReference the reference to the agent's session.
      */
-    public MySQLDBMetadataReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
-        super(connectionProvider, dialect);
+    public MySQLDBMetadataReader(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override

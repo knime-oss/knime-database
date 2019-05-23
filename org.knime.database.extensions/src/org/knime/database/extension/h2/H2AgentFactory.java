@@ -77,9 +77,9 @@ public class H2AgentFactory extends AbstractDBAgentFactory {
      */
     public H2AgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
-        putCreator(DBSampling.class, parameters -> new H2DBSampling(parameters.getSession()));
-        putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSession()));
-        putCreator(DBLoader.class, parameters -> new H2DBLoader(parameters.getSession()));
+        putCreator(DBSampling.class, parameters -> new H2DBSampling(parameters.getSessionReference()));
+        putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSessionReference()));
+        putCreator(DBLoader.class, parameters -> new H2DBLoader(parameters.getSessionReference()));
     }
 
 }

@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.sampling.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
@@ -54,7 +56,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -77,6 +78,7 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -122,18 +124,15 @@ public class DefaultDBSampling implements DBSampling {
 
     private static final double STATUS_CREATING_QUERY = 0.9;
 
-    private final DBSQLDialect m_dialect;
-
-    private final DBSession m_session;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs a DefaultDBSampling object.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBSampling(final DBSession session) {
-        m_session = Objects.requireNonNull(session, "session");
-        m_dialect = session.getDialect();
+    public DefaultDBSampling(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     /**
@@ -142,7 +141,7 @@ public class DefaultDBSampling implements DBSampling {
      * @return the {@link DBSQLDialect} object
      */
     public DBSQLDialect getDialect() {
-        return m_dialect;
+        return getSession().getDialect();
     }
 
     /**
@@ -151,7 +150,7 @@ public class DefaultDBSampling implements DBSampling {
      * @return {@link DBSession} object
      */
     public DBSession getSession() {
-        return m_session;
+        return m_sessionReference.get();
     }
 
     /**
@@ -160,7 +159,7 @@ public class DefaultDBSampling implements DBSampling {
      * @return the temporary table name
      */
     protected String getTempTableName() {
-        return m_dialect.getTempTableName();
+        return getDialect().getTempTableName();
     }
 
     @Override
@@ -222,7 +221,7 @@ public class DefaultDBSampling implements DBSampling {
                 parameters.isSeed() ? getRandomQueryWithSeed(originalQuery, valueToLimit, parameters.getSeedNumber())
                     : getRandomQuery(originalQuery, valueToLimit);
         } else {
-            newQuery = m_dialect.dataManipulation().createLimitQuery(originalQuery, valueToLimit);
+            newQuery = getDialect().dataManipulation().createLimitQuery(originalQuery, valueToLimit);
         }
 
         return new DBSamplingResult(newQuery);
@@ -231,15 +230,18 @@ public class DefaultDBSampling implements DBSampling {
     private int getTotalCountFromDatabase(final ExecutionMonitor exec, final DBSamplingParameters parameters,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        final SQLQuery countQuery = new SQLQuery(m_dialect.asTable(m_dialect.dataManipulation().selectCount().getPart()
-            + " FROM (" + parameters.getQuery() + "\n)", m_dialect.getTempTableName()));
+        final DBSession session = getSession();
+        final DBSQLDialect dialect = session.getDialect();
+        final SQLQuery countQuery = new SQLQuery(dialect.asTable(
+            dialect.dataManipulation().selectCount().getPart() + " FROM (" + parameters.getQuery() + "\n)",
+            dialect.getTempTableName()));
 
         final ReaderFunction<Integer> counterFunction =
             rowOutput -> rowOutput.hasNext() ? (int)((DoubleValue)rowOutput.next().getCell(0)).getDoubleValue() : 0;
 
         final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
         final int totalCount =
-            m_session.getAgent(DBReader.class).read(exec, fsf, counterFunction, countQuery, externalToKnime);
+            session.getAgent(DBReader.class).read(exec, fsf, counterFunction, countQuery, externalToKnime);
         return totalCount;
     }
 
@@ -285,8 +287,9 @@ public class DefaultDBSampling implements DBSampling {
         exec.setProgress(STATUS_CALCULATION_NUMBER_OF_ROWS,
             "Stratified sampling: calculating number of rows per class.");
 
-        final String delimitedClassName = m_dialect.delimit(parameters.getClassColumnName());
-        final String tableName = m_dialect.getTempTableName();
+        final DBSQLDialect dialect = getDialect();
+        final String delimitedClassName = dialect.delimit(parameters.getClassColumnName());
+        final String tableName = dialect.getTempTableName();
 
         final SortedMap<Object, Long> classNamesAndCount = new TreeMap<>(getComparator());
 
@@ -339,7 +342,8 @@ public class DefaultDBSampling implements DBSampling {
             return new DBSamplingResult(query, "Sampling size is zero. Node returns input query.");
         }
 
-        final StringBuilder resultQuery = new StringBuilder(m_dialect.dataManipulation().selectAll() + "FROM (");
+        final DBSQLDialect dialect = getDialect();
+        final StringBuilder resultQuery = new StringBuilder(dialect.dataManipulation().selectAll() + "FROM (");
         boolean first = true;
 
         for (Map.Entry<Object, Long> classes : classValuesAndLimits.entrySet()) {
@@ -356,9 +360,9 @@ public class DefaultDBSampling implements DBSampling {
 
                 final String valueEquation = (className == null) ? " is null" : "='" + className + "'";
 
-                final SQLQuery sql = new SQLQuery(m_dialect.dataManipulation().selectAll()
-                    + m_dialect.asTable("FROM (" + query + "\n)", tableName)
-                    + " WHERE " + m_dialect.delimit(tableName) + "." + delimitedColumn + valueEquation);
+                final SQLQuery sql = new SQLQuery(
+                    dialect.dataManipulation().selectAll() + dialect.asTable("FROM (" + query + "\n)", tableName)
+                        + " WHERE " + dialect.delimit(tableName) + "." + delimitedColumn + valueEquation);
 
                 final SQLQuery limitQuery =
                     parameters.isSeed() ? getRandomQueryWithSeed(sql, valueToLimit, parameters.getSeedNumber())
@@ -384,18 +388,20 @@ public class DefaultDBSampling implements DBSampling {
         final String delimitedClassName, final String tableName, final ReaderFunction<Integer> classCounterFunction,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
-        final String delimitedTable = m_dialect.delimit(tableName);
+        final DBSession session = getSession();
+        final DBSQLDialect dialect = session.getDialect();
+        final String delimitedTable = dialect.delimit(tableName);
         final StringBuilder builder = new StringBuilder(
-            m_dialect.dataManipulation().selectColumns(delimitedTable + "." + delimitedClassName).getPart());
-        builder.append(", " + m_dialect.dataManipulation().getCountFunction().getPart() + "FROM ");
-        builder.append(m_dialect.asTable("( " + query + "\n )", tableName) + " ");
-        builder.append(m_dialect.dataManipulation().groupBy() + delimitedTable + "." + delimitedClassName);
+            dialect.dataManipulation().selectColumns(delimitedTable + "." + delimitedClassName).getPart());
+        builder.append(", " + dialect.dataManipulation().getCountFunction().getPart() + "FROM ");
+        builder.append(dialect.asTable("( " + query + "\n )", tableName) + " ");
+        builder.append(dialect.dataManipulation().groupBy() + delimitedTable + "." + delimitedClassName);
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
         final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
-        return m_session.getAgent(DBReader.class).read(exec, fsf, classCounterFunction,
-            classNamesAndCountQuery, externalToKnime);
+        return session.getAgent(DBReader.class).read(exec, fsf, classCounterFunction, classNamesAndCountQuery,
+            externalToKnime);
     }
 
     private static Comparator<Object> getComparator() {

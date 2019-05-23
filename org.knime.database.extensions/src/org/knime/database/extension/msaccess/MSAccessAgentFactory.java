@@ -47,7 +47,7 @@ package org.knime.database.extension.msaccess;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.binning.DBBinner;
-import org.knime.database.agent.binning.impl.CaseSupportedDBBinner;
+import org.knime.database.agent.binning.impl.DefaultDBBinner;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
@@ -78,13 +78,10 @@ public class MSAccessAgentFactory extends AbstractDBAgentFactory {
      */
     public MSAccessAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
-        putCreator(DBBinner.class, parameters -> {
-            return new CaseSupportedDBBinner(parameters.getSession(), true);
-        });
+        putCreator(DBBinner.class, parameters -> new DefaultDBBinner(parameters.getSessionReference(), true));
         putCreator(DBMetadataReader.class,
-            parameters -> new MSAccessDBMetadataReader(parameters.getSession().getConnectionProvider(),
-                parameters.getSession().getDialect()));
-        putCreator(DBSampling.class, parameters -> new MSAccessDBSampling(parameters.getSession()));
+            parameters -> new MSAccessDBMetadataReader(parameters.getSessionReference()));
+        putCreator(DBSampling.class, parameters -> new MSAccessDBSampling(parameters.getSessionReference()));
     }
 
 }

@@ -58,7 +58,6 @@ import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.extension.sqlite.agent.SQLiteDBMetadataReader;
 import org.knime.database.extension.sqlite.agent.SQLiteDBSampling;
 import org.knime.database.extension.sqlite.agent.SQLiteDBSetOperation;
-import org.knime.database.session.DBSession;
 
 /**
  * {@linkplain DBAgentFactory Agent factory} for the SQLite database.
@@ -80,12 +79,9 @@ public class SQLiteAgentFactory extends AbstractDBAgentFactory {
      */
     public SQLiteAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
-        putCreator(DBSampling.class, parameters -> new SQLiteDBSampling(parameters.getSession()));
-        putCreator(DBSetOperation.class, parameters -> new SQLiteDBSetOperation(parameters.getSession()));
-        putCreator(DBMetadataReader.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new SQLiteDBMetadataReader(session.getConnectionProvider(), session.getDialect());
-        });
+        putCreator(DBSampling.class, parameters -> new SQLiteDBSampling(parameters.getSessionReference()));
+        putCreator(DBSetOperation.class, parameters -> new SQLiteDBSetOperation(parameters.getSessionReference()));
+        putCreator(DBMetadataReader.class, parameters -> new SQLiteDBMetadataReader(parameters.getSessionReference()));
         putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);
     }
 }

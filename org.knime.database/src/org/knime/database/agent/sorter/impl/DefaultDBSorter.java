@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.sorter.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.stream.IntStream;
 
 import org.knime.database.SQLQuery;
@@ -52,7 +54,7 @@ import org.knime.database.agent.sorter.DBSorter;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSortItem;
 import org.knime.database.dialect.SortOrder;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Implementation of {@code DBSorter}.
@@ -60,15 +62,15 @@ import org.knime.database.session.DBSession;
  * @author Mor Kalla
  */
 public class DefaultDBSorter implements DBSorter {
-    private final DBSQLDialect m_dialect;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructor for DefaultDBSorter.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBSorter(final DBSession session) {
-        m_dialect = session.getDialect();
+    public DefaultDBSorter(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
@@ -76,15 +78,15 @@ public class DefaultDBSorter implements DBSorter {
         if (columns.length < 1) {
             return query;
         }
-
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
         final StringBuilder queryBuilder =
-            new StringBuilder(m_dialect.dataManipulation().selectAll().getPart() + " FROM ");
-        queryBuilder.append(m_dialect.asTable("(" + query.getQuery() + "\n)", m_dialect.getTempTableName()) + " ");
+            new StringBuilder(dialect.dataManipulation().selectAll().getPart() + " FROM ");
+        queryBuilder.append(dialect.asTable("(" + query.getQuery() + "\n)", dialect.getTempTableName()) + " ");
 
         final DBSortItem[] sortItems = IntStream.range(0, columns.length)
             .mapToObj(i -> new DBSortItem(columns[i], sortOrders[i])).toArray(DBSortItem[]::new);
 
-        queryBuilder.append(m_dialect.dataManipulation().orderBy(sortItems));
+        queryBuilder.append(dialect.dataManipulation().orderBy(sortItems));
 
         return new SQLQuery(queryBuilder.toString());
     }

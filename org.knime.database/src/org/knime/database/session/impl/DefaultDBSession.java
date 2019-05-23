@@ -86,7 +86,6 @@ import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.database.session.DBSessionReference;
 
 /**
  * Default {@link DBSession} implementation that brings together all required modules of a {@link DBSession}.
@@ -198,7 +197,8 @@ public class DefaultDBSession implements CloseableDBSession {
         final DBSQLDialectFactory dialectFactory =
             DBSQLDialect.ID_DEFAULT.equals(dialectId) ? dialectRegistry.getDefaultFactoryFor(dbType)
                 : dialectRegistry.getFactory(dbType, dialectId).orElse(dialectRegistry.getDefaultFactoryFor(dbType));
-        final DBSessionReference sessionReference = new DefaultDBSessionReference(this);
+        final DefaultDBSessionReference sessionReference = new DefaultDBSessionReference(this);
+        // During construction the same reference can be used repeatedly.
         m_dialect = dialectFactory.createDialect(new DBSQLDialectFactoryParameters(sessionReference));
 
         attributeValueRepositoryBuilder.withAttributeCollection(dialectFactory.getAttributes());
@@ -209,6 +209,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
         m_attributeValues = attributeValueRepositoryBuilder.build();
 
+        sessionReference.enable();
         m_initialized = true;
 
         LOGGER.debugWithFormat("Database session information:%s", sessionInfo);
@@ -356,7 +357,11 @@ public class DefaultDBSession implements CloseableDBSession {
             throw new DBComponentNotFoundException(
                 "No agent factory is registered for " + m_sessionInfo.getDBType() + " and " + type.toString() + '.');
         }
-        return factory.createAgent(new DBAgentFactoryParameters<>(type, this));
+        // The new reference is initially disabled to prevent deadlocks and cycles.
+        final DefaultDBSessionReference sessionReference = new DefaultDBSessionReference(this);
+        final T agent = factory.createAgent(new DBAgentFactoryParameters<>(type, sessionReference));
+        sessionReference.enable();
+        return agent;
     }
 
 }

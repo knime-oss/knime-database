@@ -49,7 +49,7 @@ import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Postgres specific implementation of {@link DBSampling}.
@@ -61,18 +61,18 @@ public class PostgresDBSampling extends DefaultDBSampling {
     /**
      * Constructs a PostgresDBSampling object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public PostgresDBSampling(final DBSession session) {
-        super(session);
+    public PostgresDBSampling(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
         final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(getDialect().asTable(selectPart.getPart()
-            + " FROM (" + query.getQuery() + "\n)", getTempTableName())
-            + " ORDER BY RANDOM() LIMIT " + count);
+        return new SQLQuery(
+            getDialect().asTable(selectPart.getPart() + " FROM (" + query.getQuery() + "\n)", getTempTableName())
+                + " ORDER BY RANDOM() LIMIT " + count);
     }
 
 }

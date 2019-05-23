@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.columnfilter.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -53,7 +55,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.DBColumnFilterParameters;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Default DB column filter agent, creates a query based on original query, with a sub set of columns.
@@ -62,24 +64,25 @@ import org.knime.database.session.DBSession;
  */
 public class DefaultDBColumnFilter implements DBColumnFilter {
 
-    private final DBSQLDialect m_dialect;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs a {@link DefaultDBColumnFilter}.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBColumnFilter(final DBSession session) {
-        m_dialect = session.getDialect();
+    public DefaultDBColumnFilter(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
     public SQLQuery createColumnFilteringQuery(final DBColumnFilterParameters columnFilterParameters)
         throws InvalidSettingsException {
-        final String tmpTable = m_dialect.getTempTableName();
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
+        final String tmpTable = dialect.getTempTableName();
         final String columns = getColumns(tmpTable, columnFilterParameters.getFilteredColumn());
-        final StringBuilder sb = new StringBuilder(m_dialect.dataManipulation().selectColumns(columns).getPart())
-            .append("FROM (").append(m_dialect.asTable(columnFilterParameters.getSourceQuery() + ")", tmpTable));
+        final StringBuilder sb = new StringBuilder(dialect.dataManipulation().selectColumns(columns).getPart())
+            .append("FROM (").append(dialect.asTable(columnFilterParameters.getSourceQuery() + ")", tmpTable));
         return new SQLQuery(sb.toString());
     }
 
@@ -88,8 +91,8 @@ public class DefaultDBColumnFilter implements DBColumnFilter {
         if (filteredColumnList.isEmpty()) {
             throw new InvalidSettingsException("Filtered column list cannot be empty");
         }
-        return filteredColumnList.stream().map(c ->
-            String.format("%s.%s", m_dialect.delimit(table), m_dialect.delimit(c)))
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
+        return filteredColumnList.stream().map(c -> String.format("%s.%s", dialect.delimit(table), dialect.delimit(c)))
             .collect(Collectors.joining(","));
     }
 

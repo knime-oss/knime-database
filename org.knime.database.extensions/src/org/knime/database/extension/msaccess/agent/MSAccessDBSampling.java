@@ -49,7 +49,7 @@ import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * {@link DBSampling} implementation for MSAccess.
@@ -61,10 +61,10 @@ public class MSAccessDBSampling extends DefaultDBSampling {
     /**
      * Constructor for {@link MSAccessDBSampling}.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public MSAccessDBSampling(final DBSession session) {
-        super(session);
+    public MSAccessDBSampling(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override

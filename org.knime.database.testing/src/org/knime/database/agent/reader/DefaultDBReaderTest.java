@@ -92,6 +92,7 @@ import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
@@ -116,7 +117,17 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
     public ExpectedException m_expectedException = ExpectedException.none();
 
     private static DBReader createParametrizedReader(final DBSession session) {
-        return new DefaultDBReader(session.getConnectionProvider(), session.getDialect());
+        return new DefaultDBReader(new DBSessionReference() {
+            @Override
+            public boolean isReferentInitialized() {
+                return true;
+            }
+
+            @Override
+            public DBSession get() {
+                return session;
+            }
+        });
     }
 
     private static SQLQuery createQueryForTest(final DBSession session) {

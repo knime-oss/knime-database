@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.rowfilter.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.Iterator;
 import java.util.Optional;
 
@@ -66,7 +68,7 @@ import org.knime.database.agent.rowfilter.function.DBOperatorParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSortItem;
 import org.knime.database.dialect.SortOrder;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Default implementation of {@link DefaultDBRowFilter}.
@@ -75,23 +77,23 @@ import org.knime.database.session.DBSession;
  */
 public class DefaultDBRowFilter implements DBRowFilter {
 
-    private final DBSQLDialect m_dialect;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs a {@link DefaultDBRowFilter}.
      *
-     * @param session the {@link DBSession} object.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBRowFilter(final DBSession session) {
-        m_dialect = session.getDialect();
+    public DefaultDBRowFilter(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
     public SQLQuery createFilteredQuery(final SQLQuery query, final Node conditionTree,
         final OperatorRegistry<DBOperatorFunction> operationRegistry) throws InvalidSettingsException {
-
-        final StringBuilder queryBuilder = new StringBuilder(m_dialect.dataManipulation().selectAll().getPart());
-        queryBuilder.append(m_dialect.asTable("FROM ( " + query.getQuery() + " )", m_dialect.getTempTableName()));
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
+        final StringBuilder queryBuilder = new StringBuilder(dialect.dataManipulation().selectAll().getPart());
+        queryBuilder.append(dialect.asTable("FROM ( " + query.getQuery() + " )", dialect.getTempTableName()));
         queryBuilder.append("\nWHERE");
 
         consumeNode(conditionTree, queryBuilder, operationRegistry);
@@ -118,7 +120,8 @@ public class DefaultDBRowFilter implements DBRowFilter {
             sb.append(" ")
                 .append(function
                     .orElseThrow(() -> new InvalidSettingsException("Cann't find operator function by Key " + key))
-                    .apply(new DBOperatorParameters(columnSpec, operator, operation.getValues(), m_dialect)));
+                    .apply(new DBOperatorParameters(columnSpec, operator, operation.getValues(),
+                        m_sessionReference.get().getDialect())));
 
         } else if (value instanceof Group) {
             final Group group = (Group)value;
@@ -140,13 +143,11 @@ public class DefaultDBRowFilter implements DBRowFilter {
 
     @Override
     public SQLQuery createPossibleValuesQuery(final SQLQuery inputQuery, final ColumnSpec columnSpec) {
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
         final String columnName = columnSpec.getName();
-
-        final SQLQuery query = m_dialect.dataManipulation().createDistinctSelectFromQuery(inputQuery, columnName);
-
+        final SQLQuery query = dialect.dataManipulation().createDistinctSelectFromQuery(inputQuery, columnName);
         final SQLPart orderBy =
-            m_dialect.dataManipulation().orderBy(new DBSortItem[]{new DBSortItem(columnName, SortOrder.ASCENDING)});
-
+            dialect.dataManipulation().orderBy(new DBSortItem[]{new DBSortItem(columnName, SortOrder.ASCENDING)});
         return new SQLQuery(query.getQuery() + " " + orderBy.getPart());
     }
 

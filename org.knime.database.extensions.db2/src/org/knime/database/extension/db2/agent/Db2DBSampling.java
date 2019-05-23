@@ -48,7 +48,7 @@ package org.knime.database.extension.db2.agent;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Db2 specific implementation of {@link DBSampling}.
@@ -60,10 +60,10 @@ public class Db2DBSampling extends DefaultDBSampling {
     /**
      * Constructs a {@link Db2DBSampling} object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public Db2DBSampling(final DBSession session) {
-        super(session);
+    public Db2DBSampling(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override

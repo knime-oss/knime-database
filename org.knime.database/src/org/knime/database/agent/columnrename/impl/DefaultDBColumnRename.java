@@ -45,12 +45,14 @@
 
 package org.knime.database.agent.columnrename.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.Map;
 
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.columnrename.DBColumnRename;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Default implementation of {@link DBColumnRename}.
@@ -59,47 +61,44 @@ import org.knime.database.session.DBSession;
  */
 public class DefaultDBColumnRename implements DBColumnRename {
 
-    private final DBSQLDialect m_dialect;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs a {@link DefaultDBColumnRename}.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBColumnRename(final DBSession session) {
-        m_dialect = session.getDialect();
+    public DefaultDBColumnRename(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
     public SQLQuery createRenamedQuery(final SQLQuery query, final String[] originalColumnNames,
         final Map<String, String> columnRenames) {
-
         if (columnRenames == null || columnRenames.isEmpty()) {
             return query;
         }
-
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
         final String columns = getColumns(originalColumnNames, columnRenames);
-
-        return new SQLQuery(m_dialect.asTable(m_dialect.dataManipulation().selectColumns(columns).getPart()
-            + " FROM (" + query.getQuery() + ")", m_dialect.getTempTableName()));
+        return new SQLQuery(dialect.asTable(
+            dialect.dataManipulation().selectColumns(columns).getPart() + " FROM (" + query.getQuery() + ")",
+            dialect.getTempTableName()));
     }
 
     private String getColumns(final String[] originalColumnNames, final Map<String, String> columnRenames) {
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
         boolean first = true;
         final StringBuilder columns = new StringBuilder();
         for (String originalColumnName : originalColumnNames) {
-
             if (!first) {
                 columns.append(", ");
             } else {
                 first = false;
             }
-
-            columns.append(m_dialect.delimit(originalColumnName));
-
+            columns.append(dialect.delimit(originalColumnName));
             if (columnRenames.containsKey(originalColumnName)) {
                 final String renamedColumn = columnRenames.get(originalColumnName);
-                columns.append(" AS " + m_dialect.delimit(renamedColumn));
+                columns.append(" AS " + dialect.delimit(renamedColumn));
             }
         }
         return columns.toString();

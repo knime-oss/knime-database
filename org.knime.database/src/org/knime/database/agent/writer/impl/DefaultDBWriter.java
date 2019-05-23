@@ -45,13 +45,14 @@
 
 package org.knime.database.agent.writer.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -74,10 +75,10 @@ import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.database.util.closeable.AutoRollback;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -109,40 +110,29 @@ public class DefaultDBWriter implements DBWriter {
         ATTRIBUTES = builder.build();
     }
 
-    private final ConnectionProvider m_connectionProvider;
-
-    private final DBSQLDialect m_dialect;
-
-    private final AttributeValueRepository m_attributeValues;
+    private final DBSessionReference m_sessionReference;
 
     private final DefaultDatabaseWriterExecutor m_writerExecutor;
 
     /**
      * Constructs a {@link DefaultDBWriter} object with the default database writer executor.
      *
-     * @param connectionProvider the {@link ConnectionProvider} object
-     * @param attributeValues the {@link AttributeValueRepository} object
-     * @param dialect the {@link DBSQLDialect} to use for statement creation
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
-        final DBSQLDialect dialect) {
+    public DefaultDBWriter(final DBSessionReference sessionReference) {
 
-        this(connectionProvider, attributeValues, dialect, new DefaultDatabaseWriterExecutor());
+        this(sessionReference, new DefaultDatabaseWriterExecutor());
     }
 
     /**
      * Constructs a {@link DefaultDBWriter} object.
      *
-     * @param connectionProvider the {@link ConnectionProvider} object
-     * @param attributeValues the {@link AttributeValueRepository} object
-     * @param dialect the {@link DBSQLDialect} to use for statement creation
+     * @param sessionReference the reference to the agent's session.
      * @param writerExecutor the {@link DefaultDatabaseWriterExecutor} object
      */
-    public DefaultDBWriter(final ConnectionProvider connectionProvider, final AttributeValueRepository attributeValues,
-        final DBSQLDialect dialect, final DefaultDatabaseWriterExecutor writerExecutor) {
-        m_connectionProvider = connectionProvider;
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
-        m_dialect = Objects.requireNonNull(dialect, "dialect");
+    public DefaultDBWriter(final DBSessionReference sessionReference,
+        final DefaultDatabaseWriterExecutor writerExecutor) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
         m_writerExecutor = writerExecutor;
     }
 
@@ -178,8 +168,8 @@ public class DefaultDBWriter implements DBWriter {
     @Override
     public DMLResult insert(final ExecutionMonitor exec, final DefaultDBTable table, final InsertParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
-
-        try (Connection connection = m_connectionProvider.getConnection(exec)) {
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
 
             exec.setMessage("Start writing rows in database...");
             final InputData inputData = params.getInputData();
@@ -191,9 +181,9 @@ public class DefaultDBWriter implements DBWriter {
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
                 columns, params.getDataTypeMappingConfiguration());
 
-            final SQLCommand insertStmt = m_dialect.dataManipulation().createInsertStatement(table, columns);
+            final SQLCommand insertStmt = session.getDialect().dataManipulation().createInsertStatement(table, columns);
             final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, insertStmt, m_attributeValues);
+                new ExecutionData(connection, exec, batchSize, failOnError, insertStmt, session.getAttributeValues());
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -205,8 +195,8 @@ public class DefaultDBWriter implements DBWriter {
     @Override
     public DMLResult update(final ExecutionMonitor exec, final DefaultDBTable table, final UpdateParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
-
-        try (Connection connection = m_connectionProvider.getConnection(exec)) {
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
 
             exec.setMessage("Start updating rows in database...");
             final InputData inputData = params.getInputData();
@@ -221,9 +211,9 @@ public class DefaultDBWriter implements DBWriter {
                 columns, params.getDataTypeMappingConfiguration());
 
             final SQLCommand stmtUpdate =
-                m_dialect.dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
+                session.getDialect().dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
             final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, m_attributeValues);
+                new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, session.getAttributeValues());
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -235,8 +225,8 @@ public class DefaultDBWriter implements DBWriter {
     @Override
     public DMLResult merge(final ExecutionMonitor exec, final DefaultDBTable table, final MergeParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
-
-        try (Connection connection = m_connectionProvider.getConnection(exec)) {
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
 
             exec.setMessage("Start merging rows in database...");
             final InputData inputData = params.getInputData();
@@ -250,14 +240,14 @@ public class DefaultDBWriter implements DBWriter {
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
                 columns, params.getDataTypeMappingConfiguration());
 
-            final DBSQLDialect.DataManipulationLanguage dmlDialect = m_dialect.dataManipulation();
+            final DBSQLDialect.DataManipulationLanguage dmlDialect = session.getDialect().dataManipulation();
 
             final SQLCommand[] mergeQueries = dmlDialect.createMergeStatement(table, setColumns, whereColumns);
 
             final boolean multiStepMerge = mergeQueries.length > 1;
 
             final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError,
-                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null, m_attributeValues);
+                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null, session.getAttributeValues());
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -270,8 +260,8 @@ public class DefaultDBWriter implements DBWriter {
     @Override
     public DMLResult delete(final ExecutionMonitor exec, final DefaultDBTable table, final DeleteParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
-
-        try (Connection connection = m_connectionProvider.getConnection(exec)) {
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
 
             exec.setMessage("Start deleting rows in database...");
             final InputData inputData = params.getInputData();
@@ -283,9 +273,10 @@ public class DefaultDBWriter implements DBWriter {
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
                 whereColumns, params.getDataTypeMappingConfiguration());
 
-            final SQLCommand deleteStmt = m_dialect.dataManipulation().createDeleteStatement(table, whereColumns);
+            final SQLCommand deleteStmt =
+                session.getDialect().dataManipulation().createDeleteStatement(table, whereColumns);
             final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt, m_attributeValues);
+                new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt, session.getAttributeValues());
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -310,11 +301,12 @@ public class DefaultDBWriter implements DBWriter {
     @Override
     public void insertAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
         final DBDataObject source) throws CanceledExecutionException, SQLException {
-        final String[] columnNames = Arrays.stream(source.getDBTableSpec().getColumns()).map(
-            c -> c.getName()).toArray(String[]::new);
-        final SQLCommand insert = m_dialect.dataManipulation().createInsertAsSelectStatement(table,
+        final String[] columnNames =
+            Arrays.stream(source.getDBTableSpec().getColumns()).map(c -> c.getName()).toArray(String[]::new);
+        final DBSession session = m_sessionReference.get();
+        final SQLCommand insert = session.getDialect().dataManipulation().createInsertAsSelectStatement(table,
             source.getQuery(), columnNames);
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement();
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 AutoRollback autoRollback = new AutoRollback(connection)) {

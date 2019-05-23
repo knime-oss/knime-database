@@ -59,12 +59,12 @@ import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
-import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBTable;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Default {@link DBStructureManipulator} implementation.
@@ -75,35 +75,26 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBStructureManipulator.class);
 
-    private final AttributeValueRepository m_attributeValues;
-
-    private final ConnectionProvider m_connectionProvider;
-
-    private final DBSQLDialect m_dialect;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructor for {@link DefaultDBStructureManipulator}.
      *
-     * @param attributeValues the {@linkplain AttributeValueRepository attribute values} derived from the default and
-     *            user settings.
-     * @param connectionProvider the provider of DB connections.
-     * @param dialect the {@link DBSQLDialect} interface to create an SQL statements.
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBStructureManipulator(final AttributeValueRepository attributeValues,
-        final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
-        m_attributeValues = requireNonNull(attributeValues, "attributeValues");
-        m_connectionProvider = requireNonNull(connectionProvider, "connectionProvider");
-        m_dialect = requireNonNull(dialect, "dialect");
+    public DefaultDBStructureManipulator(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     @Override
     public void dropTable(final ExecutionMonitor executionMonitor, final DropTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement()) {
-            final SQLCommand dropTableCommand =
-                m_dialect.dataDefinition().getDropTableStatement(parameters.getTable(), parameters.isCascade());
+            final SQLCommand dropTableCommand = session.getDialect().dataDefinition()
+                .getDropTableStatement(parameters.getTable(), parameters.isCascade());
             if (parameters.isFailIfNotExists() || isTableExists(connection, parameters.getTable())) {
                 statement.execute(dropTableCommand.getSQL());
                 executionMonitor
@@ -119,13 +110,14 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTable(final ExecutionMonitor executionMonitor, final CreateTableParameters parameters)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor)) {
-            if (parameters.isIfNotExists()
-                && m_attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS).isEmpty()
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
+            if (parameters.isIfNotExists() && session.getAttributeValues()
+                .get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS).isEmpty()
                 && isTableExists(connection, parameters.getTableName())) {
                 return;
             }
-            final SQLCommand command = m_dialect.dataDefinition().getCreateTableStatement(parameters);
+            final SQLCommand command = session.getDialect().dataDefinition().getCreateTableStatement(parameters);
             try (Statement statement = connection.createStatement()) {
                 statement.execute(command.getSQL());
             }
@@ -142,13 +134,13 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
      */
     private boolean isTableExists(final Connection connection, final DBTable table) throws SQLException {
         final NodeLogger logger = NodeLogger.getLogger(getClass());
-        final String tableName = m_dialect.createFullName(table);
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
+        final String tableName = dialect.createFullName(table);
         logger.debug("Checking if table " + tableName + " exists");
-        final SQLQuery ifExistsQuery = m_dialect.dataManipulation().getTableExistsStatement(table);
+        final SQLQuery ifExistsQuery = dialect.dataManipulation().getTableExistsStatement(table);
         final String query = ifExistsQuery.getQuery();
         logger.debug("Execute query: " + query);
-        try (Statement statement = connection.createStatement();
-                ResultSet rs = statement.executeQuery(query)) {
+        try (Statement statement = connection.createStatement(); ResultSet rs = statement.executeQuery(query)) {
             logger.debug("Table " + tableName + " exists");
             return true;
         } catch (SQLException ex) {
@@ -162,9 +154,11 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBTable table, final SQLQuery sql)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement()) {
-            final SQLCommand[] commands = m_dialect.dataDefinition().getCreateTableAsSelectStatement(table, sql);
+            final SQLCommand[] commands =
+                session.getDialect().dataDefinition().getCreateTableAsSelectStatement(table, sql);
             for (SQLCommand command : commands) {
                 statement.execute(command.getSQL());
             }
@@ -175,7 +169,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void executeStatements(final ExecutionMonitor executionMonitor, final SQLCommand... statements)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor);
+        try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement()) {
             for (SQLCommand stmt : statements) {
                 executionMonitor.checkCanceled();
@@ -188,9 +182,10 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void renameTable(final ExecutionMonitor executionMonitor, final DBTable sourceTable,
         final DBTable targetTable) throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_connectionProvider.getConnection(executionMonitor)) {
-            final SQLCommand command = m_dialect.dataManipulation().createRenameCommand(sourceTable.getSchemaName(),
-                sourceTable.getName(), targetTable.getName());
+        final DBSession session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
+            final SQLCommand command = session.getDialect().dataManipulation()
+                .createRenameCommand(sourceTable.getSchemaName(), sourceTable.getName(), targetTable.getName());
             try (Statement statement = connection.createStatement()) {
                 LOGGER.debug("Executing SQL statement \"" + command.getSQL() + "\"");
                 statement.execute(command.getSQL());

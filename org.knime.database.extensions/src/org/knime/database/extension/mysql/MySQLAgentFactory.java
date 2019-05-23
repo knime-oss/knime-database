@@ -60,7 +60,6 @@ import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.extension.mysql.agent.MySQLDBLoader;
 import org.knime.database.extension.mysql.agent.MySQLDBMetadataReader;
 import org.knime.database.extension.mysql.agent.MySQLDBSampling;
-import org.knime.database.session.DBSession;
 
 /**
  * {@linkplain DBAgentFactory Agent factory} for the MySQL database.
@@ -83,18 +82,12 @@ public class MySQLAgentFactory extends AbstractDBAgentFactory {
      */
     public MySQLAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
-        putCreator(DBSampling.class, parameters -> new MySQLDBSampling(parameters.getSession()));
-        putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSession()));
-        putCreator(DBMetadataReader.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new MySQLDBMetadataReader(session.getConnectionProvider(), session.getDialect());
-        });
-        putCreator(DBStructureManipulator.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect());
-        });
-        putCreator(DBLoader.class, parameters -> new MySQLDBLoader(parameters.getSession()));
+        putCreator(DBSampling.class, parameters -> new MySQLDBSampling(parameters.getSessionReference()));
+        putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSessionReference()));
+        putCreator(DBMetadataReader.class, parameters -> new MySQLDBMetadataReader(parameters.getSessionReference()));
+        putCreator(DBStructureManipulator.class,
+            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
+        putCreator(DBLoader.class, parameters -> new MySQLDBLoader(parameters.getSessionReference()));
     }
 
 }

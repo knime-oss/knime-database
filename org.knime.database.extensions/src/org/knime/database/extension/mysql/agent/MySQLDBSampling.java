@@ -45,11 +45,11 @@
 
 package org.knime.database.extension.mysql.agent;
 
-import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.session.DBSession;
+import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * MySQL specific implementation of {@link DBSampling}.
@@ -61,10 +61,10 @@ public class MySQLDBSampling extends DefaultDBSampling {
     /**
      * Constructs a MySQLDBSampling object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public MySQLDBSampling(final DBSession session) {
-        super(session);
+    public MySQLDBSampling(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override
@@ -78,10 +78,10 @@ public class MySQLDBSampling extends DefaultDBSampling {
     }
 
     private SQLQuery getQuery(final SQLQuery query, final long count, final String seed) {
-        final SQLPart selectPart = getDialect().dataManipulation().selectAll();
-        return new SQLQuery(getDialect().asTable(selectPart.getPart()
-            + " FROM (" + query.getQuery() + "\n)", getTempTableName())
-            + " ORDER BY RAND(" + seed + ") LIMIT " + count);
+        final DBSQLDialect dialect = getDialect();
+        return new SQLQuery(
+            dialect.asTable(dialect.dataManipulation().selectAll().getPart() + " FROM (" + query.getQuery() + "\n)",
+                getTempTableName()) + " ORDER BY RAND(" + seed + ") LIMIT " + count);
     }
 
 }

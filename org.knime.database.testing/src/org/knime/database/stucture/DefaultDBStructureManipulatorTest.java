@@ -46,6 +46,7 @@
 package org.knime.database.stucture;
 
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -70,6 +71,8 @@ import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.database.testing.framework.AbstractTest;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
@@ -128,11 +131,27 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     public void setUp() throws CanceledExecutionException, SQLException {
         m_createTableParameters = CreateTableParameters.builder(new DefaultDBTable("dummy"),
             new DBColumn[]{new DBColumn("dummy", "number", false)}, new DBUniqueConstraint[0]).build();
-        when(m_connectionProvider.getConnection(m_executionMonitor)).thenReturn(m_connection);
-        when(m_dialect.dataDefinition()).thenReturn(m_ddlDialect);
-        when(m_dialect.dataManipulation()).thenReturn(m_dmlDialect);
+        final ConnectionProvider connectionProvider = m_connectionProvider;
+        when(connectionProvider.getConnection(m_executionMonitor)).thenReturn(m_connection);
+        final DBSQLDialect dialect = m_dialect;
+        when(dialect.dataDefinition()).thenReturn(m_ddlDialect);
+        when(dialect.dataManipulation()).thenReturn(m_dmlDialect);
         m_parameters = new DropTableParameters(new DefaultDBTable("myTable"), false);
-        m_structureManipulator = new DefaultDBStructureManipulator(m_attributeValues, m_connectionProvider, m_dialect);
+        final DBSession session = mock(DBSession.class);
+        when(session.getAttributeValues()).thenReturn(m_attributeValues);
+        when(session.getConnectionProvider()).thenReturn(connectionProvider);
+        when(session.getDialect()).thenReturn(dialect);
+        m_structureManipulator = new DefaultDBStructureManipulator(new DBSessionReference() {
+            @Override
+            public boolean isReferentInitialized() {
+                return true;
+            }
+            
+            @Override
+            public DBSession get() {
+                return session;
+            }
+        });
     }
 
     @Test(expected = CanceledExecutionException.class)

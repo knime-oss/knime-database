@@ -49,7 +49,7 @@ import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * H2 specific implementation of {@link DBSampling}.
@@ -61,10 +61,10 @@ public class H2DBSampling extends DefaultDBSampling {
     /**
      * Constructs a H2DBSampling object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public H2DBSampling(final DBSession session) {
-        super(session);
+    public H2DBSampling(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override

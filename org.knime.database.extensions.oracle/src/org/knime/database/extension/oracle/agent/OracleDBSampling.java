@@ -48,7 +48,7 @@ package org.knime.database.extension.oracle.agent;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Oracle specific implementation of {@link DBSampling}.
@@ -60,16 +60,16 @@ public class OracleDBSampling extends DefaultDBSampling {
     /**
      * Constructs a OracleDBSampling object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public OracleDBSampling(final DBSession session) {
-        super(session);
+    public OracleDBSampling(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override
     public SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        return getDialect().dataManipulation().createLimitQuery(
-            new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count);
+        return getDialect().dataManipulation()
+            .createLimitQuery(new SQLQuery(query.getQuery() + " ORDER BY dbms_random.value"), count);
     }
 
 }

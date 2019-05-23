@@ -48,7 +48,7 @@ package org.knime.database.extension.mssql.agent;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * MSSQL specific implementation of {@link DBSampling}.
@@ -60,16 +60,17 @@ public class MSSQLServerDBSampling extends DefaultDBSampling {
     /**
      * Constructs a MSSQLServerDBSampling object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public MSSQLServerDBSampling(final DBSession session) {
-        super(session);
+    public MSSQLServerDBSampling(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override
     protected SQLQuery getRandomQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(getDialect().asTable("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) ",
-            getTempTableName()) + " ORDER BY NEWID()");
+        return new SQLQuery(
+            getDialect().asTable("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n) ", getTempTableName())
+                + " ORDER BY NEWID()");
     }
 
 }

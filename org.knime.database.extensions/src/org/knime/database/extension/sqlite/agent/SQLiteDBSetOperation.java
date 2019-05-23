@@ -49,7 +49,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.operation.DBSetOperation;
 import org.knime.database.agent.operation.impl.DefaultDBSetOperation;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 
 /**
  * Implementation of {@link DBSetOperation} for SQLite database.
@@ -61,10 +61,10 @@ public class SQLiteDBSetOperation extends DefaultDBSetOperation {
     /**
      * Constructs a {@link SQLiteDBSetOperation} object.
      *
-     * @param session the {@link DBSession} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public SQLiteDBSetOperation(final DBSession session) {
-        super(session);
+    public SQLiteDBSetOperation(final DBSessionReference sessionReference) {
+        super(sessionReference);
     }
 
     @Override

@@ -58,7 +58,6 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.extension.postgres.agent.PostgreSQLDBLoader;
 import org.knime.database.extension.postgres.agent.PostgresDBSampling;
-import org.knime.database.session.DBSession;
 
 /**
  * PostgreSQL database-specific {@link DBAgentFactory} implementation.
@@ -85,18 +84,11 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
      */
     public PostgresAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
-        putCreator(DBSampling.class, parameters -> new PostgresDBSampling(parameters.getSession()));
+        putCreator(DBSampling.class, parameters -> new PostgresDBSampling(parameters.getSessionReference()));
         putAttributes(DBWriter.class, WRITER_ATTRIBUTES);
-        putCreator(DBWriter.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBWriter(session.getConnectionProvider(), session.getAttributeValues(),
-                session.getDialect());
-        });
-        putCreator(DBStructureManipulator.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect());
-        });
-        putCreator(DBLoader.class, parameters -> new PostgreSQLDBLoader(parameters.getSession()));
+        putCreator(DBWriter.class, parameters -> new DefaultDBWriter(parameters.getSessionReference()));
+        putCreator(DBStructureManipulator.class,
+            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
+        putCreator(DBLoader.class, parameters -> new PostgreSQLDBLoader(parameters.getSessionReference()));
     }
 }

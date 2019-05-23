@@ -48,7 +48,6 @@ package org.knime.database.agent.impl;
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.binning.DBBinner;
-import org.knime.database.agent.binning.impl.CaseSupportedDBBinner;
 import org.knime.database.agent.binning.impl.DefaultDBBinner;
 import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.impl.DefaultDBColumnFilter;
@@ -72,8 +71,6 @@ import org.knime.database.agent.sorter.DBSorter;
 import org.knime.database.agent.sorter.impl.DefaultDBSorter;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
-import org.knime.database.dialect.impl.SQL92DBSQLDialect;
-import org.knime.database.session.DBSession;
 
 /**
  * Default {@link DBAgentFactory} implementation that can produce the default implementation of several agent
@@ -86,37 +83,20 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
      * Constructs a {@link DefaultDBAgentFactory}.
      */
     public DefaultDBAgentFactory() {
-        putCreator(DBJoiner.class, parameters -> new DefaultDBJoiner(parameters.getSession()));
-        putCreator(DBMetadataReader.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBMetadataReader(session.getConnectionProvider(), session.getDialect());
-        });
-        putCreator(DBReader.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBReader(session.getConnectionProvider(), session.getDialect());
-        });
-        putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSession()));
+        putCreator(DBJoiner.class, parameters -> new DefaultDBJoiner(parameters.getSessionReference()));
+        putCreator(DBMetadataReader.class, parameters -> new DefaultDBMetadataReader(parameters.getSessionReference()));
+        putCreator(DBReader.class, parameters -> new DefaultDBReader(parameters.getSessionReference()));
+        putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSessionReference()));
         putAttributes(DBSampling.class, DefaultDBSampling.ATTRIBUTES);
-        putCreator(DBSampling.class, parameters -> new DefaultDBSampling(parameters.getSession()));
-        putCreator(DBStructureManipulator.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBStructureManipulator(session.getAttributeValues(), session.getConnectionProvider(),
-                session.getDialect());
-        });
+        putCreator(DBSampling.class, parameters -> new DefaultDBSampling(parameters.getSessionReference()));
+        putCreator(DBStructureManipulator.class,
+            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
         putAttributes(DBWriter.class, DefaultDBWriter.ATTRIBUTES);
-        putCreator(DBWriter.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return new DefaultDBWriter(session.getConnectionProvider(), session.getAttributeValues(),
-                session.getDialect());
-        });
-        putCreator(DBColumnFilter.class, parameters -> new DefaultDBColumnFilter(parameters.getSession()));
-        putCreator(DBRowFilter.class, parameters -> new DefaultDBRowFilter(parameters.getSession()));
-        putCreator(DBBinner.class, parameters -> {
-            final DBSession session = parameters.getSession();
-            return session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)
-                ? new CaseSupportedDBBinner(session) : new DefaultDBBinner(session);
-        });
-        putCreator(DBColumnRename.class, parameters -> new DefaultDBColumnRename(parameters.getSession()));
-        putCreator(DBSetOperation.class, parameters -> new DefaultDBSetOperation(parameters.getSession()));
+        putCreator(DBWriter.class, parameters -> new DefaultDBWriter(parameters.getSessionReference()));
+        putCreator(DBColumnFilter.class, parameters -> new DefaultDBColumnFilter(parameters.getSessionReference()));
+        putCreator(DBRowFilter.class, parameters -> new DefaultDBRowFilter(parameters.getSessionReference()));
+        putCreator(DBBinner.class, parameters -> new DefaultDBBinner(parameters.getSessionReference()));
+        putCreator(DBColumnRename.class, parameters -> new DefaultDBColumnRename(parameters.getSessionReference()));
+        putCreator(DBSetOperation.class, parameters -> new DefaultDBSetOperation(parameters.getSessionReference()));
     }
 }

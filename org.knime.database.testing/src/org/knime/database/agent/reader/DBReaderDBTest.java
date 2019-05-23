@@ -64,6 +64,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.mockito.Mock;
@@ -102,8 +103,20 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         Mockito.when(m_dbConnectionManager.getConnection(EXECUTION_MONITOR)).thenReturn(getDatabase().connect());
 
-        Mockito.when(m_session.getAgent(DBReader.class))
-            .thenReturn(new DefaultDBReader(m_dbConnectionManager, m_dialect));
+        Mockito.when(m_session.getConnectionProvider()).thenReturn(m_dbConnectionManager);
+        Mockito.when(m_session.getDialect()).thenReturn(m_dialect);
+        final DBSessionReference sessionReference = new DBSessionReference() {
+            @Override
+            public boolean isReferentInitialized() {
+                return true;
+            }
+
+            @Override
+            public DBSession get() {
+                return m_session;
+            }
+        };
+        Mockito.when(m_session.getAgent(DBReader.class)).thenReturn(new DefaultDBReader(sessionReference));
 
         Mockito.when(m_dialect.getUnqualifiedColumnName("USERNAME")).thenReturn("USERNAME");
 
@@ -128,8 +141,9 @@ public class DBReaderDBTest extends AbstractDBTest {
         };
 
         // when
-        final List<String> dataRowList = dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, function, sqlQuery, DBTypeMappingRegistry
-            .getInstance().getDBTypeMappingService(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
+        final List<String> dataRowList =
+            dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, function, sqlQuery, DBTypeMappingRegistry.getInstance()
+                .getDBTypeMappingService(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
 
         // then
         Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));

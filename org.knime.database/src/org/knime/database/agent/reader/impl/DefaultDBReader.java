@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.reader.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -90,12 +92,13 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.agent.reader.ReaderFunction;
-import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameter;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionReference;
 import org.knime.database.util.DataRows;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -110,27 +113,23 @@ public class DefaultDBReader implements DBReader {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBReader.class);
 
-    private final ConnectionProvider m_connectionProvider;
-
-    private final DBSQLDialect m_dialect;
+    private final DBSessionReference m_sessionReference;
 
     /**
      * Constructs default implementation of {@code DBReader} interface.
      *
-     * @param connectionProvider the provider of database connections
-     * @param dialect the {@link DBSQLDialect} object
+     * @param sessionReference the reference to the agent's session.
      */
-    public DefaultDBReader(final ConnectionProvider connectionProvider, final DBSQLDialect dialect) {
-        m_connectionProvider = connectionProvider;
-        m_dialect = dialect;
+    public DefaultDBReader(final DBSessionReference sessionReference) {
+        m_sessionReference = requireNonNull(sessionReference, "sessionReference");
     }
 
     /**
      * {@inheritDoc}
      *
      * NOTE: the row index will always start with '0' even if the passed query has an offset (e.g. created with
-     * {@link org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage
-     * #createLimitQueryWithOffset(SQLQuery, long, long)}).
+     * {@link org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage#createLimitQueryWithOffset(SQLQuery,
+     * long, long)}).
      */
     @Override
     public <R> R read(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
@@ -140,7 +139,7 @@ public class DefaultDBReader implements DBReader {
         exec.checkCanceled();
         // The Connection must not be in autocommit mode.
         // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        try (Connection connection = m_connectionProvider.getConnection(exec);
+        try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(exec);
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
@@ -157,7 +156,7 @@ public class DefaultDBReader implements DBReader {
         exec.checkCanceled();
         // The Connection must not be in autocommit mode.
         // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        try (Connection connection = m_connectionProvider.getConnection(exec);
+        try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(exec);
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
@@ -189,8 +188,8 @@ public class DefaultDBReader implements DBReader {
             DBParameter.createDefault(productionPaths.length);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
-        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbTableSpec.getColumns(), rs,
-            productionPaths, dataTypeMappingParameters, startRowIndex);
+        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbTableSpec.getColumns(), rs, productionPaths,
+            dataTypeMappingParameters, startRowIndex);
     }
 
     /**
@@ -212,7 +211,8 @@ public class DefaultDBReader implements DBReader {
         exec.checkCanceled();
 
         final ResultSetMetaData resultSetMetaData = rs.getMetaData();
-        final DBColumn[] dbColSpec = DBMetaDataHelper.createDBTableSpec(m_dialect, resultSetMetaData);
+        final DBColumn[] dbColSpec =
+            DBMetaDataHelper.createDBTableSpec(m_sessionReference.get().getDialect(), resultSetMetaData);
         final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
         final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
         final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
@@ -229,8 +229,10 @@ public class DefaultDBReader implements DBReader {
         final InputConfig inputConfig, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final SQLQuery metadataQuery = m_dialect.dataManipulation().forMetadataOnly(query);
-        try (Connection connection = m_connectionProvider.getConnection(exec);
+        final DBSession session = m_sessionReference.get();
+        final DBSQLDialect dialect = session.getDialect();
+        final SQLQuery metadataQuery = dialect.dataManipulation().forMetadataOnly(query);
+        try (Connection connection = session.getConnectionProvider().getConnection(exec);
                 PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
             final DataRowMappingConfiguration inputDataRowMappingConfiguration =
                 createDataRowMappingConfiguration(inputConfig, knimeToExternal);
@@ -242,7 +244,7 @@ public class DefaultDBReader implements DBReader {
             }
             try (ResultSet rs = statement.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
-                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(m_dialect, metaData);
+                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(dialect, metaData);
                 final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColumns);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
                 final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
@@ -307,7 +309,7 @@ public class DefaultDBReader implements DBReader {
             DBParameter.createDefault(productionPaths.length);
         // The Connection must not be in autocommit mode.
         // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        try (Connection connection = m_connectionProvider.getConnection(exec);
+        try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(exec);
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
@@ -324,10 +326,9 @@ public class DefaultDBReader implements DBReader {
                     try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
                         exec.checkCanceled();
 
-                        try (DBRowOutput inputRowResult =
-                            new DefaultDBRowOutput(outputConfig.getFileStoreFactory(),
-                                outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(),
-                                rs, productionPaths, outputDataTypeMappingParameters, startRowIndex)) {
+                        try (DBRowOutput inputRowResult = new DefaultDBRowOutput(outputConfig.getFileStoreFactory(),
+                            outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(), rs, productionPaths,
+                            outputDataTypeMappingParameters, startRowIndex)) {
                             startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
                                 DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
                         } catch (IOException e) {

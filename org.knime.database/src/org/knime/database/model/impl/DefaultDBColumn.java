@@ -45,10 +45,10 @@
 
 package org.knime.database.model.impl;
 
-import java.sql.SQLType;
-import java.util.Objects;
+import static java.util.Objects.requireNonNull;
 
-import org.apache.commons.lang3.StringUtils;
+import java.sql.SQLType;
+
 import org.knime.database.model.DBColumn;
 
 /**
@@ -70,12 +70,9 @@ public class DefaultDBColumn implements DBColumn {
      *
      */
     public DefaultDBColumn(final String name, final SQLType columnType, final String columnTypeName) {
-        StringUtils.isNoneEmpty(name);
-        StringUtils.isNoneEmpty(columnTypeName);
-        Objects.requireNonNull(columnType);
-        m_name = name;
-        m_columnType = columnType;
-        m_columnTypeName = columnTypeName;
+        m_name = requireNonNull(name, "name");
+        m_columnType = requireNonNull(columnType, "columnType");
+        m_columnTypeName = requireNonNull(columnTypeName, "columnTypeName");
     }
 
     @Override

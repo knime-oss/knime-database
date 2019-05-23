@@ -61,6 +61,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.DataType;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
@@ -83,11 +84,17 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
 
     private static final String COLUMN_NAME_SECOND_MATCHING = "STR_VAL";
 
-    private static final String MESSAGE_COLUMN_COUNT_IS_DIFFERENT = "The input and database column names do not match:"
-            + " the input column count is 1, the database column count is 2.";
+    private static final String MESSAGE_COLUMN_COUNT_IS_DIFFERENT = "The input and database columns do not match."
+            + " The input column count is 1, the database column count is 2.";
 
-    private static final String MESSAGE_COLUMN_NAMES_DO_NOT_MATCH = "The input and database column names do not match:"
-            + " the input column name at index 1 is \"interger_value\", the database column name is \"INT_VAL\".";
+    private static final String MESSAGE_COLUMN_NAMES_DO_NOT_MATCH = "The input and database columns do not match:"
+            + " The input column name at index 1 is \"interger_value\", the database column name is \"INT_VAL\".";
+
+    private static final String MESSAGE_COLUMN_TYPES_DO_NOT_MATCH = "The input and database columns do not match:"
+            + " The input column type at index 1 is \"VARCHAR\", the database column type is \"INTEGER\".";
+
+    private static final String MESSAGE_COLUMNS_DO_NOT_MATCH = "The input and database columns do not match."
+            + " Please see the 2 differences in the log.";
 
     private static final String MESSAGE_DATABASE_TYPE_CHANGED_TO_H2 =
             "The database type has been changed to H2. Please confirm the new settings in the dialog.";
@@ -101,9 +108,14 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
     }
 
     private static DataTableSpec createDataTableSpec(final String firstColumnName, final String secondColumnName) {
-        final DataTableSpecBuilder builder = dataTableSpecBuilder().with(firstColumnName, IntCell.TYPE);
+        return createDataTableSpec(firstColumnName, IntCell.TYPE, secondColumnName, StringCell.TYPE);
+    }
+
+    private static DataTableSpec createDataTableSpec(final String firstColumnName, final DataType firstColumnType, final String secondColumnName,
+        final DataType secondColumnType) {
+        final DataTableSpecBuilder builder = dataTableSpecBuilder().with(firstColumnName, firstColumnType);
         if (secondColumnName != null) {
-            builder.with(secondColumnName, StringCell.TYPE);
+            builder.with(secondColumnName, secondColumnType);
         }
         return builder.build();
     }
@@ -165,6 +177,30 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         m_thrown.expectMessage(is(equalTo(MESSAGE_COLUMN_NAMES_DO_NOT_MATCH)));
         // when
         configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_NOT_MATCHING, COLUMN_NAME_SECOND_MATCHING));
+    }
+
+    @Test
+    public void throwException_whenColumnTypesAreDifferent() throws Throwable {
+        // given
+        final String tableName = "loaded_data_4";
+        createDatabaseTable(tableName);
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage(is(equalTo(MESSAGE_COLUMN_TYPES_DO_NOT_MATCH)));
+        // when
+        configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_MATCHING, StringCell.TYPE, COLUMN_NAME_SECOND_MATCHING, StringCell.TYPE));
+    }
+
+    @Test
+    public void throwException_whenMultipleColumnsAreDifferent() throws Throwable {
+        // given
+        final String tableName = "loaded_data_4";
+        createDatabaseTable(tableName);
+        // expect
+        m_thrown.expect(InvalidSettingsException.class);
+        m_thrown.expectMessage(is(equalTo(MESSAGE_COLUMNS_DO_NOT_MATCH)));
+        // when
+        configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_NOT_MATCHING, StringCell.TYPE, COLUMN_NAME_SECOND_MATCHING, IntCell.TYPE));
     }
 
     @Test

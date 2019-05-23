@@ -55,6 +55,8 @@ import java.util.Map;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.convert.map.CellValueConsumerFactory;
+import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.database.DBTableSpec;
 import org.knime.database.dialect.DBSQLDialect;
@@ -82,11 +84,11 @@ public final class DBMetaDataHelper {
      * @param paths the production paths to be taken to write the external data into KNIME data cells.
      * @return a {@link DataTableSpec} object.
      */
-    public static DataTableSpec createKNIMETableSpec(final DBTableSpec dbTableSpec,
-        final ProductionPath[] paths) {
+    public static DataTableSpec createKNIMETableSpec(final DBTableSpec dbTableSpec, final ProductionPath[] paths) {
         final DBColumn[] dbCols = dbTableSpec.getColumns();
         DataTableSpec spec = null;
-        for (int i = 0; i < dbCols.length; i++) {
+        final int columnCount = dbCols.length;
+        for (int i = 0; i < columnCount; i++) {
             final String columnName = dbCols[i].getName();
             final DataType knimeType = paths[i].m_converterFactory.getDestinationType();
             spec = addNewColumnToTableSpec(spec, columnName, knimeType);
@@ -111,7 +113,26 @@ public final class DBMetaDataHelper {
             return new DataTableSpec("database", spec,
                 new DataTableSpec(new DataColumnSpecCreator(newColumnName, type).createSpec()));
         }
+    }
 
+    /**
+     * Creates an array of database columns for the given KNIME table specification.
+     *
+     * @param specification the KNIME table specification.
+     * @param paths the consumption paths specifying what type each column's values are to be converted to when written
+     *            to the database.
+     * @return an array of {@link DBColumn} objects.
+     */
+    public static DBColumn[] createDBTableSpec(final DataTableSpec specification, final ConsumptionPath[] paths) {
+        final int columnCount = specification.getNumColumns();
+        final DBColumn[] columns = new DBColumn[columnCount];
+        for (int i = 0; i < columnCount; ++i) {
+            @SuppressWarnings("unchecked")
+            final SQLType sqlType =
+                ((CellValueConsumerFactory<?, ?, SQLType, ?>)paths[i].getConsumerFactory()).getDestinationType();
+            columns[i] = new DefaultDBColumn(specification.getColumnSpec(i).getName(), sqlType, sqlType.getName());
+        }
+        return columns;
     }
 
     /**
@@ -123,7 +144,7 @@ public final class DBMetaDataHelper {
      * @throws SQLException if metadata is not available
      */
     public static DBColumn[] createDBTableSpec(final DBSQLDialect dialect, final ResultSetMetaData metaData)
-            throws SQLException {
+        throws SQLException {
         final int length = metaData.getColumnCount();
         final DBColumn[] cols = new DBColumn[length];
         for (int i = 0; i < length; i++) {

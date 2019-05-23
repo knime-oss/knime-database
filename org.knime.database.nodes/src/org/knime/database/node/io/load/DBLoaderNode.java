@@ -44,11 +44,16 @@
  */
 package org.knime.database.node.io.load;
 
+import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.agent.metadata.DBMetaDataHelper.createDBTableSpec;
+import static org.knime.datatype.mapping.DataTypeMappingDirection.KNIME_TO_EXTERNAL;
 
 import java.awt.Component;
 import java.awt.Dimension;
 import java.sql.SQLException;
+import java.sql.SQLType;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiPredicate;
@@ -73,11 +78,13 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 
@@ -307,60 +314,69 @@ public abstract class DBLoaderNode<D, M> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBLoaderNode.class);
 
+    private static final String MESSAGE_COLUMN_MISMATCH = "The input and database columns do not match";
+
     /**
-     * Validates that the case-sensitive column names, in order, of a KNIME table match that of a database table. Only
-     * the number and names of the columns are checked, their types are not.
+     * Validates that the case-sensitive column names and types, in order, of a KNIME table match that of a database
+     * table.
      *
      * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
      * @param tableSpecification the specification of the input table.
-     * @param session the current database session.
+     * @param portObject the current database port object (specification).
      * @param table the database table.
      * @throws InvalidSettingsException if the two tables' columns don't match.
      * @throws NullPointerException if {@code session} is {@code null}.
      */
     protected static void validateColumns(final ExecutionMonitor executionMonitor,
-        final DataTableSpec tableSpecification, final DBSession session, final DBTable table)
+        final DataTableSpec tableSpecification, final DBPortObject portObject, final DBTable table)
         throws InvalidSettingsException {
-        validateColumns(executionMonitor, tableSpecification, session, table, false);
+        validateColumns(executionMonitor, tableSpecification, portObject, table, false);
     }
 
     /**
-     * Validates that the case-insensitive column names, in order, of a KNIME table match that of a database table. Only
-     * the number and names of the columns are checked, their types are not.
+     * Validates that the case-insensitive column names and types, in order, of a KNIME table match that of a database
+     * table.
      *
      * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
      * @param tableSpecification the specification of the input table.
-     * @param session the current database session.
+     * @param portObject the current database port object (specification).
      * @param table the database table.
      * @throws InvalidSettingsException if the two tables' columns don't match.
      * @throws NullPointerException if {@code session} is {@code null}.
      */
     protected static void validateCaseInsensitiveColumns(final ExecutionMonitor executionMonitor,
-        final DataTableSpec tableSpecification, final DBSession session, final DBTable table)
+        final DataTableSpec tableSpecification, final DBPortObject portObject, final DBTable table)
         throws InvalidSettingsException {
-        validateColumns(executionMonitor, tableSpecification, session, table, true);
+        validateColumns(executionMonitor, tableSpecification, portObject, table, true);
     }
 
     /**
-     * Validates that the column names, in order, of a KNIME table match that of a database table. Only the number and
-     * name of the columns are checked, their types are not.
+     * Validates that the column names and types, in order, of a KNIME table match that of a database table.
      *
      * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
      * @param tableSpecification the specification of the input table.
-     * @param session the current database session.
+     * @param portObject the current database port object (specification).
      * @param table the database table.
      * @param ignoreCase the indicator of whether to compare the column names in a case-insensitive or case-sensitive
      *            manner.
-     * @throws InvalidSettingsException if the two tables' columns don't match.
-     * @throws NullPointerException if {@code session} is {@code null}.
+     * @throws InvalidSettingsException if the two tables' columns don't match or {@code tableSpecification} is
+     *             {@code null}.
+     * @throws NullPointerException if {@code executionMonitor}, {@code portObject}, or {@code table} is {@code null}.
      */
     private static void validateColumns(final ExecutionMonitor executionMonitor, final DataTableSpec tableSpecification,
-        final DBSession session, final DBTable table, final boolean ignoreCase) throws InvalidSettingsException {
-        requireNonNull(session, "session");
+        final DBPortObject portObject, final DBTable table, final boolean ignoreCase) throws InvalidSettingsException {
+        requireNonNull(executionMonitor, "executionMonitor");
+        requireNonNull(portObject, "portObject");
         requireNonNull(table, "table");
         if (tableSpecification == null) {
             throw new InvalidSettingsException("There is no input table.");
         }
+        final DBSession session = portObject.getDBSession();
+        final DBColumn[] columns = createDBTableSpec(tableSpecification,
+            portObject.getKnimeToExternalTypeMapping()
+                .resolve(DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
+                    KNIME_TO_EXTERNAL)
+                .getConsumptionPathsFor(tableSpecification));
         final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
         final DBTableSpec databaseTableSpecification;
         try {
@@ -390,33 +406,56 @@ public abstract class DBLoaderNode<D, M> {
             throw new InvalidSettingsException("The database table specification could not be acquired for validation.",
                 sqlException);
         }
-        final String[] columnNames = tableSpecification.getColumnNames();
-        final DBColumn[] databaseColumnNames = databaseTableSpecification.getColumns();
-        final int expectedColumnCount = columnNames.length;
-        String description = null;
-        if (expectedColumnCount != databaseColumnNames.length) {
-            description = String.format("the input column count is %d, the database column count is %d.",
-                expectedColumnCount, databaseColumnNames.length);
+        final DBColumn[] databaseColumns = databaseTableSpecification.getColumns();
+        final int expectedColumnCount = columns.length;
+        if (expectedColumnCount != databaseColumns.length) {
+            throw new InvalidSettingsException(
+                format("%s. The input column count is %d, the database column count is %d.", MESSAGE_COLUMN_MISMATCH,
+                    expectedColumnCount, databaseColumns.length));
         }
-        if (description == null) {
-            final BiPredicate<String, String> predicate = ignoreCase // Forced line break.
-                ? (inputName, databaseName) -> inputName == null // Forced line break.
-                    ? databaseName == null : inputName.equalsIgnoreCase(databaseName)
-                : Objects::equals;
-            for (int i = 0; i < expectedColumnCount; ++i) {
-                final String columnName = columnNames[i];
-                final String databaseColumnName = databaseColumnNames[i].getName();
-                if (!predicate.test(columnName, databaseColumnName)) {
-                    description = String.format(
-                        "the input column name at index %d is \"%s\", the database column name is \"%s\".", i + 1,
-                        columnName, databaseColumnName);
-                    break;
+        final BiPredicate<String, String> predicate = ignoreCase // Forced line break.
+            ? (inputName, databaseName) -> inputName == null // Forced line break.
+                ? databaseName == null : inputName.equalsIgnoreCase(databaseName)
+            : Objects::equals;
+        final List<String> messages = new ArrayList<>();
+        for (int i = 0; i < expectedColumnCount; ++i) {
+            final DBColumn column = columns[i];
+            final DBColumn databaseColumn = databaseColumns[i];
+            final String columnName = column.getName();
+            final String databaseColumnName = databaseColumn.getName();
+            final boolean nameDifferent = !predicate.test(columnName, databaseColumnName);
+            final SQLType columnType = column.getColumnType();
+            final SQLType databaseColumnType = databaseColumn.getColumnType();
+            final boolean typeDifferent = !Objects.equals(columnType, databaseColumnType);
+            String message = null;
+            if (nameDifferent) {
+                if (typeDifferent) {
+                    message = format(
+                        "The input column name and type at index %d are \"%s\" and \"%s\","
+                            + " those of the database column are \"%s\" and \"%s\".",
+                        i + 1, columnName, columnType, databaseColumnName, databaseColumnType);
+                } else {
+                    message = format("The input column name at index %d is \"%s\", the database column name is \"%s\".",
+                        i + 1, columnName, databaseColumnName);
                 }
+            } else if (typeDifferent) {
+                message = format("The input column type at index %d is \"%s\", the database column type is \"%s\".",
+                    i + 1, columnType, databaseColumnType);
+            }
+            if (message != null) {
+                messages.add(message);
             }
         }
-        if (description != null) {
-            throw new InvalidSettingsException(
-                "The input and database column names do not match: ".concat(description));
+        final int messageCount = messages.size();
+        if (messageCount > 0) {
+            if (messageCount == 1) {
+                throw new InvalidSettingsException(format("%s: %s", MESSAGE_COLUMN_MISMATCH, messages.get(0)));
+            } else {
+                LOGGER.errorWithFormat("%s. %d columns are different:", MESSAGE_COLUMN_MISMATCH, messageCount);
+                messages.forEach(LOGGER::error);
+                throw new InvalidSettingsException(
+                    format("%s. Please see the %d differences in the log.", MESSAGE_COLUMN_MISMATCH, messageCount));
+            }
         }
     }
 

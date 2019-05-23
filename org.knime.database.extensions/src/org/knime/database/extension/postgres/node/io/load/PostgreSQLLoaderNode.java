@@ -64,7 +64,6 @@ import org.knime.database.node.io.load.impl.ConnectableCsvLoaderNodeSettings;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.session.DBSession;
 
 /**
  * Implementation of the loader node for the PostgreSQL database.
@@ -86,11 +85,10 @@ public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
     protected DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
         final List<SettingsModel> settingsModels, final ConnectableCsvLoaderNodeSettings customSettings)
         throws InvalidSettingsException {
-        final DataTableSpec tableSpecification = (DataTableSpec)inSpecs[0];
-        final DBSession session = ((DBSessionPortObjectSpec)inSpecs[1]).getDBSession();
+        final DBSessionPortObjectSpec sessionPortObjectSpec = (DBSessionPortObjectSpec)inSpecs[1];
         final SettingsModelDBMetadata tableNameModel = customSettings.getTableNameModel();
-        validateColumns(createModelConfigurationExecutionMonitor(session), tableSpecification, session,
-            tableNameModel.toDBTable());
+        validateColumns(createModelConfigurationExecutionMonitor(sessionPortObjectSpec.getDBSession()),
+            (DataTableSpec)inSpecs[0], sessionPortObjectSpec, tableNameModel.toDBTable());
         return super.configureModel(inSpecs, settingsModels, customSettings);
     }
 
@@ -98,8 +96,7 @@ public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
     protected DBDataPortObject load(final ExecutionParameters<ConnectableCsvLoaderNodeSettings> parameters)
         throws Exception {
         validateColumns(parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
-            parameters.getSessionPortObject().getDBSession(),
-            parameters.getCustomSettings().getTableNameModel().toDBTable());
+            parameters.getSessionPortObject(), parameters.getCustomSettings().getTableNameModel().toDBTable());
         return super.load(parameters);
     }
 }

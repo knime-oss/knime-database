@@ -1,35 +1,29 @@
 <FindBugsFilter>
-
     <Match>
-        <Class name="~.*\.DBMetadataTreeBrowserPanel" />
-        <Bug pattern="SE_BAD_FIELD" />
+        <Class name="~.*\.DBMetadataTreeBrowserPanel"/>
+        <Bug pattern="SE_BAD_FIELD"/>
     </Match>
-
     <Match>
-        <Class name="~.*\.DataTableFromCSV" />
-        <Method name="createDataTableMockFromCSV" />
-        <Bug pattern="DM_DEFAULT_ENCODING" />
+        <Class name="~.*\.DataTableFromCSV"/>
+        <Method name="createDataTableMockFromCSV"/>
+        <Bug pattern="DM_DEFAULT_ENCODING"/>
     </Match>
-
     <Match>
-        <Class name="~.*\.*Test" />
+        <Class name="~.*\.*Test"/>
         <Or>
-            <Field type="org.mockito.junit.MockitoRule" />
-            <Field type="org.junit.rules.ExpectedException" />
+            <Field type="org.mockito.junit.MockitoRule"/>
+            <Field type="org.junit.rules.ExpectedException"/>
         </Or>
-        <Bug pattern="URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD" />
+        <Bug pattern="URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD"/>
     </Match>
-
     <Match>
-        <Class name="~.*\.DefaultDBStructureManipulatorTest" />
-        <Method name="~should.*" />
-        <Bug pattern="OBL_UNSATISFIED_OBLIGATION" />
+        <Class name="~.*\.DefaultDBStructureManipulatorTest"/>
+        <Method name="~should.*"/>
+        <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
     </Match>
-    
     <Match>
-        <Class name="~.*\.DefaultDBReader" />
-        <Method name="~create(Statement|PreparedStatement)" />
-        <Bug pattern="OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE" />
-    </Match>    
-
-</FindBugsFilter>	
+        <Class name="~.*\.DefaultDBReader"/>
+        <Method name="~create(Statement|PreparedStatement)"/>
+        <Bug pattern="OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE"/>
+    </Match>
+</FindBugsFilter>

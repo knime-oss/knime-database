@@ -51,6 +51,7 @@ import java.awt.Dimension;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiPredicate;
 
 import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformationPortObject;
 import org.knime.core.data.DataTableSpec;
@@ -307,8 +308,8 @@ public abstract class DBLoaderNode<D, M> {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBLoaderNode.class);
 
     /**
-     * Validates that the column names, in order, of a KNIME table match that of a database table. Only the number and
-     * name of the columns are checked, their types are not.
+     * Validates that the case-sensitive column names, in order, of a KNIME table match that of a database table. Only
+     * the number and names of the columns are checked, their types are not.
      *
      * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
      * @param tableSpecification the specification of the input table.
@@ -320,6 +321,41 @@ public abstract class DBLoaderNode<D, M> {
     protected static void validateColumns(final ExecutionMonitor executionMonitor,
         final DataTableSpec tableSpecification, final DBSession session, final DBTable table)
         throws InvalidSettingsException {
+        validateColumns(executionMonitor, tableSpecification, session, table, false);
+    }
+
+    /**
+     * Validates that the case-insensitive column names, in order, of a KNIME table match that of a database table. Only
+     * the number and names of the columns are checked, their types are not.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
+     * @param tableSpecification the specification of the input table.
+     * @param session the current database session.
+     * @param table the database table.
+     * @throws InvalidSettingsException if the two tables' columns don't match.
+     * @throws NullPointerException if {@code session} is {@code null}.
+     */
+    protected static void validateCaseInsensitiveColumns(final ExecutionMonitor executionMonitor,
+        final DataTableSpec tableSpecification, final DBSession session, final DBTable table)
+        throws InvalidSettingsException {
+        validateColumns(executionMonitor, tableSpecification, session, table, true);
+    }
+
+    /**
+     * Validates that the column names, in order, of a KNIME table match that of a database table. Only the number and
+     * name of the columns are checked, their types are not.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
+     * @param tableSpecification the specification of the input table.
+     * @param session the current database session.
+     * @param table the database table.
+     * @param ignoreCase the indicator of whether to compare the column names in a case-insensitive or case-sensitive
+     *            manner.
+     * @throws InvalidSettingsException if the two tables' columns don't match.
+     * @throws NullPointerException if {@code session} is {@code null}.
+     */
+    private static void validateColumns(final ExecutionMonitor executionMonitor, final DataTableSpec tableSpecification,
+        final DBSession session, final DBTable table, final boolean ignoreCase) throws InvalidSettingsException {
         requireNonNull(session, "session");
         requireNonNull(table, "table");
         if (tableSpecification == null) {
@@ -363,10 +399,14 @@ public abstract class DBLoaderNode<D, M> {
                 expectedColumnCount, databaseColumnNames.length);
         }
         if (description == null) {
+            final BiPredicate<String, String> predicate = ignoreCase // Forced line break.
+                ? (inputName, databaseName) -> inputName == null // Forced line break.
+                    ? databaseName == null : inputName.equalsIgnoreCase(databaseName)
+                : Objects::equals;
             for (int i = 0; i < expectedColumnCount; ++i) {
                 final String columnName = columnNames[i];
                 final String databaseColumnName = databaseColumnNames[i].getName();
-                if (!Objects.equals(columnName, databaseColumnName)) {
+                if (!predicate.test(columnName, databaseColumnName)) {
                     description = String.format(
                         "the input column name at index %d is \"%s\", the database column name is \"%s\".", i + 1,
                         columnName, databaseColumnName);

@@ -987,7 +987,10 @@ public class SQL92DBSQLDialect
                     onStatement.append(" AND ");
                 }
                 onStatement.append("(").append(columnsGroupByOuterSelection.get(i - 1)).append("=")
-                    .append(delimit(identifier)).append(".g").append(i).append(")");
+                    .append(delimit(identifier)).append(".g").append(i);
+                onStatement.append(" OR (").append(columnsGroupByOuterSelection.get(i - 1)).append(" IS NULL AND ")
+                    .append(delimit(identifier)).append(".g").append(i).append(" IS NULL)")
+                    .append(")");
             }
             if (onStatement.length() > 0) {
                 innerStatement.append(" ON ").append(onStatement);

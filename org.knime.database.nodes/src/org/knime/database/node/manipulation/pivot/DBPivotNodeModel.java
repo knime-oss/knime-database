@@ -65,7 +65,6 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.MissingCell;
 import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
@@ -86,7 +85,6 @@ import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.manipulation.ColumnNamePolicy;
 import org.knime.database.node.manipulation.groupby.dialog.DBAggregationFunctionProvider;
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
-import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -98,11 +96,9 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  */
 final class DBPivotNodeModel extends DBDataNodeModel {
 
-    private static final double STAGE_RETRIEVING_METADATA = 0.6;
+    private static final double STAGE_CREATING_QUERY = 0.5;
 
-    private static final double STAGE_CREATING_QUERY = 0.8;
-
-    private static final double STAGE_RETRIEVING_RESULT = 0.9;
+    private static final double STAGE_RETRIEVING_RESULT = 0.75;
 
     private static String createColumnName(final String columnName, final DBAggregationFunction function,
         final List<Object> pivotValues, final ColumnNamePolicy aggregationNamePolicy,
@@ -126,19 +122,6 @@ final class DBPivotNodeModel extends DBDataNodeModel {
                 return columnName + " (" + method + ")";
             default:
                 throw new IllegalStateException("Unhandled aggregation naming policy: " + aggregationNamePolicy);
-        }
-    }
-
-    private static void handleProgress(final ExecutionMonitor exec, final double progress, final String message)
-        throws CanceledExecutionException {
-        exec.setProgress(progress, message);
-        exec.checkCanceled();
-    }
-
-    private static void validateAggregationFunction(final AggregationFunction function)
-        throws InvalidSettingsException {
-        if (function instanceof InvalidAggregationFunction) {
-            throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
         }
     }
 
@@ -187,19 +170,12 @@ final class DBPivotNodeModel extends DBDataNodeModel {
     @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
-        handleProgress(exec, STAGE_CREATING_QUERY, "Creating query.");
+        exec.setProgress(STAGE_CREATING_QUERY, "Creating query.");
+        exec.checkCanceled();
         final SQLQuery newQuery = createQuery(exec, session, data, externalToKnime);
-
-        handleProgress(exec, STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
+        exec.setProgress(STAGE_RETRIEVING_RESULT, "Retrieving result specification.");
+        exec.checkCanceled();
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
-    }
-
-    @Override
-    protected DBDataPortObject execute(final DBDataPortObject portObject, final ExecutionContext exec)
-        throws Exception {
-        handleProgress(exec, STAGE_RETRIEVING_METADATA, "Retrieving metadata from database.");
-
-        return super.execute(portObject, exec);
     }
 
     private void updateAggregationFunctions2Use(final DataTableSpec tableSpec, final DBSession session)
@@ -220,9 +196,9 @@ final class DBPivotNodeModel extends DBDataNodeModel {
                 invalidColAggrs.add(row);
                 continue;
             }
-
-            validateAggregationFunction(function);
-
+            if (function instanceof InvalidAggregationFunction) {
+                throw new InvalidSettingsException(((InvalidAggregationFunction)function).getErrorMessage());
+            }
             if (function.hasOptionalSettings()) {
                 try {
                     function.configure(tableSpec);
@@ -235,12 +211,6 @@ final class DBPivotNodeModel extends DBDataNodeModel {
             }
             m_aggregationFunction2Use.add(row);
         }
-
-        errorHandling(invalidColAggrs);
-    }
-
-    private void errorHandling(final List<DBColumnAggregationFunctionRow> invalidColAggrs)
-        throws InvalidSettingsException {
 
         if (m_aggregationFunction2Use.isEmpty()) {
             throw new InvalidSettingsException("No aggregation columns selected.");
@@ -257,7 +227,6 @@ final class DBPivotNodeModel extends DBDataNodeModel {
         if (!invalidColAggrs.isEmpty()) {
             setWarningMessage(invalidColAggrs.size() + " aggregation functions ignored due to incompatible columns.");
         }
-
     }
 
     private SQLQuery createQuery(final ExecutionMonitor exec, final DBSession session, final DBDataObject data,

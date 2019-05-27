@@ -317,54 +317,21 @@ public abstract class DBLoaderNode<D, M> {
     private static final String MESSAGE_COLUMN_MISMATCH = "The input and database columns do not match";
 
     /**
-     * Validates that the case-sensitive column names and types, in order, of a KNIME table match that of a database
-     * table.
+     * Validates that the column names and types, in order, of a KNIME table match those of a database table.
      *
-     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
-     * @param tableSpecification the specification of the input table.
-     * @param portObject the current database port object (specification).
-     * @param table the database table.
-     * @throws InvalidSettingsException if the two tables' columns don't match.
-     * @throws NullPointerException if {@code session} is {@code null}.
-     */
-    protected static void validateColumns(final ExecutionMonitor executionMonitor,
-        final DataTableSpec tableSpecification, final DBPortObject portObject, final DBTable table)
-        throws InvalidSettingsException {
-        validateColumns(executionMonitor, tableSpecification, portObject, table, false);
-    }
-
-    /**
-     * Validates that the case-insensitive column names and types, in order, of a KNIME table match that of a database
-     * table.
-     *
-     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
-     * @param tableSpecification the specification of the input table.
-     * @param portObject the current database port object (specification).
-     * @param table the database table.
-     * @throws InvalidSettingsException if the two tables' columns don't match.
-     * @throws NullPointerException if {@code session} is {@code null}.
-     */
-    protected static void validateCaseInsensitiveColumns(final ExecutionMonitor executionMonitor,
-        final DataTableSpec tableSpecification, final DBPortObject portObject, final DBTable table)
-        throws InvalidSettingsException {
-        validateColumns(executionMonitor, tableSpecification, portObject, table, true);
-    }
-
-    /**
-     * Validates that the column names and types, in order, of a KNIME table match that of a database table.
-     *
-     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
-     * @param tableSpecification the specification of the input table.
-     * @param portObject the current database port object (specification).
-     * @param table the database table.
      * @param ignoreCase the indicator of whether to compare the column names in a case-insensitive or case-sensitive
      *            manner.
+     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
+     * @param tableSpecification the specification of the input table.
+     * @param portObject the current database port object (specification).
+     * @param table the database table.
      * @throws InvalidSettingsException if the two tables' columns don't match or {@code tableSpecification} is
      *             {@code null}.
      * @throws NullPointerException if {@code executionMonitor}, {@code portObject}, or {@code table} is {@code null}.
      */
-    private static void validateColumns(final ExecutionMonitor executionMonitor, final DataTableSpec tableSpecification,
-        final DBPortObject portObject, final DBTable table, final boolean ignoreCase) throws InvalidSettingsException {
+    protected static void validateColumns(final boolean ignoreCase, final ExecutionMonitor executionMonitor,
+        final DataTableSpec tableSpecification, final DBPortObject portObject, final DBTable table)
+        throws InvalidSettingsException {
         requireNonNull(executionMonitor, "executionMonitor");
         requireNonNull(portObject, "portObject");
         requireNonNull(table, "table");
@@ -406,6 +373,24 @@ public abstract class DBLoaderNode<D, M> {
             throw new InvalidSettingsException("The database table specification could not be acquired for validation.",
                 sqlException);
         }
+        validateColumns(ignoreCase, columns, databaseTableSpecification);
+    }
+
+    /**
+     * Validates that the specified columns match those of a database table. The columns' names and types, in the same
+     * order, are required to match.
+     *
+     * @param ignoreCase the indicator of whether to compare the column names in a case-insensitive or case-sensitive
+     *            manner.
+     * @param columns the array of columns to check
+     * @param databaseTableSpecification the specification of the database table
+     * @throws InvalidSettingsException if the specified columns columns don't match those of the database table.
+     * @throws NullPointerException if {@code columns} or {@code databaseTableSpecification} is {@code null}.
+     */
+    protected static void validateColumns(final boolean ignoreCase, final DBColumn[] columns,
+        final DBTableSpec databaseTableSpecification) throws InvalidSettingsException {
+        requireNonNull(columns, "columns");
+        requireNonNull(databaseTableSpecification, "databaseTableSpecification");
         final DBColumn[] databaseColumns = databaseTableSpecification.getColumns();
         final int expectedColumnCount = columns.length;
         if (expectedColumnCount != databaseColumns.length) {

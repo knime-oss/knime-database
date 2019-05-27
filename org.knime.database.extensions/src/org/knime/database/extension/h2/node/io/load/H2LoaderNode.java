@@ -74,7 +74,7 @@ public class H2LoaderNode extends UnconnectedCsvLoaderNode {
         final List<SettingsModel> settingsModels, final UnconnectedCsvLoaderNodeSettings customSettings)
         throws InvalidSettingsException {
         final DBSessionPortObjectSpec sessionPortObjectSpec = (DBSessionPortObjectSpec)inSpecs[1];
-        validateColumns(createModelConfigurationExecutionMonitor(sessionPortObjectSpec.getDBSession()),
+        validateColumns(false, createModelConfigurationExecutionMonitor(sessionPortObjectSpec.getDBSession()),
             (DataTableSpec)inSpecs[0], sessionPortObjectSpec, customSettings.getTableNameModel().toDBTable());
         return super.configureModel(inSpecs, settingsModels, customSettings);
     }
@@ -102,7 +102,7 @@ public class H2LoaderNode extends UnconnectedCsvLoaderNode {
     @Override
     protected DBDataPortObject load(final ExecutionParameters<UnconnectedCsvLoaderNodeSettings> parameters)
         throws Exception {
-        validateColumns(parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
+        validateColumns(false, parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
             parameters.getSessionPortObject(), parameters.getCustomSettings().getTableNameModel().toDBTable());
         return super.load(parameters);
     }

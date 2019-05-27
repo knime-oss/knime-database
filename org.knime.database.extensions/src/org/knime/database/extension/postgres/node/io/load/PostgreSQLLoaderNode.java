@@ -87,7 +87,7 @@ public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
         throws InvalidSettingsException {
         final DBSessionPortObjectSpec sessionPortObjectSpec = (DBSessionPortObjectSpec)inSpecs[1];
         final SettingsModelDBMetadata tableNameModel = customSettings.getTableNameModel();
-        validateColumns(createModelConfigurationExecutionMonitor(sessionPortObjectSpec.getDBSession()),
+        validateColumns(false, createModelConfigurationExecutionMonitor(sessionPortObjectSpec.getDBSession()),
             (DataTableSpec)inSpecs[0], sessionPortObjectSpec, tableNameModel.toDBTable());
         return super.configureModel(inSpecs, settingsModels, customSettings);
     }
@@ -95,7 +95,7 @@ public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
     @Override
     protected DBDataPortObject load(final ExecutionParameters<ConnectableCsvLoaderNodeSettings> parameters)
         throws Exception {
-        validateColumns(parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
+        validateColumns(false, parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
             parameters.getSessionPortObject(), parameters.getCustomSettings().getTableNameModel().toDBTable());
         return super.load(parameters);
     }

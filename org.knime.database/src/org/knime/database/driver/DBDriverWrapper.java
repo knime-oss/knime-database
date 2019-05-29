@@ -45,8 +45,11 @@
 
 package org.knime.database.driver;
 
+import static java.util.Objects.requireNonNull;
+
+import java.nio.file.Path;
 import java.sql.Driver;
-import java.util.Objects;
+import java.util.Collection;
 import java.util.Optional;
 
 import org.knime.core.node.NodeLogger;
@@ -70,22 +73,25 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
 
     private final DBDriverDefinition m_driverDefinition;
 
+    private final Collection<Path> m_driverFiles;
+
     private final URLTemplates m_urlTemplates;
 
     /**
      * Constructs a new {@link DBDriverWrapper} object.
      *
      * @param locator the {@linkplain DBDriverLocator driver locator}.
+     * @param driverFiles the collection of the paths that locate the driver's files.
      * @param driver the instantiated {@link Driver}.
      * @throws NullPointerException if {@code locator} or {@code driver} is {@code null}.
      */
-    public DBDriverWrapper(final DBDriverLocator locator, final Driver driver) {
-        Objects.requireNonNull(locator, "locator");
-        Objects.requireNonNull(driver, "driver");
+    public DBDriverWrapper(final DBDriverLocator locator, final Collection<Path> driverFiles, final Driver driver) {
+        requireNonNull(locator, "locator");
+        m_driverFiles = requireNonNull(driverFiles, "driverFiles");
+        m_driver = requireNonNull(driver, "driver");
         m_driverDefinition = new DBDriverDefinition(locator.getDriverId(), locator.getDriverName(),
             new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0), locator.getDriverClassName(),
             locator.getDBType(), "", locator.getOrigin());
-        m_driver = driver;
         m_driverClassLoader = driver.getClass().getClassLoader();
         m_attributes = locator.getAttributes();
         m_urlTemplates = locator.getURLTemplates();
@@ -115,11 +121,6 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
     }
 
     @Override
-    public DBDriverDefinition getDriverDefinition() {
-        return m_driverDefinition;
-    }
-
-    @Override
     public Optional<Class<?>> getDriverClass(final String name, final boolean initialize) {
         try {
             return Optional.of(Class.forName(name, initialize, m_driverClassLoader));
@@ -127,6 +128,16 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
             LOGGER.debugWithFormat("Driver class not found: \"%s\"", name);
             return Optional.empty();
         }
+    }
+
+    @Override
+    public DBDriverDefinition getDriverDefinition() {
+        return m_driverDefinition;
+    }
+
+    @Override
+    public Collection<Path> getDriverFiles() {
+        return m_driverFiles;
     }
 
     @Override

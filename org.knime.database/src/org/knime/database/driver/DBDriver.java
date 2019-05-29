@@ -44,6 +44,8 @@
  */
 package org.knime.database.driver;
 
+import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Optional;
 
 import org.knime.database.session.DBSession;
@@ -55,14 +57,7 @@ import org.knime.database.session.DBSession;
  */
 public interface DBDriver {
     /**
-     * Gets the definition of this driver.
-     *
-     * @return a {@link DBDriverDefinition} object.
-     */
-    DBDriverDefinition getDriverDefinition();
-
-    /**
-     * Gets a class loaded by the driver's class loader, or available to the driver.
+     * Gets a class loaded by this driver's class loader, or available to this driver.
      *
      * @param name the fully qualified name of the class.
      * @param initialize the indicator of whether to initialize the class if it has not been initialized yet.
@@ -70,4 +65,18 @@ public interface DBDriver {
      *         the driver's class loader.
      */
     Optional<Class<?>> getDriverClass(String name, boolean initialize);
+
+    /**
+     * Gets the definition of this driver.
+     *
+     * @return a {@link DBDriverDefinition} object.
+     */
+    DBDriverDefinition getDriverDefinition();
+
+    /**
+     * Gets the collection of the paths that locate this driver's files.
+     *
+     * @return a non-{@code null}, but possibly empty, collection of {@link Path} objects.
+     */
+    Collection<Path> getDriverFiles();
 }

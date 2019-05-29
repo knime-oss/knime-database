@@ -45,6 +45,7 @@
 
 package org.knime.database.driver;
 
+import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableList;
@@ -52,10 +53,13 @@ import static java.util.Collections.unmodifiableMap;
 import static java.util.Collections.unmodifiableSet;
 import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
+import static org.eclipse.core.runtime.FileLocator.find;
+import static org.eclipse.core.runtime.FileLocator.toFileURL;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.net.MalformedURLException;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.DirectoryStream;
@@ -78,7 +82,6 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 
 import org.apache.commons.lang3.StringUtils;
-import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.preferences.DefaultScope;
@@ -361,41 +364,6 @@ public final class DBDriverRegistry {
         }
     }
 
-    @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
-    private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
-        final IConfigurationElement configuration)
-        throws ClassNotFoundException, IllegalAccessException, InstantiationException, IOException {
-        final URLClassLoader classLoader;
-        if (configuration != null) {
-            final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
-            final URL[] urls = createURLs(locator.getDriverPaths(), configuration);
-            if (urls == null || urls.length == 0) {
-                LOGGER.debug("No valid file urls found for extension driver (" + locator.getDriverId() + ") \""
-                    + locator.getDriverName() + "\". Loading driver with class loader of bundle "
-                    + bundle.getSymbolicName() + ".");
-            }
-            classLoader = URLClassLoader.newInstance(urls, bundle.adapt(BundleWiring.class).getClassLoader());
-        } else {
-            final URL[] urls = createURLs(locator.getDriverPaths());
-            if (urls == null || urls.length == 0) {
-                LOGGER.warn("No valid file urls found for user driver (" + locator.getDriverId() + ") \""
-                    + locator.getDriverName() + "\".");
-            }
-            classLoader = URLClassLoader.newInstance(urls);
-        }
-        try {
-            final Driver driver = createDriver(locator.getDriverClassName(), classLoader);
-            final DBDriverWrapper wrapper = new DBDriverWrapper(locator, driver);
-            return wrapper;
-        } catch (final Throwable throwable) {
-            LOGGER.error("Database driver wrapper creation failed for driver (" + locator.getDriverId() + ") \""
-                + locator.getDriverName() + "\".");
-            // Something went wrong, the class loader is no longer needed.
-            classLoader.close();
-            throw throwable;
-        }
-    }
-
     private static Driver createDriver(final String driverClassName, final ClassLoader classLoader)
         throws ClassNotFoundException, IllegalAccessException, InstantiationException {
         @SuppressWarnings("unchecked")
@@ -403,9 +371,52 @@ public final class DBDriverRegistry {
         return driverClass.newInstance();
     }
 
-    private static URL[] createURLs(final Collection<String> origins) throws MalformedURLException {
+    @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
+    private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
+        final IConfigurationElement configuration)
+        throws ClassNotFoundException, IllegalAccessException, InstantiationException, IOException, URISyntaxException {
+        try {
+            final List<Path> driverFiles;
+            final URLClassLoader classLoader;
+            if (configuration != null) {
+                final Bundle bundle =
+                    Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
+                final URL[] urls = createURLs(locator.getDriverPaths(), configuration);
+                if (urls == null || urls.length == 0) {
+                    LOGGER.debug("No valid file urls found for extension driver (" + locator.getDriverId() + ") \""
+                        + locator.getDriverName() + "\". Loading driver with class loader of bundle "
+                        + bundle.getSymbolicName() + ".");
+                }
+                classLoader = URLClassLoader.newInstance(urls, bundle.adapt(BundleWiring.class).getClassLoader());
+                driverFiles = createPaths(urls);
+            } else {
+                driverFiles = createPaths(locator.getDriverPaths());
+                final URL[] urls = createURLs(driverFiles);
+                if (urls == null || urls.length == 0) {
+                    LOGGER.warn("No valid file urls found for user driver (" + locator.getDriverId() + ") \""
+                        + locator.getDriverName() + "\".");
+                }
+                classLoader = URLClassLoader.newInstance(urls);
+            }
+            try {
+                final Driver driver = createDriver(locator.getDriverClassName(), classLoader);
+                final DBDriverWrapper wrapper = new DBDriverWrapper(locator, driverFiles, driver);
+                return wrapper;
+            } catch (final Throwable throwable) {
+                // Something went wrong, the class loader is no longer needed.
+                classLoader.close();
+                throw throwable;
+            }
+        } catch (final Throwable throwable) {
+            LOGGER.error("Database driver wrapper creation failed for driver (" + locator.getDriverId() + ") \""
+                + locator.getDriverName() + "\".");
+            throw throwable;
+        }
+    }
+
+    private static List<Path> createPaths(final Collection<String> origins) throws MalformedURLException {
         if (origins == null || origins.isEmpty()) {
-            return EMPTY_URL_ARRAY;
+            return emptyList();
         }
         final List<Path> paths = new ArrayList<>();
         for (final String origin : origins) {
@@ -430,6 +441,28 @@ public final class DBDriverRegistry {
                 }
             }
         }
+        return paths.isEmpty() ? emptyList() : unmodifiableList(paths);
+    }
+
+    private static List<Path> createPaths(final URL[] urls) throws IOException, URISyntaxException {
+        if (urls == null || urls.length == 0) {
+            return emptyList();
+        }
+        final List<Path> paths = new ArrayList<>(urls.length);
+        for (final URL url : urls) {
+            paths.add(Paths.get(toFileURL(url).toURI()));
+        }
+        assert !paths.isEmpty();
+        return unmodifiableList(paths);
+    }
+
+    private static URL[] createURLs(final Collection<String> paths, final IConfigurationElement configuration) {
+        final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
+        return paths == null || paths.isEmpty() ? EMPTY_URL_ARRAY : paths.stream()
+            .map(path -> find(bundle, new org.eclipse.core.runtime.Path(path), null)).toArray(URL[]::new);
+    }
+
+    private static URL[] createURLs(final List<Path> paths) throws MalformedURLException {
         if (paths.isEmpty()) {
             return EMPTY_URL_ARRAY;
         }
@@ -440,12 +473,6 @@ public final class DBDriverRegistry {
             urls[i] = path.toUri().toURL();
         }
         return urls;
-    }
-
-    private static URL[] createURLs(final Collection<String> paths, final IConfigurationElement configuration) {
-        final Bundle bundle = Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
-        return paths == null || paths.isEmpty() ? EMPTY_URL_ARRAY : paths.stream()
-            .map(path -> FileLocator.find(bundle, new org.eclipse.core.runtime.Path(path), null)).toArray(URL[]::new);
     }
 
     private static Map<String, DBDriverWrapper> loadExtensionDrivers() {

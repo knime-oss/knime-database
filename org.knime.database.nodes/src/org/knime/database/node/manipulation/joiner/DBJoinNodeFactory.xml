@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <knimeNode icon="./db_joiner-icon.png" type="Manipulator" xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
-    <name>DB Joiner (Labs)</name>
+    <name>DB Joiner</name>
     <shortDescription>Joins two database tables</shortDescription>
     <fullDescription>
         <intro>

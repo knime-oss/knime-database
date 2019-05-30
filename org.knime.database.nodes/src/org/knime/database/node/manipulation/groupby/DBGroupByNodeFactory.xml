@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="db_group.png" type="Manipulator" xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
-    <name>DB GroupBy (Labs)</name>
+    <name>DB GroupBy</name>
     <shortDescription>
         The Database GroupBy allows to group by the selected
         columns and output aggregated data to the generated groups.

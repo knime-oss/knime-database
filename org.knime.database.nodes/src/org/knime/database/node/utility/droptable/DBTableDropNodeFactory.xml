@@ -2,7 +2,7 @@
 <knimeNode xmlns="http://knime.org/node/v2.10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10"
     icon="db_drop.png" type="Manipulator">
-    <name>DB Table Remover (Labs)</name>
+    <name>DB Table Remover</name>
     <shortDescription>Removes a table from the database using the input database connection.</shortDescription>
     <fullDescription>
         <intro>

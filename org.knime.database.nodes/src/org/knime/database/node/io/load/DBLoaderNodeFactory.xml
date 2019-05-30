@@ -3,7 +3,7 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd"
     icon="./db_loader.png">
-    <name>DB Loader (Labs)</name>
+    <name>DB Loader</name>
     <shortDescription>Loads data from a KNIME table into a database table.</shortDescription>
     <fullDescription>
         <intro>

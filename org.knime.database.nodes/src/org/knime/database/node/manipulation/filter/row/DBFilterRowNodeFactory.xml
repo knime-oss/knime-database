@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
 <knimeNode icon="./db_row_filter.png" type="Manipulator">
-    <name>DB Row Filter (Labs)</name>
+    <name>DB Row Filter</name>
 
     <shortDescription>
         The DB Row Filter allows rows to be excluded from

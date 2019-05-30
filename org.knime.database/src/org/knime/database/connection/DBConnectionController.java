@@ -128,4 +128,26 @@ public abstract class DBConnectionController {
             NULL_JDBC_PROPERTIES_MESSAGE);
     }
 
+    /**
+     * Prepares the driver to be passed to
+     * {@link #createConnection(AttributeValueRepository, Driver, VariableContext, ExecutionMonitor)}.
+     * <p>
+     * The default implementation of this method returns the argument without any changes. Subclasses may override this
+     * method to initialize, store, or wrap the driver, instead of requiring the implementations of
+     * {@link #createConnection(AttributeValueRepository, Driver, VariableContext, ExecutionMonitor)} to always repeat
+     * the procedure.
+     * </p>
+     *
+     * @param driver the native driver to be used for creating a connection by
+     *            {@link #createConnection(AttributeValueRepository, Driver, VariableContext, ExecutionMonitor)}.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @return a {@link Driver} prepared for creating a connection.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the preparation of the driver.
+     */
+    protected Driver prepareDriver(final Driver driver, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        return driver;
+    }
+
 }

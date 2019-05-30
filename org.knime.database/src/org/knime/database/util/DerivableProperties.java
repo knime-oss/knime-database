@@ -49,6 +49,7 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableSet;
 import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.util.PropertiesObjects.flatCopy;
 
 import java.io.File;
 import java.io.IOException;
@@ -336,13 +337,9 @@ public class DerivableProperties implements Serializable {
      * @throws NullPointerException if {@code variableContext} is {@code null}.
      */
     public Properties getDerivedProperties(final VariableContext variableContext) {
-        final Properties hierarchicalProperties = getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
         // Be sure to use the flattened properties since the default property mechanism does not work when someone
-        // calls the map methods e.g. keys() or keySet() which is the case for some JDBC drivers like Impala!
-        final Set<String> propertyNames = hierarchicalProperties.stringPropertyNames();
-        final Properties flatProps = new Properties();
-        propertyNames.stream().forEach(key -> flatProps.setProperty(key, hierarchicalProperties.getProperty(key)));
-        return flatProps;
+        // calls the map methods, e.g. keys() or keySet(), like some JDBC drivers do!
+        return flatCopy(getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES));
     }
 
     /**

@@ -46,10 +46,12 @@
 package org.knime.database.testing.framework;
 
 import static java.lang.Boolean.TRUE;
+import static java.util.Collections.emptyList;
+import static java.util.Collections.emptyMap;
+import static java.util.Collections.unmodifiableMap;
 
 import java.io.Serializable;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -92,12 +94,12 @@ public final class DBSessionTestHelper {
 
         @Override
         public Collection<String> getCredentialsIds() {
-            return Collections.emptyList();
+            return emptyList();
         }
 
         @Override
         public Map<String, FlowVariable> getInputFlowVariables() {
-            return Collections.emptyMap();
+            return emptyMap();
         }
 
     };
@@ -129,10 +131,12 @@ public final class DBSessionTestHelper {
         }
     }
 
-    private static final Map<String, Serializable> SESSION_ATTRIBUTES = new HashMap<>();
+    private static final Map<String, Serializable> SESSION_ATTRIBUTES;
     static {
-        SESSION_ATTRIBUTES.put(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_ENABLED.getId(), TRUE);
-        SESSION_ATTRIBUTES.put(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS.getId(), TRUE);
+        final Map<String, Serializable> sessionAttributes = new HashMap<>();
+        sessionAttributes.put(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_ENABLED.getId(), TRUE);
+        sessionAttributes.put(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS.getId(), TRUE);
+        SESSION_ATTRIBUTES = unmodifiableMap(sessionAttributes);
     }
 
     private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();

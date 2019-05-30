@@ -81,8 +81,12 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
     protected static Connection createConnection(final DBConnectionController controller,
         final AttributeValueRepository attributeValues, final Driver driver, final VariableContext variableContext,
         final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
-        return requireNonNull(controller, "controller").createConnection(
-            requireNonNull(attributeValues, "attributeValues"), requireNonNull(driver, "driver"),
-            requireNonNull(variableContext, "variableContext"), requireNonNull(monitor, "monitor"));
+        requireNonNull(controller, "controller");
+        requireNonNull(attributeValues, "attributeValues");
+        requireNonNull(driver, "driver");
+        requireNonNull(variableContext, "variableContext");
+        requireNonNull(monitor, "monitor");
+        return controller.createConnection(attributeValues,
+            requireNonNull(controller.prepareDriver(driver, monitor), "prepared driver"), variableContext, monitor);
     }
 }

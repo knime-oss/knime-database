@@ -45,14 +45,22 @@
 package org.knime.database.connection;
 
 import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isEmpty;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL;
+import static org.knime.database.util.PropertiesObjects.flatCopy;
 
 import java.sql.Connection;
 import java.sql.Driver;
+import java.sql.DriverPropertyInfo;
 import java.sql.SQLException;
+import java.sql.SQLFeatureNotSupportedException;
 import java.util.Map.Entry;
 import java.util.Properties;
+import java.util.logging.Logger;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -71,6 +79,67 @@ import org.knime.database.connection.impl.DBConnectionManagerAttributes;
  */
 public class UrlDBConnectionController extends DBConnectionController {
 
+    private class ControlledDriver implements Driver {
+        private final Driver m_driver;
+
+        ControlledDriver(final Driver driver) {
+            if (requireNonNull(driver, "driver") instanceof ControlledDriver) {
+                throw new IllegalArgumentException("driver has already been wrapped in a ControlledDriver.");
+            }
+            m_driver = driver;
+        }
+
+        @Override
+        public Connection connect(final String url, final Properties info) throws SQLException {
+            boolean error = false;
+            try {
+                return m_driver.connect(url, info);
+            } catch (final Throwable throwable) {
+                error = true;
+                throw throwable;
+            } finally {
+                if (error) {
+                    m_connectionJdbcUrl = null;
+                    m_connectionJdbcProperties = null;
+                } else {
+                    m_connectionJdbcUrl = url;
+                    m_connectionJdbcProperties = info;
+                }
+            }
+        }
+
+        @Override
+        public boolean acceptsURL(final String url) throws SQLException {
+            return m_driver.acceptsURL(url);
+        }
+
+        @Override
+        public DriverPropertyInfo[] getPropertyInfo(final String url, final Properties info) throws SQLException {
+            return m_driver.getPropertyInfo(url, info);
+        }
+
+        @Override
+        public int getMajorVersion() {
+            return m_driver.getMajorVersion();
+        }
+
+        @Override
+        public int getMinorVersion() {
+            return m_driver.getMinorVersion();
+        }
+
+        @Override
+        public boolean jdbcCompliant() {
+            return m_driver.jdbcCompliant();
+        }
+
+        @Override
+        public Logger getParentLogger() throws SQLFeatureNotSupportedException {
+            return m_driver.getParentLogger();
+        }
+
+    }
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(UrlDBConnectionController.class);
 
     /**
@@ -79,6 +148,10 @@ public class UrlDBConnectionController extends DBConnectionController {
     protected static final String KEY_DB_URL = "dbURL";
 
     private static final String NULL_DB_URL = "internalSettings[\"" + KEY_DB_URL + "\"]";
+
+    private Properties m_connectionJdbcProperties;
+
+    private String m_connectionJdbcUrl;
 
     private final String m_jdbcUrl;
 
@@ -110,9 +183,39 @@ public class UrlDBConnectionController extends DBConnectionController {
     }
 
     /**
-     * Gets the JDBC connection URL of the database to which to connect.
+     * Gets the JDBC properties last used for creating a connection. The returned non-{@code null} objects are not
+     * backed by the one being used by the connection and are independent instances, thus their modifications neither
+     * have an effect on the created connection nor are they reflected in any of the others properties objects returned
+     * by this method.
      *
-     * @return the JDBC connection URL as {@link String}
+     * @return a <em>flat</em> {@link Properties} object with the connection's JDBC properties, or {@code null} if
+     *         <ul>
+     *         <li>no connection has been created yet,</li>
+     *         <li>the connection has been created with a {@code null} properties argument, or</li>
+     *         <li>the connection creation failed.</li>
+     *         </ul>
+     */
+    public Properties getConnectionJdbcProperties() {
+        return flatCopy(m_connectionJdbcProperties);
+    }
+
+    /**
+     * Gets the JDBC URL last used for creating a connection. The returned non-{@code null} string may be different from
+     * the one returned by {@link #getJdbcUrl()}, e.g. if properties are added to the initial URL as part of the
+     * connection creation process.
+     *
+     * @return a JDBC connection URL string, or {@code null} if either no connection has been created yet or the
+     *         connection creation failed.
+     */
+    public String getConnectionJdbcUrl() {
+        return m_connectionJdbcUrl;
+    }
+
+    /**
+     * Gets the initial JDBC connection URL of the database to which to connect, the same as it has been received from
+     * the node.
+     *
+     * @return the JDBC connection URL as a {@link String}.
      */
     public String getJdbcUrl() {
         return m_jdbcUrl;
@@ -129,6 +232,45 @@ public class UrlDBConnectionController extends DBConnectionController {
         final StringBuilder buffer = new StringBuilder(getClass().getTypeName()) // Forced line break.
             .append("=(url=").append(getJdbcUrl());
         return appendToStringRepresentation(buffer).append(')').toString();
+    }
+
+    /**
+     * This method returns the JDBC URL with all properties appended to it. This method is only called if the attribute
+     * {@link DBConnectionManagerAttributes#ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL} is enabled.
+     *
+     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     *            values}.
+     * @param jdbcUrl original JDBC URL the properties should be appended to
+     * @param jdbcProperties the JDBC properties to append
+     * @return the original JDBC URL with all the passed in properties appended to it
+     * @see DBConnectionManagerAttributes#ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL
+     */
+    protected String appendPropertiesToURL(final AttributeValueRepository attributeValues, final String jdbcUrl,
+        final Properties jdbcProperties) {
+        final String entrySeparator = attributeValues.get(ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
+        final StringBuilder buffer = new StringBuilder(jdbcUrl);
+        boolean separateEntries = false;
+        boolean initial = true;
+        for (Entry<Object, Object> property : jdbcProperties.entrySet()) {
+            if (separateEntries) {
+                buffer.append(entrySeparator);
+            } else if (initial) {
+                final String initialSeparator = attributeValues.get(ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
+                if (!isEmpty(initialSeparator)) {
+                    buffer.append(initialSeparator);
+                }
+                separateEntries = !isEmpty(entrySeparator);
+                initial = false;
+            }
+            buffer.append(property.getKey()).append("=").append(property.getValue());
+        }
+        if (!initial) {
+            final String lastEntrySuffix = attributeValues.get(ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX);
+            if (!isEmpty(lastEntrySuffix)) {
+                buffer.append(lastEntrySuffix);
+            }
+        }
+        return buffer.toString();
     }
 
     /**
@@ -150,11 +292,11 @@ public class UrlDBConnectionController extends DBConnectionController {
         throws CanceledExecutionException, SQLException {
         final String jdbcURL;
         final Properties jdbcProperties;
-        if (attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL)) {
+        if (attributeValues.get(ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL)) {
             LOGGER.debug("Append JDBC parameter to URL");
             jdbcURL = appendPropertiesToURL(attributeValues, getJdbcUrl(),
                 prepareJdbcProperties(attributeValues, variableContext, monitor));
-            jdbcProperties = getNoneURLProperties(attributeValues);
+            jdbcProperties = getNonURLProperties(attributeValues);
         } else {
             jdbcURL = getJdbcUrl();
             jdbcProperties = prepareJdbcProperties(attributeValues, variableContext, monitor);
@@ -163,8 +305,8 @@ public class UrlDBConnectionController extends DBConnectionController {
     }
 
     /**
-     * This method should return all parameter that should be send to the driver via the properties object even though
-     * the parameters should be appended to the JDBC URL. This method is only called if the attribute
+     * This method should return all the parameters that should be sent to the driver via the properties object even
+     * when the parameters are to be appended to the JDBC URL. This method is only called if the attribute
      * {@link DBConnectionManagerAttributes#ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL} is enabled.
      *
      * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
@@ -172,42 +314,23 @@ public class UrlDBConnectionController extends DBConnectionController {
      * @return the {@link Properties} to pass to the driver if appending of properties to the JDBC URL is enabled
      * @see DBConnectionManagerAttributes#ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL
      */
-    protected Properties getNoneURLProperties(final AttributeValueRepository attributeValues) {
+    protected Properties getNonURLProperties(final AttributeValueRepository attributeValues) {
         return new Properties();
     }
 
     /**
-     * This method returns the JDBC URL with all properties appended to it. This method is only called if the attribute
-     * {@link DBConnectionManagerAttributes#ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL} is enabled.
+     * {@inheritDoc}
+     * <p>
+     * This implementation of the method wraps the driver in order to capture the connection creation arguments.
+     * </p>
      *
-     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
-     *            values}.
-     * @param jdbcUrl original JDBC URL the properties should be appended to
-     * @param jdbcProperties the JDBC properties to append
-     * @return the original JDBC URL with all the passed in properties appended to it
-     * @see DBConnectionManagerAttributes#ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL
+     * @return the wrapped driver for creating a connection.
      */
-    protected String appendPropertiesToURL(final AttributeValueRepository attributeValues,
-        final String jdbcUrl, final Properties jdbcProperties) {
-        final String parameterIndicator =
-                attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
-        final String parameterSeparator =
-                attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
-        final StringBuilder buf = new StringBuilder(jdbcUrl);
-        if (StringUtils.isNotEmpty(parameterIndicator)) {
-            buf.append(parameterIndicator);
-        }
-        for (Entry<Object, Object> property : jdbcProperties.entrySet()) {
-            buf.append(property.getKey());
-            buf.append("=");
-            buf.append(property.getValue());
-            if (StringUtils.isNotEmpty(parameterSeparator)) {
-                buf.append(parameterSeparator);
-            }
-        }
-        //remove the last parameter separator
-        buf.setLength(buf.length() - parameterSeparator.length());
-        return buf.toString();
+    @Override
+    protected Driver prepareDriver(final Driver driver, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        monitor.checkCanceled();
+        return new ControlledDriver(driver);
     }
 
     /**

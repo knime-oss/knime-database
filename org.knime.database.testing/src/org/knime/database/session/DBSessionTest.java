@@ -42,20 +42,33 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-
 package org.knime.database.session;
 
+import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeThat;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES;
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY;
 import static org.knime.database.testing.framework.DBSessionTestHelper.createDBSession;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+import static org.knime.database.util.DerivableProperties.ValueType.LITERAL;
 
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.Statement;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Properties;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -70,10 +83,15 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UserDBConnectionController;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.extension.db2.Db2;
+import org.knime.database.extension.msaccess.MSAccess;
+import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.oracle.Oracle;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.util.DerivableProperties;
 
 /**
  * Database session tests.
@@ -82,6 +100,10 @@ import org.knime.database.testing.framework.Database;
  */
 @SuppressWarnings("javadoc")
 public class DBSessionTest extends AbstractParametrizedDBTest {
+    private static final String PASSWORD = "password";
+
+    private static final String USER = "user";
+
     private interface NotAnAgentInterface {
         // Only for testing.
     }
@@ -97,58 +119,53 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
     public void canCreateDBSession() throws Exception {
         final Database<?> database = getDatabase();
         try (CloseableDBSession session = createDBSession(database, EXECUTION_MONITOR)) {
+            assertSessionProperties(session, database);
+        }
+    }
 
-            // DBSessionInformation
-
-            final DBSessionInformation sessionInformation = session.getSessionInformation();
-
-            final DBSessionID id = sessionInformation.getID();
-            assertThat(id.getID(), not(isEmptyOrNullString()));
-
-            final DBType type = sessionInformation.getDBType();
-            assertThat(type, is(getType()));
-
-            final DBDriverDefinition driverDefinition = sessionInformation.getDriverDefinition();
-            assertThat(driverDefinition, is(database.getDriver().getDriverDefinition()));
-
-            final DBConnectionController connectionController = sessionInformation.getConnectionController();
-            assertThat(connectionController, notNullValue());
-            assertThat(connectionController, is(instanceOf(UserDBConnectionController.class)));
-            final UserDBConnectionController basicConnectionController = (UserDBConnectionController)connectionController;
-            assertThat(basicConnectionController.getJdbcUrl(), is(database.getUrl()));
-            assertThat(basicConnectionController.getUser(), is(database.getUser()));
-            assertThat(basicConnectionController.getPassword(), is(database.getPassword()));
-
-            final AttributeValueRepository attributeValues = session.getAttributeValues();
-            assertThat(attributeValues, notNullValue());
-
-            // DBConnectionManager
-
-            try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR)) {
-                assertThat(connection, notNullValue());
-                assertThat(connection.getMetaData().getDatabaseProductName(),
-                    is(getValidator().getDatabaseProductName()));
-                try (Statement statement = connection.createStatement()) {
-                    assertThat(statement.execute(attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY)),
-                        is(Boolean.TRUE));
-                }
-            }
-
-            // DBAgent
-
-            final DBReader reader = session.getAgent(DBReader.class);
-            assertThat(reader, notNullValue());
-
-            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
-            assertThat(metadataReader, notNullValue());
-
-            final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
-            assertThat(structureManipulator, notNullValue());
-
-            final DBWriter writer = session.getAgent(DBWriter.class);
-            assertThat(writer, notNullValue());
-
-            assertThat(session.getDialect(), notNullValue());
+    @Test
+    public void canCreateDBSessionWithUrlConnectionProperties() throws Exception {
+        final Database<?> database = getDatabase();
+        final DBType databaseType = getType();
+        assumeThat(databaseType, is(not(equalTo(Oracle.DB_TYPE))));
+        final Map<String, Serializable> attributeValues = new HashMap<>();
+        attributeValues.put(ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL.getId(), String.valueOf(true));
+        final DerivableProperties jdbcProperties = new DerivableProperties();
+        jdbcProperties.setDerivableProperty("testKey", LITERAL, "testValue");
+        jdbcProperties.setDerivableProperty("test_key", LITERAL, "test_value");
+        attributeValues.put(ATTRIBUTE_JDBC_PROPERTIES.getId(), jdbcProperties);
+        final String initialSeparator;
+        final String entrySeparator;
+        final String lastEntrySuffix;
+        if (Db2.DB_TYPE.equals(databaseType)) {
+            initialSeparator = ":";
+            attributeValues.put(ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR.getId(), initialSeparator);
+            entrySeparator = ";";
+            attributeValues.put(ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR.getId(), entrySeparator);
+            lastEntrySuffix = entrySeparator;
+            attributeValues.put(ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX.getId(), lastEntrySuffix);
+        } else if (MSAccess.DB_TYPE.equals(databaseType) || MSSQLServer.DB_TYPE.equals(databaseType)) {
+            initialSeparator = ";";
+            attributeValues.put(ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR.getId(), initialSeparator);
+            entrySeparator = initialSeparator;
+            attributeValues.put(ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR.getId(), entrySeparator);
+            lastEntrySuffix = ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX.getDefaultValue();
+        } else if (SQLite.DB_TYPE.equals(databaseType)) {
+            entrySeparator = ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR.getDefaultValue();
+            initialSeparator = entrySeparator;
+            attributeValues.put(ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR.getId(), initialSeparator);
+            lastEntrySuffix = ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX.getDefaultValue();
+        } else {
+            initialSeparator = ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR.getDefaultValue();
+            entrySeparator = ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR.getDefaultValue();
+            lastEntrySuffix = ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX.getDefaultValue();
+        }
+        try (CloseableDBSession session = createDBSession(database, attributeValues, EXECUTION_MONITOR)) {
+            assertSessionProperties(session, database,
+                // First possible entry order
+                initialSeparator + "testKey=testValue" + entrySeparator + "test_key=test_value" + lastEntrySuffix,
+                // Second possible entry order
+                initialSeparator + "test_key=test_value" + entrySeparator + "testKey=testValue" + lastEntrySuffix);
         }
     }
 
@@ -185,5 +202,81 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
             // when
             session.getAgent(null);
         }
+    }
+
+    private void assertSessionProperties(final DBSession session, final Database<?> database,
+        final String... expectedUrlSuffixes) throws Exception {
+        // DBSessionInformation
+        final DBSessionInformation sessionInformation = session.getSessionInformation();
+
+        final DBSessionID id = sessionInformation.getID();
+        assertThat(id.getID(), not(isEmptyOrNullString()));
+
+        final DBType type = sessionInformation.getDBType();
+        assertThat(type, is(getType()));
+
+        final DBDriverDefinition driverDefinition = sessionInformation.getDriverDefinition();
+        assertThat(driverDefinition, is(database.getDriver().getDriverDefinition()));
+
+        final DBConnectionController connectionController = sessionInformation.getConnectionController();
+        assertThat(connectionController, notNullValue());
+        assertThat(connectionController, is(instanceOf(UserDBConnectionController.class)));
+        final UserDBConnectionController userConnectionController = (UserDBConnectionController)connectionController;
+        assertThat(userConnectionController.getJdbcUrl(), is(database.getUrl()));
+        if (expectedUrlSuffixes != null && expectedUrlSuffixes.length > 0) {
+            final String connectionUrl = userConnectionController.getConnectionJdbcUrl();
+            assertThat(connectionUrl, is(notNullValue()));
+            final String databaseUrl = database.getUrl();
+            assertTrue(connectionUrl.length() > databaseUrl.length() && connectionUrl.startsWith(databaseUrl));
+            boolean suffixMatches = false;
+            for (final String expectedUrlSuffix : expectedUrlSuffixes) {
+                if (connectionUrl.endsWith(expectedUrlSuffix)) {
+                    suffixMatches = true;
+                    break;
+                }
+            }
+            assertTrue(suffixMatches);
+        } else {
+            assertThat(userConnectionController.getConnectionJdbcUrl(), is(database.getUrl()));
+        }
+        final Properties connectionProperties = userConnectionController.getConnectionJdbcProperties();
+        assertThat(connectionProperties, is(notNullValue()));
+        final String user = database.getUser();
+        final String password = database.getPassword();
+        // Connection properties are available.
+        assertThat(connectionProperties.getProperty(USER), is(user));
+        assertThat(connectionProperties.getProperty(PASSWORD), is(password));
+        // Connection property values are available through map methods as well.
+        assertThat(connectionProperties.get(USER), is(user));
+        assertThat(connectionProperties.get(PASSWORD), is(password));
+
+        final AttributeValueRepository attributeValues = session.getAttributeValues();
+        assertThat(attributeValues, notNullValue());
+
+        // DBConnectionManager
+
+        try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR)) {
+            assertThat(connection, notNullValue());
+            assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
+            try (Statement statement = connection.createStatement()) {
+                assertThat(statement.execute(attributeValues.get(ATTRIBUTE_VALIDATION_QUERY)), is(Boolean.TRUE));
+            }
+        }
+
+        // DBAgent
+
+        final DBReader reader = session.getAgent(DBReader.class);
+        assertThat(reader, notNullValue());
+
+        final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+        assertThat(metadataReader, notNullValue());
+
+        final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
+        assertThat(structureManipulator, notNullValue());
+
+        final DBWriter writer = session.getAgent(DBWriter.class);
+        assertThat(writer, notNullValue());
+
+        assertThat(session.getDialect(), notNullValue());
     }
 }

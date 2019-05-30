@@ -188,49 +188,6 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         return m_credential;
     }
 
-    /**
-     * Gets the optional database user password.
-     *
-     * @return the password string or {@code null}.
-     */
-    public String getPassword() {
-        if (hasCredentials()) {
-            final String credential = getCredential();
-            return isBlank(credential) ? null : m_credentialsProvider.get(credential).getPassword();
-        }
-        return m_password;
-    }
-
-    /**
-     * Gets the optional database user name.
-     *
-     * @return the user name string or {@code null}.
-     */
-    public String getUser() {
-        if (hasCredentials()) {
-            final String credential = getCredential();
-            return isBlank(credential) ? null : m_credentialsProvider.get(credential).getLogin();
-        }
-        return m_user;
-    }
-
-    @Override
-    protected Connection createConnection(final AttributeValueRepository attributeValues, final Driver driver,
-        final VariableContext variableContext, final ExecutionMonitor monitor)
-                throws CanceledExecutionException, SQLException {
-        if (AuthenticationType.KERBEROS == getAuthenticationType()) {
-            try {
-                return KerberosProvider.doWithKerberosAuthBlocking(() ->
-                    super.createConnection(attributeValues, driver, variableContext, monitor), monitor);
-            } catch (CanceledExecutionException | SQLException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new SQLException(e.getMessage(), e);
-            }
-        }
-        return super.createConnection(attributeValues, driver, variableContext, monitor);
-    }
-
     @Override
     public void saveInternalsTo(final NodeSettingsWO settings) {
         // Backward compatible with the preview version. Nested settings for the controller would be better.
@@ -264,11 +221,11 @@ public class UserDBConnectionController extends UrlDBConnectionController {
                 buffer.append(", user=").append(getUser());
                 break;
             case USER_PWD:
-                buffer.append(", user=").append(getUser())  // Forced line break.
+                buffer.append(", user=").append(getUser()) // Forced line break.
                     .append(", password=").append(getPassword() != null);
                 break;
             case KERBEROS:
-            //no additional information to show
+                //no additional information to show
             default:
                 break;
         }
@@ -277,8 +234,25 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     @Override
-    protected Properties getNoneURLProperties(final AttributeValueRepository attributeValues) {
-        final Properties noneURLProperties = super.getNoneURLProperties(attributeValues);
+    protected Connection createConnection(final AttributeValueRepository attributeValues, final Driver driver,
+        final VariableContext variableContext, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        if (AuthenticationType.KERBEROS == getAuthenticationType()) {
+            try {
+                return KerberosProvider.doWithKerberosAuthBlocking(
+                    () -> super.createConnection(attributeValues, driver, variableContext, monitor), monitor);
+            } catch (CanceledExecutionException | SQLException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new SQLException(e.getMessage(), e);
+            }
+        }
+        return super.createConnection(attributeValues, driver, variableContext, monitor);
+    }
+
+    @Override
+    protected Properties getNonURLProperties(final AttributeValueRepository attributeValues) {
+        final Properties noneURLProperties = super.getNonURLProperties(attributeValues);
         if (!attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
             //pass in the user name and password via the properties instead of appending them to the URL
             LOGGER.debug("Pass in user name and password via properties");
@@ -291,9 +265,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
      * {@inheritDoc}
      * <p>
      * This implementation of the method adds (or replaces) the {@code "user"} and {@code "password"} properties with
-     * their non-{@code null} {@linkplain #getUser() user name} and {@linkplain #getPassword() password} values. If
-     * {@link #getUser()} or {@link #getPassword()} returns {@code null}, the corresponding property keeps its derived
-     * value.
+     * their non-{@code null} user name and password values. If the user name or password evaluates to {@code null}
+     * based on the authentication type, login credentials, and credential provider this controller has been created
+     * with, then the corresponding property keeps its derived value.
      * </p>
      */
     @Override
@@ -303,7 +277,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         final Properties jdbcProperties =
             getDerivableJdbcProperties(attributeValues).getDerivedProperties(variableContext);
         if (!attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL)
-                || attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
+            || attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
             //add the user name and password only to the properties file if we either do not append the parameters
             //at all to the JDBC url or the user name and password should be explicitly appended to it
             addCredentials(jdbcProperties);
@@ -321,6 +295,32 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         if (password != null) {
             properties.setProperty(PROP_KEY_PASSWORD, password);
         }
+    }
+
+    /**
+     * Gets the optional database user password.
+     *
+     * @return the password string or {@code null}.
+     */
+    private String getPassword() {
+        if (hasCredentials()) {
+            final String credential = getCredential();
+            return isBlank(credential) ? null : m_credentialsProvider.get(credential).getPassword();
+        }
+        return m_password;
+    }
+
+    /**
+     * Gets the optional database user name.
+     *
+     * @return the user name string or {@code null}.
+     */
+    private String getUser() {
+        if (hasCredentials()) {
+            final String credential = getCredential();
+            return isBlank(credential) ? null : m_credentialsProvider.get(credential).getLogin();
+        }
+        return m_user;
     }
 
     private boolean hasCredentials() {

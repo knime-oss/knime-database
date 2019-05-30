@@ -339,32 +339,32 @@
    <extension
          point="org.knime.workbench.repository.nodes">
       <node
-            category-path="/labs/db/connector"
+            category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db/connector"
+            category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db/connector"
+            category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db/connector"
+            category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db/connector"
+            category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeFactory">
       </node>
       <node
-            category-path="/labs/db/connector"
+            category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeFactory">
       </node>

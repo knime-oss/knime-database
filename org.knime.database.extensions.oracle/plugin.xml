@@ -243,7 +243,7 @@
    <extension
          point="org.knime.workbench.repository.nodes">
       <node
-            category-path="/labs/db/connector"
+            category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory">
       </node>

@@ -5,31 +5,22 @@
          point="org.knime.workbench.repository.nodes">
       <node
             factory-class="org.knime.database.connectors.sqlite.SQLiteConnectorNodeFactory"
-            category-path="/database/database-connector"/>
+            category-path="/db/database_legacy/database-connector"/>
       <node
             factory-class="org.knime.database.connectors.mysql.MySQLConnectorNodeFactory"
-            category-path="/database/database-connector"/>
+            category-path="/db/database_legacy/database-connector"/>
       <node
             factory-class="org.knime.database.connectors.postgresql.PostgreSQLConnectorNodeFactory"
-            category-path="/database/database-connector"/>
+            category-path="/db/database_legacy/database-connector"/>
       <node
-            category-path="/database/database-connector"
+            category-path="/db/database_legacy/database-connector"
             factory-class="org.knime.database.connectors.h2.H2ConnectorNodeFactory">
       </node>
       <node
-            category-path="/database/database-connector"
+            category-path="/db/database_legacy/database-connector"
             factory-class="org.knime.database.connectors.sqlserver.SQLServerConnectorNodeFactory">
       </node>
     </extension>
-     <extension
-           point="org.knime.workbench.repository.registeredFileExtensions">
-        <FileExtensionMapping
-              NodeFactory="org.knime.database.connectors.sqlite.SQLiteConnectorNodeFactory">
-           <FileExtension
-                 extension=".sqlite">
-           </FileExtension>
-        </FileExtensionMapping>
-     </extension>
      <extension
            point="org.knime.core.DatabaseUtility">
         <databaseUtility

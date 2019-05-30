@@ -2,16 +2,26 @@
 <knimeNode xmlns="http://knime.org/node/v2.10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10"
 	type="Source" icon="db_h2_connector.png">
-	<name>H2 Connector</name>
+	<name>H2 Connector (legacy)</name>
 	<shortDescription>Create a database connection to H2.</shortDescription>
 	<fullDescription>
 		<intro>
+            <p>
+            <b>This node is part of the legacy database framework.</b>
+            For more information on how to migrate to the new database framework see the
+            <a href="!@!TOBIS_DB_MIGRATION_DOCUMENTATION_LINK!@!">migration section</a> of the 
+            <a href="!@!TOBIS_DB_DOCUMENTATION_LINK!@!">database documentation</a>.
+            </p>
+            <p>
 			This node creates a connection to a H2 database file via
 			its JDBC driver. You need to provide the path to the file. No username and password are required for
-			H2 databases.<br />
+			H2 databases.
+			</p>
+			<p>
 			Note that H2 converts all column names to uppercase therefore we quote them so that their case is
 			retained. This means that if you are writing your own SQL code (e.g. in the Database Table Selector)
 			you have to quote column names, too (using double quotes).
+			</p>
 		</intro>
 		<option name="Path">
 			The path to the H2 database file.

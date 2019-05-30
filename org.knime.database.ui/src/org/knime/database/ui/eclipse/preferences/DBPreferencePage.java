@@ -66,7 +66,12 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
      */
     public DBPreferencePage() {
         super("Database preferences", null, GRID);
-        setDescription("Lets you load additional database drivers from Jar or Zip archives.");
+        setDescription("Here you can load additional database drivers from Jar or Zip archives. Registered drivers"
+            + " are available in the corresponding database specific connector nodes and the generic DB Connector node."
+            + "\nDrivers that have [Profile] as prefix are automatically added via a "
+            + "KNIME Server customization profile."
+            + "These drivers can be edited but not deleted. To delete a profile driver go to the "
+            + "Customization Profiles preferences page.");
     }
 
     @Override

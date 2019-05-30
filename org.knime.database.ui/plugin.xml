@@ -7,7 +7,7 @@
             category="org.knime.workbench.ui.preferences"
             class="org.knime.database.ui.eclipse.preferences.DBPreferencePage"
             id="org.knime.database.ui.eclipse.DBPreferencePage"
-            name="Databases (Labs)">
+            name="Databases">
       </page>
    </extension>
 </plugin>

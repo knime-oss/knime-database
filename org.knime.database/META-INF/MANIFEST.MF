@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME databases core functionality
 Bundle-SymbolicName: org.knime.database;singleton:=true
-Bundle-Version: 3.8.0.qualifier
+Bundle-Version: 4.0.0.qualifier
 Bundle-ClassPath: knime-db-core.jar
 Bundle-Activator: org.knime.database.DatabasePlugin
 Bundle-Vendor: KNIME AG
@@ -57,10 +57,10 @@ Export-Package: org.knime.database,
   org.knime.database.util.closeable,
   org.knime.datatype.mapping
 Require-Bundle: org.apache.commons.lang3;bundle-version="[3.3.1,4.0.0)",
- org.knime.base;bundle-version="[3.6.0,4.0.0)",
- org.knime.base.filehandling;bundle-version="[3.0.0,4.0.0)",
- org.knime.time;bundle-version="[3.6.0,4.0.0)",
- org.knime.core.pmml;bundle-version="[3.6.0,4.0.0]",
- org.knime.kerberos;bundle-version="[3.8.0,4.0.0)"
+  org.knime.base;bundle-version="[3.6.0,4.0.0)",
+  org.knime.base.filehandling;bundle-version="[3.0.0,4.0.0)",
+  org.knime.time;bundle-version="[3.6.0,4.0.0)",
+  org.knime.core.pmml;bundle-version="[3.6.0,4.0.0]",
+  org.knime.kerberos;bundle-version="[3.8.0,4.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy

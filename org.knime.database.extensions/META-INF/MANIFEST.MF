@@ -2,28 +2,28 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME database extensions
 Bundle-SymbolicName: org.knime.database.extensions;singleton:=true
-Bundle-Version: 3.8.0.qualifier
+Bundle-Version: 4.0.0.qualifier
 Bundle-Activator: org.knime.database.extension.DatabaseExtensionsPlugin
 Bundle-Vendor: KNIME GmbH, Konstanz, Germany
 Export-Package: org.knime.database.extension.h2,
- org.knime.database.extension.h2.dialect,
- org.knime.database.extension.h2.node.connector,
- org.knime.database.extension.msaccess,
- org.knime.database.extension.msaccess.dialect,
- org.knime.database.extension.msaccess.node.connector,
- org.knime.database.extension.mssql,
- org.knime.database.extension.mssql.dialect,
- org.knime.database.extension.mssql.node.connector,
- org.knime.database.extension.mysql,
- org.knime.database.extension.mysql.dialect,
- org.knime.database.extension.mysql.driver,
- org.knime.database.extension.mysql.node.connector,
- org.knime.database.extension.postgres,
- org.knime.database.extension.postgres.dialect,
- org.knime.database.extension.postgres.node.connector,
- org.knime.database.extension.sqlite,
- org.knime.database.extension.sqlite.dialect,
- org.knime.database.extension.sqlite.node.connector
+  org.knime.database.extension.h2.dialect,
+  org.knime.database.extension.h2.node.connector,
+  org.knime.database.extension.msaccess,
+  org.knime.database.extension.msaccess.dialect,
+  org.knime.database.extension.msaccess.node.connector,
+  org.knime.database.extension.mssql,
+  org.knime.database.extension.mssql.dialect,
+  org.knime.database.extension.mssql.node.connector,
+  org.knime.database.extension.mysql,
+  org.knime.database.extension.mysql.dialect,
+  org.knime.database.extension.mysql.driver,
+  org.knime.database.extension.mysql.node.connector,
+  org.knime.database.extension.postgres,
+  org.knime.database.extension.postgres.dialect,
+  org.knime.database.extension.postgres.node.connector,
+  org.knime.database.extension.sqlite,
+  org.knime.database.extension.sqlite.dialect,
+  org.knime.database.extension.sqlite.node.connector
 Require-Bundle: org.knime.base;bundle-version="[3.6.0,4.0.0)",
   org.knime.base.filehandling;bundle-version="[3.0.0,4.0.0)",
   org.knime.core;bundle-version="[3.6.0,4.0.0)",

@@ -7,7 +7,7 @@
         <version>3.8.0-SNAPSHOT</version>
     </parent>
     <artifactId>org.knime.database.ui</artifactId>
-    <version>3.8.0-SNAPSHOT</version>
+    <version>4.0.0</version>
     <packaging>eclipse-plugin</packaging>
 
     <properties>

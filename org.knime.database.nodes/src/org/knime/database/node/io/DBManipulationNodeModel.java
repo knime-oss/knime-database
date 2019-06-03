@@ -139,16 +139,17 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
     /**
      * Executes {@link DBWriter} with the specific method.
-     *
+     * @param exec {@link ExecutionContext} from the node
+     * @param session {@link DBSession}
      * @param writer {@link DBWriter} from the database session
      * @param params {@link WriterParameters} for writer execution
      * @param table {@link DefaultDBTable} a valid table name from database
-     * @param exec {@link ExecutionContext} from the node
+     *
      * @return {@link DMLResult} result after execution
      * @throws Exception if {@link SQLException}, {@link CanceledExecutionException} or any unexpected issue happens
      */
-    protected abstract DMLResult executeWriter(DBWriter writer, P params, DefaultDBTable table, ExecutionContext exec)
-        throws Exception;
+    protected abstract DMLResult executeWriter(ExecutionContext exec, DBSession session, DBWriter writer, P params,
+        DefaultDBTable table) throws Exception;
 
     /**
      * Constructs a {@link DBManipulationNodeModel} object.
@@ -211,7 +212,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             DBDataPortObjectSpec.create(exec, session.getID(),
                 DataTypeMappingConfigurationData.from(knimeToExternal),
                 DataTypeMappingConfigurationData.from(externalToKnime),
-                () -> createDbDataObject(exec, session, externalToKnime));
+                () -> createDbDataObject(exec, session, externalToKnime, m_config.getTableSelector().getSchema(),
+                    m_config.getTableSelector().getTable()));
 
         return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
     }
@@ -220,14 +222,26 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         return m_config.getShowStatus().getBooleanValue();
     }
 
-    private DBDataObject createDbDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime)
+    /**
+     * Method that returns the {@link DBDataObject}.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress or cancellation
+     * @param session {@link DBSession}
+     * @param externalToKnime database type to KNIME type mapping
+     * @param schemaName optional schema name
+     * @param tableName table name
+     * @return {@link DBDataObject} that represents the database table
+     * @throws CanceledExecutionException if the operation has been canceled
+     * @throws InvalidSettingsException if a setting is not valid e.g. the table does not exist
+     * @throws SQLException if an DB exception occurs
+     */
+    protected DBDataObject createDbDataObject(final ExecutionMonitor exec, final DBSession session,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final String schemaName, final String tableName)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
         final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
 
-        final SQLQuery query = dialect.createSelectStatement(m_config.getTableSelector().getSchema(),
-            m_config.getTableSelector().getTable());
+        final SQLQuery query = dialect.createSelectStatement(schemaName, tableName);
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query, externalToKnime);
     }
@@ -372,13 +386,14 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 final P params = createParameters(uiParameters, inputData, includedSetColumns, includedWhereColumns,
                     knimeToExternal, statusListener);
 
-                final DMLResult result = executeWriter(session.getAgent(DBWriter.class), params, table, exec);
+                final DMLResult result = executeWriter(exec, session, session.getAgent(DBWriter.class), params, table);
 
                 addExistingWarningsToNode(result);
 
                 final DBDataObject data = m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData()
                     : createDbDataObject(exec, session, sessionPortObject.getExternalToKnimeTypeMapping()
-                        .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+                        .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME),
+                        m_config.getTableSelector().getSchema(), m_config.getTableSelector().getTable());
 
                 dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));
 

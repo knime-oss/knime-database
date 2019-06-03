@@ -98,6 +98,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private final DialogComponentDataTypeMapping<SQLType> m_knimeToExternalComponent;
 
+    private final JPanel m_settingsPanel = new JPanel(new GridLayout(1, 2));
+
     /**
      * Creates new dialog.
      *
@@ -117,10 +119,9 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(),
             "Append " + typeName.toLowerCase() + " status columns");
 
-        final JPanel settingsPanel = new JPanel(new GridLayout(1, 2));
-        settingsPanel.add(m_batchSize.getComponentPanel());
-        settingsPanel.add(m_failOnError.getComponentPanel());
-        settingsPanel.add(m_showStatuses.getComponentPanel());
+        m_settingsPanel.add(m_batchSize.getComponentPanel());
+        m_settingsPanel.add(m_failOnError.getComponentPanel());
+        m_settingsPanel.add(m_showStatuses.getComponentPanel());
 
         final JPanel panel = new JPanel(new GridBagLayout());
         final GridBagConstraints c = new GridBagConstraints();
@@ -132,7 +133,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         panel.add(m_tableSelector.getComponentPanel(), c);
 
         c.gridy++;
-        panel.add(settingsPanel, c);
+        panel.add(m_settingsPanel, c);
 
         if (m_config.isSetColumnsAllowed()) {
             m_setColumnsPanel = new DataColumnSpecFilterPanel();
@@ -164,6 +165,15 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         typeMappingBox.add(m_knimeToExternalComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
         addTab(DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL, typeMappingBox);
+    }
+
+    /**
+     * Settings panle that contains the additional setting such as batch size etc.
+     *
+     * @return the {@link JPanel} that contains the batch size etc.
+     */
+    protected JPanel getSettingsPanel() {
+        return m_settingsPanel;
     }
 
     @Override

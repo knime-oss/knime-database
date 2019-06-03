@@ -131,13 +131,13 @@ public class MigrationNode {
              */
             UPDATED_VIRTUAL_NODE(TO_BE_UPDATED_VIRTUAL_NODE),
             /**
-             * The wrapped metanode is to be updated.
+             * The component is to be updated.
              */
-            TO_BE_UPDATED_WRAPPED_METANODE(ORIGINAL),
+            TO_BE_UPDATED_COMPONENT(ORIGINAL),
             /**
-             * The wrapped metanode has been successfully updated.
+             * The component has been successfully updated.
              */
-            UPDATED_WRAPPED_METANODE(TO_BE_UPDATED_WRAPPED_METANODE),
+            UPDATED_WRAPPED_METANODE(TO_BE_UPDATED_COMPONENT),
             /**
              * The node is to be newly added.
              */
@@ -268,7 +268,7 @@ public class MigrationNode {
      * @param migrationWorkflow the container of the node.
      * @param id the unique ID of the node within the containing workflow.
      * @param newNode the container of the new node within the workflow.
-     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
+     * @param virtual indicates whether the node is a virtual node of a component.
      * @throws NullPointerException if {@code workflow} or {@code newNode} is {@code null}.
      */
     MigrationNode(final MigrationWorkflow migrationWorkflow, final int id, final NodeContainer newNode,
@@ -282,7 +282,7 @@ public class MigrationNode {
         m_originalOutputPorts = emptyList();
         m_originalVirtual = false;
         m_originalWrappedMetanode = false;
-        // New wrapped metanodes are not supported.
+        // New components are not supported.
         m_virtualDestinationNode = null;
         m_virtualSourceNode = null;
     }
@@ -297,7 +297,7 @@ public class MigrationNode {
      * @param outputPortConnections the outgoing connections associated with output port indices.
      * @param originalModelConnections the node connections in the containing workflow associated with their original
      *            unique identifiers.
-     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
+     * @param virtual indicates whether the node is a virtual node of a component.
      * @throws NullPointerException if {@code workflow}, {@code originalNode}, {@code inputPortConnections}, or
      *             {@code outputPortConnections} is {@code null}.
      */
@@ -724,10 +724,10 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the virtual destionation node associated with this wrapped metanode.
+     * Gets the virtual destionation node associated with this component.
      *
      * @return a {@link MigrationNode} object.
-     * @throws UnsupportedOperationException if this node is not a wrapped metanode.
+     * @throws UnsupportedOperationException if this node is not a component.
      * @see #isOriginalWrappedMetanode()
      */
     public MigrationNode getVirtualDestinationNode() {
@@ -736,10 +736,10 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the virtual source node associated with this wrapped metanode.
+     * Gets the virtual source node associated with this component.
      *
      * @return a {@link MigrationNode} object.
-     * @throws UnsupportedOperationException if this node is not a wrapped metanode.
+     * @throws UnsupportedOperationException if this node is not a component.
      * @see #isOriginalWrappedMetanode()
      */
     public MigrationNode getVirtualSourceNode() {
@@ -748,7 +748,7 @@ public class MigrationNode {
     }
 
     /**
-     * Gets the wrapped metanode that contains the workflow of this node within another workflow.
+     * Gets the component that contains the workflow of this node within another workflow.
      *
      * @return a {@link MigrationNode} object.
      * @throws UnsupportedOperationException if this node is not virtual.
@@ -756,7 +756,7 @@ public class MigrationNode {
      */
     public MigrationNode getWrappedMetanode() {
         if (!m_originalVirtual) {
-            throw new UnsupportedOperationException("The node is not a virtual node of a wrapped metanode.");
+            throw new UnsupportedOperationException("The node is not a virtual node of a component.");
         }
         return m_migrationWorkflow.getMetanode();
     }
@@ -809,10 +809,10 @@ public class MigrationNode {
     }
 
     /**
-     * Gets whether this node is <em>originally</em> a virtual node of a wrapped metanode.
+     * Gets whether this node is <em>originally</em> a virtual node of a component.
      *
      * @return {@code true} iff this node, as it was at the start of the migration process, is a virtual node of a
-     *         wrapped metanode.
+     *         component.
      */
     public boolean isOriginalVirtual() {
         ensureOriginal();
@@ -820,9 +820,9 @@ public class MigrationNode {
     }
 
     /**
-     * Gets whether this node is <em>originally</em> a wrapped metanode.
+     * Gets whether this node is <em>originally</em> a component.
      *
-     * @return {@code true} iff this node, as it was at the start of the migration process, is a wrapped metanode that
+     * @return {@code true} iff this node, as it was at the start of the migration process, is a component that
      *         contains a sub-workflow and has 2 <em>virtual</em> counterparts at both ends of that workflow.
      */
     public boolean isOriginalWrappedMetanode() {
@@ -1044,7 +1044,7 @@ public class MigrationNode {
      * Sets the new container of this node within the workflow.
      *
      * @param newNode the container of the new node within the workflow.
-     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
+     * @param virtual indicates whether the node is a virtual node of a component.
      * @throws NullPointerException if {@code newNode} is {@code null}.
      */
     void setNewNode(final NodeContainer newNode, final boolean virtual) {
@@ -1067,10 +1067,10 @@ public class MigrationNode {
         if (wrappedMetanodeUpdate) {
             if (newNode != m_originalNode) {
                 throw new IllegalArgumentException(
-                    "An original wrapped metanode cannot be replaced by another wrapped metanode.");
+                    "An original component cannot be replaced by another component.");
             }
-            if (m_status != Status.TO_BE_UPDATED_WRAPPED_METANODE) {
-                throw new IllegalStateException("Invalid status for updating a wrapped metanode: " + m_status);
+            if (m_status != Status.TO_BE_UPDATED_COMPONENT) {
+                throw new IllegalStateException("Invalid status for updating a component: " + m_status);
             }
         }
         final boolean virtualNodeUpdate = !metanodeUpdate && !wrappedMetanodeUpdate && m_originalVirtual;
@@ -1116,7 +1116,7 @@ public class MigrationNode {
                 "Migration node status cannot be changed from " + m_status + " to " + status + '.');
         }
         m_status = status;
-        if (m_originalWrappedMetanode && status == Status.TO_BE_UPDATED_WRAPPED_METANODE) {
+        if (m_originalWrappedMetanode && status == Status.TO_BE_UPDATED_COMPONENT) {
             m_virtualSourceNode.setStatus(Status.TO_BE_UPDATED_VIRTUAL_NODE);
             m_virtualDestinationNode.setStatus(Status.TO_BE_UPDATED_VIRTUAL_NODE);
         }
@@ -1166,7 +1166,7 @@ public class MigrationNode {
 
     private void ensureOriginalWrappedMetanode() {
         if (!m_originalWrappedMetanode) {
-            throw new UnsupportedOperationException("The node is not an original wrapped metanode.");
+            throw new UnsupportedOperationException("The node is not an original component.");
         }
     }
 

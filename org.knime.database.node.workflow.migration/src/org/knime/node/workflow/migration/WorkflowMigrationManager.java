@@ -195,7 +195,7 @@ public class WorkflowMigrationManager {
         if (migrationNode.isOriginalMetanode()) {
             workflowManager.changeMetaNodeInputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
-        } else { // Wrapped metanode
+        } else { // Component
             workflowManager.changeSubNodeInputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
         }
@@ -208,7 +208,7 @@ public class WorkflowMigrationManager {
         if (migrationNode.isOriginalMetanode()) {
             workflowManager.changeMetaNodeOutputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
-        } else { // Wrapped metanode
+        } else { // Component
             workflowManager.changeSubNodeOutputPorts(migrationNode.getOriginalNodeId(),
                 metaportInfo.toArray(new MetaPortInfo[0]));
         }
@@ -964,7 +964,7 @@ public class WorkflowMigrationManager {
             final boolean metanode = node.isOriginalMetanode();
             if (metanode || node.isOriginalWrappedMetanode()) {
                 workflow.setNodeStatus(node, metanode ? MigrationNode.Status.TO_BE_UPDATED_METANODE
-                    : MigrationNode.Status.TO_BE_UPDATED_WRAPPED_METANODE);
+                    : MigrationNode.Status.TO_BE_UPDATED_COMPONENT);
                 // Input ports
                 final Map<MigrationNodePort, Integer> newInputMetaportIndices =
                     migrateInputMetaports(workflow, node, metaToSourcePort, metaToDestinationPorts,
@@ -1248,7 +1248,7 @@ public class WorkflowMigrationManager {
                         }
                     }
                 }
-                if (isNew) { // New wrapped metanodes can only be updated ones and are not processed here.
+                if (isNew) { // New components can only be updated ones and are not processed here.
                     if (migrationNode.isNewMetanode()) {
                         if (inputPortsNotVisited) {
                             for (final MigrationNodePort port : migrationNode.getNewInputPorts()) {

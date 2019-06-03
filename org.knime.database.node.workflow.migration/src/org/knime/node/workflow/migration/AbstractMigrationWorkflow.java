@@ -168,7 +168,7 @@ public abstract class AbstractMigrationWorkflow {
      *
      * @param migrationNode the node whose new container to set.
      * @param newNode the container of the new node within the workflow.
-     * @param virtual indicates whether the node is a virtual node of a wrapped metanode.
+     * @param virtual indicates whether the node is a virtual node of a component.
      * @throws NullPointerException if {@code migrationNode} or {@code newNode} is {@code null}.
      */
     protected abstract void setNewNode(MigrationNode migrationNode, NodeContainer newNode, boolean virtual);

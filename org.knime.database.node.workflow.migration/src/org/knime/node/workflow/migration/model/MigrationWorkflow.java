@@ -154,7 +154,7 @@ public class MigrationWorkflow extends AbstractMigrationWorkflow {
      * @param originalModelConnections a mapping that is used for tracking the associations between the identifiers of
      *            original connection containers and migration model connections.
      * @param virtualNodeIds the identifiers of the virtual node containers within the workflow. Not empty if
-     *            {@code metanode} is a wrapped metanode.
+     *            {@code metanode} is a component.
      * @throws NullPointerException if {@code metanode}, {@code workflowManager}, {@code nodePortConnections},
      *             {@code originalModelConnections}, or {@code virtualNodeIds} is {@code null}.
      */

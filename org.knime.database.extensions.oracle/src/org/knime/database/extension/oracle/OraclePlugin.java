@@ -51,17 +51,21 @@ import java.sql.SQLType;
 import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.InstanceScope;
 import org.knime.base.data.filter.row.dialog.registry.OperatorValue;
+import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
+import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
+import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorFunctionBetween;
 import org.knime.database.extension.oracle.agent.rowfilter.OracleDBOperatorUnaryFunction;
@@ -69,9 +73,9 @@ import org.osgi.framework.BundleContext;
 import org.osgi.service.prefs.BackingStoreException;
 
 /**
- * KNIME Database plug-in.
+ * KNIME Oracle database plug-in.
  *
- * @author Noemi Balassa
+ * @author Tobias Koetter, KNIME
  */
 public class OraclePlugin extends Plugin {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(OraclePlugin.class);
@@ -87,41 +91,57 @@ public class OraclePlugin extends Plugin {
         return plugin;
     }
 
+    private static void registerConsumers() {
+        final ConsumerRegistry<SQLType, OracleDestination> reg =
+            MappingFramework.forDestinationType(OracleDestination.class);
+        reg.setParent(DBDestination.class);
+        reg.unregisterAllConsumers();
+        reg.register(new DBCellValueConsumerFactory<>(ZonedDateTime.class, JDBCType.TIMESTAMP_WITH_TIMEZONE,
+            (ps, parameters, v) -> {
+                ps.setObject(parameters.getColumnIndex(), v);
+            }));
+    }
+
     private static void registerProducers() {
         // Register Oracle specific producers
         final ProducerRegistry<SQLType, OracleSource> reg = MappingFramework.forSourceType(OracleSource.class);
         reg.setParent(DBSource.class);
         reg.unregisterAllProducers();
 
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Boolean.class, (rs, columnIndex) -> {
-            final boolean value = rs.getBoolean(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Boolean.class, (rs, parameters) -> {
+            final boolean value = rs.getBoolean(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, columnIndex) -> {
-            final long value = rs.getLong(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, parameters) -> {
+            final long value = rs.getLong(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, columnIndex) -> {
-            final int value = rs.getInt(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, parameters) -> {
+            final int value = rs.getInt(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
         //support conversion from timestamp to LocalDate and LocalTime since Oracle only supports timestamp and date.
         //Both store date and time but date does not store fractional seconds and we use date as the default type
         //when storing LocalDate and LocalTime into an Oracle db.
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDate.class, (rs, columnIndex) -> {
-            final Date value = rs.getDate(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDate.class, (rs, parameters) -> {
+            final Date value = rs.getDate(parameters.getColumnIndex());
             return value == null ? null : value.toLocalDate();
         }));
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalTime.class, (rs, columnIndex) -> {
-            final Time value = rs.getTime(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalTime.class, (rs, parameters) -> {
+            final Time value = rs.getTime(parameters.getColumnIndex());
             return value == null ? null : value.toLocalTime();
         }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTime.class,
+            (rs, parameters) -> {
+                return rs.getObject(parameters.getColumnIndex(), ZonedDateTime.class);
+            }));
     }
 
     /**
      * Registers the mappings from Java types to database types.
      */
     private static void registerTypeMappings() {
+        registerConsumers();
         registerProducers();
     }
 

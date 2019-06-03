@@ -50,9 +50,6 @@ import java.sql.SQLType;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBParameter;
-import org.knime.database.datatype.mapping.DBSource;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -61,8 +58,6 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author Mor Kalla
  */
 public class FillProperties extends DataRowMappingConfiguration {
-
-    private final DBParameter<DBDestination, DBSource>[] m_dataTypeMappingParameters;
 
     private final RowInput m_rowInput;
 
@@ -82,17 +77,6 @@ public class FillProperties extends DataRowMappingConfiguration {
         super(rowInput.getDataTableSpec(), columns, knimeToExternal);
         m_rowInput = rowInput;
         m_rowCount = rowCount;
-        // Create the parameters for the mapped columns
-        m_dataTypeMappingParameters = DBParameter.createDefault(getConsumptionPaths().length);
-    }
-
-    /**
-     * Gets the parameters for the consumption paths obtained from {@link #getConsumptionPaths()}.
-     *
-     * @return the array of data type mapping parameters for the consumption paths of this {@link FillProperties}.
-     */
-    public DBParameter<DBDestination, DBSource>[] getDataTypeMappingParameters() {
-        return m_dataTypeMappingParameters;
     }
 
     /**

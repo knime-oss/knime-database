@@ -46,16 +46,17 @@
 package org.knime.database.agent.metadata.impl;
 
 import static java.util.Objects.requireNonNull;
-import static org.knime.database.agent.metadata.DBMetaDataHelper.createDBTableSpec;
 import static org.knime.database.agent.metadata.DBMetaDataHelper.createKNIMETableSpec;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.JDBCType;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -76,6 +77,7 @@ import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
+import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.model.impl.DefaultDBView;
@@ -98,11 +100,11 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     private final DBSessionReference m_sessionReference;
 
-    private Pair<DBTableSpec, DataTableSpec> getDBAndKNIMETableSpec(final ResultSet rs,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) throws InvalidSettingsException, SQLException {
+    private Pair<DBTableSpec, DataTableSpec> getDBAndKNIMETableSpec(final ExecutionMonitor exec, final ResultSet rs,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
-        final DBColumn[] dbCols = createDBTableSpec(m_sessionReference.get().getDialect(), metaData);
-        final DBTableSpec tableSpec = new DefaultDBTableSpec(dbCols);
+        final DBTableSpec tableSpec = getDBTableSpec(exec, metaData);
         final DataTableSpec spec =
             createKNIMETableSpec(tableSpec, externalToKnime.getProductionPathsFor(tableSpec.toExternalDataTableSpec()));
         return new Pair<>(tableSpec, spec);
@@ -166,7 +168,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
             exec.checkCanceled();
-            final Pair<DBTableSpec, DataTableSpec> specs = getDBAndKNIMETableSpec(rs, externalToKnime);
+            final Pair<DBTableSpec, DataTableSpec> specs = getDBAndKNIMETableSpec(exec, rs, externalToKnime);
             exec.checkCanceled();
             return new DBDataObject(query, specs.getSecond(), specs.getFirst());
         }
@@ -189,6 +191,22 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     @Override
+    public DBTableSpec getDBTableSpec(final ExecutionMonitor exec, final ResultSetMetaData metadata)
+        throws CanceledExecutionException, SQLException {
+        requireNonNull(exec, "exec");
+        final int columnCount = requireNonNull(metadata, "metadata").getColumnCount();
+        final DBColumn[] columns = new DBColumn[columnCount];
+        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
+        for (int i = 0; i < columnCount; ++i) {
+            final int index = i + 1;
+            final String columnTypeName = metadata.getColumnTypeName(index);
+            columns[i] = new DefaultDBColumn(dialect.getUnqualifiedColumnName(metadata.getColumnLabel(index)),
+                getSqlType(exec, metadata.getColumnType(index), columnTypeName), columnTypeName);
+        }
+        return new DefaultDBTableSpec(columns);
+    }
+
+    @Override
     public DBTableSpec getDBTableSpec(final ExecutionMonitor exec, final String schema, final String table)
         throws CanceledExecutionException, SQLException {
         requireNonNull(exec, "exec");
@@ -201,8 +219,34 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
                 ResultSet resultSet =
                     statement.executeQuery(dml.forMetadataOnly(dml.createSelectStatement(schema, table)).getQuery())) {
             exec.checkCanceled();
-            return new DefaultDBTableSpec(createDBTableSpec(dialect, resultSet.getMetaData()));
+            return getDBTableSpec(exec, resultSet.getMetaData());
         }
+    }
+
+    @Override
+    public Optional<DBMetadata> getMetadata() {
+        return Optional.ofNullable(m_metadata);
+    }
+
+    @Override
+    public boolean isExistingTable(final ExecutionMonitor exec, final DBTable table)
+        throws CanceledExecutionException, SQLException {
+        final DBSession session = m_sessionReference.get();
+        final SQLQuery ifExistsQuery = session.getDialect().dataManipulation().getTableExistsStatement(table);
+        try (Connection con = session.getConnectionProvider().getConnection(exec);
+                Statement statement = con.createStatement();
+                ResultSet executeQuery = statement.executeQuery(ifExistsQuery.getQuery())) {
+            return true;
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public DBMetadata refreshMetadata(final ExecutionMonitor executionMonitor)
+        throws SQLException, CanceledExecutionException {
+        m_metadata = new DefaultDBMetadata(executionMonitor, this);
+        return m_metadata;
     }
 
     /**
@@ -212,6 +256,27 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
      */
     protected ConnectionProvider getConnectionProvider() {
         return m_sessionReference.get().getConnectionProvider();
+    }
+
+    /**
+     * Gets the {@link SQLType} object that identifies the column type, based on the column's {@linkplain Types SQL
+     * type}, database-specific type name, or both.
+     * <p>
+     * This method is used by the default implementations of other methods in this class and can be overridden if not
+     * all {@linkplain Types SQL type} returned by the database can be {@linkplain JDBCType#valueOf(int) simply turned
+     * into} a {@link JDBCType} constant.
+     * </p>
+     *
+     * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @param columnType the {@linkplain Types SQL type} of the column.
+     * @param columnTypeName the database-specific type name of the column.
+     * @return an {@link SQLType} object that identifies the column type.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if a database error occurs.
+     */
+    protected SQLType getSqlType(final ExecutionMonitor exec, final int columnType, final String columnTypeName)
+        throws CanceledExecutionException, SQLException {
+        return JDBCType.valueOf(columnType);
     }
 
     /**
@@ -251,32 +316,6 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
 
         return columnContainers;
-    }
-
-    @Override
-    public boolean isExistingTable(final ExecutionMonitor exec, final DBTable table)
-        throws CanceledExecutionException, SQLException {
-        final DBSession session = m_sessionReference.get();
-        final SQLQuery ifExistsQuery = session.getDialect().dataManipulation().getTableExistsStatement(table);
-        try (Connection con = session.getConnectionProvider().getConnection(exec);
-                Statement statement = con.createStatement();
-                ResultSet executeQuery = statement.executeQuery(ifExistsQuery.getQuery())) {
-            return true;
-        } catch (SQLException e) {
-            return false;
-        }
-    }
-
-    @Override
-    public DBMetadata refreshMetadata(final ExecutionMonitor executionMonitor)
-        throws SQLException, CanceledExecutionException {
-        m_metadata = new DefaultDBMetadata(executionMonitor, this);
-        return m_metadata;
-    }
-
-    @Override
-    public Optional<DBMetadata> getMetadata() {
-        return Optional.ofNullable(m_metadata);
     }
 
 }

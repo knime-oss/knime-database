@@ -45,6 +45,10 @@
       <Agent
             dbTypes="mssqlserver"
             factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="mssqlserver"
+            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
             interface="org.knime.database.agent.sampling.DBSampling"/>
       <Agent
             dbTypes="mssqlserver"
@@ -72,7 +76,11 @@
       <Agent
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
-            interface="org.knime.database.agent.writer.DBWriter"/>
+            interface="org.knime.database.agent.loader.DBLoader"/>
+      <Agent
+            dbTypes="postgres"
+            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
       <Agent
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
@@ -80,11 +88,7 @@
       <Agent
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
-            interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
-      <Agent
-            dbTypes="postgres"
-            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
-            interface="org.knime.database.agent.loader.DBLoader"/>
+            interface="org.knime.database.agent.writer.DBWriter"/>
       <!-- SQLite -->
       <Agent
             dbTypes="sqlite"

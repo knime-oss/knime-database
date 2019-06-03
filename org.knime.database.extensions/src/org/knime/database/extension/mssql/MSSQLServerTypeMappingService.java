@@ -52,15 +52,14 @@ import java.util.Map;
 import org.knime.core.data.DataType;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 
 /**
  * Database type mapping service for Microsoft SQL Server database.
  *
  * @author Mor Kalla
  */
-public final class MSSQLServerTypeMappingService extends AbstractDBDataTypeMappingService<DBSource, DBDestination> {
+public final class MSSQLServerTypeMappingService
+    extends AbstractDBDataTypeMappingService<MSSQLServerSource, MSSQLServerDestination> {
 
     private static final MSSQLServerTypeMappingService INSTANCE = new MSSQLServerTypeMappingService();
 
@@ -74,7 +73,7 @@ public final class MSSQLServerTypeMappingService extends AbstractDBDataTypeMappi
     }
 
     private MSSQLServerTypeMappingService() {
-        super(DBSource.class, DBDestination.class);
+        super(MSSQLServerSource.class, MSSQLServerDestination.class);
 
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = getDefaultConsumptionMap();
@@ -86,11 +85,12 @@ public final class MSSQLServerTypeMappingService extends AbstractDBDataTypeMappi
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.DOUBLE, "double precision");
-        // The "datetime" datatype doesn't support microseconds. 
-        // The "datetime2" datatype should be used instead but we can't use them 
+        // The "datetime" datatype doesn't support microseconds.
+        // The "datetime2" datatype should be used instead but we can't use them
         //   because the JTDS driver doestn't support the "datetime2" type!
         // https://sourceforge.net/p/jtds/feature-requests/73/
         addColumnType(JDBCType.TIMESTAMP, "datetime");
+        addColumnType(JDBCType.TIMESTAMP_WITH_TIMEZONE, "datetimeoffset");
 
     }
 

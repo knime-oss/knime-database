@@ -310,11 +310,10 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
         final Collection<ConsumptionPath> consumptionPaths = consumerRegistry.getAvailableConsumptionPaths(knimeType);
         if (consumptionPaths.isEmpty()) {
             return Optional.empty();
-        } else {
-            for (final ConsumptionPath consumptionPath : consumptionPaths) {
-                if (consumptionPath.m_consumerFactory.getDestinationType().equals(externalType)) {
-                    return Optional.of(consumptionPath);
-                }
+        }
+        for (final ConsumptionPath consumptionPath : consumptionPaths) {
+            if (consumptionPath.m_consumerFactory.getDestinationType().equals(externalType)) {
+                return Optional.of(consumptionPath);
             }
         }
         return Optional.empty();
@@ -333,11 +332,10 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
         final Collection<ProductionPath> productionPaths = producerRegistry.getAvailableProductionPaths(externalType);
         if (productionPaths.isEmpty()) {
             return Optional.empty();
-        } else {
-            for (final ProductionPath productionPath : productionPaths) {
-                if (productionPath.m_converterFactory.getDestinationType().equals(knimeType)) {
-                    return Optional.of(productionPath);
-                }
+        }
+        for (final ProductionPath productionPath : productionPaths) {
+            if (productionPath.m_converterFactory.getDestinationType().equals(knimeType)) {
+                return Optional.of(productionPath);
             }
         }
         return Optional.empty();

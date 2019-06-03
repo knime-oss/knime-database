@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.metadata;
 
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.List;
@@ -129,6 +131,19 @@ public interface DBMetadataReader {
      * @throws SQLException if a database error occurs.
      */
     DBTableSpec getDBTableSpec(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
+
+    /**
+     * Gets the specification of a database table made of the columns in a {@link ResultSet} object.
+     *
+     * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @param metadata the {@link ResultSetMetaData} object providing information about the columns in a
+     *            {@link ResultSet} object.
+     * @return a {@link DBTableSpec} object.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if a database error occurs.
+     */
+    DBTableSpec getDBTableSpec(ExecutionMonitor exec, ResultSetMetaData metadata)
+        throws CanceledExecutionException, SQLException;
 
     /**
      * Gets the specification of a database table.

@@ -45,8 +45,6 @@
 
 package org.knime.database.extension.mssql;
 
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
 
@@ -55,10 +53,11 @@ import org.knime.database.datatype.mapping.DBTypeMappingServiceSupplier;
  *
  * @author Mor Kalla
  */
-public class MSSQLServerTypeMappingServiceSupplier implements DBTypeMappingServiceSupplier<DBSource, DBDestination> {
+public class MSSQLServerTypeMappingServiceSupplier
+    implements DBTypeMappingServiceSupplier<MSSQLServerSource, MSSQLServerDestination> {
 
     @Override
-    public DBTypeMappingService<DBSource, DBDestination> get() {
+    public DBTypeMappingService<MSSQLServerSource, MSSQLServerDestination> get() {
         return MSSQLServerTypeMappingService.getInstance();
     }
 

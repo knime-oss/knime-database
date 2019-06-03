@@ -55,12 +55,12 @@ import org.knime.core.data.convert.map.SimpleCellValueConsumerFactory;
  * A simple, single-instance factory that produces a {@link DBCellValueConsumer}.
  *
  * @param <T> the Java type the consumer accepts
- * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  * @param <D> DBDestination implementation
  * @param <S> DBSource implementation
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class DBCellValueConsumerFactory<T, D extends DBDestination, S extends DBSource>
-    extends SimpleCellValueConsumerFactory<D, T, SQLType, DBParameter<D, S>> {
+    extends SimpleCellValueConsumerFactory<D, T, SQLType, DBParameters<D, S>> {
 
     /**
      * Constructs a {@link DBCellValueConsumerFactory}.
@@ -72,14 +72,13 @@ public class DBCellValueConsumerFactory<T, D extends DBDestination, S extends DB
     @SuppressWarnings("resource")
     public DBCellValueConsumerFactory(final Class<T> sourceType, final SQLType destType,
         final DBCellValueConsumer<T> consumer) {
-        super(sourceType, destType, (c, v, p) -> {
-            final PreparedStatement ps = c.getPreparedStatment();
-            final int colIdx = p.getColumnIndex();
+        super(sourceType, destType, (destination, value, parameters) -> {
+            final PreparedStatement ps = destination.getPreparedStatment();
             try {
-                if (v == null) {
-                    ps.setNull(colIdx, destType.getVendorTypeNumber());
+                if (value == null) {
+                    ps.setNull(parameters.getColumnIndex(), destType.getVendorTypeNumber());
                 } else {
-                    consumer.writeNonNullValue(ps, colIdx, v);
+                    consumer.writeNonNullValue(ps, parameters, value);
                 }
             } catch (Exception e) {
                 throw new MappingException(e);

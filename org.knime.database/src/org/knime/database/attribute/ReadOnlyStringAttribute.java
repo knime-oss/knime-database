@@ -60,10 +60,8 @@ public class ReadOnlyStringAttribute extends ReadOnlyAttribute<String, ReadOnlyS
      * Constructs a {@link ReadOnlyStringAttribute} object.
      *
      * @param group the {@link AttributeGroup} to which the constructed {@link ReadOnlyStringAttribute} is to belong.
-     *            {@code null} to make it belong to no group.
-     * @param id id the unique ID of the {@link ReadOnlyStringAttribute}.
-     * @param defaultValue the default {@link String} value of the {@link ReadOnlyStringAttribute}. The value is
-     *            trimmed.
+     * @param id the unique ID of the {@link ReadOnlyStringAttribute}.
+     * @param defaultValue the default value of the {@link ReadOnlyStringAttribute}. The value is trimmed.
      * @param label the label of the {@link ReadOnlyStringAttribute}. If {@code null} then {@code id} will take its
      *            place.
      * @param description the description of the {@link ReadOnlyStringAttribute}. (Optional, may be null.)
@@ -72,11 +70,11 @@ public class ReadOnlyStringAttribute extends ReadOnlyAttribute<String, ReadOnlyS
      *             <ul>
      *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
      *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
-     *             character,</li>
-     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             character, or</li>
+     *             <li>{@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
      *             </ul>
-     * @throws NullPointerException if {@code group}, {@code id} {@code defaultValue}, or {@code validationPredicate} is
-     *             {@code null}.
+     * @throws NullPointerException if {@code group}, {@code id}, {@code defaultValue}, or {@code validationPredicate}
+     *             is {@code null}.
      */
     public ReadOnlyStringAttribute(final AttributeGroup group, final String id, final String defaultValue,
         final String label, final String description, final Predicate<String> validationPredicate) {

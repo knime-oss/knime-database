@@ -45,12 +45,7 @@
 
 package org.knime.database.agent.metadata;
 
-import java.sql.JDBCType;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
 import java.sql.SQLType;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
@@ -59,7 +54,6 @@ import org.knime.core.data.convert.map.CellValueConsumerFactory;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.database.DBTableSpec;
-import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.impl.DefaultDBColumn;
 
@@ -69,13 +63,6 @@ import org.knime.database.model.impl.DefaultDBColumn;
  * @author Viktor Buria
  */
 public final class DBMetaDataHelper {
-
-    private static final Map<String, SQLType> COLUMN_TYPE_MAPPER = new HashMap<>();
-    static {
-        // SQLite
-        COLUMN_TYPE_MAPPER.put("TIME", JDBCType.TIME);
-        COLUMN_TYPE_MAPPER.put("TIMESTAMP WITH TIME ZONE", JDBCType.TIMESTAMP_WITH_TIMEZONE);
-    }
 
     /**
      * Creates a {@code DataTableSpec} for the given database table specification.
@@ -133,39 +120,6 @@ public final class DBMetaDataHelper {
             columns[i] = new DefaultDBColumn(specification.getColumnSpec(i).getName(), sqlType, sqlType.getName());
         }
         return columns;
-    }
-
-    /**
-     * Creates an array of database columns from the provided metadata.
-     *
-     * @param dialect the {@link DBSQLDialect} used to get the unqualified column name
-     * @param metaData the {@link ResultSetMetaData} object
-     * @return array of {@link DBColumn}
-     * @throws SQLException if metadata is not available
-     */
-    public static DBColumn[] createDBTableSpec(final DBSQLDialect dialect, final ResultSetMetaData metaData)
-        throws SQLException {
-        final int length = metaData.getColumnCount();
-        final DBColumn[] cols = new DBColumn[length];
-        for (int i = 0; i < length; i++) {
-            final int dbColIdx = i + 1;
-            final String columnName = dialect.getUnqualifiedColumnName(metaData.getColumnLabel(dbColIdx));
-            final String typeName = metaData.getColumnTypeName(dbColIdx);
-
-            final SQLType columnType;
-            if (isSQLite(metaData)) {
-                columnType = COLUMN_TYPE_MAPPER.containsKey(typeName) ? COLUMN_TYPE_MAPPER.get(typeName)
-                    : JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-            } else {
-                columnType = JDBCType.valueOf(metaData.getColumnType(dbColIdx));
-            }
-            cols[i] = new DefaultDBColumn(columnName, columnType, typeName);
-        }
-        return cols;
-    }
-
-    private static boolean isSQLite(final ResultSetMetaData metaData) {
-        return metaData.getClass().getName().startsWith("org.sqlite.");
     }
 
     private DBMetaDataHelper() {

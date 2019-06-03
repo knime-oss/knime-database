@@ -193,6 +193,6 @@ public class EditableAttribute<T extends Serializable> implements Attribute<T> {
 
     @Override
     public String toString() {
-        return getId() + ":" + getValueAsString();
+        return getId() + ": " + getValueAsString();
     }
 }

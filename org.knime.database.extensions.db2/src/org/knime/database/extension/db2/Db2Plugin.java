@@ -83,8 +83,8 @@ public class Db2Plugin extends Plugin {
         reg.setParent(DBSource.class);
         reg.unregisterAllProducers();
 
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.SMALLINT, Boolean.class, (rs, columnIndex) -> {
-            final boolean value = rs.getBoolean(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.SMALLINT, Boolean.class, (rs, parameters) -> {
+            final boolean value = rs.getBoolean(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
     }

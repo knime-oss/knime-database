@@ -45,8 +45,12 @@
 
 package org.knime.database.extension.sqlite.agent;
 
+import static java.sql.JDBCType.TIME;
+import static java.sql.JDBCType.TIMESTAMP_WITH_TIMEZONE;
+
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.List;
 
@@ -80,6 +84,17 @@ public class SQLiteDBMetadataReader extends DefaultDBMetadataReader {
             final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, null, null);
             return Arrays.asList(new DefaultDBSchema("default", columnContainers));
         }
+    }
+
+    @Override
+    protected SQLType getSqlType(final ExecutionMonitor exec, final int columnType, final String columnTypeName)
+        throws CanceledExecutionException, SQLException {
+        if ("TIME".equals(columnTypeName)) {
+            return TIME;
+        } else if ("TIMESTAMP WITH TIME ZONE".equals(columnTypeName)) {
+            return TIMESTAMP_WITH_TIMEZONE;
+        }
+        return super.getSqlType(exec, columnType, columnTypeName);
     }
 
 }

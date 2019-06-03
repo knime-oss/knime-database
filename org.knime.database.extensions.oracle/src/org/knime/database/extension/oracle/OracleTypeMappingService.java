@@ -53,14 +53,13 @@ import java.util.Map;
 import org.knime.core.data.DataType;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
-import org.knime.database.datatype.mapping.DBDestination;
 
 /**
  * Database type mapping service.
  *
  * @author Noemi Balassa
  */
-public final class OracleTypeMappingService extends AbstractDBDataTypeMappingService<OracleSource, DBDestination> {
+public final class OracleTypeMappingService extends AbstractDBDataTypeMappingService<OracleSource, OracleDestination> {
 
     private static final OracleTypeMappingService INSTANCE = new OracleTypeMappingService();
 
@@ -74,7 +73,7 @@ public final class OracleTypeMappingService extends AbstractDBDataTypeMappingSer
     }
 
     private OracleTypeMappingService() {
-        super(OracleSource.class, DBDestination.class);
+        super(OracleSource.class, OracleDestination.class);
 
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>(getDefaultConsumptionMap());

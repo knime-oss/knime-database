@@ -45,10 +45,12 @@
 
 package org.knime.database.agent.reader;
 
+import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_TIME_ZONE;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
 
 import java.sql.SQLException;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,7 +60,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.DBSQLDialect;
@@ -77,6 +82,9 @@ import org.mockito.MockitoAnnotations;
  */
 @SuppressWarnings({"javadoc", "deprecation"})
 public class DBReaderDBTest extends AbstractDBTest {
+
+    @Mock
+    private AttributeValueRepository m_attributeValues;
 
     @Mock
     private DBSession m_session;
@@ -116,6 +124,10 @@ public class DBReaderDBTest extends AbstractDBTest {
                 return m_session;
             }
         };
+        final DBMetadataReader metadataReader = new DefaultDBMetadataReader(sessionReference);
+        Mockito.when(m_session.getAgent(DBMetadataReader.class)).thenReturn(metadataReader);
+        Mockito.when(m_attributeValues.get(ATTRIBUTE_TIME_ZONE)).thenReturn(ZoneId.of("UTC"));
+        Mockito.when(m_session.getAttributeValues()).thenReturn(m_attributeValues);
         Mockito.when(m_session.getAgent(DBReader.class)).thenReturn(new DefaultDBReader(sessionReference));
 
         Mockito.when(m_dialect.getUnqualifiedColumnName("USERNAME")).thenReturn("USERNAME");

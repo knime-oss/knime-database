@@ -56,6 +56,6 @@ import org.knime.core.data.convert.map.CellValueConsumer;
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public interface DBConsumer<T, D extends DBDestination, S extends DBSource>
-    extends CellValueConsumer<D, T, DBParameter<D, S>> {
+    extends CellValueConsumer<D, T, DBParameters<D, S>> {
 
 }

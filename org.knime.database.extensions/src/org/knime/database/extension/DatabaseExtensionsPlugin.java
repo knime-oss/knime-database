@@ -55,8 +55,8 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
-import java.util.TimeZone;
 
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.InstanceScope;
@@ -77,6 +77,8 @@ import org.knime.database.extension.msaccess.MSAccessDestination;
 import org.knime.database.extension.msaccess.MSAccessSource;
 import org.knime.database.extension.msaccess.agent.rowfilter.MSAccessDBOperatorFunctionBetween;
 import org.knime.database.extension.msaccess.agent.rowfilter.MSAccessDBOperatorUnaryFunction;
+import org.knime.database.extension.mssql.MSSQLServerDestination;
+import org.knime.database.extension.mssql.MSSQLServerSource;
 import org.knime.database.extension.mysql.MySQLDestination;
 import org.knime.database.extension.mysql.MySQLSource;
 import org.knime.database.extension.sqlite.SQLite;
@@ -92,11 +94,12 @@ import org.osgi.service.prefs.BackingStoreException;
  * @author Viktor Buria
  */
 public class DatabaseExtensionsPlugin extends Plugin {
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseExtensionsPlugin.class);
+    private static final Calendar CALENDAR = Calendar.getInstance();
 
-    //we tread all local date and time cells as UTC when we write them to the database and when we read them back
-    private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getDefault());
-    //private static final Calendar CALENDAR = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+    private static final DateTimeFormatter DATE_TIME_FORMATTER_MS_SQL_SERVER =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSS ZZZZZ");
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseExtensionsPlugin.class);
 
     private static DatabaseExtensionsPlugin plugin;
 
@@ -118,9 +121,9 @@ public class DatabaseExtensionsPlugin extends Plugin {
         reg.unregisterAllProducers();
 
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP_WITH_TIMEZONE, ZonedDateTime.class,
-            (rs, columnIndex) -> {
-                final String value = rs.getString(columnIndex);
-                return value == null ? null : OffsetDateTime.parse(value).toZonedDateTime();
+            (rs, parameters) -> {
+                final String value = rs.getString(parameters.getColumnIndex());
+                return value == null || rs.wasNull() ? null : OffsetDateTime.parse(value).toZonedDateTime();
             }));
     }
 
@@ -133,11 +136,11 @@ public class DatabaseExtensionsPlugin extends Plugin {
         reg.setParent(DBDestination.class);
         reg.unregisterAllConsumers();
 
-        reg.register(new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.TIMESTAMP, (ps, colIdx, v) -> {
-            ps.setDate(colIdx, Date.valueOf(v));
+        reg.register(new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.TIMESTAMP, (ps, parameters, v) -> {
+            ps.setDate(parameters.getColumnIndex(), Date.valueOf(v));
         }));
-        reg.register(new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIMESTAMP, (ps, colIdx, v) -> {
-            ps.setTime(colIdx, Time.valueOf(v));
+        reg.register(new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIMESTAMP, (ps, parameters, v) -> {
+            ps.setTime(parameters.getColumnIndex(), Time.valueOf(v));
         }));
     }
 
@@ -147,77 +150,78 @@ public class DatabaseExtensionsPlugin extends Plugin {
         reg.setParent(DBSource.class);
         reg.unregisterAllProducers();
 
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDate.class, (rs, columnIndex) -> {
-            final Date value = rs.getDate(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDate.class, (rs, parameters) -> {
+            final Date value = rs.getDate(parameters.getColumnIndex());
             return value == null ? null : value.toLocalDate();
         }));
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalTime.class, (rs, columnIndex) -> {
-            final Time value = rs.getTime(columnIndex);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalTime.class, (rs, parameters) -> {
+            final Time value = rs.getTime(parameters.getColumnIndex());
             return value == null ? null : value.toLocalTime();
         }));
     }
 
+    //------------------------------ MS SQL Server ------------------------------//
+
+    private static void registerMsSqlServerConsumers() {
+        final ConsumerRegistry<SQLType, MSSQLServerDestination> reg =
+            MappingFramework.forDestinationType(MSSQLServerDestination.class);
+        reg.setParent(DBDestination.class);
+        reg.unregisterAllConsumers();
+
+        reg.register(new DBCellValueConsumerFactory<>(ZonedDateTime.class, JDBCType.VARCHAR, (ps, parameters, v) -> {
+            ps.setString(parameters.getColumnIndex(), DATE_TIME_FORMATTER_MS_SQL_SERVER.format(v.toOffsetDateTime()));
+        }));
+    }
+
+    private static void registerMsSqlServerProducers() {
+        final ProducerRegistry<SQLType, MSSQLServerSource> reg =
+            MappingFramework.forSourceType(MSSQLServerSource.class);
+        reg.setParent(DBSource.class);
+        reg.unregisterAllProducers();
+
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.VARCHAR, ZonedDateTime.class, (rs, parameters) -> {
+            final String value = rs.getString(parameters.getColumnIndex());
+            return value == null || rs.wasNull() ? null
+                : DATE_TIME_FORMATTER_MS_SQL_SERVER.parse(value, OffsetDateTime::from).toZonedDateTime();
+        }));
+    }
+
     //------------------------------ MySQL ------------------------------//
+    // The calendar is used to avoid a MySQL 8 driver bug: https://bugs.mysql.com/bug.php?id=91112
 
     private static void registerMySQLConsumers() {
-        // Register MSAccess specific consumers
         final ConsumerRegistry<SQLType, MySQLDestination> reg =
             MappingFramework.forDestinationType(MySQLDestination.class);
         reg.setParent(DBDestination.class);
         reg.unregisterAllConsumers();
 
-        reg.register(new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.DATE, (ps, colIdx, v) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            ps.setDate(colIdx, Date.valueOf(v), CALENDAR);
-            //This should work according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //ps.setObject(colIdx, v, JDBCType.DATE);
+        reg.register(new DBCellValueConsumerFactory<>(LocalDate.class, JDBCType.DATE, (ps, parameters, v) -> {
+            ps.setDate(parameters.getColumnIndex(), Date.valueOf(v), CALENDAR);
         }));
-        reg.register(new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, colIdx, v) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            ps.setTime(colIdx, Time.valueOf(v), CALENDAR);
-            //This should work according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //ps.setObject(colIdx, v, JDBCType.TIME);
+        reg.register(new DBCellValueConsumerFactory<>(LocalDateTime.class, JDBCType.TIMESTAMP, (ps, parameters, v) -> {
+            ps.setTimestamp(parameters.getColumnIndex(), Timestamp.valueOf(v), CALENDAR);
         }));
-        reg.register(new DBCellValueConsumerFactory<>(LocalDateTime.class, JDBCType.TIMESTAMP, (ps, colIdx, v) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            ps.setTimestamp(colIdx, Timestamp.valueOf(v), CALENDAR);
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //ps.setObject(colIdx, v, JDBCType.TIMESTAMP);
+        reg.register(new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, parameters, v) -> {
+            ps.setTime(parameters.getColumnIndex(), Time.valueOf(v), CALENDAR);
         }));
     }
 
     private static void registerMySQLProducers() {
-        // Register MSAccess specific producers
         final ProducerRegistry<SQLType, MySQLSource> reg = MappingFramework.forSourceType(MySQLSource.class);
         reg.setParent(DBSource.class);
         reg.unregisterAllProducers();
 
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.DATE, LocalDate.class, (rs, columnIndex) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            final Date value = rs.getDate(columnIndex, CALENDAR);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.DATE, LocalDate.class, (rs, parameters) -> {
+            final Date value = rs.getDate(parameters.getColumnIndex(), CALENDAR);
             return value == null ? null : value.toLocalDate();
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //return rs.getObject(columnIndex, LocalDate.class);
         }));
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME, LocalTime.class, (rs, columnIndex) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            final Time value = rs.getTime(columnIndex, CALENDAR);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIME, LocalTime.class, (rs, parameters) -> {
+            final Time value = rs.getTime(parameters.getColumnIndex(), CALENDAR);
             return value == null ? null : value.toLocalTime();
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //return rs.getObject(columnIndex, LocalTime.class);
         }));
-        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDateTime.class, (rs, columnIndex) -> {
-            //use fixed calendar object to prevent unwanted time conversion
-            final Timestamp value = rs.getTimestamp(columnIndex, CALENDAR);
-            return value == null ? null : value.toLocalDateTime();
-            //This should work with Java 8 according to
-            //http://mail.openjdk.java.net/pipermail/jdbc-spec-discuss/2012-December/000010.html
-            //return rs.getObject(columnIndex, LocalDateTime.class);
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.TIMESTAMP, LocalDateTime.class, (rs, parameters) -> {
+            final Timestamp value = rs.getTimestamp(parameters.getColumnIndex(), CALENDAR);
+            return value == null || rs.wasNull() ? null : value.toLocalDateTime();
         }));
     }
 
@@ -225,11 +229,13 @@ public class DatabaseExtensionsPlugin extends Plugin {
      * Registers the mappings from Java types to database types.
      */
     private static void registerTypeMappings() {
-
         registerSQLiteProducers();
 
         registerMSAccessConsumers();
         registerMSAccessProducers();
+
+        registerMsSqlServerConsumers();
+        registerMsSqlServerProducers();
 
         registerMySQLConsumers();
         registerMySQLProducers();

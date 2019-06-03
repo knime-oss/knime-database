@@ -59,9 +59,9 @@ public interface DBCellValueProducer<T> {
      * Reads a value from the database.
      *
      * @param rs {@link ResultSet} to read from
-     * @param columnIndex the index of the column to read starting with 1
+     * @param parameters the parameters of the operation
      * @return the object which might be {@code null}
      * @throws Exception if an exception occurs
      */
-    T readObject(ResultSet rs, int columnIndex) throws Exception;
+    T readObject(ResultSet rs, DBParameters<?, ?> parameters) throws Exception;
 }

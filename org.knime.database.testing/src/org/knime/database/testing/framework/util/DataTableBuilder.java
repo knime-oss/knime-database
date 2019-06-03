@@ -45,6 +45,8 @@
 
 package org.knime.database.testing.framework.util;
 
+import static org.knime.core.data.RowKey.createRowKey;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -169,7 +171,7 @@ public class DataTableBuilder {
             }
             dataCells[i] = dataCell;
         }
-        m_dataRows.add(new DefaultRow(m_dataRows.size() + "", dataCells));
+        m_dataRows.add(new DefaultRow(createRowKey((long)m_dataRows.size()), dataCells));
     }
 
     /**

@@ -80,9 +80,11 @@ import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
+import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DBTestHelper;
+import org.mockito.Mock;
 
 /**
  *
@@ -91,6 +93,9 @@ import org.knime.database.testing.framework.util.DBTestHelper;
 @SuppressWarnings({"javadoc", "deprecation"})
 public class DBMappingTest extends AbstractDBTest {
 
+    @Mock
+    private DBSession m_session;
+
     @SuppressWarnings("unchecked")
     @Test
     @Ignore
@@ -98,26 +103,26 @@ public class DBMappingTest extends AbstractDBTest {
         //create consumer
 
         final DBCellValueConsumerFactory<String, DBDestination, DBSource> stringConsumer =
-            new DBCellValueConsumerFactory<>(String.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
-                ps.setString(colIdx, v);
+            new DBCellValueConsumerFactory<>(String.class, JDBCType.VARCHAR, (ps, parameters, v) -> {
+                ps.setString(parameters.getColumnIndex(), v);
             });
 
         final DBCellValueConsumerFactory<Object, DBDestination, DBSource> fallbackConsumer =
-            new DBCellValueConsumerFactory<>(Object.class, JDBCType.VARCHAR, (ps, colIdx, v) -> {
-                ps.setString(colIdx, v.toString());
+            new DBCellValueConsumerFactory<>(Object.class, JDBCType.VARCHAR, (ps, parameters, v) -> {
+                ps.setString(parameters.getColumnIndex(), v.toString());
             });
 
         final DBCellValueConsumerFactory<String, DBDestination, DBSource> clobConsumer =
-            new DBCellValueConsumerFactory<>(String.class, JDBCType.CLOB, (ps, colIdx, v) -> {
+            new DBCellValueConsumerFactory<>(String.class, JDBCType.CLOB, (ps, parameters, v) -> {
                 final Clob clob = ps.getConnection().createClob();
                 try (Writer clobWriter = clob.setCharacterStream(1)) {
                     clobWriter.write(v);
-                    ps.setClob(colIdx, clob);
+                    ps.setClob(parameters.getColumnIndex(), clob);
                 }
             });
         final DBCellValueConsumerFactory<Integer, DBDestination, DBSource> intConsumer =
-            new DBCellValueConsumerFactory<>(Integer.class, JDBCType.INTEGER, (ps, colIdx, v) -> {
-                ps.setInt(colIdx, v);
+            new DBCellValueConsumerFactory<>(Integer.class, JDBCType.INTEGER, (ps, parameters, v) -> {
+                ps.setInt(parameters.getColumnIndex(), v);
             });
 
         //register consumer
@@ -174,9 +179,9 @@ public class DBMappingTest extends AbstractDBTest {
                         mf.getFactory("java.lang.Integer->INTEGER").get())};
 
             @SuppressWarnings("rawtypes")
-            final DBParameter[] parameters = new DBParameter[2];
+            final DBParameters[] parameters = new DBParameters[2];
             for (int i = 0; i < parameters.length; ++i) {
-                parameters[i] = new DBParameter<>(i + 1);
+                parameters[i] = new DBParameters<>(i + 1, m_session);
             }
             try (DBDestination testSink = new DBDestination(ps)) {
                 for (final DataRow row : container.getTable()) {
@@ -194,28 +199,28 @@ public class DBMappingTest extends AbstractDBTest {
     public void testProducer() throws Exception {
         //create producer
         final DBCellValueProducerFactory<String, DBDestination, DBSource> stringProducer =
-            new DBCellValueProducerFactory<>(JDBCType.VARCHAR, String.class, (rs, columnIndex) -> {
-                return rs.getString(columnIndex);
+            new DBCellValueProducerFactory<>(JDBCType.VARCHAR, String.class, (rs, parameters) -> {
+                return rs.getString(parameters.getColumnIndex());
             });
         //        To use this we would need to overwrite the getIdentifier() otherwise the two would be the same
         //        final DBCellValueProducerFactory<String> fallbackProducer =
         //                new DBCellValueProducerFactory<>("VARCHAR", String.class,
-        //                        (rs, columnIndex) -> {
-        //                            return rs.getObject(columnIndex).toString();
+        //                        (rs, parameters) -> {
+        //                            return rs.getObject(parameters.getColumnIndex()).toString();
         //                        });
 
         final DBCellValueProducerFactory<Object, DBDestination, DBSource> fallbackProducer =
-            new DBCellValueProducerFactory<>(JDBCType.VARCHAR, Object.class, (rs, columnIndex) -> {
-                return rs.getObject(columnIndex);
+            new DBCellValueProducerFactory<>(JDBCType.VARCHAR, Object.class, (rs, parameters) -> {
+                return rs.getObject(parameters.getColumnIndex());
             });
         final DBCellValueProducerFactory<String, DBDestination, DBSource> clobProducer =
-            new DBCellValueProducerFactory<>(JDBCType.CLOB, String.class, (rs, columnIndex) -> {
-                final Clob clob = rs.getClob(columnIndex);
+            new DBCellValueProducerFactory<>(JDBCType.CLOB, String.class, (rs, parameters) -> {
+                final Clob clob = rs.getClob(parameters.getColumnIndex());
                 return clob.getSubString(1, (int)clob.length());
             });
         final DBCellValueProducerFactory<Integer, DBDestination, DBSource> intProducer =
-            new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, columnIndex) -> {
-                return rs.getInt(columnIndex);
+            new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, parameters) -> {
+                return rs.getInt(parameters.getColumnIndex());
             });
 
         //register producer
@@ -258,9 +263,9 @@ public class DBMappingTest extends AbstractDBTest {
             new ProductionPath(mf.getFactory("INTEGER->java.lang.Integer").get(), JavaToDataCellConverterRegistry
                 .getInstance().getConverterFactories(Integer.class, IntCell.TYPE).stream().findFirst().get())};
 
-        final DBParameter[] parameters = new DBParameter[2];
+        final DBParameters[] parameters = new DBParameters[2];
         for (int i = 0; i < parameters.length; ++i) {
-            parameters[i] = new DBParameter<>(i + 1);
+            parameters[i] = new DBParameters<>(i + 1, m_session);
         }
 
         final DataContainer container = new DataContainer(new DataTableSpec(new String[]{"String", "Integer"},

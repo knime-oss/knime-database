@@ -76,7 +76,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 import org.knime.database.util.closeable.AutoRollback;
@@ -166,7 +166,7 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     @Override
-    public DMLResult insert(final ExecutionMonitor exec, final DefaultDBTable table, final InsertParameters params)
+    public DMLResult insert(final ExecutionMonitor exec, final DBTable table, final InsertParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
         try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
@@ -183,7 +183,7 @@ public class DefaultDBWriter implements DBWriter {
 
             final SQLCommand insertStmt = session.getDialect().dataManipulation().createInsertStatement(table, columns);
             final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, insertStmt, session.getAttributeValues());
+                new ExecutionData(connection, exec, batchSize, failOnError, insertStmt, session);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -193,7 +193,7 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     @Override
-    public DMLResult update(final ExecutionMonitor exec, final DefaultDBTable table, final UpdateParameters params)
+    public DMLResult update(final ExecutionMonitor exec, final DBTable table, final UpdateParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
         try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
@@ -213,7 +213,7 @@ public class DefaultDBWriter implements DBWriter {
             final SQLCommand stmtUpdate =
                 session.getDialect().dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
             final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, session.getAttributeValues());
+                new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, session);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -223,7 +223,7 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     @Override
-    public DMLResult merge(final ExecutionMonitor exec, final DefaultDBTable table, final MergeParameters params)
+    public DMLResult merge(final ExecutionMonitor exec, final DBTable table, final MergeParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
         try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
@@ -247,7 +247,7 @@ public class DefaultDBWriter implements DBWriter {
             final boolean multiStepMerge = mergeQueries.length > 1;
 
             final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError,
-                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null, session.getAttributeValues());
+                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null, session);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -258,7 +258,7 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     @Override
-    public DMLResult delete(final ExecutionMonitor exec, final DefaultDBTable table, final DeleteParameters params)
+    public DMLResult delete(final ExecutionMonitor exec, final DBTable table, final DeleteParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
         try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
@@ -276,7 +276,7 @@ public class DefaultDBWriter implements DBWriter {
             final SQLCommand deleteStmt =
                 session.getDialect().dataManipulation().createDeleteStatement(table, whereColumns);
             final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt, session.getAttributeValues());
+                new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt, session);
 
             final DMLResult dmlResult =
                 m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
@@ -299,8 +299,8 @@ public class DefaultDBWriter implements DBWriter {
     }
 
     @Override
-    public void insertAsSelect(final ExecutionMonitor executionMonitor, final DefaultDBTable table,
-        final DBDataObject source) throws CanceledExecutionException, SQLException {
+    public void insertAsSelect(final ExecutionMonitor executionMonitor, final DBTable table, final DBDataObject source)
+        throws CanceledExecutionException, SQLException {
         final String[] columnNames =
             Arrays.stream(source.getDBTableSpec().getColumns()).map(c -> c.getName()).toArray(String[]::new);
         final DBSession session = m_sessionReference.get();

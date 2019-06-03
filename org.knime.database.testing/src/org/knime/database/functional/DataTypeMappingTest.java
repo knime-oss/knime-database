@@ -728,7 +728,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                 ZonedDateTime.of(isMSSQLServer ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1),
                     LocalTime.of(23, 59, 59), minZoneOffset);
 
-            final int maxNanoSeconds = isSQLite ? 999_000_000 : 999_999_999;
+            final int maxNanoSeconds = isSQLite ? 999_000_000 : isMSSQLServer ? 999_999_900 : 999_999_999;
             final ZoneOffset maxZoneOffset = isH2 ? ZoneOffset.ofHoursMinutes(11, 59) : ZoneOffset.MAX; // +18 hours offset
             final ZonedDateTime maxZonedDateTime =
                 ZonedDateTime.of(LocalDate.of(9999, 12, 31), LocalTime.of(23, 59, 59, maxNanoSeconds), maxZoneOffset);
@@ -745,9 +745,9 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             // when update
 
             // !!! IMPORTANT !!!
-            // H2 and SQLite databases do not store time zone prefixes.
+            // The H2, SQLite, and SQL Server databases do not store time zone prefixes.
             // Other databases are using VARCHAR to store ZonedDateTime values instead of native one.
-            final String timeZonePrefix = isH2 || isSQLite ? "" : "GMT";
+            final String timeZonePrefix = isH2 || isSQLite || isMSSQLServer ? "" : "GMT";
             final ZonedDateTime updatedZonedDateTime =
                 ZonedDateTime.of(2015, 03, 15, 06, 35, 25, 0, ZoneId.ofOffset(timeZonePrefix, ZoneOffset.ofHours(1)));
 
@@ -1028,12 +1028,12 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             return new ArrayList<>(values.values());
         };
 
-        final Map<String, SQLType> columnTypeMap = getValidator().getColumnTypeMappingFor(dialect, query.toString());
+        final Map<String, SQLType> columnTypeMap = getValidator().getColumnTypeMappingFor(session, query.toString());
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
-        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, readerFunction,
-            query, getExternalToKnimeMapping(session, columnTypeMap));
+        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, readerFunction, query,
+            getExternalToKnimeMapping(session, columnTypeMap));
     }
 
     private void insertTestData(final DBSession session, final String typeUnderTest, final int expectedRowNumbers)
@@ -1154,6 +1154,9 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     private static final JavaToDataCellConverterFactory<String> STRING_TO_PERIOD_CELL =
         findConverter(String.class, PeriodCellFactory.TYPE);
 
+    private static final JavaToDataCellConverterFactory<ZonedDateTime> ZONED_DATE_TIME_TO_ZONED_DATE_TIME_CELL =
+        findConverter(ZonedDateTime.class, ZonedDateTimeCellFactory.TYPE);
+
     private static <T> JavaToDataCellConverterFactory<T> findConverter(final Class<T> sourceType,
         final DataType destType) {
 
@@ -1190,7 +1193,8 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                 addRule(typeMapping, DATE, columnTypeMap.get(DATE), STRING_TO_DATE_CELL);
                 addRule(typeMapping, TIME, columnTypeMap.get(TIME), STRING_TO_TIME_CELL);
             }
-            addRule(typeMapping, ZONED_DATE_TIME, columnTypeMap.get(ZONED_DATE_TIME), STRING_TO_ZONED_DATE_TIME_CELL);
+            addRule(typeMapping, ZONED_DATE_TIME, columnTypeMap.get(ZONED_DATE_TIME),
+                ZONED_DATE_TIME_TO_ZONED_DATE_TIME_CELL);
 
         } else if (Oracle.DB_TYPE.equals(type)) {
             addRule(typeMapping, BOOLEAN, columnTypeMap.get(BOOLEAN), BOOLEAN_TO_BOOLEAN_CELL);

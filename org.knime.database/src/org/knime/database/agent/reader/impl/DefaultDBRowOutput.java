@@ -60,7 +60,7 @@ import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
 import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.model.DBColumn;
 
@@ -85,7 +85,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private final DBSource m_dbSource;
 
-    private DBParameter<DBDestination, DBSource>[] m_parameters;
+    private DBParameters<DBDestination, DBSource>[] m_parameters;
 
     private boolean m_resultSetClosed;
 
@@ -98,11 +98,11 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param dbTableSpec the array of {@linkplain DBColumn database columns}
      * @param resultSet the {@link ResultSet} to iterate throw
      * @param paths the array of {@link ProductionPath}s
-     * @param parameter {@link DBParameter} that need to be in sync with the {@link ProductionPath}s
+     * @param parameter {@link DBParameters} that need to be in sync with the {@link ProductionPath}s
      */
     public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
         final DBColumn[] dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
-        final DBParameter<DBDestination, DBSource>[] parameter) {
+        final DBParameters<DBDestination, DBSource>[] parameter) {
         this(fileStoreFactory, dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
     }
 
@@ -114,12 +114,12 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param dbTableSpec the array of {@linkplain DBColumn database columns}
      * @param resultSet the {@link ResultSet} to iterate throw
      * @param paths the array of {@link ProductionPath}s
-     * @param parameters {@link DBParameter}s that need to be in sync with the {@link ProductionPath}s
+     * @param parameters {@link DBParameters}s that need to be in sync with the {@link ProductionPath}s
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
     public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
         final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final ProductionPath[] paths, final DBParameter<DBDestination,
+        final ResultSet resultSet, final ProductionPath[] paths, final DBParameters<DBDestination,
         DBSource>[] parameters, final long rowIndex) {
         m_fileStoreFactory = fileStoreFactory;
         m_knimeTableSpec = dataTableSpec;

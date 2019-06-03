@@ -46,6 +46,7 @@
 package org.knime.database.agent.writer;
 
 import static org.knime.database.TestResources.DB_WRITER_EXECUTOR_CSV_PATH;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -62,7 +63,6 @@ import org.junit.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.SQLCommand;
@@ -72,8 +72,10 @@ import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
 import org.knime.database.agent.writer.impl.ExecutionData;
 import org.knime.database.agent.writer.impl.FillProperties;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.h2.H2;
+import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
@@ -102,11 +104,10 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
     private FillProperties m_fillProperties;
 
-    private AttributeValueRepository m_attributeValues;
-
-    private ExecutionMonitor m_executionMonitor;
-
     private Connection m_connection;
+
+    @Mock
+    private DBSession m_session;
 
     private void initCommonParameters(final DataTableFromCSV dataTableFromCSV) throws InterruptedException {
         final List<DataRow> dataRowList = dataTableFromCSV.getDataRows();
@@ -115,9 +116,10 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         Mockito.when(m_rowInput.getDataTableSpec()).thenReturn(dataTableSpec);
         Mockito.when(m_rowInput.poll()).thenAnswer(AdditionalAnswers.returnsElementsOf(dataRowList));
 
-        m_attributeValues =
-            AttributeValueRepository.builder().withAttributeCollection(DefaultDBWriter.ATTRIBUTES).build();
-        m_executionMonitor = new ExecutionMonitor();
+        Mockito.when(m_session.getAttributeValues())
+            .thenReturn(AttributeValueRepository.builder()
+                .withAttributeCollections(DBConnectionManagerAttributes.getAttributes(), DefaultDBWriter.ATTRIBUTES)
+                .build());
     }
 
     @Test
@@ -133,8 +135,8 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DataTableFromCSV dataTableFromCSV =
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, false,
-            new SQLCommand("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_attributeValues);
+        m_executionData = new ExecutionData(m_connection, EXECUTION_MONITOR, 1, false,
+            new SQLCommand("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_session);
 
         m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
@@ -163,8 +165,8 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DataTableFromCSV dataTableFromCSV =
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
-            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
+        m_executionData = new ExecutionData(m_connection, EXECUTION_MONITOR, 1, true,
+            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
 
         m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
@@ -198,8 +200,8 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DataTableFromCSV dataTableFromCSV =
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, m_executionMonitor, 1, true,
-            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_attributeValues);
+        m_executionData = new ExecutionData(m_connection, EXECUTION_MONITOR, 1, true,
+            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
 
         m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 

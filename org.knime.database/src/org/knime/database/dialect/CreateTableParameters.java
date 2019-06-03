@@ -70,6 +70,16 @@ public final class CreateTableParameters {
     /**
      * Provide a new Builder object.
      *
+     * @param table the optionally qualified table name.
+     * @return a new {@link Builder} instance.
+     */
+    public static Builder builder(final DBTable table) {
+        return new Builder(table);
+    }
+
+    /**
+     * Provide a new Builder object.
+     *
      * @param table table name to create
      * @param columns columns of the table
      * @param uniqueConstraints the unique constraints of the table.
@@ -77,7 +87,7 @@ public final class CreateTableParameters {
      */
     public static Builder builder(final DBTable table, final DBColumn[] columns,
         final DBUniqueConstraint[] uniqueConstraints) {
-        return new Builder(table, columns, uniqueConstraints);
+        return new Builder(table).withColumns(columns).withUniqueConstraints(uniqueConstraints);
     }
 
     private CreateTableParameters(final DBTable table, final DBColumn[] columns,
@@ -156,32 +166,55 @@ public final class CreateTableParameters {
      */
     public static final class Builder {
 
-        private final DBTable m_table;
+        private static final DBColumn[] NO_COLUMNS = {};
 
-        private final DBColumn[] m_columns;
-
-        private final DBUniqueConstraint[] m_uniqueConstraints;
-
-        private boolean m_temporary;
-
-        private boolean m_ifNotExists;
+        private static final DBUniqueConstraint[] NO_CONSTRAINTS = {};
 
         private String m_additionalSQLStatement;
 
-        private Builder(final DBTable table, final DBColumn[] columns, final DBUniqueConstraint[] uniqueConstraints) {
+        private DBColumn[] m_columns = NO_COLUMNS;
+
+        private boolean m_ifNotExists;
+
+        private final DBTable m_table;
+
+        private boolean m_temporary;
+
+        private DBUniqueConstraint[] m_uniqueConstraints = NO_CONSTRAINTS;
+
+        private Builder(final DBTable table) {
             m_table = table;
-            m_columns = columns;
-            m_uniqueConstraints = uniqueConstraints;
         }
 
         /**
-         * Adds temporary option to the {@link Builder}.
+         * Creates a new {@link CreateTableParameters} object.
          *
-         * @param temporary {@code boolean} indicator to create a temporary table.
+         * @return immutable instance of {link@ CreateTableParameters}
+         */
+        public CreateTableParameters build() {
+            return new CreateTableParameters(m_table, m_columns, m_uniqueConstraints, m_temporary, m_ifNotExists,
+                m_additionalSQLStatement);
+        }
+
+        /**
+         * Adds additional SQL statement option to the {@link Builder}.
+         *
+         * @param sqlStatement additional SQL statement appended to the create table statement
          * @return this
          */
-        public Builder withTemporary(final boolean temporary) {
-            m_temporary = temporary;
+        public Builder withAdditionalSQLStatement(final String sqlStatement) {
+            m_additionalSQLStatement = sqlStatement;
+            return this;
+        }
+
+        /**
+         * Sets all the columns of the table.
+         *
+         * @param columns the columns of the table to be built.
+         * @return this builder.
+         */
+        public Builder withColumns(final DBColumn... columns) {
+            m_columns = columns;
             return this;
         }
 
@@ -197,24 +230,25 @@ public final class CreateTableParameters {
         }
 
         /**
-         * Adds additional SQL statement option to the {@link Builder}.
+         * Adds temporary option to the {@link Builder}.
          *
-         * @param sqlStatement additional SQL statement appended to the create table statement
+         * @param temporary {@code boolean} indicator to create a temporary table.
          * @return this
          */
-        public Builder withAdditionalSQLStatement(final String sqlStatement) {
-            m_additionalSQLStatement = sqlStatement;
+        public Builder withTemporary(final boolean temporary) {
+            m_temporary = temporary;
             return this;
         }
 
         /**
-         * Creates a new {@link CreateTableParameters} object.
+         * Sets all the unique constraints of the table.
          *
-         * @return immutable instance of {link@ CreateTableParameters}
+         * @param uniqueConstraints the unique constraints of the table to be built.
+         * @return this builder.
          */
-        public CreateTableParameters build() {
-            return new CreateTableParameters(m_table, m_columns, m_uniqueConstraints, m_temporary, m_ifNotExists,
-                m_additionalSQLStatement);
+        public Builder withUniqueConstraints(final DBUniqueConstraint... uniqueConstraints) {
+            m_uniqueConstraints = uniqueConstraints;
+            return this;
         }
 
     }

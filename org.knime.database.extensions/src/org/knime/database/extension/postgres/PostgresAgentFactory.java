@@ -47,9 +47,8 @@ package org.knime.database.extension.postgres;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
-import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.loader.DBLoader;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.writer.DBWriter;
@@ -57,6 +56,7 @@ import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.extension.postgres.agent.PostgreSQLDBLoader;
+import org.knime.database.extension.postgres.agent.PostgreSQLDBMetadataReader;
 import org.knime.database.extension.postgres.agent.PostgresDBSampling;
 
 /**
@@ -83,12 +83,12 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
      * Constructs a {@link PostgresAgentFactory}.
      */
     public PostgresAgentFactory() {
+        putCreator(DBLoader.class, parameters -> new PostgreSQLDBLoader(parameters.getSessionReference()));
+        putCreator(DBMetadataReader.class,
+            parameters -> new PostgreSQLDBMetadataReader(parameters.getSessionReference()));
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new PostgresDBSampling(parameters.getSessionReference()));
         putAttributes(DBWriter.class, WRITER_ATTRIBUTES);
         putCreator(DBWriter.class, parameters -> new DefaultDBWriter(parameters.getSessionReference()));
-        putCreator(DBStructureManipulator.class,
-            parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
-        putCreator(DBLoader.class, parameters -> new PostgreSQLDBLoader(parameters.getSessionReference()));
     }
 }

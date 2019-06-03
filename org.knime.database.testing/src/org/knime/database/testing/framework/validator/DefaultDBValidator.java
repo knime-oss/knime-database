@@ -47,6 +47,8 @@ package org.knime.database.testing.framework.validator;
 
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
+import static java.util.Objects.requireNonNull;
+import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -64,17 +66,17 @@ import java.util.Calendar;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.TimeZone;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.agent.metadata.DBMetaDataHelper;
-import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.extension.h2.H2DriverLocator;
 import org.knime.database.model.DBColumn;
+import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.Database;
 
@@ -312,7 +314,7 @@ public class DefaultDBValidator implements DBValidator {
 
     @Override
     public <R> R executeQuery(final String query, final ResultSetFunction<R> function) throws SQLException {
-        Objects.requireNonNull(query, "query");
+        requireNonNull(query, "query");
         LOGGER.info("Validation query: " + query);
         try (Statement statement = getConnection().createStatement(); ResultSet rs = statement.executeQuery(query)) {
             return function.apply(rs);
@@ -320,13 +322,18 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     @Override
-    public Map<String, SQLType> getColumnTypeMappingFor(final DBSQLDialect dialect, final String query)
-            throws SQLException {
-        Objects.requireNonNull(query, "query");
-
+    public Map<String, SQLType> getColumnTypeMappingFor(final DBSession session, final String query)
+        throws SQLException {
+        requireNonNull(session, "session");
+        requireNonNull(query, "query");
+        final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
         return executeQuery(forMetadataOnly(query), rs -> {
-            final DBColumn[] columns = DBMetaDataHelper.createDBTableSpec(dialect, rs.getMetaData());
-
+            final DBColumn[] columns;
+            try {
+                columns = metadataReader.getDBTableSpec(EXECUTION_MONITOR, rs.getMetaData()).getColumns();
+            } catch (final CanceledExecutionException exception) {
+                throw new SQLException(exception);
+            }
             return Stream.of(columns)
                 .collect(Collectors.toMap(column -> column.getName().toLowerCase(), DBColumn::getColumnType));
         });

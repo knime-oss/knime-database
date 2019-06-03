@@ -48,6 +48,7 @@ package org.knime.database.node.component.attribute;
 import static org.knime.database.attribute.Attributes.getCaseInsensitivelyMatchingEntryKeys;
 
 import java.io.Serializable;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -131,7 +132,8 @@ public final class Attributes {
             new TypeCodecDefinition<>(Integer.class, ConfigWO::addInt, ConfigRO::getInt),
             new TypeCodecDefinition<>(Properties.class, Attributes::addProperties, Attributes::getProperties),
             new TypeCodecDefinition<>(DerivableProperties.class, Attributes::addDerivableProperties,
-                Attributes::getDerivableProperties));
+                Attributes::getDerivableProperties),
+            new TypeCodecDefinition<>(ZoneId.class, Attributes::addTimeZoneId, Attributes::getTimeZoneId));
 
     /**
      * Extracts the non-default values of the argument {@linkplain Attribute attributes} into a map.
@@ -307,10 +309,14 @@ public final class Attributes {
         return properties;
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"}) // The Properties argument is know to be Map<String, String>.
+    @SuppressWarnings({"rawtypes", "unchecked"}) // The Properties argument is known to be Map<String, String>.
     private static void addProperties(final ConfigWO config, final String key, final Properties value) {
         final ConfigWO propertiesConfig = config.addConfig(key);
         ((Map<String, String>)(Map)value).forEach(propertiesConfig::addString);
+    }
+
+    private static void addTimeZoneId(final ConfigWO config, final String key, final ZoneId value) {
+        config.addString(key, value.getId());
     }
 
     private static Map<String, Attribute<?>> gatherAttributes(final DBType dbType, final DBDriverWrapper driverWrapper,
@@ -359,6 +365,10 @@ public final class Attributes {
             properties.setProperty(propertyKey, propertiesConfig.getString(propertyKey));
         }
         return properties;
+    }
+
+    private static ZoneId getTimeZoneId(final ConfigRO config, final String key) throws InvalidSettingsException {
+        return ZoneId.of(config.getString(key));
     }
 
     private static <T extends Serializable> void injectEditableValue(final Attribute<T> attribute,

@@ -56,6 +56,6 @@ import org.knime.core.data.convert.map.CellValueProducer;
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public interface DBProducer<T, D extends DBDestination, S extends DBSource>
-    extends CellValueProducer<S, T, DBParameter<D, S>> {
+    extends CellValueProducer<S, T, DBParameters<D, S>> {
 
 }

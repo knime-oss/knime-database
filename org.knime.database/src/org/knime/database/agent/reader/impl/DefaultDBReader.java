@@ -87,15 +87,15 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
+import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBColumn;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
@@ -184,8 +184,8 @@ public class DefaultDBReader implements DBReader {
         final long startRowIndex) throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
 
-        final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
-            DBParameter.createDefault(productionPaths.length);
+        final DBParameters<DBDestination, DBSource>[] dataTypeMappingParameters =
+            DBParameters.createDefault(productionPaths.length, m_sessionReference.get());
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
         return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbTableSpec.getColumns(), rs, productionPaths,
@@ -211,13 +211,14 @@ public class DefaultDBReader implements DBReader {
         exec.checkCanceled();
 
         final ResultSetMetaData resultSetMetaData = rs.getMetaData();
+        final DBSession session = m_sessionReference.get();
         final DBColumn[] dbColSpec =
-            DBMetaDataHelper.createDBTableSpec(m_sessionReference.get().getDialect(), resultSetMetaData);
+            session.getAgent(DBMetadataReader.class).getDBTableSpec(exec, resultSetMetaData).getColumns();
         final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
         final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
         final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
-        final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
-            DBParameter.createDefault(productionPaths.length);
+        final DBParameters<DBDestination, DBSource>[] dataTypeMappingParameters =
+            DBParameters.createDefault(productionPaths.length, session);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
         return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbColSpec, rs, productionPaths,
@@ -230,8 +231,8 @@ public class DefaultDBReader implements DBReader {
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final DBSession session = m_sessionReference.get();
-        final DBSQLDialect dialect = session.getDialect();
-        final SQLQuery metadataQuery = dialect.dataManipulation().forMetadataOnly(query);
+        final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+        final SQLQuery metadataQuery = session.getDialect().dataManipulation().forMetadataOnly(query);
         try (Connection connection = session.getConnectionProvider().getConnection(exec);
                 PreparedStatement statement = connection.prepareStatement(metadataQuery.getQuery())) {
             final DataRowMappingConfiguration inputDataRowMappingConfiguration =
@@ -244,7 +245,7 @@ public class DefaultDBReader implements DBReader {
             }
             try (ResultSet rs = statement.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
-                final DBColumn[] dbColumns = DBMetaDataHelper.createDBTableSpec(dialect, metaData);
+                final DBColumn[] dbColumns = metadataReader.getDBTableSpec(exec, metaData).getColumns();
                 final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColumns);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
                 final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
@@ -301,15 +302,16 @@ public class DefaultDBReader implements DBReader {
         final int[] inputCellIndices = inputDataRowMappingConfiguration.getCellIndices();
         final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
         final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
-        final DBParameter<DBDestination, DBSource>[] inputDataTypeMappingParameters =
-            DBParameter.createDefault(consumptionPaths.length);
+        final DBSession session = m_sessionReference.get();
+        final DBParameters<DBDestination, DBSource>[] inputDataTypeMappingParameters =
+            DBParameters.createDefault(consumptionPaths.length, session);
         // Production (output) paths
         final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
-        final DBParameter<DBDestination, DBSource>[] outputDataTypeMappingParameters =
-            DBParameter.createDefault(productionPaths.length);
+        final DBParameters<DBDestination, DBSource>[] outputDataTypeMappingParameters =
+            DBParameters.createDefault(productionPaths.length, session);
         // The Connection must not be in autocommit mode.
         // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(exec);
+        try (Connection connection = session.getConnectionProvider().getConnection(exec);
                 AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {

@@ -141,6 +141,15 @@ public final class DBSessionTestHelper {
 
     private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
 
+    /**
+     * Creates an initial {@linkplain Map mapping} of {@linkplain Attribute attribute} values to be used in tests.
+     *
+     * @return a {@link Map} object.
+     */
+    public static Map<String, Serializable> createAttributeValues() {
+        return new HashMap<>(SESSION_ATTRIBUTES);
+    }
+
     private DBSessionTestHelper() {
         throw new UnsupportedOperationException();
     }
@@ -166,6 +175,7 @@ public final class DBSessionTestHelper {
      * @param monitor the {@link ExecutionMonitor} object
      * @return the {@link CloseableDBSession} object
      * @throws Exception if cannot create a database session object
+     * @see #createAttributeValues()
      */
     public static CloseableDBSession createDBSession(final Database<?> database,
         final Map<String, ? extends Serializable> attributeValues, final ExecutionMonitor monitor) throws Exception {

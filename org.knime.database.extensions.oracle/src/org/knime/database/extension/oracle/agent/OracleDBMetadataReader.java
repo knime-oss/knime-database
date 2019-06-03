@@ -45,10 +45,13 @@
 
 package org.knime.database.extension.oracle.agent;
 
+import static java.sql.JDBCType.TIMESTAMP_WITH_TIMEZONE;
+
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -99,6 +102,15 @@ public class OracleDBMetadataReader extends DefaultDBMetadataReader {
             }
             return schemas;
         }
+    }
+
+    @Override
+    protected SQLType getSqlType(final ExecutionMonitor exec, final int columnType, final String columnTypeName)
+        throws CanceledExecutionException, SQLException {
+        if ("TIMESTAMP WITH TIME ZONE".equals(columnTypeName)) {
+            return TIMESTAMP_WITH_TIMEZONE;
+        }
+        return super.getSqlType(exec, columnType, columnTypeName);
     }
 
 }

@@ -45,6 +45,7 @@
 
 package org.knime.database.connection.impl;
 
+import java.time.ZoneId;
 import java.util.Objects;
 
 import org.knime.database.attribute.Attribute;
@@ -143,6 +144,14 @@ public abstract class DBConnectionManagerAttributes extends AbstractConnectionPr
     public static final Attribute<Boolean> ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL;
 
     /**
+     * Attribute that contains the time-zone of the connection.
+     * <p>
+     * This attribute is not currently used, see AP-11856 for details about the current date and time handling approach.
+     * </p>
+     */
+    public static final Attribute<ZoneId> ATTRIBUTE_TIME_ZONE;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
@@ -181,6 +190,8 @@ public abstract class DBConnectionManagerAttributes extends AbstractConnectionPr
             "The query to be executed for validating that a connection is ready for use."
                 + "<br>If no query is specified KNIME calls the Connection.isValid() method to validate the connection."
                 + "<br>Only errors are checked, no result is required.");
+        ATTRIBUTE_TIME_ZONE = builder.add(Accessibility.HIDDEN, "knime.db.connection.time_zone", ZoneId.of("UTC"),
+            "Time-zone", "Currently not used.");
 
         // Metadata
         ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED =

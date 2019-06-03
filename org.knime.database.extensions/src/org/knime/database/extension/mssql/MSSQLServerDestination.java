@@ -42,62 +42,26 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
+package org.knime.database.extension.mssql;
 
-package org.knime.database.datatype.mapping;
+import java.sql.PreparedStatement;
 
-import org.knime.core.data.convert.map.Destination;
-import org.knime.core.data.convert.map.Source;
+import org.knime.database.datatype.mapping.DBDestination;
 
 /**
- * The parameters passed to database consumers and producers of KNIME cell values.
- * @param <D> DBDestination implementation
- * @param <S> DBSource implementation
+ * MS SQL Server database destination to write cell values to.
  *
- * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @author Noemi Balassa
  */
-public class DBParameter<D extends DBDestination, S extends DBSource> implements Destination.ConsumerParameters<D>,
-    Source.ProducerParameters<S> {
-
-    private final int m_columnIndex;
+public class MSSQLServerDestination extends DBDestination {
 
     /**
-     * Constructs a {@link DBParameter}.
+     * Constructs an {@link MSSQLServerDestination}.
      *
-     * @param columnIndex the index of the column to read from or write to
+     * @param ps the {@link PreparedStatement} for writing to the database.
      */
-    public DBParameter(final int columnIndex) {
-        if (columnIndex <= 0) {
-            throw new IllegalArgumentException("Column index must be greater then zero");
-        }
-        m_columnIndex = columnIndex;
+    public MSSQLServerDestination(final PreparedStatement ps) {
+        super(ps);
     }
 
-    /**
-     * Gets the index of the column to read from or write to.
-     *
-     * @return the columnIndex
-     */
-    public int getColumnIndex() {
-        return m_columnIndex;
-    }
-
-    /**
-     * Creates an array of {@link DBParameter} objects with column indices starting from 1.
-     *
-     * @param parameterCount the number of parameters to create
-     * @return array with default parameters from 1 to {@code parameterCount}
-     */
-    public static DBParameter<DBDestination, DBSource>[] createDefault(final int parameterCount) {
-        @SuppressWarnings("unchecked")
-        final DBParameter<DBDestination, DBSource>[] dbParameter = new DBParameter[parameterCount];
-        for (int i = 1; i <= parameterCount; i++) {
-            dbParameter[i - 1] = new DBParameter<>(i);
-        }
-        return dbParameter;
-    }
-
-    @Override
-    public String toString() {
-        return "DBParameter(" + m_columnIndex + ")";
-    }
 }

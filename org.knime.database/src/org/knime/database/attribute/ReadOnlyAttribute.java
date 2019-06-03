@@ -53,6 +53,9 @@ import java.util.regex.Pattern;
 
 /**
  * Immutable generic attribute that contains a default value.
+ * <p>
+ * Concrete sub-classes are required to have a constructor declared by {@link SubClassConstructor}.
+ * </p>
  *
  * @author Noemi Balassa
  * @param <T> the type of the attribute's (default) value.
@@ -60,6 +63,38 @@ import java.util.regex.Pattern;
  */
 public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOnlyAttribute<T, S>>
     implements Attribute<T> {
+    /**
+     * Represents a concrete {@link ReadOnlyAttribute} constructor function.
+     *
+     * @param <T> the type of the to-be-constructed attribute's (default) value.
+     * @author Noemi Balassa
+     */
+    @FunctionalInterface
+    public interface SubClassConstructor<T extends Serializable> {
+        /**
+         * Constructs a {@link ReadOnlyAttribute} object.
+         *
+         * @param group the {@link AttributeGroup} to which the constructed {@link ReadOnlyAttribute} is to belong.
+         * @param id the unique ID of the {@link ReadOnlyAttribute}.
+         * @param defaultValue the default value of the {@link ReadOnlyAttribute}.
+         * @param label the label of the {@link ReadOnlyAttribute}. If {@code null} then {@code id} will take its place.
+         * @param description the description of the {@link ReadOnlyAttribute}. (Optional, may be null.)
+         * @param validationPredicate the {@link Predicate} to be incorporated into value validation.
+         * @return a {@link ReadOnlyAttribute} object.
+         * @throws IllegalArgumentException if
+         *             <ul>
+         *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
+         *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
+         *             character, or</li>
+         *             <li>{@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+         *             </ul>
+         * @throws NullPointerException if {@code group}, {@code id}, {@code defaultValue}, or
+         *             {@code validationPredicate} is {@code null}.
+         */
+        ReadOnlyAttribute<T, ?> construct(AttributeGroup group, String id, T defaultValue, String label,
+            String description, Predicate<T> validationPredicate);
+    }
+
     private static final long serialVersionUID = 8829920403330281736L;
 
     private static final Pattern PATTERN_ID = Pattern.compile("[a-z\\._]+");
@@ -101,8 +136,8 @@ public abstract class ReadOnlyAttribute<T extends Serializable, S extends ReadOn
      *             <ul>
      *             <li>{@code id} does not match the {@code [a-z\._]+} regular expression pattern,</li>
      *             <li>{@code label} or {@code description} is neither {@code null} nor contains any non-whitespace
-     *             character,</li>
-     *             <li>or {@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
+     *             character, or</li>
+     *             <li>{@code defaultValue} does not fulfill the requirements of {@code validationPredicate}.</li>
      *             </ul>
      * @throws NullPointerException if {@code group}, {@code id}, {@code valueType}, {@code defaultValue}, or
      *             {@code validationPredicate} is {@code null}.

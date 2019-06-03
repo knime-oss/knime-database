@@ -59,9 +59,9 @@ public interface DBCellValueConsumer<T> {
      * Writes a non-null value to a database.
      *
      * @param ps {@link PreparedStatement} to write to db
-     * @param columnIndex the column index to write to
+     * @param parameters the parameters of the operation
      * @param value the none {@code null} value to write
      * @throws Exception if an exception occurs
      */
-    void writeNonNullValue(PreparedStatement ps, int columnIndex, T value) throws Exception;
+    void writeNonNullValue(PreparedStatement ps, DBParameters<?, ?> parameters, T value) throws Exception;
 }

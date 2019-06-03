@@ -68,7 +68,7 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.impl.dml.DefaultDMLResult;
 import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBParameter;
+import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.util.DataRows;
 import org.knime.database.util.closeable.AutoSetAutoCommit;
@@ -161,18 +161,18 @@ public class DefaultDatabaseWriterExecutor {
                         setProgress(rowCount, exec, count);
 
                         exec.checkCanceled();
-                        fillValuesToDBDestinationWithMapping(ps, row, fillProperties);
+                        fillValuesToDBDestinationWithMapping(ps, row, executionData, fillProperties);
                         int result = ps.getPreparedStatment().executeUpdate();
 
                         count++;
 
                         if (executionData.isMultiStepMerge() && result == 0 && psMergeInsert != null) {
-                            fillValuesToDBDestinationWithMapping(psMergeInsert, row, fillProperties);
+                            fillValuesToDBDestinationWithMapping(psMergeInsert, row, executionData, fillProperties);
                             result = psMergeInsert.getPreparedStatment().executeUpdate();
                         }
 
                         dmlStatusSender.sendStatusToListeners(row, result);
-                        if (executionData.getAttributeValues()
+                        if (executionData.getSession().getAttributeValues()
                             .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
                             commitIfNotFailOnError(executionData);
                         }
@@ -245,7 +245,7 @@ public class DefaultDatabaseWriterExecutor {
                 while ((row = rowInput.poll()) != null) {
                     try {
                         exec.checkCanceled();
-                        fillValuesToDBDestinationWithMapping(ps, row, fillProperties);
+                        fillValuesToDBDestinationWithMapping(ps, row, executionData, fillProperties);
                         cachedDataRows.add(row);
                         ps.getPreparedStatment().addBatch();
                         count++;
@@ -254,11 +254,11 @@ public class DefaultDatabaseWriterExecutor {
                             try {
 
                                 setBatchProgress(exec, rowCount, batchCount, currentBatch);
-                                executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows,
-                                    dmlStatusSender);
+                                executeBatchAndSendStatuses(batchStatements, executionData, fillProperties,
+                                    cachedDataRows, dmlStatusSender);
                                 currentBatch++;
 
-                                if (executionData.getAttributeValues()
+                                if (executionData.getSession().getAttributeValues()
                                     .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
                                     commitIfNotFailOnError(executionData);
                                 }
@@ -319,13 +319,14 @@ public class DefaultDatabaseWriterExecutor {
      * Executes database data manipulation statement in batch mode and send statuses.
      *
      * @param batchStatements the properties of execution
+     * @param executionData the properties of execution
      * @param fillProperties the properties of prepared statement filling
      * @param cachedDataRows the rows to execute in batch mode
      * @param dmlStatusSender the status and warning sender
      * @throws Exception if an error occurs
      */
     @SuppressWarnings("resource")
-    protected void executeBatchAndSendStatuses(final BatchStatements batchStatements,
+    protected void executeBatchAndSendStatuses(final BatchStatements batchStatements, final ExecutionData executionData,
         final FillProperties fillProperties, final List<DataRow> cachedDataRows,
         final DefaultDMLStatusSender dmlStatusSender) throws Exception {
 
@@ -336,7 +337,8 @@ public class DefaultDatabaseWriterExecutor {
 
             if (batchStatements.isMultiStepMerge()) {
                 final DBDestination destInsert = batchStatements.getInsertForMergePreparedStatement();
-                results = executeInsertForNonUpdatedRows(destInsert, fillProperties, cachedDataRows, results);
+                results =
+                    executeInsertForNonUpdatedRows(destInsert, executionData, fillProperties, cachedDataRows, results);
             }
 
             dmlStatusSender.sendStatusesToListeners(cachedDataRows, results, null);
@@ -354,14 +356,15 @@ public class DefaultDatabaseWriterExecutor {
      * Inserts rows that hadn't been updated while batch execution in merge mode.
      *
      * @param dest the {@link PreparedStatement} for merge insert
+     * @param executionData the properties of execution
      * @param fillProperties the properties of prepared statement filling
      * @param cachedDataRows the rows that was executed in batch mode
      * @param results the result array before database execution
      * @return the result array after database execution
      * @throws Exception if an error occurs
      */
-    protected int[] executeInsertForNonUpdatedRows(final DBDestination dest, final FillProperties fillProperties,
-        final List<DataRow> cachedDataRows, final int[] results) throws Exception {
+    protected int[] executeInsertForNonUpdatedRows(final DBDestination dest, final ExecutionData executionData,
+        final FillProperties fillProperties, final List<DataRow> cachedDataRows, final int[] results) throws Exception {
 
         final Set<DataCellGroup> alreadyInsertedRowsInThisBatch = new HashSet<>();
         for (int i = 0; i < results.length; i++) {
@@ -369,7 +372,7 @@ public class DefaultDatabaseWriterExecutor {
                 final DataCellGroup currentRowDataCellGroup =
                     getDataCellGroupFromWhereAndSetColumns(fillProperties, cachedDataRows, i);
                 if (alreadyInsertedRowsInThisBatch.add(currentRowDataCellGroup)) {
-                    fillValuesToDBDestinationWithMapping(dest, cachedDataRows.get(i), fillProperties);
+                    fillValuesToDBDestinationWithMapping(dest, cachedDataRows.get(i), executionData, fillProperties);
                     results[i] = dest.getPreparedStatment().executeUpdate();
                 }
             }
@@ -409,7 +412,8 @@ public class DefaultDatabaseWriterExecutor {
         try {
             executionData.getExecutionMonitor().checkCanceled();
             if (count != 0) {
-                executeBatchAndSendStatuses(batchStatements, fillProperties, cachedDataRows, dmlStatusSender);
+                executeBatchAndSendStatuses(batchStatements, executionData, fillProperties, cachedDataRows,
+                    dmlStatusSender);
             }
         } catch (CanceledExecutionException | SQLException exception) {
             throw exception;
@@ -425,14 +429,15 @@ public class DefaultDatabaseWriterExecutor {
      *
      * @param dest the {@link DBDestination} to fill
      * @param row the {@link DataRow} that contains the data
+     * @param executionData the properties of execution
      * @param fillProperties the fillProperties with converters
      * @throws Exception if an error occurs
      */
     protected void fillValuesToDBDestinationWithMapping(final DBDestination dest, final DataRow row,
-        final FillProperties fillProperties) throws Exception {
+        final ExecutionData executionData, final FillProperties fillProperties) throws Exception {
         final ConsumptionPath[] consumptionPaths = fillProperties.getConsumptionPaths();
-        final DBParameter<DBDestination, DBSource>[] dataTypeMappingParameters =
-                fillProperties.getDataTypeMappingParameters();
+        final DBParameters<DBDestination, DBSource>[] dataTypeMappingParameters =
+            DBParameters.createDefault(consumptionPaths.length, executionData.getSession());
         MappingFramework.map(DataRows.transform(row, fillProperties.getCellIndices()), dest, consumptionPaths,
             dataTypeMappingParameters);
     }

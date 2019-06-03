@@ -53,7 +53,7 @@ import java.sql.SQLType;
 import java.util.Comparator;
 import java.util.Map;
 
-import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
@@ -240,12 +240,12 @@ public interface DBValidator {
     /**
      * Returns mapping between column names and column types from the given SQL query.
      *
-     * @param dialect {@link DBSQLDialect} to use
+     * @param session the {@link DBSession}
      * @param query the SQL query as source
      * @return a {@link Map} of column names and column SQL types.
      * @throws SQLException if database is not available
      */
-    Map<String, SQLType> getColumnTypeMappingFor(DBSQLDialect dialect, String query) throws SQLException;
+    Map<String, SQLType> getColumnTypeMappingFor(DBSession session, String query) throws SQLException;
 
     /**
      * Validates the columns from database.

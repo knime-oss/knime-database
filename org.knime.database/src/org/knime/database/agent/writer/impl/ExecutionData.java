@@ -45,15 +45,16 @@
 
 package org.knime.database.agent.writer.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.Objects;
 
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLCommand;
-import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.session.DBSession;
 
 /**
  * This is a container for DBWriter execution.
@@ -63,8 +64,6 @@ import org.knime.database.attribute.AttributeValueRepository;
 public class ExecutionData {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ExecutionData.class);
-
-    private final AttributeValueRepository m_attributeValues;
 
     private final int m_batchSize;
 
@@ -76,6 +75,8 @@ public class ExecutionData {
 
     private final SQLCommand m_insertForMergeStatement;
 
+    private final DBSession m_session;
+
     private final SQLCommand m_statement;
 
     /**
@@ -86,17 +87,17 @@ public class ExecutionData {
      * @param batchSize the size of the batch, 1 if it's a single mode
      * @param failOnError the fail on error option from the node
      * @param statement the {@link SQLCommand} object
-     * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
+     * @param session the current session.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
-        final boolean failOnError, final SQLCommand statement, final AttributeValueRepository attributeValues) {
+        final boolean failOnError, final SQLCommand statement, final DBSession session) {
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_statement = statement;
         m_insertForMergeStatement = null;
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        m_session = requireNonNull(session, "session");
     }
 
     /**
@@ -108,27 +109,27 @@ public class ExecutionData {
      * @param failOnError the fail on error option from the node
      * @param statement the {@link SQLCommand} object
      * @param insertForMergeStatement the {@link SQLCommand} object if manual merge is needed
-     * @param attributeValues the settings {@linkplain AttributeValueRepository attribute values}.
+     * @param session the current session.
      */
     public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
         final boolean failOnError, final SQLCommand statement, final SQLCommand insertForMergeStatement,
-        final AttributeValueRepository attributeValues) {
+        final DBSession session) {
         m_connection = connection;
         m_exec = exec;
         m_batchSize = batchSize;
         m_failOnError = failOnError;
         m_statement = statement;
         m_insertForMergeStatement = insertForMergeStatement;
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
+        m_session = requireNonNull(session, "session");
     }
 
     /**
-     * Gets the settings {@linkplain AttributeValueRepository attribute values}.
+     * Gets the session.
      *
-     * @return a {@linkplain AttributeValueRepository repository} of attribute values.
+     * @return a {@link DBSession} object.
      */
-    public AttributeValueRepository getAttributeValues() {
-        return m_attributeValues;
+    public DBSession getSession() {
+        return m_session;
     }
 
     /**

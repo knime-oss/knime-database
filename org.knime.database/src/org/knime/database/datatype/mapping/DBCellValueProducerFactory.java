@@ -60,7 +60,7 @@ import org.knime.core.data.convert.map.SimpleCellValueProducerFactory;
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class DBCellValueProducerFactory<T, D extends DBDestination, S extends DBSource>
-    extends SimpleCellValueProducerFactory<S, SQLType, T, DBParameter<D, S>> {
+    extends SimpleCellValueProducerFactory<S, SQLType, T, DBParameters<D, S>> {
 
     /**
      * Constructs a {@link DBCellValueProducerFactory}.
@@ -72,11 +72,10 @@ public class DBCellValueProducerFactory<T, D extends DBDestination, S extends DB
     @SuppressWarnings("resource")
     public DBCellValueProducerFactory(final SQLType externalType, final Class<T> destType,
         final DBCellValueProducer<T> producer) {
-        super(externalType, destType, (c, p) -> {
-            final ResultSet rs = c.getResultSet();
-            final int colIdx = p.getColumnIndex();
+        super(externalType, destType, (source, parameters) -> {
+            final ResultSet rs = source.getResultSet();
             try {
-                return producer.readObject(rs, colIdx);
+                return producer.readObject(rs, parameters);
             } catch (Exception e) {
                 throw new MappingException(e);
             }

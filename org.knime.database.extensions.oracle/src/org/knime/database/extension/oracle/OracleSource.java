@@ -56,7 +56,6 @@ import org.knime.database.datatype.mapping.DBSource;
  */
 public class OracleSource extends DBSource {
 
-
     /**
      * Constructs a {@link OracleSource}.
      *
@@ -65,4 +64,5 @@ public class OracleSource extends DBSource {
     public OracleSource(final ResultSet rs) {
         super(rs);
     }
+
 }

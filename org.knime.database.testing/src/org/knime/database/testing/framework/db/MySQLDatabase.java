@@ -75,7 +75,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     /**
      * Creates a MySQL database builder object.
-     * 
+     *
      * @return the {@link MySQLBuilder} object
      */
     public static MySQLBuilder builder() {
@@ -84,7 +84,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     /**
      * Creates a MySQL database builder object with predefined dialect and driver.
-     * 
+     *
      * @param dialect the database dialect
      * @param driver the database driver ID
      * @return the {@link MySQLBuilder} object
@@ -106,7 +106,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     /**
      * Builder for the MySQL database object.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class MySQLBuilder
@@ -128,7 +128,7 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
         /**
          * Sets a database name.
-         * 
+         *
          * @param database the database name
          * @return self
          */

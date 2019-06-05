@@ -116,7 +116,7 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
      * Logs warning into the log file.
      */
     protected void logEmptyDriverMessage() {
-        LOGGER.warn("To register the driver go to File->Preferences. In the preferences go to KNIME->Database (Labs) "
+        LOGGER.warn("To register the driver go to File->Preferences. In the preferences go to KNIME->Databases "
             + "and register a new driver for the database type " + getDatabaseTypeId()
             + " by clicking on the Add button.");
     }

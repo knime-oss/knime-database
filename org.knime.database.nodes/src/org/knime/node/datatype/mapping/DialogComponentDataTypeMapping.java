@@ -93,9 +93,9 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private static final Border BORDER_INSETS = new EmptyBorder(new Insets(2, 6, 2, 6));
 
-    private static final int TABLE_PANEL_HEIGHT = 294;
+    private static final int TABLE_PANEL_HEIGHT = 120;
 
-    private static final int TABLE_PANEL_WIDTH = 840;
+    private static final int TABLE_PANEL_WIDTH = 600;
 
     private Collection<String> m_sourceColumnNames;
 

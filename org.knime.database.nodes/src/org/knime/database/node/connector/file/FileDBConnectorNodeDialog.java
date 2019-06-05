@@ -49,6 +49,7 @@ import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_PANEL
 
 import java.awt.GridBagConstraints;
 
+import javax.swing.Box;
 import javax.swing.JPanel;
 
 import org.knime.core.node.FlowVariableModel;
@@ -101,6 +102,7 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
         final JPanel panel = getConnectionSettingsPanel();
         final GridBagConstraints gbc = new GridBagConstraints();
         // connection
+        gbc.anchor = GridBagConstraints.LINE_START;
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -108,8 +110,12 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
         panel.add(getConfigurationPanel(), gbc);
         // location
         gbc.gridy++;
-        gbc.anchor = GridBagConstraints.LINE_START;
         panel.add(m_locationPanel, gbc);
+        //add resizeable box to move components to top
+        gbc.gridy++;
+        gbc.weighty = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+        panel.add(Box.createVerticalBox(), gbc);
     }
 
     //********************** Save / Load Settings **********************

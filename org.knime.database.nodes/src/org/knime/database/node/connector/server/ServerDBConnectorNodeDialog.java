@@ -52,6 +52,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 
+import javax.swing.Box;
 import javax.swing.JPanel;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -143,6 +144,7 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
         final JPanel panel = getConnectionSettingsPanel();
         final GridBagConstraints gbc = new GridBagConstraints();
         // connection
+        gbc.anchor = GridBagConstraints.LINE_START;
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -150,14 +152,15 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
         panel.add(getConfigurationPanel(), gbc);
         // location
         gbc.gridy++;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
         panel.add(m_locationPanel, gbc);
         // authentication
         gbc.gridy++;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        gbc.fill = GridBagConstraints.NONE;
         panel.add(m_componentAuthentication.getComponentPanel(), gbc);
+        //add resizeable box to move components to top
+        gbc.gridy++;
+        gbc.weighty = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+        panel.add(Box.createVerticalBox(), gbc);
     }
 
     //********************** Save / Load Settings **********************

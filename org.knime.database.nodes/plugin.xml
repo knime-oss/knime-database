@@ -244,6 +244,7 @@
       <Rule class="org.knime.database.node.utility.extractor.DBQueryExtractorNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.injector.DBQueryInjectorNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.sorter.DBSortNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.manipulation.groupby.DBGroupByNodeMigrationRule"/>
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
 </plugin>

@@ -243,6 +243,7 @@
       <Rule class="org.knime.database.node.manipulation.binning.numeric.DBBinnerNumericNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.extractor.DBQueryExtractorNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.injector.DBQueryInjectorNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.manipulation.sorter.DBSortNodeMigrationRule"/>
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
 </plugin>

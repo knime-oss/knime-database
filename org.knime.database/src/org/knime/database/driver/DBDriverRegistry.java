@@ -59,6 +59,7 @@ import static org.eclipse.core.runtime.FileLocator.toFileURL;
 import java.io.IOException;
 import java.io.Serializable;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -450,7 +451,15 @@ public final class DBDriverRegistry {
         }
         final List<Path> paths = new ArrayList<>(urls.length);
         for (final URL url : urls) {
-            paths.add(Paths.get(toFileURL(url).toURI()));
+            final URL fileUrl = toFileURL(url);
+            LOGGER.debugWithFormat("Driver file URL: \"%s\"", fileUrl);
+            String urlFile = fileUrl.getFile();
+            if (urlFile.startsWith("//")) {
+                urlFile = "//".concat(urlFile);
+            }
+            final URI fileUri = new URI(fileUrl.getProtocol(), null, urlFile, null);
+            LOGGER.debugWithFormat("Encoded driver file URI: \"%s\"", fileUri);
+            paths.add(Paths.get(fileUri));
         }
         assert !paths.isEmpty();
         return unmodifiableList(paths);

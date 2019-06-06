@@ -5,7 +5,7 @@ Bundle-SymbolicName: org.knime.database;singleton:=true
 Bundle-Version: 4.0.0.qualifier
 Bundle-ClassPath: knime-db-core.jar
 Bundle-Activator: org.knime.database.DatabasePlugin
-Bundle-Vendor: KNIME AG
+Bundle-Vendor: KNIME AG, Zurich, Switzerland
 Export-Package: org.knime.database,
   org.knime.database.agent,
   org.knime.database.agent.binning,

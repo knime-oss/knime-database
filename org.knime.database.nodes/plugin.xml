@@ -247,6 +247,7 @@
       <Rule class="org.knime.database.node.manipulation.groupby.DBGroupByNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.pivot.DBPivotNodeMigrationRule"/>
       <Rule class="org.knime.database.node.io.parameterizedquery.ParameterizedDBSQLQueryNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.manipulation.joiner.DBJoinNodeMigrationRule"/>
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
 </plugin>

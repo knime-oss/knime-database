@@ -58,7 +58,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
-import org.knime.core.node.NodeLogger;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.pathresolve.ResolverUtil;
 
 /**
@@ -68,8 +68,6 @@ import org.knime.core.util.pathresolve.ResolverUtil;
  */
 public final class FileDBConnectorHelper {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(FileDBConnectorHelper.class);
-
     /**
      * Computes path to the database file.
      *
@@ -77,8 +75,10 @@ public final class FileDBConnectorHelper {
      * @param extensionsToRemove the array of file extensions to remove from the file path. H2 database will add a file
      *            extension automatically, so it is better to remove extension in advance.
      * @return the computed database file path as a {@link String}
+     * @throws InvalidSettingsException if the given dbPath can not be resolved
      */
-    public static String computeDatabasePath(final String dbPath, final String[] extensionsToRemove) {
+    public static String computeDatabasePath(final String dbPath, final String[] extensionsToRemove)
+            throws InvalidSettingsException {
         Objects.requireNonNull(dbPath, "dbPath");
         String path;
         try {
@@ -88,8 +88,7 @@ public final class FileDBConnectorHelper {
 
             File resolveURItoLocalFile = ResolverUtil.resolveURItoLocalFile(uri);
             if (resolveURItoLocalFile == null) {
-                LOGGER.warnWithFormat("Database file must be a local file, but %s seems to be a remote file.", dbPath);
-                return null;
+                throw new InvalidSettingsException("Database file path " + dbPath + " can not be resolved.");
             }
             resolveURItoLocalFile = resolveURItoLocalFile.getCanonicalFile();
 

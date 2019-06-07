@@ -92,8 +92,9 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
      *
      * @return the {@link String } representation of generated JDBC URL. That URL will be used to established connection
      *         to a database.
+     * @throws InvalidSettingsException if the settings for the JDBC url are invalid
      */
-    protected abstract String createJdbcUrl();
+    protected abstract String createJdbcUrl() throws InvalidSettingsException;
 
     /**
      * Constructs a {@link FileDBConnectorSettings} object.
@@ -171,7 +172,12 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
 
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        setDBUrl(createJdbcUrl());
+        try {
+            setDBUrl(createJdbcUrl());
+        } catch (InvalidSettingsException ex) {
+            //this shouldn't happen
+            throw new IllegalStateException(ex);
+        }
 
         final ConfigWO config = settings.addConfig(m_configName);
 

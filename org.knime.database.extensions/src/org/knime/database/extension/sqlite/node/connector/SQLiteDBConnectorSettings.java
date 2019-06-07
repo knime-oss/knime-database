@@ -45,6 +45,7 @@
 
 package org.knime.database.extension.sqlite.node.connector;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBType;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -75,7 +76,7 @@ public class SQLiteDBConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * Creates a {@link SQLiteDBConnectorSettings} object.
-     * 
+     *
      * @param dbPath the path to the database file to read from otherwise {@code null}
      */
     public SQLiteDBConnectorSettings(final String dbPath) {
@@ -97,7 +98,12 @@ public class SQLiteDBConnectorSettings extends FileDBConnectorSettings {
             setPath(dbPath);
         }
 
-        setDBUrl(createJdbcUrl());
+        try {
+            setDBUrl(createJdbcUrl());
+        } catch (InvalidSettingsException ex) {
+            //this shouldn't happen
+            throw new IllegalStateException(ex);
+        }
     }
 
     /**
@@ -106,7 +112,7 @@ public class SQLiteDBConnectorSettings extends FileDBConnectorSettings {
      * @return the JDBC URL based on the given file path
      */
     @Override
-    protected String createJdbcUrl() {
+    protected String createJdbcUrl() throws InvalidSettingsException {
         return getLocation() == DBLocationType.FILE
             ? URL_PREFIX + FileDBConnectorHelper.computeDatabasePath(getPath(), null)
             : URL_PREFIX + "file:" + getInMemoryDatabase() + "?mode=memory&cache=shared";

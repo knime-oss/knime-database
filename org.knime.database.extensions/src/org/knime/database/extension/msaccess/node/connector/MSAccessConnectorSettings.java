@@ -45,6 +45,7 @@
 
 package org.knime.database.extension.msaccess.node.connector;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBType;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -73,7 +74,7 @@ public class MSAccessConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * Creates a {@link MSAccessConnectorSettings} object.
-     * 
+     *
      * @param dbPath the path to the database file to read from otherwise {@code null}
      */
     public MSAccessConnectorSettings(final String dbPath) {
@@ -94,11 +95,16 @@ public class MSAccessConnectorSettings extends FileDBConnectorSettings {
             setPath(dbPath);
         }
 
-        setDBUrl(createJdbcUrl());
+        try {
+            setDBUrl(createJdbcUrl());
+        } catch (InvalidSettingsException ex) {
+            //this shouldn't happen
+            throw new IllegalStateException(ex);
+        }
     }
 
     @Override
-    protected String createJdbcUrl() {
+    protected String createJdbcUrl() throws InvalidSettingsException {
         return URL_PREFIX + FileDBConnectorHelper.computeDatabasePath(getPath(), null);
     }
 

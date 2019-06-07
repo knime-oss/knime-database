@@ -45,6 +45,7 @@
 
 package org.knime.database.extension.h2.node.connector;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBType;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -77,7 +78,7 @@ public class H2DBConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * Creates a {@link H2DBConnectorSettings} object.
-     * 
+     *
      * @param dbPath the path to the database file to read from otherwise {@code null}
      */
     public H2DBConnectorSettings(final String dbPath) {
@@ -99,11 +100,16 @@ public class H2DBConnectorSettings extends FileDBConnectorSettings {
             setPath(dbPath);
         }
 
-        setDBUrl(createJdbcUrl());
+        try {
+            setDBUrl(createJdbcUrl());
+        } catch (InvalidSettingsException ex) {
+            //this shouldn't happen
+            throw new IllegalStateException(ex);
+        }
     }
 
     @Override
-    protected String createJdbcUrl() {
+    protected String createJdbcUrl() throws InvalidSettingsException {
         return getLocation() == DBLocationType.FILE
             ? URL_PREFIX + FileDBConnectorHelper.computeDatabasePath(getPath(), FILE_EXTENSIONS_TO_REMOVE)
             : URL_PREFIX + "mem:" + getInMemoryDatabase();

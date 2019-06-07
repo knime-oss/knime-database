@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feature
       id="org.knime.features.database"
-      label="KNIME Database (Preview)"
+      label="KNIME Database"
       version="4.0.0.qualifier"
       provider-name="KNIME AG, Zurich, Switzerland"
       image="icons/knime64.gif">
 
    <description url="http://www.knime.com/">
-      This features contains the new database framework. This framework is still in development and shouldn&apos;t be used in production.
+      This feature contains the new database framework. This framework
+allows you to connect to any JDBC compliant database, to visually
+assemble database queries and to manipulate the data within the
+database.
    </description>
 
    <copyright>

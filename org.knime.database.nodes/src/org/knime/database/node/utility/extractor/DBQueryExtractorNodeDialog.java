@@ -64,7 +64,7 @@ public class DBQueryExtractorNodeDialog extends DefaultNodeSettingsPane {
             DBQueryExtractorNodeModel.createFlowVariableNameSettingsModel();
 
         final DialogComponentString flowVarSelection =
-            new DialogComponentString(flowVarSettingsModel, "Flow Variable with SQL Query");
+            new DialogComponentString(flowVarSettingsModel, "Flow Variable with SQL Query", true, 25);
 
         addDialogComponent(flowVarSelection);
     }

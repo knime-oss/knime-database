@@ -46,7 +46,6 @@
 package org.knime.database.node.connector.tablewriter;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -115,7 +114,6 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         titledBorder.setTitlePosition(TitledBorder.TOP);
 
         innerPanel.setBorder(titledBorder);
-        innerPanel.setPreferredSize(new Dimension(400, 80));
 
         final JPanel innerPanelCnt = new JPanel(new GridBagLayout());
         final GridBagConstraints gbc = new GridBagConstraints();
@@ -123,10 +121,10 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         gbc.gridy = 0;
         gbc.gridx = 0;
         gbc.ipadx = 1;
-        gbc.ipady = 0;
-        gbc.weightx = 0;
+        gbc.weightx = 1;
+        gbc.weighty = 0;
         gbc.insets = INSETS_LEFT;
-        gbc.fill = GridBagConstraints.NONE;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         innerPanelCnt.add(new JPanel(), gbc);
         gbc.gridx = 2;
         innerPanelCnt.add(new JPanel(), gbc);

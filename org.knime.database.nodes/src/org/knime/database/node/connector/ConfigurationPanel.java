@@ -175,51 +175,41 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
         m_gbc.anchor = GridBagConstraints.LINE_START;
         // line: DB Type
+        m_gbc.fill = GridBagConstraints.HORIZONTAL;
         m_gbc.gridy = 0;
         m_gbc.gridx = 0;
         m_gbc.gridwidth = 1;
         m_gbc.weightx = 0;
         m_gbc.insets = INSETS_LABEL;
-        m_gbc.fill = GridBagConstraints.NONE;
         add(m_dbTypeLabel, m_gbc);
         m_gbc.gridx++;
-        m_gbc.gridwidth = 1;
         m_gbc.insets = INSETS_FIELD;
         m_gbc.ipadx = 10;
         m_gbc.weightx = 1;
-        m_gbc.fill = GridBagConstraints.NONE;
         add(m_dbType, m_gbc);
         // line: DB Dialect
         final JLabel dialectLabel = new JLabel("Database Dialect:", SwingConstants.LEFT);
         m_gbc.gridy++;
         m_gbc.gridx = 0;
-        m_gbc.gridwidth = 1;
         m_gbc.weightx = 0;
         m_gbc.insets = INSETS_LABEL;
-        m_gbc.fill = GridBagConstraints.NONE;
         add(dialectLabel, m_gbc);
-        m_gbc.gridwidth = 1;
         m_gbc.gridx++;
         m_gbc.insets = INSETS_FIELD;
         m_gbc.ipadx = 10;
         m_gbc.weightx = 1;
-        m_gbc.fill = GridBagConstraints.NONE;
         add(m_dialect, m_gbc);
         // line: Driver Name
         final JLabel driverLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
         m_gbc.gridy++;
         m_gbc.gridx = 0;
-        m_gbc.gridwidth = 1;
         m_gbc.ipadx = 0;
         m_gbc.weightx = 0;
         m_gbc.insets = INSETS_LABEL;
-        m_gbc.fill = GridBagConstraints.NONE;
         add(driverLabel, m_gbc);
-        m_gbc.gridwidth = 1;
         m_gbc.gridx++;
         m_gbc.weightx = 1;
         m_gbc.insets = INSETS_FIELD;
-        m_gbc.fill = GridBagConstraints.HORIZONTAL;
         add(m_driver, m_gbc);
 
         m_driver.setRenderer(new DriverComboBoxToolTipRenderer());

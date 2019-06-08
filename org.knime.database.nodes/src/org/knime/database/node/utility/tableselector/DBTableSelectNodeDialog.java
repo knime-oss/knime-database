@@ -114,7 +114,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
      */
     public DBTableSelectNodeDialog() {
 
-        getPanel().setPreferredSize(new Dimension(850, 600));
+        getPanel().setPreferredSize(new Dimension(600, 370));
 
         m_tableSelectorPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
             "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter());

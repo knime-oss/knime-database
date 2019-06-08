@@ -48,6 +48,7 @@ package org.knime.database.node.utility.droptable;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 
+import javax.swing.Box;
 import javax.swing.JPanel;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -108,6 +109,12 @@ public class DBTableDropNodeDialog extends NodeDialogPane {
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
         rootPanel.add(m_failIfNotExistsComp.getComponentPanel(), gbc);
+
+        //add resizeable box to move components to top
+        gbc.gridy++;
+        gbc.weighty = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+        rootPanel.add(Box.createVerticalBox(), gbc);
 
         addTab(" Settings ", rootPanel);
     }

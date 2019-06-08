@@ -50,6 +50,7 @@ import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_PANEL
 import java.awt.GridBagConstraints;
 import java.sql.SQLType;
 
+import javax.swing.Box;
 import javax.swing.JPanel;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -139,6 +140,7 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
         final JPanel panel = getConnectionSettingsPanel();
         final GridBagConstraints gbc = new GridBagConstraints();
         // connection
+        gbc.anchor = GridBagConstraints.LINE_START;
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -146,9 +148,12 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
         panel.add(getConfigurationPanel(), gbc);
         // authentication
         gbc.gridy++;
-        gbc.anchor = GridBagConstraints.LINE_START;
-        gbc.fill = GridBagConstraints.NONE;
         panel.add(m_componentAuthentication.getComponentPanel(), gbc);
+      //add resizeable box to move components to top
+        gbc.gridy++;
+        gbc.weighty = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+        panel.add(Box.createVerticalBox(), gbc);
     }
 
     //********************** Save / Load Settings **********************

@@ -137,7 +137,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         mainPanel.add(mainSplitPane, BorderLayout.CENTER);
         mainPanel.add(createOptionsPanel(), BorderLayout.SOUTH);
 
-        addTab("DB Looper", mainPanel, false);
+        addTab("Settings", mainPanel, false);
 
         // Input type mapping
         m_externalToKnimeComponent =

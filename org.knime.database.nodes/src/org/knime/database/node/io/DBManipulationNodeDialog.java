@@ -124,16 +124,16 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_settingsPanel.add(m_showStatuses.getComponentPanel());
 
         final JPanel panel = new JPanel(new GridBagLayout());
-        final GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.gridy = 0;
-        c.anchor = GridBagConstraints.NORTH;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.weightx = 1;
-        panel.add(m_tableSelector.getComponentPanel(), c);
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.NORTH;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        panel.add(m_tableSelector.getComponentPanel(), gbc);
 
-        c.gridy++;
-        panel.add(m_settingsPanel, c);
+        gbc.gridy++;
+        panel.add(m_settingsPanel, gbc);
 
         if (m_config.isSetColumnsAllowed()) {
             m_setColumnsPanel = new DataColumnSpecFilterPanel();
@@ -142,8 +142,10 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
                 .createTitledBorder(" Select the columns to " + typeName.toLowerCase() + " (SET in SQL) "));
             setColumnPanel.add(m_setColumnsPanel);
 
-            c.gridy++;
-            panel.add(setColumnPanel, c);
+            gbc.gridy++;
+            gbc.weighty = 0.5;
+            gbc.fill = GridBagConstraints.BOTH;
+            panel.add(setColumnPanel, gbc);
         }
 
         if (m_config.isWhereColumnsAllowed()) {
@@ -153,8 +155,10 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
                 .setBorder(BorderFactory.createTitledBorder(" Select identification columns (WHERE in SQL) "));
             whereColumnPanel.add(m_whereColumnsPanel);
 
-            c.gridy++;
-            panel.add(whereColumnPanel, c);
+            gbc.gridy++;
+            gbc.weighty = 0.5;
+            gbc.fill = GridBagConstraints.BOTH;
+            panel.add(whereColumnPanel, gbc);
         }
 
         final JScrollPane scroll = new JScrollPane(panel);

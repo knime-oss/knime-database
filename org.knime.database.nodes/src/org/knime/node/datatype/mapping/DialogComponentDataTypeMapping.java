@@ -93,7 +93,9 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private static final Border BORDER_INSETS = new EmptyBorder(new Insets(2, 6, 2, 6));
 
-    private static final int TABLE_PANEL_HEIGHT = 120;
+    private static final int TABLE_NAME_PANEL_HEIGHT = 127;
+
+    private static final int TABLE_TYPE_PANEL_HEIGHT = 205;
 
     private static final int TABLE_PANEL_WIDTH = 600;
 
@@ -139,7 +141,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         panel.setBorder(BORDER_INSETS);
         // Name to type mapping table
         final JPanel nameToTypeMappingPanel =
-            new FixedSizePanel(TABLE_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
+            new FixedSizePanel(TABLE_NAME_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
         nameToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by Name"));
         final NameToDataTypeMappingTable<X> nameToTypeMappingTable = new NameToDataTypeMappingTable<>(
@@ -152,7 +154,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         panel.add(nameToTypeMappingPanel);
         // Type to type mapping table
         final JPanel typeToTypeMappingPanel =
-            new FixedSizePanel(TABLE_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
+            new FixedSizePanel(TABLE_TYPE_PANEL_HEIGHT, TABLE_PANEL_WIDTH, new BorderLayout());
         typeToTypeMappingPanel
             .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Mapping by Type"));
         final DataTypeToTypeMappingTable<X> typeToTypeMappingTable = new DataTypeToTypeMappingTable<>(

@@ -64,7 +64,6 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.pmml.PMMLPortObject;
-import org.knime.core.node.port.pmml.PMMLPortObjectSpec;
 import org.knime.core.util.Pair;
 import org.knime.core.util.binning.auto.AutoBinnerLearnSettings;
 import org.knime.core.util.binning.auto.AutoBinnerUtility;
@@ -73,6 +72,7 @@ import org.knime.core.util.binning.auto.EqualityMethod;
 import org.knime.core.util.binning.auto.pmml.PMMLPreprocDiscretize;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.binning.DBBinner;
+import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;
@@ -95,6 +95,9 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
     private final AutoBinnerLearnSettings m_settings;
 
+    private PMMLPortObject m_pmmlObject;
+    private DBDataPortObjectSpec m_dataSpec;
+
     /**
      * Constructs a {@link DBBinnerAutoNodeModel} object.
      */
@@ -108,11 +111,12 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
         final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
-
         final DBDataObject data = dbPortSpec.getData();
         final DBSession session = dbPortSpec.getDBSession();
+        if (!session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
+            return new PortObjectSpec[] {null, null};
+        }
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         final DataTypeMappingConfiguration<SQLType> externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping()
@@ -124,35 +128,31 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
             includeColumns.length > 1;
         validateSupportsCase(session, multipleColumns);
         checkLongBinColumns(data.getKNIMETableSpec(), Arrays.asList(includeColumns));
-        final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
-        PMMLPortObjectSpec ppmlSpec = null;
-        final PMMLPortObject pmmlPortObject;
+        final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
         try {
-            pmmlPortObject = createPMMLPortObject(exec, session, data, externalToKnime);
-            ppmlSpec = pmmlPortObject.getSpec();
+            m_pmmlObject = createPMMLPortObject(exec, session, data, externalToKnime);
+            m_dataSpec = DBDataPortObjectSpec.create(exec, dbPortSpec,
+                () -> createDBDataObject(exec, session, data, m_pmmlObject, externalToKnime));
+            return new PortObjectSpec[]{m_dataSpec, m_pmmlObject.getSpec()};
         } catch (CanceledExecutionException e) {
             //Call to configure() should not fail but simply should behave like don't fetch metadata in configure.
             LOGGER.warn(e.getMessage());
-
-            return new PortObjectSpec[]{null, ppmlSpec};
+            return new PortObjectSpec[]{null, null};
         } catch (IOException e) {
             throw new InvalidSettingsException(e);
         }
-
-        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(exec, dbPortSpec,
-            () -> createDBDataObject(exec, session, data, pmmlPortObject, externalToKnime));
-
-        return new PortObjectSpec[]{newDataSpec, ppmlSpec};
     }
 
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec)
         throws CanceledExecutionException, Exception {
-        exec.setMessage("Retrieving metadata from database");
-
         final DBDataPortObject dbSpec = (DBDataPortObject)inData[0];
+        if (m_dataSpec != null && m_pmmlObject != null) {
+            return new PortObject[]{new DBDataPortObject(dbSpec, m_dataSpec.getData()), m_pmmlObject};
+        }
 
+        exec.setMessage("Retrieving metadata from database");
         final DBSession session = dbSpec.getDBSession();
         final DBDataObject data = dbSpec.getData();
         final DBTypeMappingService<?, ?> mappingService =
@@ -164,6 +164,12 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         final DBDataObject newData = createDBDataObject(exec, session, data, pmmlPortObject, externalToKnime);
 
         return new PortObject[]{new DBDataPortObject(dbSpec, newData), pmmlPortObject};
+    }
+
+    @Override
+    protected void resetInternal() {
+        m_pmmlObject = null;
+        m_dataSpec = null;
     }
 
     private PMMLPortObject createPMMLPortObject(final ExecutionMonitor exec, final DBSession session,

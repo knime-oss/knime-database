@@ -166,12 +166,6 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         return new PortObject[]{new DBDataPortObject(dbSpec, newData), pmmlPortObject};
     }
 
-    @Override
-    protected void resetInternal() {
-        m_pmmlObject = null;
-        m_dataSpec = null;
-    }
-
     private PMMLPortObject createPMMLPortObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws InvalidSettingsException, CanceledExecutionException, IOException {
@@ -217,4 +211,9 @@ public final class DBBinnerAutoNodeModel extends AbstractDBBinnerNodeModel {
         m_settings.loadSettings(settings);
     }
 
+    @Override
+    protected void resetInternal() {
+        m_pmmlObject = null;
+        m_dataSpec = null;
+    }
 }

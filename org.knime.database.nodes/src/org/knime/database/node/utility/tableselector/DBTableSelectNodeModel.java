@@ -112,6 +112,8 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
      */
     public static final String DEFAULT_SQL_STATEMENT = "SELECT * FROM " + TABLE_PLACEHOLDER;
 
+    private DBDataPortObjectSpec m_dataSpec;
+
     /**
      * Creates a {@code SELECT [...] FROM }<em>{@code table}</em> SQL query.
      *
@@ -197,9 +199,11 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
             throw new InvalidSettingsException("The data type mapping configuration is not valid.");
         }
 
-        return new PortObjectSpec[]{DBDataPortObjectSpec.create(exec, sessionSpec.getSessionID(),
+        m_dataSpec = DBDataPortObjectSpec.create(exec, sessionSpec.getSessionID(),
             sessionSpec.getKnimeToExternalTypeMapping(), DataTypeMappingConfigurationData.from(externalToKnime),
-            () -> createDBDataObject(exec, sessionSpec.getDBSession(), externalToKnime))};
+            () -> createDBDataObject(exec, sessionSpec.getDBSession(), externalToKnime));
+
+        return new PortObjectSpec[]{m_dataSpec};
     }
 
     @Override
@@ -208,9 +212,11 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
         final DBSession session = portObject.getDBSession();
         final DataTypeMappingConfiguration<SQLType> externalToKnime = createExternalToKnimeTypeMapping(portObject);
 
+        final DBDataObject data = m_dataSpec == null ? createDBDataObject(exec, session, externalToKnime)
+            : m_dataSpec.getData();
+
         return new PortObject[]{new DBDataPortObject(session.getID(), portObject.getKnimeToExternalTypeMapping(),
-            DataTypeMappingConfigurationData.from(externalToKnime),
-            createDBDataObject(exec, session, externalToKnime))};
+            DataTypeMappingConfigurationData.from(externalToKnime), data)};
     }
 
     @Override
@@ -272,4 +278,8 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement, externalToKnime);
     }
 
+    @Override
+    protected void resetInternal() {
+        m_dataSpec = null;
+    }
 }

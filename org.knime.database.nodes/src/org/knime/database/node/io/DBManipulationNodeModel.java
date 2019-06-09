@@ -119,8 +119,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
     private final String m_typeName;
 
-    private DataTableSpec m_dataOutputSpec;
-
     private DBDataPortObjectSpec m_dataPortOutputSpec;
 
     /**
@@ -190,7 +188,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         validateColumnsSettings(tableSpec);
 
-        m_dataOutputSpec = isShowStatus() ? withStatusAndWarningColumns(tableSpec) : tableSpec;
+        final DataTableSpec dataOutputSpec = isShowStatus() ? withStatusAndWarningColumns(tableSpec) : tableSpec;
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
@@ -215,7 +213,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 () -> createDbDataObject(exec, session, externalToKnime, m_config.getTableSelector().getSchema(),
                     m_config.getTableSelector().getTable()));
 
-        return new PortObjectSpec[]{m_dataOutputSpec, m_dataPortOutputSpec};
+        return new PortObjectSpec[]{dataOutputSpec, m_dataPortOutputSpec};
     }
 
     private boolean isShowStatus() {
@@ -324,12 +322,15 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final BufferedDataTable inTable = (BufferedDataTable)inData[0];
         final DataTableRowInput dataInput = new DataTableRowInput(inTable);
+        final DataTableSpec tableSpec = dataInput.getDataTableSpec();
 
         final DBSessionPortObject sessionPort = (DBSessionPortObject)inData[1];
         final PortObjectInput sessionPortInput = new PortObjectInput(sessionPort);
 
+        final DataTableSpec dataOutputSpec = isShowStatus() ? withStatusAndWarningColumns(tableSpec) : tableSpec;
+
         final BufferedDataTableRowOutput dataOutput =
-            new BufferedDataTableRowOutput(exec.createDataContainer(m_dataOutputSpec));
+            new BufferedDataTableRowOutput(exec.createDataContainer(dataOutputSpec));
 
         final PortObjectOutput dbDataOutput = new PortObjectOutput();
 
@@ -425,4 +426,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         m_config.loadValidatedSettingsFrom(settings);
     }
 
+    @Override
+    protected void resetInternal() {
+        m_dataPortOutputSpec = null;
+    }
 }

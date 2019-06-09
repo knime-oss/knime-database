@@ -88,6 +88,8 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
 
     private final DBNumericBinnerConfig m_config = new DBNumericBinnerConfig();
 
+    private DBDataPortObjectSpec m_dataSpec;
+
     /**
      * Constructs a {@link DBBinnerNumericNodeModel}.
      */
@@ -118,11 +120,10 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
 
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
-        final DBDataPortObjectSpec newDataSpec = DBDataPortObjectSpec.create(exec, dbPortSpec,
+        m_dataSpec = DBDataPortObjectSpec.create(exec, dbPortSpec,
             () -> createDBDataObject(exec, session, data, outPMMLPortObject, dbPortSpec
                 .getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
-
-        return new PortObjectSpec[]{newDataSpec, outPMMLPortObject.getSpec()};
+        return new PortObjectSpec[]{m_dataSpec, outPMMLPortObject.getSpec()};
     }
 
     @Override
@@ -140,8 +141,9 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
         final PMMLPortObject outPMMLPortObject = createPMMLPortObject(data.getKNIMETableSpec(), outDataTableSpec);
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        final DBDataObject newData = createDBDataObject(exec, session, data, outPMMLPortObject,
-            dbSpec.getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME));
+        final DBDataObject newData = m_dataSpec == null ? createDBDataObject(exec, session, data, outPMMLPortObject,
+            dbSpec.getExternalToKnimeTypeMapping().resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME))
+            : m_dataSpec.getData();
 
         return new PortObject[]{new DBDataPortObject(dbSpec, newData), outPMMLPortObject};
     }
@@ -161,7 +163,6 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
 
     private PMMLPortObject createPMMLPortObject(final DataTableSpec inDataTableSpec,
         final DataTableSpec outDataTableSpec) {
-
         final PMMLPortObjectSpec initPMMLSpec = new PMMLPortObjectSpecCreator(outDataTableSpec).createSpec();
         final PMMLPortObject initPMMLPortObject = new PMMLPortObject(initPMMLSpec, null, outDataTableSpec);
         final PMMLBinningTranslator pmmlBinningTranslator = new PMMLBinningTranslator(m_config.getColumnToBins(),
@@ -192,4 +193,8 @@ public final class DBBinnerNumericNodeModel extends AbstractDBBinnerNodeModel {
         m_config.loadValidatedSettingsFrom(settings);
     }
 
+    @Override
+    protected void resetInternal() {
+        m_dataSpec = null;
+    }
 }

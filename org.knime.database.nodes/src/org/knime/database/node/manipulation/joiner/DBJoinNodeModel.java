@@ -98,6 +98,8 @@ final class DBJoinNodeModel extends DBNodeModel {
         }
     }
 
+    private DBDataPortObjectSpec m_dataSpec;
+
     private DBJoinConfig m_config = new DBJoinConfig();
 
     /**
@@ -125,8 +127,9 @@ final class DBJoinNodeModel extends DBNodeModel {
 
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
-        return new PortObjectSpec[]{DBDataPortObjectSpec.create(exec, leftPortObjectSpec, 
-            () -> createDataObject(exec, session, leftPortObjectSpec, rightPortObjectSpec))};
+        m_dataSpec = DBDataPortObjectSpec.create(exec, leftPortObjectSpec,
+            () -> createDataObject(exec, session, leftPortObjectSpec, rightPortObjectSpec));
+        return new PortObjectSpec[]{m_dataSpec};
     }
 
     private void validateJoinColumns(final DataTableSpec leftSpec, final DataTableSpec rightSpec)
@@ -154,7 +157,9 @@ final class DBJoinNodeModel extends DBNodeModel {
         final DBDataPortObjectSpec dbObjectRight = ((DBDataPortObject)inData[1]).getSpec();
 
         final DBSession session = dbObjectLeft.getDBSession();
-        final DBDataObject data = createDataObject(exec, session, dbObjectLeft, dbObjectRight);
+
+        final DBDataObject data = m_dataSpec == null ? createDataObject(exec, session, dbObjectLeft, dbObjectRight)
+            : m_dataSpec.getData();
 
         return new PortObject[]{new DBDataPortObject(dbObjectLeft, data)};
     }
@@ -245,4 +250,8 @@ final class DBJoinNodeModel extends DBNodeModel {
         m_config.loadValidatedSettingsFrom(settings);
     }
 
+    @Override
+    protected void resetInternal() {
+        m_dataSpec = null;
+    }
 }

@@ -320,6 +320,10 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
             try {
                 // In case the connect method hangs, cancellation interrupts the thread.
                 m_connection = connectionCreatorFuture.get();
+                if (m_connection == null) {
+                    throw new ExecutionException(new SQLException(
+                        "Could not create connection to database. Driver did not return a connection."));
+                }
             } catch (final CancellationException cancellationException) {
                 final String message = "The connection creation task has been unexpectedly canceled.";
                 LOGGER.error(message, cancellationException);

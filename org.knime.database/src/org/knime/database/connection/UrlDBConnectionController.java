@@ -301,6 +301,9 @@ public class UrlDBConnectionController extends DBConnectionController {
             jdbcURL = getJdbcUrl();
             jdbcProperties = prepareJdbcProperties(attributeValues, variableContext, monitor);
         }
+        if (!driver.acceptsURL(jdbcURL)) {
+            throw new SQLException("Selected JDBC driver does not support given JDBC url.");
+        }
         return driver.connect(jdbcURL, jdbcProperties);
     }
 

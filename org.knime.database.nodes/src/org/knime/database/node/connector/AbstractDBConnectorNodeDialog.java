@@ -48,6 +48,7 @@ package org.knime.database.node.connector;
 import static java.util.Locale.ENGLISH;
 import static org.knime.database.node.util.SwingHelper.actionListener;
 
+import java.awt.Dimension;
 import java.awt.GridBagLayout;
 import java.sql.SQLType;
 import java.util.ArrayList;
@@ -195,7 +196,8 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         addTab(TAB_CONNECTION_SETTINGS, m_connectionSettingsPanel);
 
         m_jdbcParametersPanel = createJdbcParametersPanel();
-        addTab(TAB_JDBC_PARAMETERS, m_jdbcParametersPanel);
+        m_jdbcParametersPanel.setPreferredSize(new Dimension(600,  300));
+        addTab(TAB_JDBC_PARAMETERS, m_jdbcParametersPanel, false);
 
         m_advancedPanel = createAdvancedPanel();
         addTab(TAB_ADVANCED, m_advancedPanel);

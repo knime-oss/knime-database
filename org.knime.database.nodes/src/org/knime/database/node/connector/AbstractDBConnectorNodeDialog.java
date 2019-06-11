@@ -196,11 +196,13 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         addTab(TAB_CONNECTION_SETTINGS, m_connectionSettingsPanel);
 
         m_jdbcParametersPanel = createJdbcParametersPanel();
-        m_jdbcParametersPanel.setPreferredSize(new Dimension(600,  300));
+        final Dimension preferredSize = new Dimension(600,  300);
+        m_jdbcParametersPanel.setPreferredSize(preferredSize);
         addTab(TAB_JDBC_PARAMETERS, m_jdbcParametersPanel, false);
 
         m_advancedPanel = createAdvancedPanel();
-        addTab(TAB_ADVANCED, m_advancedPanel);
+        m_advancedPanel.setPreferredSize(preferredSize);
+        addTab(TAB_ADVANCED, m_advancedPanel, false);
 
         m_externalToKnimeTypeMappingComponent = createExternalToKnimeTypeMappingPanel();
         addTab(DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME,

@@ -61,6 +61,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -72,6 +73,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.node.utility.tablecreator.DBTableCreateNodeModel;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * A configuration class to store the settings of DBTable.
@@ -147,9 +149,11 @@ public class DBTableCreatorConfiguration {
 
     private DataTableSpec m_tableSpec;
 
+    private SQLTypeEditorContainer m_sqlTypeEditorContainer;
+
     private DBTypeMappingService<?, ?> m_dbTypeMappingService;
 
-    private SQLTypeEditorContainer m_sqlTypeEditorContainer;
+    private DataTypeMappingConfiguration<SQLType> m_dbTypeMappingConfiguration;
 
     /**
      * Creates a new instance of DBTableCreatorConfiguration.
@@ -374,12 +378,16 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
-     * Sets {@code DBTypeMappingService<DBSource, DBDestination> }.
+     * Sets {@code DBTypeMappingService<?, ?> } and {@code DataTypeMappingConfiguration<SQLType> } which are used
+     * when creating the default column mapping.
      *
-     * @param dbTypeMappingService the {@link DBTypeMappingService} object
+     * @param service {@link DBTypeMappingService}
+     * @param typeMapping the {@link DataTypeMappingConfiguration} object
      */
-    public void setDBTypeMappingService(final DBTypeMappingService<?, ?> dbTypeMappingService) {
-        m_dbTypeMappingService = dbTypeMappingService;
+    public void setDBTypeMappingInfo(final DBTypeMappingService<?, ?> service,
+        final DataTypeMappingConfiguration<SQLType> typeMapping) {
+        m_dbTypeMappingService = service;
+        m_dbTypeMappingConfiguration = typeMapping;
     }
 
     /**
@@ -576,8 +584,9 @@ public class DBTableCreatorConfiguration {
      * Loads column settings from table spec.
      *
      * @param spec DataTableSpec to load from
+     * @throws InvalidSettingsException if the mapping is invalid
      */
-    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec) {
+    public void loadColumnSettingsFromTableSpec(final DataTableSpec spec) throws InvalidSettingsException {
         if (spec == null) {
             throw new IllegalArgumentException("spec cannot be null");
         }
@@ -587,6 +596,10 @@ public class DBTableCreatorConfiguration {
 
         final List<RowElement> nameBasedMappingElements = getRowElements(CFG_NAME_BASED_TYPE_MAPPING);
         final List<RowElement> knimeBasedMappingElements = getRowElements(CFG_KNIME_BASED_TYPE_MAPPING);
+
+        //get the default consumption paths for the input spec
+        final ConsumptionPath[] consumptionPaths = m_dbTypeMappingConfiguration.getConsumptionPathsFor(spec);
+
         for (int colIdx = 0; colIdx < spec.getNumColumns(); colIdx++) {
             final DataColumnSpec colSpec = spec.getColumnSpec(colIdx);
             final String name = colSpec.getName();
@@ -623,8 +636,9 @@ public class DBTableCreatorConfiguration {
                 }
             }
 
-            if (!isMatched) { // No match on name-based and knime-based mapping, use default value
-                final SQLType sqlType = m_dbTypeMappingService.getDefaultSQLTypeFor(colSpec.getType());
+            if (!isMatched) { // No match on name-based and knime-based mapping, use default value from type mapping
+                final ConsumptionPath consumptionPath = consumptionPaths[colIdx];
+                final SQLType sqlType = (SQLType)consumptionPath.getConsumerFactory().getDestinationType();
                 final String columnType = m_dbTypeMappingService.getColumnType(sqlType);
                 sqlTypeUI = new SQLTypeUI(sqlType, columnType);
             }

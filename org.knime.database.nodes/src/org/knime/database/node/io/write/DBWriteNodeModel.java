@@ -156,8 +156,9 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
             final DBTableCreatorConfiguration tableCreatorConfig = new DBTableCreatorConfiguration();
-            tableCreatorConfig.setDBTypeMappingService(
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()));
+            tableCreatorConfig.setDBTypeMappingInfo(
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
+                params.getDataTypeMappingConfiguration());
             //keep only the include columns
             final DataTableSpec inputTableSpec = params.getInputData().getRowInput().getDataTableSpec();
             final String[] setColumns = params.setColumns();

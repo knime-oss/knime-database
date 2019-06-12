@@ -47,6 +47,7 @@ package org.knime.database.node.utility.tablecreator;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.sql.SQLType;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -59,6 +60,7 @@ import javax.swing.event.ChangeListener;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
@@ -79,6 +81,8 @@ import org.knime.database.node.utility.tablecreator.util.NameBasedMappingPanel;
 import org.knime.database.node.utility.tablecreator.util.SQLTypeEditorContainer;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * This is the dialog for the database table creator node.
@@ -86,6 +90,8 @@ import org.knime.database.session.DBSession;
  * @author Mor Kalla
  */
 public class DBTableCreateNodeDialog extends NodeDialogPane {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTableCreateNodeDialog.class);
 
     private static final int PANEL_DEFAULT_WIDTH = 720;
 
@@ -157,7 +163,12 @@ public class DBTableCreateNodeDialog extends NodeDialogPane {
 
                     final DataTableSpec spec = m_config.getTableSpec();
                     if (spec != null) {
-                        m_config.loadColumnSettingsFromTableSpec(spec);
+                        try {
+                            m_config.loadColumnSettingsFromTableSpec(spec);
+                        } catch (final InvalidSettingsException e) {
+                            LOGGER.warn("Type mapping exception while updating column specification for input table.",
+                                e);
+                        }
                         m_columnsPanel.revalidateTable();
                     }
                 }
@@ -309,9 +320,17 @@ public class DBTableCreateNodeDialog extends NodeDialogPane {
         final DBTypeMappingService<?, ?> dbTypeMappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
-        m_config.setDBTypeMappingService(dbTypeMappingService);
-        m_config.loadSettingsForDialog(settings, specs);
-        m_config.updateSQLTypes();
+        try {
+            final DataTypeMappingConfiguration<SQLType> knimeToExternal =
+                    sessionSpec.getKnimeToExternalTypeMapping().resolve(dbTypeMappingService,
+                DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+            m_config.setDBTypeMappingInfo(dbTypeMappingService, knimeToExternal);
+            m_config.loadSettingsForDialog(settings, specs);
+            m_config.updateSQLTypes();
+        } catch (final InvalidSettingsException e) {
+            throw new NotConfigurableException(
+                "Type mapping exception while updating column specification for input table.", e);
+        }
 
         m_additionalSQLStatementPanel.onLoad();
         m_columnsPanel.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType);

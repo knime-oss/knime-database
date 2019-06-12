@@ -45,6 +45,7 @@
 
 package org.knime.database.node.utility.tablecreator;
 
+import java.sql.SQLType;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +61,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -70,6 +72,8 @@ import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfigura
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * This is the model implementation of DBTableCreator.
@@ -103,8 +107,11 @@ public class DBTableCreateNodeModel extends DBNodeModel {
 
         final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
 
-        m_config.setDBTypeMappingService(
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType()));
+        final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = sessionSpec
+                .getKnimeToExternalTypeMapping().resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        m_config.setDBTypeMappingInfo(mappingService, knimeToExternal);
         final Optional<String> columnChangeMessage = m_config.updateSQLTypes();
 
         columnChangeMessage.ifPresent(this::setWarningMessage);

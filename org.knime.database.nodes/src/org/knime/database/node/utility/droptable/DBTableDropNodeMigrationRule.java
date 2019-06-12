@@ -46,9 +46,16 @@
 package org.knime.database.node.utility.droptable;
 
 import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.database.migration.DBMigrationUtil;
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.node.workflow.migration.MigrationException;
+import org.knime.node.workflow.migration.MigrationMessage.Severity;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
+import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
@@ -57,6 +64,8 @@ import org.knime.node.workflow.migration.model.MigrationNode;
  * @author Noemi Balassa
  */
 public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
+
+    private static final String TABLE_NAME_KEY = "tableName";
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
@@ -71,8 +80,23 @@ public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
     }
 
     @Override
-    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult) {
+    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
+        throws MigrationException {
         associateEveryOriginalPortWithNew(migrationNode);
-    }
 
+        // Settings
+        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+        // Model and variable settings
+        settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
+        final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
+        final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
+        final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
+        StringBuilder warnMsg = new StringBuilder();
+        SettingsModelDBMetadata tableNameSettings = DBMigrationUtil.convertTableNameWithVariable(origModelSettings,
+            origVariableSettings, settingsManager, TABLE_NAME_KEY, TABLE_NAME_KEY, warnMsg);
+        tableNameSettings.saveSettingsTo(newModelSettings);
+        // Miscellaneous settings
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
+        migrationNode.addFirstMessage(Severity.WARNING, warnMsg.toString());
+    }
 }

@@ -23,13 +23,14 @@
             </option>
     
             <option name="Database Metadata Browser">
-                The Database Metadata Browser allows you to browse the database
-                metadata and to select a table or view. Click the <i>Refresh</i> button to re-fetch the metadata from the database.
-                The data is grouped by type. By clicking on an entity it shows contained elements.
+                The Database Metadata Browser allows you to browse the database metadata and to select a table or view. 
+                Click the <i>Refresh</i> button at the bottom right to re-fetch the metadata from the database.
+                The data is grouped by database schema and type e.g. view or table. 
+                By clicking on an entity it shows contained elements. If you click on a table or view the dialog
+                will fetch the column names and types of the selected element. 
                 To select a table or view select the name and click <i>OK</i> or double click the element.
-                To search for a particular table or view name enter the name or parts of the name into the search field and
-                click <i>Search</i>. The drop down box allows you to further narrow down the result by type e.g. schema
-                or table. To reset the search filter click <i>Reset</i>.
+                To search for a particular table or view enter the name or parts of the name into the search field 
+                and click on the <i>Magnifying Glass</i> button or press <i>enter</i>.
             </option>
     
             <option name="Database Column List">

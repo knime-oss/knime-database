@@ -80,7 +80,6 @@ import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.writer.impl.DefaultRowInput;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.pivot.PivotParameters;
@@ -94,6 +93,7 @@ import org.knime.database.testing.framework.Database;
 import org.knime.database.testing.framework.util.DBTestHelper;
 import org.knime.database.testing.framework.util.DataTableBuilder;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
+import org.knime.database.testing.framework.util.DefaultRowInput;
 
 /**
  *

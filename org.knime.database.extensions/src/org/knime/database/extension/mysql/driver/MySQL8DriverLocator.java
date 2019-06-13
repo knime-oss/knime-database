@@ -51,7 +51,7 @@ import java.util.Collection;
 
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.ValueType;
 

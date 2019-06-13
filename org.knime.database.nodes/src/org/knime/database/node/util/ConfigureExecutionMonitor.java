@@ -49,7 +49,7 @@ import java.util.Objects;
 
 import org.knime.core.node.NodeModel;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.session.DBSession;
 import org.knime.database.util.TimeoutExecutionMonitor;
 

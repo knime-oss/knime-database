@@ -59,10 +59,10 @@ import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
+import org.knime.database.DBTableSpec;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.model.DBColumn;
 
 /**
  * Default implementation of the {@code DBRowOutput} interface to encapsulate the result of a DB query.
@@ -75,7 +75,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private boolean m_beforeNext = false;
 
-    private final DBColumn[] m_dbTableSpec;
+    private final DBTableSpec m_dbTableSpec;
 
     private final DataTableSpec m_knimeTableSpec;
 
@@ -93,15 +93,16 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     /**
      * Constructs the {@code DefaultDBRowOutput} object.
+     *
      * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param dataTableSpec the data table specification
-     * @param dbTableSpec the array of {@linkplain DBColumn database columns}
+     * @param dbTableSpec the database table specification
      * @param resultSet the {@link ResultSet} to iterate throw
      * @param paths the array of {@link ProductionPath}s
      * @param parameter {@link DBParameters} that need to be in sync with the {@link ProductionPath}s
      */
     public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
-        final DBColumn[] dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
+        final DBTableSpec dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
         final DBParameters<DBDestination, DBSource>[] parameter) {
         this(fileStoreFactory, dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
     }
@@ -111,16 +112,15 @@ public class DefaultDBRowOutput implements DBRowOutput {
      *
      * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param dataTableSpec the data table specification
-     * @param dbTableSpec the array of {@linkplain DBColumn database columns}
+     * @param dbTableSpec the database table specification
      * @param resultSet the {@link ResultSet} to iterate throw
      * @param paths the array of {@link ProductionPath}s
      * @param parameters {@link DBParameters}s that need to be in sync with the {@link ProductionPath}s
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
     public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
-        final DBColumn[] dbTableSpec,
-        final ResultSet resultSet, final ProductionPath[] paths, final DBParameters<DBDestination,
-        DBSource>[] parameters, final long rowIndex) {
+        final DBTableSpec dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
+        final DBParameters<DBDestination, DBSource>[] parameters, final long rowIndex) {
         m_fileStoreFactory = fileStoreFactory;
         m_knimeTableSpec = dataTableSpec;
         m_dbTableSpec = dbTableSpec;
@@ -210,7 +210,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
     }
 
     @Override
-    public DBColumn[] getDBTableSpec() {
+    public DBTableSpec getDBTableSpec() {
         return m_dbTableSpec;
     }
 

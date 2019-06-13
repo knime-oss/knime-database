@@ -53,7 +53,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.connection.impl.monitored.MonitoredConnection;
 import org.knime.database.connection.transaction.TransactionConnection;
 import org.knime.database.connection.transaction.impl.TransactionalConnection;

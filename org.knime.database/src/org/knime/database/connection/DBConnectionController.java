@@ -45,7 +45,7 @@
 package org.knime.database.connection;
 
 import static java.util.Objects.requireNonNull;
-import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES;
 
 import java.sql.Connection;
 import java.sql.Driver;

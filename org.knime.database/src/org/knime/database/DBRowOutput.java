@@ -51,7 +51,6 @@ import java.util.NoSuchElementException;
 
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.database.model.DBColumn;
 
 /**
  * Encapsulates the result of a DB query.
@@ -66,11 +65,9 @@ public interface DBRowOutput extends Closeable, Iterator<DataRow> {
     DataTableSpec getKNIMETableSpec();
 
     /**
-     * @return the {@link DBColumn} array that represents the result of the query
+     * @return the database table specification that represents the result of the query
      */
-    DBColumn[] getDBTableSpec();
-
-    //TK_TODO: We should replace the DBColumn[] with a new interface e.g. DBDataObjectSpec also see DBDataObject class
+    DBTableSpec getDBTableSpec();
 
     /**
      * @return an index of the current row

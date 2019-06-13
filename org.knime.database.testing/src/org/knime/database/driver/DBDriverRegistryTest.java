@@ -78,7 +78,7 @@ import org.junit.rules.ExpectedException;
 import org.knime.core.util.Version;
 import org.knime.database.DBType;
 import org.knime.database.TestResources;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.extension.h2.H2DriverLocator;
 import org.knime.database.extension.oracle.Oracle;

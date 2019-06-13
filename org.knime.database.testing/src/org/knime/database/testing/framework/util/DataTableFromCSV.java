@@ -75,7 +75,6 @@ import org.knime.core.data.uri.UriCellFactory;
 import org.knime.core.data.vector.bitvector.DenseBitVectorCell;
 import org.knime.core.data.vector.bytevector.DenseByteVectorCell;
 import org.knime.database.agent.writer.InputData;
-import org.knime.database.agent.writer.impl.DefaultRowInput;
 
 import au.com.bytecode.opencsv.CSVReader;
 

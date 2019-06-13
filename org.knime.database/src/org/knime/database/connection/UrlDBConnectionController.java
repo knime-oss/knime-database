@@ -46,10 +46,10 @@ package org.knime.database.connection;
 
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
-import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR;
-import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX;
-import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR;
-import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL;
 import static org.knime.database.util.PropertiesObjects.flatCopy;
 
 import java.sql.Connection;
@@ -70,7 +70,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 
 /**
  * Immutable database connection management controller, based only on the connection URL.

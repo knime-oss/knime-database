@@ -62,7 +62,7 @@ import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;

@@ -77,7 +77,6 @@ import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.core.data.uri.URIDataCell;
 import org.knime.core.data.uri.UriCellFactory;
 import org.knime.core.node.streamable.RowInput;
-import org.knime.database.agent.writer.impl.DefaultRowInput;
 
 /**
  * The KNIME DataTable builder to simplify process of database table creating and inserting data for unit tests.

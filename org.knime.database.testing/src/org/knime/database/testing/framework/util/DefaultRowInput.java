@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.agent.writer.impl;
+package org.knime.database.testing.framework.util;
 
 import java.util.Iterator;
 import java.util.List;
@@ -95,7 +95,6 @@ public class DefaultRowInput extends RowInput {
 
     @Override
     public void close() {
-        //TODO implement me
     }
 
 }

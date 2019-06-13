@@ -74,7 +74,7 @@ import org.knime.database.VariableContext;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialectFactory;

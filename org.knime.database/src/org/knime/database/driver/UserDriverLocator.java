@@ -56,7 +56,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import org.knime.database.DBType;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 
 /**

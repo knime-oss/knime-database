@@ -72,7 +72,7 @@ import org.knime.core.util.binning.auto.EqualityMethod;
 import org.knime.core.util.binning.auto.pmml.PMMLPreprocDiscretize;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.binning.DBBinner;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.manipulation.binning.AbstractDBBinnerNodeModel;

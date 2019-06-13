@@ -77,7 +77,7 @@ import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBTable;

@@ -45,7 +45,7 @@
 
 package org.knime.database.agent.reader;
 
-import static org.knime.database.connection.impl.DBConnectionManagerAttributes.ATTRIBUTE_TIME_ZONE;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TIME_ZONE;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
 

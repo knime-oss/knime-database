@@ -62,7 +62,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 import org.knime.kerberos.api.KerberosProvider;
 
 /**

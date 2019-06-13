@@ -43,28 +43,23 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.connection.impl;
+package org.knime.database.connection;
 
 import java.time.ZoneId;
-import java.util.Objects;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeGroup;
-import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.AbstractConnectionProvider;
+import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.util.DerivableProperties;
 
 /**
  * {@link Attribute} definitions for the {@link DBConnectionManager}.
- * <p>
- * IMPORTANT! The class must be <strong>public</strong> for an unit testing reason.
- * </p>
  *
  * @author Viktor Buria
  */
-public abstract class DBConnectionManagerAttributes extends AbstractConnectionProvider {
+public final class DBConnectionManagerAttributes {
 
     /**
      * Attribute that contains the JDBC properties.
@@ -263,25 +258,8 @@ public abstract class DBConnectionManagerAttributes extends AbstractConnectionPr
         return DBConnectionManagerAttributes.ATTRIBUTES;
     }
 
-    private final AttributeValueRepository m_attributeValues;
-
-    /**
-     * Constructs a {@link DBConnectionManagerAttributes} object.
-     *
-     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
-     *            values}.
-     */
-    DBConnectionManagerAttributes(final AttributeValueRepository attributeValues) {
-        m_attributeValues = Objects.requireNonNull(attributeValues, "attributeValues");
-    }
-
-    /**
-     * Gets the configured attribute values.
-     *
-     * @return the the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository values}.
-     */
-    protected AttributeValueRepository getAttributeValues() {
-        return m_attributeValues;
+    private DBConnectionManagerAttributes() {
+        throw new UnsupportedOperationException();
     }
 
 }

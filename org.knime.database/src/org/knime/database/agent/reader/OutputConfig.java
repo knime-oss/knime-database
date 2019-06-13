@@ -45,14 +45,14 @@
 
 package org.knime.database.agent.reader;
 
-import java.util.Objects;
+import static java.util.Objects.requireNonNull;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.container.CellFactory;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.filestore.FileStoreFactory;
+import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
-import org.knime.database.model.DBColumn;
 
 /**
  * An output data configuration for the {@code ParameterizedReader}.
@@ -65,7 +65,7 @@ public class OutputConfig {
 
     private final DataTableSpec m_outputDataSpec;
 
-    private final DBColumn[] m_dbColumns;
+    private final DBTableSpec m_dbTableSpec;
 
     private final ProductionPath[] m_productionPaths;
 
@@ -73,23 +73,25 @@ public class OutputConfig {
 
     /**
      * Constructs an output data configuration.
+     *
      * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
      * @param query the {@link SQLQuery} object
      * @param outputDataSpec the input data specification
-     * @param dbColumns the array of database columns
+     * @param dbTableSpec the database table specification
      * @param productionPaths the production paths for the results obtained from the database
      */
     public OutputConfig(final FileStoreFactory fileStoreFactory, final SQLQuery query,
-        final DataTableSpec outputDataSpec, final DBColumn[] dbColumns, final ProductionPath[] productionPaths) {
+        final DataTableSpec outputDataSpec, final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths) {
         m_fileStoreFactory = fileStoreFactory;
-        m_query = Objects.requireNonNull(query, "query");
-        m_outputDataSpec = Objects.requireNonNull(outputDataSpec, "outputDataSpec");
-        m_dbColumns = Objects.requireNonNull(dbColumns, "dbColumns");
-        m_productionPaths = Objects.requireNonNull(productionPaths, "productionPaths");
+        m_query = requireNonNull(query, "query");
+        m_outputDataSpec = requireNonNull(outputDataSpec, "outputDataSpec");
+        m_dbTableSpec = requireNonNull(dbTableSpec, "dbTableSpec");
+        m_productionPaths = requireNonNull(productionPaths, "productionPaths");
     }
 
     /**
      * Returns the fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     *
      * @return the fileStoreFactory
      */
     public FileStoreFactory getFileStoreFactory() {
@@ -115,12 +117,12 @@ public class OutputConfig {
     }
 
     /**
-     * Gets the DB columns.
+     * Gets the database table specification.
      *
-     * @return the array of database columns
+     * @return the database table specification
      */
-    public DBColumn[] getDBColumns() {
-        return m_dbColumns;
+    public DBTableSpec getDBTableSpec() {
+        return m_dbTableSpec;
     }
 
     /**

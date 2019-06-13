@@ -177,6 +177,17 @@ public class AttributeCollection implements Serializable {
 
         /**
          * Adds a read-only attribute that can contain a value of type {@code T} to this builder.
+         * <p>
+         * The currently supported attribute value types are:
+         * </p>
+         * <ul>
+         * <li>{@link Boolean}/{@code boolean},</li>
+         * <li>{@link Integer}/{@code int},</li>
+         * <li>{@link DerivableProperties},</li>
+         * <li>{@link Properties},</li>
+         * <li>{@link String}, and</li>
+         * <li>{@link ZoneId}.</li>
+         * </ul>
          *
          * @param <T> the type of the to-be-added attribute's (default) value.
          * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being
@@ -202,6 +213,17 @@ public class AttributeCollection implements Serializable {
 
         /**
          * Adds a read-only attribute that can contain a value of type {@code T} to this builder.
+         * <p>
+         * The currently supported attribute value types are:
+         * </p>
+         * <ul>
+         * <li>{@link Boolean}/{@code boolean},</li>
+         * <li>{@link Integer}/{@code int},</li>
+         * <li>{@link DerivableProperties},</li>
+         * <li>{@link Properties},</li>
+         * <li>{@link String}, and</li>
+         * <li>{@link ZoneId}.</li>
+         * </ul>
          *
          * @param <T> the type of the to-be-added attribute's (default) value.
          * @param accessibility the {@link Accessibility} setting for the {@link Attribute} within the collection being

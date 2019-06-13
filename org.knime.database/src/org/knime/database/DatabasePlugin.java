@@ -66,8 +66,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
-import java.util.Calendar;
-import java.util.TimeZone;
 import java.util.function.Supplier;
 
 import javax.xml.parsers.DocumentBuilder;
@@ -110,8 +108,6 @@ import org.w3c.dom.Document;
  * @author Noemi Balassa
  */
 public class DatabasePlugin extends Plugin {
-
-    private static final Calendar CALENDAR_UTC = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabasePlugin.class);
 

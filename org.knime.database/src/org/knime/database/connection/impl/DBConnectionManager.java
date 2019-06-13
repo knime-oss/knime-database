@@ -47,6 +47,10 @@ package org.knime.database.connection.impl;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.Executors.newCachedThreadPool;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_ENABLED;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD;
 import static org.knime.database.util.Futures.throwCanceledExecutionException;
 import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 
@@ -70,6 +74,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.AbstractConnectionProvider;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.impl.enhanced.EnhancedConnection;
 import org.knime.database.connection.impl.logged.LoggedConnection;
@@ -85,7 +90,7 @@ import org.knime.database.driver.DBDriverWrapper;
  *
  * @author Noemi Balassa
  */
-public class DBConnectionManager extends DBConnectionManagerAttributes implements AutoCloseable {
+public class DBConnectionManager extends AbstractConnectionProvider implements AutoCloseable {
 
     private static class ConnectionThreadFactory implements ThreadFactory {
         private final ThreadGroup m_threadGroup;
@@ -159,6 +164,8 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         });
     }
 
+    private final AttributeValueRepository m_attributeValues;
+
     private Connection m_connection;
 
     private final Condition m_connectionAvailable;
@@ -194,8 +201,8 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
     public DBConnectionManager(final DBConnectionController controller, final AttributeValueRepository attributeValues,
         final DBDriverWrapper driverWrapper, final VariableContext variableContext, final ExecutionMonitor monitor)
         throws CanceledExecutionException, SQLException {
-        super(attributeValues);
         m_controller = requireNonNull(controller, "controller");
+        m_attributeValues = requireNonNull(attributeValues, "attributeValues");
         m_driverWrapper = requireNonNull(driverWrapper, "driverWrapper");
         requireNonNull(monitor, "monitor");
         m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
@@ -273,7 +280,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
     }
 
     private Connection addLogging(final Connection connection) {
-        if (!getAttributeValues().get(ATTRIBUTE_JDBC_LOGGER_ENABLED)) {
+        if (!m_attributeValues.get(ATTRIBUTE_JDBC_LOGGER_ENABLED)) {
             // Do not wrap the connection if JDBC logger is not enabled.
             return connection;
         }
@@ -281,7 +288,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
     }
 
     private Connection addMonitoring(final Connection connection, final ExecutionMonitor monitor) {
-        final AttributeValueRepository attributeValues = getAttributeValues();
+        final AttributeValueRepository attributeValues = m_attributeValues;
         if (monitor == null || !attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED)) {
             // Monitoring is only used for cancellation now.
             // Do not wrap the connection if cancellation is not enabled or there is no monitor.
@@ -292,7 +299,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
     }
 
     private Connection enhance(final Connection connection) {
-        return new EnhancedConnection(connection, getAttributeValues());
+        return new EnhancedConnection(connection, m_attributeValues);
     }
 
     private void initializeConnection(final VariableContext variableContext, final ExecutionMonitor monitor)
@@ -316,7 +323,7 @@ public class DBConnectionManager extends DBConnectionManagerAttributes implement
         monitor.checkCanceled();
         try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
             final Future<Connection> connectionCreatorFuture = CONNECTION_CREATOR_EXECUTOR
-                .submit(() -> createConnection(m_controller, getAttributeValues(), driver, variableContext, monitor));
+                .submit(() -> createConnection(m_controller, m_attributeValues, driver, variableContext, monitor));
             try {
                 // In case the connect method hangs, cancellation interrupts the thread.
                 m_connection = connectionCreatorFuture.get();

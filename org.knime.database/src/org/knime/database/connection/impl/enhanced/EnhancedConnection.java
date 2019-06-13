@@ -56,8 +56,8 @@ import java.util.Objects;
 
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.connection.impl.AbstractConnectionWrapper;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
 
 /**
  * {@link Connection} wrapper that modifies default connection behaviors, like <i>set fetch size</i> of newly created

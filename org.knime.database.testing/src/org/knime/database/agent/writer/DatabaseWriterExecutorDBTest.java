@@ -72,7 +72,7 @@ import org.knime.database.agent.writer.impl.DefaultDatabaseWriterExecutor;
 import org.knime.database.agent.writer.impl.ExecutionData;
 import org.knime.database.agent.writer.impl.FillProperties;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.impl.DBConnectionManagerAttributes;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSession;

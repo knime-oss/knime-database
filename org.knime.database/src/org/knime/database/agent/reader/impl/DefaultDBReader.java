@@ -88,7 +88,6 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
@@ -96,7 +95,6 @@ import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.model.DBColumn;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 import org.knime.database.util.DataRows;
@@ -188,7 +186,7 @@ public class DefaultDBReader implements DBReader {
             DBParameters.createDefault(productionPaths.length, m_sessionReference.get());
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
-        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbTableSpec.getColumns(), rs, productionPaths,
+        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbTableSpec, rs, productionPaths,
             dataTypeMappingParameters, startRowIndex);
     }
 
@@ -212,16 +210,15 @@ public class DefaultDBReader implements DBReader {
 
         final ResultSetMetaData resultSetMetaData = rs.getMetaData();
         final DBSession session = m_sessionReference.get();
-        final DBColumn[] dbColSpec =
-            session.getAgent(DBMetadataReader.class).getDBTableSpec(exec, resultSetMetaData).getColumns();
-        final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColSpec);
+        final DBTableSpec dbTableSpec =
+            session.getAgent(DBMetadataReader.class).getDBTableSpec(exec, resultSetMetaData);
         final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
         final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
         final DBParameters<DBDestination, DBSource>[] dataTypeMappingParameters =
             DBParameters.createDefault(productionPaths.length, session);
         final DataTableSpec knimeTableSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
 
-        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbColSpec, rs, productionPaths,
+        return new DefaultDBRowOutput(fileStoreFactory, knimeTableSpec, dbTableSpec, rs, productionPaths,
             dataTypeMappingParameters, startRowIndex);
     }
 
@@ -245,13 +242,12 @@ public class DefaultDBReader implements DBReader {
             }
             try (ResultSet rs = statement.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
-                final DBColumn[] dbColumns = metadataReader.getDBTableSpec(exec, metaData).getColumns();
-                final DefaultDBTableSpec dbTableSpec = new DefaultDBTableSpec(dbColumns);
+                final DBTableSpec dbTableSpec = metadataReader.getDBTableSpec(exec, metaData);
                 final ExternalDataTableSpec<SQLType> externalDataTableSpec = dbTableSpec.toExternalDataTableSpec();
                 final ProductionPath[] productionPaths = externalToKnime.getProductionPathsFor(externalDataTableSpec);
                 DataTableSpec outputDataSpec = DBMetaDataHelper.createKNIMETableSpec(dbTableSpec, productionPaths);
                 outputDataSpec = appendInputColumns(inputConfig, outputDataSpec);
-                return new OutputConfig(fileStoreFactory, query, outputDataSpec, dbColumns, productionPaths);
+                return new OutputConfig(fileStoreFactory, query, outputDataSpec, dbTableSpec, productionPaths);
             }
         }
     }
@@ -329,7 +325,7 @@ public class DefaultDBReader implements DBReader {
                         exec.checkCanceled();
 
                         try (DBRowOutput inputRowResult = new DefaultDBRowOutput(outputConfig.getFileStoreFactory(),
-                            outputConfig.getOutputDataSpec(), outputConfig.getDBColumns(), rs, productionPaths,
+                            outputConfig.getOutputDataSpec(), outputConfig.getDBTableSpec(), rs, productionPaths,
                             outputDataTypeMappingParameters, startRowIndex)) {
                             startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
                                 DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
@@ -400,7 +396,7 @@ public class DefaultDBReader implements DBReader {
 
             /* Append columns using MissingCell if no result is returned */
             if (!hasDataRow && inputConfig.isAppendInputColumns() && inputConfig.isIncludeEmptyResults()) {
-                final DataCell[] cells = new DataCell[inputRowResult.getDBTableSpec().length];
+                final DataCell[] cells = new DataCell[inputRowResult.getDBTableSpec().getColumnCount()];
                 Arrays.fill(cells, DataType.getMissingCell());
                 final RowKey rowKey = RowKey.createRowKey(inputRowResult.getRowIndex());
 

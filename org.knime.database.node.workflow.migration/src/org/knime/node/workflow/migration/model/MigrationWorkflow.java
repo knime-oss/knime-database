@@ -340,6 +340,7 @@ public class MigrationWorkflow extends AbstractMigrationWorkflow {
         final NodeContainer newNode;
         try {
             final NodeFactory<?> factory = factoryClass.getDeclaredConstructor().newInstance();
+            factory.init();
             final WorkflowManager manager = m_manager;
             final NodeID newNodeId = manager.createAndAddNode(factory);
             newNode = manager.getNodeContainer(newNodeId);

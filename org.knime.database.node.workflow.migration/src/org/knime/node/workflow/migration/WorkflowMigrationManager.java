@@ -889,6 +889,7 @@ public class WorkflowMigrationManager {
         if (cachedFactory == null) {
             try {
                 final NodeFactory<T> factory = factoryClass.getDeclaredConstructor().newInstance();
+                factory.init();
                 factories.put(factoryClass, factory);
                 return factory;
             } catch (final ReflectiveOperationException exception) {

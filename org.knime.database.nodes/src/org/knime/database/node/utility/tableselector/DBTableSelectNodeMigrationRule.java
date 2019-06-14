@@ -46,9 +46,12 @@
 package org.knime.database.node.utility.tableselector;
 
 import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
+import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
@@ -72,8 +75,18 @@ public class DBTableSelectNodeMigrationRule extends NodeMigrationRule {
     }
 
     @Override
-    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult) {
+    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
+        throws MigrationException {
+        // Ports
         associateEveryOriginalPortWithNew(migrationNode);
+        // Settings
+        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+        // Model and variable settings
+        final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
+        newModelSettings.addBoolean("custom_query", true);
+        settingsManager.copyModelAndOptionalVariableSettings("statement").to("sql_statement");
+        // Miscellaneous settings
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
 
 }

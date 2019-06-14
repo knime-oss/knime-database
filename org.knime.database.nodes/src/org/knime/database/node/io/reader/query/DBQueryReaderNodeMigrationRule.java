@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.node.io.reader;
+package org.knime.database.node.io.reader.query;
 
 import static java.util.Arrays.asList;
 import static org.knime.node.workflow.migration.IndexPair.indexPair;
@@ -53,6 +53,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.knime.core.node.NodeFactory;
 import org.knime.database.node.connector.generic.DBConnectorNodeFactory;
+import org.knime.database.node.io.reader.DBReadNodeFactory;
 import org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory;
 import org.knime.node.workflow.migration.IndexPair;
 import org.knime.node.workflow.migration.MigrationException;
@@ -67,7 +68,7 @@ import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
  *
  * @author Noemi Balassa
  */
-public class DBReadNodeMigrationRule extends NodeMigrationRule {
+public class DBQueryReaderNodeMigrationRule extends NodeMigrationRule {
 
     private static final int HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE = 150;
 

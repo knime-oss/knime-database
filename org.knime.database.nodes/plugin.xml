@@ -249,6 +249,7 @@
       <Rule class="org.knime.database.node.io.parameterizedquery.ParameterizedDBSQLQueryNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.joiner.DBJoinNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.sampling.sampling.DBSampleNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.connector.tablewriter.DBConnectionTableWriterNodeMigrationRule"/>
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
 </plugin>

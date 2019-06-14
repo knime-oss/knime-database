@@ -45,6 +45,7 @@
 
 package org.knime.database.extension;
 
+import java.io.InputStream;
 import java.sql.Date;
 import java.sql.JDBCType;
 import java.sql.SQLType;
@@ -204,6 +205,10 @@ public class DatabaseExtensionsPlugin extends Plugin {
         reg.register(new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, parameters, v) -> {
             ps.setTime(parameters.getColumnIndex(), Time.valueOf(v), CALENDAR);
         }));
+        reg.register(
+            new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BLOB, (ps, parameters, v) -> {
+                ps.setBinaryStream(parameters.getColumnIndex(), v);
+            }));
     }
 
     private static void registerMySQLProducers() {

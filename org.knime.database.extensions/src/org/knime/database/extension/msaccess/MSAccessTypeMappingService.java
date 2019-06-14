@@ -51,6 +51,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.knime.core.data.DataType;
+import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
@@ -82,6 +83,7 @@ public final class MSAccessTypeMappingService
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>(getDefaultConsumptionMap());
         defaultConsumptionMap.put(BooleanCell.TYPE, JDBCType.BOOLEAN);
+        defaultConsumptionMap.put(BinaryObjectDataCell.TYPE, JDBCType.BINARY);
         defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.TIMESTAMP);
         defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
         defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);

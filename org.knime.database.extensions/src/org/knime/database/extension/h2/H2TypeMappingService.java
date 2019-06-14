@@ -51,6 +51,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.knime.core.data.DataType;
+import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.def.BooleanCell;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
 import org.knime.database.datatype.mapping.DBDestination;
@@ -80,6 +81,7 @@ public final class H2TypeMappingService extends AbstractDBDataTypeMappingService
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>(getDefaultConsumptionMap());
         defaultConsumptionMap.put(BooleanCell.TYPE, JDBCType.BOOLEAN);
+        defaultConsumptionMap.put(BinaryObjectDataCell.TYPE, JDBCType.BINARY);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
         // Default production paths

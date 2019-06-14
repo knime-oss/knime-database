@@ -50,6 +50,7 @@ import java.sql.SQLType;
 import java.util.Map;
 
 import org.knime.core.data.DataType;
+import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
 
@@ -77,6 +78,7 @@ public final class MSSQLServerTypeMappingService
 
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = getDefaultConsumptionMap();
+        defaultConsumptionMap.put(BinaryObjectDataCell.TYPE, JDBCType.LONGVARBINARY);
         defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
@@ -85,6 +87,8 @@ public final class MSSQLServerTypeMappingService
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.DOUBLE, "double precision");
+        // see https://docs.microsoft.com/en-us/sql/connect/jdbc/using-advanced-data-types?view=sql-server-2017
+        addColumnType(JDBCType.LONGVARBINARY, "varbinary(max)");
         // The "datetime" datatype doesn't support microseconds.
         // The "datetime2" datatype should be used instead but we can't use them
         //   because the JTDS driver doestn't support the "datetime2" type!

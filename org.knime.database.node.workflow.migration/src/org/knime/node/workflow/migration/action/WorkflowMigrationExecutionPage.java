@@ -110,9 +110,14 @@ class WorkflowMigrationExecutionPage extends WorkflowMigrationWizardPage {
     @Override
     boolean nextPressed() {
         try {
-            getContainer().run(true, true, this::migrateWorkflow);
-        } catch (InterruptedException | InvocationTargetException exception) {
-            LOGGER.error(exception.getMessage(), exception);
+            try {
+                getContainer().run(true, true, this::migrateWorkflow);
+            } catch (final InvocationTargetException invocationException) {
+                final Throwable cause = invocationException.getCause();
+                throw cause == null ? invocationException : cause;
+            }
+        } catch (final Throwable throwable) {
+            LOGGER.error(throwable.getMessage(), throwable);
             setErrorMessage("An error occurred. Please see the log for the details.");
             return false;
         }

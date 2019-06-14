@@ -137,7 +137,7 @@ public class MigrationNode {
             /**
              * The component has been successfully updated.
              */
-            UPDATED_WRAPPED_METANODE(TO_BE_UPDATED_COMPONENT),
+            UPDATED_COMPONENT(TO_BE_UPDATED_COMPONENT),
             /**
              * The node is to be newly added.
              */
@@ -252,7 +252,7 @@ public class MigrationNode {
 
     private final boolean m_originalVirtual;
 
-    private final boolean m_originalWrappedMetanode;
+    private final boolean m_originalComponent;
 
     private Status m_status = Status.ORIGINAL;
 
@@ -281,7 +281,7 @@ public class MigrationNode {
         m_originalNode = null;
         m_originalOutputPorts = emptyList();
         m_originalVirtual = false;
-        m_originalWrappedMetanode = false;
+        m_originalComponent = false;
         // New components are not supported.
         m_virtualDestinationNode = null;
         m_virtualSourceNode = null;
@@ -317,22 +317,22 @@ public class MigrationNode {
         final Map<Integer, Set<ConnectionContainer>> inputPortMetaconnections;
         final Map<Integer, Set<ConnectionContainer>> outputPortMetaconnections;
         final Map<ConnectionID, MigrationNodeConnection> originalModelMetaconnections;
-        final boolean wrappedMetanode;
+        final boolean component;
         final Set<NodeID> virtualNodeIds;
         if (metanode) {
             subWorkflowNodePortConnections = MigrationWorkflow.getNodePortConnections(subWorkflowManager, true);
             final NodeID nodeId = originalNode.getID();
             // The direction of these connections is reversed
             // The input ports, usually destinations, are sources.
-            inputPortMetaconnections = subWorkflowNodePortConnections.getSecond().get(nodeId);
+            inputPortMetaconnections = subWorkflowNodePortConnections.getSecond().getOrDefault(nodeId, emptyMap());
             // The output ports, usually sources, are destinations.
-            outputPortMetaconnections = subWorkflowNodePortConnections.getFirst().get(nodeId);
+            outputPortMetaconnections = subWorkflowNodePortConnections.getFirst().getOrDefault(nodeId, emptyMap());
             originalModelMetaconnections = new HashMap<>();
-            wrappedMetanode = false;
+            component = false;
             virtualNodeIds = emptySet();
         } else {
-            wrappedMetanode = originalNode instanceof SubNodeContainer;
-            if (wrappedMetanode) {
+            component = originalNode instanceof SubNodeContainer;
+            if (component) {
                 final SubNodeContainer subNodeContainer = (SubNodeContainer)originalNode;
                 subWorkflowManager = subNodeContainer.getWorkflowManager();
                 subWorkflowNodePortConnections = MigrationWorkflow.getNodePortConnections(subWorkflowManager, false);
@@ -348,7 +348,7 @@ public class MigrationNode {
             inputPortMetaconnections = emptyMap();
             outputPortMetaconnections = emptyMap();
         }
-        m_originalWrappedMetanode = wrappedMetanode;
+        m_originalComponent = component;
         // Input ports
         final int inputPortCount = originalNode.getNrInPorts();
         if (inputPortCount == 0) {
@@ -386,7 +386,7 @@ public class MigrationNode {
             final MigrationWorkflow subWorkflow = new MigrationWorkflow(this, subWorkflowManager,
                 subWorkflowNodePortConnections, originalModelMetaconnections, virtualNodeIds);
             m_migrationSubWorkflow = subWorkflow;
-            if (wrappedMetanode) {
+            if (component) {
                 final SubNodeContainer subNodeContainer = (SubNodeContainer)originalNode;
                 m_virtualDestinationNode = subWorkflow.getOriginalNode(subNodeContainer.getVirtualOutNodeID())
                     .orElseThrow(() -> new IllegalArgumentException(
@@ -399,7 +399,7 @@ public class MigrationNode {
                 m_virtualSourceNode = null;
             }
         }
-        assert !virtual || !metanode && !wrappedMetanode;
+        assert !virtual || !metanode && !component;
         m_originalVirtual = virtual;
     }
 
@@ -459,6 +459,20 @@ public class MigrationNode {
         }
         final MigrationNode other = (MigrationNode)obj;
         return m_migrationWorkflow == other.m_migrationWorkflow && m_id == other.m_id;
+    }
+
+    /**
+     * Gets the component that contains the workflow of this node within another workflow.
+     *
+     * @return a {@link MigrationNode} object.
+     * @throws UnsupportedOperationException if this node is not virtual.
+     * @see #isOriginalVirtual()
+     */
+    public MigrationNode getComponent() {
+        if (!m_originalVirtual) {
+            throw new UnsupportedOperationException("The node is not a virtual node of a component.");
+        }
+        return m_migrationWorkflow.getMetanode();
     }
 
     /**
@@ -728,10 +742,10 @@ public class MigrationNode {
      *
      * @return a {@link MigrationNode} object.
      * @throws UnsupportedOperationException if this node is not a component.
-     * @see #isOriginalWrappedMetanode()
+     * @see #isOriginalComponent()
      */
     public MigrationNode getVirtualDestinationNode() {
-        ensureOriginalWrappedMetanode();
+        ensureOriginalComponent();
         return m_virtualDestinationNode;
     }
 
@@ -740,25 +754,11 @@ public class MigrationNode {
      *
      * @return a {@link MigrationNode} object.
      * @throws UnsupportedOperationException if this node is not a component.
-     * @see #isOriginalWrappedMetanode()
+     * @see #isOriginalComponent()
      */
     public MigrationNode getVirtualSourceNode() {
-        ensureOriginalWrappedMetanode();
+        ensureOriginalComponent();
         return m_virtualSourceNode;
-    }
-
-    /**
-     * Gets the component that contains the workflow of this node within another workflow.
-     *
-     * @return a {@link MigrationNode} object.
-     * @throws UnsupportedOperationException if this node is not virtual.
-     * @see #isOriginalVirtual()
-     */
-    public MigrationNode getWrappedMetanode() {
-        if (!m_originalVirtual) {
-            throw new UnsupportedOperationException("The node is not a virtual node of a component.");
-        }
-        return m_migrationWorkflow.getMetanode();
     }
 
     @Override
@@ -798,6 +798,17 @@ public class MigrationNode {
     }
 
     /**
+     * Gets whether this node is <em>originally</em> a component.
+     *
+     * @return {@code true} iff this node, as it was at the start of the migration process, is a component that
+     *         contains a sub-workflow and has 2 <em>virtual</em> counterparts at both ends of that workflow.
+     */
+    public boolean isOriginalComponent() {
+        ensureOriginal();
+        return m_originalComponent;
+    }
+
+    /**
      * Gets whether this node is <em>originally</em> a metanode.
      *
      * @return {@code true} iff this node, as it was at the start of the migration process, is a metanode that contains
@@ -817,17 +828,6 @@ public class MigrationNode {
     public boolean isOriginalVirtual() {
         ensureOriginal();
         return m_originalVirtual;
-    }
-
-    /**
-     * Gets whether this node is <em>originally</em> a component.
-     *
-     * @return {@code true} iff this node, as it was at the start of the migration process, is a component that
-     *         contains a sub-workflow and has 2 <em>virtual</em> counterparts at both ends of that workflow.
-     */
-    public boolean isOriginalWrappedMetanode() {
-        ensureOriginal();
-        return m_originalWrappedMetanode;
     }
 
     /**
@@ -950,7 +950,7 @@ public class MigrationNode {
         // Associate the ports
         originalToNewPortAssociations.put(originalPort, newPort);
         // Associate virtual ports
-        if (m_originalWrappedMetanode) {
+        if (m_originalComponent) {
             final MigrationNode virtualNode;
             final List<MigrationNodePort> originalVirtualPorts;
             final List<MigrationNodePort> newVirtualPorts;
@@ -1062,9 +1062,9 @@ public class MigrationNode {
                 throw new IllegalStateException("Invalid status for updating a metanode: " + m_status);
             }
         }
-        final boolean wrappedMetanodeUpdate =
-            !metanodeUpdate && newNode instanceof SubNodeContainer && m_originalWrappedMetanode;
-        if (wrappedMetanodeUpdate) {
+        final boolean componentUpdate =
+            !metanodeUpdate && newNode instanceof SubNodeContainer && m_originalComponent;
+        if (componentUpdate) {
             if (newNode != m_originalNode) {
                 throw new IllegalArgumentException(
                     "An original component cannot be replaced by another component.");
@@ -1073,7 +1073,7 @@ public class MigrationNode {
                 throw new IllegalStateException("Invalid status for updating a component: " + m_status);
             }
         }
-        final boolean virtualNodeUpdate = !metanodeUpdate && !wrappedMetanodeUpdate && m_originalVirtual;
+        final boolean virtualNodeUpdate = !metanodeUpdate && !componentUpdate && m_originalVirtual;
         if (virtualNodeUpdate) {
             if (m_status != Status.TO_BE_UPDATED_VIRTUAL_NODE) {
                 throw new IllegalStateException("Invalid status for updating a virtual node: " + m_status);
@@ -1083,14 +1083,14 @@ public class MigrationNode {
         updateNewPorts();
         if (metanodeUpdate) {
             setStatus(Status.UPDATED_METANODE);
-        } else if (wrappedMetanodeUpdate) {
+        } else if (componentUpdate) {
             final SubNodeContainer subNodeContainer = (SubNodeContainer)newNode;
             final WorkflowManager subWorkflowManager = m_migrationSubWorkflow.getWorkflowManager();
             m_virtualSourceNode.setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualInNodeID()),
                 true);
             m_virtualDestinationNode
                 .setNewNode(subWorkflowManager.getNodeContainer(subNodeContainer.getVirtualOutNodeID()), true);
-            setStatus(Status.UPDATED_WRAPPED_METANODE);
+            setStatus(Status.UPDATED_COMPONENT);
         } else if (virtualNodeUpdate) {
             setStatus(Status.UPDATED_VIRTUAL_NODE);
         } else if (newMetanode) {
@@ -1116,7 +1116,7 @@ public class MigrationNode {
                 "Migration node status cannot be changed from " + m_status + " to " + status + '.');
         }
         m_status = status;
-        if (m_originalWrappedMetanode && status == Status.TO_BE_UPDATED_COMPONENT) {
+        if (m_originalComponent && status == Status.TO_BE_UPDATED_COMPONENT) {
             m_virtualSourceNode.setStatus(Status.TO_BE_UPDATED_VIRTUAL_NODE);
             m_virtualDestinationNode.setStatus(Status.TO_BE_UPDATED_VIRTUAL_NODE);
         }
@@ -1164,8 +1164,8 @@ public class MigrationNode {
         }
     }
 
-    private void ensureOriginalWrappedMetanode() {
-        if (!m_originalWrappedMetanode) {
+    private void ensureOriginalComponent() {
+        if (!m_originalComponent) {
             throw new UnsupportedOperationException("The node is not an original component.");
         }
     }

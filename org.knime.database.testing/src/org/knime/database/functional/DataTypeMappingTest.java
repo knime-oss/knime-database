@@ -77,6 +77,9 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
 import org.knime.core.data.convert.datacell.JavaToDataCellConverterRegistry;
+import org.knime.core.data.convert.java.DataCellToJavaConverterFactory;
+import org.knime.core.data.convert.java.DataCellToJavaConverterRegistry;
+import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.def.BooleanCell.BooleanCellFactory;
@@ -722,14 +725,30 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
 
             // !!! IMPORTANT !!!
-            // Zone offset for the H2 database's zoned types should be less that 12 hours: [-11:59 : 11:59]
-            final ZoneOffset minZoneOffset = isH2 ? ZoneOffset.ofHoursMinutes(-11, -59) : ZoneOffset.MIN; // -18 hours offset
+            final ZoneOffset minZoneOffset;
+            if (isH2) {
+                // Zone offset for the H2 database's zoned types should be less that 12 hours: [-11:59 : 11:59]
+                minZoneOffset = ZoneOffset.ofHoursMinutes(-11, -59);
+            } else if (isMSSQLServer) {
+                //https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetimeoffset-transact-sql?view=sql-server-2017
+                minZoneOffset = ZoneOffset.ofHoursMinutes(-13, 00); //-14 hours is min
+            } else {
+                minZoneOffset = ZoneOffset.MIN; // -18 hours offset
+            }
             final ZonedDateTime minZonedDateTime =
                 ZonedDateTime.of(isMSSQLServer ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1),
                     LocalTime.of(23, 59, 59), minZoneOffset);
 
             final int maxNanoSeconds = isSQLite ? 999_000_000 : isMSSQLServer ? 999_999_900 : 999_999_999;
-            final ZoneOffset maxZoneOffset = isH2 ? ZoneOffset.ofHoursMinutes(11, 59) : ZoneOffset.MAX; // +18 hours offset
+            final ZoneOffset maxZoneOffset;
+            if (isH2) {
+                maxZoneOffset = ZoneOffset.ofHoursMinutes(11, 59);
+            } else if (isMSSQLServer) {
+                //https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetimeoffset-transact-sql?view=sql-server-2017
+                maxZoneOffset = ZoneOffset.ofHoursMinutes(13, 00); //+14 hours is max
+            } else {
+                maxZoneOffset = ZoneOffset.MAX; // +18 hours offset
+            }
             final ZonedDateTime maxZonedDateTime =
                 ZonedDateTime.of(LocalDate.of(9999, 12, 31), LocalTime.of(23, 59, 59, maxNanoSeconds), maxZoneOffset);
 
@@ -1043,7 +1062,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
         final InputData inputData = origDataTable.getInputDataForWriter();
         final InsertParameters parameters = new InsertParameters(UI_PARAMETERS, inputData,
-            origDataTable.getColumnNames(), createKnimeToExternalMapping());
+            origDataTable.getColumnNames(), getKnimeToExternalMapping(session));
 
         final DefaultDBTable table = getDBTableFor(typeUnderTest);
 
@@ -1070,7 +1089,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
         final String[] columnNames = origDataTable.getColumnNames();
 
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal = createKnimeToExternalMapping();
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = getKnimeToExternalMapping(session);
 
         final UpdateParameters parameters = new UpdateParameters(UI_PARAMETERS, inputData, new String[]{columnNames[1]},
             new String[]{columnNames[0]}, knimeToExternal);
@@ -1093,7 +1112,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
         final String[] columnNames = origDataTable.getColumnNames();
 
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal = createKnimeToExternalMapping();
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal = getKnimeToExternalMapping(session);
 
         final MergeParameters parameters = new MergeParameters(UI_PARAMETERS, inputData, new String[]{columnNames[1]},
             new String[]{columnNames[0]}, knimeToExternal);
@@ -1115,7 +1134,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         final InputData inputData = new InputData(deleteBuilder.getRowInput());
 
         final DeleteParameters parameters = new DeleteParameters(UI_PARAMETERS, inputData,
-            new String[]{origDataTable.getColumnNames()[1]}, createKnimeToExternalMapping());
+            new String[]{origDataTable.getColumnNames()[1]}, getKnimeToExternalMapping(session));
 
         final DBWriter dbWriter = session.getAgent(DBWriter.class);
 
@@ -1232,4 +1251,58 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                 "Can't find production path for the " + converterFactory + " converter factory."));
     }
 
+    private static final DataCellToJavaConverterFactory<?, ?> DATE_CELL_TO_VARCHAR =
+            findConverter(LocalDateCellFactory.TYPE, String.class);
+    private static final DataCellToJavaConverterFactory<?, ?> TIME_CELL_TO_VARCHAR =
+            findConverter(LocalTimeCellFactory.TYPE, String.class);
+    private static final DataCellToJavaConverterFactory<?, ?> ZONED_DATE_TIME_CELL_TO_VARCHAR =
+            findConverter(ZonedDateTimeCellFactory.TYPE, String.class);
+
+    private static <T> DataCellToJavaConverterFactory<?, ?> findConverter(final DataType sourceType,
+        final Class<T> destType) {
+        return DataCellToJavaConverterRegistry.getInstance().getConverterFactories(sourceType, destType).iterator()
+            .next();
+    }
+
+    private DataTypeMappingConfiguration<SQLType> getKnimeToExternalMapping(final DBSession session) {
+
+        final DBType type = session.getDBType();
+
+        final DataTypeMappingConfiguration<SQLType> typeMapping = createKnimeToExternalMapping();
+
+        // Database specific "Mapping by Name"
+        if (MSSQLServer.DB_TYPE.equals(type)) {
+            if (isJTDSDriver(session)) {
+                addRule(typeMapping, TIME, LocalDateCellFactory.TYPE, TIME_CELL_TO_VARCHAR);
+                addRule(typeMapping, DATE, LocalTimeCellFactory.TYPE, DATE_CELL_TO_VARCHAR);
+                addRule(typeMapping, ZONED_DATE_TIME, ZonedDateTimeCellFactory.TYPE,
+                    ZONED_DATE_TIME_CELL_TO_VARCHAR);
+            }
+        }
+        return typeMapping;
+    }
+
+
+    private void addRule(final DataTypeMappingConfiguration<SQLType> typeMapping, final String column,
+        final DataType dataType, final DataCellToJavaConverterFactory<?, ?> converterFactory) {
+
+        if (dataType != null) {
+            typeMapping.addRule(column, false, dataType, findConsumptionPath(dataType, converterFactory));
+        }
+    }
+
+
+    private ConsumptionPath findConsumptionPath(final DataType dataType,
+        final DataCellToJavaConverterFactory<?, ?> converterFactory) throws IllegalArgumentException {
+
+        final DBTypeMappingService<?, ?> typeMappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(getType());
+
+        final List<ConsumptionPath> consumptionPaths =
+            typeMappingService.getConsumerRegistry().getAvailableConsumptionPaths(dataType);
+
+        return consumptionPaths.stream().filter(path -> path.getConverterFactory().equals(converterFactory)).findFirst()
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Can't find production path for the " + converterFactory + " converter factory."));
+    }
 }

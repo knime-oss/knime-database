@@ -131,7 +131,8 @@ public class DBTableSelectorPanel extends JPanel {
         setLayout(new GridBagLayout());
         final GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.gridx = gbc.gridy = 0;
+        gbc.gridx = 0;
+        gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.WEST;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;

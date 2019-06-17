@@ -63,7 +63,7 @@ import org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities;
 import org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.DefaultStringMapping;
 
 /**
- * Node migration rule for the <em>DB joiner</em> node.
+ * Node migration rule for the <em>joiner</em> node.
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
@@ -109,8 +109,8 @@ public class DBJoinNodeMigrationRule extends NodeMigrationRule {
         }
 
         // Fix enum name
-        DefaultStringMapping duplicateHandlingMapping = NodeSettingsMigrationUtilities.DefaultStringMapping.of("Filter",
-            DuplicateHandling.FILTER.toString(), "AppendSuffix", DuplicateHandling.APPEND_SUFFIX.toString(),
+        final DefaultStringMapping duplicateHandlingMapping = NodeSettingsMigrationUtilities.DefaultStringMapping.of(
+            "Filter", DuplicateHandling.FILTER.toString(), "AppendSuffix", DuplicateHandling.APPEND_SUFFIX.toString(),
             "AppendSuffixAutomatic", DuplicateHandling.APPEND_SUFFIX_AUTOMATIC.toString(), "DontExecute",
             DuplicateHandling.DO_NOT_EXECUTE.toString());
         NodeSettingsMigrationUtilities.mapStringSetting(origModelSettings, newModelSettings, "duplicateHandling",

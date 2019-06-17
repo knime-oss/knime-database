@@ -100,42 +100,63 @@ public class DBTableSelectorPanel extends JPanel {
     public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
         final SelectedColumnContainerFilter selectedElementFilter) {
+        this(metadataReader, borderLabel, buttonText, dialogTitle, selectionFilter, selectedElementFilter, false);
+    }
+
+    /**
+     * Constructor for the table selector panel
+     *
+     * @param metadataReader the metadata reader
+     * @param borderLabel the label for this panel
+     * @param buttonText text for dialog opening button
+     * @param dialogTitle the title for dialog window
+     * @param selectionFilter the selection filter
+     * @param selectedElementFilter the selected element filter
+     * @param vertical <code>true</code> if input boxes should be vertically arranged
+     */
+    public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
+        final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
+        final SelectedColumnContainerFilter selectedElementFilter, final boolean vertical) {
 
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
 
         m_dbMetadataReader = metadataReader;
-
-        m_tableField = new JTextField(25);
         m_schemaField = new JTextField(25);
-
-        final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 3, 5, 5);
-
-        final JPanel schemaPanel = createTextFieldPanel(gbc, "Schema: ", m_schemaField);
-        final JPanel tablePanel = createTextFieldPanel(gbc, "Table: ", m_tableField);
-
+        m_tableField = new JTextField(25);
         m_showButton = new JButton(buttonText);
         m_showButton.addActionListener(e -> showButtonAction(dialogTitle, selectionFilter, selectedElementFilter));
 
-        addComponentsToBasePanel(gbc, schemaPanel, tablePanel);
-    }
-
-    private JPanel createTextFieldPanel(final GridBagConstraints gbc, final String label, final JTextField field) {
-        final JLabel labelForField = new JLabel(label);
-        labelForField.setLabelFor(m_schemaField);
-
-        final JPanel panel = new JPanel(new GridBagLayout());
-        gbc.gridy = 0;
-        gbc.gridx = 0;
+        setLayout(new GridBagLayout());
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.gridx = gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         gbc.weightx = 0;
-        panel.add(labelForField, gbc);
+        gbc.fill = GridBagConstraints.NONE;
+        add(new JLabel("Schema:"), gbc);
         gbc.gridx++;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        panel.add(field, gbc);
-        return panel;
+        add(m_schemaField, gbc);
+        if (vertical) {
+            gbc.gridx = 0;
+            gbc.gridy++;
+        } else {
+            gbc.gridx++;
+        }
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        add(new JLabel("Table:"), gbc);
+        gbc.gridx++;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        add(m_tableField, gbc);
+        gbc.gridx++;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        add(m_showButton, gbc);
     }
 
     private void showButtonAction(final String dialogTitle, final SelectionFilter selectionFilter,

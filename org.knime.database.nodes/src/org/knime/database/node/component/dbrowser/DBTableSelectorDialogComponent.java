@@ -101,6 +101,24 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      */
     public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
         final boolean viewEnabled, final String borderLabel, final String buttonText, final String dialogTitle) {
+        this(model, portIdx, viewEnabled, borderLabel, buttonText, dialogTitle, false);
+    }
+
+    /**
+     * Constructor for the table selector dialog component.
+     *
+     * @param model the settingsmodel for the DB metadata
+     * @param portIdx the index of the {@link DBSessionPortObjectSpec} to use to retrieve the meta data
+     * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
+     * @param borderLabel of the component
+     * @param buttonText text of button that will open the dialog
+     * @param dialogTitle title of the dialog
+     * @param verticalLayout <code>true</code> if input boxes should be vertically arranged
+     */
+    public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
+        final boolean viewEnabled, final String borderLabel, final String buttonText, final String dialogTitle,
+        final boolean verticalLayout) {
+
         super(model);
         if (portIdx < 0) {
             throw new IllegalArgumentException("DBSessionPortObject must not be negative");
@@ -110,7 +128,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         final JPanel existingPanel = getComponentPanel();
 
         m_panel = new DBTableSelectorPanel(null, borderLabel, buttonText, dialogTitle,
-            new SelectionTableFilter(viewEnabled), new SelectedColumnContainerFilter());
+            new SelectionTableFilter(viewEnabled), new SelectedColumnContainerFilter(), verticalLayout);
 
         existingPanel.setLayout(new BorderLayout());
         existingPanel.add(m_panel, BorderLayout.NORTH);

@@ -79,7 +79,7 @@ public final class MSSQLServerTypeMappingService
         // Default consumption paths
         final Map<DataType, SQLType> defaultConsumptionMap = getDefaultConsumptionMap();
         defaultConsumptionMap.put(BinaryObjectDataCell.TYPE, JDBCType.LONGVARBINARY);
-        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);
+        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
         setDefaultConsumptionPathsFrom(defaultConsumptionMap);
 
         // Default production paths

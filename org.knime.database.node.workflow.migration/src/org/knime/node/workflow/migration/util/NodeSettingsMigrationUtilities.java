@@ -64,6 +64,22 @@ import org.knime.node.workflow.migration.MigrationException;
  */
 public final class NodeSettingsMigrationUtilities {
     /**
+     * A mapping function that converts camel case strings to all caps strings.
+     */
+    public static final ThrowingFunction<String, String, MigrationException> CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER =
+        t -> {
+            final StringBuilder allCaps = new StringBuilder();
+            for (int i = 0; i < t.length(); i++) {
+                final char currentChar = t.charAt(i);
+                if (i > 0 && Character.isUpperCase(currentChar)) {
+                    allCaps.append("_");
+                }
+                allCaps.append(Character.toUpperCase(currentChar));
+            }
+            return allCaps.toString();
+        };
+
+    /**
      * Adds a new {@link NodeSettings} object identified by the given key, or gets the already existing one.
      *
      * @param parent the {@link NodeSettings} object to add a new instance to, or get the existing instance from.

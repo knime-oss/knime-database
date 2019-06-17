@@ -45,10 +45,8 @@
 
 package org.knime.database.node.manipulation.joiner;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.agent.joiner.DuplicateHandling;
@@ -59,8 +57,6 @@ import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities;
-import org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.DefaultStringMapping;
 
 /**
  * Node migration rule for the <em>joiner</em> node.
@@ -68,8 +64,6 @@ import org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.Def
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
 public class DBJoinNodeMigrationRule extends NodeMigrationRule {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBJoinNodeMigrationRule.class);
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
@@ -108,16 +102,30 @@ public class DBJoinNodeMigrationRule extends NodeMigrationRule {
             throw new MigrationException(ex);
         }
 
-        // Fix enum name
-        final DefaultStringMapping duplicateHandlingMapping = NodeSettingsMigrationUtilities.DefaultStringMapping.of(
-            "Filter", DuplicateHandling.FILTER.toString(), "AppendSuffix", DuplicateHandling.APPEND_SUFFIX.toString(),
-            "AppendSuffixAutomatic", DuplicateHandling.APPEND_SUFFIX_AUTOMATIC.toString(), "DontExecute",
-            DuplicateHandling.DO_NOT_EXECUTE.toString());
-        NodeSettingsMigrationUtilities.mapStringSetting(origModelSettings, newModelSettings, "duplicateHandling",
-            "duplicateHandling", duplicateHandlingMapping);
-        // Fix enum name
-        NodeSettingsMigrationUtilities.mapStringSetting(origModelSettings, newModelSettings, "joinMode", "joinMode",
-            t -> StringUtils.join(StringUtils.splitByCharacterTypeCamelCase(t.replaceAll("\\d+", "")), " "));
+        // Fix the enum name
+        settingsManager.copyModelSetting("duplicateHandling").map(value -> {
+            final DuplicateHandling handlingOption;
+            switch (value) {
+                case "Filter":
+                    handlingOption = DuplicateHandling.FILTER;
+                    break;
+                case "AppendSuffixAutomatic":
+                    handlingOption = DuplicateHandling.APPEND_SUFFIX_AUTOMATIC;
+                    break;
+                case "AppendSuffix":
+                    handlingOption = DuplicateHandling.APPEND_SUFFIX;
+                    break;
+                case "DontExecute":
+                    handlingOption = DuplicateHandling.DO_NOT_EXECUTE;
+                    break;
+                default:
+                    throw new MigrationException("Unknown duplicate handling option: \"" + value + '"');
+            }
+            return handlingOption.name();
+        }).toIdentical();
+        // Fix the enum name (label, see org.knime.database.agent.joiner.JoinType)
+        settingsManager.copyModelSetting("joinMode").map(value -> join(" ", splitByCharacterTypeCamelCase(value)))
+            .toIdentical();
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }

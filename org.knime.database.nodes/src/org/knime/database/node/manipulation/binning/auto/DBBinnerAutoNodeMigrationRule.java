@@ -44,16 +44,15 @@
  */
 package org.knime.database.node.manipulation.binning.auto;
 
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER;
+
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities;
 
 /**
  * Node migration rule for the <em>auto-binner</em> node.
@@ -85,26 +84,13 @@ public class DBBinnerAutoNodeMigrationRule extends NodeMigrationRule {
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
 
         // All settings
-        settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
-
-        // Fix enum name
-        final NodeSettingsRO oldModelSettings = migrationNode.getOriginalNodeModelSettings();
-        final NodeSettingsWO newNodeModelSettings = getNewNodeModelSettings(migrationNode);
-
-        NodeSettingsMigrationUtilities.mapStringSetting(oldModelSettings, newNodeModelSettings, "method", "method",
-            NodeSettingsMigrationUtilities.CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPING);
-
-        NodeSettingsMigrationUtilities.mapStringSetting(oldModelSettings, newNodeModelSettings, "equalityMethod",
-            "equalityMethod", NodeSettingsMigrationUtilities.CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPING);
-
-        NodeSettingsMigrationUtilities.mapStringSetting(oldModelSettings, newNodeModelSettings, "binNaming",
-            "binNaming", NodeSettingsMigrationUtilities.CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPING);
-
-        NodeSettingsMigrationUtilities.mapStringSetting(oldModelSettings, newNodeModelSettings, "outputFormat",
-            "outputFormat", NodeSettingsMigrationUtilities.CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPING);
-
-        NodeSettingsMigrationUtilities.mapStringSetting(oldModelSettings, newNodeModelSettings, "precisionMode",
-            "precisionMode", NodeSettingsMigrationUtilities.CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPING);
+        settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical()
+            // Fix the enum names
+            .copyModelSetting("method").map(CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER).toIdentical()
+            .copyModelSetting("equalityMethod").map(CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER).toIdentical()
+            .copyModelSetting("binNaming").map(CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER).toIdentical()
+            .copyModelSetting("outputFormat").map(CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER).toIdentical()
+            .copyModelSetting("precisionMode").map(CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER).toIdentical();
 
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();

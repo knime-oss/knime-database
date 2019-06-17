@@ -68,7 +68,7 @@ public final class DBJoinConfig implements DBNodeConfig {
 
     private final SettingsModelBoolean m_andCompositionModel = new SettingsModelBoolean("andComposition", true);
 
-    private final SettingsModelString m_joinMode = new SettingsModelString("joinMode", JoinType.INNER_JOIN.name());
+    private final SettingsModelString m_joinMode = new SettingsModelString("joinMode", JoinType.INNER_JOIN.toString());
 
     private SettingsModelStringArray m_leftJoinOnColumns =
         new SettingsModelStringArray("leftJoinOnColumns", new String[0]);

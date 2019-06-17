@@ -47,6 +47,10 @@ package org.knime.node.workflow.migration;
 
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.node.workflow.migration.NodeSettingsMigrationManager.DestinationSelectorMode.MANDATORY_MISCELLANEOUS;
+import static org.knime.node.workflow.migration.NodeSettingsMigrationManager.DestinationSelectorMode.MANDATORY_MODEL;
+import static org.knime.node.workflow.migration.NodeSettingsMigrationManager.DestinationSelectorMode.MANDATORY_VARIABLE;
+import static org.knime.node.workflow.migration.NodeSettingsMigrationManager.DestinationSelectorMode.VARIABLE;
 import static org.knime.node.workflow.migration.model.MigrationNode.CONFIGURATION_KEY_VARIABLE_EXPOSED;
 import static org.knime.node.workflow.migration.model.MigrationNode.CONFIGURATION_KEY_VARIABLE_USED;
 import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.createNodeSettings;
@@ -64,6 +68,7 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.base.AbstractConfigEntry;
 import org.knime.core.node.config.base.ConfigEntries;
 import org.knime.node.workflow.migration.model.MigrationNode;
+import org.knime.node.workflow.migration.util.ThrowingFunction;
 
 /**
  * Wrapper around an original and a new node with methods for migrating the settings between them. The original and new
@@ -80,11 +85,39 @@ public class NodeSettingsMigrationManager {
     public class DestinationSelector {
         private final ArrayList<String> m_destinationKeys = new ArrayList<>();
 
+        private ThrowingFunction<String, String, MigrationException> m_mapper;
+
         private final Collection<DestinationSelectorMode> m_modes = EnumSet.noneOf(DestinationSelectorMode.class);
 
         private boolean m_recursive;
 
         private final ArrayList<String> m_sourceKeys = new ArrayList<>();
+
+        /**
+         * Specifies a function to be applied to the setting's string value during the copy operation.
+         *
+         * @param mapper a function to apply to the source's string value before the typed destination setting is
+         *            created.
+         * @return this destination selector.
+         * @throws NullPointerException if {@code mapper} is {@code null}.
+         */
+        public DestinationSelector map(final ThrowingFunction<String, String, MigrationException> mapper) {
+            requireNonNull(mapper, "mapper");
+            if (m_recursive) {
+                throw new UnsupportedOperationException(
+                    "The application of a mapping function is not supported when settings are copied recursively.");
+            }
+            final Collection<DestinationSelectorMode> modes = m_modes;
+            if (modes.contains(MANDATORY_VARIABLE) || modes.contains(VARIABLE)) {
+                throw new UnsupportedOperationException(
+                    "The application of a mapping function is not supported when variable settings are copied.");
+            }
+            if (m_mapper != null) {
+                throw new IllegalArgumentException("Only one mapping function may be applied to each copy operation.");
+            }
+            m_mapper = mapper;
+            return this;
+        }
 
         /**
          * Selects the destination of the node settings and finishes the copy operation.
@@ -186,16 +219,78 @@ public class NodeSettingsMigrationManager {
                     throw new MigrationException(settingsException);
                 }
             } else {
-                DEFAULT_SETTINGS_ENTRY_MIGRATION_HANDLER.handle(sourceEntry.get(), parentSettings,
+                final ThrowingFunction<String, String, MigrationException> mapper = m_mapper;
+                DEFAULT_SETTINGS_ENTRY_MIGRATION_HANDLER.handle(sourceEntry.get(),
+                    mapper == null ? IDENTITY_MAPPER : mapper, parentSettings,
                     destinationKeys.get(destinationKeyCount - 1));
             }
         }
 
         private void reset() {
             m_destinationKeys.clear();
+            m_mapper = null;
             m_modes.clear();
             m_recursive = false;
             m_sourceKeys.clear();
+        }
+    }
+
+    /**
+     * The available destination selector modes.
+     *
+     * @author Noemi Balassa
+     */
+    enum DestinationSelectorMode {
+            /**
+             * Required miscellaneous setting.
+             */
+            MANDATORY_MISCELLANEOUS(true),
+            /**
+             * Required model setting.
+             */
+            MANDATORY_MODEL(true),
+            /**
+             * Required variable setting.
+             */
+            MANDATORY_VARIABLE(true),
+            /**
+             * Optional miscellaneous setting.
+             */
+            MISCELLANEOUS,
+            /**
+             * Optional model setting.
+             */
+            MODEL,
+            /**
+             * Optional variable setting.
+             */
+            VARIABLE;
+
+        private final boolean m_mandatory;
+
+        /**
+         * Constructs a {@link DestinationSelectorMode}.
+         */
+        DestinationSelectorMode() {
+            this(false);
+        }
+
+        /**
+         * Constructs a {@link DestinationSelectorMode}.
+         *
+         * @param mandatory the indicator of whether the source is required to contain a value of the specified setting.
+         */
+        DestinationSelectorMode(final boolean mandatory) {
+            m_mandatory = mandatory;
+        }
+
+        /**
+         * Gets whether the source is required to contain a value of the specified setting.
+         *
+         * @return {@code true} iff the source is required to contain a value of the specified setting.
+         */
+        public boolean isMandatory() {
+            return m_mandatory;
         }
     }
 
@@ -205,49 +300,35 @@ public class NodeSettingsMigrationManager {
      * @author Noemi Balassa
      */
     @FunctionalInterface
-    public interface SettingsEntryMigrationHandler {
+    private interface SettingsEntryMigrationHandler {
         /**
          * Handles the migration (copying) of a node settings entry to a new parent.
          *
          * @param sourceEntry the entry to migrate.
+         * @param mapper a function to apply to the source's string value before the typed destination setting is
+         *            created. Never {@code null}.
          * @param destinationParent the parent to add the migrated entry to.
          * @param destinationKey the key for the migrated entry to be identified by.
          * @throws MigrationException if an error occurs during the operation.
          */
-        void handle(AbstractConfigEntry sourceEntry, NodeSettings destinationParent, String destinationKey)
-            throws MigrationException;
-    }
-
-    private enum DestinationSelectorMode {
-            MANDATORY_MISCELLANEOUS(true), MANDATORY_MODEL(true), MANDATORY_VARIABLE(true), MISCELLANEOUS, MODEL,
-            VARIABLE;
-
-        private final boolean m_mandatory;
-
-        DestinationSelectorMode() {
-            this(false);
-        }
-
-        DestinationSelectorMode(final boolean mandatory) {
-            m_mandatory = mandatory;
-        }
-
-        public boolean isMandatory() {
-            return m_mandatory;
-        }
+        void handle(AbstractConfigEntry sourceEntry, ThrowingFunction<String, String, MigrationException> mapper,
+            NodeSettings destinationParent, String destinationKey) throws MigrationException;
     }
 
     private static final SettingsEntryMigrationHandler DEFAULT_SETTINGS_ENTRY_MIGRATION_HANDLER =
-        (sourceEntry, destinationParent, destinationKey) -> {
+        (sourceEntry, mapper, destinationParent, destinationKey) -> {
             final AbstractConfigEntry destinationEntry;
             try {
-                destinationEntry = sourceEntry.getType().createEntry(destinationKey, sourceEntry.toStringValue());
+                destinationEntry =
+                    sourceEntry.getType().createEntry(destinationKey, mapper.apply(sourceEntry.toStringValue()));
             } catch (final UnsupportedOperationException exception) {
                 throw new MigrationException("Unsupported node setting entry type: " + sourceEntry.getType(),
                     exception);
             }
             destinationParent.addEntry(destinationEntry);
         };
+
+    private static final ThrowingFunction<String, String, MigrationException> IDENTITY_MAPPER = value -> value;
 
     private static void addNonNullKeys(final ArrayList<String> list, final String key, final String... keys) {
         if (isBlank(requireNonNull(key, "key"))) {
@@ -324,7 +405,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MISCELLANEOUS);
+        destinationSelector.m_modes.add(MANDATORY_MISCELLANEOUS);
         destinationSelector.m_recursive = true;
         return destinationSelector;
     }
@@ -341,7 +422,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
+        destinationSelector.m_modes.add(MANDATORY_MODEL);
         destinationSelector.m_recursive = true;
         return destinationSelector;
     }
@@ -360,8 +441,8 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
-        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
+        destinationSelector.m_modes.add(MANDATORY_MODEL);
+        destinationSelector.m_modes.add(VARIABLE);
         destinationSelector.m_recursive = true;
         return destinationSelector;
     }
@@ -378,7 +459,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_VARIABLE);
+        destinationSelector.m_modes.add(MANDATORY_VARIABLE);
         destinationSelector.m_recursive = true;
         return destinationSelector;
     }
@@ -395,7 +476,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
+        destinationSelector.m_modes.add(VARIABLE);
         destinationSelector.m_recursive = true;
         return destinationSelector;
     }
@@ -412,7 +493,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MISCELLANEOUS);
+        destinationSelector.m_modes.add(MANDATORY_MISCELLANEOUS);
         return destinationSelector;
     }
 
@@ -428,7 +509,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
+        destinationSelector.m_modes.add(MANDATORY_MODEL);
         return destinationSelector;
     }
 
@@ -445,8 +526,8 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_MODEL);
-        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
+        destinationSelector.m_modes.add(MANDATORY_MODEL);
+        destinationSelector.m_modes.add(VARIABLE);
         return destinationSelector;
     }
 
@@ -462,7 +543,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.MANDATORY_VARIABLE);
+        destinationSelector.m_modes.add(MANDATORY_VARIABLE);
         return destinationSelector;
     }
 
@@ -478,7 +559,7 @@ public class NodeSettingsMigrationManager {
         final DestinationSelector destinationSelector = m_destinationSelector;
         destinationSelector.reset();
         addNonNullKeys(destinationSelector.m_sourceKeys, key, keys);
-        destinationSelector.m_modes.add(DestinationSelectorMode.VARIABLE);
+        destinationSelector.m_modes.add(VARIABLE);
         return destinationSelector;
     }
 

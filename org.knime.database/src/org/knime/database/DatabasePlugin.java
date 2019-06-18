@@ -263,17 +263,22 @@ public class DatabasePlugin extends Plugin {
         }));
         //TINYINT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.TINYINT, Integer.class, (rs, parameters) -> {
-            final int value = rs.getByte(parameters.getColumnIndex());
+            final int value = rs.getInt(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
         //SMALLINT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.SMALLINT, Integer.class, (rs, parameters) -> {
-            final int value = rs.getShort(parameters.getColumnIndex());
+            final int value = rs.getInt(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
         //INTEGER
         reg.register(new DBCellValueProducerFactory<>(JDBCType.INTEGER, Integer.class, (rs, parameters) -> {
             final int value = rs.getInt(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        //INTEGER AS LONG FOR UNSIGNED TYPES e.g. MySQL int unsigned
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.INTEGER, Long.class, (rs, parameters) -> {
+            final long value = rs.getLong(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
         //BIGINT

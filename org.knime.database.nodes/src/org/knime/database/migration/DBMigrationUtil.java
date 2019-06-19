@@ -85,7 +85,7 @@ public final class DBMigrationUtil {
      * Regex for splitting the table name into schema and the table name if they are divided by a '.'. The regex ignores
      * the '.' if it is between the following three different kind of quotes: {@code "'`}.
      */
-    private static final String SPLIT_TABLE_NAME_REGEX = "\"[^\"]*\"|'[^']*'|`[^`]*`|[^.]+";
+    private static final String SPLIT_TABLE_NAME_REGEX = "\"([^\"]+)\"|'([^']+)'|`([^`]+)`|([^.\"'`]+)";
 
     private DBMigrationUtil() {
     }
@@ -101,7 +101,19 @@ public final class DBMigrationUtil {
         final List<String> allMatches = new ArrayList<>();
         final Matcher m = Pattern.compile(SPLIT_TABLE_NAME_REGEX).matcher(name);
         while (m.find()) {
-            allMatches.add(m.group());
+            final String doubleQuote = m.group(1);
+            final String singleQuote = m.group(2);
+            final String backtick = m.group(3);
+            final String noQuote = m.group(4);
+            if (doubleQuote != null) {
+                allMatches.add(doubleQuote);
+            } else if (singleQuote != null) {
+                allMatches.add(singleQuote);
+            } else if (backtick != null) {
+                allMatches.add(backtick);
+            } else {
+                allMatches.add(noQuote);
+            }
         }
         return allMatches;
     }

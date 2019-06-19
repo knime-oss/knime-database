@@ -45,23 +45,14 @@
 
 package org.knime.database.node.io.reader.query;
 
-import static java.util.Arrays.asList;
-import static org.knime.node.workflow.migration.IndexPair.indexPair;
-
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import org.knime.core.node.NodeFactory;
-import org.knime.database.node.connector.generic.DBConnectorNodeFactory;
-import org.knime.database.node.io.reader.DBReadNodeFactory;
-import org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory;
-import org.knime.node.workflow.migration.IndexPair;
 import org.knime.node.workflow.migration.MigrationException;
+import org.knime.node.workflow.migration.MigrationMessage.Severity;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
+import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
-import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
 
 /**
  * Node migration rule for the <em>reader</em> node.
@@ -70,54 +61,66 @@ import org.knime.node.workflow.migration.model.MigrationSubWorkflowBuilder;
  */
 public class DBQueryReaderNodeMigrationRule extends NodeMigrationRule {
 
-    private static final int HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE = 150;
-
-    private static final int HORIZONTAL_START_POSITION = 200;
-
-    private static final int VERTICAL_START_POSITION = 150;
+//    private static final int HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE = 150;
+//
+//    private static final int HORIZONTAL_START_POSITION = 200;
+//
+//    private static final int VERTICAL_START_POSITION = 150;
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final MigrationNodeMatchResult matchResult) {
-        return DBReadNodeFactory.class;
+        return DBQueryReaderNodeFactory.class;
     }
 
     @Override
     protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
         return MigrationNodeMatchResult.of(migrationNode, org.knime.base.node.io.database.DBReaderNodeFactory.class
-            .equals(migrationNode.getOriginalNodeFactoryClass()) ? NodeMigrationAction.REPLACE_WITH_MANY : null);
+            .equals(migrationNode.getOriginalNodeFactoryClass()) ? NodeMigrationAction.REPLACE : null);
     }
 
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
-        final MigrationSubWorkflowBuilder builder = getSubWorkflowBuilder(migrationNode);
-        final AtomicInteger x = new AtomicInteger(HORIZONTAL_START_POSITION);
-        final int y = VERTICAL_START_POSITION;
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(1).getConnections().isEmpty();
-        final int tableSelectorNodeIndex;
         if (connectorNodeNeeded) {
-            builder.addNode(DBConnectorNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y);
-            tableSelectorNodeIndex = 2;
+            migrationNode.addMessage(Severity.WARNING,
+                "Migration of connection settings is not yet supported. You need to add the connection manually.");
         } else {
-            tableSelectorNodeIndex = 1;
-        }
-        builder.addNode(DBTableSelectNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y)
-            .addNode(DBReadNodeFactory.class, x.get(), y);
-        final int readerNodeIndex = tableSelectorNodeIndex + 1;
-        if (connectorNodeNeeded) {
-            builder.connect(1, 1, tableSelectorNodeIndex, 1);
-        }
-        builder.connect(tableSelectorNodeIndex, 1, readerNodeIndex, 1);
-        final List<IndexPair> inputPortIndexPairs =
-            connectorNodeNeeded ? asList(indexPair(1, 0)) : asList(indexPair(1, 0), indexPair(1, 1));
-        builder.setIndexedMetaports(inputPortIndexPairs,
-            asList(indexPair(readerNodeIndex, 0), indexPair(readerNodeIndex, 1)));
-        associateOriginalInputPortsWithNew(migrationNode, 0);
-        if (!connectorNodeNeeded) {
             associateOriginalInputPortsWithNew(migrationNode, 1);
         }
         associateOriginalOutputPortsWithNew(migrationNode);
-    }
 
+        // Settings
+        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+        settingsManager.copyModelAndOptionalVariableSettings("statement").to("sql_statement");
+
+        //        final MigrationSubWorkflowBuilder builder = getSubWorkflowBuilder(migrationNode);
+        //        final AtomicInteger x = new AtomicInteger(HORIZONTAL_START_POSITION);
+        //        final int y = VERTICAL_START_POSITION;
+        //        final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(1).getConnections().isEmpty();
+        //        final int tableSelectorNodeIndex;
+        //        if (connectorNodeNeeded) {
+        //            builder.addNode(DBConnectorNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y);
+        //            tableSelectorNodeIndex = 2;
+        //        } else {
+        //            tableSelectorNodeIndex = 1;
+        //        }
+        //        builder.addNode(DBTableSelectNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y)
+        //            .addNode(DBReadNodeFactory.class, x.get(), y);
+        //        final int readerNodeIndex = tableSelectorNodeIndex + 1;
+        //        if (connectorNodeNeeded) {
+        //            builder.connect(1, 1, tableSelectorNodeIndex, 1);
+        //        }
+        //        builder.connect(tableSelectorNodeIndex, 1, readerNodeIndex, 1);
+        //        final List<IndexPair> inputPortIndexPairs =
+        //            connectorNodeNeeded ? asList(indexPair(1, 0)) : asList(indexPair(1, 0), indexPair(1, 1));
+        //        builder.setIndexedMetaports(inputPortIndexPairs,
+        //            asList(indexPair(readerNodeIndex, 0), indexPair(readerNodeIndex, 1)));
+        //        associateOriginalInputPortsWithNew(migrationNode, 0);
+        //        if (!connectorNodeNeeded) {
+        //            associateOriginalInputPortsWithNew(migrationNode, 1);
+        //        }
+        //        associateOriginalOutputPortsWithNew(migrationNode);
+    }
 }

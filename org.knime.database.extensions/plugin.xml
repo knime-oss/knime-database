@@ -175,6 +175,11 @@
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction$Factory"
             dbTypes="h2,mysql,postgres"/>
+    
+    <!-- BitXOrDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.BitXOrDBAggregationFunction$Factory"
+            dbTypes="h2,mysql,postgres"/>
 
       <!-- GroupConcatDBAggregationFunction -->
       <AggregationFunction

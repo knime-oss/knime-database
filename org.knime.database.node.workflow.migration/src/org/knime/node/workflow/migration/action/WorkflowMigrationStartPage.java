@@ -70,6 +70,7 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
@@ -128,6 +129,15 @@ class WorkflowMigrationStartPage extends WorkflowMigrationWizardPage {
         pageDescriptionLabel.setText("This wizard guides you through the process of migrating your KNIME workflow from"
             + " the old database framework to the new one. Select the workflow you want to migrate and specify the "
             + "name of the migrated workflow. In the next step KNIME will check your workflow for potential problems.");
+        final Label workflowMutationLabel = new Label(container, SWT.WRAP);
+        workflowMutationLabel.setLayoutData(new GridData(GridData.GRAB_HORIZONTAL));
+        workflowMutationLabel.setText("The original workflow is never modified in the process.");
+        final Label previewNoticeLabel = new Label(container, SWT.WRAP);
+        previewNoticeLabel.setForeground(Display.getCurrent().getSystemColor(SWT.COLOR_RED));
+        previewNoticeLabel.setLayoutData(new GridData(GridData.GRAB_HORIZONTAL));
+        previewNoticeLabel.setText("The workflow migration tool is still in preview. We will continue to add new and"
+            + " revise existing functionality. You are welcome to give it a try and discuss any suggestions or problems"
+            + " on the KNIME forum at https://forum.knime.com.");
         final Group workflowGroup = new Group(container, SWT.NONE);
         workflowGroup.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
         final GridLayout workflowLayout = new GridLayout();

@@ -45,10 +45,30 @@
 
 package org.knime.database.node.connector.generic;
 
+import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
+
+import java.io.IOException;
+import java.security.InvalidKeyException;
+import java.util.function.Function;
+
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.core.util.KnimeEncryption;
+import org.knime.database.DBType;
+import org.knime.database.node.connector.DBLocationType;
+import org.knime.database.util.ThrowingFunction;
+import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
-import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
+import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
@@ -56,25 +76,209 @@ import org.knime.node.workflow.migration.model.MigrationNode;
  *
  * @author Noemi Balassa
  */
-public class DBConnectorNodeMigrationRule extends NodeMigrationRule {
+public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
+
+    /**
+     * The fully qualified name of the factory type that produces the legacy connector node.
+     */
+    protected static final String LEGACY_CONNECTOR_NODE_FACTORY_NAME =
+        "org.knime.base.node.io.database.connection.JDBCConnectorNodeFactory";
+
+    /**
+     * The key of the legacy database URL setting.
+     */
+    protected static final String KEY_DATABASE = "database";
+
+    /**
+     * The key of the legacy database identifier setting.
+     */
+    protected static final String KEY_DATABASE_IDENTIFIER = "databaseIdentifier";
+
+    private static final String KEY_PASSWORD = "password";
+
+    private static final String KEY_PASSWORD_ENCRYPTED = "passwordEncrypted";
+
+    private static final String KEY_PATH = "path";
+
+    private static final String KEY_USER_NAME = "userName";
+
+    /**
+     * Migrates the common connector settings from the legacy node to the migrated one.
+     *
+     * @param settingsManager the manager of settings migration between the legacy and new connector nodes.
+     * @param dbType the database type of the migrated node.
+     * @param dialectId the ID of the migrated node's dialect.
+     * @param driverId the ID of the migrated node's driver.
+     * @param url the database URL of the migrated node.
+     * @throws InvalidSettingsException if the legacy node settings are not valid.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code settingsManager} is {@code null}.
+     */
+    public static void migrateCommonLegacyConnectorSettings(final NodeSettingsMigrationManager settingsManager,
+        final DBType dbType, final String dialectId, final String driverId, final String url)
+        throws InvalidSettingsException, MigrationException {
+        final NodeSettingsRO legacyModelSettings =
+            requireNonNull(settingsManager, "settingsManager").getSourceModelSettings();
+        final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
+        setSessionInfo(newModelSettings, dbType, dialectId, driverId, url);
+        migrateAuthenticationSettings(legacyModelSettings, newModelSettings);
+    }
+
+    /**
+     * Migrates the common server connector settings from the legacy node to the migrated one.
+     *
+     * @param settingsManager the manager of settings migration between the legacy and new connector nodes.
+     * @param connectionSettingsKey the key of the file-based database connection settings.
+     * @param dbType the database type of the migrated node.
+     * @param dialectId the ID of the migrated node's dialect.
+     * @param driverId the ID of the migrated node's driver.
+     * @throws InvalidSettingsException if the legacy node settings are not valid.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code settingsManager} or {@code connectionSettingsKey} is {@code null}.
+     */
+    public static void migrateCommonLegacyServerConnectorSettings(final NodeSettingsMigrationManager settingsManager,
+        final String connectionSettingsKey, final DBType dbType, final String dialectId, final String driverId)
+        throws InvalidSettingsException, MigrationException {
+        final NodeSettingsRO legacyModelSettings =
+            requireNonNull(settingsManager, "settingsManager").getSourceModelSettings();
+        final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
+        setSessionInfo(newModelSettings, dbType, dialectId, driverId, legacyModelSettings.getString(KEY_DATABASE));
+        final NodeSettingsRO legacyConnectionSettings = legacyModelSettings.getNodeSettings("default-connection");
+        final NodeSettingsWO newConnectionSettings = getOrAddNodeSettings(newModelSettings, connectionSettingsKey);
+        newConnectionSettings.addString("database_name", legacyConnectionSettings.getString("databaseName"));
+        newConnectionSettings.addString("host", legacyConnectionSettings.getString("hostname"));
+        newConnectionSettings.addInt("port", legacyConnectionSettings.getInt("port"));
+        migrateAuthenticationSettings(legacyModelSettings, newModelSettings);
+    }
+
+    /**
+     * Migrates the common file connector settings from the legacy node to the migrated one.
+     *
+     * @param settingsManager the manager of settings migration between the legacy and new connector nodes.
+     * @param connectionSettingsKey the key of the file-based database connection settings.
+     * @param dbType the database type of the migrated node.
+     * @param dialectId the ID of the migrated node's dialect.
+     * @param driverId the ID of the migrated node's driver.
+     * @param pathToLocationType the function that produces a location type for the new node based on the legacy path.
+     * @param pathToInMemoryName the function that produces an in-memory name string based on the legacy path.
+     * @param pathToUrl the function that produces a database URL based on the legacy path.
+     * @throws InvalidSettingsException if the legacy node settings are not valid.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code settingsManager}, {@code connectionSettingsKey},
+     *             {@code pathToLocationType}, {@code pathToInMemoryName}, or {@code pathToUrl} is {@code null}.
+     */
+    public static void migrateCommonLegacyFileConnectorSettings(final NodeSettingsMigrationManager settingsManager,
+        final String connectionSettingsKey, final DBType dbType, final String dialectId, final String driverId,
+        final Function<String, DBLocationType> pathToLocationType, final Function<String, String> pathToInMemoryName,
+        final ThrowingFunction<String, String, InvalidSettingsException> pathToUrl)
+        throws InvalidSettingsException, MigrationException {
+        final NodeSettingsRO legacyModelSettings =
+            requireNonNull(settingsManager, "settingsManager").getSourceModelSettings();
+        requireNonNull(connectionSettingsKey, "connectionSettingsKey");
+        requireNonNull(pathToLocationType, "pathToLocationType");
+        requireNonNull(pathToInMemoryName, "pathToInMemoryName");
+        requireNonNull(pathToUrl, "pathToUrl");
+        final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
+        final NodeSettingsRO legacyConnectionSettings = legacyModelSettings.getNodeSettings(connectionSettingsKey);
+        final String legacyPath = legacyConnectionSettings.getString(KEY_PATH);
+        if (!isBlank(legacyPath)) {
+            final NodeSettingsWO newConnectionSettings = getOrAddNodeSettings(newModelSettings, connectionSettingsKey);
+            final DBLocationType locationType = pathToLocationType.apply(legacyPath);
+            newConnectionSettings.addString("location", locationType.name());
+            if (DBLocationType.IN_MEMORY == locationType) {
+                newConnectionSettings.addString("in_memory_database_name", pathToInMemoryName.apply(legacyPath));
+            } else {
+                newConnectionSettings.addString("path", legacyPath);
+            }
+        }
+        setSessionInfo(newModelSettings, dbType, dialectId, driverId, pathToUrl.apply(legacyPath));
+        settingsManager.copyOptionalVariableSettings(connectionSettingsKey, KEY_PATH).toIdentical();
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
+    }
+
+    /**
+     * Gets the database identifier from the legacy node model settings.
+     *
+     * @param legacyModelSettings the legacy node model settings to get the database identifier from.
+     * @return the assumed database identifier, or {@code null} if no candidate could be found.
+     * @throws InvalidSettingsException if the legacy database identifier or URL setting is missing.
+     */
+    protected static String getDatabaseIdentifier(final NodeSettingsRO legacyModelSettings)
+        throws InvalidSettingsException {
+        final String databaseIdentifier = legacyModelSettings.getString(KEY_DATABASE_IDENTIFIER);
+        return databaseIdentifier == null
+            ? getDatabaseIdentifierFromJDBCUrl(legacyModelSettings.getString(KEY_DATABASE)) : databaseIdentifier;
+    }
+
+    /**
+     * Gets the database identifier from the JDBC URL.
+     * <p>
+     * This is the legacy method for attempting to obtain this information.
+     * </p>
+     *
+     * @param jdbcUrl the JDBC URL to extract the database identifier from.
+     * @return the string assumed to be the database identifier, or {@code null} if no candidate could be found.
+     */
+    protected static String getDatabaseIdentifierFromJDBCUrl(final String jdbcUrl) {
+        if (jdbcUrl == null) {
+            return null;
+        }
+        final String[] parts = jdbcUrl.split(":");
+        final int partCount = parts.length;
+        if (partCount < 2 || !"jdbc".equals(parts[0])) {
+            return null;
+        }
+        int followingPartIndex = -1;
+        for (int i = 2; i < partCount; ++i) {
+            final String part = parts[i];
+            if (part.contains("/")) {
+                followingPartIndex = i;
+                break;
+            }
+        }
+        return parts[followingPartIndex == -1 ? 1 : followingPartIndex - 1];
+    }
+
+    private static void migrateAuthenticationSettings(final NodeSettingsRO legacyModelSettings,
+        final NodeSettingsWO newModelSettings) throws InvalidSettingsException, MigrationException {
+        final String userName = legacyModelSettings.getString(KEY_USER_NAME);
+        if (!isBlank(userName)) {
+            final NodeSettingsWO newAuthentication = getOrAddNodeSettings(newModelSettings, "authentication");
+            newAuthentication.addString("username", userName);
+            String password = legacyModelSettings.getString(KEY_PASSWORD);
+            if (isBlank(password)) {
+                password = legacyModelSettings.getPassword(KEY_PASSWORD_ENCRYPTED,
+                    ";Op5~pK{31AIN^eH~Ab`:YaiKM8CM`8_Dw:1Kl4_WHrvuAXO", null);
+            } else {
+                try {
+                    password = KnimeEncryption.decrypt(password);
+                } catch (BadPaddingException | IllegalBlockSizeException | IOException
+                        | InvalidKeyException exception) {
+                    throw new InvalidSettingsException(exception.getMessage(), exception);
+                }
+            }
+            if (isBlank(password)) {
+                newAuthentication.addString("selectedType", AuthenticationType.USER.name());
+            } else {
+                newAuthentication.addString("selectedType", AuthenticationType.USER_PWD.name());
+                newAuthentication.addPassword(KEY_PASSWORD, "c-rH4Tkyk", password);
+            }
+        }
+    }
+
+    private static void setSessionInfo(final NodeSettingsWO newModelSettings, final DBType dbType,
+        final String dialectId, final String driverId, final String url) {
+        final NodeSettingsWO newSessionInfo = newModelSettings.addNodeSettings("session_info");
+        newSessionInfo.addString("db_type", dbType == null ? null : dbType.getId());
+        newSessionInfo.addString("db_dialect", dialectId);
+        newSessionInfo.addString("db_driver", driverId);
+        newSessionInfo.addString("db_url", url);
+    }
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final MigrationNodeMatchResult matchResult) {
         return DBConnectorNodeFactory.class;
-    }
-
-    @Override
-    protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
-        return MigrationNodeMatchResult.of(migrationNode,
-            "org.knime.base.node.io.database.connection.JDBCConnectorNodeFactory"
-                .equals(migrationNode.getOriginalNodeFactoryClassName()) ? NodeMigrationAction.REPLACE : null);
-    }
-
-    @Override
-    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult) {
-        //Ports
-        associateEveryOriginalPortWithNew(migrationNode);
     }
 
 }

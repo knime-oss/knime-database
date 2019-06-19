@@ -52,6 +52,7 @@ import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.base.AbstractConfigEntry;
 import org.knime.core.node.config.base.ConfigBase;
 import org.knime.core.node.config.base.ConfigEntries;
@@ -143,6 +144,41 @@ public final class NodeSettingsMigrationUtilities {
             }
         }
         return Optional.of(entry);
+    }
+
+    /**
+     * Gets a new {@link NodeSettings} object identified by the given keys, adding it if it does not already exist.
+     *
+     * @param settings the {@link NodeSettings} object to get the specified instance from, or add it to.
+     * @param key the first key that identifies the node settings to get or add.
+     * @param keys subsequent optional keys required to identify the node settings to get or add.
+     * @return a {@link NodeSettings} object identified by {@code key} and {@code keys}, contained by {@code settings}.
+     * @throws MigrationException if an error occurs during the operation.
+     * @throws NullPointerException if {@code settings}, {@code key}, {@code keys}, or any element of {@code keys} is
+     *             {@code null}.
+     */
+    public static NodeSettingsWO getOrAddNodeSettings(final NodeSettingsWO settings, final String key,
+        final String... keys) throws MigrationException {
+        if (!(requireNonNull(settings, "settings") instanceof NodeSettings)) {
+            throw new IllegalArgumentException("settings cannot be cast NodeSettings.");
+        }
+        NodeSettings parent = (NodeSettings)settings;
+        try {
+            parent = parent.containsKey(requireNonNull(key, "key")) ? parent.getNodeSettings(key)
+                : (NodeSettings)parent.addNodeSettings(key);
+            final int subsequentKeyCount = requireNonNull(keys, "keys").length;
+            for (int i = 0; i < subsequentKeyCount; ++i) {
+                final String subsequentKey = keys[i];
+                if (subsequentKey == null) {
+                    throw new NullPointerException("keys[" + i + ']');
+                }
+                parent = parent.containsKey(subsequentKey) ? parent.getNodeSettings(subsequentKey)
+                    : (NodeSettings)parent.addNodeSettings(subsequentKey);
+            }
+        } catch (final InvalidSettingsException settingsException) {
+            throw new MigrationException(settingsException);
+        }
+        return parent;
     }
 
     private NodeSettingsMigrationUtilities() {

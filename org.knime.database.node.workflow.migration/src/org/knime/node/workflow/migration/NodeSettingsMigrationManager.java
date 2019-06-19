@@ -65,6 +65,8 @@ import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.base.AbstractConfigEntry;
 import org.knime.core.node.config.base.ConfigEntries;
 import org.knime.node.workflow.migration.model.MigrationNode;
@@ -564,6 +566,24 @@ public class NodeSettingsMigrationManager {
     }
 
     /**
+     * Gets the modifiable miscellaneous settings of the new node.
+     *
+     * @return a {@link NodeSettingsWO} object.
+     */
+    public NodeSettingsWO getDestinationMiscellaneousSettings() {
+        return m_destinationMiscellaneousSettings;
+    }
+
+    /**
+     * Gets the modifiable model settings of the new node.
+     *
+     * @return a {@link NodeSettingsWO} object.
+     */
+    public NodeSettingsWO getDestinationModelSettings() {
+        return m_destinationModelSettings;
+    }
+
+    /**
      * Gets the migration node that contains the new node which is the destination of node settings.
      *
      * @return a {@link MigrationNode} object.
@@ -573,11 +593,47 @@ public class NodeSettingsMigrationManager {
     }
 
     /**
+     * Gets the modifiable variable settings of the new node.
+     *
+     * @return a {@link NodeSettingsWO} object.
+     */
+    public NodeSettingsWO getDestinationVariableSettings() {
+        return m_destinationVariableSettings;
+    }
+
+    /**
+     * Gets the read-only miscellaneous settings of the original node.
+     *
+     * @return a {@link NodeSettingsRO} object.
+     */
+    public NodeSettingsRO getSourceMiscellaneousSettings() {
+        return m_sourceMiscellaneousSettings;
+    }
+
+    /**
+     * Gets the read-only model settings of the original node.
+     *
+     * @return a {@link NodeSettingsRO} object.
+     */
+    public NodeSettingsRO getSourceModelSettings() {
+        return m_sourceModelSettings;
+    }
+
+    /**
      * Gets the migration node that contains the original node which is the source of node settings.
      *
      * @return a {@link MigrationNode} object.
      */
     public MigrationNode getSourceNode() {
         return m_sourceNode;
+    }
+
+    /**
+     * Gets the read-only variable settings of the original node.
+     *
+     * @return a {@link NodeSettingsRO} object.
+     */
+    public NodeSettingsRO getSourceVariableSettings() {
+        return m_destinationVariableSettings;
     }
 }

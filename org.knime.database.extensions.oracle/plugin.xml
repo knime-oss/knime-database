@@ -262,4 +262,9 @@
       </DBTypeMappingService>
    </extension>
 
+   <!-- Node Migration Rules -->
+
+   <extension point="org.knime.database.node.workflow.migration.NodeMigrationRule">
+      <Rule class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeMigrationRule"/>
+   </extension>
 </plugin>

@@ -45,11 +45,17 @@
 
 package org.knime.database.extension.h2.node.connector;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.migrateCommonLegacyFileConnectorSettings;
+
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeLogger;
-import org.knime.core.node.NodeSettingsRO;
+import org.knime.database.DBType;
+import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.extension.h2.H2;
 import org.knime.database.node.connector.DBLocationType;
+import org.knime.database.node.connector.file.FileDBConnectorHelper;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
@@ -64,7 +70,11 @@ import org.knime.node.workflow.migration.model.MigrationNode;
  */
 public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(H2DBConnectorNodeMigrationRule.class);
+    private static final String[] FILE_EXTENSIONS_TO_REMOVE = {".h2.db", ".mv.db"};
+
+    private static final String IN_MEMORY_PATH_PREFIX = "mem:";
+
+    private static final String URL_PREFIX = "jdbc:h2:";
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
@@ -81,27 +91,22 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
-        // Ports
-        associateEveryOriginalPortWithNew(migrationNode);
-
-        // Settings
-        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
-
-        // Model settings
-        final NodeSettingsRO oldModelSettings = migrationNode.getOriginalNodeModelSettings();
-        final H2DBConnectorSettings connectorSettings = new H2DBConnectorSettings(null);
-        connectorSettings.setLocation(DBLocationType.FILE);
         try {
-            connectorSettings.setPath(oldModelSettings.getNodeSettings("h2-connection").getString("path", ""));
-        } catch (final InvalidSettingsException settingsException) {
-            LOGGER.error(settingsException.getMessage(), settingsException);
+            final DBType dbType = H2.DB_TYPE;
+            final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+            migrateCommonLegacyFileConnectorSettings(settingsManager, "h2-connection", dbType,
+                DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId(),
+                DBDriverRegistry.getInstance().getLatestDriver(dbType).getDriverDefinition().getId(),
+                legacyPath -> legacyPath.startsWith(IN_MEMORY_PATH_PREFIX)
+                    ? DBLocationType.IN_MEMORY : DBLocationType.FILE,
+                legacyPath -> legacyPath.substring(IN_MEMORY_PATH_PREFIX.length()),
+                legacyPath -> isBlank(legacyPath) ? null
+                    : URL_PREFIX.concat(legacyPath.startsWith(IN_MEMORY_PATH_PREFIX) ? legacyPath
+                        : FileDBConnectorHelper.computeDatabasePath(legacyPath, FILE_EXTENSIONS_TO_REMOVE)));
+        } catch (final InvalidSettingsException invalidSettingsException) {
+            throw new MigrationException(invalidSettingsException.getMessage(), invalidSettingsException);
         }
-        connectorSettings.saveSettingsTo(getNewNodeModelSettings(migrationNode));
-        // Variable settings
-        settingsManager.copyOptionalVariableSettings("h2-connection", "path").toIdentical();
-
-        // Miscellaneous settings
-        settingsManager.copyAllMiscellaneousSettings().toIdentical();
+        associateEveryOriginalPortWithNew(migrationNode);
     }
 
 }

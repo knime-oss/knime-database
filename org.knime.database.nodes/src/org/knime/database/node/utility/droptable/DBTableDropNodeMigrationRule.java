@@ -91,9 +91,9 @@ public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
         final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
         final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
-        StringBuilder warnMsg = new StringBuilder();
-        SettingsModelDBMetadata tableNameSettings = DBMigrationUtil.convertTableNameWithVariable(origModelSettings,
-            origVariableSettings, settingsManager, TABLE_NAME_KEY, TABLE_NAME_KEY, warnMsg);
+        final StringBuilder warnMsg = new StringBuilder();
+        final SettingsModelDBMetadata tableNameSettings = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
+            origModelSettings, origVariableSettings, settingsManager, TABLE_NAME_KEY, TABLE_NAME_KEY, warnMsg);
         tableNameSettings.saveSettingsTo(newModelSettings);
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();

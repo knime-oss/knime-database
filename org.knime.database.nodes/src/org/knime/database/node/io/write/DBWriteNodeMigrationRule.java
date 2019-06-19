@@ -89,7 +89,7 @@ public class DBWriteNodeMigrationRule extends NodeMigrationRule {
         throws MigrationException {
         associateOriginalInputPortsWithNew(migrationNode, 1);
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(2).getConnections().isEmpty();
-        StringBuilder warnMsg = new StringBuilder();
+        final StringBuilder warnMsg = new StringBuilder();
         if (connectorNodeNeeded) {
             warnMsg.append(
                 "Migration of connection settings is not yet supported. You need to add the connection manually. ");
@@ -99,11 +99,11 @@ public class DBWriteNodeMigrationRule extends NodeMigrationRule {
 
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
-        NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
-        NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
-        NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
+        final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
+        final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
+        final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
         try {
-            boolean appendData;
+            final boolean appendData;
             if (origVariableSettings.containsKey(APPEND_DATA_KEY)) {
                 appendData = origVariableSettings.getBoolean(APPEND_DATA_KEY);
                 warnMsg
@@ -122,8 +122,8 @@ public class DBWriteNodeMigrationRule extends NodeMigrationRule {
             LOGGER.error(settingsException.getMessage(), settingsException);
         }
         // convert table name
-        DBMigrationUtil.convertTableNameModelAndOptionalVariable(origModelSettings, origVariableSettings, settingsManager, "table",
-            "dbTable", warnMsg).saveSettingsTo(newModelSettings);
+        DBMigrationUtil.convertTableNameModelAndOptionalVariable(origModelSettings, origVariableSettings,
+            settingsManager, "table", "dbTable", warnMsg).saveSettingsTo(newModelSettings);
         newModelSettings.addBoolean("showStatus", false);
         settingsManager.copyModelAndOptionalVariableSettings(APPEND_DATA_KEY);
         settingsManager.copyModelAndOptionalVariableSettings("batch_size").to("batchSize");

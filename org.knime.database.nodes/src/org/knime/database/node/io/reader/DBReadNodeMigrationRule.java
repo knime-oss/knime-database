@@ -81,14 +81,14 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
         throws MigrationException {
         associateEveryOriginalPortWithNew(migrationNode);
         try {
-            NodeSettingsRO origNodeModelSettings = migrationNode.getOriginalNodeModelSettings();
+            final NodeSettingsRO origNodeModelSettings = migrationNode.getOriginalNodeModelSettings();
             if ((origNodeModelSettings.containsKey(USE_DB_ROW_ID_KEY)
                 && origNodeModelSettings.getBoolean(USE_DB_ROW_ID_KEY))
                 || migrationNode.getOriginalNodeVariableSettings().containsKey(USE_DB_ROW_ID_KEY)) {
                 migrationNode.addMessage(Severity.WARNING,
                     "The option to retrieve the rowid from database is no longer supported.");
             }
-        } catch (InvalidSettingsException settingsException) {
+        } catch (final InvalidSettingsException settingsException) {
             throw new MigrationException(settingsException);
         }
     }

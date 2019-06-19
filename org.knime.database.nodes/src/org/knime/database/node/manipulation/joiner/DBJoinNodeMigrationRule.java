@@ -45,6 +45,9 @@
 
 package org.knime.database.node.manipulation.joiner;
 
+import static java.lang.String.join;
+import static org.apache.commons.lang3.StringUtils.splitByCharacterTypeCamelCase;
+
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettingsRO;

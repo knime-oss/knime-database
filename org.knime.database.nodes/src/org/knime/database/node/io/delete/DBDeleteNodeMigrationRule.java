@@ -83,7 +83,7 @@ public class DBDeleteNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
-        StringBuilder warnMsg = new StringBuilder();
+        final StringBuilder warnMsg = new StringBuilder();
         associateOriginalInputPortsWithNew(migrationNode, 1);
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(2).getConnections().isEmpty();
         if (connectorNodeNeeded) {
@@ -97,10 +97,10 @@ public class DBDeleteNodeMigrationRule extends NodeMigrationRule {
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
-        NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
-        NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
-        SettingsModelDBMetadata tableNameSetting = DBMigrationUtil.convertTableNameWithVariable(origModelSettings,
-            origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
+        final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
+        final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
+        final SettingsModelDBMetadata tableNameSetting = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
+            origModelSettings, origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
         tableNameSetting.saveSettingsTo(newModelSettings);
         newModelSettings.addBoolean("showStatus", false);
         newModelSettings.addBoolean("failOnError", false);

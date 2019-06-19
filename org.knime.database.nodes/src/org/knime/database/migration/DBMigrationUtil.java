@@ -134,23 +134,38 @@ public final class DBMigrationUtil {
         return "";
     }
 
-    public static SettingsModelDBMetadata convertTableNameWithVariable(final NodeSettingsRO origModelSettings,
-        final NodeSettingsRO origVariableSettings, final NodeSettingsMigrationManager settingsManager,
-        final String oldConfigName, final String newConfigName, final StringBuilder message) throws MigrationException {
-        convertTableNameVariable(origVariableSettings, settingsManager, oldConfigName, newConfigName, message);
-        return convertTableName(origModelSettings, oldConfigName, newConfigName, message);
+    /**
+     * This method gets the original table name and converts it into a {@link SettingsModelDBMetadata} by splitting the
+     * table name and schema. It also checks for the original table name key in the original variable settings and
+     * copies it to the new setting and appending an appropriate error message.
+     *
+     * @param origModelSettings The orignal model settings to get the table name from .
+     * @param origVariableSettings The original variable settings to check for the table name key.
+     * @param settingsManager The settings manager to copy the table name.
+     * @param origConfigName The original config name for the table name config.
+     * @param newConfigName The new config name for the table name config.
+     * @param message The message to append the warnings. Can be null.
+     * @return A {@link SettingsModelDBMetadata} object with schema and table values added.
+     * @throws MigrationException if an error occurs while trying to get the original settings.
+     */
+    public static SettingsModelDBMetadata convertTableNameModelAndOptionalVariable(
+        final NodeSettingsRO origModelSettings, final NodeSettingsRO origVariableSettings,
+        final NodeSettingsMigrationManager settingsManager, final String origConfigName, final String newConfigName,
+        final StringBuilder message) throws MigrationException {
+        convertTableNameVariable(origVariableSettings, settingsManager, origConfigName, newConfigName, message);
+        return convertTableName(origModelSettings, origConfigName, newConfigName, message);
     }
 
-    public static SettingsModelDBMetadata convertTableName(final NodeSettingsRO origModelSettings,
+    private static SettingsModelDBMetadata convertTableName(final NodeSettingsRO origModelSettings,
         final String origConfigName, final String newConfigName, final StringBuilder message)
         throws MigrationException {
         final SettingsModelDBMetadata dbMetadata = new SettingsModelDBMetadata(newConfigName);
         try {
             if (origModelSettings.containsKey(origConfigName)) {
-                String oldTableName = origModelSettings.getString(origConfigName);
+                final String oldTableName = origModelSettings.getString(origConfigName);
                 dbMetadata.setValues(extractSchema(oldTableName), extractTableName(oldTableName));
             }
-        } catch (InvalidSettingsException ex) {
+        } catch (final InvalidSettingsException ex) {
             throw new MigrationException(ex);
         }
         if (message != null) {
@@ -159,19 +174,11 @@ public final class DBMigrationUtil {
         return dbMetadata;
     }
 
-    /**
-     * @param origVariableSettings
-     * @param settingsManager
-     * @param oldConfigEntry
-     * @param newConfigEntry
-     * @param warn
-     * @throws MigrationException
-     */
-    public static void convertTableNameVariable(final NodeSettingsRO origVariableSettings,
-        final NodeSettingsMigrationManager settingsManager, final String oldConfigEntry, final String newConfigEntry,
+    private static void convertTableNameVariable(final NodeSettingsRO origVariableSettings,
+        final NodeSettingsMigrationManager settingsManager, final String origConfigName, final String newConfigName,
         final StringBuilder warn) throws MigrationException {
-        if (origVariableSettings.containsKey(oldConfigEntry)) {
-            settingsManager.copyAllVariableSettings(oldConfigEntry).to(newConfigEntry, "table");
+        if (origVariableSettings.containsKey(origConfigName)) {
+            settingsManager.copyAllVariableSettings(origConfigName).to(newConfigName, "table");
             if (warn != null) {
                 warn.append(DBMigrationUtil.CONVERTED_TABLE_NAME_VARIABLE_MESSAGE);
             }
@@ -196,7 +203,7 @@ public final class DBMigrationUtil {
             return addColumnFilterNodeSettings(newSettings, newConfigName,
                 oldSettings.getConfig(oldConfigName).getStringArray("InclList"),
                 oldSettings.getConfig(oldConfigName).getBoolean("keep_all_columns_selected"));
-        } catch (InvalidSettingsException ex) {
+        } catch (final InvalidSettingsException ex) {
             throw new MigrationException(ex);
         }
     }

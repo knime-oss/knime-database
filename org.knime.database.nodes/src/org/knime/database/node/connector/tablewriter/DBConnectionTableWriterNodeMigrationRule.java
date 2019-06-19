@@ -85,12 +85,12 @@ public class DBConnectionTableWriterNodeMigrationRule extends NodeMigrationRule 
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
         // Model and variable settings
-        StringBuilder warnMsg = new StringBuilder();
+        final StringBuilder warnMsg = new StringBuilder();
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
         final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
         final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
-        SettingsModelDBMetadata modelDBMetadata = DBMigrationUtil.convertTableNameWithVariable(origModelSettings,
-            origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
+        final SettingsModelDBMetadata modelDBMetadata = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
+            origModelSettings, origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
         modelDBMetadata.saveSettingsTo(newModelSettings);
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();

@@ -53,7 +53,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>apply-binner</em> node.
+ * Node migration rule for the <em>Database Apply-Binner</em> node.
  *
  * @author Benjamin Wilhelm, KNIME GmbH, Konstanz, Germany
  */
@@ -77,8 +77,11 @@ public class DBBinnerApplyNodeMigrationRule extends NodeMigrationRule {
         throws MigrationException {
         // Ports
         associateEveryOriginalPortWithNew(migrationNode);
-        // Miscellaneous settings
+
+        // no settings to migrate
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
+        // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
 }

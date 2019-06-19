@@ -52,7 +52,7 @@ import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>generic database connector</em> node.
+ * Node migration rule for the <em>Database Connector</em> node.
  *
  * @author Noemi Balassa
  */
@@ -73,6 +73,7 @@ public class DBConnectorNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult) {
+        //Ports
         associateEveryOriginalPortWithNew(migrationNode);
     }
 

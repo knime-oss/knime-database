@@ -59,7 +59,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>DB Connection Table Reader</em> node.
+ * Node migration rule for the <em>Database Connection Table Writer</em> node.
  *
  * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
@@ -81,9 +81,13 @@ public class DBConnectionTableWriterNodeMigrationRule extends NodeMigrationRule 
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
+        //Ports
         associateOriginalInputPortsWithNew(migrationNode);
+        associateOriginalOutputPortsWithNew(migrationNode, 0); //Flow variable
+
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Model and variable settings
         final StringBuilder warnMsg = new StringBuilder();
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
@@ -92,8 +96,11 @@ public class DBConnectionTableWriterNodeMigrationRule extends NodeMigrationRule 
         final SettingsModelDBMetadata modelDBMetadata = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
             origModelSettings, origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
         modelDBMetadata.saveSettingsTo(newModelSettings);
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
+
+        //Warnings
         migrationNode.addFirstMessage(Severity.WARNING, warnMsg.toString());
     }
 

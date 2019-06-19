@@ -53,10 +53,11 @@ import org.knime.node.workflow.migration.MigrationMessage.Severity;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
 import org.knime.node.workflow.migration.NodeMigrationRule;
+import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>DB Connection Table Reader</em> node.
+ * Node migration rule for the <em>Database Connection Table Reader</em> node.
  *
  * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
@@ -79,7 +80,13 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
+        //Ports
         associateEveryOriginalPortWithNew(migrationNode);
+
+        // Settings
+        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
+        // Model and variable settings
         try {
             final NodeSettingsRO origNodeModelSettings = migrationNode.getOriginalNodeModelSettings();
             if ((origNodeModelSettings.containsKey(USE_DB_ROW_ID_KEY)
@@ -91,5 +98,8 @@ public class DBReadNodeMigrationRule extends NodeMigrationRule {
         } catch (final InvalidSettingsException settingsException) {
             throw new MigrationException(settingsException);
         }
+
+        // Miscellaneous settings
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
 }

@@ -46,7 +46,6 @@
 package org.knime.database.node.io.delete;
 
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.migration.DBMigrationUtil;
@@ -60,13 +59,11 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>delete</em> node.
+ * Node migration rule for the <em>Database Delete</em> node.
  *
  * @author Kevin Kress, Knime Gmbh, Konstanz, Germany
  */
 public class DBDeleteNodeMigrationRule extends NodeMigrationRule {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDeleteNodeMigrationRule.class);
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
@@ -83,8 +80,9 @@ public class DBDeleteNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
+        //Ports
+        associateOriginalInputPortsWithNew(migrationNode, 0, 1);
         final StringBuilder warnMsg = new StringBuilder();
-        associateOriginalInputPortsWithNew(migrationNode, 1);
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(2).getConnections().isEmpty();
         if (connectorNodeNeeded) {
             warnMsg.append(
@@ -92,20 +90,27 @@ public class DBDeleteNodeMigrationRule extends NodeMigrationRule {
         } else {
             associateOriginalInputPortsWithNew(migrationNode, 2);
         }
-        associateOriginalOutputPortsWithNew(migrationNode, 1);
+        associateOriginalOutputPortsWithNew(migrationNode, 0, 1);
 
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
+        // Model and variable settings
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
         final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
         final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
         final SettingsModelDBMetadata tableNameSetting = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
             origModelSettings, origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
         tableNameSetting.saveSettingsTo(newModelSettings);
-        newModelSettings.addBoolean("showStatus", false);
+        newModelSettings.addBoolean("showStatus", true);
         newModelSettings.addBoolean("failOnError", false);
         settingsManager.copyAllModelAndOptionalVariableSettings("where_columns").to("whereColumns");
         settingsManager.copyModelAndOptionalVariableSettings("batch_size").to("batchSize");
+
+        // Miscellaneous settings
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
+
+        //Warnings
         migrationNode.addFirstMessage(Severity.WARNING, warnMsg.toString());
     }
 }

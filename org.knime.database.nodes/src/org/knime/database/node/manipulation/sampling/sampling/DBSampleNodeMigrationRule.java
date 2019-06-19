@@ -59,7 +59,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>DB Sampling</em> node.
+ * Node migration rule for the <em>Database Sampling</em> node.
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
@@ -83,10 +83,11 @@ public class DBSampleNodeMigrationRule extends NodeMigrationRule {
         throws MigrationException {
         // Ports
         associateEveryOriginalPortWithNew(migrationNode);
+
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
-        // Model and variable settings
 
+        // Model and variable settings
         settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
         settingsManager.copyModelAndOptionalVariableSettings("class_column").to("classColumn");
         settingsManager.copyAllModelAndOptionalVariableSettings("class_column_Internals").to("classColumn_Internals");
@@ -98,11 +99,11 @@ public class DBSampleNodeMigrationRule extends NodeMigrationRule {
                 newModelSettings.addString("samplingMethod", SamplingMethod.STRATIFIED.name());
             }
             migrationNode.addFirstMessage(Severity.WARNING,
-                "The node will use stratified sampling and draw the rows randomly if getting drawing random rows "
-                    + "is supported by the database.");
+                "The node will use stratified sampling and draw the rows randomly if supported  by the database.");
         } catch (InvalidSettingsException settingsException) {
             throw new MigrationException(settingsException);
         }
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }

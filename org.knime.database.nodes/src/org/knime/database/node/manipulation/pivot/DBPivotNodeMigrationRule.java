@@ -56,7 +56,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>DB Pivot</em> node.
+ * Node migration rule for the <em>Database Pivot</em> node.
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
@@ -78,11 +78,13 @@ public class DBPivotNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
-        final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
         // Ports
         associateEveryOriginalPortWithNew(migrationNode);
+
         // Settings
+        final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Model and variable settings
         settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
         settingsManager.copyModelAndOptionalVariableSettings("columnNamePolicy").to("aggregationNamePolicy");

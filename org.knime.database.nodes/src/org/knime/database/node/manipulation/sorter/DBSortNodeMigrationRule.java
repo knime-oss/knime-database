@@ -54,7 +54,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>DB sorter</em> node.
+ * Node migration rule for the <em>Database Sorter</em> node.
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
@@ -81,9 +81,11 @@ public class DBSortNodeMigrationRule extends NodeMigrationRule {
 
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Model and variable settings
         settingsManager.copyAllModelAndOptionalVariableSettings("includelist").to("columns");
         settingsManager.copyAllModelAndOptionalVariableSettings("sortorder").to("sortOrders");
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }

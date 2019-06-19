@@ -234,7 +234,6 @@
       <Rule class="org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.droptable.DBTableDropNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.tablecreator.DBTableCreateNodeMigrationRule"/>
-      <Rule class="org.knime.database.node.io.insert.DBInsertNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.tableselector.DBTableSelectNodeMigrationRule"/>
       <Rule class="org.knime.database.node.io.reader.query.DBQueryReaderNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.binning.apply.DBBinnerApplyNodeMigrationRule"/>

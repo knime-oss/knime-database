@@ -55,9 +55,9 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>table selector</em> node.
+ * Node migration rule for the <em>Database Table Selector</em> node.
  *
- * @author Noemi Balassa
+ * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
 public class DBTableSelectNodeMigrationRule extends NodeMigrationRule {
 
@@ -79,12 +79,15 @@ public class DBTableSelectNodeMigrationRule extends NodeMigrationRule {
         throws MigrationException {
         // Ports
         associateEveryOriginalPortWithNew(migrationNode);
+
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Model and variable settings
         final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
         newModelSettings.addBoolean("custom_query", true);
         settingsManager.copyModelAndOptionalVariableSettings("statement").to("sql_statement");
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }

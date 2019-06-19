@@ -55,7 +55,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>auto-binner</em> node.
+ * Node migration rule for the <em>Database Auto-Binner</em> node.
  *
  * @author Benjamin Wilhelm, KNIME GmbH, Konstanz, Germany
  */
@@ -83,7 +83,7 @@ public class DBBinnerAutoNodeMigrationRule extends NodeMigrationRule {
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
 
-        // All settings
+        // Model and variable settings
         settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical()
             // Fix the enum names
             .copyModelSetting("method").map(CAMEL_CASE_TO_ALL_CAPS_STRING_MAPPER).toIdentical()

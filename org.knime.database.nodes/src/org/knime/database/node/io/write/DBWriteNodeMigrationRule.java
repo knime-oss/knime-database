@@ -60,7 +60,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>writer</em> node.
+ * Node migration rule for the <em>Database Writer</em> node.
  *
  * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
@@ -87,7 +87,8 @@ public class DBWriteNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
-        associateOriginalInputPortsWithNew(migrationNode, 1);
+        // Ports
+        associateOriginalInputPortsWithNew(migrationNode, 0, 1);
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(2).getConnections().isEmpty();
         final StringBuilder warnMsg = new StringBuilder();
         if (connectorNodeNeeded) {
@@ -96,9 +97,12 @@ public class DBWriteNodeMigrationRule extends NodeMigrationRule {
         } else {
             associateOriginalInputPortsWithNew(migrationNode, 2);
         }
+        associateOriginalOutputPortsWithNew(migrationNode, 0);
 
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
+        // Model and variable settings
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
         final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
         final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
@@ -132,6 +136,7 @@ public class DBWriteNodeMigrationRule extends NodeMigrationRule {
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
 
+        //Warnings
         warnMsg.append("Custom data type settings are not supported.");
         migrationNode.addFirstMessage(Severity.WARNING, warnMsg.toString());
     }

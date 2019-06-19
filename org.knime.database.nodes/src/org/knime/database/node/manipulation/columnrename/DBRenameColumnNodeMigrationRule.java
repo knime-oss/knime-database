@@ -54,7 +54,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>DB column rename</em> node.
+ * Node migration rule for the <em>Database Column Rename</em> node.
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
@@ -76,12 +76,16 @@ public class DBRenameColumnNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
+
         // Ports
         associateEveryOriginalPortWithNew(migrationNode);
+
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Model and variable settings
         settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }

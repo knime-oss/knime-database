@@ -58,7 +58,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>H2 database connector</em> node.
+ * Node migration rule for the <em>H2 Connector</em> node.
  *
  * @author Noemi Balassa
  */
@@ -83,8 +83,10 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
         throws MigrationException {
         // Ports
         associateEveryOriginalPortWithNew(migrationNode);
+
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Model settings
         final NodeSettingsRO oldModelSettings = migrationNode.getOriginalNodeModelSettings();
         final H2DBConnectorSettings connectorSettings = new H2DBConnectorSettings(null);
@@ -97,6 +99,7 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
         connectorSettings.saveSettingsTo(getNewNodeModelSettings(migrationNode));
         // Variable settings
         settingsManager.copyOptionalVariableSettings("h2-connection", "path").toIdentical();
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }

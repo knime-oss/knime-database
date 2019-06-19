@@ -55,17 +55,11 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>reader</em> node.
+ * Node migration rule for the <em>Database Reader</em> node.
  *
- * @author Noemi Balassa
+ * @author Kevin Kress
  */
 public class DBQueryReaderNodeMigrationRule extends NodeMigrationRule {
-
-    //    private static final int HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE = 150;
-    //
-    //    private static final int HORIZONTAL_START_POSITION = 200;
-    //
-    //    private static final int VERTICAL_START_POSITION = 150;
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
@@ -82,6 +76,8 @@ public class DBQueryReaderNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
+        //Ports
+        associateOriginalInputPortsWithNew(migrationNode, 0);
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(1).getConnections().isEmpty();
         if (connectorNodeNeeded) {
             migrationNode.addMessage(Severity.WARNING,
@@ -95,32 +91,7 @@ public class DBQueryReaderNodeMigrationRule extends NodeMigrationRule {
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
         settingsManager.copyModelAndOptionalVariableSettings("statement").to("sql_statement");
 
-//        final MigrationSubWorkflowBuilder builder = getSubWorkflowBuilder(migrationNode);
-//        final AtomicInteger x = new AtomicInteger(HORIZONTAL_START_POSITION);
-//        final int y = VERTICAL_START_POSITION;
-//        final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(1).getConnections().isEmpty();
-//        final int tableSelectorNodeIndex;
-//        if (connectorNodeNeeded) {
-//            builder.addNode(DBConnectorNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y);
-//            tableSelectorNodeIndex = 2;
-//        } else {
-//            tableSelectorNodeIndex = 1;
-//        }
-//        builder.addNode(DBTableSelectNodeFactory.class, x.getAndAdd(HORIZONTAL_RELATIVE_POSITION_OF_NEXT_NODE), y)
-//            .addNode(DBReadNodeFactory.class, x.get(), y);
-//        final int readerNodeIndex = tableSelectorNodeIndex + 1;
-//        if (connectorNodeNeeded) {
-//            builder.connect(1, 1, tableSelectorNodeIndex, 1);
-//        }
-//        builder.connect(tableSelectorNodeIndex, 1, readerNodeIndex, 1);
-//        final List<IndexPair> inputPortIndexPairs =
-//            connectorNodeNeeded ? asList(indexPair(1, 0)) : asList(indexPair(1, 0), indexPair(1, 1));
-//        builder.setIndexedMetaports(inputPortIndexPairs,
-//            asList(indexPair(readerNodeIndex, 0), indexPair(readerNodeIndex, 1)));
-//        associateOriginalInputPortsWithNew(migrationNode, 0);
-//        if (!connectorNodeNeeded) {
-//            associateOriginalInputPortsWithNew(migrationNode, 1);
-//        }
-//        associateOriginalOutputPortsWithNew(migrationNode);
+        // Miscellaneous settings
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
 }

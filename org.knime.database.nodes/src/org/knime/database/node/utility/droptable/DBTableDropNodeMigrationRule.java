@@ -59,9 +59,9 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>drop table</em> node.
+ * Node migration rule for the <em>Database Drop Table</em> node.
  *
- * @author Noemi Balassa
+ * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
 public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
 
@@ -82,10 +82,12 @@ public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
+        // Ports
         associateEveryOriginalPortWithNew(migrationNode);
 
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Model and variable settings
         settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
         final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
@@ -95,8 +97,11 @@ public class DBTableDropNodeMigrationRule extends NodeMigrationRule {
         final SettingsModelDBMetadata tableNameSettings = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
             origModelSettings, origVariableSettings, settingsManager, TABLE_NAME_KEY, TABLE_NAME_KEY, warnMsg);
         tableNameSettings.saveSettingsTo(newModelSettings);
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
+
+        //Warnings
         migrationNode.addFirstMessage(Severity.WARNING, warnMsg.toString());
     }
 }

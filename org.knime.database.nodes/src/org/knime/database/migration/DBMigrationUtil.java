@@ -50,7 +50,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.config.Config;
+import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
+import org.knime.core.node.util.filter.NameFilterConfiguration.EnforceOption;
+import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
@@ -170,5 +176,51 @@ public final class DBMigrationUtil {
                 warn.append(DBMigrationUtil.CONVERTED_TABLE_NAME_VARIABLE_MESSAGE);
             }
         }
+    }
+
+    /**
+     * Copies the data of {@link SettingsModelFilterString} into {@link DataColumnSpecFilterConfiguration} by extracting
+     * the necessary data from the old settings and adding the data to the new settings with with the respective config
+     * keys of {@link SettingsModelFilterString} and {@link DataColumnSpecFilterConfiguration}.
+     *
+     * @param oldSettings The old settings to get the data from.
+     * @param newSettings The new settings to copy the data into.
+     * @param oldConfigName The config name of the old config.
+     * @param newConfigName The config name of the new config.
+     * @return The config.
+     * @throws MigrationException if an error occurs while getting the old settings.
+     */
+    public static Config convertColumnFilterSettings(final NodeSettings oldSettings, final NodeSettingsWO newSettings,
+        final String oldConfigName, final String newConfigName) throws MigrationException {
+        try {
+            return addColumnFilterNodeSettings(newSettings, newConfigName,
+                oldSettings.getConfig(oldConfigName).getStringArray("InclList"),
+                oldSettings.getConfig(oldConfigName).getBoolean("keep_all_columns_selected"));
+        } catch (InvalidSettingsException ex) {
+            throw new MigrationException(ex);
+        }
+    }
+
+    /**
+     * Adds a config to the new settings that fit a {@link DataColumnSpecFilterConfiguration}.
+     *
+     * @param newSettings The new settings to add the config.
+     * @param configName The name of the config.
+     * @param includeList The columns to include.
+     * @param enforceExclusion {@code true} if exclusion should be enforced, {@code false} otherwise.
+     * @return The config.
+     */
+    public static Config addColumnFilterNodeSettings(final NodeSettingsWO newSettings, final String configName,
+        final String[] includeList, final boolean enforceExclusion) {
+        final Config columnilterConfig = newSettings.addConfig(configName);
+        columnilterConfig.addString("filter-type", "STANDARD");
+        if (enforceExclusion) {
+            columnilterConfig.addString("enforce_option", EnforceOption.EnforceExclusion.toString());
+        } else {
+            columnilterConfig.addString("enforce_option", EnforceOption.EnforceInclusion.toString());
+        }
+        columnilterConfig.addStringArray("included_names", includeList);
+        columnilterConfig.addStringArray("excluded_names");
+        return columnilterConfig;
     }
 }

@@ -251,6 +251,7 @@
       <Rule class="org.knime.database.node.manipulation.sampling.sampling.DBSampleNodeMigrationRule"/>
       <Rule class="org.knime.database.node.connector.tablewriter.DBConnectionTableWriterNodeMigrationRule"/>
       <Rule class="org.knime.database.node.io.reader.DBReadNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.io.delete.DBDeleteNodeMigrationRule"/>
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
 </plugin>

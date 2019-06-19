@@ -62,6 +62,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;
@@ -114,15 +115,19 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         }
     }
 
-    private static final ExecutorService CONNECTION_CREATOR_EXECUTOR =
-        newCachedThreadPool(new ConnectionThreadFactory(new ThreadGroup("KNIME Database Connection Creation"),
-            "KNIME-Database-Connection-Creator-"));
+    private static final int CONNECTION_ACQUISITION_POLLING_PERIOD = 125;
+
+    private static final ExecutorService CONNECTION_CLOSER_EXECUTOR =
+        newCachedThreadPool(new ConnectionThreadFactory(new ThreadGroup("KNIME Database Connection Closure"),
+            "KNIME-Database-Connection-Closer-"));
 
     private static final ExecutorService CONNECTION_CREATION_CANCELER_EXECUTOR = newCachedThreadPool(
         new ConnectionThreadFactory(new ThreadGroup("KNIME Database Connection Creation Cancellation"),
             "KNIME-Database-Connection-Creation-Canceler-"));
 
-    private static final int CONNECTION_ACQUISITION_POLLING_PERIOD = 125;
+    private static final ExecutorService CONNECTION_CREATOR_EXECUTOR =
+        newCachedThreadPool(new ConnectionThreadFactory(new ThreadGroup("KNIME Database Connection Creation"),
+            "KNIME-Database-Connection-Creator-"));
 
     private static final String DRIVER_CREATION_FAILED = "Could not instantiate the JDBC driver.";
 
@@ -250,9 +255,25 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         // that time, and later, no related executions are allowed. For these reasons the borrowed connection is not
         // managed and locking is not needed; the closed native connection and missing reference prevent any erroneous
         // further usage and/or acquisition attempts.
-        if (m_connection != null) {
+        final Connection connection = m_connection;
+        if (connection != null) {
+            final String description = m_controller.getConnectionDescription();
             try {
-                m_connection.close();
+                CONNECTION_CLOSER_EXECUTOR.execute(() -> {
+                    LOGGER.debugWithFormat("Closing the database connection: %s", description);
+                    try {
+                        connection.close();
+                        LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);
+                    } catch (final Throwable throwable) {
+                        LOGGER.error("An error occurred while closing the database connection [" + description + "]: "
+                            + throwable.getMessage(), throwable);
+                    }
+                });
+            } catch (final RejectedExecutionException rejectedException) {
+                LOGGER.errorWithFormat("The parallel execution of the database connection closure has been rejected."
+                    + " Attempting on the main thread: %s", description);
+                connection.close();
+                LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);
             } finally {
                 m_connection = null;
             }

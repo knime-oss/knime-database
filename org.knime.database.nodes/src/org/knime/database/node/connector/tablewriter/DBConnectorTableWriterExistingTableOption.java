@@ -58,7 +58,7 @@ public enum DBConnectorTableWriterExistingTableOption implements ButtonGroupEnum
         /**
          * Overwrite option.
          */
-        OVERWITE("Overwrite", "Overwrite the table, replacing data"),
+        OVERWRITE("Overwrite", "Overwrite the table, replacing data"),
         /**
          * Append to existing option.
          */

@@ -126,7 +126,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
                 case FAIL:
                     exec.setMessage("Table exists");
                     throw new Exception("Table exists");
-                case OVERWITE:
+                case OVERWRITE:
                     final DBStructureManipulator manipulator = session.getAgent(DBStructureManipulator.class);
                     final DefaultDBTable tmpTable =
                         new DefaultDBTable(session.getDialect().getTempTableName(), m_tableSelectModel.getSchema());

@@ -95,6 +95,7 @@ public class DBConnectionTableWriterNodeMigrationRule extends NodeMigrationRule 
         final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
         final SettingsModelDBMetadata modelDBMetadata = DBMigrationUtil.convertTableNameModelAndOptionalVariable(
             origModelSettings, origVariableSettings, settingsManager, "table_name", "dbTable", warnMsg);
+        newModelSettings.addString("table_exist_command", DBConnectorTableWriterExistingTableOption.OVERWRITE.name());
         modelDBMetadata.saveSettingsTo(newModelSettings);
 
         // Miscellaneous settings

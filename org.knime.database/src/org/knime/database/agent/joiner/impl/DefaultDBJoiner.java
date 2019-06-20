@@ -109,7 +109,7 @@ public class DefaultDBJoiner implements DBJoiner {
 
         final SQLPart selectClause = dialect.dataManipulation().selectColumns(columns);
 
-        final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? "AND" : "OR";
+        final String columnConnection = queryParameters.isMatchAllJoinOnColumns() ? " AND " : " OR ";
 
         final DBJoinFromClauseParameters joinParameters =
             new DBJoinFromClauseParameters(queryParameters.getLeftQuery(), queryParameters.getRightQuery(),

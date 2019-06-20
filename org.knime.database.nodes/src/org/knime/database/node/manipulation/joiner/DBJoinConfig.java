@@ -45,6 +45,7 @@
 
 package org.knime.database.node.manipulation.joiner;
 
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -215,52 +216,64 @@ public final class DBJoinConfig implements DBNodeConfig {
 
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
+        m_joinMode.saveSettingsTo(settings);
         m_andCompositionModel.saveSettingsTo(settings);
-        m_leftColumns.saveConfiguration(settings);
-        m_rightColumns.saveConfiguration(settings);
-        m_filterLeftJoinOnColumns.saveSettingsTo(settings);
-        m_filterRightJoinOnColumns.saveSettingsTo(settings);
         m_leftJoinOnColumns.saveSettingsTo(settings);
         m_rightJoinOnColumns.saveSettingsTo(settings);
-        m_joinMode.saveSettingsTo(settings);
-        m_customSuffix.saveSettingsTo(settings);
+        m_leftColumns.saveConfiguration(settings);
+        m_rightColumns.saveConfiguration(settings);
         settings.addString(CFG_DUPLICATE_HANDLING, m_duplicateHandling.name());
+        m_customSuffix.saveSettingsTo(settings);
+        m_filterLeftJoinOnColumns.saveSettingsTo(settings);
+        m_filterRightJoinOnColumns.saveSettingsTo(settings);
     }
 
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        m_joinMode.validateSettings(settings);
         m_andCompositionModel.validateSettings(settings);
-        m_filterLeftJoinOnColumns.validateSettings(settings);
-        m_filterRightJoinOnColumns.validateSettings(settings);
         m_leftJoinOnColumns.validateSettings(settings);
         m_rightJoinOnColumns.validateSettings(settings);
         m_customSuffix.validateSettings(settings);
-        m_andCompositionModel.validateSettings(settings);
-        m_joinMode.validateSettings(settings);
+        m_filterLeftJoinOnColumns.validateSettings(settings);
+        m_filterRightJoinOnColumns.validateSettings(settings);
     }
 
     /**
      * Loads validated settings from the {@link NodeSettings}. It used in the dialog.
      *
      * @param settings the {@link NodeSettings} object
+     * @param leftSpec input {@link DataTableSpec} of the left (top) table
+     * @param rightSpec input {@link DataTableSpec} of the right (bottom) table
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void loadSettingsInDialog(final NodeSettingsRO settings) throws InvalidSettingsException {
+    public void loadSettingsInDialog(final NodeSettingsRO settings, final DataTableSpec leftSpec,
+        final DataTableSpec rightSpec)
+            throws InvalidSettingsException {
         m_joinMode.loadSettingsFrom(settings);
+        m_andCompositionModel.loadSettingsFrom(settings);
         m_leftJoinOnColumns.loadSettingsFrom(settings);
         m_rightJoinOnColumns.loadSettingsFrom(settings);
-        m_customSuffix.loadSettingsFrom(settings);
+        m_leftColumns.loadConfigurationInDialog(settings, leftSpec);
+        m_rightColumns.loadConfigurationInDialog(settings, rightSpec);
         m_duplicateHandling = DuplicateHandling.valueOf(settings.getString(CFG_DUPLICATE_HANDLING));
+        m_customSuffix.loadSettingsFrom(settings);
+        m_filterLeftJoinOnColumns.loadSettingsFrom(settings);
+        m_filterRightJoinOnColumns.loadSettingsFrom(settings);
     }
 
     @Override
     public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        loadSettingsInDialog(settings);
-        m_filterLeftJoinOnColumns.loadSettingsFrom(settings);
-        m_filterRightJoinOnColumns.loadSettingsFrom(settings);
+        m_joinMode.loadSettingsFrom(settings);
         m_andCompositionModel.loadSettingsFrom(settings);
+        m_leftJoinOnColumns.loadSettingsFrom(settings);
+        m_rightJoinOnColumns.loadSettingsFrom(settings);
         m_leftColumns.loadConfigurationInModel(settings);
         m_rightColumns.loadConfigurationInModel(settings);
+        m_duplicateHandling = DuplicateHandling.valueOf(settings.getString(CFG_DUPLICATE_HANDLING));
+        m_customSuffix.loadSettingsFrom(settings);
+        m_filterLeftJoinOnColumns.loadSettingsFrom(settings);
+        m_filterRightJoinOnColumns.loadSettingsFrom(settings);
     }
 
 }

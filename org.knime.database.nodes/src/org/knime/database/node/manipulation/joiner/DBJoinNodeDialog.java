@@ -276,21 +276,17 @@ final class DBJoinNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DBDataPortObjectSpec leftDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
-
         final DBDataPortObjectSpec rightDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1]);
+        final DataTableSpec leftTableSpec = leftDbPortSpec.getData().getKNIMETableSpec();
+        final DataTableSpec rightTableSpec = rightDbPortSpec.getData().getKNIMETableSpec();
         try {
-            m_config.loadSettingsInDialog(settings);
+            m_config.loadSettingsInDialog(settings, leftTableSpec, rightTableSpec);
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }
 
-        final DataTableSpec leftTableSpec = leftDbPortSpec.getData().getKNIMETableSpec();
-        final DataTableSpec rightTableSpec = rightDbPortSpec.getData().getKNIMETableSpec();
-
         //Columns
-        m_config.getLeftColumns().loadConfigurationInDialog(settings, leftTableSpec);
         m_leftColumnsPanel.loadConfiguration(m_config.getLeftColumns(), leftTableSpec);
-        m_config.getRightColumns().loadConfigurationInDialog(settings, rightTableSpec);
         m_rightColumnsPanel.loadConfiguration(m_config.getRightColumns(), rightTableSpec);
 
         //Join on columns

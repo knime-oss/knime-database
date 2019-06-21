@@ -53,8 +53,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectRegistry;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mysql.MySQL;
@@ -64,7 +62,6 @@ import org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
-import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
@@ -106,18 +103,8 @@ public class GenericDBConnectorNodeMigrationRule extends DBConnectorNodeMigratio
         throws MigrationException {
         try {
             final NodeSettingsRO originalModelSettings = migrationNode.getOriginalNodeModelSettings();
-            final DBType dbType = DATABASE_IDENTIFIER_TO_TYPE.get(getDatabaseIdentifier(originalModelSettings));
-            final String dialectId;
-            final String driverId;
-            if (dbType == null) {
-                dialectId = null;
-                driverId = null;
-            } else {
-                dialectId = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId();
-                driverId = DBDriverRegistry.getInstance().getLatestDriver(dbType).getDriverDefinition().getId();
-            }
-            final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
-            migrateCommonLegacyConnectorSettings(settingsManager, dbType, dialectId, driverId,
+            migrateCommonLegacyConnectorSettings(createSettingsManager(migrationNode),
+                DATABASE_IDENTIFIER_TO_TYPE.get(getDatabaseIdentifier(originalModelSettings)),
                 originalModelSettings.getString(KEY_DATABASE));
         } catch (final InvalidSettingsException invalidSettingsException) {
             throw new MigrationException(invalidSettingsException.getMessage(), invalidSettingsException);

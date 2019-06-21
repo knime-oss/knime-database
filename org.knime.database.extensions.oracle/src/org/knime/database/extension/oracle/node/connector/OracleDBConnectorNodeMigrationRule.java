@@ -49,8 +49,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectRegistry;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule;
 import org.knime.node.workflow.migration.MigrationException;
@@ -88,8 +86,6 @@ public class OracleDBConnectorNodeMigrationRule extends DBConnectorNodeMigration
             final DBType dbType = Oracle.DB_TYPE;
             final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
             migrateCommonLegacyConnectorSettings(settingsManager, dbType,
-                DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId(),
-                DBDriverRegistry.getInstance().getLatestDriver(dbType).getDriverDefinition().getId(),
                 originalModelSettings.getString(KEY_DATABASE));
         } catch (final InvalidSettingsException invalidSettingsException) {
             throw new MigrationException(invalidSettingsException.getMessage(), invalidSettingsException);

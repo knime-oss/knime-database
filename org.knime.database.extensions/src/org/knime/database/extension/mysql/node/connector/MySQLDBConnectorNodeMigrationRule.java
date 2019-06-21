@@ -50,8 +50,6 @@ import static org.knime.database.node.connector.generic.DBConnectorNodeMigration
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectRegistry;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.mysql.MySQL;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
@@ -86,9 +84,7 @@ public class MySQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
         try {
             final DBType dbType = MySQL.DB_TYPE;
             final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
-            migrateCommonLegacyServerConnectorSettings(settingsManager, "mysql-connection", dbType,
-                DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId(),
-                DBDriverRegistry.getInstance().getLatestDriver(dbType).getDriverDefinition().getId());
+            migrateCommonLegacyServerConnectorSettings(settingsManager, "mysql-connection", dbType);
         } catch (final InvalidSettingsException invalidSettingsException) {
             throw new MigrationException(invalidSettingsException.getMessage(), invalidSettingsException);
         }

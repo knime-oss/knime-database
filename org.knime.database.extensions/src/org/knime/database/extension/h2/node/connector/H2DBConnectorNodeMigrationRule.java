@@ -51,8 +51,6 @@ import static org.knime.database.node.connector.generic.DBConnectorNodeMigration
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectRegistry;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.file.FileDBConnectorHelper;
@@ -95,8 +93,6 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
             final DBType dbType = H2.DB_TYPE;
             final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
             migrateCommonLegacyFileConnectorSettings(settingsManager, "h2-connection", dbType,
-                DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId(),
-                DBDriverRegistry.getInstance().getLatestDriver(dbType).getDriverDefinition().getId(),
                 legacyPath -> legacyPath.startsWith(IN_MEMORY_PATH_PREFIX)
                     ? DBLocationType.IN_MEMORY : DBLocationType.FILE,
                 legacyPath -> legacyPath.substring(IN_MEMORY_PATH_PREFIX.length()),

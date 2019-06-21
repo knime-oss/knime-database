@@ -51,8 +51,6 @@ import static org.knime.database.node.connector.generic.DBConnectorNodeMigration
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectRegistry;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.file.FileDBConnectorHelper;
@@ -101,8 +99,6 @@ public class SQLiteDBConnectorNodeMigrationRule extends NodeMigrationRule {
             final DBType dbType = SQLite.DB_TYPE;
             final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
             migrateCommonLegacyFileConnectorSettings(settingsManager, "sqlite-connection", dbType,
-                DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId(),
-                DBDriverRegistry.getInstance().getLatestDriver(dbType).getDriverDefinition().getId(),
                 legacyPath -> inMemory(legacyPath) ? DBLocationType.IN_MEMORY : DBLocationType.FILE,
                 legacyPath -> legacyPath.substring(IN_MEMORY_PATH_PREFIX.length(),
                     legacyPath.length() - IN_MEMORY_PATH_QUERY.length()),

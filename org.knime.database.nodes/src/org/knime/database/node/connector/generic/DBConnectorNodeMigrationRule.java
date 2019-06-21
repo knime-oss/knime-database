@@ -47,6 +47,9 @@ package org.knime.database.node.connector.generic;
 
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED;
+import static org.knime.datatype.mapping.DataTypeMappingDirection.EXTERNAL_TO_KNIME;
+import static org.knime.datatype.mapping.DataTypeMappingDirection.KNIME_TO_EXTERNAL;
 import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
 
 import java.io.IOException;
@@ -63,9 +66,15 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.KnimeEncryption;
 import org.knime.database.DBType;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.dialect.DBSQLDialectRegistry;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.util.ThrowingFunction;
+import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 import org.knime.node.workflow.migration.MigrationException;
+import org.knime.node.workflow.migration.MigrationMessage.Severity;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationRule;
 import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
@@ -94,11 +103,19 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
      */
     protected static final String KEY_DATABASE_IDENTIFIER = "databaseIdentifier";
 
+    private static final String KEY_ATTRIBUTES = "attributes";
+
+    private static final String KEY_AUTHENTICATION = "authentication";
+
+    private static final String KEY_CREDENTIAL_NAME = "credential_name";
+
     private static final String KEY_PASSWORD = "password";
 
     private static final String KEY_PASSWORD_ENCRYPTED = "passwordEncrypted";
 
     private static final String KEY_PATH = "path";
+
+    private static final String KEY_RETRIEVE_METADATA_IN_CONFIGURE = "retrieveMetadataInConfigure";
 
     private static final String KEY_USER_NAME = "userName";
 
@@ -107,21 +124,20 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
      *
      * @param settingsManager the manager of settings migration between the legacy and new connector nodes.
      * @param dbType the database type of the migrated node.
-     * @param dialectId the ID of the migrated node's dialect.
-     * @param driverId the ID of the migrated node's driver.
      * @param url the database URL of the migrated node.
      * @throws InvalidSettingsException if the legacy node settings are not valid.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code settingsManager} is {@code null}.
      */
     public static void migrateCommonLegacyConnectorSettings(final NodeSettingsMigrationManager settingsManager,
-        final DBType dbType, final String dialectId, final String driverId, final String url)
-        throws InvalidSettingsException, MigrationException {
+        final DBType dbType, final String url) throws InvalidSettingsException, MigrationException {
         final NodeSettingsRO legacyModelSettings =
             requireNonNull(settingsManager, "settingsManager").getSourceModelSettings();
         final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
-        setSessionInfo(newModelSettings, dbType, dialectId, driverId, url);
-        migrateAuthenticationSettings(legacyModelSettings, newModelSettings);
+        migrateSessionInfoAndTypeMappings(settingsManager.getSourceNode(), legacyModelSettings, newModelSettings,
+            dbType, url);
+        migrateAuthenticationSettings(settingsManager);
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
 
     /**
@@ -130,25 +146,24 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
      * @param settingsManager the manager of settings migration between the legacy and new connector nodes.
      * @param connectionSettingsKey the key of the file-based database connection settings.
      * @param dbType the database type of the migrated node.
-     * @param dialectId the ID of the migrated node's dialect.
-     * @param driverId the ID of the migrated node's driver.
      * @throws InvalidSettingsException if the legacy node settings are not valid.
      * @throws MigrationException if an error occurs during the operation.
      * @throws NullPointerException if {@code settingsManager} or {@code connectionSettingsKey} is {@code null}.
      */
     public static void migrateCommonLegacyServerConnectorSettings(final NodeSettingsMigrationManager settingsManager,
-        final String connectionSettingsKey, final DBType dbType, final String dialectId, final String driverId)
-        throws InvalidSettingsException, MigrationException {
+        final String connectionSettingsKey, final DBType dbType) throws InvalidSettingsException, MigrationException {
         final NodeSettingsRO legacyModelSettings =
             requireNonNull(settingsManager, "settingsManager").getSourceModelSettings();
         final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
-        setSessionInfo(newModelSettings, dbType, dialectId, driverId, legacyModelSettings.getString(KEY_DATABASE));
+        migrateSessionInfoAndTypeMappings(settingsManager.getSourceNode(), legacyModelSettings, newModelSettings,
+            dbType, legacyModelSettings.getString(KEY_DATABASE));
         final NodeSettingsRO legacyConnectionSettings = legacyModelSettings.getNodeSettings("default-connection");
         final NodeSettingsWO newConnectionSettings = getOrAddNodeSettings(newModelSettings, connectionSettingsKey);
         newConnectionSettings.addString("database_name", legacyConnectionSettings.getString("databaseName"));
         newConnectionSettings.addString("host", legacyConnectionSettings.getString("hostname"));
         newConnectionSettings.addInt("port", legacyConnectionSettings.getInt("port"));
-        migrateAuthenticationSettings(legacyModelSettings, newModelSettings);
+        migrateAuthenticationSettings(settingsManager);
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
 
     /**
@@ -157,8 +172,6 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
      * @param settingsManager the manager of settings migration between the legacy and new connector nodes.
      * @param connectionSettingsKey the key of the file-based database connection settings.
      * @param dbType the database type of the migrated node.
-     * @param dialectId the ID of the migrated node's dialect.
-     * @param driverId the ID of the migrated node's driver.
      * @param pathToLocationType the function that produces a location type for the new node based on the legacy path.
      * @param pathToInMemoryName the function that produces an in-memory name string based on the legacy path.
      * @param pathToUrl the function that produces a database URL based on the legacy path.
@@ -168,7 +181,7 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
      *             {@code pathToLocationType}, {@code pathToInMemoryName}, or {@code pathToUrl} is {@code null}.
      */
     public static void migrateCommonLegacyFileConnectorSettings(final NodeSettingsMigrationManager settingsManager,
-        final String connectionSettingsKey, final DBType dbType, final String dialectId, final String driverId,
+        final String connectionSettingsKey, final DBType dbType,
         final Function<String, DBLocationType> pathToLocationType, final Function<String, String> pathToInMemoryName,
         final ThrowingFunction<String, String, InvalidSettingsException> pathToUrl)
         throws InvalidSettingsException, MigrationException {
@@ -191,7 +204,8 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
                 newConnectionSettings.addString("path", legacyPath);
             }
         }
-        setSessionInfo(newModelSettings, dbType, dialectId, driverId, pathToUrl.apply(legacyPath));
+        migrateSessionInfoAndTypeMappings(settingsManager.getSourceNode(), legacyModelSettings, newModelSettings,
+            dbType, pathToUrl.apply(legacyPath));
         settingsManager.copyOptionalVariableSettings(connectionSettingsKey, KEY_PATH).toIdentical();
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
@@ -239,40 +253,78 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
         return parts[followingPartIndex == -1 ? 1 : followingPartIndex - 1];
     }
 
-    private static void migrateAuthenticationSettings(final NodeSettingsRO legacyModelSettings,
-        final NodeSettingsWO newModelSettings) throws InvalidSettingsException, MigrationException {
-        final String userName = legacyModelSettings.getString(KEY_USER_NAME);
-        if (!isBlank(userName)) {
-            final NodeSettingsWO newAuthentication = getOrAddNodeSettings(newModelSettings, "authentication");
-            newAuthentication.addString("username", userName);
-            String password = legacyModelSettings.getString(KEY_PASSWORD);
-            if (isBlank(password)) {
-                password = legacyModelSettings.getPassword(KEY_PASSWORD_ENCRYPTED,
-                    ";Op5~pK{31AIN^eH~Ab`:YaiKM8CM`8_Dw:1Kl4_WHrvuAXO", null);
-            } else {
-                try {
-                    password = KnimeEncryption.decrypt(password);
-                } catch (BadPaddingException | IllegalBlockSizeException | IOException
-                        | InvalidKeyException exception) {
-                    throw new InvalidSettingsException(exception.getMessage(), exception);
+    private static void migrateAuthenticationSettings(final NodeSettingsMigrationManager settingsManager)
+        throws InvalidSettingsException, MigrationException {
+        final NodeSettingsRO legacyModelSettings =
+            requireNonNull(settingsManager, "settingsManager").getSourceModelSettings();
+        final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
+        if (legacyModelSettings.containsKey(KEY_CREDENTIAL_NAME)) {
+            final String credentialName = legacyModelSettings.getString(KEY_CREDENTIAL_NAME);
+            if (!isBlank(credentialName)) {
+                final NodeSettingsWO newAuthentication = getOrAddNodeSettings(newModelSettings, KEY_AUTHENTICATION);
+                newAuthentication.addString("credentials", credentialName);
+                newAuthentication.addString("selectedType", AuthenticationType.CREDENTIALS.name());
+            }
+        } else {
+            final String userName = legacyModelSettings.getString(KEY_USER_NAME);
+            if (!isBlank(userName)) {
+                final NodeSettingsWO newAuthentication = getOrAddNodeSettings(newModelSettings, KEY_AUTHENTICATION);
+                newAuthentication.addString("username", userName);
+                String password = legacyModelSettings.getString(KEY_PASSWORD);
+                if (isBlank(password)) {
+                    password = legacyModelSettings.getPassword(KEY_PASSWORD_ENCRYPTED,
+                        ";Op5~pK{31AIN^eH~Ab`:YaiKM8CM`8_Dw:1Kl4_WHrvuAXO", null);
+                } else {
+                    try {
+                        password = KnimeEncryption.decrypt(password);
+                    } catch (BadPaddingException | IllegalBlockSizeException | IOException
+                            | InvalidKeyException exception) {
+                        throw new InvalidSettingsException(exception.getMessage(), exception);
+                    }
+                }
+                if (isBlank(password)) {
+                    newAuthentication.addString("selectedType", AuthenticationType.USER.name());
+                } else {
+                    newAuthentication.addString("selectedType", AuthenticationType.USER_PWD.name());
+                    newAuthentication.addPassword(KEY_PASSWORD, "c-rH4Tkyk", password);
                 }
             }
-            if (isBlank(password)) {
-                newAuthentication.addString("selectedType", AuthenticationType.USER.name());
-            } else {
-                newAuthentication.addString("selectedType", AuthenticationType.USER_PWD.name());
-                newAuthentication.addPassword(KEY_PASSWORD, "c-rH4Tkyk", password);
-            }
         }
+        settingsManager.copyOptionalVariableSettings(KEY_CREDENTIAL_NAME).to(KEY_AUTHENTICATION, "credentials")
+            .copyOptionalVariableSettings(KEY_USER_NAME).to(KEY_AUTHENTICATION, "username")
+            .copyOptionalVariableSettings(KEY_PASSWORD_ENCRYPTED).to(KEY_AUTHENTICATION, KEY_PASSWORD);
     }
 
-    private static void setSessionInfo(final NodeSettingsWO newModelSettings, final DBType dbType,
-        final String dialectId, final String driverId, final String url) {
-        final NodeSettingsWO newSessionInfo = newModelSettings.addNodeSettings("session_info");
-        newSessionInfo.addString("db_type", dbType == null ? null : dbType.getId());
-        newSessionInfo.addString("db_dialect", dialectId);
-        newSessionInfo.addString("db_driver", driverId);
-        newSessionInfo.addString("db_url", url);
+    private static void migrateSessionInfoAndTypeMappings(final MigrationNode migrationNode,
+        final NodeSettingsRO legacyModelSettings, final NodeSettingsWO newModelSettings, final DBType dbType,
+        final String url) throws InvalidSettingsException, MigrationException {
+        final NodeSettingsWO newSessionInfo = getOrAddNodeSettings(newModelSettings, "session_info");
+        if (dbType != null) {
+            newSessionInfo.addString("db_type", dbType.getId());
+            newSessionInfo.addString("db_dialect",
+                DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(dbType).getId());
+            newSessionInfo.addString("db_driver",
+                DBDriverRegistry.getInstance().getLatestDriver(dbType).getDriverDefinition().getId());
+            newSessionInfo.addString("db_url", url);
+            migrationNode.addMessage(Severity.WARNING,
+                "Please validate the node settings before execution:<ul>"
+                    + "<li>The default database dialect and driver have been selected.</li>"
+                    + "<li>Flow variable settings may not have been migrated.</li>" // Forced line break.
+                    + "</ul>");
+            // Type mapping
+            final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
+            DataTypeMappingConfigurationData.from(mappingService.createDefaultMappingConfiguration(EXTERNAL_TO_KNIME))
+                .copyTo(newModelSettings.addNodeSettings("external_to_knime_mapping"));
+            DataTypeMappingConfigurationData.from(mappingService.createDefaultMappingConfiguration(KNIME_TO_EXTERNAL))
+                .copyTo(newModelSettings.addNodeSettings("knime_to_external_mapping"));
+        }
+        // Attributes
+        if (!legacyModelSettings.getBoolean(KEY_RETRIEVE_METADATA_IN_CONFIGURE)) {
+            final NodeSettingsWO attributes = getOrAddNodeSettings(newSessionInfo, KEY_ATTRIBUTES);
+            getOrAddNodeSettings(attributes, Boolean.class.getTypeName())
+                .addBoolean(ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId(), false);
+        }
     }
 
     @Override

@@ -50,7 +50,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.Config;
@@ -202,19 +201,19 @@ public final class DBMigrationUtil {
      * the necessary data from the old settings and adding the data to the new settings with with the respective config
      * keys of {@link SettingsModelFilterString} and {@link DataColumnSpecFilterConfiguration}.
      *
-     * @param oldSettings The old settings to get the data from.
+     * @param origSettings The old settings to get the data from.
      * @param newSettings The new settings to copy the data into.
      * @param oldConfigName The config name of the old config.
      * @param newConfigName The config name of the new config.
      * @return The config.
      * @throws MigrationException if an error occurs while getting the old settings.
      */
-    public static Config convertColumnFilterSettings(final NodeSettings oldSettings, final NodeSettingsWO newSettings,
+    public static Config convertColumnFilterSettings(final NodeSettingsRO origSettings, final NodeSettingsWO newSettings,
         final String oldConfigName, final String newConfigName) throws MigrationException {
         try {
             return addColumnFilterNodeSettings(newSettings, newConfigName,
-                oldSettings.getConfig(oldConfigName).getStringArray("InclList"),
-                oldSettings.getConfig(oldConfigName).getBoolean("keep_all_columns_selected"));
+                origSettings.getConfig(oldConfigName).getStringArray("InclList"),
+                origSettings.getConfig(oldConfigName).getBoolean("keep_all_columns_selected"));
         } catch (final InvalidSettingsException ex) {
             throw new MigrationException(ex);
         }

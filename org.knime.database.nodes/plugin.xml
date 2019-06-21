@@ -231,6 +231,7 @@
       </NodeFactoryClassMapper>
    </extension>
    <extension point="org.knime.database.node.workflow.migration.NodeMigrationRule">
+      <Rule class="org.knime.database.node.connector.generic.DefaultDBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.droptable.DBTableDropNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.tablecreator.DBTableCreateNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.tableselector.DBTableSelectNodeMigrationRule"/>

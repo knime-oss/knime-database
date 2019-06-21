@@ -118,6 +118,25 @@ public final class DBMigrationUtil {
     }
 
     /**
+     * Method that removes any delimiter from the given identifier. Empty or null identifier are returned
+     * as they are.
+     * @param identifier the identifier to remove the delimiter from
+     * @return identifier without delimiter
+     * @throws MigrationException if the identifier consists of several dot separated parts e.g. schema name and
+     * table name
+     */
+    public static String removeDelimiter(final String identifier) throws MigrationException {
+        if (identifier == null || identifier.isEmpty()) {
+            return identifier;
+        }
+        final List<String> ids = splitTableName(identifier);
+        if (ids.size() != 1) {
+            throw new MigrationException("Could not remove delimiter from identifier: " + identifier);
+        }
+        return ids.get(0);
+    }
+
+    /**
      * Extracts the schema from the old table name format.
      *
      * @param tableName The old table name to extract the schema from.
@@ -208,8 +227,9 @@ public final class DBMigrationUtil {
      * @return The config.
      * @throws MigrationException if an error occurs while getting the old settings.
      */
-    public static Config convertColumnFilterSettings(final NodeSettingsRO origSettings, final NodeSettingsWO newSettings,
-        final String oldConfigName, final String newConfigName) throws MigrationException {
+    public static Config convertColumnFilterSettings(final NodeSettingsRO origSettings,
+        final NodeSettingsWO newSettings, final String oldConfigName, final String newConfigName)
+                throws MigrationException {
         try {
             return addColumnFilterNodeSettings(newSettings, newConfigName,
                 origSettings.getConfig(oldConfigName).getStringArray("InclList"),

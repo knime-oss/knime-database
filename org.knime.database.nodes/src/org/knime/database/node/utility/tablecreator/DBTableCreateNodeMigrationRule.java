@@ -45,7 +45,12 @@
 
 package org.knime.database.node.utility.tablecreator;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.config.Config;
+import org.knime.database.migration.DBMigrationUtil;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
 import org.knime.node.workflow.migration.NodeMigrationAction;
@@ -56,7 +61,7 @@ import org.knime.node.workflow.migration.model.MigrationNode;
 /**
  * Node migration rule for the <em>Database Table Creator</em> node.
  *
- * @author Noemi Balassa
+ * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
 public class DBTableCreateNodeMigrationRule extends NodeMigrationRule {
 
@@ -75,15 +80,60 @@ public class DBTableCreateNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
-            throws MigrationException {
+        throws MigrationException {
         //Ports
         associateEveryOriginalPortWithNew(migrationNode);
 
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
 
+        // Model and variable settings
+        settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
+        final NodeSettingsRO origNodeModelSettings = migrationNode.getOriginalNodeModelSettings();
+        final NodeSettingsWO newNodeModelSettings = getNewNodeModelSettings(migrationNode);
+        try {
+            newNodeModelSettings.addBoolean("FailIfTableExists",
+                !(origNodeModelSettings.containsKey("IfNotExists") && origNodeModelSettings.getBoolean("IfNotExists")));
+
+            newNodeModelSettings.addString("Schema",
+                DBMigrationUtil.removeDelimiter(origNodeModelSettings.getString("Schema", "")));
+            newNodeModelSettings.addString("TableName",
+                DBMigrationUtil.removeDelimiter(origNodeModelSettings.getString("TableName")));
+
+            final Config newKnimeMappings = newNodeModelSettings.addConfig("KnimeBasedTypeMapping");
+            final Config origKnimeMappings = origNodeModelSettings.getConfig("KnimeBasedTypeMapping");
+            for (final String origKnimeMappingKey : origKnimeMappings.keySet()) {
+                final Config origKnimeMapping = origKnimeMappings.getConfig(origKnimeMappingKey);
+                final Config newKnimeMapping = newKnimeMappings.addConfig(origKnimeMappingKey);
+                origKnimeMapping.getConfig("knimeType").copyTo(newKnimeMapping.addConfig("knimeType"));
+                newKnimeMapping.addString("sqlTypeString", origKnimeMapping.getString("sqlType"));
+                newKnimeMapping.addBoolean("notNull", origKnimeMapping.getBoolean("notNull"));
+                settingsManager.copyOptionalVariableSettings("KnimeBasedTypeMapping", origKnimeMappingKey, "sqlType")
+                    .to("KnimeBasedTypeMapping", origKnimeMappingKey, "sqlTypeString");
+            }
+
+            final Config newNameMappings = newNodeModelSettings.addConfig("NameBasedTypeMapping");
+            final Config origNameMappings = origNodeModelSettings.getConfig("NameBasedTypeMapping");
+            for (final String origNameMappingKey : origNameMappings.keySet()) {
+                final Config origNameMapping = origNameMappings.getConfig(origNameMappingKey);
+                final Config newNameMapping = newNameMappings.addConfig(origNameMappingKey);
+                newNameMapping.addString("namePattern", origNameMapping.getString("namePattern"));
+                newNameMapping.addBoolean("isRegex", origNameMapping.getBoolean("isRegex"));
+                newNameMapping.addString("sqlTypeString", origNameMapping.getString("sqlType"));
+                newNameMapping.addBoolean("notNull", origNameMapping.getBoolean("notNull"));
+                settingsManager.copyOptionalVariableSettings("KnimeBasedTypeMapping", origNameMappingKey, "sqlType")
+                    .to("KnimeBasedTypeMapping", origNameMappingKey, "sqlTypeString");
+            }
+
+            for (final String column : origNodeModelSettings.getConfig("Columns").keySet()) {
+                settingsManager.copyModelAndOptionalVariableSettings("Columns", column, "columnType").to("Columns",
+                    column, "sqlTypeString");
+            }
+        } catch (final InvalidSettingsException e) {
+            throw new MigrationException(e);
+        }
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }
-
 }

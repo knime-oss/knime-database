@@ -72,6 +72,8 @@ public class DBSQLDialectParameters {
 
     private DBSessionReference m_sessionReference;
 
+    private boolean m_delimitIdentifierWithSpacesOnly;
+
     /**
      * Constructs a {@link DBSQLDialectParameters} object.
      *
@@ -131,6 +133,16 @@ public class DBSQLDialectParameters {
     }
 
     /**
+     *  Gets the flag that indicates if only identifier with spaces should be delimited.
+     *
+     * @return {@code true} if only identifier with spaces should be delimited otherwise all identifier will be quoted
+     */
+    public boolean isDelimitIdentifierWithSpacesOnly() {
+        initializeIfNeeded();
+        return m_delimitIdentifierWithSpacesOnly;
+    }
+
+    /**
      * Performs post-construction initialization.
      * <p>
      * Initialization is delayed because {@link DBSQLDialectParameters} objects are created as part of session
@@ -151,6 +163,8 @@ public class DBSQLDialectParameters {
         m_openingDelimiter = StringUtils
             .trimToNull(attributeValues.get(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING));
         m_identifierDelimitingEnabled = m_closingDelimiter != null && m_openingDelimiter != null;
+        m_delimitIdentifierWithSpacesOnly = attributeValues.get(
+            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_IDENTIFIER_DELIMITING_ONLY_SPACES);
     }
 
     private void initializeIfNeeded() {

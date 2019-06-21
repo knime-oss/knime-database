@@ -53,6 +53,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -187,6 +188,11 @@ public class SQL92DBSQLDialect
     public static final Attribute<String> ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING;
 
     /**
+     * Attribute that specifies if the identifier delimiting should be done only for identifier with spaces.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_SYNTAX_IDENTIFIER_DELIMITING_ONLY_SPACES;
+
+    /**
      * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
      * table reference expressions.
      */
@@ -233,6 +239,9 @@ public class SQL92DBSQLDialect
             "knime.db.dialect.sql.delimiter.identifier.closing", "\"", "Identifier delimiter (closing)", null);
         ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.delimiter.identifier.opening", "\"", "Identifier delimiter (opening)", null);
+        ATTRIBUTE_SYNTAX_IDENTIFIER_DELIMITING_ONLY_SPACES = builder.add(Accessibility.EDITABLE,
+            "knime.db.dialect.sql.identifier.delimiting.onlyspaces", false, "Delimit only identifier with spaces",
+            "If selected only identifiers e.g. columns or table names with spaces are delimited.");
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.create_table.if_not_exists", "", "CREATE TABLE \"if not exists\" syntax",
             "The syntax for the table creation statement condition \"if not exists\"."
@@ -275,6 +284,11 @@ public class SQL92DBSQLDialect
      * @see SQL92DBSQLDialect.Factory#getName()
      */
     static final String NAME = "SQL-92";
+
+    /**
+     * Pattern for matching any identifier that does not contains any spaces.
+     */
+    protected static final Pattern IDENTIFIER_WIHTOUT_SPACES = Pattern.compile("^[\\w\\d]+$");
 
     private final DBSQLDialectFactory m_factory;
 
@@ -388,13 +402,25 @@ public class SQL92DBSQLDialect
     public String delimit(final String identifier) {
         Objects.requireNonNull(identifier, "identifier");
         final String result;
-        if (getDialectParameters().isIdentifierDelimitingEnabled()) {
+        if (getDialectParameters().isIdentifierDelimitingEnabled()
+                && (!getDialectParameters().isDelimitIdentifierWithSpacesOnly()
+                        || identifierContainsSpaces(identifier))) {
             result = getDialectParameters().getOpeningDelimiter() + identifier
                 + getDialectParameters().getClosingDelimiter();
         } else {
             result = identifier;
         }
         return result;
+    }
+
+    /**
+     * Helper method that checks if the given identifier contains spaces.
+     *
+     * @param identifier the identifier to check
+     * @return {@code true} if the identifier contains a space other wise {@code false}
+     */
+    private static boolean identifierContainsSpaces(final String identifier) {
+        return !IDENTIFIER_WIHTOUT_SPACES.matcher(identifier).matches();
     }
 
     @Override

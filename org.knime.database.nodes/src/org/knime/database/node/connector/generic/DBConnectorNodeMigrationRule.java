@@ -273,6 +273,9 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
                 newAuthentication.addString("credentials", credentialName);
                 newAuthentication.addString("selectedType", AuthenticationType.CREDENTIALS.name());
             }
+        } else if (legacyModelSettings.getBoolean("kerberos", false)) {
+            final NodeSettingsWO newAuthentication = getOrAddNodeSettings(newModelSettings, KEY_AUTHENTICATION);
+            newAuthentication.addString("selectedType", AuthenticationType.KERBEROS.name());
         } else {
             final String userName = legacyModelSettings.getString(KEY_USER_NAME);
             if (!isBlank(userName)) {

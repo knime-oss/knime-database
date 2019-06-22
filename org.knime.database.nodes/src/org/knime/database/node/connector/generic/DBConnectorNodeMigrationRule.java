@@ -356,6 +356,10 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
                 // parameters aren't a config but a String
                 parameter = legacyModelSettings.getString("parameter", "");
             }
+            if (parameter.startsWith("?")) {
+                //remove leading ?
+                parameter = parameter.substring(1);
+            }
             final String[] keyValues = parameter.split(";");
             for (String kv : keyValues) {
                 final String[] keyValue = kv.split("=");

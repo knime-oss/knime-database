@@ -58,7 +58,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>update</em> node.
+ * Node migration rule for the <em>uDatabae Update</em> node.
  *
  * @author Kevin Kress, Knime GmbH, Konstanz, Germany
  */
@@ -79,6 +79,7 @@ public class DBUpdateNodeMigrationRule extends NodeMigrationRule {
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {
+        //Ports
         final StringBuilder warnMsg = new StringBuilder();
         final boolean connectorNodeNeeded = migrationNode.getOriginalInputPorts().get(2).getConnections().isEmpty();
         if (connectorNodeNeeded) {
@@ -100,7 +101,12 @@ public class DBUpdateNodeMigrationRule extends NodeMigrationRule {
         settingsManager.copyModelAndOptionalVariableSettings("batch_size").to("batchSize");
         settingsManager.copyAllModelAndOptionalVariableSettings("set_columns").to("setColumns");
         settingsManager.copyAllModelAndOptionalVariableSettings("where_columns").to("whereColumns");
-        newNodeModelSettings.addBoolean("showStatus", false);
+        newNodeModelSettings.addBoolean("showStatus", true);
+
+        // Miscellaneous settings
+        settingsManager.copyAllMiscellaneousSettings().toIdentical();
+
+        //Warnings
         migrationNode.addFirstMessage(Severity.WARNING, warnMsg.toString());
     }
 }

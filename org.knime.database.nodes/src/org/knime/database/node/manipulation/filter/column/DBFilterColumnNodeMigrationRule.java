@@ -55,7 +55,7 @@ import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.node.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>DB column filter</em> node.
+ * Node migration rule for the <em>Database Column filter</em> node.
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
@@ -78,11 +78,14 @@ public class DBFilterColumnNodeMigrationRule extends NodeMigrationRule {
         throws MigrationException {
         // Ports
         associateEveryOriginalPortWithNew(migrationNode);
+
         // Settings
         final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+
         // Convert SettingsModelFilterString to DataColumnSpecFilterConfiguration
         DBMigrationUtil.convertColumnFilterSettings(migrationNode.getOriginalNodeModelSettings(),
             getNewNodeModelSettings(migrationNode), "column_filter", "selected_columns");
+
         // Miscellaneous settings
         settingsManager.copyAllMiscellaneousSettings().toIdentical();
     }

@@ -46,14 +46,13 @@
 package org.knime.database.extension.postgres.node.connector;
 
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES;
-import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED;
 import static org.knime.database.node.component.attribute.Attributes.saveAttributeValues;
+import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.extractAttributeValues;
 import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.migrateCommonLegacyServerConnectorSettings;
 import static org.knime.database.util.DerivableProperties.ValueType.LITERAL;
 import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
 
 import java.io.Serializable;
-import java.util.HashMap;
 import java.util.Map;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -99,10 +98,7 @@ public class PostgreSQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
             migrateCommonLegacyServerConnectorSettings(settingsManager, "postgres-connection", dbType);
             final NodeSettingsRO legacyModelSettings = settingsManager.getSourceModelSettings();
             final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
-            final Map<String, Serializable> attributeValues = new HashMap<>();
-            if (!legacyModelSettings.getBoolean("retrieveMetadataInConfigure")) {
-                attributeValues.put(ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId(), false);
-            }
+            final Map<String, Serializable> attributeValues = extractAttributeValues(legacyModelSettings);
             if (legacyModelSettings.getNodeSettings("postgresql-connection").getBoolean("useSsl")) {
                 final DerivableProperties jdbcProperties = ATTRIBUTE_JDBC_PROPERTIES.getDefaultValue().copy();
                 jdbcProperties.setDerivableProperty("ssl", LITERAL, String.valueOf(true));

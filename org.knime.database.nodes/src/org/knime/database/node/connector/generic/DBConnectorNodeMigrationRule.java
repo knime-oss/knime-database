@@ -47,13 +47,19 @@ package org.knime.database.node.connector.generic;
 
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED;
+import static org.knime.database.node.component.attribute.Attributes.saveAttributeValues;
+import static org.knime.database.util.DerivableProperties.ValueType.LITERAL;
 import static org.knime.datatype.mapping.DataTypeMappingDirection.EXTERNAL_TO_KNIME;
 import static org.knime.datatype.mapping.DataTypeMappingDirection.KNIME_TO_EXTERNAL;
 import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
 
 import java.io.IOException;
+import java.io.Serializable;
 import java.security.InvalidKeyException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
 
 import javax.crypto.BadPaddingException;
@@ -63,6 +69,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.config.Config;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.KnimeEncryption;
 import org.knime.database.DBType;
@@ -71,6 +78,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.connector.DBLocationType;
+import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.ThrowingFunction;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 import org.knime.node.workflow.migration.MigrationException;
@@ -297,7 +305,7 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
 
     private static void migrateSessionInfoAndTypeMappings(final MigrationNode migrationNode,
         final NodeSettingsRO legacyModelSettings, final NodeSettingsWO newModelSettings, final DBType dbType,
-        final String url) throws InvalidSettingsException, MigrationException {
+        final String url) throws MigrationException {
         final NodeSettingsWO newSessionInfo = getOrAddNodeSettings(newModelSettings, "session_info");
         if (dbType != null) {
             newSessionInfo.addString("db_type", dbType.getId());
@@ -320,11 +328,41 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
                 .copyTo(newModelSettings.addNodeSettings("knime_to_external_mapping"));
         }
         // Attributes
-        if (!legacyModelSettings.getBoolean(KEY_RETRIEVE_METADATA_IN_CONFIGURE)) {
-            final NodeSettingsWO attributes = getOrAddNodeSettings(newSessionInfo, KEY_ATTRIBUTES);
-            getOrAddNodeSettings(attributes, Boolean.class.getTypeName())
-                .addBoolean(ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId(), false);
+        final Map<String, Serializable> attributeValues = extractAttributeValues(legacyModelSettings);
+        saveAttributeValues(attributeValues, getOrAddNodeSettings(newModelSettings, "session_info", "attributes"));
+    }
+
+    /**
+     * Helper method that extracts the common attribute values from the given legacy settings model
+     * e.g. retrieve metadata in configure or JDBC parameter
+     * @param legacyModelSettings {@link NodeSettingsRO} from the legacy node
+     * @return attribute value map the common attributes map
+     */
+    public static Map<String, Serializable> extractAttributeValues(final NodeSettingsRO legacyModelSettings) {
+        final Map<String, Serializable> attributeValues = new HashMap<>();
+        if (!legacyModelSettings.getBoolean(KEY_RETRIEVE_METADATA_IN_CONFIGURE, true)) {
+            attributeValues.put(ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId(), Boolean.FALSE);
         }
+        if (legacyModelSettings.containsKey("parameter")) {
+            final DerivableProperties jdbcProperties = ATTRIBUTE_JDBC_PROPERTIES.getDefaultValue().copy();
+            String parameter;
+            try {
+                final Config parameterConfig = legacyModelSettings.getConfig("parameter");
+                parameter = parameterConfig.getString("parameter", "");
+            } catch (InvalidSettingsException ex) {
+                // parameters aren't a config but a String
+                parameter = legacyModelSettings.getString("parameter", "");
+            }
+            final String[] keyValues = parameter.split(";");
+            for (String kv : keyValues) {
+                final String[] keyValue = kv.split("=");
+                if (keyValue.length == 2) {
+                    jdbcProperties.setDerivableProperty(keyValue[0], LITERAL, keyValue[1]);
+                }
+            }
+            attributeValues.put(ATTRIBUTE_JDBC_PROPERTIES.getId(), jdbcProperties);
+        }
+        return attributeValues;
     }
 
     @Override

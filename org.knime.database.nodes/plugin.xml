@@ -255,6 +255,7 @@
       <Rule class="org.knime.database.node.io.update.DBUpdateNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.filter.column.DBFilterColumnNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.executor.DBExecutorNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.manipulation.query.DBSQLQueryNodeMigrationRule"/>
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
 </plugin>

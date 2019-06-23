@@ -46,11 +46,20 @@
 package org.knime.database.extension.sqlite.node.connector;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.node.component.attribute.Attributes.saveAttributeValues;
+import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.extractAttributeValues;
 import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.migrateCommonLegacyFileConnectorSettings;
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
+
+import java.io.Serializable;
+import java.util.Map;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBType;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.file.FileDBConnectorHelper;
@@ -104,6 +113,12 @@ public class SQLiteDBConnectorNodeMigrationRule extends NodeMigrationRule {
                     legacyPath.length() - IN_MEMORY_PATH_QUERY.length()),
                 legacyPath -> isBlank(legacyPath) ? null : URL_PREFIX.concat(
                     inMemory(legacyPath) ? legacyPath : FileDBConnectorHelper.computeDatabasePath(legacyPath, null)));
+            final NodeSettingsRO legacyModelSettings = settingsManager.getSourceModelSettings();
+            final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
+            final Map<String, Serializable> attributeValues = extractAttributeValues(legacyModelSettings);
+            //The former MySQL StatementManipulator only quoted if the identifier contained a space
+            attributeValues.put(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_IDENTIFIER_DELIMITING_ONLY_SPACES.getId(), true);
+            saveAttributeValues(attributeValues, getOrAddNodeSettings(newModelSettings, "session_info", "attributes"));
         } catch (final InvalidSettingsException invalidSettingsException) {
             throw new MigrationException(invalidSettingsException.getMessage(), invalidSettingsException);
         }

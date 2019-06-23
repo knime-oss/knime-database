@@ -45,11 +45,20 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
+import static org.knime.database.node.component.attribute.Attributes.saveAttributeValues;
+import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.extractAttributeValues;
 import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.migrateCommonLegacyServerConnectorSettings;
+import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
+
+import java.io.Serializable;
+import java.util.Map;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBType;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.node.workflow.migration.MigrationException;
 import org.knime.node.workflow.migration.MigrationNodeMatchResult;
@@ -85,6 +94,12 @@ public class MSSQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
             final DBType dbType = MSSQLServer.DB_TYPE;
             final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
             migrateCommonLegacyServerConnectorSettings(settingsManager, "mssql-server-connection", dbType);
+            final NodeSettingsRO legacyModelSettings = settingsManager.getSourceModelSettings();
+            final NodeSettingsWO newModelSettings = settingsManager.getDestinationModelSettings();
+            final Map<String, Serializable> attributeValues = extractAttributeValues(legacyModelSettings);
+            //The former MS SQL Server StatementManipulator only quoted if the identifier contained a space
+            attributeValues.put(SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_IDENTIFIER_DELIMITING_ONLY_SPACES.getId(), true);
+            saveAttributeValues(attributeValues, getOrAddNodeSettings(newModelSettings, "session_info", "attributes"));
         } catch (final InvalidSettingsException invalidSettingsException) {
             throw new MigrationException(invalidSettingsException.getMessage(), invalidSettingsException);
         }

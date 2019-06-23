@@ -309,12 +309,20 @@ public class DefaultDBBinner implements DBBinner {
 
                 for (int i = 0; i < includeCols.length; i++) {
 
-                    final int maxIndex = rowOutput.getKNIMETableSpec().findColumnIndex("max_" + includeCols[i]);
+                    int maxIndex = rowOutput.getKNIMETableSpec().findColumnIndex("max_" + includeCols[i]);
+                    if (maxIndex < 0) {
+                        //undelimited column names might be all upper case
+                        maxIndex = rowOutput.getKNIMETableSpec().findColumnIndex("MAX_" + includeCols[i]);
+                    }
                     final DataCell maxCell = row.getCell(maxIndex);
                     //int, long and double cell implements DoubleValue
                     max = maxCell instanceof MissingCell ? 0 : ((DoubleValue)maxCell).getDoubleValue();
 
-                    final int minIndex = rowOutput.getKNIMETableSpec().findColumnIndex("min_" + includeCols[i]);
+                    int minIndex = rowOutput.getKNIMETableSpec().findColumnIndex("min_" + includeCols[i]);
+                    if (minIndex < 0) {
+                        //undelimited column names might be all upper case
+                        minIndex = rowOutput.getKNIMETableSpec().findColumnIndex("MIN_" + includeCols[i]);
+                    }
                     final DataCell minCell = row.getCell(minIndex);
                     //int, long and double cell implements DoubleValue
                     min = minCell instanceof MissingCell ? 0 : ((DoubleValue)minCell).getDoubleValue();

@@ -56,7 +56,6 @@ import org.knime.base.data.filter.row.dialog.OperatorPanel;
 import org.knime.base.data.filter.row.dialog.OperatorPanelParameters;
 import org.knime.base.data.filter.row.dialog.ValidationResult;
 import org.knime.base.data.filter.row.dialog.ValidationResult.OperandError;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.rowfilter.panel.fetch.FetchPossibleValuesButton;
 
 /**
@@ -93,8 +92,8 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
         m_secondComboBox = new DBComboBox(COMBO_BOX_WIDTH, onChange);
         add(m_secondComboBox);
 
-        m_fetchButton = new FetchPossibleValuesButton(() -> m_parameters.getPossibleValuesReader()
-            .fetchPossibleValues(new ExecutionMonitor(), m_parameters.getColumnSpec()));
+        m_fetchButton = new FetchPossibleValuesButton(
+            exec -> m_parameters.getPossibleValuesReader().fetchPossibleValues(exec, m_parameters.getColumnSpec()));
         m_fetchButton.addValuesConsumer(m_firstComboBox::fillComboBox);
         m_fetchButton.addValuesConsumer(m_secondComboBox::fillComboBox);
         add(m_fetchButton.getButton());

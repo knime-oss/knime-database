@@ -49,13 +49,20 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
+import javax.swing.SwingUtilities;
 
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.NodeLogger;
+import org.knime.core.node.util.InvocationTargetRuntimeException;
+import org.knime.core.node.util.ViewUtils;
+import org.knime.core.util.SwingWorkerWithContext;
 
 /**
  * Fetching possible values button component.
@@ -66,6 +73,8 @@ import org.knime.core.node.ExecutionMonitor;
  * @author Viktor Buria
  */
 public class FetchPossibleValuesButton {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(FetchPossibleValuesButton.class);
 
     private static final Icon ICON_FETCH = DBFetchIcons.FETCH_VALUES.get();
 
@@ -79,21 +88,21 @@ public class FetchPossibleValuesButton {
 
     private static final int FETCH_BUTTON_HEIGHT = ICON_FETCH.getIconHeight() + 8;
 
+    private final AtomicReference<ExecutionMonitor> m_executionMonitor = new AtomicReference<>();
+
     private final JButton m_fetchButton;
 
-    private Supplier<PossibleValues> m_valuesSupplier;
+    private Function<ExecutionMonitor, PossibleValues> m_valuesSupplier;
 
     private List<Consumer<List<String>>> m_valuesConsumers = new ArrayList<>();
 
     /**
      * Constructs a {@link FetchPossibleValuesButton} object.
      *
-     * @param valuesSupplier the {@link Supplier} to retrieve possible values from a database.
+     * @param valuesSupplier the {@link Function} to retrieve the possible values from a database.
      */
-    public FetchPossibleValuesButton(final Supplier<PossibleValues> valuesSupplier) {
+    public FetchPossibleValuesButton(final Function<ExecutionMonitor, PossibleValues> valuesSupplier) {
         m_valuesSupplier = Objects.requireNonNull(valuesSupplier);
-
-        final ExecutionMonitor exec = new ExecutionMonitor();
 
         m_fetchButton = new JButton();
         m_fetchButton.setPreferredSize(new Dimension(FETCH_BUTTON_WIDTH, FETCH_BUTTON_HEIGHT));
@@ -101,30 +110,70 @@ public class FetchPossibleValuesButton {
         setReadyToFetch();
 
         m_fetchButton.addActionListener(e -> {
-            if (m_fetchButton.getIcon() == ICON_CANCEL_FETCHING) {
-                exec.getProgressMonitor().setExecuteCanceled();
-            } else {
-                exec.getProgressMonitor().reset();
-
-                setReadyToCancel();
-
-                final Thread worker = new Thread(() -> {
-                    final PossibleValues values = m_valuesSupplier.get();
-
-                    if (values.hasError()) {
-                        setErrorHappens(values.getErrorMessage());
-
-                    } else if (values.isCanceled()) {
-                        setReadyToFetch();
-
-                    } else {
-                        values.getValues().ifPresent(this::consumeValues);
-                        setFetchingSuccessful();
+            final ExecutionMonitor exec = new ExecutionMonitor();
+            if (m_executionMonitor.compareAndSet(null, exec)) {
+                m_fetchButton.setIcon(ICON_CANCEL_FETCHING);
+                m_fetchButton.setToolTipText("Cancel fetching");
+                new SwingWorkerWithContext<PossibleValues, Void>() {
+                    @Override
+                    protected PossibleValues doInBackgroundWithContext() throws Exception {
+                        LOGGER.debug("Fetching in the background started.");
+                        final PossibleValues values = m_valuesSupplier.apply(exec);
+                        LOGGER.debug("Fetching in the background ended. Canceled: " + values.isCanceled());
+                        return values;
                     }
-                });
-                worker.start();
+
+                    @Override
+                    protected void doneWithContext() {
+                        if (m_executionMonitor.get() != exec) {
+                            return;
+                        }
+                        try {
+                            final PossibleValues values = get();
+                            if (values.hasError()) {
+                                setError(values.getErrorMessage());
+                            } else if (values.isCanceled()) {
+                                setReadyToFetch();
+                            } else {
+                                values.getValues().ifPresent(FetchPossibleValuesButton.this::consumeValues);
+                                m_fetchButton.setIcon(ICON_FETCHING_SUCCESSFUL);
+                                m_fetchButton.setToolTipText("Fetch successful");
+                            }
+                        } catch (ExecutionException | InterruptedException exception) {
+                            setError(exception.getMessage());
+                        }
+                        if (!m_executionMonitor.compareAndSet(exec, null)) {
+                            LOGGER.warn("The execution monitor has been replaced on a thred other than the EDT.");
+                        }
+                    }
+                }.execute();
+            } else {
+                cancel();
             }
         });
+    }
+
+    /**
+     * Cancels any operation currently being executed.
+     */
+    public void cancel() {
+        final Runnable action = () -> {
+            final ExecutionMonitor exec = m_executionMonitor.getAndSet(null);
+            if (exec != null) {
+                exec.getProgressMonitor().setExecuteCanceled();
+                setReadyToFetch();
+            }
+        };
+        if (SwingUtilities.isEventDispatchThread()) {
+            action.run();
+        } else {
+            try {
+                ViewUtils.invokeAndWaitInEDT(action);
+            } catch (final InvocationTargetRuntimeException exception) {
+                final Throwable cause = exception.getCause();
+                LOGGER.error("Fetching cancellation error.", cause == null ? exception : cause);
+            }
+        }
     }
 
     /**
@@ -166,19 +215,9 @@ public class FetchPossibleValuesButton {
         m_fetchButton.setToolTipText("Fetch possible values");
     }
 
-    private void setReadyToCancel() {
-        m_fetchButton.setIcon(ICON_CANCEL_FETCHING);
-        m_fetchButton.setToolTipText("Cancel fetching");
-    }
-
-    private void setFetchingSuccessful() {
-        m_fetchButton.setIcon(ICON_FETCHING_SUCCESSFUL);
-        m_fetchButton.setToolTipText("Fetch successful");
-    }
-
-    private void setErrorHappens(final String errorMessage) {
+    private void setError(final String errorMessage) {
         m_fetchButton.setIcon(ICON_FETCHING_NOT_POSSIBLE);
-        m_fetchButton.setToolTipText("Can't fetch: " + errorMessage);
+        m_fetchButton.setToolTipText("Cannot fetch: " + errorMessage);
     }
 
 }

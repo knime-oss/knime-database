@@ -155,13 +155,11 @@ public final class DBPanelPossibleValuesReader {
         try {
             final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
             result = dbReader.read(exec, fsf, readerFunction, possibleValuesQuery, m_externalToKnime);
-
         } catch (CanceledExecutionException e) {
             LOGGER.warn("Fetching the \"" + column.getName() + "\" column values has been canceled.", e);
             result = PossibleValues.canceled();
-
         } catch (SQLException | InvalidSettingsException | IOException e) {
-            LOGGER.warn("Can't fetch the \"" + column.getName() + "\" column values from a database.", e);
+            LOGGER.warn("Cannot fetch the \"" + column.getName() + "\" column values from a database.", e);
             result = PossibleValues.withError(e.getMessage());
         }
         return result;

@@ -55,7 +55,6 @@ import org.knime.base.data.filter.row.dialog.OperatorPanel;
 import org.knime.base.data.filter.row.dialog.OperatorPanelParameters;
 import org.knime.base.data.filter.row.dialog.ValidationResult;
 import org.knime.base.data.filter.row.dialog.ValidationResult.OperandError;
-import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.rowfilter.panel.fetch.FetchPossibleValuesButton;
 
 /**
@@ -85,8 +84,8 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
         m_comboBox = new DBComboBox(COMBO_BOX_WIDTH, () -> m_onChangeConsumer.accept(getValues()));
         add(m_comboBox);
 
-        m_fetchButton = new FetchPossibleValuesButton(() -> m_parameters.getPossibleValuesReader()
-            .fetchPossibleValues(new ExecutionMonitor(), m_parameters.getColumnSpec()));
+        m_fetchButton = new FetchPossibleValuesButton(
+            exec -> m_parameters.getPossibleValuesReader().fetchPossibleValues(exec, m_parameters.getColumnSpec()));
         m_fetchButton.addValuesConsumer(m_comboBox::fillComboBox);
         add(m_fetchButton.getButton());
     }

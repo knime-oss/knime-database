@@ -91,6 +91,11 @@ public class DBSingleFieldPanel extends JPanel implements OperatorPanel {
     }
 
     @Override
+    public void cancelEveryExecution() {
+        m_fetchButton.cancel();
+    }
+
+    @Override
     public void init(final OperatorPanelParameters parameters) {
         if (parameters instanceof DBOperatorPanelParameters) {
             m_parameters = (DBOperatorPanelParameters)parameters;

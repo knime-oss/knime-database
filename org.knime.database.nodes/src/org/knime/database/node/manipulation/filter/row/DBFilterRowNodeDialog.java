@@ -94,11 +94,14 @@ final class DBFilterRowNodeDialog extends NodeDialogPane {
      * Constructs a new {@link DBFilterRowNodeDialog} object.
      */
     DBFilterRowNodeDialog() {
-
         final JPanel panel = m_rowFilter.getPanel();
         panel.setBorder(new EmptyBorder(2, 2, 2, 2));
-
         super.addTab("Conditions", panel);
+    }
+
+    @Override
+    public void onClose() {
+        m_rowFilter.cancelEveryExecution();
     }
 
     @Override

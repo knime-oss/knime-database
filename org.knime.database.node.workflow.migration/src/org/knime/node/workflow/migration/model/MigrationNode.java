@@ -64,6 +64,7 @@ import java.util.Set;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.Node;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -204,6 +205,8 @@ public class MigrationNode {
      * Configuration key of the <em>variable</em> settings within {@link NodeSettings} objects.
      */
     public static final String CONFIGURATION_KEY_VARIABLES = "variables";
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(MigrationNode.class);
 
     private static void appendPortList(final StringBuilder buffer, final List<MigrationNodePort> ports,
         final int indentSize) {
@@ -800,8 +803,8 @@ public class MigrationNode {
     /**
      * Gets whether this node is <em>originally</em> a component.
      *
-     * @return {@code true} iff this node, as it was at the start of the migration process, is a component that
-     *         contains a sub-workflow and has 2 <em>virtual</em> counterparts at both ends of that workflow.
+     * @return {@code true} iff this node, as it was at the start of the migration process, is a component that contains
+     *         a sub-workflow and has 2 <em>virtual</em> counterparts at both ends of that workflow.
      */
     public boolean isOriginalComponent() {
         ensureOriginal();
@@ -873,6 +876,17 @@ public class MigrationNode {
             }
         }
         return true;
+    }
+
+    /**
+     * Returns a short string representation of this node.
+     *
+     * @return a short string representation of this node.
+     */
+    public String toShortString() {
+        return "MigrationNode(id=" + m_id + ", status=" + m_status + ", original="
+            + (m_originalNode == null ? null : m_originalNode.getDisplayLabel()) + ", new="
+            + (m_newNode == null ? null : m_newNode.getDisplayLabel()) + ')';
     }
 
     @Override
@@ -1024,6 +1038,7 @@ public class MigrationNode {
         try {
             m_migrationWorkflow.getWorkflowManager().loadNodeSettings(m_newNode.getID(), settings);
         } catch (final InvalidSettingsException settingsException) {
+            LOGGER.error("The new settings of the node could not be loaded: " + this, settingsException);
             throw new MigrationException(settingsException);
         }
     }
@@ -1062,12 +1077,10 @@ public class MigrationNode {
                 throw new IllegalStateException("Invalid status for updating a metanode: " + m_status);
             }
         }
-        final boolean componentUpdate =
-            !metanodeUpdate && newNode instanceof SubNodeContainer && m_originalComponent;
+        final boolean componentUpdate = !metanodeUpdate && newNode instanceof SubNodeContainer && m_originalComponent;
         if (componentUpdate) {
             if (newNode != m_originalNode) {
-                throw new IllegalArgumentException(
-                    "An original component cannot be replaced by another component.");
+                throw new IllegalArgumentException("An original component cannot be replaced by another component.");
             }
             if (m_status != Status.TO_BE_UPDATED_COMPONENT) {
                 throw new IllegalStateException("Invalid status for updating a component: " + m_status);

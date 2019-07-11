@@ -302,7 +302,8 @@ public class MigrationNodePort {
         final int childIndentSize = indentSize + DEFAULT_INDENT_SIZE;
         final StringBuilder buffer = new StringBuilder();
         addSpace(buffer, indentSize).append("MigrationNodePort(id=").append(m_id).append(", type=")
-            .append(m_port.getPortType()).append(", name=").append(m_port.getPortName()).append(", connections=[");
+            .append(m_port.getPortType()).append(", name=").append(m_port.getPortName()).append(", node=")
+            .append(m_migrationNode.toShortString()).append(", connections=[");
         appendConnectionList(buffer, getConnections(), childIndentSize);
         addSpace(buffer.append('\n'), indentSize).append("], metaconnections=[");
         appendConnectionList(buffer, getMetaconnections(), childIndentSize);

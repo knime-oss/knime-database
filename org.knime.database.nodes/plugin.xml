@@ -162,6 +162,11 @@
              deprecated="false"
              factory-class="org.knime.database.node.io.write.DBWriteNodeFactory">
        </node>
+      <node
+            category-path="/db/connector"
+            deprecated="false"
+            factory-class="org.knime.database.node.disposal.connection.DBCloseConnectionNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

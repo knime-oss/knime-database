@@ -94,8 +94,6 @@ import org.mockito.junit.MockitoRule;
 public class DBDriverRegistryTest extends AbstractTest {
     private static final Pattern PATTERN_JAR_FILE_PATH = Pattern.compile(".+\\.jar");
 
-    private static final URLTemplates EMPTY_URL_TEMPLATES = new URLTemplates();
-
     private static Map<String, DBDriverWrapper> createDriverMap(final DBDriverWrapper... wrappers) {
         final int size = Objects.requireNonNull(wrappers, "wrappers").length;
         switch (size) {
@@ -346,8 +344,8 @@ public class DBDriverRegistryTest extends AbstractTest {
         final DBType dbType) {
         final DBDriverLocator locator = new AbstractDriverLocator(DBConnectionManagerAttributes.getAttributes()) {
             @Override
-            public URLTemplates getURLTemplates() {
-                return EMPTY_URL_TEMPLATES;
+            public String getURLTemplate() {
+                return "";
             }
 
             @Override

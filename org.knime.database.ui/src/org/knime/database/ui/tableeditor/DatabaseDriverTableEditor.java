@@ -85,7 +85,6 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.UserDriverLocator;
 import org.knime.database.ui.DriverEditorDialog;
 import org.osgi.service.prefs.BackingStoreException;
@@ -432,8 +431,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
                 final IEclipsePreferences driverNode = InstanceScope.INSTANCE.getNode(driverNodeQualifier);
                 driverNode.put(PREFERENCE_KEY_DATABASE_TYPE, driverLocator.getDBType().getId());
                 driverNode.put(PREFERENCE_KEY_DESCRIPTION, driverLocator.getDriverDescription());
-                driverNode.put(PREFERENCE_KEY_URL_TEMPLATE,
-                    driverLocator.getURLTemplates().getFirst().map(URLTemplate::getTemplate).orElse(""));
+                driverNode.put(PREFERENCE_KEY_URL_TEMPLATE, driverLocator.getURLTemplate());
                 driverNode.put(PREFERENCE_KEY_DRIVER_CLASS, driverLocator.getDriverClassName());
                 driverNode.put(PREFERENCE_KEY_VERSION, driverLocator.getVersion());
                 final Collection<String> driverPaths = driverLocator.getDriverPaths();

@@ -46,7 +46,6 @@
 package org.knime.database.extension.h2;
 
 import static java.util.Collections.emptySet;
-import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 
 import java.util.Collection;
 
@@ -56,8 +55,6 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 
 /**
  * This class contains a H2 driver definition. The definition will be used by Eclipse extensions API to create a
@@ -82,8 +79,8 @@ public class H2DriverLocator extends AbstractDriverLocator {
     public static final AttributeCollection ATTRIBUTES;
 
     static {
-        final AttributeCollection.Builder builder = AttributeCollection.builder(
-            DBConnectionManagerAttributes.getAttributes());
+        final AttributeCollection.Builder builder =
+            AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
         ATTRIBUTE_VALIDATION_QUERY =
             builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
         //change only visibility but keep the default values
@@ -128,8 +125,11 @@ public class H2DriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate("Dev", "jdbc:h2:mem:test"),
-            new URLTemplate(NAME_DEFAULT, "jdbc:h2:tcp://<host>:9092/<database_name>"));
+    public String getURLTemplate() {
+        return "jdbc:h2:" // Forced line break.
+            + "[location=file?<file>]" // Forced line break.
+            + "[location=in-memory?mem:<database>]"
+            // The network option is only included as a hint for the user in the generic connector node.
+            + "[location=network?tcp://<host>:9092/<database>]";
     }
 }

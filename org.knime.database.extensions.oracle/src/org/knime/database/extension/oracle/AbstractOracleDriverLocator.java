@@ -47,8 +47,6 @@ package org.knime.database.extension.oracle;
 
 import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableSet;
-import static org.knime.database.driver.URLTemplate.NAME_SERVICE;
-import static org.knime.database.driver.URLTemplate.NAME_SID;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -60,8 +58,6 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 
 /**
  * Abstract class for Oracle driver locator that registers the Oracle driver.
@@ -74,8 +70,11 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
      * Attribute that contains the query for validating that a connection is usable.
      */
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
+
     private static final AttributeCollection ATTRIBUTES;
+
     private final String m_driverId;
+
     private final Set<String> m_driverPaths;
 
     static {
@@ -130,9 +129,10 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
     }
 
     @Override
-    public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_SID, "jdbc:oracle:thin:@<host>:1521:<SID>"),
-            new URLTemplate(NAME_SERVICE, "jdbc:oracle:thin:@//<host>:1521/<service_name>"));
+    public String getURLTemplate() {
+        // None of these patterns are used, because there are no production drivers provided by KNIME.
+        // SID: jdbc:oracle:thin:@<host>:<port>:<database>
+        return "jdbc:oracle:thin:@<host>:<port>/<database>";
     }
 
 }

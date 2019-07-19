@@ -45,6 +45,8 @@
 
 package org.knime.database.node.connector;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Function;
@@ -60,15 +62,19 @@ public enum DBLocationType {
         /**
          * Unknown location.
          */
-        NONE,
+        NONE(""),
         /**
          * When database could be accessed as a file in a file system.
          */
-        FILE,
+        FILE("file"),
         /**
          * For the in-memory databases.
          */
-        IN_MEMORY;
+        IN_MEMORY("in-memory"),
+        /**
+         * A database available at a network address.
+         */
+        NETWORK("network");
 
     private static final Map<String, DBLocationType> LOCATION_MAP =
         Arrays.stream(values()).collect(Collectors.toMap(DBLocationType::name, Function.identity()));
@@ -82,6 +88,26 @@ public enum DBLocationType {
      */
     public static DBLocationType findOrElseNone(final String name) {
         return LOCATION_MAP.getOrDefault(name, NONE);
+    }
+
+    private final String m_userFriendlyName;
+
+    /**
+     * Constructs a {@link DBLocationType} constant.
+     *
+     * @param userFriendlyName the user-friendly name of the location type constant.
+     */
+    DBLocationType(final String userFriendlyName) {
+        m_userFriendlyName = requireNonNull(userFriendlyName, "userFriendlyName");
+    }
+
+    /**
+     * Gets the user-friendly name of this location type constant.
+     *
+     * @return a non-{@code null}, but possibly empty, string value.
+     */
+    public String getUserFriendlyName() {
+        return m_userFriendlyName;
     }
 
 }

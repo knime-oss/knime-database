@@ -48,7 +48,7 @@ package org.knime.database.driver;
 import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableSet;
 import static java.util.Objects.requireNonNull;
-import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.stripToEmpty;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -65,8 +65,6 @@ import org.knime.database.driver.DBDriverDefinition.Origin;
  * @author Noemi Balassa
  */
 public class UserDriverLocator extends AbstractDriverLocator {
-    private static final URLTemplates NO_URL_TEMPLATES = new URLTemplates();
-
     private final DBType m_dbType;
 
     private final String m_driverClassName;
@@ -81,7 +79,7 @@ public class UserDriverLocator extends AbstractDriverLocator {
 
     private final Origin m_origin;
 
-    private final URLTemplates m_urlTemplates;
+    private final String m_urlTemplate;
 
     private final String m_version;
 
@@ -112,8 +110,7 @@ public class UserDriverLocator extends AbstractDriverLocator {
         m_driverClassName = driverClassName;
         m_dbType = dbType;
         m_driverDescription = description;
-        m_urlTemplates = isBlank(urlTemplate) ? NO_URL_TEMPLATES
-            : new URLTemplates(new URLTemplate(URLTemplate.NAME_DEFAULT, urlTemplate));
+        m_urlTemplate = stripToEmpty(urlTemplate);
         m_version = version == null ? "" : version;
         if (requireNonNull(origin, "origin") != Origin.USER && origin != Origin.USER_DEFAULT) {
             throw new IllegalArgumentException("Invalid user driver origin: " + origin.name());
@@ -178,8 +175,8 @@ public class UserDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public URLTemplates getURLTemplates() {
-        return m_urlTemplates;
+    public String getURLTemplate() {
+        return m_urlTemplate;
     }
 
     /**

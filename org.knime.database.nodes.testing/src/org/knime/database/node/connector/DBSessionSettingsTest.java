@@ -65,14 +65,15 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.sqlite.SQLiteDriverLocator;
 import org.knime.database.node.TestConstants;
+import org.knime.database.node.connector.generic.DBConnectorSettings;
 import org.knime.database.util.DerivableProperties;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
     private static final String TEST_ATTRIBUTE_VALUE = "dummy";
 
-    private static DBSessionSettings createValidSessionSettings() {
-        final DBSessionSettings sessionSettings = new DBSessionSettings();
+    private static DBConnectorSettings createValidSessionSettings() {
+        final DBConnectorSettings sessionSettings = new DBConnectorSettings();
         sessionSettings.setDBType(TEST_DB_TYPE.getId());
         sessionSettings.setDialect(TEST_DIALECT);
         sessionSettings.setDriver(TEST_DRIVER);
@@ -109,7 +110,7 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        final DBSessionSettings actualSessionSettings = new DBSessionSettings();
+        final DBConnectorSettings actualSessionSettings = new DBConnectorSettings();
         actualSessionSettings.loadValidatedSettingsFrom(nodeSettings);
 
         // then
@@ -190,7 +191,7 @@ public class DBSessionSettingsTest {
     @Test(expected = InvalidSettingsException.class)
     public void shouldThrowException_whenUrlIsInvalid() throws InvalidSettingsException {
         // given
-        final DBSessionSettings sessionSettings = createValidSessionSettings();
+        final DBConnectorSettings sessionSettings = createValidSessionSettings();
         sessionSettings.setDBUrl("");
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");

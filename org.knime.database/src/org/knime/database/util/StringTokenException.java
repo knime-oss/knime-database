@@ -42,97 +42,69 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-
-package org.knime.database.driver;
+package org.knime.database.util;
 
 /**
- * A named representation of a URL template.
+ * Checked exception thrown when a string-token-related error occurs.
  *
- * @author Viktor Buria
+ * @author Noemi Balassa
  */
-public class URLTemplate {
+public class StringTokenException extends Exception {
+
+    private static final long serialVersionUID = -3889780860080994553L;
+
+    private final String m_token;
 
     /**
-     * Default Name.
-     */
-    public static final String NAME_DEFAULT = "default";
-
-    /**
-     * System/site identifier.
-     */
-    public static final String NAME_SID = "SID";
-
-    /**
-     * Service name.
-     */
-    public static final String NAME_SERVICE = "Service Name";
-
-    private final String m_name;
-
-    private final String m_template;
-
-    /**
-     * Constructs a {@link URLTemplate} object.
+     * Constructs a {@link StringTokenException}.
      *
-     * @param name define URL Template name
-     * @param template URL Template itself
+     * @param token the name of the token.
      */
-    public URLTemplate(final String name, final String template) {
-        this.m_name = name;
-        this.m_template = template;
+    public StringTokenException(final String token) {
+        m_token = token;
     }
 
     /**
-     * Gets the name of this URL template.
+     * Constructs a {@link StringTokenException}.
      *
-     * @return the name
+     * @param token the name of the token.
+     * @param message the detail message.
      */
-    public String getName() {
-        return m_name;
+    public StringTokenException(final String token, final String message) {
+        super(message);
+        m_token = token;
     }
 
     /**
-     * Gets the URL template.
+     * Constructs a {@link StringTokenException}.
      *
-     * @return the template
+     * @param token the name of the token.
+     * @param cause the cause.
      */
-    public String getTemplate() {
-        return m_template;
+    public StringTokenException(final String token, final Throwable cause) {
+        super(cause);
+        m_token = token;
     }
 
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((m_name == null) ? 0 : m_name.hashCode());
-        return result;
+    /**
+     * Constructs a {@link StringTokenException}.
+     *
+     * @param token the name of the token.
+     * @param message the detail message.
+     * @param cause the cause.
+     */
+    public StringTokenException(final String token, final String message, final Throwable cause) {
+        super(message, cause);
+        m_token = token;
     }
 
-    @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final URLTemplate other = (URLTemplate)obj;
-        if (m_name == null) {
-            if (other.m_name != null) {
-                return false;
-            }
-        } else if (!m_name.equals(other.m_name)) {
-            return false;
-        }
-        return true;
-    }
-
-    @Override
-    public String toString() {
-        return "URLTemplate [name=" + m_name + ", template=" + m_template + "]";
+    /**
+     * Gets the name of the related token.
+     *
+     * @return the name of the token, possibly {@code null}.
+     */
+    public String getToken() {
+        return m_token;
     }
 
 }

@@ -45,8 +45,8 @@
 
 package org.knime.database.node.connector.server;
 
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
 
 import java.awt.GridBagConstraints;
@@ -167,24 +167,19 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
     public void saveSettingsTo(final S settings) throws InvalidSettingsException {
         // host
         final String hostname = StringUtils.trim(m_hostname.getSelectedString());
-        if (StringUtils.isEmpty(hostname)) {
-            throw new InvalidSettingsException(DATABASE_HOST_IS_NOT_DEFINED);
-        }
         settings.setHost(hostname);
-
         // port
-        final int port = (Integer)m_port.getValue();
+        final int port = (int)m_port.getValue();
         if (port < 0 || port > 0xFFFF) {
             throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
         }
         settings.setPort(port);
-
         // database name
         final String databaseName = StringUtils.trim(m_databaseName.getSelectedString());
-        if (settings.isDatabaseNameMandatory() && StringUtils.isEmpty(databaseName)) {
-            throw new InvalidSettingsException(DATABASE_NAME_IS_NOT_DEFINED);
-        }
         settings.setDatabaseName(databaseName);
+        if (isBlank(settings.getDBUrl())) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
+        }
     }
 
     /**
@@ -195,11 +190,8 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
      * @throws NotConfigurableException if the dialog should not open because necessary information is missing
      */
     public void loadSettingsFrom(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
-
         HistoryPanelHelper.setValueToStringHistoryPanel(m_hostname, settings.getHost());
-
         m_port.setValue(settings.getPort());
-
         HistoryPanelHelper.setValueToStringHistoryPanel(m_databaseName, settings.getDatabaseName());
     }
 

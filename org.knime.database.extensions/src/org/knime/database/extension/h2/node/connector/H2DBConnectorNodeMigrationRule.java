@@ -68,8 +68,6 @@ import org.knime.node.workflow.migration.model.MigrationNode;
  */
 public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
 
-    private static final String[] FILE_EXTENSIONS_TO_REMOVE = {".h2.db", ".mv.db"};
-
     private static final String IN_MEMORY_PATH_PREFIX = "mem:";
 
     private static final String URL_PREFIX = "jdbc:h2:";
@@ -97,8 +95,9 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
                     ? DBLocationType.IN_MEMORY : DBLocationType.FILE,
                 legacyPath -> legacyPath.substring(IN_MEMORY_PATH_PREFIX.length()),
                 legacyPath -> isBlank(legacyPath) ? null
-                    : URL_PREFIX.concat(legacyPath.startsWith(IN_MEMORY_PATH_PREFIX) ? legacyPath
-                        : FileDBConnectorHelper.computeDatabasePath(legacyPath, FILE_EXTENSIONS_TO_REMOVE)));
+                    : URL_PREFIX
+                        .concat(legacyPath.startsWith(IN_MEMORY_PATH_PREFIX) ? legacyPath : FileDBConnectorHelper
+                            .computeDatabasePath(legacyPath, H2DBConnectorSettings.FILE_EXTENSIONS_TO_REMOVE)));
         } catch (final InvalidSettingsException invalidSettingsException) {
             throw new MigrationException(invalidSettingsException.getMessage(), invalidSettingsException);
         }

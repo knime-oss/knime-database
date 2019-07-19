@@ -46,7 +46,6 @@
 package org.knime.database.extension.sqlite;
 
 import static java.util.Collections.singleton;
-import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 
 import java.util.Collection;
 
@@ -55,8 +54,6 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 
 /**
  * This class contains a SQLite driver definition. The definition will be used by Eclipse extensions API to create a
@@ -122,8 +119,8 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:sqlite:<file>?"));
+    public String getURLTemplate() {
+        return "jdbc:sqlite:[location=file?<file>][location=in-memory?file:<database>?mode=memory&cache=shared]";
     }
 
 }

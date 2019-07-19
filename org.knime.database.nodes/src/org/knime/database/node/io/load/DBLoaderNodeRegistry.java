@@ -68,7 +68,7 @@ final class DBLoaderNodeRegistry {
 
     private static final DBLoaderNodeRegistry INSTANCE = new DBLoaderNodeRegistry();
 
-    private final Map<DBType, DBLoaderNode> m_implementations = new HashMap<>();
+    private final Map<DBType, DBLoaderNode<?, ?>> m_implementations = new HashMap<>();
 
     /**
      * Gets the singleton instance of this class.
@@ -92,13 +92,14 @@ final class DBLoaderNodeRegistry {
      * @return a registered implementation, or {@code null} if there is no implementation registered for the database
      *         type.
      */
-    DBLoaderNode getImplementation(final DBType dbType) {
+    DBLoaderNode<?, ?> getImplementation(final DBType dbType) {
         return m_implementations.get(dbType);
     }
 
-    private void registerImplementation(final DBLoaderNode implementation, final IConfigurationElement configuration) {
+    private void registerImplementation(final DBLoaderNode<?, ?> implementation,
+        final IConfigurationElement configuration) {
         final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
-        final Map<DBType, DBLoaderNode> implementations = m_implementations;
+        final Map<DBType, DBLoaderNode<?, ?>> implementations = m_implementations;
         for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
             if (implementations.putIfAbsent(dbType, implementation) != null) {
                 LOGGER.warnWithFormat(

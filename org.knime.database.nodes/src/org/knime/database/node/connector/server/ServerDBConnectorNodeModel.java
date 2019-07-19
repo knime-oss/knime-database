@@ -45,12 +45,11 @@
 
 package org.knime.database.node.connector.server;
 
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.ConnectorMessages.EMPTY_DRIVER_LIST;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
@@ -87,7 +86,8 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
     }
 
     @Override
-    protected DBConnectionController createConnectionController(final S sessionSettings) {
+    protected DBConnectionController createConnectionController(final S sessionSettings)
+        throws InvalidSettingsException {
         final SettingsModelAuthentication authentication = getSettings().getAuthenticationModel();
         final CredentialsProvider credentialsProvider = getCredentialsProvider();
         return new UserDBConnectionController(sessionSettings.getDBUrl(), authentication.getAuthenticationType(),
@@ -99,19 +99,17 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         // Call first to initialize the input/output type mappings even if an exception is thrown later.
         initializeTypeMapping();
-        final int port = getSettings().getPort();
-        if (getSettings().getDriver() == null) {
-            getSettings().logEmptyDriverMessage();
+        final S settings = getSettings();
+        if (settings.getDriver() == null) {
+            settings.logEmptyDriverMessage();
             throw new InvalidSettingsException(EMPTY_DRIVER_LIST);
         }
-        if (StringUtils.isBlank(getSettings().getHost())) {
-            throw new InvalidSettingsException(DATABASE_HOST_IS_NOT_DEFINED);
-        }
+        final int port = settings.getPort();
         if (port < 0 || port > DATABASE_PORT_MAX_VALUE) {
             throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
         }
-        if (getSettings().isDatabaseNameMandatory() && StringUtils.isBlank(getSettings().getDatabaseName())) {
-            throw new InvalidSettingsException(DATABASE_NAME_IS_NOT_DEFINED);
+        if (isBlank(settings.getDBUrl())) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
         return super.configure(inSpecs);
     }

@@ -96,6 +96,7 @@ public class PostgreSQLDBConnectorNodeModelTest extends NodeModelTest<PostgreSQL
     private static void updateDialogSettings(final NodeSettingsWO settings) {
         final PostgreSQLDBConnectorSettings connectorSettings = new PostgreSQLDBConnectorSettings();
 
+        connectorSettings.setHost("localhost");
         connectorSettings.setDatabaseName("testdb");
 
         connectorSettings.saveSettingsTo(settings);

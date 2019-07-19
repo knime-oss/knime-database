@@ -49,9 +49,9 @@ import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALE
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_COMPATIBLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_FOUND;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
 
 import java.io.Serializable;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.util.Collection;
 import java.util.Collections;
@@ -64,8 +64,6 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.config.Config;
-import org.knime.core.node.config.ConfigWO;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
@@ -79,10 +77,13 @@ import org.knime.database.node.component.attribute.Attributes;
 
 /**
  * DTO to exchange the database session settings between the Database Connector's dialog and the model entities.
+ * <p>
+ * Concrete subclasses are required to have a public no-argument constructor.
+ * </p>
  *
  * @author Viktor Buria
  */
-public class DBSessionSettings {
+public abstract class DBSessionSettings {
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -94,15 +95,11 @@ public class DBSessionSettings {
 
     private static final String KEY_DB_DRIVER = "db_driver";
 
-    private static final String KEY_DB_URL = "db_url";
-
     private String m_dbType;
 
     private String m_dialect;
 
     private String m_driver;
-
-    private String m_dbUrl;
 
     private final Map<String, Serializable> m_attributeValues = new HashMap<>();
 
@@ -112,7 +109,7 @@ public class DBSessionSettings {
     /**
      * Constructs a {@link DBSessionSettings} object.
      */
-    public DBSessionSettings() {
+    protected DBSessionSettings() {
     }
 
     /**
@@ -172,20 +169,10 @@ public class DBSessionSettings {
     /**
      * Gets the current database {@link URL}.
      *
-     * @return the database {@link URL} as a {@link String}
+     * @return the database URL string.
+     * @throws InvalidSettingsException if the settings are not valid.
      */
-    public String getDBUrl() {
-        return m_dbUrl;
-    }
-
-    /**
-     * Sets the current database {@link URL}.
-     *
-     * @param dbUrl the new database URL
-     */
-    public void setDBUrl(final String dbUrl) {
-        this.m_dbUrl = dbUrl;
-    }
+    public abstract String getDBUrl() throws InvalidSettingsException;
 
     /**
      * Gets the stored {@linkplain Attribute attribute} values.
@@ -225,12 +212,12 @@ public class DBSessionSettings {
      * @param settings the {@link NodeSettings} object
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        final ConfigWO sessionInfoConfig = settings.addConfig(CONFIG_SESSION_INFO);
-        sessionInfoConfig.addString(KEY_DB_TYPE, m_dbType);
-        sessionInfoConfig.addString(KEY_DB_DIALECT, m_dialect);
-        sessionInfoConfig.addString(KEY_DB_DRIVER, m_driver);
-        sessionInfoConfig.addString(KEY_DB_URL, m_dbUrl);
-        Attributes.saveAttributeValues(m_attributeValues, sessionInfoConfig.addConfig(CONFIG_ATTRIBUTES));
+        final NodeSettingsWO sessionInfoSettings = settings.addNodeSettings(CONFIG_SESSION_INFO);
+        sessionInfoSettings.addString(KEY_DB_TYPE, m_dbType);
+        sessionInfoSettings.addString(KEY_DB_DIALECT, m_dialect);
+        sessionInfoSettings.addString(KEY_DB_DRIVER, m_driver);
+        Attributes.saveAttributeValues(m_attributeValues, sessionInfoSettings.addConfig(CONFIG_ATTRIBUTES));
+        addSessionInfoSettings(sessionInfoSettings);
     }
 
     /**
@@ -244,7 +231,19 @@ public class DBSessionSettings {
      */
     public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
         final boolean includingExternalResources) throws InvalidSettingsException {
-        final DBSessionSettings sessionSettings = new DBSessionSettings();
+        final DBSessionSettings sessionSettings;
+        try {
+            sessionSettings = getClass().getDeclaredConstructor().newInstance();
+        } catch (final InvocationTargetException invocationException) {
+            final Throwable cause = invocationException.getCause();
+            if (cause == null) {
+                throw new InvalidSettingsException(invocationException.getMessage(), invocationException);
+            } else {
+                throw new InvalidSettingsException(cause.getMessage(), cause);
+            }
+        } catch (IllegalAccessException | InstantiationException | NoSuchMethodException exception) {
+            throw new InvalidSettingsException(exception.getMessage(), exception);
+        }
         sessionSettings.loadSettingsFrom(settings);
         sessionSettings.validate(variableContext, includingExternalResources);
     }
@@ -283,10 +282,6 @@ public class DBSessionSettings {
             }
         }
 
-        if (StringUtils.isBlank(m_dbUrl)) {
-            throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
-        }
-
         Attributes.validate(m_attributeValues, variableContext, includingExternalResources, dbTypeId, driver, dialect);
     }
 
@@ -301,19 +296,42 @@ public class DBSessionSettings {
     }
 
     /**
+     * Adds more session info data to the settings.
+     * <p>
+     * The default implementation of this methods does not add any additional data to the settings.
+     * </p>
+     *
+     * @param sessionInfoSettings the session info settings which are to be written to a store.
+     */
+    protected void addSessionInfoSettings(final NodeSettingsWO sessionInfoSettings) {
+    }
+
+    /**
+     * Gets more session info data from the settings.
+     * <p>
+     * The default implementation of this methods does not get any additional data from the settings.
+     * </p>
+     *
+     * @param sessionInfoSettings the session info settings read from a store.
+     * @throws InvalidSettingsException if any of the settings keys is not available or a setting is invalid.
+     */
+    protected void getSessionInfoSettings(final NodeSettingsRO sessionInfoSettings) throws InvalidSettingsException {
+    }
+
+    /**
      * Loads settings from a {@link NodeSettingsRO} object.
      *
      * @param settings the {@link NodeSettingsRO} object to load settings from.
      * @throws InvalidSettingsException if any of the settings keys is not available or a setting is invalid.
      */
     protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final Config sessionInfoConfig = settings.getConfig(CONFIG_SESSION_INFO);
-        m_dbType = sessionInfoConfig.getString(KEY_DB_TYPE);
-        m_dialect = sessionInfoConfig.getString(KEY_DB_DIALECT);
-        m_driver = sessionInfoConfig.getString(KEY_DB_DRIVER);
-        m_dbUrl = sessionInfoConfig.getString(KEY_DB_URL);
-        if (sessionInfoConfig.containsKey(CONFIG_ATTRIBUTES)) {
-            Attributes.loadAttributeValues(m_attributeValues, sessionInfoConfig.getConfig(CONFIG_ATTRIBUTES));
+        final NodeSettingsRO sessionInfoSettings = settings.getNodeSettings(CONFIG_SESSION_INFO);
+        m_dbType = sessionInfoSettings.getString(KEY_DB_TYPE);
+        m_dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
+        m_driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
+        if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
+            Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getConfig(CONFIG_ATTRIBUTES));
         }
+        getSessionInfoSettings(sessionInfoSettings);
     }
 }

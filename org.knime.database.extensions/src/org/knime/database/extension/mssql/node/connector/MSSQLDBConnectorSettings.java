@@ -45,8 +45,6 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
-import java.util.Optional;
-
 import org.knime.database.DBType;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -86,32 +84,8 @@ public class MSSQLDBConnectorSettings extends ServerDBConnectorSettings {
     }
 
     @Override
-    protected String createJdbcUrl() {
-        final Optional<DBDriverWrapper> driver = DBDriverRegistry.getInstance().getDriver(getDriver());
-
-        final String url;
-        if (isMicrosoftDriver(driver.get())) {
-            url = "jdbc:sqlserver://" + getHost() + ":" + getPort() + ";databaseName=" + getDatabaseName();
-        } else {
-            // Try to use the JTDS driver.
-            url = "jdbc:jtds:sqlserver://" + getHost() + ":" + getPort() + "/" + getDatabaseName();
-        }
-
-        return url;
-    }
-
-    private static boolean isMicrosoftDriver(final DBDriverWrapper driver) {
-        return driver != null && driver.getDriver().getClass().getName().startsWith("com.microsoft.sqlserver.");
-    }
-
-    @Override
     protected String getDatabaseTypeId() {
         return DB_TYPE.getId();
-    }
-
-    @Override
-    public boolean isDatabaseNameMandatory() {
-        return false;
     }
 
 }

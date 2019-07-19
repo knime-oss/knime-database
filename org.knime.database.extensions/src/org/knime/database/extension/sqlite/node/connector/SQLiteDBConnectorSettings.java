@@ -45,15 +45,12 @@
 
 package org.knime.database.extension.sqlite.node.connector;
 
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.node.connector.DBLocationType;
-import org.knime.database.node.connector.file.FileDBConnectorHelper;
 import org.knime.database.node.connector.file.FileDBConnectorSettings;
 
 /**
@@ -65,14 +62,19 @@ public class SQLiteDBConnectorSettings extends FileDBConnectorSettings {
 
     private static final DBType DB_TYPE = SQLite.DB_TYPE;
 
-    private static final DBSQLDialectFactory DEFAULT_DIALECT_FACTORY =
-        DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DB_TYPE);
+    private static final String DEFAULT_DIALECT_FACTORY_ID =
+        DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DB_TYPE).getId();
 
     private static final String DEFAULT_PATH = "";
 
     private static final String DEFAULT_IN_MEMORY_DATABASE_NAME = "temporary";
 
-    private static final String URL_PREFIX = "jdbc:sqlite:";
+    /**
+     * Constructs a {@link SQLiteDBConnectorSettings} object.
+     */
+    public SQLiteDBConnectorSettings() {
+        this(null);
+    }
 
     /**
      * Creates a {@link SQLiteDBConnectorSettings} object.
@@ -84,38 +86,19 @@ public class SQLiteDBConnectorSettings extends FileDBConnectorSettings {
 
         setDBType(DB_TYPE.getId());
 
-        setDialect(DEFAULT_DIALECT_FACTORY.getId());
+        setDialect(DEFAULT_DIALECT_FACTORY_ID);
 
         final DBDriverWrapper defaultDriver = DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE);
         setDriver(defaultDriver == null ? null : defaultDriver.getDriverDefinition().getId());
 
         setInMemoryDatabase(DEFAULT_IN_MEMORY_DATABASE_NAME);
 
-        if (dbPath == null || dbPath.length() == 0) {
+        if (dbPath == null || dbPath.isEmpty()) {
             setPath(DEFAULT_PATH);
         } else {
             setLocation(DBLocationType.FILE);
             setPath(dbPath);
         }
-
-        try {
-            setDBUrl(createJdbcUrl());
-        } catch (InvalidSettingsException ex) {
-            //this shouldn't happen
-            throw new IllegalStateException(ex);
-        }
-    }
-
-    /**
-     * Returns the database-specific JDBC URL.
-     *
-     * @return the JDBC URL based on the given file path
-     */
-    @Override
-    protected String createJdbcUrl() throws InvalidSettingsException {
-        return getLocation() == DBLocationType.FILE
-            ? URL_PREFIX + FileDBConnectorHelper.computeDatabasePath(getPath(), null)
-            : URL_PREFIX + "file:" + getInMemoryDatabase() + "?mode=memory&cache=shared";
     }
 
 }

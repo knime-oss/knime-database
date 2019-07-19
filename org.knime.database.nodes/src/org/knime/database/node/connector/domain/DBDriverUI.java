@@ -45,15 +45,14 @@
 
 package org.knime.database.node.connector.domain;
 
-import java.util.Collections;
-import java.util.List;
+import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringEscapeUtils.escapeHtml3;
+
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.driver.URLTemplate;
 
 /**
  * A database driver representation for the {@code DBConnector} node dialog.
@@ -64,8 +63,6 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     private final DBDriverWrapper m_driver;
 
-    private final List<String> m_urlTemplates;
-
     private final String m_toolTip;
 
     /**
@@ -74,19 +71,19 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
      * @param driver the {@linkplain DBDriverWrapper driver wrapper}
      */
     public DBDriverUI(final DBDriverWrapper driver) {
-        Objects.requireNonNull(driver, "driver must not be null");
-        m_driver = driver;
-        m_urlTemplates = Collections.unmodifiableList(
-            m_driver.getURLTemplates().getAll().stream().map(URLTemplate::getTemplate).collect(Collectors.toList()));
-        m_toolTip = buildToolTip(driver.getDriverDefinition());
+        m_driver = requireNonNull(driver, "driver");
+        m_toolTip = buildToolTip(driver);
     }
 
-    private String buildToolTip(final DBDriverDefinition driver) {
-        final StringBuilder sb = new StringBuilder("<html>");
-        sb.append(String.format("%s : [%s]", driver.getDriverClass(), driver.getVersion()));
-        final String description = driver.getDescription();
+    private String buildToolTip(final DBDriverWrapper driver) {
+        final DBDriverDefinition definition = driver.getDriverDefinition();
+        final StringBuilder sb = new StringBuilder("<html>") // Forced line break.
+            .append("<b>Class:</b>&nbsp;").append(definition.getDriverClass()) // Forced line break.
+            .append("<br><b>Version:</b>&nbsp;").append(definition.getVersion()) // Forced line break.
+            .append("<br><b>URL template:</b>&nbsp;").append(escapeHtml3(driver.getURLTemplate()));
+        final String description = definition.getDescription();
         if (StringUtils.isNoneBlank(description)) {
-            sb.append("<br>").append(description);
+            sb.append("<br><i>").append(description).append("</i>");
         }
         sb.append("</html>");
         return sb.toString();
@@ -117,15 +114,6 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
      */
     public String getToolTip() {
         return m_toolTip;
-    }
-
-    /**
-     * Gets an URL templates for the given.
-     *
-     * @return the driver URL templates
-     */
-    public List<String> getUrlTemplates() {
-        return m_urlTemplates;
     }
 
     @Override

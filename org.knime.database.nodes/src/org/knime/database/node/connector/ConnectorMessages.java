@@ -119,6 +119,19 @@ public final class ConnectorMessages {
     public static final String DATABASE_PATH_IS_NOT_DEFINED = "Please enter a valid database path.";
 
     /**
+     * Message when the template-based URL is blank.
+     */
+    public static final String DATABASE_DRIVER_URL_IS_BLANK =
+        "The database URL created based on the driver's template is blank.";
+
+    /**
+     * Message when the template-based URL is blank.
+     */
+    public static final String DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID =
+        "The URL template of the driver is not valid. A possible cause is the nesting of tokens of the same kind."
+            + " Please refer to the node documentation for more information about the supported URL template syntax.";
+
+    /**
      * Message when name of in-memory database file was not defined.
      */
     public static final String IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED = "Please enter a valid in-memory database path.";

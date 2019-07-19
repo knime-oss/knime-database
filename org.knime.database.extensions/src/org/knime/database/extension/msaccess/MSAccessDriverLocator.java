@@ -46,7 +46,6 @@
 package org.knime.database.extension.msaccess;
 
 import static java.util.Arrays.asList;
-import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 
 import java.util.Collection;
 
@@ -56,8 +55,6 @@ import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.ValueType;
 
@@ -144,8 +141,8 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:ucanaccess://<database_name>"));
+    public String getURLTemplate() {
+        return "jdbc:ucanaccess://<file>";
     }
 
 }

@@ -332,7 +332,7 @@ public abstract class DBConnectorNodeMigrationRule extends NodeMigrationRule {
         }
         // Attributes
         final Map<String, Serializable> attributeValues = extractAttributeValues(legacyModelSettings);
-        saveAttributeValues(attributeValues, getOrAddNodeSettings(newModelSettings, "session_info", "attributes"));
+        saveAttributeValues(attributeValues, getOrAddNodeSettings(newModelSettings, "session_info", KEY_ATTRIBUTES));
     }
 
     /**

@@ -45,14 +45,37 @@
 
 package org.knime.database.node.connector.file;
 
+import static java.util.Collections.emptySet;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_DATABASE;
+import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_FILE;
+import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_LOCATION;
+import static org.knime.database.driver.URLTemplates.resolveDriverUrl;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PATH_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.file.FileDBConnectorHelper.computeDatabasePath;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.ConfigRO;
 import org.knime.core.node.config.ConfigWO;
 import org.knime.database.VariableContext;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.DBSessionSettings;
+import org.knime.database.util.BlankTokenValueException;
+import org.knime.database.util.NoSuchTokenException;
+import org.knime.database.util.StringTokenException;
 
 /**
  * Settings for <em>file-based database connector node</em>.
@@ -60,6 +83,8 @@ import org.knime.database.node.connector.DBSessionSettings;
  * @author Viktor Buria
  */
 public abstract class FileDBConnectorSettings extends DBSessionSettings {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(FileDBConnectorSettings.class);
 
     private static final DBLocationType DEFAULT_DB_LOCATION = DBLocationType.IN_MEMORY;
 
@@ -87,14 +112,68 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
 
     private String m_inMemoryDatabase;
 
+    @Override
+    public String getDBUrl() throws InvalidSettingsException {
+        return createJdbcUrl(emptySet());
+    }
+
     /**
-     * Creates JDBC URL for a database session {@linkplain DBSessionSettings settings}.
+     * Creates a JDBC URL for a database session {@linkplain DBSessionSettings settings} object.
+     * <p>
+     * The default implementation of this method lets URL templates use the {@link #getLocation() location} property in
+     * conditions with the {@linkplain DBLocationType#getUserFriendlyName() user friendly name of its values} and either
+     * the computed path as {@code file} or the database name as {@code database}, depending on the chosen location.
+     * </p>
      *
-     * @return the {@link String } representation of generated JDBC URL. That URL will be used to established connection
-     *         to a database.
-     * @throws InvalidSettingsException if the settings for the JDBC url are invalid
+     * @param extensionsToRemove the file extensions to remove from the file path.
+     * @return the {@link String} representation of the created JDBC URL which will be used for establishing connections
+     *         to the database.
+     * @throws InvalidSettingsException if the settings for the JDBC URL are invalid.
      */
-    protected abstract String createJdbcUrl() throws InvalidSettingsException;
+    protected String createJdbcUrl(final Set<String> extensionsToRemove) throws InvalidSettingsException {
+        final Optional<DBDriverWrapper> driver = DBDriverRegistry.getInstance().getDriver(getDriver());
+        if (!driver.isPresent()) {
+            return null;
+        }
+        final DBLocationType location = getLocation();
+        final Map<String, String> tokenReplacements = new HashMap<>();
+        if (location == DBLocationType.FILE) {
+            tokenReplacements.put(VARIABLE_NAME_FILE, computeDatabasePath(getPath(), extensionsToRemove));
+        } else {
+            tokenReplacements.put(VARIABLE_NAME_DATABASE, getInMemoryDatabase());
+        }
+        final Map<String, String> variableValues = new HashMap<>(tokenReplacements);
+        variableValues.put(VARIABLE_NAME_LOCATION, location.getUserFriendlyName());
+        try {
+            return resolveDriverUrl(driver.get().getURLTemplate(), variableValues, tokenReplacements);
+        } catch (final BlankTokenValueException exception) {
+            final String token = exception.getToken();
+            String message = exception.getMessage();
+            if (token != null) {
+                switch (token) {
+                    case VARIABLE_NAME_FILE:
+                        message = DATABASE_PATH_IS_NOT_DEFINED;
+                        break;
+                    case VARIABLE_NAME_DATABASE:
+                        message = IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED;
+                        break;
+                    default:
+                        LOGGER.codingWithFormat(
+                            "There is no alternative error message for the blank mandatory token: \"%s\"", token);
+                }
+            }
+            throw new InvalidSettingsException(message, exception);
+        } catch (final NoSuchTokenException exception) {
+            final String token = exception.getToken();
+            throw new InvalidSettingsException(
+                "The " + (token == null ? null : '"' + token + '"') + " token is not available in the driver URL"
+                    + " template. Please refer to the node documentation for the available URL template tokens"
+                    + " depending on the chosen settings.",
+                exception);
+        } catch (final StringTokenException exception) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID, exception);
+        }
+    }
 
     /**
      * Constructs a {@link FileDBConnectorSettings} object.
@@ -172,18 +251,8 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
 
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        try {
-            setDBUrl(createJdbcUrl());
-        } catch (InvalidSettingsException ex) {
-            //this shouldn't happen
-            throw new IllegalStateException(ex);
-        }
-
-        final ConfigWO config = settings.addConfig(m_configName);
-
-        saveSettingsToConfig(config);
-
         super.saveSettingsTo(settings);
+        saveSettingsToConfig(settings.addConfig(m_configName));
     }
 
     /**
@@ -201,37 +270,34 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
-        final boolean includingExternalResources) throws InvalidSettingsException {
-        super.validateSettings(settings, variableContext, includingExternalResources);
-
-        final ConfigRO config = settings.getConfig(m_configName);
-
-        final DBLocationType location = DBLocationType.findOrElseNone(config.getString(KEY_DB_LOCATION));
-        if (location == DBLocationType.NONE) {
-            throw new InvalidSettingsException("Database location " + location + " cannot be found.");
+    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
+        throws InvalidSettingsException {
+        super.validate(variableContext, includingExternalResources);
+        if (isBlank(getDBUrl())) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
-
-        config.getString(KEY_DB_PATH);
-        config.getString(KEY_IN_MEMORY_DATABASE_NAME);
     }
 
     @Override
-    public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadValidatedSettingsFrom(settings);
-
+    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
+        final boolean includingExternalResources) throws InvalidSettingsException {
+        super.validateSettings(settings, variableContext, includingExternalResources);
+        // Additional location enum validation
         final ConfigRO config = settings.getConfig(m_configName);
+        final String location = config.getString(KEY_DB_LOCATION);
+        final DBLocationType locationConstant = DBLocationType.findOrElseNone(config.getString(KEY_DB_LOCATION));
+        if (locationConstant == DBLocationType.NONE) {
+            throw new InvalidSettingsException("Database location " + location + " cannot be found.");
+        }
+    }
 
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.loadSettingsFrom(settings);
+        final ConfigRO config = settings.getConfig(m_configName);
         m_location = DBLocationType.findOrElseNone(config.getString(KEY_DB_LOCATION));
         m_path = config.getString(KEY_DB_PATH);
         m_inMemoryDatabase = config.getString(KEY_IN_MEMORY_DATABASE_NAME);
-
-        final String jdbcUrl = createJdbcUrl();
-        if (jdbcUrl == null && m_location == DBLocationType.FILE) {
-            throw new InvalidSettingsException(
-                String.format("Can't create a database URL for the %s database path.", m_path));
-        }
-        setDBUrl(jdbcUrl);
     }
 
 }

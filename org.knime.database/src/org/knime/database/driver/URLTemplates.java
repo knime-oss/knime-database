@@ -45,52 +45,104 @@
 
 package org.knime.database.driver;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
+import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.util.StringTokens.replaceAllTokens;
+
 import java.util.Map;
-import java.util.Optional;
+
+import org.knime.database.util.BlankTokenValueException;
+import org.knime.database.util.NoSuchTokenException;
+import org.knime.database.util.StringTokenException;
 
 /**
- * This class contains URL templates and related operations.
+ * Static utility methods for working with driver URL templates.
  *
- * @author Viktor Buria, KNIME
+ * @author Noemi Balassa
  */
-public class URLTemplates {
-
-    // Insertion order is important
-    private final Map<String, URLTemplate> m_templateMap = new LinkedHashMap<>();
+public final class URLTemplates {
 
     /**
-     * Constructs a {@link URLTemplates} object.
-     *
-     * @param templates {@link URLTemplate}s
+     * The name of the <em>database</em> (name/ID) URL template variable.
      */
-    public URLTemplates(final URLTemplate... templates) {
-        if (templates != null) {
-            for (URLTemplate template : templates) {
-                m_templateMap.put(template.getName(), template);
-            }
-        }
+    public static final String VARIABLE_NAME_DATABASE = "database";
+
+    /**
+     * The name of the <em>file</em> URL template variable.
+     */
+    public static final String VARIABLE_NAME_FILE = "file";
+
+    /**
+     * The name of the <em>host</em> URL template variable.
+     */
+    public static final String VARIABLE_NAME_HOST = "host";
+
+    /**
+     * The name of the <em>location</em> URL template variable.
+     */
+    public static final String VARIABLE_NAME_LOCATION = "location";
+
+    /**
+     * The name of the <em>port</em> URL template variable.
+     */
+    public static final String VARIABLE_NAME_PORT = "port";
+
+    /**
+     * Resolves a driver URL from a template.
+     * <p>
+     * The same variable mapping may be used as the argument for both {@code variableValues} and
+     * {@code tokenReplacements}. The two parameters make it possible to limit what purposes certain variables or tokens
+     * can be used for.
+     * </p>
+     *
+     * @param template the template of the driver URL. It may contain conditional tokens, e.g.
+     *            {@code [variable name=required value?content to keep only if the condition is true]}, and simple
+     *            tokens, e.g. {@code <token name>}. Conditional tokens may contain simple tokens in their content, e.g.
+     *            {@code [variable name=required value?content including <token name>]}.
+     * @param variableValues the values associated with the variable names that can be used in conditions.
+     * @param tokenReplacements the values associated with the names that can be used as simple tokens.
+     * @return the resolved driver URL.
+     * @throws BlankTokenValueException if {@code replacementOptional} is {@code false} and a token's replacement is
+     *             blank.
+     * @throws NoSuchTokenException if a token is not present in the replacement or variable mapping.
+     * @throws StringTokenException if the same kind of tokens (conditional, optional, or mandatory) are nested or a
+     *             different token-related error occurs.
+     */
+    public static String resolveDriverUrl(final CharSequence template, final Map<String, String> variableValues,
+        final Map<String, String> tokenReplacements) throws StringTokenException {
+        requireNonNull(template, "template");
+        requireNonNull(variableValues, "variableValues");
+        requireNonNull(tokenReplacements, "tokenReplacements");
+        final String variableNameRegex = "[a-zA-Z0-9\\-_ ]*";
+        // Process conditional tokens
+        final String optionalTemplate = replaceAllTokens(template,
+            "\\[(" + variableNameRegex + "(?:=[^\\[\\]\\?]*)?)\\?((?:[^\\[\\]]*|\\[" + variableNameRegex + "\\])*)\\]",
+            1, (token, content) -> {
+                final int operatorIndex = token.indexOf('=');
+                final boolean presenceTest = operatorIndex < 0;
+                final String variableName = presenceTest ? token : token.substring(0, operatorIndex);
+                final String actualVariableValue = variableValues.get(variableName);
+                if (actualVariableValue == null) {
+                    throw new NoSuchTokenException(variableName, "The variable name (" + variableName
+                        + ") is not a valid reference in the driver URL template: \"" + template + '"');
+                }
+                return (presenceTest ? !isBlank(actualVariableValue) // Some non-blank value is sufficient.
+                    : token.substring(operatorIndex + 1) // The exact value is required.
+                        .equals(actualVariableValue)) // Forced line break.
+                            ? content.get() // The regular expression ensures that there is some non-null content.
+                            : ""; // The whole token is removed.
+            });
+        // Process simple optional tokens
+        final String unconditionalTemplate =
+            replaceAllTokens(optionalTemplate, "\\[(" + variableNameRegex + ")\\]", tokenReplacements, true);
+        // Process simple mandatory tokens
+        final String result =
+            replaceAllTokens(unconditionalTemplate, "<(" + variableNameRegex + ")>", tokenReplacements, false);
+        return result;
     }
 
-    /**
-     * Gets all the available URL templates.
-     *
-     * @return {@link URLTemplate}
-     */
-    public Collection<URLTemplate> getAll() {
-        return Collections.unmodifiableCollection(m_templateMap.values());
-    }
-
-    /**
-     * Gets the first URL template if at least one is available.
-     *
-     * @return an {@link Optional} describing the first URL template, or an empty {@link Optional} if this object does
-     *         not contain any URL templates.
-     */
-    public Optional<URLTemplate> getFirst() {
-        return m_templateMap.values().stream().findFirst();
+    private URLTemplates() {
+        throw new UnsupportedOperationException();
     }
 
 }

@@ -137,8 +137,10 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      *
      * @param sessionSettings the {@link DBSessionSettings} with data for the connection controller to create.
      * @return a {@link DBConnectionController} object.
+     * @throws InvalidSettingsException if the settings are not valid.
      */
-    protected abstract DBConnectionController createConnectionController(S sessionSettings);
+    protected abstract DBConnectionController createConnectionController(S sessionSettings)
+        throws InvalidSettingsException;
 
     /**
      * Gets the model settings.

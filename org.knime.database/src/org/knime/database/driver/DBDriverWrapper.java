@@ -75,7 +75,7 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
 
     private final Collection<Path> m_driverFiles;
 
-    private final URLTemplates m_urlTemplates;
+    private final String m_urlTemplate;
 
     /**
      * Constructs a new {@link DBDriverWrapper} object.
@@ -94,7 +94,7 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
             locator.getDBType(), "", locator.getOrigin());
         m_driverClassLoader = driver.getClass().getClassLoader();
         m_attributes = locator.getAttributes();
-        m_urlTemplates = locator.getURLTemplates();
+        m_urlTemplate = locator.getURLTemplate();
     }
 
     @Override
@@ -176,8 +176,8 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
     }
 
     @Override
-    public URLTemplates getURLTemplates() {
-        return m_urlTemplates;
+    public String getURLTemplate() {
+        return m_urlTemplate;
     }
 
 }

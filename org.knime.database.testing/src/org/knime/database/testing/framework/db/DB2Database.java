@@ -47,7 +47,6 @@ package org.knime.database.testing.framework.db;
 
 import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableSet;
-import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
 import static org.knime.database.testing.framework.DBProperties.DATABASE;
 import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
 
@@ -68,8 +67,6 @@ import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.db2.dialect.Db2DBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
@@ -233,8 +230,8 @@ public final class DB2Database extends AbstractDatabase<DB2Validator> {
         }
 
         @Override
-        public URLTemplates getURLTemplates() {
-            return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:db2://<host>:50000/<database_name>"));
+        public String getURLTemplate() {
+            return "jdbc:db2://<host>:<port>/<database>";
         }
 
         @Override

@@ -45,9 +45,10 @@
 
 package org.knime.database.node.connector.file;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_IN_THE_IN_MEMORY_MODE;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -56,7 +57,6 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UrlDBConnectionController;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
-import org.knime.database.node.connector.ConnectorMessages;
 import org.knime.database.node.connector.DBLocationType;
 
 /**
@@ -85,7 +85,7 @@ public abstract class FileDBConnectorNodeModel<S extends FileDBConnectorSettings
     }
 
     @Override
-    protected DBConnectionController createConnectionController(final S settings) {
+    protected DBConnectionController createConnectionController(final S settings) throws InvalidSettingsException {
         return new UrlDBConnectionController(settings.getDBUrl());
     }
 
@@ -93,12 +93,8 @@ public abstract class FileDBConnectorNodeModel<S extends FileDBConnectorSettings
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         // Call first to initialize the input/output type mappings even if an exception is thrown later.
         initializeTypeMapping();
-        final DBLocationType location = getSettings().getLocation();
-        if (location == DBLocationType.FILE && StringUtils.isBlank(getSettings().getPath())) {
-            throw new InvalidSettingsException(ConnectorMessages.DATABASE_PATH_IS_NOT_DEFINED);
-        }
-        if (location == DBLocationType.IN_MEMORY && StringUtils.isBlank(getSettings().getInMemoryDatabase())) {
-            throw new InvalidSettingsException(ConnectorMessages.IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
+        if (isBlank(getSettings().getDBUrl())) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
         return super.configure(inSpecs);
     }

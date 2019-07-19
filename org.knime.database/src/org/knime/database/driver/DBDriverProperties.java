@@ -65,9 +65,9 @@ public interface DBDriverProperties extends AttributeOrigin {
     AttributeCollection getAttributes();
 
     /**
-     * Gets the URL templates of this driver.
+     * Gets the URL template of this driver.
      *
-     * @return URL Templates definition for the given Driver
+     * @return the URL template of this driver.
      */
-    URLTemplates getURLTemplates();
+    String getURLTemplate();
 }

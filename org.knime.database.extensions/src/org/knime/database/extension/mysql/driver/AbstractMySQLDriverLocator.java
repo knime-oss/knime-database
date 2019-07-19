@@ -45,14 +45,10 @@
 
 package org.knime.database.extension.mysql.driver;
 
-import static org.knime.database.driver.URLTemplate.NAME_DEFAULT;
-
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.driver.URLTemplate;
-import org.knime.database.driver.URLTemplates;
 import org.knime.database.extension.mysql.MySQL;
 
 /**
@@ -78,7 +74,7 @@ public abstract class AbstractMySQLDriverLocator extends AbstractDriverLocator {
     }
 
     @Override
-    public URLTemplates getURLTemplates() {
-        return new URLTemplates(new URLTemplate(NAME_DEFAULT, "jdbc:mysql://<host>:3306/<database_name>"));
+    public String getURLTemplate() {
+        return "jdbc:mysql://<host>:<port>/[database]";
     }
 }

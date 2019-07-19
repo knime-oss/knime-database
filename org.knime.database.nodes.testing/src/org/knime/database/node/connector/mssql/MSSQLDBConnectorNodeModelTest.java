@@ -97,6 +97,7 @@ public class MSSQLDBConnectorNodeModelTest extends NodeModelTest<MSSQLDBConnecto
     private static void updateDialogSettings(final NodeSettingsWO settings) {
         final MSSQLDBConnectorSettings connectorSettings = new MSSQLDBConnectorSettings();
 
+        connectorSettings.setHost("localhost");
         connectorSettings.setDatabaseName("testdb");
 
         connectorSettings.saveSettingsTo(settings);

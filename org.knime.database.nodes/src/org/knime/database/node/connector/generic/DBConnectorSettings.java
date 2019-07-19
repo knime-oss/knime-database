@@ -45,6 +45,11 @@
 
 package org.knime.database.node.connector.generic;
 
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
+
+import java.net.URL;
+
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -58,7 +63,9 @@ import org.knime.database.node.connector.DBSessionSettings;
  *
  * @author Viktor Buria
  */
-class DBConnectorSettings extends DBSessionSettings {
+public class DBConnectorSettings extends DBSessionSettings {
+    private static final String KEY_DB_URL = "db_url";
+
     /**
      * A configuration name for the Authentication component settings.
      */
@@ -67,6 +74,8 @@ class DBConnectorSettings extends DBSessionSettings {
     private final SettingsModelAuthentication m_authentication =
         new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
+    private String m_dbUrl;
+
     /**
      * Gets the {@linkplain SettingsModelAuthentication authentication model} for the node.
      *
@@ -74,6 +83,20 @@ class DBConnectorSettings extends DBSessionSettings {
      */
     SettingsModelAuthentication getAuthenticationModel() {
         return m_authentication;
+    }
+
+    @Override
+    public String getDBUrl() {
+        return m_dbUrl;
+    }
+
+    /**
+     * Sets the current database {@link URL}.
+     *
+     * @param dbUrl the new database URL
+     */
+    public void setDBUrl(final String dbUrl) {
+        this.m_dbUrl = dbUrl;
     }
 
     //************************* Save, Validate & Load Settings *************************
@@ -85,6 +108,15 @@ class DBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
+    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
+        throws InvalidSettingsException {
+        super.validate(variableContext, includingExternalResources);
+        if (StringUtils.isBlank(m_dbUrl)) {
+            throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
+        }
+    }
+
+    @Override
     public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
         final boolean includingExternalResources) throws InvalidSettingsException {
         super.validateSettings(settings, variableContext, includingExternalResources);
@@ -92,8 +124,18 @@ class DBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadValidatedSettingsFrom(settings);
+    protected void addSessionInfoSettings(final NodeSettingsWO sessionInfoSettings) {
+        sessionInfoSettings.addString(KEY_DB_URL, m_dbUrl);
+    }
+
+    @Override
+    protected void getSessionInfoSettings(final NodeSettingsRO sessionInfoSettings) throws InvalidSettingsException {
+        m_dbUrl = sessionInfoSettings.getString(KEY_DB_URL);
+    }
+
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.loadSettingsFrom(settings);
         m_authentication.loadSettingsFrom(settings);
     }
 

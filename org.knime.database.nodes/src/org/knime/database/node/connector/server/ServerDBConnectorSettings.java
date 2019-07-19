@@ -45,6 +45,21 @@
 
 package org.knime.database.node.connector.server;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.stripToEmpty;
+import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_DATABASE;
+import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_HOST;
+import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_PORT;
+import static org.knime.database.driver.URLTemplates.resolveDriverUrl;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
@@ -54,7 +69,12 @@ import org.knime.core.node.config.ConfigWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.VariableContext;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.connector.DBSessionSettings;
+import org.knime.database.util.BlankTokenValueException;
+import org.knime.database.util.NoSuchTokenException;
+import org.knime.database.util.StringTokenException;
 
 /**
  * A settings for the <em>server-based database connector node</em>.
@@ -74,8 +94,6 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
     private static final String KEY_DB_PORT = "port";
 
     private static final String KEY_DB_NAME = "database_name";
-
-    private static final String DEFAULT_HOST = "localhost";
 
     private final SettingsModelAuthentication m_authentication =
         new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
@@ -97,13 +115,49 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
         return LOGGER;
     }
 
-    /**
-     * Creates JDBC URL for a database session {@linkplain DBSessionSettings settings}.
-     *
-     * @return the {@link String } representation of generated JDBC URL. That URL will be used to established connection
-     *         to a database.
-     */
-    protected abstract String createJdbcUrl();
+    @Override
+    public String getDBUrl() throws InvalidSettingsException {
+        final Optional<DBDriverWrapper> driver = DBDriverRegistry.getInstance().getDriver(getDriver());
+        if (!driver.isPresent()) {
+            return null;
+        }
+        final Map<String, String> variableValues = new HashMap<>();
+        variableValues.put(VARIABLE_NAME_DATABASE, stripToEmpty(getDatabaseName()));
+        variableValues.put(VARIABLE_NAME_HOST, stripToEmpty(getHost()));
+        variableValues.put(VARIABLE_NAME_PORT, String.valueOf(getPort()));
+        try {
+            return resolveDriverUrl(driver.get().getURLTemplate(), variableValues, variableValues);
+        } catch (final BlankTokenValueException exception) {
+            final String token = exception.getToken();
+            String message = exception.getMessage();
+            if (token != null) {
+                switch (token) {
+                    case VARIABLE_NAME_DATABASE:
+                        message = DATABASE_NAME_IS_NOT_DEFINED;
+                        break;
+                    case VARIABLE_NAME_HOST:
+                        message = DATABASE_HOST_IS_NOT_DEFINED;
+                        break;
+                    case VARIABLE_NAME_PORT:
+                        message = DATABASE_PORT_IS_NOT_DEFINED;
+                        break;
+                    default:
+                        LOGGER.codingWithFormat(
+                            "There is no alternative error message for the blank mandatory token: \"%s\"", token);
+                }
+            }
+            throw new InvalidSettingsException(message, exception);
+        } catch (final NoSuchTokenException exception) {
+            final String token = exception.getToken();
+            throw new InvalidSettingsException(
+                "The " + (token == null ? null : '"' + token + '"') + " token is not available in the driver URL"
+                    + " template. Please refer to the node documentation for the available URL template tokens"
+                    + " depending on the chosen settings.",
+                exception);
+        } catch (final StringTokenException exception) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID, exception);
+        }
+    }
 
     /**
      * Gets the database type name.
@@ -128,7 +182,6 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
      */
     protected ServerDBConnectorSettings(final String configName) {
         m_configName = configName;
-        m_host = DEFAULT_HOST;
     }
 
     /**
@@ -203,29 +256,14 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
         m_databaseName = databaseName;
     }
 
-    /**
-     * Gets if database name is mandatory or not.
-     *
-     * @return {@code true} if database name is mandatory
-     */
-    public abstract boolean isDatabaseNameMandatory();
-
     //************************* Save, Validate & Load Settings *************************
 
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        computeDatabaseUrl();
-
+        super.saveSettingsTo(settings);
+        saveSettingsToConfig(settings.addConfig(m_configName));
         m_authentication.saveSettingsTo(settings);
 
-        final ConfigWO config = settings.addConfig(m_configName);
-        saveSettingsToConfig(config);
-
-        super.saveSettingsTo(settings);
-    }
-
-    private void computeDatabaseUrl() {
-        setDBUrl(createJdbcUrl());
     }
 
     /**
@@ -243,30 +281,30 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
-        final boolean includingExternalResources) throws InvalidSettingsException {
-        super.validateSettings(settings, variableContext, includingExternalResources);
-
-        m_authentication.validateSettings(settings);
-
-        final ConfigRO config = settings.getConfig(m_configName);
-        config.getString(KEY_DB_HOST);
-        config.getInt(KEY_DB_PORT);
-        config.getString(KEY_DB_NAME);
+    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
+        throws InvalidSettingsException {
+        super.validate(variableContext, includingExternalResources);
+        if (isBlank(getDBUrl())) {
+            throw new InvalidSettingsException("The database URL created based on the driver's template is blank.");
+        }
     }
 
     @Override
-    public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadValidatedSettingsFrom(settings);
+    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
+        final boolean includingExternalResources) throws InvalidSettingsException {
+        super.validateSettings(settings, variableContext, includingExternalResources);
+        // Additional authentication validation
+        m_authentication.validateSettings(settings);
+    }
 
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.loadSettingsFrom(settings);
         m_authentication.loadSettingsFrom(settings);
-
         final ConfigRO config = settings.getConfig(m_configName);
         m_host = config.getString(KEY_DB_HOST);
         m_port = config.getInt(KEY_DB_PORT);
         m_databaseName = config.getString(KEY_DB_NAME);
-
-        computeDatabaseUrl();
     }
 
 }

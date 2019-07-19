@@ -46,6 +46,7 @@
 package org.knime.database.node.connector.file;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Objects.requireNonNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -53,10 +54,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLDecoder;
-import java.util.Arrays;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.pathresolve.ResolverUtil;
@@ -69,29 +69,28 @@ import org.knime.core.util.pathresolve.ResolverUtil;
 public final class FileDBConnectorHelper {
 
     /**
-     * Computes path to the database file.
+     * Computes the path to the database file.
      *
-     * @param dbPath the database file path; not {@code null}
-     * @param extensionsToRemove the array of file extensions to remove from the file path. H2 database will add a file
+     * @param dbPath the database file path.
+     * @param extensionsToRemove the file extensions to remove from the file path. E.g. the H2 database adds a file
      *            extension automatically, so it is better to remove extension in advance.
-     * @return the computed database file path as a {@link String}
-     * @throws InvalidSettingsException if the given dbPath can not be resolved
+     * @return the computed database file path as a {@link String}.
+     * @throws InvalidSettingsException if the given dbPath cannot be resolved.
+     * @throws NullPointerException if {@code dbPath} is {@code null}.
      */
-    public static String computeDatabasePath(final String dbPath, final String[] extensionsToRemove)
-            throws InvalidSettingsException {
-        Objects.requireNonNull(dbPath, "dbPath");
+    public static String computeDatabasePath(final String dbPath, final Set<String> extensionsToRemove)
+        throws InvalidSettingsException {
+        requireNonNull(dbPath, "dbPath");
         String path;
         try {
             final URL url = new URL(dbPath);
             final URI uri =
                 new URI(url.getProtocol(), url.getHost(), URLDecoder.decode(url.getPath(), UTF_8.name()), null);
-
             File resolveURItoLocalFile = ResolverUtil.resolveURItoLocalFile(uri);
             if (resolveURItoLocalFile == null) {
                 throw new InvalidSettingsException("Database file path " + dbPath + " can not be resolved.");
             }
             resolveURItoLocalFile = resolveURItoLocalFile.getCanonicalFile();
-
             path = removeFileExtension(resolveURItoLocalFile.getAbsolutePath(), extensionsToRemove);
         } catch (IOException | URISyntaxException e) {
             path = removeFileExtension(dbPath, extensionsToRemove);
@@ -100,20 +99,21 @@ public final class FileDBConnectorHelper {
     }
 
     /**
-     * Removes provided file extensions.
+     * Removes the provided file extensions.
      *
-     * @param filePath the database file path; not {@code null}
-     * @param extensionsToRemove the array of file extensions to remove from the file path.
-     * @return the original database file path if no extensions to remove otherwise truncated path.
+     * @param filePath the database file path.
+     * @param extensionsToRemove the file extensions to remove from the file path.
+     * @return the original database file path if there was no extension to remove, otherwise the truncated path.
+     * @throws NullPointerException if {@code filePath} is {@code null}.
      */
-    public static String removeFileExtension(final String filePath, final String[] extensionsToRemove) {
-        Objects.requireNonNull(filePath, "filePath");
-        if (extensionsToRemove == null || extensionsToRemove.length == 0) {
+    public static String removeFileExtension(final String filePath, final Set<String> extensionsToRemove) {
+        requireNonNull(filePath, "filePath");
+        if (extensionsToRemove == null || extensionsToRemove.isEmpty()) {
             return filePath;
         }
         final String pathToLowerCase = filePath.toLowerCase(Locale.ENGLISH);
-        final Optional<String> fileExtension = Arrays.stream(extensionsToRemove).map(String::toLowerCase)
-            .filter(pathToLowerCase::endsWith).findFirst();
+        final Optional<String> fileExtension =
+            extensionsToRemove.stream().map(String::toLowerCase).filter(pathToLowerCase::endsWith).findFirst();
         return fileExtension.map(s -> filePath.substring(0, filePath.length() - s.length())).orElse(filePath);
     }
 

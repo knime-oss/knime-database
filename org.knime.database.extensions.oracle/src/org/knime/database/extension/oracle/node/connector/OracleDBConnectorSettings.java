@@ -84,11 +84,6 @@ public class OracleDBConnectorSettings extends ServerDBConnectorSettings {
     }
 
     @Override
-    protected String createJdbcUrl() {
-        return "jdbc:oracle:thin:@" + getHost() + ":" + getPort() + "/" + getDatabaseName();
-    }
-
-    @Override
     protected void logEmptyDriverMessage() {
         getLogger().warn("Due to restrictive licence terms we can not distribute the Oracle driver with "
             + "the KNIME Analytics Platform.\r\n You can download the latest driver at "
@@ -99,11 +94,6 @@ public class OracleDBConnectorSettings extends ServerDBConnectorSettings {
     @Override
     protected String getDatabaseTypeId() {
         return DB_TYPE.getId();
-    }
-
-    @Override
-    public boolean isDatabaseNameMandatory() {
-        return true;
     }
 
 }

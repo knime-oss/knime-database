@@ -45,15 +45,19 @@
 
 package org.knime.database.extension.h2.node.connector;
 
+import static java.util.Arrays.asList;
+import static java.util.Collections.unmodifiableSet;
+
+import java.util.HashSet;
+import java.util.Set;
+
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.node.connector.DBLocationType;
-import org.knime.database.node.connector.file.FileDBConnectorHelper;
 import org.knime.database.node.connector.file.FileDBConnectorSettings;
 
 /**
@@ -65,16 +69,25 @@ public class H2DBConnectorSettings extends FileDBConnectorSettings {
 
     private static final DBType DB_TYPE = H2.DB_TYPE;
 
-    private static final DBSQLDialectFactory DEFAULT_DIALECT_FACTORY =
-        DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DB_TYPE);
+    private static final String DEFAULT_DIALECT_FACTORY_ID =
+        DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DB_TYPE).getId();
 
     private static final String DEFAULT_PATH = "";
 
     private static final String DEFAULT_IN_MEMORY_DATABASE_NAME = "temporary";
 
-    private static final String URL_PREFIX = "jdbc:h2:";
+    /**
+     * The file extensions to remove from H2 database file paths as they are automatically added again.
+     */
+    public static final Set<String> FILE_EXTENSIONS_TO_REMOVE =
+        unmodifiableSet(new HashSet<>(asList(".h2.db", ".mv.db")));
 
-    private static final String[] FILE_EXTENSIONS_TO_REMOVE = {".h2.db", ".mv.db"};
+    /**
+     * Constructs a {@link H2DBConnectorSettings} object.
+     */
+    public H2DBConnectorSettings() {
+        this(null);
+    }
 
     /**
      * Creates a {@link H2DBConnectorSettings} object.
@@ -86,33 +99,24 @@ public class H2DBConnectorSettings extends FileDBConnectorSettings {
 
         setDBType(DB_TYPE.getId());
 
-        setDialect(DEFAULT_DIALECT_FACTORY.getId());
+        setDialect(DEFAULT_DIALECT_FACTORY_ID);
 
         final DBDriverWrapper defaultDriver = DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE);
         setDriver(defaultDriver == null ? null : defaultDriver.getDriverDefinition().getId());
 
         setInMemoryDatabase(DEFAULT_IN_MEMORY_DATABASE_NAME);
 
-        if (dbPath == null || dbPath.length() == 0) {
+        if (dbPath == null || dbPath.isEmpty()) {
             setPath(DEFAULT_PATH);
         } else {
             setLocation(DBLocationType.FILE);
             setPath(dbPath);
         }
-
-        try {
-            setDBUrl(createJdbcUrl());
-        } catch (InvalidSettingsException ex) {
-            //this shouldn't happen
-            throw new IllegalStateException(ex);
-        }
     }
 
     @Override
-    protected String createJdbcUrl() throws InvalidSettingsException {
-        return getLocation() == DBLocationType.FILE
-            ? URL_PREFIX + FileDBConnectorHelper.computeDatabasePath(getPath(), FILE_EXTENSIONS_TO_REMOVE)
-            : URL_PREFIX + "mem:" + getInMemoryDatabase();
+    public String getDBUrl() throws InvalidSettingsException {
+        return createJdbcUrl(FILE_EXTENSIONS_TO_REMOVE);
     }
 
 }

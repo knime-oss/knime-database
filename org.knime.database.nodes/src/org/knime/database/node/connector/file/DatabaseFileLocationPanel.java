@@ -45,8 +45,8 @@
 
 package org.knime.database.node.connector.file;
 
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PATH_IS_NOT_DEFINED;
-import static org.knime.database.node.connector.ConnectorMessages.IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
 
@@ -261,16 +261,8 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
 
         final DBLocationType location;
         if (!m_enableInMemory || m_dbFileButton.isSelected()) {
-
-            if (StringUtils.isEmpty(path)) {
-                throw new InvalidSettingsException(DATABASE_PATH_IS_NOT_DEFINED);
-            }
             location = DBLocationType.FILE;
         } else if (m_enableInMemory && m_inMemoryButton.isSelected()) {
-
-            if (StringUtils.isEmpty(inMemoryDatabase)) {
-                throw new InvalidSettingsException(IN_MEMORY_DATABSE_NAME_IS_NOT_DEFINED);
-            }
             location = DBLocationType.IN_MEMORY;
         } else {
             location = DBLocationType.FILE;
@@ -281,6 +273,9 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
         settings.setPath(path);
         if (m_enableInMemory) {
             settings.setInMemoryDatabase(inMemoryDatabase);
+        }
+        if (isBlank(settings.getDBUrl())) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
     }
 

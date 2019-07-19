@@ -96,6 +96,7 @@ public class MySQLDBConnectorNodeModelTest extends NodeModelTest<MySQLDBConnecto
     private static void updateDialogSettings(final NodeSettingsWO settings) {
         final MySQLDBConnectorSettings connectorSettings = new MySQLDBConnectorSettings();
 
+        connectorSettings.setHost("localhost");
         connectorSettings.setDatabaseName("testdb");
 
         connectorSettings.saveSettingsTo(settings);

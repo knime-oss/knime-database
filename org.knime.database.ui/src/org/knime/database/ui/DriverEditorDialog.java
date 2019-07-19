@@ -87,7 +87,6 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.driver.DBDriverDefinition.Origin;
-import org.knime.database.driver.URLTemplate;
 import org.knime.database.driver.UserDriverLocator;
 import org.knime.database.ui.generalhelper.DriverClassFinder;
 
@@ -492,7 +491,7 @@ public class DriverEditorDialog extends TrayDialog {
             m_driverDescText.setText(description);
         }
 
-        m_driverLocator.getURLTemplates().getFirst().map(URLTemplate::getTemplate).ifPresent(m_driverURLText::setText);
+        m_driverURLText.setText(m_driverLocator.getURLTemplate());
 
         loadDriverClasses();
         final String driverClassName = m_driverLocator.getDriverClassName();

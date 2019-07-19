@@ -45,7 +45,6 @@
 
 package org.knime.database.extension.msaccess.node.connector;
 
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBType;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -53,7 +52,6 @@ import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.node.connector.DBLocationType;
-import org.knime.database.node.connector.file.FileDBConnectorHelper;
 import org.knime.database.node.connector.file.FileDBConnectorSettings;
 
 /**
@@ -70,7 +68,12 @@ public class MSAccessConnectorSettings extends FileDBConnectorSettings {
 
     private static final String DEFAULT_PATH = "";
 
-    private static final String URL_PREFIX = "jdbc:ucanaccess://";
+    /**
+     * Constructs a {@link MSAccessConnectorSettings} object.
+     */
+    public MSAccessConnectorSettings() {
+        this(null);
+    }
 
     /**
      * Creates a {@link MSAccessConnectorSettings} object.
@@ -94,18 +97,6 @@ public class MSAccessConnectorSettings extends FileDBConnectorSettings {
         } else {
             setPath(dbPath);
         }
-
-        try {
-            setDBUrl(createJdbcUrl());
-        } catch (InvalidSettingsException ex) {
-            //this shouldn't happen
-            throw new IllegalStateException(ex);
-        }
-    }
-
-    @Override
-    protected String createJdbcUrl() throws InvalidSettingsException {
-        return URL_PREFIX + FileDBConnectorHelper.computeDatabasePath(getPath(), null);
     }
 
 }

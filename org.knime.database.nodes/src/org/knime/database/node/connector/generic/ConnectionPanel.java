@@ -52,8 +52,6 @@ import static org.knime.database.node.util.SwingHelper.actionListener;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
-import java.util.List;
-import java.util.ListIterator;
 
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
@@ -68,8 +66,7 @@ import org.knime.database.node.connector.DBConnectorUIHelper;
 import org.knime.database.node.util.HistoryPanelHelper;
 
 /**
- * A dialog panel to change connection settings for the <em>generic database connector
- * node</em>.
+ * A dialog panel to change connection settings for the <em>generic database connector node</em>.
  *
  * @author Viktor Buria
  */
@@ -127,12 +124,7 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
     }
 
     private void refreshDBUrls() {
-        final List<String> urlTemplates = getDriver().getUrlTemplates();
-        // Add URL templates in a reverse order to the URL history
-        for (final ListIterator<String> iterator = urlTemplates.listIterator(urlTemplates.size()); iterator
-            .hasPrevious();) {
-            HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, iterator.previous());
-        }
+        HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, getDriver().getDriver().getURLTemplate());
     }
 
     //********************** Save / Load Settings **********************

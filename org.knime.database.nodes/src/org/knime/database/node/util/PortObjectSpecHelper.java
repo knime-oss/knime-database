@@ -100,7 +100,8 @@ final class PortObjectSpecHelper {
             if (sessionSpec == null) {
                 throw new InvalidSettingsException("Database connection is not available.");
             } else if (!sessionSpec.isSessionExists()) {
-                throw new InvalidSettingsException("Database session does not exist.");
+                throw new InvalidSettingsException("Database connection does not exist."
+                        + " Please reset the corresponding connector node.");
             }
         }
         return sessionSpec;
@@ -125,7 +126,8 @@ final class PortObjectSpecHelper {
             if (dbPortSpec == null) {
                 throw new InvalidSettingsException("Database connection is not available.");
             } else if (!dbPortSpec.isSessionExists()) {
-                throw new InvalidSettingsException("Database session does not exist.");
+                throw new InvalidSettingsException("Database connection does not exist."
+                        + " Please reset the corresponding connector node.");
             }
         }
         return dbPortSpec;

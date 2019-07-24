@@ -221,7 +221,7 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         createNodeWithInputPorts();
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(is(equalTo("Database session does not exist.")));
+        m_thrown.expectMessage("Database connection does not exist. Please reset the corresponding connector node.");
         // when
         connectToInPorts(createDataTableSpec(), createDBSessionPortObjectSpec(), null);
     }

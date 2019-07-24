@@ -72,6 +72,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.workflow.NodeContext;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -343,8 +344,21 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         }
         monitor.checkCanceled();
         try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
-            final Future<Connection> connectionCreatorFuture = CONNECTION_CREATOR_EXECUTOR
-                .submit(() -> createConnection(m_controller, m_attributeValues, driver, variableContext, monitor));
+            // To support derived attributes with type context, the thread local node context must be available
+            // to the connection creator thread (AP-12364)!
+            final NodeContext nodeContext = NodeContext.getContext();
+            final Future<Connection> connectionCreatorFuture = CONNECTION_CREATOR_EXECUTOR.submit(() -> {
+                try {
+                    if (nodeContext != null) {
+                        NodeContext.pushContext(nodeContext);
+                    }
+                    return createConnection(m_controller, m_attributeValues, driver, variableContext, monitor);
+                } finally {
+                    if (nodeContext != null) {
+                        NodeContext.removeLastContext();
+                    }
+                }
+            });
             try {
                 // In case the connect method hangs, cancellation interrupts the thread.
                 m_connection = connectionCreatorFuture.get();

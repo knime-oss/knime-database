@@ -11,7 +11,54 @@
             its JDBC driver. You need to provide the path to the
             database file or the name when using in-memory mode.
             No username and password are required for SQLite databases.
-            <br />
+            <hr/>
+            <h3>Driver URL template:</h3>
+            <p>This node uses the selected driver's URL template for creating the concrete database URL.
+            For additional drivers, which are not provided by the KNIME database modules, the <i>URL template</i>
+            is to be specified on the driver preferences page under KNIME/Databases. E.g.</p>
+            <tt>jdbc:sqlite:[location=file?&lt;file&gt;][location=in-memory?file:&lt;database&gt;?mode=memory&amp;cache=shared]</tt>
+            <p>is a possible SQLite driver URL template.</p>
+            <h4>Tokens:</h4>
+            <ul>
+            <li><b>Mandatory value</b> (e.g. <tt>&lt;database&gt;</tt>)<b>:</b><br/>
+            The referenced variable must have a non-blank value.
+            The name between the brackets must be a valid variable name.
+            Please refer to the variable descriptions below.</li>
+            <li><b>Optional value</b> (e.g. <tt>[database]</tt>)<b>:</b><br/>
+            The referenced variable may have a blank value.
+            The name between the brackets must be a valid variable name.
+            Please refer to the variable descriptions below.</li>
+            <li><b>Conditional part</b> (e.g.
+            <tt>[location=in-memory?file:&lt;database&gt;?mode=memory&amp;cache=shared]</tt>)<b>:</b><br/>
+            The first <tt>?</tt> character separates the condition and the content that will be included in the URL
+            only if the condition is true. The only explicit operator available currently is <tt>=</tt>, to test the
+            exact value of a variable. The left operand must be a valid variable name, and the right operand the value
+            the variable is required to have for the content to be included. Please refer to the variable
+            descriptions below for the variables available in conditions and their possible values.<br/>
+            The content may include mandatory and/or optional tokens (<tt>&lt;database&gt;</tt>/<tt>[database]</tt>),
+            but not conditional parts.<br/>
+            Testing that a variable has a non-blank value is possible without an operator, just by specifying a valid
+            variable name as the condition. E.g.<br/>
+            <tt>[database??databaseName=&lt;database&gt;]</tt><br/>
+            (The second <tt>?</tt> in this example is part of the content to be included, which may be the start of the
+            URL's query component.)
+            </li>
+            </ul>
+            <h4>Variables:</h4>
+            <ul>
+            <li><tt>location</tt>:<br/>
+            The <b>Location</b> choice on the <b>Connection Settings</b> tab. The <tt>file</tt> value corresponds to
+            the radio button next to <i>Path</i> being selected, and <tt>in-memory</tt> to the radio button next to
+            <i>In-memory</i>. This variable can only be used in conditions.</li>
+            <li><tt>file</tt>:<br/>
+            The value of the <b>Path</b> field on the <b>Connection Settings</b> tab. This variable is only valid if
+            the value of <tt>location</tt> is <tt>file</tt>.</li>
+            <li><tt>database</tt>:<br/>
+            The value of the <b>In-memory</b> field on the <b>Connection Settings</b> tab. This variable is only valid
+            if the value of <tt>location</tt> is <tt>in-memory</tt>.</li>
+            </ul>
+            <p>Field validation in the dialog depends on whether the (included) tokens referencing them are mandatory or
+            optional.</p>
         </intro>
         <tab name="Connection settings">
             <option name="Database Dialect">
@@ -23,10 +70,10 @@
                 page "KNIME -> Databases".
             </option>
             <option name="Path">
-                The path to the SQLite database file.
+                The path to the SQLite database file. The corresponding driver URL template variable is <tt>file</tt>.
             </option>
             <option name="In-memory">
-                The in-memory SQLite database name.
+                The in-memory SQLite database name. The corresponding driver URL template variable is <tt>database</tt>.
             </option>
         </tab>
         <tab name="JDBC Parameters">

@@ -11,7 +11,31 @@
             its JDBC driver. You need to provide the path to the
             database file.
             No username and password are required for MS-Access databases.
-            <br />
+            <hr/>
+            <h3>Driver URL template:</h3>
+            <p>This node uses the selected driver's URL template for creating the concrete database URL.
+            For additional drivers, which are not provided by the KNIME database modules, the <i>URL template</i>
+            is to be specified on the driver preferences page under KNIME/Databases. E.g.</p>
+            <tt>jdbc:ucanaccess://&lt;file&gt;</tt>
+            <p>is a possible Microsoft Access driver URL template.</p>
+            <h4>Tokens:</h4>
+            <ul>
+            <li><b>Mandatory value</b> (e.g. <tt>&lt;file&gt;</tt>)<b>:</b><br/>
+            The referenced variable must have a non-blank value.
+            The name between the brackets must be a valid variable name.
+            Please refer to the variable descriptions below.</li>
+            <li><b>Optional value</b> (e.g. <tt>[file]</tt>)<b>:</b><br/>
+            The referenced variable may have a blank value.
+            The name between the brackets must be a valid variable name.
+            Please refer to the variable descriptions below.</li>
+            </ul>
+            <h4>Variables:</h4>
+            <ul>
+            <li><tt>file</tt>:<br/>
+            The value of the <i>path</i> field under <b>Location</b> on the <b>Connection Settings</b> tab.</li>
+            </ul>
+            <p>Field validation in the dialog depends on whether the (included) tokens referencing them are mandatory or
+            optional.</p>
         </intro>
         <tab name="Connection settings">
             <option name="Database Dialect">
@@ -23,7 +47,7 @@
                 page "KNIME -> Databases".
             </option>
             <option name="Location">
-                The path to the MSAccess database file.
+                The path to the MSAccess database file. The corresponding driver URL template variable is <tt>file</tt>.
             </option>
             
         </tab>

@@ -136,9 +136,7 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
         ((JTextField)m_seedValueComp.getComponentPanel().getComponent(IDX_TEXT_FIELD)).setColumns(14);
 
         countMethod.addChangeListener(e -> {
-            final boolean absolute = countMethod.getStringValue().equals(CountMethod.ABSOLUTE.name());
-            absoluteCount.setEnabled(absolute);
-            relativeFraction.setEnabled(!absolute);
+            ensurePanelState();
         });
 
         samplingMethod.addChangeListener(e -> {
@@ -167,7 +165,7 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
         samplingPanel.add(m_countComp.getComponentPanel(), c);
 
         final JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        rightPanel.setPreferredSize(new Dimension(150, m_countComp.getComponentPanel().getPreferredSize().height));
+        rightPanel.setPreferredSize(new Dimension(165, m_countComp.getComponentPanel().getPreferredSize().height));
         m_absoluteComp.getComponentPanel().setBorder(new EmptyBorder(1, 0, -4, 0));
         rightPanel.add(m_absoluteComp.getComponentPanel());
         m_relativeComp.getComponentPanel().setBorder(new EmptyBorder(-3, 0, 0, 0));
@@ -200,6 +198,13 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
         samplingPanel.add(m_seedValueComp.getComponentPanel(), c);
         super.addTab("Sampling Method", samplingPanel);
 
+    }
+
+    private void ensurePanelState() {
+        final boolean absolute =
+            ((SettingsModelString)m_countComp.getModel()).getStringValue().equals(CountMethod.ABSOLUTE.name());
+        m_absoluteComp.getModel().setEnabled(absolute);
+        m_relativeComp.getModel().setEnabled(!absolute);
     }
 
     private static boolean isRandom(final SamplingMethod selectedMethod) {
@@ -250,6 +255,8 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
 
         useSeed.setEnabled(m_supportsRandomSeed && isRandom(selectedMethod));
         seedValue.setEnabled(m_supportsRandomSeed && useSeed.getBooleanValue());
+
+        ensurePanelState();
     }
 
     @Override

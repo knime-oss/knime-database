@@ -93,6 +93,8 @@ final class DBPartitionNodeModel extends DBNodeModel {
      */
     protected DBPartitionNodeModel() {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE, DBDataPortObject.TYPE});
+        m_config.getCountMethod().setStringValue(CountMethod.RELATIVE.toString());
+        m_config.getRelativeFraction().setDoubleValue(70);
     }
 
     @Override

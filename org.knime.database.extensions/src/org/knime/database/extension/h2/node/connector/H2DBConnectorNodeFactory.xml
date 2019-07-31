@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="h2_connector.png" type="Source"
-    xmlns="http://knime.org/node/v3.1"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v3.1 http://knime.org/node/v3.1.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>H2 Connector</name>
     <shortDescription>Create a database connection to H2.</shortDescription>
     <fullDescription>
         <intro>
-            This node creates a connection to a H2 database file via
-            its JDBC driver. You need to provide the path to the
-            database file or the name when using in-memory mode.
-            No username and password are required for H2 databases.
+            This node creates a connection to a H2 database file via its JDBC driver. You need to provide the path to 
+            the database file or the name when using in-memory mode. No username and password are required for H2 
+            databases.
             <hr/>
             <h3>Driver URL template:</h3>
             <p>This node uses the selected driver's URL template for creating the concrete database URL.
@@ -77,7 +75,7 @@
         </tab>
         <tab name="JDBC Parameters">
             <description>
-                This tab allows you define JDBC driver connection parameter. The value of a parameter can be a 
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
                 For more information about the supported driver properties see the 
                     <a href="http://www.h2database.com/html/tutorial.html#connecting_using_jdbc">H2 documentation</a>.
@@ -117,6 +115,6 @@
         </tab>
     </fullDescription>
     <ports>
-        <outPort index="0" name="Database Connection">Database Connection</outPort>
+        <outPort index="0" name="DB Connection">H2 DB Connection.</outPort>
     </ports>
 </knimeNode>

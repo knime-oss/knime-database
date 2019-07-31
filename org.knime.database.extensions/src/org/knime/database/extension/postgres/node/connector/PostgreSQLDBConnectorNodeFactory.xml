@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode type="Source" icon="postgresql_connector.png"
-    xmlns="http://knime.org/node/v3.1"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v3.1 http://knime.org/node/v3.1.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>PostgreSQL Connector</name>
     <shortDescription>Create a database connection to PostgreSQL.</shortDescription>
     <fullDescription>
         <intro>
-            This node creates a connection to a PostgreSQL server via its JDBC
-            driver. You need to provide the server's
-            hostname
-            (or IP address), the port, and a database name. Login credentials can
-            either be provided directly in
-            the configuration or via credentials set on the workflow.
+            This node creates a connection to a PostgreSQL server via its JDBC driver. You need to provide the server's
+            hostname (or IP address), the port, and a database name. Login credentials can either be provided directly 
+            in the configuration or via credential variables.
             <hr/>
             <h3>Driver URL template:</h3>
             <p>This node uses the selected driver's URL template for creating the concrete database URL.
@@ -75,7 +71,7 @@
         </tab>
         <tab name="JDBC Parameters">
              <description>
-                This tab allows you define JDBC driver connection parameter. The value of a parameter can be a 
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
                 For more information about the supported driver properties see the 
                     <a href="https://jdbc.postgresql.org/documentation/head/connect.html">PostgreSQL documentation</a>.
@@ -116,6 +112,6 @@
     </fullDescription>
 
     <ports>
-        <outPort index="0" name="Database Connection">A database connection</outPort>
+        <outPort index="0" name="DB Connection">PostgreSQL DB Connection.</outPort>
     </ports>
 </knimeNode>

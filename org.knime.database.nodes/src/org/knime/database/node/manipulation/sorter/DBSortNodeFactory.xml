@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode icon="./db_sorter.png" type="Manipulator">
+<knimeNode icon="./db_sorter.png" type="Manipulator"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Sorter</name>
 
     <shortDescription>
-        The Database Sorter allows to sort rows from a database table.
+         This node sorts the DB Data rows according to user-defined criteria.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            This node allows rows to be sorted from the input database
-            table. Within the dialog, an SQL ORDER BY clause is interactively created by
-            selecting the columns and sort directions.
+            This node sorts the DB Data rows according to user-defined criteria. In the dialog, select the columns 
+            according to which the data should be sorted. Also select whether it should be sorted in ascending or 
+            descending order.  
         </intro>
 
-        <option name="Add columns">If you want to extend the sorting criteria
-            to a higher number of columns as displayed, set the number
-            of columns at the bottom and click 'new columns' to add them to the dialog.
+        <option name="Add columns">If you want to extend the sorting criteria to a higher number of columns as 
+            displayed, set the number of columns at the bottom and click 'new columns' to add them to the dialog.
         </option>
 
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="DB Data">
-            Table in database to apply sorter
+        <inPort index="0" name="DB Data to sort">
+            DB Data to apply sorter.
         </inPort>
-        <outPort index="0" name="DB Data">
-            Table in the database with sorted rows
+        <outPort index="0" name="Sorted DB Data">
+            DB Data with sorted rows.
         </outPort>
     </ports>
 </knimeNode>

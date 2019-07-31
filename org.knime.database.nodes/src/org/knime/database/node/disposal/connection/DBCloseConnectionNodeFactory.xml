@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<knimeNode type="Sink" xmlns="http://knime.org/node/v2.10"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd"
-    icon="./db_connection_closer.png">
+<knimeNode type="Sink" icon="./db_connection_closer.png" 
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Connection Closer</name>
     <shortDescription>Closes a database connection.</shortDescription>
     <fullDescription>
@@ -11,6 +10,6 @@
         </intro>
     </fullDescription>
     <ports>
-        <inPort index="0" name="Database Connection">Database Connection</inPort>
+        <inPort index="0" name="DB Connection">DB Connection that should be closed.</inPort>
     </ports>
 </knimeNode>

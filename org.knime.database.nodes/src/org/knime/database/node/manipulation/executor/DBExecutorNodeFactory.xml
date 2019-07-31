@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode icon="./db_sql_executor.png" type="Manipulator">
+<knimeNode icon="./db_sql_executor.png" type="Manipulator"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB SQL Executor</name>
 
     <shortDescription>
@@ -14,7 +15,12 @@
         </intro>
 
         <option name="SQL Statement">
-            Enter new database statement(s). This node supports multiple statements with a custom delimiter.
+            Enter new database statement(s). This node supports multiple statements with a custom delimiter 
+            (see SQL Statement separator).
+            <br/> 
+            To open code completion press <i>&lt;CTRL&gt; + &lt;SPACE&gt;</i>. Table and columns names are only 
+            suggested if the metadata is available e.g. shown in the Database Metadata Browser.
+            To perform undo press <i>&lt;CTRL&gt; + Z</i> and for re-do <i>&lt;CTRL&gt; + Y</i>.
         </option>
 
         <option name="Database Metadata Browser">
@@ -44,11 +50,7 @@
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Database Connection">
-            Database connection
-        </inPort>
-        <outPort index="0" name="Database Connection">
-            Same as input.
-        </outPort>
+        <inPort index="0" name="DB Connection">Database connection to connect to database.</inPort>
+        <outPort index="0" name="DB Connection">Input DB Connection.</outPort>
     </ports>
 </knimeNode>

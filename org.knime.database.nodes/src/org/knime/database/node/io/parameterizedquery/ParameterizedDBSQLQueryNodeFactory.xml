@@ -1,25 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="./db_query.png" type="Source"
-    xmlns="http://knime.org/node/v2.8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>Parameterized DB Query Reader</name>
 
     <shortDescription>
-        This node runs SQL queries in the connected database restricted by the
-        possible values given by the input data table.
+        This node runs SQL queries in the connected database restricted by the possible values given by the input 
+        KNIME data table.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            This node runs SQL queries in the connected database restricted by the
-            possible values given by the input table. It restricts each SQL query so that only rows that match the 
-            possible values from the input table are retrieved.
+            This node runs SQL queries in the connected database restricted by the possible values given by the KNIME 
+            input table. It restricts each SQL query so that only rows that match the possible values from the input 
+            table are retrieved.
         </intro>
         <tab name="Settings">
             <option name="SQL Statement">
                 Enter the SQL-like query here, for example SELECT * FROM table. If the table
                 place holder isn't changed, then it will be replaced with the query from the database input port. 
-                Constant values and any identifier from the database column list, column list, 
-                flow variable list can be used in the WHERE statement.
+                Constant values and any identifier from the database column list, column list and 
+                flow variable list can be used in the SQL statement by double clicking the column or variable name.
+                <br/> 
+                To open code completion press <i>&lt;CTRL&gt; + &lt;SPACE&gt;</i>. Table and columns names are only 
+                suggested if the metadata is available e.g. shown in the Database Metadata Browser.
+                To perform undo press <i>&lt;CTRL&gt; + Z</i> and for re-do <i>&lt;CTRL&gt; + Y</i>.
             </option>
     
             <option name="Database Metadata Browser">
@@ -34,13 +39,13 @@
             </option>
     
             <option name="Database Column List">
-                The list contains the columns that are available in the connected database
-                table. Double clicking any of the entries will insert the respective
-                identifier at the current cursor position (replacing the selection, if any).
+                The list contains the columns that are available in the input DB Data object. Double clicking any of 
+                the entries will insert the respective identifier at the current cursor position (replacing the 
+                selection, if any).
             </option>
     
             <option name="Column List">
-                The list contains the columns that are available in the input table.
+                The list contains the columns that are available in the KNIME input table.
                 Double clicking any of the entries will insert the respective
                 identifier at the current cursor position (replacing the selection, if any).
             </option>
@@ -51,14 +56,14 @@
                 identifier at the current cursor position (replacing the selection, if any).
             </option>
     
-            <option name="Fail on error">
-                If checked, then the node will fail if there is any error. Otherwise, the
-                node will continue executing and all errors will be collected in the second output table.
-            </option>
-    
             <option name="Append input columns">
                 If checked, then the columns from the input table will be appended to the
                 output table. Only columns that are used in the looping SQL statement will be appended.
+            </option>
+    
+            <option name="Include empty results">
+                If checked, then all empty results will be appended to the output table
+                and represented as Missing Cell. All input rows will be retained.
             </option>
     
             <option name="Retain all columns">
@@ -66,36 +71,46 @@
                 looping SQL statement will be appended to the output table.
             </option>
     
-            <option name="Include empty results">
-                If checked, then all empty results will be appended to the output table
-                and represented as Missing Cell. All input rows will be retained.
+            <option name="Fail on error">
+                If checked, then the node will fail if there is any error. Otherwise, the
+                node will continue executing and all errors will be collected in the second output table.
             </option>
         </tab>
         <tab name="Input Type Mapping">
-            <option name="Mapping by type">
-                Select an SQL type for the given KNIME data types.
+            <description>
+                This tab allows you to define rules to map from database types to KNIME types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and database type will be mapped
+                to the specified KNIME type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given database type will be mapped to the specified KNIME type.
             </option>
         </tab>
         <tab name="Output Type Mapping">
-            <option name="Mapping by type">
-                Select a KNIME data type for the given SQL types.
+            <description>
+                This tab allows you to define rules to map from KNIME types to database types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and KNIME type will be mapped
+                to the specified database type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given KNIME type will be mapped to the specified database type.
             </option>
         </tab>
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Data with possible values">
-            Data column with possible values used to constrain the database SQL query
+        <inPort index="0" name="Data table with possible values">
+            KNIME data table with possible values used to constrain the database SQL query.
         </inPort>
-        <inPort index="1" name="Database Data Connection">
-            A database data connection that will be used to connect to the database
-        </inPort>
+        <inPort index="1" name="DB Data">DB Data that will be used during query execution.</inPort>
         <!-- possibly more input ports here -->
         <outPort index="0" name="Result Table">
-            Table with data read from the database and optionally the data from the input table
+            KNIME data table with the result from the database and optionally the data columns from the input table.
         </outPort>
-        <outPort index="1" name="Error Table">
-            Table with error message if any, otherwise empty table
-        </outPort>
+        <outPort index="1" name="Error Table">Table with error message if any, otherwise empty table.</outPort>
     </ports>
 </knimeNode>

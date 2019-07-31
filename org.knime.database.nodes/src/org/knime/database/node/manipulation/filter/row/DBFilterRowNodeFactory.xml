@@ -1,59 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode icon="./db_row_filter.png" type="Manipulator">
+<knimeNode icon="./db_row_filter.png" type="Manipulator"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Row Filter</name>
 
     <shortDescription>
-        The DB Row Filter allows rows to be excluded from
-        the input
-        database table.
+        The DB Row Filter allows rows to be excluded from the input DB Data table.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            This node allows rows to be filtered from the input
-            database
-            table so that the SQL result will only contain the
-            remaining rows.Within the dialog, an SQL WHERE clause is
-            interactively created
-            by adding and grouping conditions.
+            This node allows rows to be filtered from the input DB Data table so that the resulting DB Data table 
+            will only contain the rows that match the specified filter conditions. 
+            <br/>Within the dialog, an SQL WHERE clause is interactively created by adding and grouping conditions.
         </intro>
 
-        <option name="Conditions">
-            This list contains the conditions.
+        <option name="Preview">
+            This preview shows the filter conditions and their hierarchy. Invalid conditions or groups are displayed
+            in red.
         </option>
 
         <option name="Add Condition">
-            Add condition to the list. If a logical
-            operator is selected it will be added to that, if a
-            condition is selected it will be added to the parent logical
-            operator.
+            Adds a new condition to the list. If a logical group is selected it will be added to that, if a condition is 
+            selected it will be added to its parent group.
         </option>
 
         <option name="Group">
-            Create a new logical operator and put the
-            selected condition below.
+            Combines the the selected conditions into a new logical group.
         </option>
 
         <option name="Ungroup">
-            Delete the selected logical operator and put
-            the conditions from it to the parent logical operator.
+            Deletes the selected logical group and move its child conditions to its parent.
         </option>
 
         <option name="Delete">
-            Delete the selected element from the list.
+            Deletes the selected group or condition from the list.
+        </option>
+        
+        <option name="Edit condition">
+            Depending on the selected element in the preview list the selected group or condition can be edited.
+            <br/><br/>
+            If a group is selected its logical operator (<i>AND</i>,<i>OR</i>) can be changed.
+            <br/><br/>
+            If a condition is selected at least the column and the operator need to be specified. Further input fields
+            are displayed depending on the selected operator e.g. the equal operator has one input field which allows
+            to enter the value that should be used during comparison. In order to filter all rows that have a missing 
+            value in the selected column us the <i>IS NOT NULL</i> operator.
+            <br/>
+            The icon at the end of the input fields fetches the unique values of the selected column and populates the
+            drop-down box of the input field. To prevent memory problems this method is restricted to a fixed number of
+            unique values. If the column contains more unique values a corresponding error message is displayed.
         </option>
 
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="DB Data">
-            Table in database to apply
-            filtering
-        </inPort>
-        <outPort index="0" name="DB Data">
-            Table in the database with
-            filtered rows
-        </outPort>
+        <inPort index="0" name="DB Data">DB Data to apply filtering.</inPort>
+        <outPort index="0" name="Filtered DB Data">DB Data with matching rows.</outPort>
     </ports>
 </knimeNode>

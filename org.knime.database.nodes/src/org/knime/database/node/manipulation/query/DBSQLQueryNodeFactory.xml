@@ -1,72 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode type="Manipulator" icon="./db_query.png">
+<knimeNode type="Manipulator" icon="./db_query.png"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Query</name>
 
     <shortDescription>
-        Modifies the input SQL query from a incoming
-        database connection.
+        Modifies the SQL query that defines the incoming DB Data table.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            Modifies the input SQL query from a incoming database
-            connection.
-            The SQL query is represented by the place holder
-            #table# and will be
-            replaced during execute. The new database
-            connection is then
-            available
-            at the out-port. The database
-            connection settings itself are not
-            modified.
+            Modifies the SQL query that defines the incoming DB Data table. The incoming SQL query is represented 
+            by the place holder <i>#table#</i> and will be replaced during execute thus creating a sub-query. 
+            The resulting SQL query defines the new DB Data table at the out-port.
         </intro>
 
         <option name="SQL Statement">
-            Enter a new database query. Don't remove the #table# place
-            holder which represents the incoming SQL statement.
-            <br />
-            Additional SQL commands (create, drop, set parameter, etc.)
-            can be
-            added before the actual SELECT statement and are
-            executed
-            together, line-by-line during configure and execute.
-            Note, those
-            additional SQL commands need to be separated by
-            semicolon.
+            SQL editor to enter a new database query based on the incoming DB Data represented by the <i>#table#</i> 
+            place holder.
+            <br/> 
+            To open code completion press <i>&lt;CTRL&gt; + &lt;SPACE&gt;</i>. Table and columns names are only 
+            suggested if the metadata is available e.g. shown in the Database Metadata Browser.
+            To perform undo press <i>&lt;CTRL&gt; + Z</i> and for re-do <i>&lt;CTRL&gt; + Y</i>.
+            <br/>
+            <b>Don't remove the #table# place holder which represents the incoming SQL statement.</b>
         </option>
 
-            <option name="Database Metadata Browser">
-                The Database Metadata Browser allows you to browse the database metadata and to select a table or view. 
-                Click the <i>Refresh</i> button at the bottom right to re-fetch the metadata from the database.
-                The data is grouped by database schema and type e.g. view or table. 
-                By clicking on an entity it shows contained elements. If you click on a table or view the dialog
-                will fetch the column names and types of the selected element. 
-                To select a table or view double click the element.
-                To search for a particular table or view enter the name or parts of the name into the search field 
-                and click on the <i>Magnifying Glass</i> button or press <i>enter</i>.
-            </option>
+        <option name="Database Metadata Browser">
+            The Database Metadata Browser allows you to browse the database metadata and to select a table or view. 
+            Click the <i>Refresh</i> button at the bottom right to re-fetch the metadata from the database.
+            The data is grouped by database schema and type e.g. view or table. 
+            By clicking on an entity it shows contained elements. If you click on a table or view the dialog
+            will fetch the column names and types of the selected element. 
+            To select a table or view double click the element.
+            To search for a particular table or view enter the name or parts of the name into the search field 
+            and click on the <i>Magnifying Glass</i> button or press <i>enter</i>.
+        </option>
     
         <option name="Database Column List">
-            The list contains the columns that are available in the connected
-            database
-            table. Double clicking any of the entries will insert the respective
-            identifier at the current cursor position (replacing the
-            selection, if any).
+            The list contains the columns that are available in the incoming DB Data table. Double clicking any of the 
+            entries will insert the respective identifier at the current cursor position (replacing the selection, 
+            if any).
         </option>
 
         <option name="Flow Variable List">
-            The list contains the flow variables that are currently available at the
-            node input. Double clicking any of the entries will insert
-            the respective
-            identifier at the current cursor position (replacing the selection, if any).
+            The list contains the flow variables that are currently available at the node input. Double clicking any of 
+            the entries will insert the respective identifier at the current cursor position (replacing the selection, 
+            if any).
+        </option>
+        
+        <option name="Preview">
+            To evaluate the SQL query click on the Evaluate button. This will trigger the execution of the query
+            in the database and fetches the top 10 rows of the result.
+            <br/>
+            Please notice that the query that is used to fetch the preview data  is altered to only return the top 10 
+            rows for efficiency usually by wrapping it into a <i>LIMIT</i> statement.
         </option>
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Database Data Connection">Database data connection</inPort>
-        <outPort index="0" name="Database Data Connection">Database data connection with
-            wrapped SQL query
-        </outPort>
+        <inPort index="0" name="DB Data">DB Data to use in the SQL query.</inPort>
+        <outPort index="0" name="Modified DB Data">Modified DB Data.</outPort>
     </ports>
 </knimeNode>

@@ -166,7 +166,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         final JPanel groupColPanel = m_groupCol.getComponentPanel();
         groupColPanel.setLayout(new GridLayout(1, 1));
         groupColPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Group settings "));
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Group columns "));
         return groupColPanel;
     }
 
@@ -178,7 +178,7 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         final JPanel pivotColPanel = m_pivotCol.getComponentPanel();
         pivotColPanel.setLayout(new GridLayout(1, 1));
         pivotColPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Pivot settings "));
+            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), " Pivot columns "));
         return pivotColPanel;
     }
 

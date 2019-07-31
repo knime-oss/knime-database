@@ -1,99 +1,77 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode type="Sink" icon="./db_delete.png">
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode type="Sink" icon="./db_delete.png"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Delete</name>
 
     <shortDescription>
-        Deletes the selected rows in the database based on
-        the selected columns from the input table.
+        Deletes rows in the database based on the values of the selected columns from the KNIME input table.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            <a href="https://en.wikipedia.org/wiki/Delete_(SQL)">Deletes</a> data rows in the database based on the selected
-            columns from the input table.
-            All selected column names need
-            to exactly match the column names inside
-            the database. Only
-            the rows matching
-            the values of the selected column will be
-            deleted.
+            <a href="https://en.wikipedia.org/wiki/Delete_(SQL)">Deletes</a> all data rows from the selected database 
+            table that match the values of a row from the selected KNIME input table columns. 
+            All selected column names of the KNIME table need to exactly match the column names inside the database. 
+            Only the rows matching all values of the selected column of any given input row will be deleted.
+            The column order of the KNIME table and the database table do not need to match.
             <br />
-            The output table contains two additional columns if Append
-            delete statuses checkbox is checked.
-            The first extra columns
-            is the number of rows affected by the DELETE
-            statement.
-            A
-            number greater than or equal to zero -- indicates that the
-            command
-            was processed successfully and is
-            an update count
-            giving the number of rows in the database that were
-            affected
-            by the command's execution
-            A value of -2 -- indicates that
-            the command was processed successfully
-            but that the number of
-            rows affected
-            is unknown. The second shows a warning message,
-            if any.
+            The output table contains two additional columns if Append delete statuses checkbox is checked.
+            The first extra columns is the number of rows affected by the DELETE statement. A number greater than or 
+            equal to zero -- indicates that the command was processed successfully and is an update count giving the 
+            number of rows in the database that were affected by the command's execution. A value of -2 -- indicates that
+            the command was processed successfully but that the number of rows affected is unknown. The second shows 
+            a warning message, if any.
         </intro>
 
         <tab name="Settings">
-
             <option name="Table to delete">
-                Click <i>Select a table</i> to select the table to delete from in
-                the pop up dialog, or enter a valid Schema and Table
-                name into the input fields.
+                Click <i>Select a table</i> to select the table to delete from in the pop up dialog, or enter a 
+                valid Schema and Table name into the input fields.
             </option>
 
             <option name="Batch size">
-                Enter a number greater than 0 for the
-                number of rows deleted in one batch
-                job; 1 means one row at a time.
+                Enter a number greater than 0 for the number of rows deleted in one batch job. 
+                Entering 1 disables batch processing. This way only one row is processed at a time.
             </option>
 
             <option name="Fail on error">
-                Disable this if you want to continue
-                after an error.
+                Disable this if you want to continue after an error.
             </option>
 
             <option name="Append delete status columns">
-                Enable this to append two additional
-                (status and warning) columns to the output table.
+                Enable this to append two additional (status and warning) columns to the output table (see description).
             </option>
             <option name="Select identification columns (WHERE in SQL)">
                 Select all columns used to identify the records in the database that should be deleted.
-                Only records in the database that match the values from the input table are deleted.
+                Only records in the database that match all values from a row of the input table are deleted.
                 The column names in the KNIME input table need to match the column names in corresponding database table.
                 In SQL this is equivalent to the <a href="https://en.wikipedia.org/wiki/Where_(SQL)">WHERE columns</a>.
             </option>
-
         </tab>
-        <tab name="Type Mapping">
-            <option name="Mapping by type">
-                Select an SQL type for the given KNIME data types.
+        <tab name="Output Type Mapping">
+            <description>
+                This tab allows you to define rules to map from KNIME types to database types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and KNIME type will be mapped
+                to the specified database type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given KNIME type will be mapped to the specified database type.
             </option>
         </tab>
     </fullDescription>
 
     <ports>
         <inPort index="0" name="Data to delete from the database">
-            Table with the data rows to be
-            deleted
-            from the database.
+            KNIME data table with the data rows to be deleted from the database.
         </inPort>
-        <inPort index="1" name="DB Connection">
-            DB Connection
-        </inPort>
+        <inPort index="1" name="DB Connection">DB Connection to the database.</inPort>
         <outPort index="0" name="Input Data with Delete Status">
-            Input table with additional
-            columns providing the number of affected rows in the database and
+            Input KNIME data table with additional columns providing the number of affected rows in the database and
             warnings, if checked in the dialog.
         </outPort>
-        <outPort index="1" name="DB Data">
-            DB Data referencing the selected table.
-        </outPort>
+        <outPort index="1" name="DB Data">DB Data referencing the selected database table.</outPort>
     </ports>
 </knimeNode>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<knimeNode xmlns="http://knime.org/node/v2.10" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10"
-    icon="db_drop.png" type="Manipulator">
+<knimeNode icon="db_drop.png" type="Manipulator"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Table Remover</name>
-    <shortDescription>Removes a table from the database using the input database connection.</shortDescription>
+    <shortDescription>Removes a table from the database using the input DB Connection.</shortDescription>
     <fullDescription>
         <intro>
-            This node removes a table from the database described by the incoming database connection. This is usually
-            done by executing the SQL command <i>drop</i>.
+            This node removes a table with the given name from the database described by the incoming 
+            DB Connection. This is usually done by executing the SQL command <i>drop</i>.
         </intro>
 
         <option name="Schema">
@@ -15,6 +15,23 @@
         </option>
         <option name="Table">
             The name of the table to remove.
+        </option>        
+        <option name="Select a table">
+            <p>
+            Click on the button to open the Database Metadata Browser which allows you to browse the database
+            metadata and to select a table or view. At first opening it fetches the metadata from the database and
+            caches it for subsequent use.
+            </p>
+            <p>
+            The Database Metadata Browser allows you to browse the database metadata and to select a table or view. 
+            Click the <i>Refresh</i> button at the bottom right to re-fetch the metadata from the database.
+            The data is grouped by database schema and type e.g. view or table. 
+            By clicking on an entity it shows contained elements. If you click on a table or view the dialog
+            will fetch the column names and types of the selected element. 
+            To select a table or view select the name and click <i>OK</i> or double click the element.
+            To search for a particular table or view enter the name or parts of the name into the search field 
+            and click on the <i>Magnifying Glass</i> button or press <i>enter</i>.
+            </p>
         </option>
         <option name="Cascade">
             Select this option to remove the table even if it is referenced by other objects in the database 
@@ -30,7 +47,7 @@
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Database Connection">A connection to connect to the database.</inPort>
-        <outPort index="0" name="Database Connection">The same as input</outPort>
+        <inPort index="0" name="DB Connection">DB Connection to connect to the database.</inPort>
+        <outPort index="0" name="DB Connection">Input DB Connection.</outPort>
     </ports>
 </knimeNode>

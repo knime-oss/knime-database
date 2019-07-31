@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode icon="db_sampling-icon.png" type="Manipulator">
-    <name>DB Sampling</name>
+<knimeNode icon="db_sampling-icon.png" type="Manipulator"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+    <name>DB Row Sampling</name>
     
     <shortDescription>
         This node samples rows from a database table
@@ -9,8 +10,8 @@
     
      <fullDescription>
         <intro>
-            This node sample rows from a database table. The dialog enables you to specify the
-            number of rows so sample and the sampling strategy. The following options are available in the dialog:
+            This node extracts a sample from the input data. The dialog enables you to specify the sample size
+            and the sampling strategy.
         </intro>
         <option name="Absolute">
             Specify the absolute number of rows in the sample. If there are less rows than specified here, all rows are
@@ -30,16 +31,15 @@
             column is (approximately) retained in the output table. 
         </option>
         <option name="Random seed">
-            Check this option if you want to provide a seed number for random sampling.
+            If either random or stratified sampling is selected, you may enter a fixed seed in order to get 
+            reproducible results upon re-execution. This option is disabled if the database does not support a
+            seed per query execution. Depending on the database a new random seed might be taken for each execution if
+            not specified. 
         </option>
     </fullDescription>
     
     <ports>
-        <inPort index="0" name="DB Data">
-            Table in database to apply database sampling
-        </inPort>
-        <outPort index="0" name="DB Data">
-            Table in the database with sampled rows
-        </outPort>
+        <inPort index="0" name="DB Data to sample">DB Data to apply sampling.</inPort>
+        <outPort index="0" name="Sampled DB Data">DB Data with sampled rows.</outPort>
     </ports>    
 </knimeNode>

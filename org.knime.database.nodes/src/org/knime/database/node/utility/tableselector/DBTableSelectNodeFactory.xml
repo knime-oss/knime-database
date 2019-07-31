@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="./db_table_selector.png" type="Source"
-    xmlns="http://knime.org/node/v2.8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Table Selector</name>
     <shortDescription>
-        Database table selector node allows to select a table or view.
+        DB Table Selector node allows to select a table or view.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            This node takes a database connection as input and allows selecting a table or view based on the 
-            incoming database connection. The node outputs the incoming connection together with the query referencing
-            the selected table or view which can be used in subsequent database nodes.
-            In addition, this node allows a customized SELECT statement to narrow the results window for the next node(s).
+            This node takes a DB Connection as input and allows to select a table or view from within the connected 
+            database. The node outputs a DB Data object which contains the database connection information as well
+            as a database query that defines the data in the database. 
+            <br/>
+            In addition, this node allows to enter a customized <i>SELECT</i> statement which is then propagated to
+            all connected nodes.
         </intro>
 
         <option name="Schema">
@@ -42,24 +44,30 @@
             Enable/Disable custom query for the selected table.
         </option>
         <option name="Flow Variable List">
-            The list contains the flow variables that
-            are currently available at the
-            node input. Double clicking
-            any of the entries will insert
-            the respective
-            identifier at
-            the current cursor position (replacing the selection, if
-             any).
+            This list is only visible if the Custom Query option is enabled. It contains the flow variables that
+            are currently available at the node input. Double clicking any of the entries will insert the respective
+            identifier at the current cursor position (replacing the selection, if any).
         </option>
         <option name="SQL Statement">
-            Enter new database statement (Query).
-            This node supports a custom query, if selected to use on,
-            a new query needs to be entered here, it can any select statement,
-            and the placeholder <i>#table#</i> can be used to refer to the table selected above.
+            This option is only visible if the Custom Query option is enabled. It provides a SQL editor to enter the
+            <i>SELECT</i> statement that should be propagated to all connected nodes. Optionally, the <i>#table#</i> 
+            placeholder can be used to refer to the table or view selected above.
+            <br/> 
+            To open code completion press <i>&lt;CTRL&gt; + &lt;SPACE&gt;</i>. Table and columns names are only 
+            suggested if the metadata is available e.g. shown in the Database Metadata Browser.
+            To perform undo press <i>&lt;CTRL&gt; + Z</i> and for re-do <i>&lt;CTRL&gt; + Y</i>.
+        </option>
+        <option name="Preview">
+            This section is only visible if the Custom Query option is enabled.
+            To evaluate the SQL query click on the Evaluate button. This will trigger the execution of the query
+            in the database and fetches the top 10 rows of the result.
+            <br/>
+            Please notice that the query that is used to fetch the preview data  is altered to only return the top 10 
+            rows for efficiency usually by wrapping it into a <i>LIMIT</i> statement.
         </option>
     </fullDescription>
     <ports>
-        <inPort index="0" name="DB Connection">DB Connection</inPort>
-        <outPort index="0" name="DB Data"> DB Data referencing the selected table</outPort>
+        <inPort index="0" name="DB Connection">DB Connection to connecto to the database.</inPort>
+        <outPort index="0" name="DB Data"> DB Data referencing the data in the database.</outPort>
     </ports>
 </knimeNode>

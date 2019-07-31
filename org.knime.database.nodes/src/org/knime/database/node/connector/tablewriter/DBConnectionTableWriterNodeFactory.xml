@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode type="Sink" icon="./db_connection_writer.png">
+<knimeNode type="Sink" icon="./db_connection_writer.png"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Connection Table Writer</name>
     
     <shortDescription>
@@ -23,20 +24,20 @@
             metadata and to select a table. At first opening it fetches the metadata from the database and
             caches it for subsequent use. Click the <i>Refresh</i> button to re-fetch the metadata from the database.
         </option>
-        <option name="Override/Append/Fail existing table">
-            If the table exist choosing the override option will override it if the table doesn't exist, a new table will be created.
-            If the table exist choosing the append option will cause the new data to be added to existing data in the table,
-            if the table does not exist, a new table will be created.
-            If the table exists and fail option is selected execution of the node will fail, otherwise a new table will be created.
+        <option name="If table exists...">
+            If no table with the given name exists in the database a new table will be created.
+            However if a table with the entered name already exists in the database one of the following operations
+            is performed depending on the selected option:            
+            <ul>
+                <li><b>Overwrite</b>: Overwrites an existing database table. All previous data will be deleted.</li>
+                <li><b>Append</b>: All data rows will be appended to an existing database table. All previous data will be preserved.</li>
+                <li><b>Fail</b>: The node will fail if a table with the same name already exists in the database.</li>
+            </ul> 
         </option>
     </fullDescription>
     
     <ports>
-        <inPort index="0" name="DB Data">
-            DB Data referencing the data and structure to write.
-        </inPort>
-        <outPort index="0" name="DB Connection">Database data connection with
-            a query for the generated table
-        </outPort>
+        <inPort index="0" name="DB Data to write">DB Data referencing the data to write.</inPort>
+        <outPort index="0" name="DB Data">DB Data referencing the database table the data was inserted into.</outPort>
     </ports>
 </knimeNode>

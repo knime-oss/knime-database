@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="access_connector.png" type="Source"
-    xmlns="http://knime.org/node/v3.1"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v3.1 http://knime.org/node/v3.1.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>Microsoft Access Connector</name>
     <shortDescription>Create a database connection to Microsoft Access.</shortDescription>
     <fullDescription>
         <intro>
             This node creates a connection to a Microsoft Access database file via
-            its JDBC driver. You need to provide the path to the
-            database file.
+            its JDBC driver. You need to provide the path to the database file.
             No username and password are required for MS-Access databases.
             <hr/>
             <h3>Driver URL template:</h3>
@@ -53,7 +51,7 @@
         </tab>
         <tab name="JDBC Parameters">
             <description>
-                This tab allows you define JDBC driver connection parameter. The value of a parameter can be a 
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
                 <i>When dealing with large databases it is necessary to set the JDBC "memory" property to "false".
                 </i>
@@ -95,6 +93,6 @@
         </tab>
     </fullDescription>
     <ports>
-        <outPort index="0" name="Database Connection">Database Connection</outPort>
+        <outPort index="0" name="DB Connection">Microsoft Access DB Connection.</outPort>
     </ports>
 </knimeNode>

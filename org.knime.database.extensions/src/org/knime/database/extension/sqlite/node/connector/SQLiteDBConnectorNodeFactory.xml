@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="sqlite_connector.png" type="Source"
-    xmlns="http://knime.org/node/v3.1"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v3.1 http://knime.org/node/v3.1.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>SQLite Connector</name>
     <shortDescription>Create a database connection to SQLite.</shortDescription>
     <fullDescription>
         <intro>
-            This node creates a connection to a SQLite database file via
-            its JDBC driver. You need to provide the path to the
-            database file or the name when using in-memory mode.
-            No username and password are required for SQLite databases.
+            This node creates a connection to a SQLite database file via its JDBC driver. You need to provide the path 
+            to the database file or the name when using in-memory mode. No username and password are required for 
+            SQLite databases.
             <hr/>
             <h3>Driver URL template:</h3>
             <p>This node uses the selected driver's URL template for creating the concrete database URL.
@@ -78,7 +76,7 @@
         </tab>
         <tab name="JDBC Parameters">
            <description>
-                This tab allows you define JDBC driver connection parameter. The value of a parameter can be a 
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
                 For more information about the supported driver properties see the 
                     <a href="https://www.sqlite.org/docs.html">SQLite documentation</a>.
@@ -118,6 +116,6 @@
         </tab>
     </fullDescription>
     <ports>
-        <outPort index="0" name="Database Connection">Database Connection</outPort>
+        <outPort index="0" name="DB Connection">SQLite DB Connection.</outPort>
     </ports>
 </knimeNode>

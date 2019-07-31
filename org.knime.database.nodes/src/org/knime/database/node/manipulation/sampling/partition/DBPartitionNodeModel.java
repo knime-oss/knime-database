@@ -84,6 +84,8 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  */
 final class DBPartitionNodeModel extends DBNodeModel {
 
+    private static final int DEFAULT_FRACTION_SIZE = 70;
+
     private static final String WARNING_MESSAGE_OVERLAP = "Created partitions might overlap";
 
     private final DBSampleNodeConfig m_config = new DBSampleNodeConfig();
@@ -94,7 +96,7 @@ final class DBPartitionNodeModel extends DBNodeModel {
     protected DBPartitionNodeModel() {
         super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE, DBDataPortObject.TYPE});
         m_config.getCountMethod().setStringValue(CountMethod.RELATIVE.toString());
-        m_config.getRelativeFraction().setDoubleValue(70);
+        m_config.getRelativeFraction().setDoubleValue(DEFAULT_FRACTION_SIZE);
     }
 
     @Override

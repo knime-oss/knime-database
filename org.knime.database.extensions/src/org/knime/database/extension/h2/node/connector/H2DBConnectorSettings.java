@@ -78,12 +78,14 @@ public class H2DBConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * The file extensions to remove from H2 database file paths as they are automatically added again.
+     * @since 4.0
      */
     public static final Set<String> FILE_EXTENSIONS_TO_REMOVE =
         unmodifiableSet(new HashSet<>(asList(".h2.db", ".mv.db")));
 
     /**
      * Constructs a {@link H2DBConnectorSettings} object.
+     * @since 4.0
      */
     public H2DBConnectorSettings() {
         this(null);
@@ -118,5 +120,4 @@ public class H2DBConnectorSettings extends FileDBConnectorSettings {
     public String getDBUrl() throws InvalidSettingsException {
         return createJdbcUrl(FILE_EXTENSIONS_TO_REMOVE);
     }
-
 }

@@ -71,6 +71,7 @@ public class SQLiteDBConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * Constructs a {@link SQLiteDBConnectorSettings} object.
+     * @since 4.0
      */
     public SQLiteDBConnectorSettings() {
         this(null);

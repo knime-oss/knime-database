@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database.extensions.oracle" version="2">
+    <resource path="src/org/knime/database/extension/oracle/AbstractOracleDriverLocator.java" type="org.knime.database.extension.oracle.AbstractOracleDriverLocator">
+        <filter comment="URL template introduction" id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.AbstractOracleDriverLocator"/>
+                <message_argument value="getURLTemplates()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/extension/oracle/node/connector/OracleDBConnectorSettings.java" type="org.knime.database.extension.oracle.node.connector.OracleDBConnectorSettings">
+        <filter comment="URL template introduction" id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.node.connector.OracleDBConnectorSettings"/>
+                <message_argument value="createJdbcUrl()"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.oracle.node.connector.OracleDBConnectorSettings"/>
+                <message_argument value="isDatabaseNameMandatory()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

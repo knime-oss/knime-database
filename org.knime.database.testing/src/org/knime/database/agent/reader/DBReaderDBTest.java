@@ -46,6 +46,7 @@
 package org.knime.database.agent.reader;
 
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TIME_ZONE;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
 
@@ -127,6 +128,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         final DBMetadataReader metadataReader = new DefaultDBMetadataReader(sessionReference);
         Mockito.when(m_session.getAgent(DBMetadataReader.class)).thenReturn(metadataReader);
         Mockito.when(m_attributeValues.get(ATTRIBUTE_TIME_ZONE)).thenReturn(ZoneId.of("UTC"));
+        Mockito.when(m_attributeValues.get(ATTRIBUTE_TRANSACTION_ENABLED)).thenReturn(true);
         Mockito.when(m_session.getAttributeValues()).thenReturn(m_attributeValues);
         Mockito.when(m_session.getAgent(DBReader.class)).thenReturn(new DefaultDBReader(sessionReference));
 

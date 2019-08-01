@@ -65,7 +65,6 @@ import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
-import org.knime.database.connection.transaction.TransactionHandler;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -97,9 +96,6 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
 
     @Mock
     private Connection m_connection;
-
-    @Mock
-    private TransactionHandler m_transactionHandler;
 
     @Mock
     private ExecutionMonitor m_executionMonitor;
@@ -146,7 +142,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
             public boolean isReferentInitialized() {
                 return true;
             }
-            
+
             @Override
             public DBSession get() {
                 return session;

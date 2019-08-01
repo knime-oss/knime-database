@@ -147,6 +147,11 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<ZoneId> ATTRIBUTE_TIME_ZONE;
 
     /**
+     * Attribute that indicates to assume sufficient transaction support and to attempt transaction operations.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_TRANSACTION_ENABLED;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
@@ -245,6 +250,12 @@ public final class DBConnectionManagerAttributes {
             "knime.db.connection.parameter.append.user_and_password", false, "Append user name and password to URL",
             "Enables or disables appending of the user name and password to the the JDBC URL instead of passing them "
                 + "as properties.");
+
+        // Transactions
+        ATTRIBUTE_TRANSACTION_ENABLED =
+            builder.setGroup(new AttributeGroup("knime.db.connection.transaction", "Transaction")).add(
+                Accessibility.HIDDEN, "knime.db.connection.transaction.enabled", true, "Enable",
+                "Enables or disables JDBC transaction operations.");
 
         ATTRIBUTES = builder.build();
     }

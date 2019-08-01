@@ -46,7 +46,6 @@
 package org.knime.database.agent.writer.impl;
 
 import java.sql.BatchUpdateException;
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -71,7 +70,6 @@ import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.util.DataRows;
-import org.knime.database.util.closeable.AutoSetAutoCommit;
 
 /**
  * The default executor implementation for the {@link DBWriter}.
@@ -93,37 +91,26 @@ public class DefaultDatabaseWriterExecutor {
      * @throws CanceledExecutionException if the user canceled the execution
      * @throws ExecutionException if something else happen during execution
      */
-    @SuppressWarnings("resource") // closed in DefaultDBWriter
     public DMLResult execute(final ExecutionData executionData, final FillProperties fillProperties,
         final DefaultDMLStatusSender dmlStatusSender)
         throws SQLException, CanceledExecutionException, ExecutionException {
-        final Connection connection = executionData.getConnection();
-
-        try (AutoSetAutoCommit autoSetConnection = new AutoSetAutoCommit(connection, false)) {
-
+        try {
             final DMLResult dmlResult;
             if (executionData.isBatchMode()) {
                 dmlResult = executeInBatchMode(executionData, fillProperties, dmlStatusSender);
             } else {
                 dmlResult = executeInSingleMode(executionData, fillProperties, dmlStatusSender);
             }
-
-            connection.commit();
-
+            executionData.getLocalTransaction().commit();
             return dmlResult;
         } catch (SQLException e) {
-            return processErrorWhilePreparation(executionData, e);
-        }
-    }
-
-    private static DMLResult processErrorWhilePreparation(final ExecutionData executionData, final SQLException e)
-        throws SQLException {
-        if (executionData.isFailOnError()) {
-            throw e;
-        } else {
-            final DefaultDMLResult dmlResult = new DefaultDMLResult();
-            showAndStoreWarning("Error while preparation", dmlResult);
-            return dmlResult;
+            if (executionData.isFailOnError()) {
+                throw e;
+            } else {
+                final DefaultDMLResult dmlResult = new DefaultDMLResult();
+                showAndStoreWarning("Error during preparation", dmlResult);
+                return dmlResult;
+            }
         }
     }
 
@@ -232,6 +219,8 @@ public class DefaultDatabaseWriterExecutor {
         final double batchCount = Math.ceil(rowCount / (double)batchSize);
         long currentBatch = 0;
 
+        final boolean commitEachIfNotToFailOnError = executionData.getSession().getAttributeValues()
+            .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR);
         DataRow row;
         final List<DataRow> cachedDataRows = new ArrayList<>();
         int count = 0;
@@ -241,7 +230,6 @@ public class DefaultDatabaseWriterExecutor {
                     : null) {
             try {
                 final BatchStatements batchStatements = new BatchStatements(ps, psMergeInsert);
-
                 while ((row = rowInput.poll()) != null) {
                     try {
                         exec.checkCanceled();
@@ -252,14 +240,12 @@ public class DefaultDatabaseWriterExecutor {
 
                         if (batchSize == count) {
                             try {
-
                                 setBatchProgress(exec, rowCount, batchCount, currentBatch);
                                 executeBatchAndSendStatuses(batchStatements, executionData, fillProperties,
                                     cachedDataRows, dmlStatusSender);
                                 currentBatch++;
 
-                                if (executionData.getSession().getAttributeValues()
-                                    .get(DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR)) {
+                                if (commitEachIfNotToFailOnError) {
                                     commitIfNotFailOnError(executionData);
                                 }
                             } finally {
@@ -311,7 +297,7 @@ public class DefaultDatabaseWriterExecutor {
 
     private static void commitIfNotFailOnError(final ExecutionData executionData) throws SQLException {
         if (!executionData.isFailOnError()) {
-            executionData.getConnection().commit();
+            executionData.getLocalTransaction().commit();
         }
     }
 
@@ -452,7 +438,7 @@ public class DefaultDatabaseWriterExecutor {
         if (executionData.isFailOnError()) {
             rollBack(executionData);
         } else {
-            executionData.getConnection().commit();
+            executionData.getLocalTransaction().commit();
         }
     }
 
@@ -463,12 +449,12 @@ public class DefaultDatabaseWriterExecutor {
      * @throws SQLException if a database throws an exception
      */
     protected void rollBack(final ExecutionData executionData) throws SQLException {
-        final boolean autoCommit = executionData.getAutoCommit();
+        final boolean transactionActive = executionData.getLocalTransaction().isActive();
         try {
-            executionData.getConnection().rollback();
-            LOGGER.debug("Rollback complete transaction with auto commit=" + autoCommit);
+            executionData.getLocalTransaction().rollback();
+            LOGGER.debug("Transaction rollback complete (transaction active: " + transactionActive + ").");
         } catch (Throwable ex) {
-            LOGGER.info("Failed rollback after db exception with auto commit=" + autoCommit + ". Rollback error: "
+            LOGGER.info("Transaction rollback failed (transaction active: " + transactionActive + "). Rollback error: "
                 + ex.getMessage(), ex);
         }
     }
@@ -484,14 +470,12 @@ public class DefaultDatabaseWriterExecutor {
      */
     protected void handleErrors(final ExecutionData executionData, final Exception exception, final String errorMsg,
         final DefaultDMLResult dmlResult) throws SQLException {
-
         showAndStoreWarning(errorMsg, dmlResult);
-
         if (executionData.isFailOnError()) {
             rollBack(executionData);
             throw new SQLException(errorMsg, exception);
         } else {
-            executionData.getConnection().commit();
+            executionData.getLocalTransaction().commit();
         }
     }
 

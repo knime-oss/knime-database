@@ -79,8 +79,8 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBTable;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
-import org.knime.database.util.closeable.AutoRollback;
-import org.knime.database.util.closeable.AutoSetAutoCommit;
+import org.knime.database.util.closeable.ThrowingCloseable;
+import org.knime.database.util.transaction.LocalTransaction;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -170,8 +170,7 @@ public class DefaultDBWriter implements DBWriter {
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
         try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
-
-            exec.setMessage("Start writing rows in database...");
+            exec.setMessage("Start writing rows to database...");
             final InputData inputData = params.getInputData();
             final UIParameters uiParameters = params.getUIParameters();
             final boolean failOnError = uiParameters.isFailOnError();
@@ -182,13 +181,12 @@ public class DefaultDBWriter implements DBWriter {
                 columns, params.getDataTypeMappingConfiguration());
 
             final SQLCommand insertStmt = session.getDialect().dataManipulation().createInsertStatement(table, columns);
-            final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, insertStmt, session);
-
-            final DMLResult dmlResult =
-                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
-
-            return dmlResult;
+            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+                final DMLResult dmlResult = m_writerExecutor.execute(
+                    new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, insertStmt, session),
+                    fillProperties, getStatusSender(params.getListeners()));
+                return dmlResult;
+            }
         }
     }
 
@@ -212,13 +210,12 @@ public class DefaultDBWriter implements DBWriter {
 
             final SQLCommand stmtUpdate =
                 session.getDialect().dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
-            final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, stmtUpdate, session);
-
-            final DMLResult dmlResult =
-                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
-
-            return dmlResult;
+            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+                final DMLResult dmlResult = m_writerExecutor.execute(
+                    new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, stmtUpdate, session),
+                    fillProperties, getStatusSender(params.getListeners()));
+                return dmlResult;
+            }
         }
     }
 
@@ -246,14 +243,13 @@ public class DefaultDBWriter implements DBWriter {
 
             final boolean multiStepMerge = mergeQueries.length > 1;
 
-            final ExecutionData executionData = new ExecutionData(connection, exec, batchSize, failOnError,
-                mergeQueries[0], multiStepMerge ? mergeQueries[1] : null, session);
-
-            final DMLResult dmlResult =
-                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
-
-            return dmlResult;
-
+            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+                final DMLResult dmlResult = m_writerExecutor.execute(
+                    new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, mergeQueries[0],
+                        multiStepMerge ? mergeQueries[1] : null, session),
+                    fillProperties, getStatusSender(params.getListeners()));
+                return dmlResult;
+            }
         }
     }
 
@@ -275,14 +271,12 @@ public class DefaultDBWriter implements DBWriter {
 
             final SQLCommand deleteStmt =
                 session.getDialect().dataManipulation().createDeleteStatement(table, whereColumns);
-            final ExecutionData executionData =
-                new ExecutionData(connection, exec, batchSize, failOnError, deleteStmt, session);
-
-            final DMLResult dmlResult =
-                m_writerExecutor.execute(executionData, fillProperties, getStatusSender(params.getListeners()));
-
-            return dmlResult;
-
+            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+                final DMLResult dmlResult = m_writerExecutor.execute(
+                    new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, deleteStmt, session),
+                    fillProperties, getStatusSender(params.getListeners()));
+                return dmlResult;
+            }
         }
     }
 
@@ -308,11 +302,11 @@ public class DefaultDBWriter implements DBWriter {
             source.getQuery(), columnNames);
         try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement();
-                AutoSetAutoCommit setAutoCommit = new AutoSetAutoCommit(connection, false);
-                AutoRollback autoRollback = new AutoRollback(connection)) {
+                LocalTransaction localTransaction = new LocalTransaction(connection, session);
+                ThrowingCloseable<SQLException> localTransactionRollbacker = () -> localTransaction.rollback()) {
             executionMonitor.checkCanceled();
             statement.execute(insert.getSQL());
-            autoRollback.commit();
+            localTransaction.commit();
         }
     }
 }

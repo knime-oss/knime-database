@@ -51,6 +51,7 @@ import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIB
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 import static org.knime.database.util.Futures.throwCanceledExecutionException;
 import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 
@@ -214,6 +215,7 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
         monitor.checkCanceled();
         initializeConnection(variableContext, monitor);
+        checkTransactionAvailability();
     }
 
     @Override
@@ -320,6 +322,19 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
             attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD));
     }
 
+    private void checkTransactionAvailability() {
+        try {
+            if (m_attributeValues.get(ATTRIBUTE_TRANSACTION_ENABLED)
+                && !m_connection.getMetaData().supportsTransactions()) {
+                LOGGER.warn("According to the database connection metadata, transactions are not supported. If you"
+                    + " encounter database node execution errors, please consider disabling the transaction operations"
+                    + " in the database connector's advanced settings.");
+            }
+        } catch (final Throwable throwable) {
+            LOGGER.error("An error occurred during transaction availability checking.", throwable);
+        }
+    }
+
     private Connection enhance(final Connection connection) {
         return new EnhancedConnection(connection, m_attributeValues);
     }
@@ -364,7 +379,7 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
                 m_connection = connectionCreatorFuture.get();
                 if (m_connection == null) {
                     throw new ExecutionException(new SQLException(
-                        "Could not create connection to database. Driver did not return a connection."));
+                        "Could not create a connection to the database. The driver did not return a connection."));
                 }
             } catch (final CancellationException cancellationException) {
                 final String message = "The connection creation task has been unexpectedly canceled.";

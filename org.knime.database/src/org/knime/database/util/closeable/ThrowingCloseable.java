@@ -42,31 +42,20 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-
-package org.knime.database.connection.transaction;
+package org.knime.database.util.closeable;
 
 /**
- * Interface that allows to control the commit behavior on batch level e.g. to allow for fault tolerant DB manipulation
- * methods such as trying to write as many rows as possible instead of failing at the first error.
+ * {@link AutoCloseable} interface with a signature that indicates a specific type of exception being thrown.
  *
- * @author Tobias Koetter, KNIME
+ * @param <E> the type of the checked (or runtime) exception the {@link #close()} method may throw.
+ * @author Noemi Balassa
  */
-public interface TransactionHandler {
-
-    //for now two implementations one that issues a commit in commitBatch and one that ignores the call
-
+public interface ThrowingCloseable<E extends Exception> extends AutoCloseable {
     /**
-     * Handles database commits.
+     * {@inheritDoc}
+     *
+     * @throws E if an error indicated by an instance of type {@link ThrowingCloseable E} occurs.
      */
-    void commit();
-
-    /**
-     * Handles database commits in batch mode.
-     */
-    void commitBatch();
-
-    /**
-     * Handles database rolling-back.
-     */
-    void rollback();
+    @Override
+    void close() throws E;
 }

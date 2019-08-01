@@ -79,6 +79,7 @@ import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
+import org.knime.database.util.transaction.LocalTransaction;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.mockito.AdditionalAnswers;
 import org.mockito.Mock;
@@ -95,9 +96,6 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
     @Rule
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
-
-    @Mock
-    private ExecutionData m_executionData;
 
     @Mock
     private RowInput m_rowInput;
@@ -135,8 +133,6 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DataTableFromCSV dataTableFromCSV =
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, EXECUTION_MONITOR, 1, false,
-            new SQLCommand("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_session);
 
         m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
@@ -145,7 +141,11 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
+        try (LocalTransaction localTransaction = new LocalTransaction(m_connection, m_session)) {
+            final ExecutionData executionData = new ExecutionData(m_connection, localTransaction, EXECUTION_MONITOR, 1,
+                false, new SQLCommand("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_session);
+            databaseWriterExecutor.execute(executionData, m_fillProperties, dmlStatusSender);
+        }
 
         // then
         final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
@@ -165,8 +165,6 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DataTableFromCSV dataTableFromCSV =
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, EXECUTION_MONITOR, 1, true,
-            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
 
         m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
@@ -175,8 +173,10 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        try {
-            databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
+        try (LocalTransaction localTransaction = new LocalTransaction(m_connection, m_session)) {
+            final ExecutionData executionData = new ExecutionData(m_connection, localTransaction, EXECUTION_MONITOR, 1,
+                true, new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
+            databaseWriterExecutor.execute(executionData, m_fillProperties, dmlStatusSender);
         } catch (final SQLException e) {
             // then
             final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
@@ -200,8 +200,6 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DataTableFromCSV dataTableFromCSV =
             createDataTableMockFromCSV(DB_WRITER_EXECUTOR_CSV_PATH + "singleInsertWithProblem.csv");
         initCommonParameters(dataTableFromCSV);
-        m_executionData = new ExecutionData(m_connection, EXECUTION_MONITOR, 1, true,
-            new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
 
         m_fillProperties = new FillProperties(m_rowInput, -1L, null, getKnimeToExternalMapping());
 
@@ -210,8 +208,11 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        databaseWriterExecutor.execute(m_executionData, m_fillProperties, dmlStatusSender);
-
+        try (LocalTransaction localTransaction = new LocalTransaction(m_connection, m_session)) {
+            final ExecutionData executionData = new ExecutionData(m_connection, localTransaction, EXECUTION_MONITOR, 1,
+                true, new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
+            databaseWriterExecutor.execute(executionData, m_fillProperties, dmlStatusSender);
+        }
     }
 
     private static DataTypeMappingConfiguration<SQLType> getKnimeToExternalMapping() {

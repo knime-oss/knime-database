@@ -55,6 +55,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLCommand;
 import org.knime.database.session.DBSession;
+import org.knime.database.util.transaction.LocalTransaction;
 
 /**
  * This is a container for DBWriter execution.
@@ -75,6 +76,8 @@ public class ExecutionData {
 
     private final SQLCommand m_insertForMergeStatement;
 
+    private final LocalTransaction m_localTransaction;
+
     private final DBSession m_session;
 
     private final SQLCommand m_statement;
@@ -83,19 +86,22 @@ public class ExecutionData {
      * Constructs a {@link ExecutionData} object.
      *
      * @param connection {@link Connection} object from the connection pool
+     * @param localTransaction the local transaction of the execution.
      * @param exec {@link ExecutionMonitor} object from the node
      * @param batchSize the size of the batch, 1 if it's a single mode
      * @param failOnError the fail on error option from the node
      * @param statement the {@link SQLCommand} object
      * @param session the current session.
      */
-    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
-        final boolean failOnError, final SQLCommand statement, final DBSession session) {
-        m_connection = connection;
-        m_exec = exec;
+    public ExecutionData(final Connection connection, final LocalTransaction localTransaction,
+        final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final SQLCommand statement,
+        final DBSession session) {
+        m_connection = requireNonNull(connection, "connection");
+        m_localTransaction = requireNonNull(localTransaction, "localTransaction");
+        m_exec = requireNonNull(exec, "exec");
         m_batchSize = batchSize;
         m_failOnError = failOnError;
-        m_statement = statement;
+        m_statement = requireNonNull(statement, "statement");
         m_insertForMergeStatement = null;
         m_session = requireNonNull(session, "session");
     }
@@ -104,6 +110,7 @@ public class ExecutionData {
      * Constructs a {@link ExecutionData} object for merge operation with merge statement.
      *
      * @param connection {@link Connection} object from the connection pool
+     * @param localTransaction the local transaction of the execution.
      * @param exec {@link ExecutionMonitor} object from the node
      * @param batchSize the size of the batch, 1 if it's a single mode
      * @param failOnError the fail on error option from the node
@@ -111,16 +118,26 @@ public class ExecutionData {
      * @param insertForMergeStatement the {@link SQLCommand} object if manual merge is needed
      * @param session the current session.
      */
-    public ExecutionData(final Connection connection, final ExecutionMonitor exec, final int batchSize,
-        final boolean failOnError, final SQLCommand statement, final SQLCommand insertForMergeStatement,
-        final DBSession session) {
-        m_connection = connection;
-        m_exec = exec;
+    public ExecutionData(final Connection connection, final LocalTransaction localTransaction,
+        final ExecutionMonitor exec, final int batchSize, final boolean failOnError, final SQLCommand statement,
+        final SQLCommand insertForMergeStatement, final DBSession session) {
+        m_connection = requireNonNull(connection, "connection");
+        m_localTransaction = requireNonNull(localTransaction, "localTransaction");
+        m_exec = requireNonNull(exec, "exec");
         m_batchSize = batchSize;
         m_failOnError = failOnError;
-        m_statement = statement;
+        m_statement = requireNonNull(statement, "statement");
         m_insertForMergeStatement = insertForMergeStatement;
         m_session = requireNonNull(session, "session");
+    }
+
+    /**
+     * Gets the local transaction of this execution.
+     *
+     * @return a {@link LocalTransaction} object.
+     */
+    public LocalTransaction getLocalTransaction() {
+        return m_localTransaction;
     }
 
     /**
@@ -173,15 +190,6 @@ public class ExecutionData {
     }
 
     /**
-     * Gets the connection.
-     *
-     * @return the {@link Connection}
-     */
-    public Connection getConnection() {
-        return m_connection;
-    }
-
-    /**
      * Gets the execution monitor.
      *
      * @return the {@link ExecutionMonitor} object
@@ -215,16 +223,6 @@ public class ExecutionData {
      */
     public boolean isBatchMode() {
         return m_batchSize > 1;
-    }
-
-    /**
-     * Gets if the connection is in auto commit mode or not.
-     *
-     * @return {@code true} if the connection is use autocommit
-     * @throws SQLException if something happens in the database
-     */
-    public boolean getAutoCommit() throws SQLException {
-        return m_connection.getAutoCommit();
     }
 
     /**

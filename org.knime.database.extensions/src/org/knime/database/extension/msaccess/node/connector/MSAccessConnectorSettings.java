@@ -70,6 +70,7 @@ public class MSAccessConnectorSettings extends FileDBConnectorSettings {
 
     /**
      * Constructs a {@link MSAccessConnectorSettings} object.
+     * @since 4.0
      */
     public MSAccessConnectorSettings() {
         this(null);

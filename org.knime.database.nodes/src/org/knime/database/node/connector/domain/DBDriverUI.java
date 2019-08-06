@@ -78,12 +78,13 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     private String buildToolTip(final DBDriverWrapper driver) {
         final DBDriverDefinition definition = driver.getDriverDefinition();
         final StringBuilder sb = new StringBuilder("<html>") // Forced line break.
-            .append("<b>Class:</b>&nbsp;").append(definition.getDriverClass()) // Forced line break.
+            .append("<b>ID:</b>&nbsp;").append(escapeHtml3(definition.getId())) // Forced line break.
+            .append("<br><b>Class:</b>&nbsp;").append(definition.getDriverClass()) // Forced line break.
             .append("<br><b>Version:</b>&nbsp;").append(definition.getVersion()) // Forced line break.
             .append("<br><b>URL template:</b>&nbsp;").append(escapeHtml3(driver.getURLTemplate()));
         final String description = definition.getDescription();
         if (StringUtils.isNoneBlank(description)) {
-            sb.append("<br><i>").append(description).append("</i>");
+            sb.append("<br><i>").append(escapeHtml3(description)).append("</i>");
         }
         sb.append("</html>");
         return sb.toString();
@@ -118,7 +119,8 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     @Override
     public String toString() {
-        return m_driver.getDriverDefinition().getName();
+        final DBDriverDefinition definition = m_driver.getDriverDefinition();
+        return definition.getName() + " [ID: " + definition.getId() + ']';
     }
 
     @Override

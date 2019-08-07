@@ -268,17 +268,19 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             throw new InvalidSettingsException("The output data type mapping configuration is not valid.");
         }
 
+        if (m_sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
+            m_sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
+        }
+        final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
+        final Pair<SQLQuery, List<String>> parsingResult =
+                m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
+        m_dataColumns = parsingResult.getSecond();
+
+
         DataTableSpec outputTableSpec = null;
         if (session.getAttributeValues().get(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED)) {
-            final String inputQuery = dbPortSpec.getData().getQuery().getQuery();
             final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
             try {
-                if (m_sqlStatement.equals(DEFAULT_SQL_STATEMENT)) {
-                    m_sqlStatement = getDefaultSqlStatementWithAlias(session.getDialect());
-                }
-                final Pair<SQLQuery, List<String>> parsingResult =
-                    m_statementParser.parseSQLStatement(m_sqlStatement, tableSpec, inputQuery);
-                m_dataColumns = parsingResult.getSecond();
                 final SQLQuery query = parsingResult.getFirst();
                 final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
                 m_outputConfig =

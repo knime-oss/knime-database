@@ -46,6 +46,9 @@
 package org.knime.database.ui;
 
 import static java.util.Arrays.asList;
+import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.strip;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
@@ -53,9 +56,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.dialogs.ErrorDialog;
@@ -96,43 +99,65 @@ import org.knime.database.ui.generalhelper.DriverClassFinder;
  */
 public class DriverEditorDialog extends TrayDialog {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverEditorDialog.class);
-
     private static final Image DECORATOR_IMAGE_ERROR =
         FieldDecorationRegistry.getDefault().getFieldDecoration(FieldDecorationRegistry.DEC_ERROR).getImage();
 
     private static final Image DECORATOR_IMAGE_REQUIRED =
         FieldDecorationRegistry.getDefault().getFieldDecoration(FieldDecorationRegistry.DEC_REQUIRED).getImage();
 
-    private static final String[] EMPTY_STRING_ARRAY = new String[0];
+    private static final String DECORATOR_MESSAGE_BLANK = "Must not be empty or whitespace only.";
 
-    private static final int HSPAN_DRIVER_NAME_TEXT_FIELD = 3;
+    private static final Pattern DRIVER_ID_PATTERN = Pattern.compile("^\\w+$");
+
+    private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
     private static final int HSPAN_DRIVER_CLASS_COMBO = 4;
 
+    private static final int HSPAN_DRIVER_ID_TEXT_FIELD = 3;
+
+    private static final int HSPAN_DRIVER_NAME_TEXT_FIELD = 7;
+
     private static final int HSPAN_FIND_DRIVERS_BUTTON = 3;
 
-    private boolean m_contentChanged = false;
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverEditorDialog.class);
+
+    private static void showError(final ControlDecoration decoration, final String description, final Image image) {
+        requireNonNull(decoration, "decoration").setDescriptionText(description);
+        if (decoration.getImage() != image) {
+            decoration.setImage(image);
+        }
+        decoration.show();
+    }
 
     private Combo m_classCombo;
+
+    private ControlDecoration m_classDecorator;
 
     private Label m_classVersionLabel;
 
     private Map<String, String> m_classVersions = new HashMap<>();
 
-    private ControlDecoration m_classDecorator;
+    private boolean m_contentChanged = false;
 
     private Combo m_dbTypeCombo;
 
-    private UserDriverLocator m_driverLocator;
+    private Text m_driverDescText;
 
-    private Text m_driverNameText;
+    private ControlDecoration m_driverIdDecorator;
+
+    private Text m_driverIdText;
+
+    private UserDriverLocator m_driverLocator;
 
     private ControlDecoration m_driverNameDecorator;
 
-    private Text m_driverDescText;
+    private Text m_driverNameText;
 
     private Text m_driverURLText;
+
+    private final Set<String> m_extensionDriverIds;
+
+    private final Set<String> m_extensionDriverNames;
 
     private Button m_findClassButton;
 
@@ -144,7 +169,7 @@ public class DriverEditorDialog extends TrayDialog {
         }
     };
 
-    private DatabasePropertiesEditor m_jDbcPropertiesEditor;
+    private DatabasePropertiesEditor m_jdbcPropertiesEditor;
 
     // TODO: This is to be replaced with attributes, not to be a properties table.
     private DatabasePropertiesEditor m_knimePropertiesEditor;
@@ -155,20 +180,31 @@ public class DriverEditorDialog extends TrayDialog {
      * The IDs of the stored drivers (possibly {@linkplain Set#isEmpty() empty}) when a new one is edited, or
      * {@code null} if the edited driver has already been stored.
      */
-    private final Set<String> m_driverIds;
+    private final Set<String> m_userDriverIds;
+
+    private final Set<String> m_userDriverNames;
 
     /**
      * Constructs a {@link DriverEditorDialog} object.
      *
      * @param shell the parent shell.
      * @param driverLocator the user driver locator being created or edited.
-     * @param driverIds the IDs of the stored drivers when a new locator is created, or {@code null} if a the locator is
-     *            edited.
+     * @param extensionDriverIds the IDs of the extension drivers.
+     * @param extensionDriverNames the names of the extension drivers.
+     * @param userDriverIds the IDs of the stored user drivers when a locator is created, or {@code null} if a the
+     *            locator is edited.
+     * @param userDriverNames the names of the stored user drivers when a locator is created, and those except the
+     *            current locator's when it is edited.
      */
-    public DriverEditorDialog(final Shell shell, final UserDriverLocator driverLocator, final Set<String> driverIds) {
+    public DriverEditorDialog(final Shell shell, final UserDriverLocator driverLocator,
+        final Set<String> extensionDriverIds, final Set<String> extensionDriverNames, final Set<String> userDriverIds,
+        final Set<String> userDriverNames) {
         super(shell);
         m_driverLocator = driverLocator;
-        m_driverIds = driverIds;
+        m_extensionDriverIds = requireNonNull(extensionDriverIds, "extensionDriverIds");
+        m_extensionDriverNames = requireNonNull(extensionDriverNames, "extensionDriverNames");
+        m_userDriverIds = userDriverIds;
+        m_userDriverNames = requireNonNull(userDriverNames, "userDriverNames");
     }
 
     /**
@@ -229,7 +265,7 @@ public class DriverEditorDialog extends TrayDialog {
      */
     public boolean isContentChanged() {
         return m_contentChanged || m_knimePropertiesEditor != null && m_knimePropertiesEditor.isContentChanged()
-            || m_jDbcPropertiesEditor != null && m_jDbcPropertiesEditor.isContentChanged()
+            || m_jdbcPropertiesEditor != null && m_jdbcPropertiesEditor.isContentChanged()
             || m_librarySelectorComposite != null && m_librarySelectorComposite.isContentChanged();
     }
 
@@ -305,7 +341,7 @@ public class DriverEditorDialog extends TrayDialog {
         }
 
         final DBType dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
-        m_driverLocator = new UserDriverLocator(m_driverNameText.getText(), m_driverNameText.getText(),
+        m_driverLocator = new UserDriverLocator(strip(m_driverIdText.getText()), strip(m_driverNameText.getText()),
             asList(m_librarySelectorComposite.getDriverFiles()), driverClassName, dbType, m_driverDescText.getText(),
             m_driverURLText.getText(), m_classVersions.getOrDefault(driverClassName, ""), Origin.USER);
 
@@ -326,31 +362,47 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     boolean isDataValid() {
+        final String id = m_driverIdText.getText();
+        final boolean newDriver = m_userDriverIds != null;
+        boolean idValid = false;
+        if (isBlank(id)) {
+            showError(m_driverIdDecorator, DECORATOR_MESSAGE_BLANK, DECORATOR_IMAGE_REQUIRED);
+        } else if (m_extensionDriverIds.contains(id)) {
+            showError(m_driverIdDecorator,
+                "An extension driver with the same ID already exists. This driver cannot be used.",
+                DECORATOR_IMAGE_ERROR);
+        } else if (newDriver && m_userDriverIds.contains(id)) {
+            showError(m_driverIdDecorator, "A driver with the same ID already exists. Please edit that driver.",
+                DECORATOR_IMAGE_ERROR);
+        } else if (newDriver && !DRIVER_ID_PATTERN.matcher(id).matches()) {
+            showError(m_driverIdDecorator, "The driver ID may consist of only alphanumeric characters and underscores.",
+                DECORATOR_IMAGE_ERROR);
+        } else {
+            idValid = true;
+            m_driverIdDecorator.hide();
+        }
         final String name = m_driverNameText.getText();
         boolean nameValid = false;
-        if (StringUtils.isBlank(name)) {
-            m_driverNameDecorator.setDescriptionText("Must not be empty or whitespace only.");
-            if (m_driverNameDecorator.getImage() != DECORATOR_IMAGE_REQUIRED) {
-                m_driverNameDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
-            }
-            m_driverNameDecorator.show();
-        } else if (m_driverIds != null && m_driverIds.contains(name)) {
-            m_driverNameDecorator.setDescriptionText("A driver with the same ID (name) already exists.");
-            if (m_driverNameDecorator.getImage() != DECORATOR_IMAGE_ERROR) {
-                m_driverNameDecorator.setImage(DECORATOR_IMAGE_ERROR);
-            }
-            m_driverNameDecorator.show();
+        if (isBlank(name)) {
+            showError(m_driverNameDecorator, DECORATOR_MESSAGE_BLANK, DECORATOR_IMAGE_REQUIRED);
+        } else if (m_extensionDriverNames.contains(name)) {
+            showError(m_driverNameDecorator,
+                "An extension driver with the same name already exists. Please choose a different name.",
+                DECORATOR_IMAGE_ERROR);
+        } else if (m_userDriverNames.contains(name)) {
+            showError(m_driverNameDecorator,
+                "A driver with the same name already exists. Please choose a different name.", DECORATOR_IMAGE_ERROR);
         } else {
             nameValid = true;
             m_driverNameDecorator.hide();
         }
-        final boolean driverValid = !StringUtils.isBlank(m_classCombo.getText());
+        final boolean driverValid = !isBlank(m_classCombo.getText());
         if (driverValid) {
             m_classDecorator.hide();
         } else {
             m_classDecorator.show();
         }
-        return nameValid && driverValid;
+        return idValid && nameValid && driverValid;
     }
 
     private int confirmCancel() {
@@ -376,29 +428,27 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void createSettingsGroup(final Composite parent) {
-        // Name
-        final Label driverNameLabel = new Label(parent, SWT.NONE);
-        driverNameLabel.setText("Name:");
-
-        final GridData driverNameLabelGridData = new GridData();
-        driverNameLabelGridData.horizontalSpan = 1;
-        driverNameLabelGridData.horizontalAlignment = GridData.BEGINNING;
-        driverNameLabel.setLayoutData(driverNameLabelGridData);
-
-        m_driverNameText = new Text(parent, SWT.BORDER | SWT.NONE);
-        final boolean newDriver = m_driverIds != null;
-        m_driverNameText.setEditable(newDriver);
-        m_driverNameDecorator = new ControlDecoration(m_driverNameText, SWT.TOP | SWT.LEFT);
-        m_driverNameDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
-        final GridData driverNameTextGridData = new GridData();
-        driverNameTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
-        driverNameTextGridData.horizontalAlignment = GridData.FILL;
-        driverNameTextGridData.grabExcessHorizontalSpace = true;
-
-        m_driverNameText.setLayoutData(driverNameTextGridData);
-
+        // ID
+        // Label
+        final Label driverIdLabel = new Label(parent, SWT.NONE);
+        driverIdLabel.setText("ID:");
+        final GridData driverIdLabelGridData = new GridData();
+        driverIdLabelGridData.horizontalSpan = 1;
+        driverIdLabelGridData.horizontalAlignment = GridData.BEGINNING;
+        driverIdLabel.setLayoutData(driverIdLabelGridData);
+        // Field
+        m_driverIdText = new Text(parent, SWT.BORDER | SWT.NONE);
+        final boolean newDriver = m_userDriverIds != null;
+        m_driverIdText.setEditable(newDriver);
+        m_driverIdDecorator = new ControlDecoration(m_driverIdText, SWT.TOP | SWT.LEFT);
+        m_driverIdDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
+        final GridData driverIdTextGridData = new GridData();
+        driverIdTextGridData.horizontalSpan = HSPAN_DRIVER_ID_TEXT_FIELD;
+        driverIdTextGridData.horizontalAlignment = GridData.FILL;
+        driverIdTextGridData.grabExcessHorizontalSpace = true;
+        m_driverIdText.setLayoutData(driverIdTextGridData);
         if (newDriver) {
-            m_driverNameText.addModifyListener(m_generalModifyListener);
+            m_driverIdText.addModifyListener(m_generalModifyListener);
         }
 
         // Database type
@@ -412,8 +462,26 @@ public class DriverEditorDialog extends TrayDialog {
         final GridData dBTypeComboGridData = new GridData();
         dBTypeComboGridData.horizontalSpan = 2;
         m_dbTypeCombo.setLayoutData(dBTypeComboGridData);
-
         m_dbTypeCombo.addModifyListener(m_generalModifyListener);
+
+        // Name
+        // Label
+        final Label driverNameLabel = new Label(parent, SWT.NONE);
+        driverNameLabel.setText("Name:");
+        final GridData driverNameLabelGridData = new GridData();
+        driverNameLabelGridData.horizontalSpan = 1;
+        driverNameLabelGridData.horizontalAlignment = GridData.BEGINNING;
+        driverNameLabel.setLayoutData(driverNameLabelGridData);
+        // Field
+        m_driverNameText = new Text(parent, SWT.BORDER | SWT.NONE);
+        m_driverNameDecorator = new ControlDecoration(m_driverNameText, SWT.TOP | SWT.LEFT);
+        m_driverNameDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
+        final GridData driverNameTextGridData = new GridData();
+        driverNameTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
+        driverNameTextGridData.horizontalAlignment = GridData.FILL;
+        driverNameTextGridData.grabExcessHorizontalSpace = true;
+        m_driverNameText.setLayoutData(driverNameTextGridData);
+        m_driverNameText.addModifyListener(m_generalModifyListener);
 
         // Description
         final Label driverDescLabel = new Label(parent, SWT.NONE);
@@ -427,7 +495,7 @@ public class DriverEditorDialog extends TrayDialog {
         m_driverDescText = new Text(parent, SWT.BORDER | SWT.NONE);
 
         final GridData driverDescTextGridData = new GridData();
-        driverDescTextGridData.horizontalSpan = 7;
+        driverDescTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
         driverDescTextGridData.horizontalAlignment = GridData.FILL;
         driverDescTextGridData.grabExcessHorizontalSpace = true;
 
@@ -446,7 +514,7 @@ public class DriverEditorDialog extends TrayDialog {
         m_driverURLText = new Text(parent, SWT.BORDER | SWT.NONE);
 
         final GridData driverURLTextGridData = new GridData();
-        driverURLTextGridData.horizontalSpan = 7;
+        driverURLTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
         driverURLTextGridData.horizontalAlignment = GridData.FILL;
         driverURLTextGridData.grabExcessHorizontalSpace = true;
         m_driverURLText.setLayoutData(driverURLTextGridData);
@@ -469,7 +537,12 @@ public class DriverEditorDialog extends TrayDialog {
     private void fillControlsFromDataMember() {
         final String driverId = m_driverLocator.getDriverId();
         if (driverId != null) {
-            m_driverNameText.setText(driverId);
+            m_driverIdText.setText(driverId);
+        }
+
+        final String driverName = m_driverLocator.getDriverName();
+        if (driverId != null) {
+            m_driverNameText.setText(driverName);
         }
 
         // Database type

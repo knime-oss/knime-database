@@ -102,7 +102,7 @@ final class DBLoaderNodeRegistry {
         final Map<DBType, DBLoaderNode<?, ?>> implementations = m_implementations;
         for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
             if (implementations.putIfAbsent(dbType, implementation) != null) {
-                LOGGER.warnWithFormat(
+                LOGGER.errorWithFormat(
                     "Duplicate database loader implementation for %s."
                         + " The implementation %s is not registered. Extension: %s",
                     dbType, implementation.getClass(), extensionNamespace);

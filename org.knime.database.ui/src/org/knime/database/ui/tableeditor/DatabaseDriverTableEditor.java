@@ -45,6 +45,7 @@
 
 package org.knime.database.ui.tableeditor;
 
+import static java.util.Arrays.stream;
 import static java.util.Collections.emptySet;
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_DATABASE_TYPE;
@@ -55,12 +56,12 @@ import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_URL_TEMP
 import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_KEY_VERSION;
 import static org.knime.database.driver.DBDriverRegistry.PREFERENCE_NODE_PATHS;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.eclipse.core.runtime.preferences.DefaultScope;
@@ -154,15 +155,22 @@ public class DatabaseDriverTableEditor extends TableEditor {
     private static class TableItemData {
         private final String m_id;
 
+        private final String m_name;
+
         private final Origin m_origin;
 
-        TableItemData(final String id, final Origin origin) {
+        TableItemData(final String id, final String name, final Origin origin) {
             m_id = requireNonNull(id, "id");
+            m_name = requireNonNull(name, "name");
             m_origin = requireNonNull(origin, "origin");
         }
 
         public String getId() {
             return m_id;
+        }
+
+        public String getName() {
+            return m_name;
         }
 
         public Origin getOrigin() {
@@ -192,18 +200,19 @@ public class DatabaseDriverTableEditor extends TableEditor {
                         DBDriverRegistry.loadDriverLocatorFromPreferences(driversNode.node(driverId), origin);
                 }
                 if (driverLocator != null) {
-                    final DriverEditorDialog driverEditorDialog =
-                        new DriverEditorDialog(Display.getDefault().getActiveShell(), driverLocator, null);
+                    final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
+                    final DriverEditorDialog driverEditorDialog = new DriverEditorDialog(
+                        Display.getDefault().getActiveShell(), driverLocator, driverRegistry.getExtensionDriverIds(),
+                        driverRegistry.getExtensionDriverNames(), null, getDriverNamesExcept(data));
                     if (driverEditorDialog.open() == Window.OK) {
                         driverLocator = driverEditorDialog.getDriverLocator();
                         m_driverLocators.put(driverId, driverLocator);
                         // If a default driver has been edited and an overwriting driver had been removed,
                         // no longer remove, just modify it.
                         m_removedDriverIds.remove(driverId);
-                        if (origin != Origin.USER) {
-                            tableItem.setData(new TableItemData(driverId, Origin.USER));
-                        }
-                        tableItem.setText(Column.NAME.ordinal(), driverLocator.getDriverName());
+                        final String driverName = driverLocator.getDriverName();
+                        tableItem.setData(new TableItemData(driverId, driverName, Origin.USER));
+                        tableItem.setText(Column.NAME.ordinal(), driverName + " [ID: " + driverId + ']');
                         tableItem.setText(Column.DBTYPE.ordinal(), driverLocator.getDBType().getId());
                         tableItem.setText(Column.VERSION.ordinal(), driverLocator.getVersion());
                         selectionChanged();
@@ -230,16 +239,22 @@ public class DatabaseDriverTableEditor extends TableEditor {
         }
         // It would be an overkill creating the full locator objects here.
         final String id = requireNonNull(driverNode, "driverNode").name();
+        final String name = driverNode.get(PREFERENCE_KEY_NAME, id);
         requireNonNull(origin, "origin");
         final TableItem tableItem = new TableItem(requireNonNull(table, "table"), SWT.NONE, index);
-        tableItem.setData(new TableItemData(id, origin));
-        String driverName = driverNode.get(PREFERENCE_KEY_NAME, id);
+        tableItem.setData(new TableItemData(id, name, origin));
+        final StringBuilder driverName = new StringBuilder(name).append(" [ID: ").append(id);
         if (origin == Origin.USER_DEFAULT) {
-            driverName = "[Profile] " + driverName;
+            driverName.append(", origin: profile");
         }
-        tableItem.setText(new String[]{driverName, driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""),
+        driverName.append(']');
+        tableItem.setText(new String[]{driverName.toString(), driverNode.get(PREFERENCE_KEY_DATABASE_TYPE, ""),
             driverNode.get(PREFERENCE_KEY_VERSION, "")});
         return tableItem;
+    }
+
+    private static String getDriverNodeQualifierPrefix() {
+        return DBDriverRegistry.getDriversNodeQualifier() + '/';
     }
 
     private Button m_editButton;
@@ -328,7 +343,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
     }
 
     private static void createHeader(final Table tableControl) {
-        Arrays.stream(Column.values()).forEach(col -> {
+        stream(Column.values()).forEach(col -> {
             final TableColumn tc = new TableColumn(tableControl, SWT.LEFT);
             tc.setText(col.getTitle());
             tc.setWidth(col.getWidth());
@@ -349,9 +364,12 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     protected void add() {
-        final DriverEditorDialog driverEditorDialog =
-            new DriverEditorDialog(Display.getDefault().getActiveShell(), new UserDriverLocator("", "", emptySet(), "",
-                DBType.DEFAULT, "", "<protocol>://<host>:<port>/<database_name>", "", Origin.USER), m_driverIds);
+        final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
+        final DriverEditorDialog driverEditorDialog = new DriverEditorDialog(Display.getDefault().getActiveShell(),
+            new UserDriverLocator("", "", emptySet(), "", DBType.DEFAULT, "", "<protocol>://<host>:<port>/<database>",
+                "", Origin.USER),
+            driverRegistry.getExtensionDriverIds(), driverRegistry.getExtensionDriverNames(), m_driverIds,
+            getDriverNamesExcept(null));
         if (driverEditorDialog.open() == Window.OK) {
             final UserDriverLocator driverLocator = driverEditorDialog.getDriverLocator();
             final String driverId = driverLocator.getDriverId();
@@ -360,7 +378,8 @@ public class DatabaseDriverTableEditor extends TableEditor {
             m_removedDriverIds.remove(driverId);
             final Table table = getTable();
             final TableItem tableItem = new TableItem(table, SWT.NONE);
-            tableItem.setData(new TableItemData(driverLocator.getDriverId(), Origin.USER));
+            tableItem
+                .setData(new TableItemData(driverLocator.getDriverId(), driverLocator.getDriverName(), Origin.USER));
             tableItem.setText(new String[]{driverLocator.getDriverName(), driverLocator.getDBType().getId(),
                 driverLocator.getVersion()});
         }
@@ -427,8 +446,13 @@ public class DatabaseDriverTableEditor extends TableEditor {
         if (!driverLocators.isEmpty()) {
             final String driverNodeQualifierPrefix = getDriverNodeQualifierPrefix();
             for (final UserDriverLocator driverLocator : driverLocators.values()) {
-                final String driverNodeQualifier = driverNodeQualifierPrefix.concat(driverLocator.getDriverId());
+                final String driverId = driverLocator.getDriverId();
+                final String driverNodeQualifier = driverNodeQualifierPrefix.concat(driverId);
                 final IEclipsePreferences driverNode = InstanceScope.INSTANCE.getNode(driverNodeQualifier);
+                final String driverName = driverLocator.getDriverName();
+                if (!Objects.equals(driverId, driverName)) {
+                    driverNode.put(PREFERENCE_KEY_NAME, driverName);
+                }
                 driverNode.put(PREFERENCE_KEY_DATABASE_TYPE, driverLocator.getDBType().getId());
                 driverNode.put(PREFERENCE_KEY_DESCRIPTION, driverLocator.getDriverDescription());
                 driverNode.put(PREFERENCE_KEY_URL_TEMPLATE, driverLocator.getURLTemplate());
@@ -502,8 +526,20 @@ public class DatabaseDriverTableEditor extends TableEditor {
         getRemoveButton().setEnabled(removable);
     }
 
-    private static String getDriverNodeQualifierPrefix() {
-        return DBDriverRegistry.getDriversNodeQualifier() + '/';
+    Set<String> getDriverNamesExcept(final TableItemData selected) {
+        final TableItem[] items = getTable().getItems();
+        final int itemCount = items.length;
+        if (itemCount == 0) {
+            return emptySet();
+        }
+        final Set<String> result = new HashSet<>(itemCount);
+        for (final TableItem item : items) {
+            final TableItemData data = (TableItemData)item.getData();
+            if (selected != data) {
+                result.add(data.getName());
+            }
+        }
+        return result;
     }
 
     private void loadDefaultDrivers(final Table table) throws BackingStoreException {

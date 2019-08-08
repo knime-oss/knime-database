@@ -1,31 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode icon="../db_binner.png" type="Manipulator">
+<knimeNode icon="../db_binner.png" type="Manipulator"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Apply-Binner</name>
 
     <shortDescription>
-        This node allows to group numeric data in intervals - called bins.
+        Group numeric data into intervals - called bins.
     </shortDescription>
 
     <fullDescription>
         <intro>
             <p>
-                This node allows to group numeric data in intervals - called bins.
+                This node allows to group numeric data into intervals - called bins.
                 The bins are defined in the PMML Model.
             </p>
             <p>
                 This node is typically used when test data shall be binned the same way
-                the training data has been binned (using the "Database
-                Auto-Binner or Database Numeric-Binner" node).
+                the training data has been binned (using the "DB Auto-Binner or DB Numeric-Binner" node).
             </p>
         </intro>
 
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="PMML Model">The PMML Model fragment containing
-            information how to bin</inPort>
-        <inPort index="1" name="DB Data">Database data to be categorized</inPort>
-        <outPort index="0" name="Binned Data">Data with bins defined</outPort>
+        <inPort index="0" name="PMML Model">The PMML Model containing information how to bin.</inPort>
+        <inPort index="1" name="DB Data">DB Data to be categorized.</inPort>
+        <outPort index="0" name="Binned DB Data">DB Data with bins defined.</outPort>
     </ports>
 </knimeNode>

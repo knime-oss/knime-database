@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<knimeNode type="Sink" xmlns="http://knime.org/node/v2.10"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd"
-    icon="./db_loader.png">
+<knimeNode type="Sink" icon="./db_loader.png"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Loader</name>
-    <shortDescription>Loads data from a KNIME table into a database table.</shortDescription>
+    <shortDescription>Loads data from a KNIME data table into a database table.</shortDescription>
     <fullDescription>
         <intro>
             <p>
@@ -23,17 +22,18 @@
             <p>
             Depending on the database an intermediate file format is often used for efficiency which might be required 
             to upload the file to a server. If a file needs to be uploaded, any of the protocols supported by the 
-            file handling nodes can be used, e.g. SSH/SCP or FTP. After the loading of the data into a table, the 
-            uploaded file gets deleted if it is no longer needed by the database.
+            file handling nodes can be used, e.g. for Apache Hive HDFS or webHDFS. After the loading of the data 
+            into a table, the uploaded file gets deleted if it is no longer needed by the database.
             </p>
             <p>
-            If there is no need to upload or store the file for any reason, a file connection prevents execution.
+            If there is no need to upload or store the file for any reason, a remote file input connection prevents 
+            execution.
             </p>
             <p>
             Some databases such as MySQL and PostgreSQL support file based and memory based uploading which require
-            different rights in the database. So if you do not have the rights to execute the file based loading
-            of the data try the memory based method instead. If supported the different modes can be changed in the 
-            Loader mode section of the <i>"Options"</i> tab.  
+            different rights in the database. If this is the case and if you do not have the rights to execute the 
+            file based loading of the data try the memory based method instead. If supported the different modes can be 
+            changed in the Loader mode section of the <i>"Options"</i> tab which is otherwise hidden.
             </p>
             <p>
             Depending on the connected database the dialog settings may change. For example, MySQL and PostgreSQL use 
@@ -44,16 +44,13 @@
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Data to insert into the database">
-            A table or row stream containing the data to be loaded into the database.
+        <inPort index="0" name="Data to load into the database">
+            A KNIME data table containing the data rows to load into the database.
         </inPort>
-        <inPort index="1" name="DB Connection">A connection to the database.
-        </inPort>
+        <inPort index="1" name="DB Connection">DB Connection to the database.</inPort>
         <inPort index="2" name="Connection information port">
             An optional file connection for uploading or storing the intermediate file.
         </inPort>
-        <outPort index="0" name="DB Data">
-            A database connection with the query to select the loaded data from the database table.
-        </outPort>
+        <outPort index="0" name="DB Data">DB Data referencing the selected database table.</outPort>
     </ports>
 </knimeNode>

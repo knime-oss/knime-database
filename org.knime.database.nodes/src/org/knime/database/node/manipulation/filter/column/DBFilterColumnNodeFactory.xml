@@ -5,73 +5,60 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Column Filter</name>
     
     <shortDescription>
-        The DB Column Filter allows columns to be excluded from the input
-        database table.
+        The DB Column Filter allows columns to be excluded from the input DB Data object.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            This node allows columns to be filtered from the input database 
-            table so that the SQL result will only contain the 
-            remaining columns. Within 
-            the dialog, columns can be moved between the Include and Exclude 
-            lists.
+            This node allows columns to be filtered from the input DB Data object so that the SQL result will only 
+            contain the remaining columns. Within the dialog, columns can be moved between the Include and Exclude lists.
         </intro>
         
         <tab name="Manual Selection">
             <option name="Include">
-                This list contains the names of those columns in the input table
-                to be included in the output table.
+                This list contains the names of those columns in the input table to be included in the output table.
             </option>
 
             <option name="Exclude">
-                This list contains the names of those columns in the input table
-                to be excluded from the output table.
+                This list contains the names of those columns in the input table to be excluded from the output table.
             </option>
 
             <option name="Filter">
-                Use one of these fields to filter either the Include or Exclude
-                list for certain column names or name substrings.
+                Use one of these fields to filter either the Include or Exclude list for certain column names or name 
+                substrings.
             </option>
             
             <option name="Buttons">
-                Use these buttons to move columns between the Include and Exclude 
-                list. Single-arrow buttons will move all selected columns.
-                Double-arrow buttons will move all columns (filtering is taken into
-                account).
+                Use these buttons to move columns between the Include and Exclude list. Single-arrow buttons will move 
+                all selected columns. Double-arrow buttons will move all columns (filtering is taken into account).
             </option>
             
             <option name="Enforce Exclusion">
-                Select this option to enforce the current exclusion list to stay
-                the same even if the input table specification changes. If some
-                of the excluded columns are not available anymore, a warning
-                is displayed. (New columns will automatically be added to the
-                inclusion list.)
+                Select this option to enforce the current exclusion list to stay the same even if the input table 
+                specification changes. If some of the excluded columns are not available anymore, a warning
+                is displayed. (New columns will automatically be added to the inclusion list.)
             </option>
 
             <option name="Enforce Inclusion">
-                Select this option to enforce the current inclusion list to stay
-                the same even if the input table specification changes. If some
-                of the included columns are not available anymore, a warning
-                is displayed. (New columns will automatically be added to the
-                exclusion list.)
+                Select this option to enforce the current inclusion list to stay the same even if the input table 
+                specification changes. If some of the included columns are not available anymore, a warning
+                is displayed. (New columns will automatically be added to the exclusion list.)
             </option>
 
         </tab>
 
         <tab name="Wildcard/Regex Selection">
             <option name="">
-                Type a search pattern which matches columns to move into the
-                Include list. You can use either Wildcards ('?' matching any
-                character, '*' matching a sequence of any characters) or Regex.
+                Type a search pattern which matches columns to move into the Include list. You can use either 
+                Wildcards ('?' matching any character, '*' matching a sequence of any characters) or Regex.
                 You can specify whether your pattern should be case sensitive.
             </option>
         </tab>
 
         <tab name="Type Selection">
             <option name="">
-                Select the column types that you want to include. Column types
-                that are currently not present are depicted in italic.
+                Select the column types that you want to include. Column types that are currently not present are 
+                depicted in italic.
             </option>
         </tab>
 
@@ -89,11 +76,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     </fullDescription>
     
     <ports>
-        <inPort index="0" name="DB Connection">
-            Table in database with columns to include/exclude.
-        </inPort>
-        <outPort index="0" name="DB Connection">
-            Generated query using original query with filtered set of columns.
-        </outPort>
+        <inPort index="0" name="DB Data">DB Data with columns to include/exclude.</inPort>
+        <outPort index="0" name="Filtered DB Data">Input DB Data with filtered columns.</outPort>
     </ports>    
 </knimeNode>

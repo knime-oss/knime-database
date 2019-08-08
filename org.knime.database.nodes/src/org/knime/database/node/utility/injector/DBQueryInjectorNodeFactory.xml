@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode icon="./sqlinject.png" type="Source">
+<knimeNode icon="./sqlinject.png" type="Source"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Query Injector</name>
     
     <shortDescription>
-        Creates a DB Data port from a database connection and a SQL query.
+        Creates a DB Data port from the input DB Connection and a string variable with the SQL query to use.
     </shortDescription>
     
     <fullDescription>
         <intro>
-            This node injects an SQL query into a DB Data port. If the port already has a query, it
-            will be replaced. 
+            This node injects an SQL query into a DB Connection port. The result is a DB Data port with the input 
+            DB Connection and the SQL query from the selected string flow variable. 
         </intro>
         
         
@@ -18,8 +19,8 @@
     </fullDescription>
     
     <ports>
-        <inPort index="0" name="DB Connection">DB Connection</inPort>
-        <inPort index="1" name="SQL query">The SQL query</inPort>
-        <outPort index="0" name="DB Data">DB Data with with the query from the variable</outPort>
+        <inPort index="0" name="DB Connection">DB Connection to the database.</inPort>
+        <inPort index="1" name="SQL query">Flow variable port with the SQL query.</inPort>
+        <outPort index="0" name="DB Data">DB Data with the query from the flow variable.</outPort>
     </ports>    
 </knimeNode>

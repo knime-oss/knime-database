@@ -1,26 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="type-mapper.png" type="Manipulator"
-    xmlns="http://knime.org/node/v2.8"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Type Mapper</name>
 
-    <shortDescription>Enables you to change the database to KNIME type
-        mapping for subsequent nodes.
+    <shortDescription>
+        Enables you to change the database to KNIME type mapping for subsequent nodes.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            Change the database to KNIME type mapping configuration
-            for subsequent
-            nodes by selecting a KNIME type to the given
-            SQL Type.
-            The dialog allows
-            you
-            to add new or
-            change
-            existing
-            type mapping rules.
+            Change the database to KNIME type mapping configuration for subsequent nodes based column name and 
+            database type or only database type. The dialog allows you to add new or change existing type mapping rules.
+            It does not allow you to delete existing mapping rules. All rules from the input DB Data port 
+            that are not changed in the node dialog and forwarded unaltered to subsequent nodes e.g. if one of thes
+            mappings changes in a predecessor node these changes are propagated to all subsequent nodes of the
+            DB Type Mapper node.
         </intro>
         <option name="Mapping by Name">
             Columns that match the given name (or regular expression) and database type will be mapped
@@ -32,12 +27,11 @@
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="DB Data">Data object with the input
-            database to KNIME type mapping configuration.
+        <inPort index="0" name="DB Data">
+            DB Data with the input database to KNIME type mapping configuration.
         </inPort>
         <outPort index="0" name="DB Data">
-            Data object with the changed
-            database to KNIME type mapping configuration.
+            Data object with the changed database to KNIME type mapping configuration.
         </outPort>
     </ports>
 </knimeNode>

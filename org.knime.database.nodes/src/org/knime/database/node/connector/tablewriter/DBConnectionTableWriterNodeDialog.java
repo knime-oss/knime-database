@@ -109,7 +109,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         m_tableSelectPanel.setBorder(ELEMENTS_BORDER);
 
         final JPanel innerPanel = m_tableExistOptionsGroup.getComponentPanel();
-        final TitledBorder titledBorder = new TitledBorder("If table exist...");
+        final TitledBorder titledBorder = new TitledBorder("If table exists...");
         titledBorder.setTitleJustification(TitledBorder.LEFT);
         titledBorder.setTitlePosition(TitledBorder.TOP);
 

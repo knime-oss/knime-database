@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="./db_reader.png" type="Source"
-    xmlns="http://knime.org/node/v2.8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v2.10 http://knime.org/node/v2.10.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Reader</name>
     <shortDescription>
-        Executes the input query and retrieves the result into a KNIME data table.
+        Executes the input query in the database and retrieves the result into a KNIME data table.
     </shortDescription>
 
     <fullDescription>
         <intro>
-            Executes the input query and retrieves the result into a KNIME data table.
+            Executes the input query in the database and retrieves the result into a KNIME data table.
+            <br/> 
+            If the node consumes a lot of memory you might want to decrease the "Fetch size" in the "Advanced" tab 
+            of the corresponding connector node. The fetch size specifies how many rows are fetched from the 
+            database server into KNIME per network round trip. The higher the number the more memory is consumed. 
+            However the smaller the number the more network round trips are necessary to fetch large results.
+            Also not all JDBC driver support this option and thus might ignore it. 
         </intro>
-        <option name="Mapping by type">
-                Select a KNIME data type for the given SQL types.
-            </option>
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Database Data Connection">Database data connection</inPort>
-        <outPort index="0" name="KNIME table">KNIME data table</outPort>
+        <inPort index="0" name="DB Data">DB Data connection with the query to execute.</inPort>
+        <outPort index="0" name="KNIME data table">KNIME data table with the result form the database query.</outPort>
     </ports>
 </knimeNode>
 

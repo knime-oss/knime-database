@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE knimeNode PUBLIC "-//UNIKN//DTD KNIME Node 2.0//EN" "http://www.knime.org/Node.dtd">
-<knimeNode type="Source" icon="./db_query_reader.png">
+<knimeNode type="Source" icon="./db_query_reader.png"
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Query Reader</name>
 
     <shortDescription>
@@ -14,11 +15,20 @@
 
         <tab name="Settings">
             <option name="SQL Statement">
-                Enter new database statement (Query).
-                This node supports complex queries, but may not
-                be used for anything but queries, and <b>does not support
-                multiple statements</b> which, for some vendors, 
-                will cause an error.  
+                SQL editor to enter the SQL statement that returns the result data.
+                This node supports complex queries, but may not be used for anything but queries. 
+                It can be also used to execute none "SELECT" statements that return any data such as a 
+                "DESCRIBE" statement etc.
+                <br/>
+                To open code completion press <i>&lt;CTRL&gt; + &lt;SPACE&gt;</i>. Table and columns names are only 
+                suggested if the metadata is available e.g. shown in the Database Metadata Browser.
+                To perform undo press <i>&lt;CTRL&gt; + Z</i> and for re-do <i>&lt;CTRL&gt; + Y</i>.  
+                <br/> 
+                If the node consumes a lot of memory you might want to decrease the "Fetch size" in the "Advanced" tab 
+                of the corresponding connector node. The fetch size specifies how many rows are fetched from the 
+                database server into KNIME per network round trip. The higher the number the more memory is consumed. 
+                However the smaller the number the more network round trips are necessary to fetch large results.
+                Also not all JDBC driver support this option and thus might ignore it.
             </option>
 
             <option name="Database Metadata Browser">
@@ -33,28 +43,27 @@
             </option>
     
             <option name="Flow Variable List">
-                The list contains the flow variables that
-                are currently available at the
-                node input. Double clicking
-                any of the entries will insert
-                the respective
-                identifier at
-                the current cursor position (replacing the selection, if
-                any).
+                The list contains the flow variables that are currently available at the node input. Double clicking
+                any of the entries will insert the respective identifier at the current cursor position (replacing the 
+                selection, if any).
             </option>
         </tab>
-        <tab name="Type Mapping">
-            <option name="Mapping by type">
-                Select a KNIME data type for the given SQL types.
+        <tab name="Input Type Mapping">
+            <description>
+                This tab allows you to define rules to map from database types to KNIME types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and database type will be mapped
+                to the specified KNIME type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given database type will be mapped to the specified KNIME type.
             </option>
         </tab>
     </fullDescription>
 
     <ports>
-        <inPort index="0" name="Database Connection">Connection to database (Database
-            Connectors)</inPort>
-        <outPort index="0" name="KNIME table">KNIME data table created by the
-            SQL query
-        </outPort>
+        <inPort index="0" name="DB Connection">DB Connection to the database.</inPort>
+        <outPort index="0" name="KNIME data table">KNIME data table with the result from the database query.</outPort>
     </ports>
 </knimeNode>

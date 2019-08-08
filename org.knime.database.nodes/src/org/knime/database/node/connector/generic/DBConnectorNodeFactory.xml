@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="db_jdbc_connector.png" type="Source"
-    xmlns="http://knime.org/node/v3.1"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://knime.org/node/v3.1 http://knime.org/node/v3.1.xsd">
+xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
     <name>DB Connector</name>
     <shortDescription>
         Create a database connection to any JDBC database.
@@ -11,11 +10,11 @@
     <fullDescription>
         <intro>
             This node creates a connection to an arbitrary JDBC database.
-            You need to select an appropriate driver and provide 
-            the JDBC URL of the database (which is database specific).
-            New database drivers are registered via the KNIME preferences page.
-            Login credentials can either be provided directly in the configuration
-            or via credentials set on the workflow.
+            You need to select an appropriate driver and provide the JDBC URL of the database (which is 
+            database specific). New database drivers are registered via the KNIME preferences page.
+            Login credentials can either be provided directly in the configuration or via credential variables. 
+            For more details see the 
+            <a href="https://docs.knime.com/latest/db_extension_guide/index.html#connector_generic">database documentation</a>.
         </intro>
         <tab name="Connection settings">
             <option name="Database Type">
@@ -63,7 +62,7 @@
         </tab>
         <tab name="JDBC Parameters">
              <description>
-                This tab allows you define JDBC driver connection parameter. The value of a parameter can be a 
+                This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
              </description>
              <option name=""></option>
@@ -71,7 +70,8 @@
         <tab name="Advanced">
             <description>
                 This tab allows you to define KNIME framework properties such as connection handling,
-                advanced SQL dialect settings or logging options.
+                advanced SQL dialect settings or logging options. The available properties depend on the selected
+                database type and driver.
             </description>
             <option name=""></option>
         </tab>
@@ -102,6 +102,6 @@
     </fullDescription>
 
     <ports>
-        <outPort index="0" name="Database Connection">Database Connection</outPort>
+        <outPort index="0" name="DB Connection">DB Connection to the database.</outPort>
     </ports>
 </knimeNode>

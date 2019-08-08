@@ -12,7 +12,7 @@
                enablesFor="+"
                icon="icons/new_knime16.png"
                id="org.knime.workbench.explorer.view.action.migrate-workflow"
-               label="Migrate workflow...">
+               label="Migrate legacy DB workflow...">
          </action>
       </objectContribution>
    </extension>

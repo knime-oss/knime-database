@@ -53,6 +53,7 @@ import static java.util.Collections.unmodifiableMap;
 import static java.util.Collections.unmodifiableSet;
 import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.eclipse.core.runtime.FileLocator.find;
 import static org.eclipse.core.runtime.FileLocator.toFileURL;
 
@@ -488,21 +489,29 @@ public final class DBDriverRegistry {
         final Map<String, DBDriverWrapper> extensionDrivers = new HashMap<>(INITIAL_EXTENSION_DRIVER_MAP_CAPACITY);
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBDriverLocator.class,
             (locator, configuration) -> {
+                final String driverId = locator.getDriverId();
+                final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
+                if (isBlank(driverId)) {
+                    LOGGER.errorWithFormat("Extension driver with blank ID (%s) cannot be registered. Extension: %s",
+                        driverId, extensionNamespace);
+                    return;
+                }
                 try {
-                    LOGGER.debug("Register new database driver for extension "
-                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": " + "("
-                        + locator.getDriverId() + ") \"" + locator.getDriverName() + "\"");
+                    LOGGER.debug("Registering database driver for extension " + extensionNamespace + ": " + "("
+                        + driverId + ") \"" + locator.getDriverName() + "\"");
                     final DBDriverWrapper wrapper = createDriverWrapper(locator, configuration);
-                    final DBDriverWrapper old = extensionDrivers.put(wrapper.getDriverDefinition().getId(), wrapper);
-                    if (old != null) {
-                        LOGGER.info("Extension database driver replaced: " + old.toString());
+                    assert driverId.equals(wrapper.getDriverDefinition().getId());
+                    if (extensionDrivers.putIfAbsent(driverId, wrapper) != null) {
+                        LOGGER.errorWithFormat(
+                            "Duplicate extension database driver with the ID %s."
+                                + " The driver %s is not registered. Extension: %s",
+                            driverId, wrapper, extensionNamespace);
                     }
-                    LOGGER.debug("Successfull registered database driver for extension "
-                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + ": " + wrapper.toString());
+                    LOGGER.debug("Successfull registered database driver for extension " + extensionNamespace + ": "
+                        + wrapper.toString());
                 } catch (final Throwable throwable) {
-                    LOGGER.error("Failed to load database driver (" + locator.getDriverId() + ") \""
-                        + locator.getDriverName() + "\" from extension "
-                        + configuration.getDeclaringExtension().getNamespaceIdentifier() + '.', throwable);
+                    LOGGER.error("Failed to load database driver (" + driverId + ") \"" + locator.getDriverName()
+                        + "\" from extension " + extensionNamespace + '.', throwable);
                 }
             });
         return extensionDrivers.isEmpty() ? emptyMap() : unmodifiableMap(extensionDrivers);
@@ -551,9 +560,9 @@ public final class DBDriverRegistry {
      * @return the registered {@link DBDriverWrapper} instance or {@linkplain Optional#isPresent() none} if not found.
      */
     public Optional<DBDriverWrapper> getDriver(final String id) {
-        DBDriverWrapper driverWrapper = m_userDrivers.get(id);
+        DBDriverWrapper driverWrapper = m_extensionDrivers.get(id);
         if (driverWrapper == null) {
-            driverWrapper = m_extensionDrivers.get(id);
+            driverWrapper = m_userDrivers.get(id);
         }
         return Optional.ofNullable(driverWrapper);
     }
@@ -566,6 +575,32 @@ public final class DBDriverRegistry {
      */
     public List<DBDriverWrapper> getDrivers(final DBType type) {
         return unmodifiableList(getSortedUniqueDrivers(type));
+    }
+
+    /**
+     * Gets the IDs of the registered extension drivers.
+     *
+     * @return the set of registered extension driver identifiers.
+     */
+    public Set<String> getExtensionDriverIds() {
+        return m_extensionDrivers.keySet();
+    }
+
+    /**
+     * Gets the names of the registered extension drivers.
+     *
+     * @return the set of registered extension driver names.
+     */
+    public Set<String> getExtensionDriverNames() {
+        final Map<String, DBDriverWrapper> extensionDrivers = m_extensionDrivers;
+        if (extensionDrivers.isEmpty()) {
+            return emptySet();
+        }
+        final Set<String> names = new HashSet<>(extensionDrivers.size());
+        for (final DBDriverWrapper driver : extensionDrivers.values()) {
+            names.add(driver.getDriverDefinition().getName());
+        }
+        return names.isEmpty() ? emptySet() : unmodifiableSet(names);
     }
 
     /**
@@ -631,19 +666,33 @@ public final class DBDriverRegistry {
     public void registerUserDrivers(final Collection<DBDriverLocator> locators) {
         requireNonNull(locators, "locators");
         final Map<String, DBDriverWrapper> userDrivers = new HashMap<>(locators.size());
+        final Set<String> extensionDriverIds = m_extensionDrivers.keySet();
         for (final DBDriverLocator locator : locators) {
+            final String driverId = locator.getDriverId();
+            if (isBlank(driverId)) {
+                LOGGER.errorWithFormat("User driver with blank ID (%s) cannot be registered.", driverId);
+                continue;
+            }
+            if (extensionDriverIds.contains(driverId)) {
+                LOGGER.errorWithFormat("The user database driver with the ID %s is not registered because an extension"
+                    + " driver with the same ID has already been registered.", driverId);
+                continue;
+            }
             try {
-                LOGGER.debug("Register user database driver (" + locator.getDriverId() + ") \""
-                    + locator.getDriverName() + "\"");
+                LOGGER.debug("Registering user database driver (" + driverId + ") \"" + locator.getDriverName() + "\"");
                 final DBDriverWrapper wrapper = createDriverWrapper(locator, null);
-                final DBDriverWrapper old = userDrivers.put(wrapper.getDriverDefinition().getId(), wrapper);
+                assert driverId.equals(wrapper.getDriverDefinition().getId());
+                final DBDriverWrapper old = userDrivers.putIfAbsent(driverId, wrapper);
                 if (old != null) {
-                    LOGGER.info("User database driver replaced: " + old.toString());
+                    LOGGER.errorWithFormat(
+                        "Duplicate user database driver with the ID %s."
+                            + " The driver %s is not registered. The already registered driver: %s",
+                        driverId, wrapper, old);
+                } else {
+                    LOGGER.debug("Successfully registered the user database driver: " + wrapper.toString());
                 }
-                LOGGER.debug("Successfull registered user database driver: " + wrapper.toString());
             } catch (Throwable throwable) {
-                LOGGER.error(
-                    "Failed to register driver (" + locator.getDriverId() + ") \"" + locator.getDriverName() + "\".",
+                LOGGER.error("Failed to register driver (" + driverId + ") \"" + locator.getDriverName() + "\".",
                     throwable);
             }
         }
@@ -681,8 +730,8 @@ public final class DBDriverRegistry {
                 }
             }
         };
-        m_userDrivers.values().forEach(consumer);
         m_extensionDrivers.values().forEach(consumer);
+        m_userDrivers.values().forEach(consumer);
         return new ArrayList<>(sortedMap.values());
     }
 

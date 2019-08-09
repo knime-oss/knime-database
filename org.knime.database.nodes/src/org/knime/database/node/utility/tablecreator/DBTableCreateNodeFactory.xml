@@ -51,16 +51,20 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
         </tab>
 
         <tab name="Columns">
-            <b>While in dynamic settings mode the "Columns" tab becomes read-only to allow you a preview
-            of the dynamic settings.</b>
+            <description>
+                <b>While in dynamic settings mode the "Columns" tab becomes read-only to allow you a preview
+                of the dynamic settings.</b>
+            </description>
             <option name="Column Name">The name of the column.</option>
             <option name="Column Type">The type of the column. Double-click to edit or add a new SQL type.</option>
             <option name="Not Null">If checked, the column cannot be null.</option>
         </tab>
 
         <tab name="Keys">
-            <b>While in dynamic settings mode the "Keys" tab becomes read-only to allow you a preview
-            of the dynamic settings.</b>
+            <description>
+                <b>While in dynamic settings mode the "Keys" tab becomes read-only to allow you a preview
+                of the dynamic settings.</b>
+            </description>
             <option name="Key Name">The name of the key</option>
             <option name="Key Columns">The columns used to define the key</option>
             <option name="Primary Key">If checked, the key is a primary key. Otherwise, it is a unique key.</option>

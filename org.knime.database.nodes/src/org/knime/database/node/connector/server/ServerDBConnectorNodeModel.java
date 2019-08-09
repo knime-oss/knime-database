@@ -45,9 +45,6 @@
 
 package org.knime.database.node.connector.server;
 
-import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.ConnectorMessages.EMPTY_DRIVER_LIST;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -67,8 +64,6 @@ import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
  */
 public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSettings>
     extends AbstractDBConnectorNodeModel<S> {
-
-    private static final int DATABASE_PORT_MAX_VALUE = 0xFFFF;
 
     /**
      * Creates a {@link ServerDBConnectorNodeModel} object.
@@ -103,13 +98,6 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
         if (settings.getDriver() == null) {
             settings.logEmptyDriverMessage();
             throw new InvalidSettingsException(EMPTY_DRIVER_LIST);
-        }
-        final int port = settings.getPort();
-        if (port < 0 || port > DATABASE_PORT_MAX_VALUE) {
-            throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
-        }
-        if (isBlank(settings.getDBUrl())) {
-            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
         return super.configure(inSpecs);
     }

@@ -45,6 +45,8 @@
 
 package org.knime.database.node.connector.generic;
 
+import static org.apache.commons.lang3.StringUtils.isEmpty;
+import static org.apache.commons.lang3.StringUtils.trim;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
@@ -56,7 +58,6 @@ import java.awt.GridBagConstraints;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
@@ -130,24 +131,22 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
     //********************** Save / Load Settings **********************
 
     @Override
-    public void saveSettingsTo(final DBConnectorSettings settings) throws InvalidSettingsException {
-        final String url = StringUtils.trim(m_dbUrl.getSelectedString());
-        if (StringUtils.isEmpty(url)) {
+    public void updateSettings(final DBConnectorSettings settings) throws InvalidSettingsException {
+        super.updateSettings(settings);
+        final String url = trim(m_dbUrl.getSelectedString());
+        if (isEmpty(url)) {
             throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
         }
         settings.setDBUrl(url);
-
-        super.saveSettingsTo(settings);
     }
 
     @Override
-    public void loadSettingsFrom(final DBConnectorSettings settings, final PortObjectSpec[] specs)
+    public void updateComponent(final DBConnectorSettings settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        super.loadSettingsFrom(settings, specs);
-
-        // DB URLs
-        if (settings.getDBUrl() != null) {
-            HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, settings.getDBUrl());
+        super.updateComponent(settings, specs);
+        final String url = settings.getDBUrl();
+        if (url != null) {
+            HistoryPanelHelper.setValueToStringHistoryPanel(m_dbUrl, url);
         }
     }
 

@@ -247,18 +247,30 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
     //********************** Save / Load Settings **********************
 
     /**
-     * Saves the component values into the settings object.
+     * Updates this component with the values from the settings object.
+     *
+     * @param settings the file-based database connector {@linkplain FileDBConnectorSettings settings}
+     * @param specs the incoming port specifications.
+     * @throws NotConfigurableException if the dialog should not open because necessary information is missing
+     */
+    public void updateComponent(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
+        switchDatabaseLocation(settings.getLocation());
+        HistoryPanelHelper.setFilePathToFilesHistoryPanel(m_dbFile, settings.getPath());
+        if (m_enableInMemory) {
+            HistoryPanelHelper.setValueToStringHistoryPanel(m_inMemoryDatabase, settings.getInMemoryDatabase());
+        }
+    }
+
+    /**
+     * Updates the settings object with this component's values.
      *
      * @param settings the file-based database connector {@linkplain FileDBConnectorSettings settings}
      * @throws InvalidSettingsException if settings are invalid
      */
-    public void saveSettingsTo(final S settings) throws InvalidSettingsException {
-
+    public void updateSettings(final S settings) throws InvalidSettingsException {
         final String path = StringUtils.trim(m_dbFile.getSelectedFile());
-
         final String inMemoryDatabase =
             m_enableInMemory ? StringUtils.trim(m_inMemoryDatabase.getSelectedString()) : null;
-
         final DBLocationType location;
         if (!m_enableInMemory || m_dbFileButton.isSelected()) {
             location = DBLocationType.FILE;
@@ -276,23 +288,6 @@ public class DatabaseFileLocationPanel<S extends FileDBConnectorSettings> extend
         }
         if (isBlank(settings.getDBUrl())) {
             throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
-        }
-    }
-
-    /**
-     * Loads the settings into the dialog components.
-     *
-     * @param settings the file-based database connector {@linkplain FileDBConnectorSettings settings}
-     * @param specs the incoming port specifications.
-     * @throws NotConfigurableException if the dialog should not open because necessary information is missing
-     */
-    public void loadSettingsFrom(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
-
-        switchDatabaseLocation(settings.getLocation());
-
-        HistoryPanelHelper.setFilePathToFilesHistoryPanel(m_dbFile, settings.getPath());
-        if (m_enableInMemory) {
-            HistoryPanelHelper.setValueToStringHistoryPanel(m_inMemoryDatabase, settings.getInMemoryDatabase());
         }
     }
 }

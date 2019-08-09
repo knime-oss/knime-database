@@ -82,7 +82,6 @@ import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
-import org.knime.database.util.DerivableProperties;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.datatype.mapping.DataTypeMappingService;
@@ -155,7 +154,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         // Call first to initialize the input/output type mappings even if an exception is thrown later.
         initializeTypeMapping();
-        getSettings().validate(getVariableContext(), DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        getSettings().validate(getVariableContext());
         return new PortObjectSpec[]{null};
     }
 
@@ -227,7 +226,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_settings.validateSettings(settings, getVariableContext(), !DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        m_settings.validateSettings(settings);
         m_externalToKnimeMappingConfig.validateSettings(settings);
         m_knimeToExternalMappingConfig.validateSettings(settings);
     }
@@ -271,7 +270,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      *             settings.
      */
     private DBSessionInformation createSessionInfo() throws InvalidSettingsException {
-        m_settings.validate(getVariableContext(), DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        m_settings.validate(getVariableContext());
 
         final DBSessionID sessionID = new DBSessionID();
         final String dbTypeId = StringUtils.stripToEmpty(m_settings.getDBType());

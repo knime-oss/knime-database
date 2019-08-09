@@ -45,6 +45,7 @@
 
 package org.knime.database.node.component.attribute;
 
+import static java.util.Objects.requireNonNull;
 import static org.knime.database.attribute.Attributes.getCaseInsensitivelyMatchingEntryKeys;
 
 import java.io.Serializable;
@@ -55,7 +56,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 
@@ -101,10 +101,10 @@ public final class Attributes {
 
         TypeCodecDefinition(final Class<T> type, final TriConsumer<ConfigWO, String, ? super T> saveMethod,
             final ConfigROFunction<? extends T> loadMethod) {
-            m_type = Objects.requireNonNull(type, "type");
+            m_type = requireNonNull(type, "type");
             m_typeName = type.getTypeName();
-            m_saveMethod = Objects.requireNonNull(saveMethod, "saveMethod");
-            m_loadMethod = Objects.requireNonNull(loadMethod, "loadMethod");
+            m_saveMethod = requireNonNull(saveMethod, "saveMethod");
+            m_loadMethod = requireNonNull(loadMethod, "loadMethod");
         }
 
         T load(final ConfigRO config, final String key) throws InvalidSettingsException {
@@ -143,8 +143,8 @@ public final class Attributes {
      */
     public static void extractNonDefaultValues(final Collection<Attribute<?>> attributes,
         final Map<String, Serializable> attributeValues) {
-        Objects.requireNonNull(attributes, "attributes");
-        Objects.requireNonNull(attributeValues, "attributeValues");
+        requireNonNull(attributes, "attributes");
+        requireNonNull(attributeValues, "attributeValues");
         if (attributes.isEmpty()) {
             return;
         }
@@ -165,8 +165,8 @@ public final class Attributes {
      */
     public static void injectEditableValues(final Map<String, Serializable> attributeValues,
         final Collection<Attribute<?>> attributes) {
-        Objects.requireNonNull(attributeValues, "attributeValues");
-        Objects.requireNonNull(attributes, "attributes");
+        requireNonNull(attributeValues, "attributeValues");
+        requireNonNull(attributes, "attributes");
         if (!attributes.isEmpty()) {
             for (final Attribute<?> attribute : attributes) {
                 injectEditableValue(attribute, attributeValues);
@@ -184,8 +184,8 @@ public final class Attributes {
      */
     public static void loadAttributeValues(final Map<String, Serializable> attributeValues, final ConfigRO config)
         throws InvalidSettingsException {
-        Objects.requireNonNull(attributeValues, "attributeValues");
-        Objects.requireNonNull(config, "config");
+        requireNonNull(attributeValues, "attributeValues");
+        requireNonNull(config, "config");
         attributeValues.clear();
         keyLoop: for (final String key : config) {
             for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
@@ -210,8 +210,8 @@ public final class Attributes {
      */
     public static void saveAttributeValues(final Map<String, ? extends Serializable> attributeValues,
         final ConfigWO config) {
-        Objects.requireNonNull(attributeValues, "attributeValues");
-        Objects.requireNonNull(config, "config");
+        requireNonNull(attributeValues, "attributeValues");
+        requireNonNull(config, "config");
         final Map<String, ConfigWO> typedConfigs = new HashMap<>(TYPE_CODECS.size());
         attributeValues.forEach((id, value) -> {
             for (final TypeCodecDefinition<?> typeCodec : TYPE_CODECS) {
@@ -232,19 +232,37 @@ public final class Attributes {
      *
      * @param attributeValues the holder of the attribute values to validate.
      * @param variableContext the provider of the currently available variables.
-     * @param includingExternalResources whether to validate property values whose derivation requires external
-     *            resources.
      * @param dbTypeId the ID of the database type.
      * @param driverId the ID of the driver.
      * @param dialectId the ID of the dialect.
      * @throws InvalidSettingsException if a required value is not available.
-     * @see DerivableProperties#INCLUDING_EXTERNAL_RESOURCES
      */
     public static void validate(final Map<String, Serializable> attributeValues, final VariableContext variableContext,
+        final String dbTypeId, final String driverId, final String dialectId) throws InvalidSettingsException {
+        validate(attributeValues, variableContext, true, dbTypeId, driverId, dialectId);
+    }
+
+    /**
+     * Validates raw attribute values without access to external resources or taking the definitions into account.
+     *
+     * @param attributeValues the holder of the attribute values to validate.
+     * @param dbTypeId the ID of the database type.
+     * @param driverId the ID of the driver.
+     * @param dialectId the ID of the dialect.
+     * @throws InvalidSettingsException if a required value is not available.
+     */
+    public static void validateWithoutExternalResources(final Map<String, Serializable> attributeValues,
+        final String dbTypeId, final String driverId, final String dialectId) throws InvalidSettingsException {
+        validate(attributeValues, null, false, dbTypeId, driverId, dialectId);
+    }
+
+    private static void validate(final Map<String, Serializable> attributeValues, final VariableContext variableContext,
         final boolean includingExternalResources, final String dbTypeId, final String driverId, final String dialectId)
         throws InvalidSettingsException {
-        Objects.requireNonNull(attributeValues, "attributeValues");
-        Objects.requireNonNull(variableContext, "variableContext");
+        requireNonNull(attributeValues, "attributeValues");
+        if (includingExternalResources) {
+            requireNonNull(variableContext, "variableContext");
+        }
         final Map<String, Set<String>> matchingEntryKeys = getCaseInsensitivelyMatchingEntryKeys(attributeValues,
             DBDriverRegistry.getInstance().getLowerCaseReservedDriverAttributeEntryKeys(driverId));
         if (!matchingEntryKeys.isEmpty()) {
@@ -263,7 +281,11 @@ public final class Attributes {
         for (final Serializable value : attributeValues.values()) {
             if (value instanceof DerivableProperties) {
                 try {
-                    ((DerivableProperties)value).validate(variableContext, includingExternalResources);
+                    if (includingExternalResources) {
+                        ((DerivableProperties)value).validate(variableContext);
+                    } else {
+                        ((DerivableProperties)value).validateWithoutExternalResources();
+                    }
                 } catch (final IllegalStateException exception) {
                     throw new InvalidSettingsException(exception.getMessage(), exception);
                 }

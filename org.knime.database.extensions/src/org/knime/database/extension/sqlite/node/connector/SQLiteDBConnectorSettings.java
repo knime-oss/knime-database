@@ -70,14 +70,6 @@ public class SQLiteDBConnectorSettings extends FileDBConnectorSettings {
     private static final String DEFAULT_IN_MEMORY_DATABASE_NAME = "temporary";
 
     /**
-     * Constructs a {@link SQLiteDBConnectorSettings} object.
-     * @since 4.0
-     */
-    public SQLiteDBConnectorSettings() {
-        this(null);
-    }
-
-    /**
      * Creates a {@link SQLiteDBConnectorSettings} object.
      *
      * @param dbPath the path to the database file to read from otherwise {@code null}

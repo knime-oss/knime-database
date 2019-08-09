@@ -69,14 +69,6 @@ public class MSAccessConnectorSettings extends FileDBConnectorSettings {
     private static final String DEFAULT_PATH = "";
 
     /**
-     * Constructs a {@link MSAccessConnectorSettings} object.
-     * @since 4.0
-     */
-    public MSAccessConnectorSettings() {
-        this(null);
-    }
-
-    /**
      * Creates a {@link MSAccessConnectorSettings} object.
      *
      * @param dbPath the path to the database file to read from otherwise {@code null}

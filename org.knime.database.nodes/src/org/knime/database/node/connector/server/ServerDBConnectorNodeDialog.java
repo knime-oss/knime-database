@@ -96,7 +96,6 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
             AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS));
     }
 
-
     /**
      * Constructs a {@link ServerDBConnectorNodeDialog}.
      *
@@ -118,8 +117,8 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
      * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
      * @param remoteConnectionPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
      * @param authenticationTypes supported {@link AuthenticationType}s
-     * @param namingMap The map containing the {@link AuthenticationType} as key and a pair
-     *          consisting of the label and the tooltip String for the radio buttons for authentication types
+     * @param namingMap The map containing the {@link AuthenticationType} as key and a pair consisting of the label and
+     *            the tooltip String for the radio buttons for authentication types
      */
     private ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
         final DatabaseServerLocationPanel<S> remoteConnectionPanel,
@@ -127,8 +126,8 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
         final Map<AuthenticationType, Pair<String, String>> namingMap) {
         super(settings, configurationPanel);
 
-        m_componentAuthentication = new DialogComponentAuthentication(m_modelAuthentication, "Authentication",
-            authenticationTypes, namingMap);
+        m_componentAuthentication =
+            new DialogComponentAuthentication(m_modelAuthentication, "Authentication", authenticationTypes, namingMap);
 
         m_locationPanel = remoteConnectionPanel;
 
@@ -167,9 +166,8 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_locationPanel.saveSettingsTo(getSettings());
+        // The authentication data saving is redundant, but it makes sure that the component validation runs.
         m_componentAuthentication.saveSettingsTo(settings);
-
         super.saveSettingsTo(settings);
     }
 
@@ -177,9 +175,20 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         super.loadSettingsFrom(settings, specs);
-
-        m_locationPanel.loadSettingsFrom(getSettings(), specs);
+        // The authentication data loading is redundant, but the call is required for component initialization.
         m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
+    }
+
+    @Override
+    protected void updateComponents(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
+        super.updateComponents(settings, specs);
+        m_locationPanel.updateComponent(getSettings(), specs);
+    }
+
+    @Override
+    protected void updateSettings(final S settings) throws InvalidSettingsException {
+        super.updateSettings(settings);
+        m_locationPanel.updateSettings(getSettings());
     }
 
 }

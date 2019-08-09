@@ -212,7 +212,7 @@ public class DerivableProperties implements Serializable {
     /**
      * Named {@code boolean} constant that indicates to validate values whose derivation requires external resources.
      */
-    public static final boolean INCLUDING_EXTERNAL_RESOURCES = true;
+    private static final boolean INCLUDING_EXTERNAL_RESOURCES = true;
 
     private static final long serialVersionUID = -9010348352904712117L;
 
@@ -471,16 +471,24 @@ public class DerivableProperties implements Serializable {
     }
 
     /**
+     * Validates the properties in this set without access to external resources. This is an incomplete version of
+     * {@link #validate(VariableContext)}.
+     *
+     * @throws IllegalStateException if any of the tested values cannot be derived.
+     */
+    public void validateWithoutExternalResources() {
+        getDerivedProperties(null, !INCLUDING_EXTERNAL_RESOURCES);
+    }
+
+    /**
      * Validates the properties in this set.
      *
      * @param variableContext the provider of the currently available variables.
-     * @param includingExternalResources whether to validate values whose derivation requires external resources.
      * @throws IllegalStateException if any of the tested values cannot be derived.
      * @throws NullPointerException if {@code variableContext} is {@code null}.
-     * @see #INCLUDING_EXTERNAL_RESOURCES
      */
-    public void validate(final VariableContext variableContext, final boolean includingExternalResources) {
-        getDerivedProperties(variableContext, includingExternalResources);
+    public void validate(final VariableContext variableContext) {
+        getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
     }
 
     private void addKeys(final Collection<String> keys) {
@@ -500,7 +508,9 @@ public class DerivableProperties implements Serializable {
 
     private Properties getDerivedProperties(final VariableContext variableContext,
         final boolean includingExternalResources) {
-        requireNonNull(variableContext, "variableContext");
+        if (includingExternalResources) {
+            requireNonNull(variableContext, "variableContext");
+        }
         final DerivableProperties defaults = m_defaults;
         final Properties properties = new Properties(
             defaults == null ? null : defaults.getDerivedProperties(variableContext, includingExternalResources));

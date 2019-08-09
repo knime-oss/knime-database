@@ -45,12 +45,13 @@
 
 package org.knime.database.node.connector.generic;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
 
 import java.net.URL;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
@@ -108,18 +109,19 @@ public class DBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
-        throws InvalidSettingsException {
-        super.validate(variableContext, includingExternalResources);
-        if (StringUtils.isBlank(m_dbUrl)) {
+    public void validate(final VariableContext variableContext) throws InvalidSettingsException {
+        super.validate(variableContext);
+        if (isBlank(m_dbUrl)) {
             throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
         }
+        final NodeSettings authenticationSettings = new NodeSettings("temporary");
+        m_authentication.saveSettingsTo(authenticationSettings);
+        m_authentication.validateSettings(authenticationSettings);
     }
 
     @Override
-    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
-        final boolean includingExternalResources) throws InvalidSettingsException {
-        super.validateSettings(settings, variableContext, includingExternalResources);
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.validateSettings(settings);
         m_authentication.validateSettings(settings);
     }
 
@@ -139,4 +141,11 @@ public class DBConnectorSettings extends DBSessionSettings {
         m_authentication.loadSettingsFrom(settings);
     }
 
+    @Override
+    protected void validateSessionInfoSettings(final NodeSettingsRO sessionInfoSettings)
+        throws InvalidSettingsException {
+        if (isBlank(sessionInfoSettings.getString(KEY_DB_URL))) {
+            throw new InvalidSettingsException(DATABASE_URL_IS_NOT_DEFINED);
+        }
+    }
 }

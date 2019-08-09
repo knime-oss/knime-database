@@ -45,13 +45,13 @@
 
 package org.knime.database.node.connector;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_COMPATIBLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_FOUND;
 
 import java.io.Serializable;
-import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.util.Collection;
 import java.util.Collections;
@@ -59,7 +59,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -77,9 +76,6 @@ import org.knime.database.node.component.attribute.Attributes;
 
 /**
  * DTO to exchange the database session settings between the Database Connector's dialog and the model entities.
- * <p>
- * Concrete subclasses are required to have a public no-argument constructor.
- * </p>
  *
  * @author Viktor Buria
  */
@@ -94,6 +90,29 @@ public abstract class DBSessionSettings {
     private static final String KEY_DB_DIALECT = "db_dialect";
 
     private static final String KEY_DB_DRIVER = "db_driver";
+
+    private static void validatePrimaryIds(final String dbTypeId, final String dialectId, final String driverId)
+        throws InvalidSettingsException {
+        final DBType dbType = (dbTypeId.isEmpty() ? Optional.<DBType> empty()
+            : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId))
+                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_TYPE_IS_NOT_FOUND, dbTypeId)));
+
+        if (isBlank(dialectId) || !DBSQLDialectRegistry.getInstance().getFactory(dbType, dialectId).isPresent()) {
+            throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialectId));
+        }
+
+        if (isBlank(driverId) || !DBDriverRegistry.getInstance().getDriver(driverId).isPresent()) {
+            throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId));
+        } else {
+            final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driverId)
+                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
+            final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+            if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
+                throw new InvalidSettingsException(
+                    String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driverId, dbType.getName()));
+            }
+        }
+    }
 
     private String m_dbType;
 
@@ -224,65 +243,31 @@ public abstract class DBSessionSettings {
      * Validates settings before loading from the {@link NodeSettings}.
      *
      * @param settings the {@link NodeSettings} object
-     * @param variableContext the provider of the currently available variables.
-     * @param includingExternalResources whether to validate property values whose derivation requires external
-     *            resources.
      * @throws InvalidSettingsException if the settings are invalid
      */
-    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
-        final boolean includingExternalResources) throws InvalidSettingsException {
-        final DBSessionSettings sessionSettings;
-        try {
-            sessionSettings = getClass().getDeclaredConstructor().newInstance();
-        } catch (final InvocationTargetException invocationException) {
-            final Throwable cause = invocationException.getCause();
-            if (cause == null) {
-                throw new InvalidSettingsException(invocationException.getMessage(), invocationException);
-            } else {
-                throw new InvalidSettingsException(cause.getMessage(), cause);
-            }
-        } catch (IllegalAccessException | InstantiationException | NoSuchMethodException exception) {
-            throw new InvalidSettingsException(exception.getMessage(), exception);
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final NodeSettingsRO sessionInfoSettings = settings.getNodeSettings(CONFIG_SESSION_INFO);
+        final String dbType = sessionInfoSettings.getString(KEY_DB_TYPE);
+        final String dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
+        final String driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
+        validatePrimaryIds(dbType, dialect, driver);
+        validateSessionInfoSettings(sessionInfoSettings);
+        if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
+            final Map<String, Serializable> attributeValues = new HashMap<>();
+            Attributes.loadAttributeValues(attributeValues, sessionInfoSettings.getNodeSettings(CONFIG_ATTRIBUTES));
+            Attributes.validateWithoutExternalResources(attributeValues, dbType, driver, dialect);
         }
-        sessionSettings.loadSettingsFrom(settings);
-        sessionSettings.validate(variableContext, includingExternalResources);
     }
 
     /**
      * Validates these database session settings.
      *
      * @param variableContext the provider of the currently available variables.
-     * @param includingExternalResources whether to validate property values whose derivation requires external
-     *            resources.
      * @throws InvalidSettingsException if the database settings are invalid
      */
-    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
-        throws InvalidSettingsException {
-        final String dbTypeId = StringUtils.stripToEmpty(m_dbType);
-        final DBType dbType = (dbTypeId.isEmpty() ? Optional.<DBType> empty()
-            : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId))
-                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_TYPE_IS_NOT_FOUND, dbTypeId)));
-
-        final String dialect = m_dialect;
-        if (StringUtils.isBlank(dialect)
-            || !DBSQLDialectRegistry.getInstance().getFactory(dbType, dialect).isPresent()) {
-            throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialect));
-        }
-
-        final String driver = m_driver;
-        if (StringUtils.isBlank(driver) || !DBDriverRegistry.getInstance().getDriver(driver).isPresent()) {
-            throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driver));
-        } else {
-            final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driver)
-                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driver)));
-            final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-            if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
-                throw new InvalidSettingsException(
-                    String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driver, dbType.getName()));
-            }
-        }
-
-        Attributes.validate(m_attributeValues, variableContext, includingExternalResources, dbTypeId, driver, dialect);
+    public void validate(final VariableContext variableContext) throws InvalidSettingsException {
+        validatePrimaryIds(m_dbType, m_dialect, m_driver);
+        Attributes.validate(m_attributeValues, variableContext, m_dbType, m_driver, m_dialect);
     }
 
     /**
@@ -330,8 +315,21 @@ public abstract class DBSessionSettings {
         m_dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
         m_driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
         if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
-            Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getConfig(CONFIG_ATTRIBUTES));
+            Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getNodeSettings(CONFIG_ATTRIBUTES));
         }
         getSessionInfoSettings(sessionInfoSettings);
+    }
+
+    /**
+     * Validates more session info data in the settings.
+     * <p>
+     * The default implementation of this methods does not validate any additional data in the settings.
+     * </p>
+     *
+     * @param sessionInfoSettings the session info settings to validate.
+     * @throws InvalidSettingsException if any of the settings keys is not available or a setting is invalid.
+     */
+    protected void validateSessionInfoSettings(final NodeSettingsRO sessionInfoSettings)
+        throws InvalidSettingsException {
     }
 }

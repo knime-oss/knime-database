@@ -149,7 +149,7 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
         // authentication
         gbc.gridy++;
         panel.add(m_componentAuthentication.getComponentPanel(), gbc);
-      //add resizeable box to move components to top
+        //add resizeable box to move components to top
         gbc.gridy++;
         gbc.weighty = 1;
         gbc.fill = GridBagConstraints.BOTH;
@@ -160,8 +160,8 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        // The authentication data saving is redundant, but it makes sure that the component validation runs.
         m_componentAuthentication.saveSettingsTo(settings);
-
         super.saveSettingsTo(settings);
     }
 
@@ -169,7 +169,7 @@ class DBConnectorNodeDialog extends AbstractDBConnectorNodeDialog<DBConnectorSet
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         super.loadSettingsFrom(settings, specs);
-
+        // The authentication data loading is redundant, but the call is required for component initialization.
         m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
     }
 

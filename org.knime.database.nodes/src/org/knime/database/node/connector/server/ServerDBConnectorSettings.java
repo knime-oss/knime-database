@@ -51,6 +51,7 @@ import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_DATABASE;
 import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_HOST;
 import static org.knime.database.driver.URLTemplates.VARIABLE_NAME_PORT;
 import static org.knime.database.driver.URLTemplates.resolveDriverUrl;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
@@ -62,6 +63,7 @@ import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.config.ConfigRO;
@@ -86,6 +88,8 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
      * A configuration name for the Authentication component settings.
      */
     private static final String CONFIG_AUTHENTICATION = "authentication";
+
+    private static final int DATABASE_PORT_MAX_VALUE = 0xFFFF;
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ServerDBConnectorSettings.class);
 
@@ -263,7 +267,50 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
         super.saveSettingsTo(settings);
         saveSettingsToConfig(settings.addConfig(m_configName));
         m_authentication.saveSettingsTo(settings);
+    }
 
+    @Override
+    public void validate(final VariableContext variableContext) throws InvalidSettingsException {
+        super.validate(variableContext);
+        final int port = getPort();
+        if (port < 0 || port > DATABASE_PORT_MAX_VALUE) {
+            throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
+        }
+        final NodeSettings authenticationSettings = new NodeSettings("temporary");
+        m_authentication.saveSettingsTo(authenticationSettings);
+        m_authentication.validateSettings(authenticationSettings);
+        if (isBlank(getDBUrl())) {
+            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
+        }
+    }
+
+    @Override
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.validateSettings(settings);
+        m_authentication.validateSettings(settings);
+        // The URL is not validated because the template may change independently from the node's lifecycle.
+    }
+
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.loadSettingsFrom(settings);
+        loadSettingsFromConfig(settings.getConfig(m_configName));
+        m_authentication.loadSettingsFrom(settings);
+    }
+
+    /**
+     * Loads the server-based connector settings from the {@linkplain ConfigWO configuration}.
+     * <p>
+     * This method is recommended to be extended when additional parameters should be loaded by a subclass.
+     * </p>
+     *
+     * @param config the configuration object to load node settings from.
+     * @throws InvalidSettingsException if any of the settings is not valid.
+     */
+    protected void loadSettingsFromConfig(final ConfigRO config) throws InvalidSettingsException {
+        m_host = config.getString(KEY_DB_HOST);
+        m_port = config.getInt(KEY_DB_PORT);
+        m_databaseName = config.getString(KEY_DB_NAME);
     }
 
     /**
@@ -272,39 +319,11 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
      * The method must be extended when additional parameters should be stored by a subclass.
      * </p>
      *
-     * @param config the configuration object to save node settings.
+     * @param config the configuration object to save node settings to.
      */
     protected void saveSettingsToConfig(final ConfigWO config) {
-        config.addInt(KEY_DB_PORT, m_port);
         config.addString(KEY_DB_HOST, m_host);
+        config.addInt(KEY_DB_PORT, m_port);
         config.addString(KEY_DB_NAME, m_databaseName);
     }
-
-    @Override
-    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
-        throws InvalidSettingsException {
-        super.validate(variableContext, includingExternalResources);
-        if (isBlank(getDBUrl())) {
-            throw new InvalidSettingsException("The database URL created based on the driver's template is blank.");
-        }
-    }
-
-    @Override
-    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
-        final boolean includingExternalResources) throws InvalidSettingsException {
-        super.validateSettings(settings, variableContext, includingExternalResources);
-        // Additional authentication validation
-        m_authentication.validateSettings(settings);
-    }
-
-    @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        super.loadSettingsFrom(settings);
-        m_authentication.loadSettingsFrom(settings);
-        final ConfigRO config = settings.getConfig(m_configName);
-        m_host = config.getString(KEY_DB_HOST);
-        m_port = config.getInt(KEY_DB_PORT);
-        m_databaseName = config.getString(KEY_DB_NAME);
-    }
-
 }

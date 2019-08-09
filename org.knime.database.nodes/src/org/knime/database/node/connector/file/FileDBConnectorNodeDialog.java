@@ -54,8 +54,6 @@ import javax.swing.JPanel;
 
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
@@ -121,18 +119,15 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
     //********************** Save / Load Settings **********************
 
     @Override
-    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_locationPanel.saveSettingsTo(getSettings());
-
-        super.saveSettingsTo(settings);
+    protected void updateComponents(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
+        super.updateComponents(settings, specs);
+        m_locationPanel.updateComponent(getSettings(), specs);
     }
 
     @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-        throws NotConfigurableException {
-        super.loadSettingsFrom(settings, specs);
-
-        m_locationPanel.loadSettingsFrom(getSettings(), specs);
+    protected void updateSettings(final S settings) throws InvalidSettingsException {
+        super.updateSettings(settings);
+        m_locationPanel.updateSettings(settings);
     }
 
 }

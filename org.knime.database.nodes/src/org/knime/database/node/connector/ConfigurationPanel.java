@@ -277,12 +277,12 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
     //********************** Save / Load Settings **********************
 
     /**
-     * Saves the {@link ConfigurationPanel} parameters to the database {@linkplain DBSessionSettings session settings}.
+     * Updates the settings object with this component's values.
      *
      * @param settings the server-based database connector {@linkplain DBSessionSettings settings}
      * @throws InvalidSettingsException if settings are invalid
      */
-    public void saveSettingsTo(final S settings) throws InvalidSettingsException {
+    public void updateSettings(final S settings) throws InvalidSettingsException {
         final DBTypeUI dbType = getDBType();
         if (dbType == null) {
             throw new InvalidSettingsException(DATABASE_TYPE_IS_NOT_SELETCED);
@@ -303,14 +303,13 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
     }
 
     /**
-     * Loads the {@link ConfigurationPanel} parameters from the database {@linkplain DBSessionSettings session
-     * settings}.
+     * Updates this component with the values from the settings object.
      *
      * @param settings the database {@linkplain DBSessionSettings session settings}
      * @param specs the incoming port specifications
      * @throws NotConfigurableException if the dialog should not open because necessary information is missing
      */
-    public void loadSettingsFrom(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
+    public void updateComponent(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
 
         refreshDBTypes();
 

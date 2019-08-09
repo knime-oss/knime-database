@@ -84,14 +84,6 @@ public class H2DBConnectorSettings extends FileDBConnectorSettings {
         unmodifiableSet(new HashSet<>(asList(".h2.db", ".mv.db")));
 
     /**
-     * Constructs a {@link H2DBConnectorSettings} object.
-     * @since 4.0
-     */
-    public H2DBConnectorSettings() {
-        this(null);
-    }
-
-    /**
      * Creates a {@link H2DBConnectorSettings} object.
      *
      * @param dbPath the path to the database file to read from otherwise {@code null}

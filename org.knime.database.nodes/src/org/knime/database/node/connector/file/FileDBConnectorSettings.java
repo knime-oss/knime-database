@@ -270,25 +270,26 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
     }
 
     @Override
-    public void validate(final VariableContext variableContext, final boolean includingExternalResources)
-        throws InvalidSettingsException {
-        super.validate(variableContext, includingExternalResources);
+    public void validate(final VariableContext variableContext) throws InvalidSettingsException {
+        super.validate(variableContext);
+        if (m_location == DBLocationType.NONE) {
+            throw new InvalidSettingsException("Database location " + m_location + " is not a valid choice.");
+        }
         if (isBlank(getDBUrl())) {
             throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
         }
     }
 
     @Override
-    public void validateSettings(final NodeSettingsRO settings, final VariableContext variableContext,
-        final boolean includingExternalResources) throws InvalidSettingsException {
-        super.validateSettings(settings, variableContext, includingExternalResources);
-        // Additional location enum validation
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.validateSettings(settings);
         final ConfigRO config = settings.getConfig(m_configName);
         final String location = config.getString(KEY_DB_LOCATION);
         final DBLocationType locationConstant = DBLocationType.findOrElseNone(config.getString(KEY_DB_LOCATION));
         if (locationConstant == DBLocationType.NONE) {
             throw new InvalidSettingsException("Database location " + location + " cannot be found.");
         }
+        // The URL is not validated because the template may change independently from the node's lifecycle.
     }
 
     @Override

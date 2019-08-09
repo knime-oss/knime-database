@@ -66,7 +66,6 @@ import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.sqlite.SQLiteDriverLocator;
 import org.knime.database.node.TestConstants;
 import org.knime.database.node.connector.generic.DBConnectorSettings;
-import org.knime.database.util.DerivableProperties;
 
 @SuppressWarnings("javadoc")
 public class DBSessionSettingsTest {
@@ -134,12 +133,23 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
-            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        sessionSettings.loadSettingsFrom(nodeSettings);
+        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+    }
+
+    @Test
+    public void canValidateNodeSettings() throws InvalidSettingsException {
+        // given
+        final DBSessionSettings sessionSettings = createValidSessionSettings();
+        final NodeSettings nodeSettings = new NodeSettings("node_settings");
+        sessionSettings.saveSettingsTo(nodeSettings);
+
+        // when
+        sessionSettings.validateSettings(nodeSettings);
     }
 
     @Test(expected = InvalidSettingsException.class)
-    public void shouldThrowException_whenDBTypeIsInvalid() throws InvalidSettingsException {
+    public void shouldThrowException_whenDbTypeIsInvalid() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
         sessionSettings.setDBType("invalid db type");
@@ -148,8 +158,21 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
-            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        sessionSettings.loadSettingsFrom(nodeSettings);
+        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+    }
+
+    @Test(expected = InvalidSettingsException.class)
+    public void shouldThrowException_whenNodeSettingsDbTypeIsInvalid() throws InvalidSettingsException {
+        // given
+        final DBSessionSettings sessionSettings = createValidSessionSettings();
+        sessionSettings.setDBType("invalid db type");
+
+        final NodeSettings nodeSettings = new NodeSettings("node_settings");
+        sessionSettings.saveSettingsTo(nodeSettings);
+
+        // when
+        sessionSettings.validateSettings(nodeSettings);
     }
 
     @Test
@@ -166,8 +189,25 @@ public class DBSessionSettingsTest {
         m_expectedException.expectMessage(is("Could not find the [driver ID is invalid] database driver."));
 
         // when
-        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
-            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        sessionSettings.loadSettingsFrom(nodeSettings);
+        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+    }
+
+    @Test
+    public void shouldThrowException_whenNodeSettingsDriverIdIsInvalid() throws InvalidSettingsException {
+        // given
+        final DBSessionSettings sessionSettings = createValidSessionSettings();
+        sessionSettings.setDriver("driver ID is invalid");
+
+        final NodeSettings nodeSettings = new NodeSettings("node_settings");
+        sessionSettings.saveSettingsTo(nodeSettings);
+
+        // expect
+        m_expectedException.expect(InvalidSettingsException.class);
+        m_expectedException.expectMessage(is("Could not find the [driver ID is invalid] database driver."));
+
+        // when
+        sessionSettings.validateSettings(nodeSettings);
     }
 
     @Test
@@ -184,8 +224,25 @@ public class DBSessionSettingsTest {
         m_expectedException.expectMessage(is("The [SQLite] database driver is not compatible with the [H2] database type."));
 
         // when
-        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
-            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        sessionSettings.loadSettingsFrom(nodeSettings);
+        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+    }
+
+    @Test
+    public void shouldThrowException_whenNodeSettingsDriverIsIncompatible() throws InvalidSettingsException {
+        // given
+        final DBSessionSettings sessionSettings = createValidSessionSettings();
+        sessionSettings.setDriver(SQLiteDriverLocator.DRIVER_ID);
+
+        final NodeSettings nodeSettings = new NodeSettings("node_settings");
+        sessionSettings.saveSettingsTo(nodeSettings);
+
+        // expect
+        m_expectedException.expect(InvalidSettingsException.class);
+        m_expectedException.expectMessage(is("The [SQLite] database driver is not compatible with the [H2] database type."));
+
+        // when
+        sessionSettings.validateSettings(nodeSettings);
     }
 
     @Test(expected = InvalidSettingsException.class)
@@ -198,8 +255,21 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings, TestConstants.EMPTY_VARIABLE_CONTEXT,
-            DerivableProperties.INCLUDING_EXTERNAL_RESOURCES);
+        ((DBSessionSettings)sessionSettings).loadSettingsFrom(nodeSettings);
+        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+    }
+
+    @Test(expected = InvalidSettingsException.class)
+    public void shouldThrowException_whenNodeSettingsUrlIsInvalid() throws InvalidSettingsException {
+        // given
+        final DBConnectorSettings sessionSettings = createValidSessionSettings();
+        sessionSettings.setDBUrl("");
+
+        final NodeSettings nodeSettings = new NodeSettings("node_settings");
+        sessionSettings.saveSettingsTo(nodeSettings);
+
+        // when
+        sessionSettings.validateSettings(nodeSettings);
     }
 
 }

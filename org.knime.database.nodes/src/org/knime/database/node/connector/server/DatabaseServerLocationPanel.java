@@ -45,9 +45,7 @@
 
 package org.knime.database.node.connector.server;
 
-import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
-import static org.knime.database.node.connector.ConnectorMessages.DATABASE_PORT_IS_NOT_DEFINED;
+import static org.apache.commons.lang3.StringUtils.trim;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -59,7 +57,6 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
@@ -159,37 +156,25 @@ public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> ex
     //********************** Save / Load Settings **********************
 
     /**
-     * Saves the component values into the settings object.
+     * Updates the settings object with this component's values.
      *
      * @param settings the server-based database connector {@linkplain ServerDBConnectorSettings settings}
      * @throws InvalidSettingsException if settings are invalid
      */
-    public void saveSettingsTo(final S settings) throws InvalidSettingsException {
-        // host
-        final String hostname = StringUtils.trim(m_hostname.getSelectedString());
-        settings.setHost(hostname);
-        // port
-        final int port = (int)m_port.getValue();
-        if (port < 0 || port > 0xFFFF) {
-            throw new InvalidSettingsException(DATABASE_PORT_IS_NOT_DEFINED);
-        }
-        settings.setPort(port);
-        // database name
-        final String databaseName = StringUtils.trim(m_databaseName.getSelectedString());
-        settings.setDatabaseName(databaseName);
-        if (isBlank(settings.getDBUrl())) {
-            throw new InvalidSettingsException(DATABASE_DRIVER_URL_IS_BLANK);
-        }
+    public void updateSettings(final S settings) throws InvalidSettingsException {
+        settings.setHost(trim(m_hostname.getSelectedString()));
+        settings.setPort((int)m_port.getValue());
+        settings.setDatabaseName(trim(m_databaseName.getSelectedString()));
     }
 
     /**
-     * Loads the settings into the dialog components.
+     * Updates this component with the values from the settings object.
      *
      * @param settings the server-based database connector {@linkplain ServerDBConnectorSettings settings}
      * @param specs the incoming port specifications
      * @throws NotConfigurableException if the dialog should not open because necessary information is missing
      */
-    public void loadSettingsFrom(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
+    public void updateComponent(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
         HistoryPanelHelper.setValueToStringHistoryPanel(m_hostname, settings.getHost());
         m_port.setValue(settings.getPort());
         HistoryPanelHelper.setValueToStringHistoryPanel(m_databaseName, settings.getDatabaseName());

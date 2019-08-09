@@ -196,7 +196,7 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         addTab(TAB_CONNECTION_SETTINGS, m_connectionSettingsPanel);
 
         m_jdbcParametersPanel = createJdbcParametersPanel();
-        final Dimension preferredSize = new Dimension(600,  300);
+        final Dimension preferredSize = new Dimension(600, 300);
         m_jdbcParametersPanel.setPreferredSize(preferredSize);
         addTab(TAB_JDBC_PARAMETERS, m_jdbcParametersPanel, false);
 
@@ -339,41 +339,11 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
     //********************** Save / Load Settings **********************
 
     @Override
-    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_configurationPanel.saveSettingsTo(m_settings);
-
-        // Non-short-circuiting.
-        if (!m_jdbcParametersPanel.stopTableCellEditing() | !m_advancedPanel.stopTableCellEditing()) {
-            // The panels may throw a more specific exception.
-            m_jdbcParametersPanel.validateValues();
-            m_advancedPanel.validateValues();
-            throw new InvalidSettingsException("Not all attribute values are valid.");
-        }
-        m_settings.transferAttributeValuesIn(m_attributeRepository.getAllAttributes());
-
-        m_externalToKnimeTypeMappingComponent.saveSettingsTo(settings);
-        m_externalToKnimeMappingConfig.saveSettingsTo(settings);
-
-        m_knimeToExternalTypeMappingComponent.saveSettingsTo(settings);
-        m_knimeToExternalMappingConfig.saveSettingsTo(settings);
-
-        m_settings.saveSettingsTo(settings);
-    }
-
-    @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         try {
-            m_settings.loadValidatedSettingsFrom(settings);
-
-            m_configurationPanel.loadSettingsFrom(getSettings(), specs);
-
-            // Attributes
-            m_attributeRepository.refreshBindings();
-            final Collection<Attribute<?>> attributes = m_attributeRepository.getAllAttributes();
-            if (!attributes.isEmpty()) {
-                m_settings.transferAttributeValuesOut(attributes);
-            }
+            m_settings.loadSettingsFrom(settings);
+            updateComponents(m_settings, specs);
 
             final DBTypeMappingService<?, ?> mappingService =
                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(
@@ -387,10 +357,60 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
             m_knimeToExternalTypeMappingComponent.setInputDataTypeMappingConfiguration(
                 mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL));
             m_knimeToExternalTypeMappingComponent.loadSettingsFrom(settings, specs);
-
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException("Can't load settings", e);
         }
+    }
+
+    @Override
+    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        updateSettings(m_settings);
+        m_settings.validate(m_variableContext);
+        m_settings.saveSettingsTo(settings);
+
+        m_externalToKnimeTypeMappingComponent.saveSettingsTo(settings);
+        m_externalToKnimeMappingConfig.saveSettingsTo(settings);
+
+        m_knimeToExternalTypeMappingComponent.saveSettingsTo(settings);
+        m_knimeToExternalMappingConfig.saveSettingsTo(settings);
+    }
+
+    /**
+     * Updates this dialog's components based on the settings and port specifications.
+     *
+     * @param settings the connector's session settings.
+     * @param specs the specifications of the input ports.
+     * @throws NotConfigurableException if the dialog cannot be opened because the components could not be sufficiently
+     *             updated.
+     */
+    protected void updateComponents(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
+        m_configurationPanel.updateComponent(m_settings, specs);
+
+        // Attributes
+        m_attributeRepository.refreshBindings();
+        final Collection<Attribute<?>> attributes = m_attributeRepository.getAllAttributes();
+        if (!attributes.isEmpty()) {
+            m_settings.transferAttributeValuesOut(attributes);
+        }
+    }
+
+    /**
+     * Updates the settings with the values from this dialog's components.
+     *
+     * @param settings the connector's session settings to update.
+     * @throws InvalidSettingsException if the settings from the components are not valid.
+     */
+    protected void updateSettings(final S settings) throws InvalidSettingsException {
+        m_configurationPanel.updateSettings(settings);
+
+        // Non-short-circuiting.
+        if (!m_jdbcParametersPanel.stopTableCellEditing() | !m_advancedPanel.stopTableCellEditing()) {
+            // The panels may throw a more specific exception.
+            m_jdbcParametersPanel.validateValues();
+            m_advancedPanel.validateValues();
+            throw new InvalidSettingsException("Not all attribute values are valid.");
+        }
+        settings.transferAttributeValuesIn(m_attributeRepository.getAllAttributes());
     }
 
 }

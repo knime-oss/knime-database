@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>org.knime.database.node.workflow.migration</name>
+	<name>org.knime.workflow.migration</name>
 	<comment></comment>
 	<projects>
 	</projects>

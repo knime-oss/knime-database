@@ -127,8 +127,8 @@ class WorkflowMigrationStartPage extends WorkflowMigrationWizardPage {
         final Label pageDescriptionLabel = new Label(container, SWT.WRAP);
         pageDescriptionLabel.setLayoutData(new GridData(GridData.GRAB_HORIZONTAL));
         pageDescriptionLabel.setText("This wizard guides you through the process of migrating your KNIME workflow from"
-            + " the old database framework to the new one. Select the workflow you want to migrate and specify the "
-            + "name of the migrated workflow. In the next step KNIME will check your workflow for potential problems.");
+            + " deprecated nodes to their replacements. Select the workflow you want to migrate and specify the name of"
+            + " the migrated workflow. In the next step KNIME will check your workflow for potential problems.");
         final Label workflowMutationLabel = new Label(container, SWT.WRAP);
         workflowMutationLabel.setLayoutData(new GridData(GridData.GRAB_HORIZONTAL));
         workflowMutationLabel.setText("The original workflow is never modified in the process.");

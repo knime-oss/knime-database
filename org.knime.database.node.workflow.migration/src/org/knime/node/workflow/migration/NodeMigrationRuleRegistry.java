@@ -70,7 +70,7 @@ public final class NodeMigrationRuleRegistry {
 
     private static final String EXTENSION_POINT_ATTRIBUTE_CLASS = "class";
 
-    private static final String EXTENSION_POINT_ID = "org.knime.database.node.workflow.migration.NodeMigrationRule";
+    private static final String EXTENSION_POINT_ID = "org.knime.workflow.migration.NodeMigrationRule";
 
     private static final NodeMigrationRuleRegistry INSTANCE = new NodeMigrationRuleRegistry();
 

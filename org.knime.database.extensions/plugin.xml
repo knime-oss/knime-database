@@ -381,7 +381,7 @@
 
    <!-- Node Migration Rules -->
 
-   <extension point="org.knime.database.node.workflow.migration.NodeMigrationRule">
+   <extension point="org.knime.workflow.migration.NodeMigrationRule">
       <Rule class="org.knime.database.extension.generic.node.connector.GenericDBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule"/>

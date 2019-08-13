@@ -20,18 +20,18 @@ Export-Package: org.knime.database.migration,
  org.knime.database.port,
  org.knime.node.datatype.mapping
 Require-Bundle: org.knime.base;bundle-version="[4.0.0,5.0.0)",
-  org.knime.base.filehandling;bundle-version="[4.0.0,5.0.0)",
-  org.apache.commons.lang3;bundle-version="[3.2.1,4.0.0)",
-  org.knime.workbench.repository;bundle-version="[4.0.0,5.0.0)",
-  org.knime.database;bundle-version="[4.0.0,5.0.0)",
-  org.apache.commons.math3;bundle-version="[3.4.1,4.0.0)",
-  org.knime.core.pmml;bundle-version="[4.0.0,5.0.0)",
-  com.fifesoft.rsyntaxtextarea;bundle-version="[2.6.0,3.0.0)",
-  com.fifesoft.rstaui;bundle-version="[2.6.0,3.0.0)",
-  com.fifesoft.autocomplete;bundle-version="[2.6.0,3.0.0)",
-  org.knime.database.node.workflow.migration;bundle-version="[4.0.0,5.0.0)",
-  org.knime.time;bundle-version="[4.0.0,5.0.0)",
-  org.knime.rsyntaxtextarea;bundle-version="3.8.0"
+ org.knime.base.filehandling;bundle-version="[4.0.0,5.0.0)",
+ org.apache.commons.lang3;bundle-version="[3.2.1,4.0.0)",
+ org.knime.workbench.repository;bundle-version="[4.0.0,5.0.0)",
+ org.knime.database;bundle-version="[4.0.0,5.0.0)",
+ org.apache.commons.math3;bundle-version="[3.4.1,4.0.0)",
+ org.knime.core.pmml;bundle-version="[4.0.0,5.0.0)",
+ com.fifesoft.rsyntaxtextarea;bundle-version="[2.6.0,3.0.0)",
+ com.fifesoft.rstaui;bundle-version="[2.6.0,3.0.0)",
+ com.fifesoft.autocomplete;bundle-version="[2.6.0,3.0.0)",
+ org.knime.workflow.migration;bundle-version="[4.0.0,5.0.0)",
+ org.knime.time;bundle-version="[4.0.0,5.0.0)",
+ org.knime.rsyntaxtextarea;bundle-version="3.8.0"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ActivationPolicy: lazy
 Eclipse-BundleShape: dir

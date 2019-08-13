@@ -1,7 +1,7 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: KNIME databases node workflow
-Bundle-SymbolicName: org.knime.database.node.workflow.migration;singleton:=true
+Bundle-Name: KNIME workflow migration
+Bundle-SymbolicName: org.knime.workflow.migration;singleton:=true
 Bundle-Version: 4.0.0.qualifier
 Bundle-ClassPath: knime-db-workflow-migration.jar
 Bundle-Vendor: KNIME AG, Zurich, Switzerland

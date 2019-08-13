@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <!-- Schema file written by PDE -->
-<schema targetNamespace="org.knime.database.node.workflow.migration" xmlns="http://www.w3.org/2001/XMLSchema">
+<schema targetNamespace="org.knime.workflow.migration" xmlns="http://www.w3.org/2001/XMLSchema">
 <annotation>
       <appinfo>
-         <meta.schema plugin="org.knime.database.node.workflow.migration" id="NodeMigrationRule" name="Rule"/>
+         <meta.schema plugin="org.knime.workflow.migration" id="NodeMigrationRule" name="Rule"/>
       </appinfo>
       <documentation>
          This extension point enables plug-ins to register workflow node migration rule implementations.
@@ -77,7 +77,7 @@
       </appinfo>
       <documentation>
          &lt;pre&gt;
-    &lt;extension point=&quot;org.knime.database.node.workflow.migration.NodeMigrationRule&quot;&gt;
+    &lt;extension point=&quot;org.knime.workflow.migration.NodeMigrationRule&quot;&gt;
         &lt;Rule class=&quot;org.knime.node.mynode.MyNodeMigrationRule&quot;/&gt;
     &lt;/extension&gt;
 &lt;/pre&gt;
@@ -98,7 +98,7 @@
          <meta.section type="implementation"/>
       </appinfo>
       <documentation>
-         Nodes in the node module of the KNIME database framework supply migration rules via this extension point, therefore have a look at the &lt;code&gt;org.knime.database.node&lt;/code&gt; package, its sub-packages and the &lt;code&gt;plugin.xml&lt;/code&gt; file in the &lt;code&gt;org.knime.database.nodes&lt;/code&gt; module.
+         Nodes supply migration rules via this extension point, e.g. in the node module of the KNIME database framework, therefore have a look at the &lt;code&gt;org.knime.database.node&lt;/code&gt; package, its sub-packages and the &lt;code&gt;plugin.xml&lt;/code&gt; file in the &lt;code&gt;org.knime.database.nodes&lt;/code&gt; module.
       </documentation>
    </annotation>
 

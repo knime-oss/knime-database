@@ -21,16 +21,6 @@
                 <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
             </message_arguments>
         </filter>
-        <filter id="1143996420">
-            <message_arguments>
-                <message_argument value="match(MigrationNode)"/>
-            </message_arguments>
-        </filter>
-        <filter id="1143996420">
-            <message_arguments>
-                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
-            </message_arguments>
-        </filter>
     </resource>
     <resource path="src/org/knime/database/extension/oracle/node/connector/OracleDBConnectorSettings.java" type="org.knime.database.extension.oracle.node.connector.OracleDBConnectorSettings">
         <filter comment="URL template introduction" id="338792546">

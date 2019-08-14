@@ -55,7 +55,7 @@
                   The NodeMigrationRule implementation.
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn=":org.knime.node.workflow.migration.NodeMigrationRule"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.workflow.migration.NodeMigrationRule"/>
                </appinfo>
             </annotation>
          </attribute>
@@ -89,7 +89,7 @@
          <meta.section type="apiinfo"/>
       </appinfo>
       <documentation>
-         See the related APIs in the &lt;code&gt;org.knime.node.workflow.migration&lt;/code&gt; package.
+         See the related APIs in the &lt;code&gt;org.knime.workflow.migration&lt;/code&gt; package.
       </documentation>
    </annotation>
 

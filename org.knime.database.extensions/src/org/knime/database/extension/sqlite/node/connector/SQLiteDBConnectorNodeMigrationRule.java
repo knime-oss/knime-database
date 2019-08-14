@@ -49,7 +49,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.database.node.component.attribute.Attributes.saveAttributeValues;
 import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.extractAttributeValues;
 import static org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule.migrateCommonLegacyFileConnectorSettings;
-import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
+import static org.knime.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
 
 import java.io.Serializable;
 import java.util.Map;
@@ -63,12 +63,12 @@ import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.file.FileDBConnectorHelper;
-import org.knime.node.workflow.migration.MigrationException;
-import org.knime.node.workflow.migration.MigrationNodeMatchResult;
-import org.knime.node.workflow.migration.NodeMigrationAction;
-import org.knime.node.workflow.migration.NodeMigrationRule;
-import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
-import org.knime.node.workflow.migration.model.MigrationNode;
+import org.knime.workflow.migration.MigrationException;
+import org.knime.workflow.migration.MigrationNodeMatchResult;
+import org.knime.workflow.migration.NodeMigrationAction;
+import org.knime.workflow.migration.NodeMigrationRule;
+import org.knime.workflow.migration.NodeSettingsMigrationManager;
+import org.knime.workflow.migration.model.MigrationNode;
 
 /**
  * Node migration rule for the <em>SQLite Connector</em> node.

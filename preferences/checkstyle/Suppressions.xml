@@ -55,6 +55,6 @@
     <suppress checks="Javadoc.*" files="src[\\/]org[\\/]knime[\\/]base[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>
 
     <!-- Workflow migration project -->
-    <suppress checks="MethodLength" files="src[\\/]org[\\/]knime[\\/]node[\\/]workflow[\\/]migration[\\/]WorkflowMigrationManager\.java$"/>
+    <suppress checks="MethodLength" files="src[\\/]org[\\/]knime[\\/]workflow[\\/]migration[\\/]WorkflowMigrationManager\.java$"/>
 
 </suppressions>

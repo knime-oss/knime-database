@@ -53,7 +53,7 @@ import static org.knime.database.node.component.attribute.Attributes.saveAttribu
 import static org.knime.database.util.DerivableProperties.ValueType.LITERAL;
 import static org.knime.datatype.mapping.DataTypeMappingDirection.EXTERNAL_TO_KNIME;
 import static org.knime.datatype.mapping.DataTypeMappingDirection.KNIME_TO_EXTERNAL;
-import static org.knime.node.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
+import static org.knime.workflow.migration.util.NodeSettingsMigrationUtilities.getOrAddNodeSettings;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -81,12 +81,12 @@ import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.ThrowingFunction;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
-import org.knime.node.workflow.migration.MigrationException;
-import org.knime.node.workflow.migration.MigrationMessage.Severity;
-import org.knime.node.workflow.migration.MigrationNodeMatchResult;
-import org.knime.node.workflow.migration.NodeMigrationRule;
-import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
-import org.knime.node.workflow.migration.model.MigrationNode;
+import org.knime.workflow.migration.MigrationException;
+import org.knime.workflow.migration.MigrationNodeMatchResult;
+import org.knime.workflow.migration.NodeMigrationRule;
+import org.knime.workflow.migration.NodeSettingsMigrationManager;
+import org.knime.workflow.migration.MigrationMessage.Severity;
+import org.knime.workflow.migration.model.MigrationNode;
 
 /**
  * Node migration rule for the <em>Database Connector</em> node.

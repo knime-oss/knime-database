@@ -57,8 +57,8 @@ import org.knime.core.node.defaultnodesettings.SettingsModelFilterString;
 import org.knime.core.node.util.filter.NameFilterConfiguration.EnforceOption;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
-import org.knime.node.workflow.migration.MigrationException;
-import org.knime.node.workflow.migration.NodeSettingsMigrationManager;
+import org.knime.workflow.migration.MigrationException;
+import org.knime.workflow.migration.NodeSettingsMigrationManager;
 
 /**
  * Util class for DB migration rules.

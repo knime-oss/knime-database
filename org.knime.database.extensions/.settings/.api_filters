@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <component id="org.knime.database.extensions" version="2">
-    <resource path="META-INF/MANIFEST.MF">
-        <filter comment="URL template introduction" id="924844039">
-            <message_arguments>
-                <message_argument value="4.0.0"/>
-                <message_argument value="4.0.0"/>
-            </message_arguments>
-        </filter>
-    </resource>
     <resource path="src/org/knime/database/extension/h2/H2DriverLocator.java" type="org.knime.database.extension.h2.H2DriverLocator">
         <filter comment="URL template introduction" id="338792546">
             <message_arguments>
@@ -16,11 +8,53 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/extension/h2/node/connector/H2DBConnectorNodeMigrationRule.java" type="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule">
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule"/>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule"/>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule"/>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="src/org/knime/database/extension/h2/node/connector/H2DBConnectorSettings.java" type="org.knime.database.extension.h2.node.connector.H2DBConnectorSettings">
         <filter comment="URL template introduction" id="338792546">
             <message_arguments>
                 <message_argument value="org.knime.database.extension.h2.node.connector.H2DBConnectorSettings"/>
                 <message_argument value="createJdbcUrl()"/>
+            </message_arguments>
+        </filter>
+        <filter id="1192230914">
+            <message_arguments>
+                <message_argument value="4.0"/>
+                <message_argument value="4.1"/>
+                <message_argument value="FILE_EXTENSIONS_TO_REMOVE"/>
             </message_arguments>
         </filter>
     </resource>
@@ -48,6 +82,41 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/extension/mssql/node/connector/MSSQLDBConnectorNodeMigrationRule.java" type="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule">
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="src/org/knime/database/extension/mssql/node/connector/MSSQLDBConnectorSettings.java" type="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorSettings">
         <filter comment="URL template introduction" id="338792546">
             <message_arguments>
@@ -67,6 +136,41 @@
             <message_arguments>
                 <message_argument value="org.knime.database.extension.mysql.driver.AbstractMySQLDriverLocator"/>
                 <message_argument value="getURLTemplates()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/extension/mysql/node/connector/MySQLDBConnectorNodeMigrationRule.java" type="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule">
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
             </message_arguments>
         </filter>
     </resource>
@@ -92,6 +196,41 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/extension/postgres/node/connector/PostgreSQLDBConnectorNodeMigrationRule.java" type="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeMigrationRule">
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="src/org/knime/database/extension/postgres/node/connector/PostgreSQLDBConnectorSettings.java" type="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorSettings">
         <filter comment="URL template introduction" id="338792546">
             <message_arguments>
@@ -111,6 +250,41 @@
             <message_arguments>
                 <message_argument value="org.knime.database.extension.sqlite.SQLiteDriverLocator"/>
                 <message_argument value="getURLTemplates()"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/extension/sqlite/node/connector/SQLiteDBConnectorNodeMigrationRule.java" type="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeMigrationRule">
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeMigrationRule"/>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeMigrationRule"/>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="getReplacementNodeFactoryClass(MigrationNode, MigrationNodeMatchResult)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="match(MigrationNode)"/>
+            </message_arguments>
+        </filter>
+        <filter id="1143996420">
+            <message_arguments>
+                <message_argument value="migrate(MigrationNode, MigrationNodeMatchResult)"/>
             </message_arguments>
         </filter>
     </resource>

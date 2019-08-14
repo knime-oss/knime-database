@@ -2,11 +2,11 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME databases UI components
 Bundle-SymbolicName: org.knime.database.ui;singleton:=true
-Bundle-Version: 4.0.0.qualifier
+Bundle-Version: 4.1.0.qualifier
 Bundle-ClassPath: knime-db-ui.jar
 Bundle-Activator: org.knime.database.ui.DatabaseUIPlugin
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
-Require-Bundle: org.knime.database;bundle-version="[4.0.0,5.0.0)",
+Require-Bundle: org.knime.database;bundle-version="[4.1.0,5.0.0)",
   org.eclipse.jface,
   org.eclipse.ui,
   org.eclipse.osgi,

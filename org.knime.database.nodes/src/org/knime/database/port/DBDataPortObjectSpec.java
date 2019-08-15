@@ -251,11 +251,6 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
         m_data = Objects.requireNonNull(data, "data");
     }
 
-    @Override
-    public JComponent[] getViews() {
-        return new JComponent[]{new DBDataSpecificationView(m_data), getDBSessionInfoView(), getDBDataObjectView()};
-    }
-
     /**
      * Gets a database data object.
      *
@@ -265,6 +260,27 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
         return m_data;
     }
 
+    @Override
+    public DataTableSpec getDataTableSpec() {
+        return getData().getKNIMETableSpec();
+    }
+
+    @Override
+    public JComponent[] getViews() {
+        return new JComponent[]{new DBDataSpecificationView(m_data), getDBSessionInfoView(), getDBDataObjectView()};
+    }
+
+    /**
+     * Returns a session port object specification that contains the same {@link DBSessionInformation} to connect to a
+     * database.
+     *
+     * @return a {@link DBSessionPortObjectSpec}.
+     */
+    public DBSessionPortObjectSpec toSessionPortObjectSpec() {
+        return new DBSessionPortObjectSpec(getSessionID(), getKnimeToExternalTypeMapping(),
+            getExternalToKnimeTypeMapping());
+    }
+
     /**
      * Gets a database data view.
      *
@@ -272,10 +288,5 @@ public final class DBDataPortObjectSpec extends AbstractDBPortObject implements 
      */
     protected DBDataObjectView getDBDataObjectView() {
         return new DBDataObjectView(getData());
-    }
-
-    @Override
-    public DataTableSpec getDataTableSpec() {
-        return getData().getKNIMETableSpec();
     }
 }

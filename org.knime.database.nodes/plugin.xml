@@ -167,6 +167,11 @@
             deprecated="false"
             factory-class="org.knime.database.node.disposal.connection.DBCloseConnectionNodeFactory">
       </node>
+      <node
+            category-path="/db/connector"
+            deprecated="false"
+            factory-class="org.knime.database.node.extraction.connection.DBExtractConnectionNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

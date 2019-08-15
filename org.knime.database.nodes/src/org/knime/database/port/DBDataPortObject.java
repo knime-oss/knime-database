@@ -375,7 +375,8 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                     final DataTypeMappingConfigurationData externalToKnime = getExternalToKnimeTypeMapping();
                     try {
                         final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
-                        return reader.read(exec, fsf, function, limitQuery, externalToKnime.resolve(
+                        return reader.read(exec, fsf, function, limitQuery,
+                            externalToKnime.resolve(
                                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSession.getDBType()),
                                 DataTypeMappingDirection.EXTERNAL_TO_KNIME));
                     } catch (CanceledExecutionException | Error | InvalidSettingsException | IOException
@@ -458,6 +459,16 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
     public JComponent[] getViews() {
         return new JComponent[]{new PreviewPanel(), new DBDataSpecificationView(m_data), new DBDataObjectView(m_data),
             getDBSessionInfoView()};
+    }
+
+    /**
+     * Returns a session port object that contains the same {@link DBSessionInformation} to connect to a database.
+     *
+     * @return a {@link DBSessionPortObject}.
+     */
+    public DBSessionPortObject toSessionPortObject() {
+        return new DBSessionPortObject(getSessionID(), getKnimeToExternalTypeMapping(),
+            getExternalToKnimeTypeMapping());
     }
 
     private DataTypeMappingConfiguration<SQLType> resolveDataTypeMappingConfiguration()

@@ -282,7 +282,13 @@ public class DriverEditorDialog extends TrayDialog {
     @Override
     protected void configureShell(final Shell newShell) {
         super.configureShell(newShell);
-        newShell.setText("Edit database driver settings for " + m_driverLocator.getDriverName());
+        final String title;
+        if (m_driverLocator.getDriverName().isEmpty()) {
+            title = "Register new database driver";
+        } else {
+            title = "Edit database driver settings for " + m_driverLocator.getDriverName();
+        }
+        newShell.setText(title);
     }
 
     @Override

@@ -77,4 +77,26 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
     public Origin getOrigin() {
         return Origin.EXTENSION;
     }
+
+    @Override
+    public String toString() {
+        final StringBuilder builder = new StringBuilder();
+        builder.append("DriverLocator [m_dbType=");
+        builder.append(getDBType());
+        builder.append(", m_driverId=");
+        builder.append(getDriverId());
+        builder.append(", m_driverName=");
+        builder.append(getDriverName());
+        builder.append(", m_driverClassName=");
+        builder.append(getDriverClassName());
+        builder.append(", m_driverPaths=");
+        builder.append(getDriverPaths());
+        builder.append(", m_origin=");
+        builder.append(getOrigin());
+        builder.append(", m_urlTemplate=");
+        builder.append(getURLTemplate());
+        builder.append("]");
+        return builder.toString();
+    }
+
 }

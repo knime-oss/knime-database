@@ -170,20 +170,23 @@ public class DriverClassFinder implements IRunnableWithProgress {
 
     @Override
     public void run(final IProgressMonitor progressMonitor) throws InvocationTargetException, InterruptedException {
+        final SubMonitor subMonitor = SubMonitor.convert(progressMonitor, m_origins.size());
         try {
-            final SubMonitor subMonitor = SubMonitor.convert(progressMonitor, m_origins.size());
-            try {
-                final Map<Path, List<Path>> archivePaths = gatherArchivePaths(subMonitor);
-                findDriversWithServiceLoader(archivePaths, subMonitor);
-                if (m_driverClassVersions.isEmpty()) {
-                    findDrivers(archivePaths, subMonitor);
-                }
-            } catch (IllegalArgumentException | IOException exception) {
-                LOGGER.error(exception.getMessage(), exception);
-            } finally {
-                subMonitor.worked(1);
+            final Map<Path, List<Path>> archivePaths = gatherArchivePaths(subMonitor);
+            if (archivePaths.isEmpty()) {
+                return;
             }
+            LOGGER.debug("Search database drivers in archive paths: " + archivePaths);
+            findDriversWithServiceLoader(archivePaths, subMonitor);
+            if (m_driverClassVersions.isEmpty()) {
+                LOGGER.debug("Using fallback solution to find database driver in archive.");
+                findDrivers(archivePaths, subMonitor);
+            }
+            LOGGER.debug("Database drivers found: " + m_driverClassVersions);
+        } catch (Exception exception) {
+            LOGGER.error(exception.getMessage(), exception);
         } finally {
+            subMonitor.worked(1);
             if (progressMonitor != null) {
                 progressMonitor.done();
             }
@@ -220,7 +223,7 @@ public class DriverClassFinder implements IRunnableWithProgress {
     }
 
     private void findDriversWithServiceLoader(final Map<Path, List<Path>> archives,
-        final IProgressMonitor progressMonitor) throws IOException {
+        final IProgressMonitor progressMonitor) {
         try (URLClassLoader classLoader = createClassLoader(archives)) {
             final ServiceLoader<Driver> loader = ServiceLoader.load(Driver.class, classLoader);
             final Map<String, String> driverClassVersions = m_driverClassVersions;
@@ -234,6 +237,8 @@ public class DriverClassFinder implements IRunnableWithProgress {
                     driverClassVersions.put(driverClass.getName(), driverVersion);
                 }
             }
+        } catch (Exception e) {
+            LOGGER.warn("Exception while finding database driver via service loader: " + e.getMessage(), e);
         }
         progressMonitor.worked(1);
     }

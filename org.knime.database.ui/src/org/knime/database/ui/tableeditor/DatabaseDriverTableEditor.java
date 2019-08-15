@@ -78,7 +78,6 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
@@ -307,15 +306,6 @@ public class DatabaseDriverTableEditor extends TableEditor {
     }
 
     /**
-     * @return the {@link String} of the selected jar or {@code null}
-     */
-    protected String selectNewJarFile() {
-        final FileDialog dialog = new FileDialog(Display.getDefault().getActiveShell());
-        dialog.setFilterExtensions(new String[]{"*.jar", "*.zip"});
-        return dialog.open();
-    }
-
-    /**
      * Helper method to create a push button.
      *
      * @param parent the parent control
@@ -366,12 +356,13 @@ public class DatabaseDriverTableEditor extends TableEditor {
     protected void add() {
         final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
         final DriverEditorDialog driverEditorDialog = new DriverEditorDialog(Display.getDefault().getActiveShell(),
-            new UserDriverLocator("", "", emptySet(), "", DBType.DEFAULT, "", "<protocol>://<host>:<port>/<database>",
-                "", Origin.USER),
+            new UserDriverLocator("", "", emptySet(), "", DBType.DEFAULT, "",
+                "jdbc:<protocol>://<host>:<port>/<database>", "", Origin.USER),
             driverRegistry.getExtensionDriverIds(), driverRegistry.getExtensionDriverNames(), m_driverIds,
             getDriverNamesExcept(null));
         if (driverEditorDialog.open() == Window.OK) {
             final UserDriverLocator driverLocator = driverEditorDialog.getDriverLocator();
+            LOGGER.debug("Add new database driver locator to table: " + driverLocator);
             final String driverId = driverLocator.getDriverId();
             m_driverLocators.put(driverId, driverLocator);
             m_driverIds.add(driverId);
@@ -428,8 +419,10 @@ public class DatabaseDriverTableEditor extends TableEditor {
 
     @Override
     protected void doStore() {
+        LOGGER.debug("Apply database driver changes");
         boolean changed = false;
         if (!m_removedDriverIds.isEmpty()) {
+            LOGGER.debug("Remove database driver ids from preferences: " + m_removedDriverIds);
             final IEclipsePreferences driversNode =
                 InstanceScope.INSTANCE.getNode(DBDriverRegistry.getDriversNodeQualifier());
             for (final Iterator<String> iterator = m_removedDriverIds.iterator(); iterator.hasNext();) {
@@ -444,6 +437,7 @@ public class DatabaseDriverTableEditor extends TableEditor {
         }
         final Map<String, UserDriverLocator> driverLocators = m_driverLocators;
         if (!driverLocators.isEmpty()) {
+            LOGGER.debug("Save new database drivers to preferences: " + driverLocators);
             final String driverNodeQualifierPrefix = getDriverNodeQualifierPrefix();
             for (final UserDriverLocator driverLocator : driverLocators.values()) {
                 final String driverId = driverLocator.getDriverId();

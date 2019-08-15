@@ -486,13 +486,15 @@ public final class DBDriverRegistry {
     }
 
     private static Map<String, DBDriverWrapper> loadExtensionDrivers() {
+        LOGGER.debug("Register built-in drivers");
         final Map<String, DBDriverWrapper> extensionDrivers = new HashMap<>(INITIAL_EXTENSION_DRIVER_MAP_CAPACITY);
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE, DBDriverLocator.class,
             (locator, configuration) -> {
+                LOGGER.debug("Register built-in driver: " + locator.toString());
                 final String driverId = locator.getDriverId();
                 final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
                 if (isBlank(driverId)) {
-                    LOGGER.errorWithFormat("Extension driver with blank ID (%s) cannot be registered. Extension: %s",
+                    LOGGER.errorWithFormat("Built-in driver with blank ID (%s) cannot be registered. Extension: %s",
                         driverId, extensionNamespace);
                     return;
                 }
@@ -503,17 +505,18 @@ public final class DBDriverRegistry {
                     assert driverId.equals(wrapper.getDriverDefinition().getId());
                     if (extensionDrivers.putIfAbsent(driverId, wrapper) != null) {
                         LOGGER.errorWithFormat(
-                            "Duplicate extension database driver with the ID %s."
+                            "Duplicate built-in database driver with the ID %s."
                                 + " The driver %s is not registered. Extension: %s",
                             driverId, wrapper, extensionNamespace);
                     }
                     LOGGER.debug("Successfull registered database driver for extension " + extensionNamespace + ": "
                         + wrapper.toString());
                 } catch (final Throwable throwable) {
-                    LOGGER.error("Failed to load database driver (" + driverId + ") \"" + locator.getDriverName()
-                        + "\" from extension " + extensionNamespace + '.', throwable);
+                    LOGGER.error("Failed to load built-in database driver (" + driverId + ") \""
+                            + locator.getDriverName() + "\" from extension " + extensionNamespace + '.', throwable);
                 }
             });
+        LOGGER.debug("Built-in drivers registered");
         return extensionDrivers.isEmpty() ? emptyMap() : unmodifiableMap(extensionDrivers);
     }
 
@@ -664,17 +667,19 @@ public final class DBDriverRegistry {
      * @param locators the {@link DBDriverLocator} objects to register.
      */
     public void registerUserDrivers(final Collection<DBDriverLocator> locators) {
+        LOGGER.debug("Register user drivers");
         requireNonNull(locators, "locators");
         final Map<String, DBDriverWrapper> userDrivers = new HashMap<>(locators.size());
         final Set<String> extensionDriverIds = m_extensionDrivers.keySet();
         for (final DBDriverLocator locator : locators) {
+            LOGGER.debug("Register user driver: " + locator.toString());
             final String driverId = locator.getDriverId();
             if (isBlank(driverId)) {
                 LOGGER.errorWithFormat("User driver with blank ID (%s) cannot be registered.", driverId);
                 continue;
             }
             if (extensionDriverIds.contains(driverId)) {
-                LOGGER.errorWithFormat("The user database driver with the ID %s is not registered because an extension"
+                LOGGER.errorWithFormat("The user database driver with the ID %s is not registered because a built-in"
                     + " driver with the same ID has already been registered.", driverId);
                 continue;
             }
@@ -696,6 +701,7 @@ public final class DBDriverRegistry {
                     throwable);
             }
         }
+        LOGGER.debug("User drivers registered");
         setUserDrivers(userDrivers);
     }
 

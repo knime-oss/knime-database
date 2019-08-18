@@ -61,11 +61,15 @@ import org.knime.workflow.migration.model.MigrationNode;
  * Node migration rule for the <em>Oracle Connector</em> node.
  *
  * @author Noemi Balassa
+ * @since 4.1
  */
 public class OracleDBConnectorNodeMigrationRule extends DBConnectorNodeMigrationRule {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(OracleDBConnectorNodeMigrationRule.class);
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
         boolean migratable = false;
@@ -78,6 +82,9 @@ public class OracleDBConnectorNodeMigrationRule extends DBConnectorNodeMigration
         return MigrationNodeMatchResult.of(migrationNode, migratable ? NodeMigrationAction.REPLACE : null);
     }
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {

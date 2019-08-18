@@ -72,18 +72,27 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
 
     private static final String URL_PREFIX = "jdbc:h2:";
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final MigrationNodeMatchResult matchResult) {
         return H2DBConnectorNodeFactory.class;
     }
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
         return MigrationNodeMatchResult.of(migrationNode, "org.knime.database.connectors.h2.H2ConnectorNodeFactory"
             .equals(migrationNode.getOriginalNodeFactoryClassName()) ? NodeMigrationAction.REPLACE : null);
     }
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {

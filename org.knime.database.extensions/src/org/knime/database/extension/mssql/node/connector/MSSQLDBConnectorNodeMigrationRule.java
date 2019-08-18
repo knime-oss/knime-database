@@ -74,12 +74,18 @@ import org.knime.workflow.migration.model.MigrationNode;
  */
 public class MSSQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final MigrationNodeMatchResult matchResult) {
         return MSSQLDBConnectorNodeFactory.class;
     }
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
         return MigrationNodeMatchResult.of(migrationNode,
@@ -87,6 +93,9 @@ public class MSSQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
                 .equals(migrationNode.getOriginalNodeFactoryClassName()) ? NodeMigrationAction.REPLACE : null);
     }
 
+    /**
+     * @since 4.1
+     */
     @Override
     protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
         throws MigrationException {

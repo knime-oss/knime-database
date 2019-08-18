@@ -379,9 +379,7 @@ public abstract class DataTypeMappingTableModel<X> extends AbstractTableModel {
      * @throws InvalidSettingsException the values to be added are not valid.
      */
     public void addRowsTo(final DataTypeMappingConfiguration<X> configuration) throws InvalidSettingsException {
-
         validateDuplications(m_rows);
-
         for (final DataTypeMappingTableRowModel row : m_rows) {
             if (!isRowEmpty(row) && (row.getRowType() == DataTypeMappingTableRowType.CHANGED
                 || row.getRowType() == DataTypeMappingTableRowType.NEW)) {

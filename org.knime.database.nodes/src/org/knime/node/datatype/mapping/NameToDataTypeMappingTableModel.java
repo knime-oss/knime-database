@@ -573,7 +573,10 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                                     final DataTypeCellValue sourceTypeValue =
                                         (DataTypeCellValue)row.getValueAt(COLUMN_INDEX_SOURCE_TYPE);
                                     if (sourceTypeValue == null || !dataType.equals(sourceTypeValue.getDataType())) {
-                                        row.setValueAt(new DataTypeCellValue(dataType), COLUMN_INDEX_SOURCE_TYPE);
+                                        row.setValueAt(
+                                            mappingService.getKnimeSourceTypes().contains(dataType)
+                                                ? new DataTypeCellValue(dataType) : DataTypeCellValue.EMPTY,
+                                            COLUMN_INDEX_SOURCE_TYPE);
                                     }
                                 }
                             }
@@ -653,8 +656,26 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
             @Override
             List<DataTypeCellValue> getValues(final DataTypeMappingTableModel<?> table,
                 final DataTypeMappingTableRowModel row, final int rowIndex, final int columnIndex) {
-                return mappingService.getKnimeSourceTypes().stream().sorted(LIST_COMPARATOR)
-                    .map(t -> new DataTypeCellValue(t)).collect(Collectors.toList());
+                final Collection<DataType> knimeSourceTypes = mappingService.getKnimeSourceTypes();
+                // Space is left for the empty or erroneous current value.
+                final List<DataTypeCellValue> values = new ArrayList<>(knimeSourceTypes.size() + 1);
+                final DataTypeCellValue currentValue = getValue();
+                boolean found = currentValue == DataTypeCellValue.EMPTY;
+                if (found) {
+                    values.add(currentValue);
+                }
+                for (final DataType sourceType : knimeSourceTypes) {
+                    final DataTypeCellValue value = new DataTypeCellValue(sourceType);
+                    if (Objects.equals(currentValue, value)) {
+                        found = true;
+                    }
+                    values.add(value);
+                }
+                values.sort(LIST_COMPARATOR);
+                if (!found) {
+                    values.add(currentValue);
+                }
+                return values;
             }
 
             @Override
@@ -693,11 +714,9 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
     void validateDuplications(final List<DataTypeMappingTableRowModel> rows) throws InvalidSettingsException {
         final Set<RowKey> keys = new HashSet<>(rows.size());
         for (final DataTypeMappingTableRowModel row : rows) {
-
             if (!isRowEmpty(row)) {
                 final String columnName = String.valueOf(row.getValueAt(COLUMN_INDEX_COLUMN_NAME));
                 final boolean isRegex = (boolean)row.getValueAt(COLUMN_INDEX_REGEX);
-
                 if (getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
                     if (!keys.add(
                         new RowKey(columnName, isRegex, String.valueOf(row.getValueAt(COLUMN_INDEX_SOURCE_TYPE))))) {
@@ -710,7 +729,6 @@ public class NameToDataTypeMappingTableModel<X> extends DataTypeMappingTableMode
                         throw new InvalidSettingsException(
                             "There are duplicated name and data type to type mapping keys.");
                     }
-
                 }
             }
         }

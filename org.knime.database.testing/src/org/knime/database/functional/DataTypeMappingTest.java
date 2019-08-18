@@ -1252,11 +1252,13 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
     }
 
     private static final DataCellToJavaConverterFactory<?, ?> DATE_CELL_TO_VARCHAR =
-            findConverter(LocalDateCellFactory.TYPE, String.class);
+        findConverter(LocalDateCellFactory.TYPE, String.class);
+
     private static final DataCellToJavaConverterFactory<?, ?> TIME_CELL_TO_VARCHAR =
-            findConverter(LocalTimeCellFactory.TYPE, String.class);
+        findConverter(LocalTimeCellFactory.TYPE, String.class);
+
     private static final DataCellToJavaConverterFactory<?, ?> ZONED_DATE_TIME_CELL_TO_VARCHAR =
-            findConverter(ZonedDateTimeCellFactory.TYPE, String.class);
+        findConverter(ZonedDateTimeCellFactory.TYPE, String.class);
 
     private static <T> DataCellToJavaConverterFactory<?, ?> findConverter(final DataType sourceType,
         final Class<T> destType) {
@@ -1275,13 +1277,11 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             if (isJTDSDriver(session)) {
                 addRule(typeMapping, TIME, LocalDateCellFactory.TYPE, TIME_CELL_TO_VARCHAR);
                 addRule(typeMapping, DATE, LocalTimeCellFactory.TYPE, DATE_CELL_TO_VARCHAR);
-                addRule(typeMapping, ZONED_DATE_TIME, ZonedDateTimeCellFactory.TYPE,
-                    ZONED_DATE_TIME_CELL_TO_VARCHAR);
+                addRule(typeMapping, ZONED_DATE_TIME, ZonedDateTimeCellFactory.TYPE, ZONED_DATE_TIME_CELL_TO_VARCHAR);
             }
         }
         return typeMapping;
     }
-
 
     private void addRule(final DataTypeMappingConfiguration<SQLType> typeMapping, final String column,
         final DataType dataType, final DataCellToJavaConverterFactory<?, ?> converterFactory) {
@@ -1290,7 +1290,6 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             typeMapping.addRule(column, false, dataType, findConsumptionPath(dataType, converterFactory));
         }
     }
-
 
     private ConsumptionPath findConsumptionPath(final DataType dataType,
         final DataCellToJavaConverterFactory<?, ?> converterFactory) throws IllegalArgumentException {

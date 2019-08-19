@@ -80,7 +80,7 @@ public class OracleDBConnectorNodeModelTest extends NodeModelTest<OracleDBConnec
         if (DBDriverRegistry.getInstance().getDrivers(Oracle.DB_TYPE).isEmpty()) {
             errorMessage = ConnectorMessages.EMPTY_DRIVER_LIST;
         } else {
-            errorMessage = ConnectorMessages.DATABASE_NAME_IS_NOT_DEFINED;
+            errorMessage = ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
         }
 
         // expect

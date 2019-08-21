@@ -89,6 +89,8 @@ public class SQLiteDBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -98,6 +100,8 @@ public class SQLiteDBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -108,6 +112,8 @@ public class SQLiteDBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override

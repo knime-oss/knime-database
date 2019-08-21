@@ -19,11 +19,11 @@
         <module>org.knime.database.extensions</module>
         <module>org.knime.database.extensions.oracle</module>
         <module>org.knime.database.extensions.db2</module>
-        <module>org.knime.database.node.workflow.migration</module>
         <module>org.knime.database.nodes</module>
         <module>org.knime.database.nodes.testing</module>
         <module>org.knime.database.ui</module>
         <module>org.knime.database.ui.testing</module>
+        <module>org.knime.workflow.migration</module>
     </modules>
 
 
@@ -76,6 +76,11 @@
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database.ui</artifactId>
+                <version>4.1.0-SNAPSHOT</version>
+            </dependency>
+            <dependency>
+                <groupId>org.knime</groupId>
+                <artifactId>org.knime.workflow.migration</artifactId>
                 <version>4.1.0-SNAPSHOT</version>
             </dependency>
         </dependencies>

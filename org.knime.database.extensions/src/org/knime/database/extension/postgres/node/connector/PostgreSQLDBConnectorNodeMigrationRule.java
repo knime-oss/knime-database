@@ -78,6 +78,8 @@ import org.knime.workflow.migration.model.MigrationNode;
 public class PostgreSQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -87,6 +89,8 @@ public class PostgreSQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -97,6 +101,8 @@ public class PostgreSQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override

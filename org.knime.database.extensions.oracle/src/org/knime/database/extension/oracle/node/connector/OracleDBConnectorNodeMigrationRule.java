@@ -68,6 +68,8 @@ public class OracleDBConnectorNodeMigrationRule extends DBConnectorNodeMigration
     private static final NodeLogger LOGGER = NodeLogger.getLogger(OracleDBConnectorNodeMigrationRule.class);
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -83,6 +85,8 @@ public class OracleDBConnectorNodeMigrationRule extends DBConnectorNodeMigration
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override

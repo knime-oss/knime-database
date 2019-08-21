@@ -75,6 +75,8 @@ import org.knime.workflow.migration.model.MigrationNode;
 public class MySQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -84,6 +86,8 @@ public class MySQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -94,6 +98,8 @@ public class MySQLDBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override

@@ -73,6 +73,8 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
     private static final String URL_PREFIX = "jdbc:h2:";
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -82,6 +84,8 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override
@@ -91,6 +95,8 @@ public class H2DBConnectorNodeMigrationRule extends NodeMigrationRule {
     }
 
     /**
+     * {@inheritDoc}
+     *
      * @since 4.1
      */
     @Override

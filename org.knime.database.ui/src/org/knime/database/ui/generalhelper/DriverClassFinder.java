@@ -65,6 +65,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -237,7 +238,8 @@ public class DriverClassFinder implements IRunnableWithProgress {
                     driverClassVersions.put(driverClass.getName(), driverVersion);
                 }
             }
-        } catch (Exception e) {
+
+        } catch (Exception|ServiceConfigurationError e) {
             LOGGER.warn("Exception while finding database driver via service loader: " + e.getMessage(), e);
         }
         progressMonitor.worked(1);

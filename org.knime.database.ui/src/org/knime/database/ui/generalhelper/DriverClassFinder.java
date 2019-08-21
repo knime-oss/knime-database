@@ -239,7 +239,7 @@ public class DriverClassFinder implements IRunnableWithProgress {
                 }
             }
 
-        } catch (Exception|ServiceConfigurationError e) {
+        } catch (Exception | ServiceConfigurationError e) {
             LOGGER.warn("Exception while finding database driver via service loader: " + e.getMessage(), e);
         }
         progressMonitor.worked(1);

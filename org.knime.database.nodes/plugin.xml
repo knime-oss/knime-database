@@ -22,7 +22,7 @@
             category-path="/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.insert.DBInsertNodeFactory">
-      </node>      
+      </node>
       <node
             category-path="/db/utility"
             deprecated="false"
@@ -32,7 +32,7 @@
             category-path="/db/utility"
             deprecated="false"
             factory-class="org.knime.database.node.utility.droptable.DBTableDropNodeFactory">
-      </node>      
+      </node>
       <node
             category-path="/db/query"
             deprecated="false"
@@ -52,7 +52,7 @@
             category-path="/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.parameterizedquery.ParameterizedDBSQLQueryNodeFactory">
-      </node>      
+      </node>
       <node
             category-path="/db/io"
             deprecated="false"
@@ -172,6 +172,16 @@
             deprecated="false"
             factory-class="org.knime.database.node.extraction.connection.DBExtractConnectionNodeFactory">
       </node>
+      <node
+            category-path="/db/transaction"
+            deprecated="false"
+            factory-class="org.knime.database.node.transaction.DBTransactionStartNodeFactory">
+      </node>
+      <node
+            category-path="/db/transaction"
+            deprecated="false"
+            factory-class="org.knime.database.node.transaction.DBTransactionEndNodeFactory">
+      </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">
@@ -190,7 +200,7 @@
             locked="true"
             name="Read/Write"
             path="/db">
-      </category>      
+      </category>
       <category
             icon="icons/folder.gif"
             level-id="query"
@@ -211,7 +221,14 @@
             locked="true"
             name="Utility"
             path="/db">
-      </category>        
+      </category>
+      <category
+            icon="icons/category_connector.png"
+            level-id="transaction"
+            locked="true"
+            name="Transaction"
+            path="/db">
+      </category>
    </extension>
    <extension
          point="org.knime.core.PortType">

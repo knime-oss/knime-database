@@ -526,15 +526,6 @@ public abstract class AbstractConnectionWrapper implements Connection {
     protected abstract Array wrap(Array array) throws SQLException;
 
     /**
-     * Wraps a {@link DatabaseMetaData} object.
-     *
-     * @param metadata the {@link DatabaseMetaData} object to wrap.
-     * @return the wrapped {@link DatabaseMetaData} object.
-     * @throws SQLException if a database access error occurs or this method is called on a closed connection.
-     */
-    protected abstract DatabaseMetaData wrap(DatabaseMetaData metadata) throws SQLException;
-
-    /**
      * Wraps a {@link CallableStatement} object.
      *
      * @param statement the {@link CallableStatement} object to wrap.
@@ -542,6 +533,15 @@ public abstract class AbstractConnectionWrapper implements Connection {
      * @throws SQLException if a database access error occurs or this method is called on a closed connection.
      */
     protected abstract CallableStatement wrap(CallableStatement statement) throws SQLException;
+
+    /**
+     * Wraps a {@link DatabaseMetaData} object.
+     *
+     * @param metadata the {@link DatabaseMetaData} object to wrap.
+     * @return the wrapped {@link DatabaseMetaData} object.
+     * @throws SQLException if a database access error occurs or this method is called on a closed connection.
+     */
+    protected abstract DatabaseMetaData wrap(DatabaseMetaData metadata) throws SQLException;
 
     /**
      * Wraps a {@link CallableStatement} object.

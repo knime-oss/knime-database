@@ -51,8 +51,8 @@ import static org.junit.Assert.assertThat;
 import java.util.Optional;
 
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
-import org.knime.database.session.impl.DBSessionCache;
 
 /**
  * Database session helper class.

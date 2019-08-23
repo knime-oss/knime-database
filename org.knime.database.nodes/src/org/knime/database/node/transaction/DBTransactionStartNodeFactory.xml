@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode type="ScopeStart" icon="./db_transaction_start.png"
+    xmlns="http://knime.org/node/v3.6"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+    <name>DB Transaction Start</name>
+    <shortDescription>Starts a database transaction.</shortDescription>
+    <fullDescription>
+        <intro>
+            This node starts a database transaction using the input database connection.
+        </intro>
+    </fullDescription>
+    <ports>
+        <inPort index="0" name="DB Connection">DB Connection.</inPort>
+        <outPort index="0" name="DB Connection">DB Connection.</outPort>
+    </ports>
+</knimeNode>

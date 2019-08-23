@@ -50,7 +50,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -65,6 +64,7 @@ import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
@@ -95,7 +95,7 @@ public class DefaultDBStructureManipulatorTest extends AbstractTest {
     private ConnectionProvider m_connectionProvider;
 
     @Mock
-    private Connection m_connection;
+    private TransactionManagingConnection m_connection;
 
     @Mock
     private ExecutionMonitor m_executionMonitor;

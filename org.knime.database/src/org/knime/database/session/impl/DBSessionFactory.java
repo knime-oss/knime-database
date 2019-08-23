@@ -50,6 +50,7 @@ import java.sql.SQLException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.VariableContext;
+import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionInformation;
 
@@ -74,9 +75,24 @@ public final class DBSessionFactory {
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws SQLException if an error occurs during the initialization of the database connection.
      */
-    public static DBSession create(final DBSessionInformation sessionInfo, final VariableContext variableContext,
-        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+    public static CloseableDBSession create(final DBSessionInformation sessionInfo,
+        final VariableContext variableContext, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
         return new DefaultDBSession(sessionInfo, variableContext, monitor);
+    }
+
+    /**
+     * Creates a {@link DefaultDBSession} with an associated transaction, based on an existing instance.
+     *
+     * @param session the session to be associated with a transaction.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @return a {@link DefaultDBSession} object with its own unique identifier.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the transaction.
+     */
+    public static CloseableDBSession createWithTransaction(final CloseableDBSession session,
+        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+        return DefaultDBSession.createWithTransaction((DefaultDBSession)session, monitor);
     }
 
 }

@@ -45,6 +45,8 @@
 
 package org.knime.database.session;
 
+import java.util.Optional;
+
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBTypeProvider;
@@ -138,6 +140,15 @@ public interface DBSession extends DBTypeProvider {
      * @see DBSessionInformation#getID()
      */
     DBSessionID getID();
+
+    /**
+     * Gets the ID of the parent of this session, if it has a parent session.
+     *
+     *
+     * @return {@linkplain Optional optionally} the {@linkplain DBSessionID ID} of this session's parent session,
+     *         otherwise {@linkplain Optional#empty() empty}.
+     */
+    Optional<DBSessionID> getParentId();
 
     /**
      * Gets the session related information.

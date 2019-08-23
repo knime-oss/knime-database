@@ -48,6 +48,7 @@ package org.knime.database.connection.impl;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Wrapper;
 import java.util.Map;
 import java.util.Objects;
 
@@ -56,7 +57,7 @@ import java.util.Objects;
  *
  * @author Noemi Balassa
  */
-public abstract class AbstractArrayWrapper implements Array {
+public abstract class AbstractArrayWrapper implements Array, Wrapper {
 
     private final Array m_array;
 
@@ -123,6 +124,22 @@ public abstract class AbstractArrayWrapper implements Array {
     @Override
     public void free() throws SQLException {
         m_array.free();
+    }
+
+    @Override
+    public boolean isWrapperFor(final Class<?> iface) throws SQLException {
+        return iface.isInstance(this) || m_array instanceof Wrapper && ((Wrapper)m_array).isWrapperFor(iface);
+    }
+
+    @Override
+    public <T> T unwrap(final Class<T> iface) throws SQLException {
+        if (iface.isInstance(this)) {
+            return iface.cast(this);
+        }
+        if (m_array instanceof Wrapper) {
+            return ((Wrapper)m_array).unwrap(iface);
+        }
+        throw new SQLException("No wrapped " + iface.getTypeName() + " could be found.");
     }
 
     /**

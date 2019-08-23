@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.writer.impl;
 
+import static org.knime.database.connection.transaction.Transaction.Status.ACTIVE;
+
 import java.sql.BatchUpdateException;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -449,7 +451,7 @@ public class DefaultDatabaseWriterExecutor {
      * @throws SQLException if a database throws an exception
      */
     protected void rollBack(final ExecutionData executionData) throws SQLException {
-        final boolean transactionActive = executionData.getLocalTransaction().isActive();
+        final boolean transactionActive = executionData.getLocalTransaction().getStatus() == ACTIVE;
         try {
             executionData.getLocalTransaction().rollback();
             LOGGER.debug("Transaction rollback complete (transaction active: " + transactionActive + ").");

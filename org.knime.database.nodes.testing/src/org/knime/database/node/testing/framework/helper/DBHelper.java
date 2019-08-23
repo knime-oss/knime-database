@@ -72,9 +72,9 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.node.TestConstants;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 
 /**

@@ -65,9 +65,9 @@ import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.database.session.impl.DBSessionCache;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**

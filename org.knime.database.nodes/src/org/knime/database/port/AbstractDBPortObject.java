@@ -49,9 +49,9 @@ import java.util.Objects;
 
 import org.knime.core.node.port.PortObject;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.database.session.impl.DBSessionCache;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**

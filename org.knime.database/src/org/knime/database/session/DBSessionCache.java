@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.session.impl;
+package org.knime.database.session;
 
 import java.sql.SQLException;
 import java.util.Map;
@@ -54,10 +54,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.VariableContext;
-import org.knime.database.session.CloseableDBSession;
-import org.knime.database.session.DBSession;
-import org.knime.database.session.DBSessionID;
-import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.impl.DBSessionFactory;
 
 /**
  * Singleton that caches {@link DBSession} based on their unique id that is returned by the
@@ -67,14 +64,14 @@ import org.knime.database.session.DBSessionInformation;
  */
 public final class DBSessionCache {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionCache.class);
-
-    private final Map<DBSessionID, DBSession> m_cache = new ConcurrentHashMap<>();
-
     private static final DBSessionCache INSTANCE = new DBSessionCache();
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionCache.class);
+
+    private final Map<DBSessionID, CloseableDBSession> m_cache = new ConcurrentHashMap<>();
+
     private DBSessionCache() {
-        //avoid object creation
+        // prevent object creation
     }
 
     /**
@@ -87,28 +84,50 @@ public final class DBSessionCache {
     }
 
     /**
+     * Associates a new broad transaction with the session identified by the given ID and gets the new session's ID.
+     *
+     * @param sessionId the ID of the session to be associated with a transaction.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @return the {@link DBSessionID} that identifies the session associated with the transaction.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the transaction.
+     */
+    public DBSessionID addTransactionTo(final DBSessionID sessionId, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        final CloseableDBSession session = DBSessionFactory.createWithTransaction(getExisting(sessionId), monitor);
+        try {
+            final DBSessionID newId = session.getID();
+            m_cache.put(newId, session);
+            return newId;
+        } catch (final Throwable throwable) {
+            try (CloseableDBSession sessionToClose = session) {
+                throw throwable;
+            }
+        }
+    }
+
+    /**
      * Returns the {@link DBSession} for the given id if available.
      *
-     * @param sessionID the unique {@link DBSessionID} that is returned by the {@link DBSessionInformation#getID()}
+     * @param sessionId the unique {@link DBSessionID} that is returned by the {@link DBSessionInformation#getID()}
      *            method.
      * @return {@link Optional} with {@link DBSession} if present or empty if not present
      */
-    public Optional<DBSession> get(final DBSessionID sessionID) {
-        return Optional.ofNullable(m_cache.get(sessionID));
+    public Optional<DBSession> get(final DBSessionID sessionId) {
+        return Optional.ofNullable(m_cache.get(sessionId));
     }
 
     /**
      * Returns the {@link DBSession} for the given id or throw an {@link IllegalStateException} if session is not
      * available.
      *
-     * @param sessionID the unique {@link DBSessionID} that is returned by the {@link DBSessionInformation#getID()}
+     * @param sessionId the unique {@link DBSessionID} that is returned by the {@link DBSessionInformation#getID()}
      *            method.
      * @return the {@link DBSession} object
      * @throws IllegalStateException if database session is not available
      */
-    public DBSession find(final DBSessionID sessionID) throws IllegalStateException {
-        return get(sessionID).orElseThrow(() -> new IllegalStateException("DB session with ID: " + sessionID
-            + " not found in session cache." + " Please reset the corresponding connector node."));
+    public DBSession find(final DBSessionID sessionId) {
+        return getExisting(sessionId);
     }
 
     /**
@@ -124,15 +143,13 @@ public final class DBSessionCache {
      */
     public DBSession getOrCreate(final DBSessionInformation sessionInfo, final VariableContext variableContext,
         final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
-        final Optional<DBSession> existingSession = get(sessionInfo.getID());
-        final DBSession session;
-        if (existingSession.isPresent()) {
-            session = existingSession.get();
-        } else {
-            LOGGER.debugWithFormat("New database session: %s", sessionInfo);
-            session = DBSessionFactory.create(sessionInfo, variableContext, monitor);
-            m_cache.put(session.getID(), session);
+        final CloseableDBSession existingSession = m_cache.get(sessionInfo.getID());
+        if (existingSession != null) {
+            return existingSession;
         }
+        LOGGER.debugWithFormat("New database session: %s", sessionInfo);
+        final CloseableDBSession session = DBSessionFactory.create(sessionInfo, variableContext, monitor);
+        m_cache.put(session.getID(), session);
         return session;
     }
 
@@ -148,12 +165,21 @@ public final class DBSessionCache {
             try {
                 m_cache.remove(sessionInformation.getID());
                 if (session instanceof CloseableDBSession) {
-                    ((CloseableDBSession)session).destroy();
+                    ((CloseableDBSession)session).close();
                 }
             } catch (Exception e) {
                 LOGGER.warn("Exception destroying DB session with id: " + sessionInformation.getID() + " of db type: "
                     + sessionInformation.getDBType() + ". Exception: " + e.getMessage());
             }
         });
+    }
+
+    private CloseableDBSession getExisting(final DBSessionID sessionId) {
+        final CloseableDBSession session = m_cache.get(sessionId);
+        if (session == null) {
+            throw new IllegalStateException("DB session with ID: " + sessionId
+                + " not found in session cache. Please reset the corresponding connector node.");
+        }
+        return session;
     }
 }

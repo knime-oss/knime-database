@@ -59,6 +59,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -82,10 +83,15 @@ import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.impl.enhanced.EnhancedConnection;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.impl.managed.ManagedConnection;
+import org.knime.database.connection.impl.managing.transaction.BroadTransactionManagingConnectionWrapper;
+import org.knime.database.connection.impl.managing.transaction.TransactionManagingConnectionWrapper;
 import org.knime.database.connection.impl.monitored.JdbcCanceler;
 import org.knime.database.connection.impl.monitored.MonitoredConnection;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.JDBCLoggerConfig;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
+import org.knime.database.connection.transaction.impl.BroadTransaction;
+import org.knime.database.connection.transaction.impl.BroadTransactionManagingConnection;
 import org.knime.database.driver.DBDriverWrapper;
 
 /**
@@ -135,6 +141,11 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBConnectionManager.class);
 
+    private static TransactionManagingConnection addTransactionManagement(final Connection connection)
+        throws SQLException {
+        return new TransactionManagingConnectionWrapper(connection);
+    }
+
     private static void cancelConnectionCreation(final Future<? extends Connection> connectionCreatorFuture) {
         requireNonNull(connectionCreatorFuture, "connectionCreatorFuture");
         LOGGER.debug("Canceling the connection creation.");
@@ -171,6 +182,26 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         });
     }
 
+    private static void closeAsynchronously(final Connection connection, final String description) throws SQLException {
+        try {
+            CONNECTION_CLOSER_EXECUTOR.execute(() -> {
+                LOGGER.debugWithFormat("Closing the database connection: %s", description);
+                try {
+                    connection.close();
+                    LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);
+                } catch (final Throwable throwable) {
+                    LOGGER.error("An error occurred while closing the database connection [" + description + "]: "
+                        + throwable.getMessage(), throwable);
+                }
+            });
+        } catch (final RejectedExecutionException rejectedException) {
+            LOGGER.errorWithFormat("The parallel execution of the database connection closure has been rejected."
+                + " Attempting on the main thread: %s", description);
+            connection.close();
+            LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);
+        }
+    }
+
     private final AttributeValueRepository m_attributeValues;
 
     private Connection m_connection;
@@ -191,7 +222,11 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
 
     private final JDBCLogger m_jdbcLogger;
 
-    private ManagedConnection m_lastBorrowedConnection;
+    private AbstractRelinquishableConnection m_lastBorrowedConnection;
+
+    private final DBConnectionManager m_parent;
+
+    private final BroadTransaction m_transaction;
 
     /**
      * Constructs a {@link DBConnectionManager} object.
@@ -213,91 +248,102 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         m_driverWrapper = requireNonNull(driverWrapper, "driverWrapper");
         requireNonNull(monitor, "monitor");
         m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
+        m_parent = null;
+        m_transaction = null;
         monitor.checkCanceled();
         initializeConnection(variableContext, monitor);
         checkTransactionAvailability();
     }
 
-    @Override
-    public Connection getConnection(final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
-        final Connection connection = acquireConnection(requireNonNull(monitor, "monitor"));
+    private DBConnectionManager(final DBConnectionManager parent, final AbstractRelinquishableConnection connection,
+        final BroadTransaction transaction) throws SQLException {
+        m_parent = requireNonNull(parent, "parent");
+        m_connection = requireNonNull(connection, "connection");
+        m_transaction = requireNonNull(transaction, "transaction");
+        m_controller = parent.m_controller;
+        m_attributeValues = parent.m_attributeValues;
+        m_driverWrapper = null;
+        m_jdbcLogger = parent.m_jdbcLogger;
+    }
+
+    /**
+     * Creates a <em>child</em> {@link DBConnectionManager} object with a global transaction. The transaction will be
+     * rolled back and closed with the created connection manager.
+     *
+     * @param monitor the {@link ExecutionMonitor} for detecting cancellation.
+     * @return a {@link DBConnectionManager} object.
+     * @throws CanceledExecutionException if the execution has been cancelled.
+     * @throws SQLException if a database error occurs.
+     */
+    public DBConnectionManager createGlobalTransactionManager(final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        final AbstractRelinquishableConnection connection = borrowConnection(monitor, true);
         try {
-            return addMonitoring(enhance(addLogging(connection)), monitor);
-        } catch (Error | RuntimeException error) {
+            return new DBConnectionManager(this, connection,
+                connection.unwrap(BroadTransactionManagingConnection.class).beginTransaction());
+        } catch (Error | RuntimeException | SQLException error) {
             try (Connection connectionToClose = connection) {
                 throw error;
             }
         }
     }
 
-    /**
-     * Relinquishes the managed connection, letting someone else to borrow it.
-     *
-     * @param connection the managed connection to relinquish.
-     * @throws IllegalArgumentException if {@code connection} is not the last borrowed managed connection object.
-     */
-    public void relinquishConnection(final ManagedConnection connection) {
-        m_connectionLock.lock();
+    @Override
+    public TransactionManagingConnection getConnection(final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        final Connection connection = borrowConnection(monitor, false);
         try {
-            if (m_lastBorrowedConnection != connection) {
-                LOGGER.error(
-                    "Connection relinquishment is attempted by other than the last borrowed managed connection.");
-                throw new IllegalArgumentException("connection must be the last borrowed connection.");
+            return addTransactionManagement(addMonitoring(enhance(addLogging(connection)), monitor));
+        } catch (Error | RuntimeException | SQLException error) {
+            try (Connection connectionToClose = connection) {
+                throw error;
             }
-            ((AbstractRelinquishableConnection)connection).markRelinquished();
-            m_lastBorrowedConnection = null;
-            m_connectionAvailable.signal();
-        } finally {
-            m_connectionLock.unlock();
         }
     }
 
     @Override
-    public void close() throws Exception {
+    public void close() throws SQLException {
         // This method is called only when the session is closed, i.e. a connector node is being reset or disposed. At
         // that time, and later, no related executions are allowed. For these reasons the borrowed connection is not
         // managed and locking is not needed; the closed native connection and missing reference prevent any erroneous
         // further usage and/or acquisition attempts.
         final Connection connection = m_connection;
         if (connection != null) {
-            final String description = m_controller.getConnectionDescription();
             try {
-                CONNECTION_CLOSER_EXECUTOR.execute(() -> {
-                    LOGGER.debugWithFormat("Closing the database connection: %s", description);
-                    try {
-                        connection.close();
-                        LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);
-                    } catch (final Throwable throwable) {
-                        LOGGER.error("An error occurred while closing the database connection [" + description + "]: "
-                            + throwable.getMessage(), throwable);
+                if (m_parent == null) {
+                    // The connection is owned by this manager.
+                    closeAsynchronously(connection, m_controller.getConnectionDescription());
+                } else {
+                    // The connection has been borrowed with a transaction.
+                    // Relinquishing the connection cannot hang.
+                    try (Connection connectionToClose = connection) {
+                        // The transaction closure might hang,
+                        // but it would be unsafe the return the connection before it is closed.
+                        m_transaction.close();
                     }
-                });
-            } catch (final RejectedExecutionException rejectedException) {
-                LOGGER.errorWithFormat("The parallel execution of the database connection closure has been rejected."
-                    + " Attempting on the main thread: %s", description);
-                connection.close();
-                LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);
+                }
             } finally {
                 m_connection = null;
             }
         }
     }
 
-    private Connection acquireConnection(final ExecutionMonitor monitor)
-        throws CanceledExecutionException, SQLException {
-        LOGGER.debug("Acquiring connection.");
+    /**
+     * Relinquishes the connection, letting someone else to borrow it.
+     *
+     * @param connection the connection to relinquish.
+     * @throws IllegalArgumentException if {@code connection} is not the last borrowed connection object.
+     */
+    void relinquishConnection(final AbstractRelinquishableConnection connection) {
         m_connectionLock.lock();
-        try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
-            while (m_lastBorrowedConnection != null) {
-                try {
-                    m_connectionAvailable.await();
-                } catch (final InterruptedException interruptedException) {
-                    throwCanceledExecutionException(interruptedException, monitor, "Connection acquisition");
-                }
+        try {
+            if (m_lastBorrowedConnection != connection) {
+                LOGGER.error("Connection relinquishment is attempted by other than the last borrowed connection.");
+                throw new IllegalArgumentException("connection must be the last borrowed connection.");
             }
-            final ManagedConnection borrowedConnection = new ManagedConnection(m_connection, this);
-            m_lastBorrowedConnection = borrowedConnection;
-            return borrowedConnection;
+            connection.markRelinquished();
+            m_lastBorrowedConnection = null;
+            m_connectionAvailable.signal();
         } finally {
             m_connectionLock.unlock();
         }
@@ -320,6 +366,41 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         }
         return new MonitoredConnection(connection, monitor,
             attributeValues.get(ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD));
+    }
+
+    private AbstractRelinquishableConnection borrowConnection(final ExecutionMonitor monitor, final boolean unmanaged)
+        throws CanceledExecutionException, SQLException {
+        requireNonNull(monitor, "monitor").checkCanceled();
+        LOGGER.debug("Acquiring connection.");
+        m_connectionLock.lock();
+        try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
+            while (m_lastBorrowedConnection != null) {
+                final Optional<BroadTransaction> transaction =
+                    m_connection.unwrap(BroadTransactionManagingConnection.class).getTransaction();
+                if (transaction.isPresent()) {
+                    if (m_transaction != transaction.get()) {
+                        throw new SQLException(m_transaction == null // Forced line break.
+                            ? "A transaction has been started in parallel."
+                                + " Please connect separately to the database"
+                                + " or move the node after the end of the transaction."
+                            : "A different transaction is in progress.");
+                    }
+                } else if (m_transaction != null) {
+                    throw new SQLException("The transaction is no longer in progress.");
+                }
+                try {
+                    m_connectionAvailable.await();
+                } catch (final InterruptedException interruptedException) {
+                    throwCanceledExecutionException(interruptedException, monitor, "Connection acquisition");
+                }
+            }
+            final AbstractRelinquishableConnection borrowedConnection = unmanaged
+                ? new RelinquishableConnection(m_connection, this) : new ManagedConnection(m_connection, this);
+            m_lastBorrowedConnection = borrowedConnection;
+            return borrowedConnection;
+        } finally {
+            m_connectionLock.unlock();
+        }
     }
 
     private void checkTransactionAvailability() {
@@ -358,29 +439,27 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
             throw new SQLException(DRIVER_CREATION_FAILED, throwable);
         }
         monitor.checkCanceled();
+        Connection connection = null;
         try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
             // To support derived attributes with type context, the thread local node context must be available
             // to the connection creator thread (AP-12364)!
             final NodeContext nodeContext = NodeContext.getContext();
             final Future<Connection> connectionCreatorFuture = CONNECTION_CREATOR_EXECUTOR.submit(() -> {
+                final boolean nodeContextPresent = nodeContext != null;
                 try {
-                    if (nodeContext != null) {
+                    if (nodeContextPresent) {
                         NodeContext.pushContext(nodeContext);
                     }
                     return createConnection(m_controller, m_attributeValues, driver, variableContext, monitor);
                 } finally {
-                    if (nodeContext != null) {
+                    if (nodeContextPresent) {
                         NodeContext.removeLastContext();
                     }
                 }
             });
             try {
                 // In case the connect method hangs, cancellation interrupts the thread.
-                m_connection = connectionCreatorFuture.get();
-                if (m_connection == null) {
-                    throw new ExecutionException(new SQLException(
-                        "Could not create a connection to the database. The driver did not return a connection."));
-                }
+                connection = connectionCreatorFuture.get();
             } catch (final CancellationException cancellationException) {
                 final String message = "The connection creation task has been unexpectedly canceled.";
                 LOGGER.error(message, cancellationException);
@@ -392,7 +471,17 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
                 throwCanceledExecutionException(interruptedException, monitor, "Connection creation");
             }
         }
-        monitor.checkCanceled();
+        if (connection == null) {
+            throw new SQLException(
+                "Could not create a connection to the database. The driver did not return a connection.");
+        }
+        try {
+            m_connection = new BroadTransactionManagingConnectionWrapper(connection, m_attributeValues);
+        } catch (Error | RuntimeException error) {
+            try (Connection connectionToClose = connection) {
+                throw error;
+            }
+        }
     }
 
 }

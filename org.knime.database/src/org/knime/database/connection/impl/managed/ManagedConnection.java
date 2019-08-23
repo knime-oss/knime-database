@@ -44,8 +44,6 @@
  */
 package org.knime.database.connection.impl.managed;
 
-import static java.util.Objects.requireNonNull;
-
 import java.lang.ref.WeakReference;
 import java.sql.Array;
 import java.sql.CallableStatement;
@@ -62,7 +60,7 @@ import java.util.concurrent.Executor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.connection.impl.AbstractRelinquishableConnection;
 import org.knime.database.connection.impl.DBConnectionManager;
-import org.knime.database.util.closeable.SafeCloseable;
+import org.knime.database.util.closeable.ThrowingCloseable;
 
 /**
  * {@link Connection} wrapper that associates the instance with a connection manager.
@@ -74,8 +72,6 @@ public class ManagedConnection extends AbstractRelinquishableConnection {
 
     private boolean m_closed;
 
-    private final DBConnectionManager m_manager;
-
     private final Collection<WeakReference<Statement>> m_statements = new LinkedList<>();
 
     /**
@@ -85,8 +81,7 @@ public class ManagedConnection extends AbstractRelinquishableConnection {
      * @param manager the manager of the connection.
      */
     public ManagedConnection(final Connection connection, final DBConnectionManager manager) {
-        super(connection);
-        m_manager = requireNonNull(manager, "manager");
+        super(connection, manager);
     }
 
     @Override
@@ -99,7 +94,7 @@ public class ManagedConnection extends AbstractRelinquishableConnection {
     @Override
     public void close() throws SQLException {
         if (!isClosed()) {
-            try (SafeCloseable relinquisher = this::relinquish) {
+            try (ThrowingCloseable<SQLException> relinquisher = super::close) {
                 final Collection<WeakReference<Statement>> statements = m_statements;
                 if (!statements.isEmpty()) {
                     int unclosedCount = 0;
@@ -143,13 +138,6 @@ public class ManagedConnection extends AbstractRelinquishableConnection {
             throw new SQLException("timeout must not be less than 0.");
         }
         return !isClosed() && super.isValid(timeout);
-    }
-
-    @Override
-    protected void ensureOpenConnectionWrapper() throws SQLException {
-        if (isClosed()) {
-            throw new SQLException("Connection has already been closed.");
-        }
     }
 
     @Override
@@ -197,10 +185,5 @@ public class ManagedConnection extends AbstractRelinquishableConnection {
     private <T extends Statement> T addStatement(final T statement) {
         m_statements.add(new WeakReference<>(statement));
         return statement;
-    }
-
-    private void relinquish() {
-        m_manager.relinquishConnection(this);
-        LOGGER.debug("The managed connection has been relinquished.");
     }
 }

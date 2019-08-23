@@ -60,7 +60,7 @@ import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.database.session.impl.DBSessionCache;
+import org.knime.database.session.DBSessionCache;
 
 /**
  * Node model for the <em>DB Connection Closer</em> node.

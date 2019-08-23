@@ -46,11 +46,11 @@
 package org.knime.database.agent.writer;
 
 import static org.knime.database.TestResources.DB_WRITER_EXECUTOR_CSV_PATH;
+import static org.knime.database.connection.transaction.LocalTransaction.CompletionAction.COMMIT;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.List;
@@ -73,13 +73,14 @@ import org.knime.database.agent.writer.impl.ExecutionData;
 import org.knime.database.agent.writer.impl.FillProperties;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.DBConnectionManagerAttributes;
+import org.knime.database.connection.transaction.LocalTransaction;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
 import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
-import org.knime.database.util.transaction.LocalTransaction;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.mockito.AdditionalAnswers;
 import org.mockito.Mock;
@@ -102,7 +103,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
 
     private FillProperties m_fillProperties;
 
-    private Connection m_connection;
+    private TransactionManagingConnection m_connection;
 
     @Mock
     private DBSession m_session;
@@ -141,7 +142,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        try (LocalTransaction localTransaction = new LocalTransaction(m_connection, m_session)) {
+        try (LocalTransaction localTransaction = m_connection.beginLocalTransaction(COMMIT)) {
             final ExecutionData executionData = new ExecutionData(m_connection, localTransaction, EXECUTION_MONITOR, 1,
                 false, new SQLCommand("INSERT INTO \"users\" (username, userid) VALUES (? , ? )"), m_session);
             databaseWriterExecutor.execute(executionData, m_fillProperties, dmlStatusSender);
@@ -173,7 +174,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        try (LocalTransaction localTransaction = new LocalTransaction(m_connection, m_session)) {
+        try (LocalTransaction localTransaction = m_connection.beginLocalTransaction(COMMIT)) {
             final ExecutionData executionData = new ExecutionData(m_connection, localTransaction, EXECUTION_MONITOR, 1,
                 true, new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
             databaseWriterExecutor.execute(executionData, m_fillProperties, dmlStatusSender);
@@ -208,7 +209,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         final DefaultDMLStatusSender dmlStatusSender = new DefaultDMLStatusSender();
 
         // when
-        try (LocalTransaction localTransaction = new LocalTransaction(m_connection, m_session)) {
+        try (LocalTransaction localTransaction = m_connection.beginLocalTransaction(COMMIT)) {
             final ExecutionData executionData = new ExecutionData(m_connection, localTransaction, EXECUTION_MONITOR, 1,
                 true, new SQLCommand("INSERT INTO users (username, userid) VALUES (? , ? )"), m_session);
             databaseWriterExecutor.execute(executionData, m_fillProperties, dmlStatusSender);

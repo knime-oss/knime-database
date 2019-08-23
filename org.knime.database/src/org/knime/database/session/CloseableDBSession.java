@@ -45,19 +45,14 @@
 
 package org.knime.database.session;
 
+import java.sql.SQLException;
+
 /**
  * Internal interface allows the closing of a {@link DBSession}.
  *
  * @author Viktor_Buria
  */
 public interface CloseableDBSession extends DBSession, AutoCloseable {
-
-    /**
-     * Method that destroys the session and frees up all resources e.g. database connections.
-     *
-     * @throws Exception if an error occurs.
-     */
-    default void destroy() throws Exception {
-        close();
-    }
+    @Override
+    void close() throws SQLException;
 }

@@ -54,8 +54,8 @@ import java.sql.SQLException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLCommand;
+import org.knime.database.connection.transaction.LocalTransaction;
 import org.knime.database.session.DBSession;
-import org.knime.database.util.transaction.LocalTransaction;
 
 /**
  * This is a container for DBWriter execution.

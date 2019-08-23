@@ -46,8 +46,9 @@
 package org.knime.database.agent.writer.impl;
 
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.connection.transaction.LocalTransaction.CompletionAction.COMMIT;
+import static org.knime.database.connection.transaction.LocalTransaction.CompletionAction.ROLLBACK;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
@@ -75,12 +76,12 @@ import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.connection.transaction.LocalTransaction;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBTable;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
-import org.knime.database.util.closeable.ThrowingCloseable;
-import org.knime.database.util.transaction.LocalTransaction;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -169,7 +170,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult insert(final ExecutionMonitor exec, final DBTable table, final InsertParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
-        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
+        try (TransactionManagingConnection connection = session.getConnectionProvider().getConnection(exec)) {
             exec.setMessage("Start writing rows to database...");
             final InputData inputData = params.getInputData();
             final UIParameters uiParameters = params.getUIParameters();
@@ -181,7 +182,7 @@ public class DefaultDBWriter implements DBWriter {
                 columns, params.getDataTypeMappingConfiguration());
 
             final SQLCommand insertStmt = session.getDialect().dataManipulation().createInsertStatement(table, columns);
-            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+            try (LocalTransaction localTransaction = connection.beginLocalTransaction(COMMIT)) {
                 final DMLResult dmlResult = m_writerExecutor.execute(
                     new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, insertStmt, session),
                     fillProperties, getStatusSender(params.getListeners()));
@@ -194,8 +195,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult update(final ExecutionMonitor exec, final DBTable table, final UpdateParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
-        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
-
+        try (TransactionManagingConnection connection = session.getConnectionProvider().getConnection(exec)) {
             exec.setMessage("Start updating rows in database...");
             final InputData inputData = params.getInputData();
             final UIParameters uiParameters = params.getUIParameters();
@@ -210,7 +210,7 @@ public class DefaultDBWriter implements DBWriter {
 
             final SQLCommand stmtUpdate =
                 session.getDialect().dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
-            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+            try (LocalTransaction localTransaction = connection.beginLocalTransaction(COMMIT)) {
                 final DMLResult dmlResult = m_writerExecutor.execute(
                     new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, stmtUpdate, session),
                     fillProperties, getStatusSender(params.getListeners()));
@@ -223,8 +223,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult merge(final ExecutionMonitor exec, final DBTable table, final MergeParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
-        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
-
+        try (TransactionManagingConnection connection = session.getConnectionProvider().getConnection(exec)) {
             exec.setMessage("Start merging rows in database...");
             final InputData inputData = params.getInputData();
             final UIParameters uiParameters = params.getUIParameters();
@@ -243,7 +242,7 @@ public class DefaultDBWriter implements DBWriter {
 
             final boolean multiStepMerge = mergeQueries.length > 1;
 
-            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+            try (LocalTransaction localTransaction = connection.beginLocalTransaction(COMMIT)) {
                 final DMLResult dmlResult = m_writerExecutor.execute(
                     new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, mergeQueries[0],
                         multiStepMerge ? mergeQueries[1] : null, session),
@@ -257,8 +256,7 @@ public class DefaultDBWriter implements DBWriter {
     public DMLResult delete(final ExecutionMonitor exec, final DBTable table, final DeleteParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
         final DBSession session = m_sessionReference.get();
-        try (Connection connection = session.getConnectionProvider().getConnection(exec)) {
-
+        try (TransactionManagingConnection connection = session.getConnectionProvider().getConnection(exec)) {
             exec.setMessage("Start deleting rows in database...");
             final InputData inputData = params.getInputData();
             final UIParameters uiParameters = params.getUIParameters();
@@ -271,7 +269,7 @@ public class DefaultDBWriter implements DBWriter {
 
             final SQLCommand deleteStmt =
                 session.getDialect().dataManipulation().createDeleteStatement(table, whereColumns);
-            try (LocalTransaction localTransaction = new LocalTransaction(connection, session)) {
+            try (LocalTransaction localTransaction = connection.beginLocalTransaction(COMMIT)) {
                 final DMLResult dmlResult = m_writerExecutor.execute(
                     new ExecutionData(connection, localTransaction, exec, batchSize, failOnError, deleteStmt, session),
                     fillProperties, getStatusSender(params.getListeners()));
@@ -300,10 +298,9 @@ public class DefaultDBWriter implements DBWriter {
         final DBSession session = m_sessionReference.get();
         final SQLCommand insert = session.getDialect().dataManipulation().createInsertAsSelectStatement(table,
             source.getQuery(), columnNames);
-        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
+        try (TransactionManagingConnection connection = session.getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement();
-                LocalTransaction localTransaction = new LocalTransaction(connection, session);
-                ThrowingCloseable<SQLException> localTransactionRollbacker = () -> localTransaction.rollback()) {
+                LocalTransaction localTransaction = connection.beginLocalTransaction(ROLLBACK)) {
             executionMonitor.checkCanceled();
             statement.execute(insert.getSQL());
             localTransaction.commit();

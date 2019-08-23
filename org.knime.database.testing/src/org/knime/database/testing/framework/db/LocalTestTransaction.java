@@ -42,25 +42,28 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.util.transaction;
+package org.knime.database.testing.framework.db;
 
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
+import static org.knime.database.connection.transaction.Transaction.Status.ACTIVE;
+import static org.knime.database.connection.transaction.Transaction.Status.INACTIVE;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import org.knime.database.session.DBSession;
+import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.transaction.LocalTransaction;
 
 /**
  * An object that groups statements into a local, small-scale transaction, until it is closed, by disabling the
  * auto-commit mode of a connection if the mode is enabled and transactions are enabled in the session settings.
  * <p>
- * If the described conditions do not permit the mode change, only {@linkplain #isActive() inactive} local transactions,
- * which do not affect the connection, can be created.
+ * If the described conditions do not permit the mode change, only inactive local transactions, which do not affect the
+ * connection, can be created.
  * </p>
  * <p>
- * An {@linkplain #isActive() inactive} local transaction object's methods do not throw any exception.
+ * An inactive local transaction object's methods do not throw any exception.
  * </p>
  * <p>
  * Instances of this class are not thread-safe.
@@ -68,50 +71,34 @@ import org.knime.database.session.DBSession;
  *
  * @author Noemi Balassa
  */
-public class LocalTransaction implements AutoCloseable {
+class LocalTestTransaction implements LocalTransaction {
+
+    private final CompletionAction m_completionAction;
 
     private final Connection m_connection;
 
     private boolean m_active;
 
     /**
-     * Constructs a {@link LocalTransaction} object.
+     * Constructs a {@link LocalTestTransaction} object.
      *
      * @param connection the database connection whose auto-commit mode to disable if transactions are supported.
-     * @param session the current database session.
+     * @param attributeValues the settings attribute values.
+     * @param completionAction  the action to perform when the local transaction is closed/completed.
      * @throws SQLException if a database error occurs.
      */
-    public LocalTransaction(final Connection connection, final DBSession session) throws SQLException {
+    LocalTestTransaction(final Connection connection, final AttributeValueRepository attributeValues,
+        final CompletionAction completionAction) throws SQLException {
         m_connection = requireNonNull(connection, "connection");
-        final boolean active =
-            requireNonNull(session, "session").getAttributeValues().get(ATTRIBUTE_TRANSACTION_ENABLED)
-                && connection.getAutoCommit();
+        final boolean active = requireNonNull(attributeValues, "attributeValues").get(ATTRIBUTE_TRANSACTION_ENABLED)
+            && connection.getAutoCommit();
         if (active) {
             connection.setAutoCommit(false);
         }
         m_active = active;
+        m_completionAction = requireNonNull(completionAction, "completionAction");
     }
 
-    /**
-     * Commits this local transaction. If this transaction is not active, this method is a no-op.
-     *
-     * @throws SQLException if a database error occurs.
-     * @see Connection#commit()
-     * @see #isActive()
-     */
-    public void commit() throws SQLException {
-        if (m_active) {
-            m_connection.commit();
-        }
-    }
-
-    /**
-     * Closes this local transaction, enabling auto-commit mode again if this transaction is {@linkplain #isActive()
-     * active}. If this transaction is not active, this method is a no-op.
-     *
-     * @throws SQLException if a database error occurs.
-     * @see #isActive()
-     */
     @Override
     public void close() throws SQLException {
         if (m_active) {
@@ -120,27 +107,28 @@ public class LocalTransaction implements AutoCloseable {
         }
     }
 
-    /**
-     * Rolls this local transaction back. If this transaction is not active, this method is a no-op.
-     *
-     * @throws SQLException if a database error occurs.
-     * @see Connection#rollback()
-     * @see #isActive()
-     */
+    @Override
+    public void commit() throws SQLException {
+        if (m_active) {
+            m_connection.commit();
+        }
+    }
+
+    @Override
+    public CompletionAction getCompletionAction() {
+        return m_completionAction;
+    }
+
+    @Override
+    public Status getStatus() {
+        return m_active ? ACTIVE : INACTIVE;
+    }
+
+    @Override
     public void rollback() throws SQLException {
         if (m_active) {
             m_connection.rollback();
         }
-    }
-
-    /**
-     * Gets whether this local transaction is active. An inactive transaction, for whom this method returns
-     * {@code false}, does not affect the connection in any way.
-     *
-     * @return {@code true} iff this local transaction is active and performs operations on the connection.
-     */
-    public boolean isActive() {
-        return m_active;
     }
 
 }

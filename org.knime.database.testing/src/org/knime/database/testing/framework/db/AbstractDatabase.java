@@ -55,12 +55,14 @@ import java.util.Properties;
 
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.DBType;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.JDBCLoggerConfig;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBValidator;
@@ -132,7 +134,8 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
         m_jdbcProperties = cloneProperties(databaseVO.getJdbcProperties());
         m_janitorConnection = createConnection(m_driver, getJanitorConnectionUrl(databaseVO), m_jdbcProperties);
         m_dbValidator = dbValidatorSupplier.createValidator(m_janitorConnection);
-        m_connectionController = new UserDBConnectionController(m_url, AuthenticationType.USER_PWD, getUrl(), getPassword(), null, null);
+        m_connectionController =
+            new UserDBConnectionController(m_url, AuthenticationType.USER_PWD, getUrl(), getPassword(), null, null);
     }
 
     /**
@@ -189,12 +192,19 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
     }
 
     @Override
-    public synchronized Connection connect() throws SQLException {
+    public synchronized TransactionManagingConnection connect() throws SQLException {
         checkDisposed();
         final Connection connection = new LoggedConnection(createConnection(m_driver, m_url, m_jdbcProperties),
             m_connectionController.getConnectionDescription(), JDBC_LOGGER);
         m_openConnections.add(connection);
-        return connection;
+        try {
+            return new LocalTransactionManagingConnectionWrapper(connection,
+                AttributeValueRepository.builder().withAttributeCollection(m_driver.getAttributes()).build());
+        } catch (final Throwable throwable) {
+            try (Connection connectionToClose = connection) {
+                throw throwable;
+            }
+        }
     }
 
     @Override

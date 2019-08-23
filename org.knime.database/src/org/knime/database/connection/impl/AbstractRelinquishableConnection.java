@@ -44,32 +44,64 @@
  */
 package org.knime.database.connection.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import org.knime.core.node.NodeLogger;
+
 /**
- * {@link Connection} wrapper that lets its wrapped connection be relinquished by types in the same package.
+ * {@link Connection} wrapper that lets its wrapped connection be returned to its manager, i.e.&nbsp;relinquished.
  * <p>
- * This class' closed status reflects whether its wrapped connection has been relinquished.
+ * This class' closed status reflects whether its wrapped connection has been relinquished and/or closed.
  * </p>
  *
  * @author Noemi Balassa
  */
 public abstract class AbstractRelinquishableConnection extends AbstractConnectionWrapper {
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractRelinquishableConnection.class);
+
+    private final DBConnectionManager m_manager;
+
     private boolean m_relinquished;
 
     /**
      * Constructs a {@link AbstractRelinquishableConnection} object.
      *
      * @param connection the {@link Connection} object to wrap.
+     * @param manager the manager of the connection.
      */
-    protected AbstractRelinquishableConnection(final Connection connection) {
+    protected AbstractRelinquishableConnection(final Connection connection, final DBConnectionManager manager) {
         super(connection);
+        m_manager = requireNonNull(manager, "manager");
+    }
+
+    @Override
+    public void close() throws SQLException {
+        m_manager.relinquishConnection(this);
+        LOGGER.debug("The connection has been relinquished.");
     }
 
     @Override
     public boolean isClosed() throws SQLException {
         return m_relinquished || super.isClosed();
+    }
+
+    @Override
+    protected void ensureOpenConnectionWrapper() throws SQLException {
+        if (isClosed()) {
+            final StringBuilder buffer = new StringBuilder("Connection has already been ");
+            if (m_relinquished) {
+                buffer.append("relinquished");
+                if (super.isClosed()) {
+                    buffer.append(" and closed");
+                }
+            } else {
+                buffer.append("closed");
+            }
+            throw new SQLException(buffer.append('.').toString());
+        }
     }
 
     /**

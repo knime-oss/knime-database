@@ -46,6 +46,7 @@
 package org.knime.database.agent.reader.impl;
 
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.connection.transaction.LocalTransaction.CompletionAction.ROLLBACK;
 
 import java.io.IOException;
 import java.sql.Connection;
@@ -92,13 +93,14 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.agent.reader.ReaderFunction;
+import org.knime.database.connection.transaction.LocalTransaction;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 import org.knime.database.util.DataRows;
-import org.knime.database.util.transaction.LocalTransaction;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.ExternalDataTableSpec;
 
@@ -137,9 +139,9 @@ public class DefaultDBReader implements DBReader {
         exec.checkCanceled();
         // The Connection must not be in autocommit mode.
         // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        final DBSession session = m_sessionReference.get();
-        try (Connection connection = session.getConnectionProvider().getConnection(exec);
-                LocalTransaction localTransaction = new LocalTransaction(connection, session);
+        try (TransactionManagingConnection connection =
+            m_sessionReference.get().getConnectionProvider().getConnection(exec);
+                LocalTransaction localTransaction = connection.beginLocalTransaction(ROLLBACK);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
                 DBRowOutput result = readResult(exec, fileStoreFactory, rs, externalToKnime, 0)) {
@@ -155,9 +157,9 @@ public class DefaultDBReader implements DBReader {
         exec.checkCanceled();
         // The Connection must not be in autocommit mode.
         // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        final DBSession session = m_sessionReference.get();
-        try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(exec);
-                LocalTransaction localTransaction = new LocalTransaction(connection, session);
+        try (TransactionManagingConnection connection =
+            m_sessionReference.get().getConnectionProvider().getConnection(exec);
+                LocalTransaction localTransaction = connection.beginLocalTransaction(ROLLBACK);
                 Statement stmt = connection.createStatement();
                 ResultSet rs = stmt.executeQuery(query.getQuery());
                 DBRowOutput result = readResult(exec, fileStoreFactory, rs, dbTableSpec, productionPaths, 0)) {
@@ -309,8 +311,8 @@ public class DefaultDBReader implements DBReader {
             DBParameters.createDefault(productionPaths.length, session);
         // The Connection must not be in autocommit mode.
         // https://jdbc.postgresql.org/documentation/head/query.html#query-with-cursor
-        try (Connection connection = session.getConnectionProvider().getConnection(exec);
-                LocalTransaction localTransaction = new LocalTransaction(connection, session);
+        try (TransactionManagingConnection connection = session.getConnectionProvider().getConnection(exec);
+                LocalTransaction localTransaction = connection.beginLocalTransaction(ROLLBACK);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
             long startRowIndex = 0;

@@ -53,6 +53,7 @@ import java.util.Objects;
 import org.knime.database.DBType;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.util.DerivableProperties;
@@ -158,7 +159,7 @@ public interface Database<V extends DBValidator> {
      * @return {@link Connection}
      * @throws SQLException if database is not available
      */
-    Connection connect() throws SQLException;
+    TransactionManagingConnection connect() throws SQLException;
 
     /**
      * Removes all test data from a database.

@@ -55,6 +55,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -99,6 +100,34 @@ public class DefaultDBSession implements CloseableDBSession {
 
     private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
+    /**
+     * Creates a {@link DefaultDBSession} with an associated transaction, based on an existing instance.
+     *
+     * @param session the session to be associated with a transaction.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @return a {@link DefaultDBSession} object with its own unique identifier.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if an error occurs during the initialization of the transaction.
+     */
+    static DefaultDBSession createWithTransaction(final DefaultDBSession session, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        final DBConnectionManager connectionManager =
+            requireNonNull(session, "session").m_connectionManager.createGlobalTransactionManager(monitor);
+        try {
+            return new DefaultDBSession(session, connectionManager);
+        } catch (final Throwable throwable) {
+            try (DBConnectionManager connectionManagerToClose = connectionManager) {
+                throw throwable;
+            }
+        }
+    }
+
+    private static DBSQLDialectFactory getDialectFactory(final String dialectId, final DBType dbType) {
+        final DBSQLDialectRegistry dialectRegistry = DBSQLDialectRegistry.getInstance();
+        return DBSQLDialect.ID_DEFAULT.equals(dialectId) ? dialectRegistry.getDefaultFactoryFor(dbType)
+            : dialectRegistry.getFactory(dbType, dialectId).orElse(dialectRegistry.getDefaultFactoryFor(dbType));
+    }
+
     private final Map<Class<?>, Object> m_agents = new ConcurrentHashMap<>();
 
     private final DBAggregationFunctionSet m_aggregationFunctions;
@@ -111,11 +140,13 @@ public class DefaultDBSession implements CloseableDBSession {
 
     private final DBDriverWrapper m_driverWrapper;
 
+    private final Optional<DBSessionID> m_parentId;
+
     private final DBSessionInformation m_sessionInfo;
 
-    private final String[] m_sqlKeywords;
-
     private final String[] m_sqlFunctions;
+
+    private final String[] m_sqlKeywords;
 
     private volatile boolean m_initialized;
 
@@ -192,15 +223,10 @@ public class DefaultDBSession implements CloseableDBSession {
         m_sqlKeywords = sqlKeywords;
         m_sqlFunctions = sqlFunctions;
 
-        final String dialectId = sessionInfo.getDialectId();
-        final DBSQLDialectRegistry dialectRegistry = DBSQLDialectRegistry.getInstance();
-        final DBSQLDialectFactory dialectFactory =
-            DBSQLDialect.ID_DEFAULT.equals(dialectId) ? dialectRegistry.getDefaultFactoryFor(dbType)
-                : dialectRegistry.getFactory(dbType, dialectId).orElse(dialectRegistry.getDefaultFactoryFor(dbType));
         final DefaultDBSessionReference sessionReference = new DefaultDBSessionReference(this);
         // During construction the same reference can be used repeatedly.
+        final DBSQLDialectFactory dialectFactory = getDialectFactory(sessionInfo.getDialectId(), dbType);
         m_dialect = dialectFactory.createDialect(new DBSQLDialectFactoryParameters(sessionReference));
-
         attributeValueRepositoryBuilder.withAttributeCollection(dialectFactory.getAttributes());
 
         m_aggregationFunctions = DefaultDBAggregationFunctionRegistry.getInstance().getAggregationFunctions(dbType);
@@ -209,6 +235,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
         m_attributeValues = attributeValueRepositoryBuilder.build();
 
+        m_parentId = Optional.empty();
         sessionReference.enable();
         m_initialized = true;
 
@@ -216,8 +243,28 @@ public class DefaultDBSession implements CloseableDBSession {
         LOGGER.debugWithFormat("Attribute details of database session %s:\n%s", sessionInfo.getID(), m_attributeValues);
     }
 
+    private DefaultDBSession(final DefaultDBSession session, final DBConnectionManager connectionManager) {
+        m_aggregationFunctions = requireNonNull(session, "session").m_aggregationFunctions;
+        m_connectionManager = requireNonNull(connectionManager, "connectionManager");
+        final DBSessionInformation sessionInformation = session.m_sessionInfo;
+        m_sessionInfo = new DefaultDBSessionInformation(sessionInformation.getDBType(),
+            sessionInformation.getDialectId(), sessionInformation.getDriverDefinition(),
+            sessionInformation.getConnectionController(), sessionInformation.getAttributeValues());
+        final DBType dbType = sessionInformation.getDBType();
+        final DefaultDBSessionReference sessionReference = new DefaultDBSessionReference(this);
+        m_dialect = getDialectFactory(sessionInformation.getDialectId(), dbType)
+            .createDialect(new DBSQLDialectFactoryParameters(sessionReference));
+        m_attributeValues = session.m_attributeValues;
+        m_driverWrapper = session.m_driverWrapper;
+        m_parentId = Optional.of(sessionInformation.getID());
+        m_sqlFunctions = session.m_sqlFunctions;
+        m_sqlKeywords = session.m_sqlKeywords;
+        sessionReference.enable();
+        m_initialized = true;
+    }
+
     @Override
-    public void close() throws Exception {
+    public void close() throws SQLException {
         LOGGER.debug("Closing the connection manager of the session: " + m_sessionInfo);
         m_connectionManager.close();
     }
@@ -278,6 +325,11 @@ public class DefaultDBSession implements CloseableDBSession {
     @Override
     public DBSessionID getID() {
         return m_sessionInfo.getID();
+    }
+
+    @Override
+    public Optional<DBSessionID> getParentId() {
+        return m_parentId;
     }
 
     @Override

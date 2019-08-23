@@ -76,8 +76,6 @@ import org.knime.database.util.DerivableProperties;
 abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
     implements DatabaseBuilder<B, D> {
 
-    private static final DBDriverRegistry DRIVER_REGISTRY = DBDriverRegistry.getInstance();
-
     private final Database.ID m_id;
 
     private final DBType m_type;
@@ -190,7 +188,7 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
 
     private static DBDriverWrapper requireExistingDriver(final String driver) {
         Objects.requireNonNull(driver, "driver");
-        return DRIVER_REGISTRY.getDriver(driver)
+        return DBDriverRegistry.getInstance().getDriver(driver)
             .orElseThrow(() -> new IllegalArgumentException("Driver not found: \"" + driver + "\"."));
     }
 }

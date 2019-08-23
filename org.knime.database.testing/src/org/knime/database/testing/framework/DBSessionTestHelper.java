@@ -69,9 +69,9 @@ import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.session.CloseableDBSession;
+import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
-import org.knime.database.session.impl.DBSessionCache;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.mockito.Mockito;
 
@@ -139,8 +139,6 @@ public final class DBSessionTestHelper {
         SESSION_ATTRIBUTES = unmodifiableMap(sessionAttributes);
     }
 
-    private static final DBSessionCache SESSION_CACHE = DBSessionCache.getInstance();
-
     /**
      * Creates an initial {@linkplain Map mapping} of {@linkplain Attribute attribute} values to be used in tests.
      *
@@ -188,14 +186,14 @@ public final class DBSessionTestHelper {
 
         final DBDriverDefinition driverDefinition = driver.getDriverDefinition();
 
-        final DBConnectionController connectionController =
-            new UserDBConnectionController(database.getUrl(), AuthenticationType.USER_PWD, database.getUser(), database.getPassword(), null, null);
+        final DBConnectionController connectionController = new UserDBConnectionController(database.getUrl(),
+            AuthenticationType.USER_PWD, database.getUser(), database.getPassword(), null, null);
 
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(type, dialect,
             createSessionID(database, attributeValues), driverDefinition, connectionController, attributeValues);
 
-        final CloseableDBSession session =
-            (CloseableDBSession)Mockito.spy(SESSION_CACHE.getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT, monitor));
+        final CloseableDBSession session = (CloseableDBSession)Mockito
+            .spy(DBSessionCache.getInstance().getOrCreate(sessionInfo, EMPTY_VARIABLE_CONTEXT, monitor));
         Mockito.doNothing().when(session).close();
 
         return session;

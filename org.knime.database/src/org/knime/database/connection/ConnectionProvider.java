@@ -45,11 +45,11 @@
 
 package org.knime.database.connection;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 
 /**
  * Interface for types that can provide a database connection.
@@ -63,11 +63,12 @@ public interface ConnectionProvider {
      * Gets a database connection.
      *
      * @param monitor the execution monitor to be assigned to the connection.
-     * @return a {@link Connection} to the database.
+     * @return a database connection.
      * @throws CanceledExecutionException if the execution has been cancelled.
      * @throws NullPointerException if {@code monitor} is {@code null}.
      * @throws SQLException if a database error occurs.
      */
-    Connection getConnection(ExecutionMonitor monitor) throws CanceledExecutionException, SQLException;
+    TransactionManagingConnection getConnection(ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException;
 
 }

@@ -98,7 +98,7 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
     private final Map<String, ? extends Serializable> m_attributeValues;
 
     /**
-     * Constructs a {@link DefaultDBSessionInformation}.
+     * Constructs a {@link DefaultDBSessionInformation} with a new unique identifier.
      *
      * @param type {@link DBType}
      * @param dialectId the ID of the chosen {@link DBSQLDialect}.

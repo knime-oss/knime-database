@@ -153,11 +153,9 @@ public abstract class ServerDBConnectorSettings extends DBSessionSettings {
             throw new InvalidSettingsException(message, exception);
         } catch (final NoSuchTokenException exception) {
             final String token = exception.getToken();
-            throw new InvalidSettingsException(
-                "The " + (token == null ? null : '"' + token + '"') + " token is not available in the driver URL"
-                    + " template. Please refer to the node documentation for the available URL template tokens"
-                    + " depending on the chosen settings.",
-                exception);
+            throw new InvalidSettingsException((token == null ? null : '"' + token + '"')
+                + " is not a valid driver URL template token. Please refer to the node documentation for the available"
+                + " URL template tokens depending on the chosen settings.", exception);
         } catch (final StringTokenException exception) {
             throw new InvalidSettingsException(DATABASE_DRIVER_URL_TEMPLATE_IS_INVALID, exception);
         }

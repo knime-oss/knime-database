@@ -57,6 +57,7 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import org.knime.core.node.KNIMEConstants;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
@@ -100,6 +101,7 @@ public class DBMetadataTreeBrowserDialog extends JDialog {
     public DBMetadataTreeBrowserDialog(final Frame frame, final DBMetadataReader metadataReader, final String label,
         final SelectionFilter selectionFilter, final SelectedElementFilter selectedElementFilter) {
         super(frame, MODAL_WINDOW);
+        KNIMEConstants.getKNIMEIcon16X16().ifPresent(i -> setIconImage(i.getImage()));
         m_selectionFilter = selectionFilter;
 
         setTitle(label);

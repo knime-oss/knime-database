@@ -48,6 +48,7 @@ package org.knime.database.node.component.dbrowser;
 import javax.swing.event.ChangeListener;
 
 import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -55,6 +56,8 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.config.Config;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.util.Pair;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBTable;
 
@@ -144,11 +147,6 @@ public class SettingsModelDBMetadata extends SettingsModel {
         return new DefaultDBTable(m_table, m_schema);
     }
 
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + " ('" + m_configName + "')";
-    }
-
     @SuppressWarnings("unchecked")
     @Override
     protected SettingsModelDBMetadata createClone() {
@@ -231,5 +229,35 @@ public class SettingsModelDBMetadata extends SettingsModel {
         m_table = newValue;
         return !sameValue;
     }
+
+    /**
+     * @param creator {@link FlowVariableModelCreator}
+     * @return {@link Pair} with the schema {@link FlowVariableModel} as first element and the
+     * table {@link FlowVariableModel} as second element
+     */
+    public Pair<FlowVariableModel, FlowVariableModel> registerFlowVariableModels(
+        final FlowVariableModelCreator creator) {
+        final FlowVariableModel schemaModel = creator.create(new String[] {m_configName, SCHEMA},
+            FlowVariable.Type.STRING);
+        final FlowVariableModel tableModel = creator.create(new String[] {m_configName, TABLE},
+            FlowVariable.Type.STRING);
+        return new Pair<>(schemaModel, tableModel);
+    }
+
+    @Override
+    public String toString() {
+        final StringBuilder builder = new StringBuilder();
+        builder.append("SettingsModelDBMetadata [m_schema=");
+        builder.append(m_schema);
+        builder.append(", m_table=");
+        builder.append(m_table);
+        builder.append(", m_configName=");
+        builder.append(m_configName);
+        builder.append(", m_optional=");
+        builder.append(m_optional);
+        builder.append("]");
+        return builder.toString();
+    }
+
 
 }

@@ -70,7 +70,10 @@ public class DBTableDropNodeDialog extends NodeDialogPane {
     private final DBTableDropConfig m_config = new DBTableDropConfig();
 
     private final DBTableSelectorDialogComponent m_tableNameComp = new DBTableSelectorDialogComponent(
-        m_config.getTableName(), 0, false, "DB Table Selector", "Select a table", "Database Metadata Browser");
+        m_config.getTableName(), 0, false, "DB Table Selector", "Select a table", "Database Metadata Browser",
+        (keys, type) -> {
+            return createFlowVariableModel(keys, type);
+        });
 
     private final DialogComponentBoolean m_cascadeComp = new DialogComponentBoolean(m_config.getCascade(),
         "<html>Cascade <b>(WARNING: This will remove dependent objects if supported by the database)</b></html>");

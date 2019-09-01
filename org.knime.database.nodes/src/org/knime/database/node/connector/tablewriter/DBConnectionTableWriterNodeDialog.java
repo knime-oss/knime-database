@@ -56,6 +56,7 @@ import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
+import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
@@ -64,6 +65,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -104,8 +106,14 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
     DBConnectionTableWriterNodeDialog() {
         m_tableSelectModel = DBConnectionTableWriterNodeModel.createSettingsModelDBMetadata();
 
+        final Pair<FlowVariableModel, FlowVariableModel> fvms =
+                m_tableSelectModel.registerFlowVariableModels((keys, type) -> {
+                    return createFlowVariableModel(keys, type);
+                });
+
         m_tableSelectPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
-            "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter());
+            "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter(), true, 
+            fvms);
         m_tableSelectPanel.setBorder(ELEMENTS_BORDER);
 
         final JPanel innerPanel = m_tableExistOptionsGroup.getComponentPanel();
@@ -179,8 +187,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         } else {
             m_tableSelectPanel.updateMetadataReader(null);
         }
-        m_tableSelectPanel.setSchema(m_tableSelectModel.getSchema());
-        m_tableSelectPanel.setTable(m_tableSelectModel.getTable());
+        m_tableSelectPanel.setSchemaAndTable(m_tableSelectModel.getSchema(), m_tableSelectModel.getTable());
         m_tableSelectPanel.updateUI();
 
     }

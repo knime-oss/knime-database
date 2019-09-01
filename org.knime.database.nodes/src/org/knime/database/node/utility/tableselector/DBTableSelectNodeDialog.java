@@ -60,6 +60,7 @@ import javax.swing.border.EmptyBorder;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
+import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
@@ -67,6 +68,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -116,8 +118,12 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
         getPanel().setPreferredSize(new Dimension(600, 370));
 
+        final Pair<FlowVariableModel, FlowVariableModel> fvms = m_model.registerFlowVariableModels((keys, type) -> {
+            return createFlowVariableModel(keys, type);
+        });
+
         m_tableSelectorPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
-            "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter());
+            "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter(), fvms);
         final JPanel tableSelectorPanelExtPanel = new JPanel(new BorderLayout());
         tableSelectorPanelExtPanel.setBorder(new EmptyBorder(5, 5, 10, 5));
         tableSelectorPanelExtPanel.add(m_tableSelectorPanel, BorderLayout.CENTER);
@@ -228,8 +234,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
         try {
             m_model.loadSettingsFrom(settings);
-            m_tableSelectorPanel.setSchema(m_model.getSchema());
-            m_tableSelectorPanel.setTable(m_model.getTable());
+            m_tableSelectorPanel.setSchemaAndTable(m_model.getSchema(), m_model.getTable());
             m_tableSelectorPanel.updateUI();
             if (sessionSpec != null) {
                 final DBSession session = sessionSpec.getDBSession();

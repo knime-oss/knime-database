@@ -82,7 +82,7 @@ public class UnconnectedCsvLoaderNodeComponents {
         m_fileFormatModel = createFileFormatModel();
         m_fileFormatComponent = createFileFormatComponent(m_fileFormatModel);
         m_tableNameModel = createTableNameModel();
-        m_tableNameComponent = createTableNameComponent(m_tableNameModel);
+        m_tableNameComponent = createTableNameComponent(m_tableNameModel, dialogDelegate);
     }
 
     /**
@@ -97,7 +97,7 @@ public class UnconnectedCsvLoaderNodeComponents {
         m_fileFormatModel = createFileFormatModel();
         m_fileFormatComponent = createFileFormatComponent(m_fileFormatModel, charsets);
         m_tableNameModel = createTableNameModel();
-        m_tableNameComponent = createTableNameComponent(m_tableNameModel);
+        m_tableNameComponent = createTableNameComponent(m_tableNameModel, dialogDelegate);
     }
 
     /**
@@ -180,11 +180,15 @@ public class UnconnectedCsvLoaderNodeComponents {
      * Creates the table name component.
      *
      * @param tableNameModel the already created table name settings model.
+     * @param delegate {@link DialogDelegate}
      * @return a {@link DBTableSelectorDialogComponent} object.
      */
-    protected DBTableSelectorDialogComponent createTableNameComponent(final SettingsModelDBMetadata tableNameModel) {
+    protected DBTableSelectorDialogComponent createTableNameComponent(final SettingsModelDBMetadata tableNameModel,
+        final DialogDelegate delegate) {
         return new DBTableSelectorDialogComponent(m_tableNameModel, 1, false, null, "Select a table",
-            "Database Metadata Browser");
+            "Database Metadata Browser", true, (keys, type) -> {
+            return delegate.getDialog().createFlowVariableModel(keys, type);
+        });
     }
 
     /**

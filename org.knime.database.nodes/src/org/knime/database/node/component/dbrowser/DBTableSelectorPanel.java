@@ -50,13 +50,22 @@ import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.event.AncestorEvent;
+import javax.swing.event.AncestorListener;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
+import org.knime.core.node.FlowVariableModel;
+import org.knime.core.node.FlowVariableModelButton;
+import org.knime.core.node.util.ViewUtils;
+import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchemaObject;
@@ -87,6 +96,8 @@ public class DBTableSelectorPanel extends JPanel {
 
     private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
+    private final CopyOnWriteArrayList<ChangeListener> m_listeners = new CopyOnWriteArrayList<>();
+
     /**
      * Constructor for the table selector panel
      *
@@ -96,11 +107,15 @@ public class DBTableSelectorPanel extends JPanel {
      * @param dialogTitle the title for dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
+     * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the
+     * table {@link FlowVariableModel} as second element
      */
     public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
-        final SelectedColumnContainerFilter selectedElementFilter) {
-        this(metadataReader, borderLabel, buttonText, dialogTitle, selectionFilter, selectedElementFilter, false);
+        final SelectedColumnContainerFilter selectedElementFilter,
+        final Pair<FlowVariableModel, FlowVariableModel> fvms) {
+        this(metadataReader, borderLabel, buttonText, dialogTitle, selectionFilter, selectedElementFilter, false,
+            fvms);
     }
 
     /**
@@ -113,10 +128,13 @@ public class DBTableSelectorPanel extends JPanel {
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param vertical <code>true</code> if input boxes should be vertically arranged
+     * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the
+     * table {@link FlowVariableModel} as second element
      */
     public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
-        final SelectedColumnContainerFilter selectedElementFilter, final boolean vertical) {
+        final SelectedColumnContainerFilter selectedElementFilter, final boolean vertical,
+        final Pair<FlowVariableModel, FlowVariableModel> fvms) {
 
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
@@ -141,6 +159,12 @@ public class DBTableSelectorPanel extends JPanel {
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         add(m_schemaField, gbc);
+        if (fvms != null) {
+            gbc.gridx++;
+            gbc.fill = GridBagConstraints.NONE;
+            gbc.weightx = 0;
+            add(new FlowVariableModelButton(fvms.getFirst()), gbc);
+        }
         if (vertical) {
             gbc.gridx = 0;
             gbc.gridy++;
@@ -154,10 +178,75 @@ public class DBTableSelectorPanel extends JPanel {
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         add(m_tableField, gbc);
+        if (fvms != null) {
+            gbc.gridx++;
+            gbc.fill = GridBagConstraints.NONE;
+            gbc.weightx = 0;
+            add(new FlowVariableModelButton(fvms.getSecond()), gbc);
+        }
         gbc.gridx++;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
         add(m_showButton, gbc);
+
+        //add the flow variable listener that shows the variable value if it is selected
+        if (fvms != null) {
+            addFlowVariableModelListener(fvms.getFirst(), m_schemaField);
+            addFlowVariableModelListener(fvms.getSecond(), m_tableField);
+        }
+    }
+
+    /**
+     * Add listener that listen for changes in the given {@link FlowVariableModel} and adapt the value of the
+     * given {@link JTextField} accordingly and also take care of en/disabling the input field.
+     * @param fvm {@link FlowVariableModel} to listen to
+     * @param valueField {@link JTextField} to change
+     */
+    private void addFlowVariableModelListener(final FlowVariableModel fvm, final JTextField valueField) {
+        fvm.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(final ChangeEvent evt) {
+                final FlowVariableModel wvm = (FlowVariableModel)(evt.getSource());
+                final boolean variableReplacementEnabled = wvm.isVariableReplacementEnabled();
+                valueField.setEnabled(!variableReplacementEnabled);
+                if (variableReplacementEnabled) {
+                    // if the value is overwritten by a variable show its value
+                    wvm.getVariableValue().ifPresent(fv -> {
+                        final String newVal = fv.getStringValue();
+                        if (!valueField.getText().equals(newVal)) {
+                            valueField.setText(newVal);
+                            notifyChangeListeners();
+                        }
+                    });
+                }
+                updateShowButtonState();
+            }
+        });
+        this.addAncestorListener(new AncestorListener() {
+
+            @Override
+            public void ancestorRemoved(final AncestorEvent event) {
+                //nothing to do
+            }
+
+            @Override
+            public void ancestorMoved(final AncestorEvent event) {
+                //nothing to do
+            }
+
+            @Override
+            public void ancestorAdded(final AncestorEvent event) {
+                if (fvm.isVariableReplacementEnabled() && fvm.getVariableValue().isPresent()) {
+                    final String newVal = fvm.getVariableValue().get().getStringValue();
+                    if (!valueField.getText().equals(newVal)) {
+                        ViewUtils.invokeLaterInEDT(() -> {
+                            valueField.setText(newVal);
+                            notifyChangeListeners();
+                        });
+                    }
+                }
+            }
+        });
     }
 
     private void showButtonAction(final String dialogTitle, final SelectionFilter selectionFilter,
@@ -182,8 +271,7 @@ public class DBTableSelectorPanel extends JPanel {
         final DBObject selectedObject = m_dialog.getSelectedObject();
         if (selectedObject != null && selectionFilter.filter(selectedObject)) {
             final DBSchemaObject selObject = (DBSchemaObject)selectedObject;
-            m_schemaField.setText(selObject.getSchemaName());
-            m_tableField.setText(selObject.getName());
+            setSchemaAndTable(selObject.getSchemaName(), selObject.getName());
         }
     }
 
@@ -210,34 +298,21 @@ public class DBTableSelectorPanel extends JPanel {
         return container;
     }
 
-    private void addComponentsToBasePanel(final GridBagConstraints gbc, final JPanel schemaPanel,
-        final JPanel tablePanel) {
-        setLayout(new GridBagLayout());
-        gbc.gridx = 0;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridwidth = 1;
-        add(schemaPanel, gbc);
-        gbc.gridx++;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridwidth = 1;
-        add(tablePanel, gbc);
-        gbc.gridx++;
-        gbc.weightx = 0;
-        gbc.gridwidth = 1;
-        gbc.fill = GridBagConstraints.NONE;
-        add(m_showButton, gbc);
-    }
-
-    private void enableShowButton() {
-        m_showButton.setEnabled(true);
-        m_showButton.setToolTipText("Open database metadata browser");
-    }
-
-    private void disableShowButton() {
-        m_showButton.setEnabled(false);
-        m_showButton.setToolTipText("Please provide a valid input connection");
+    private void updateShowButtonState() {
+        final boolean enable = m_dbMetadataReader != null && m_schemaField.isEnabled() && m_tableField.isEnabled();
+        if (enable) {
+            m_showButton.setEnabled(true);
+            m_showButton.setToolTipText("Open database metadata browser");
+        } else {
+            m_showButton.setEnabled(false);
+            final String toolTip;
+            if (m_dbMetadataReader == null) {
+                toolTip = "Please provide a valid input connection";
+            } else {
+                toolTip = "Not available when using flow variables";
+            }
+            m_showButton.setToolTipText(toolTip);
+        }
     }
 
     /**
@@ -247,13 +322,10 @@ public class DBTableSelectorPanel extends JPanel {
      */
     public void updateMetadataReader(final DBMetadataReader dbMetadataReader) {
         m_dbMetadataReader = dbMetadataReader;
-        if (m_dbMetadataReader == null) {
-            disableShowButton();
-        } else {
-            enableShowButton();
+        if (m_dbMetadataReader != null) {
             m_metadataProviderUpdated = true;
         }
-
+        updateShowButtonState();
     }
 
     /**
@@ -275,20 +347,52 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     /**
-     * Set the schema name in the text field.
-     *
-     * @param newSchema the name of the new schema
+     * Sets the schema and table name.
+     * @param schemaName the schema name
+     * @param tableName the table name
      */
-    public void setSchema(final String newSchema) {
-        m_schemaField.setText(newSchema);
+    public void setSchemaAndTable(final String schemaName, final String tableName) {
+        boolean changed = false;
+        if (!m_schemaField.getText().equals(schemaName)) {
+            changed = true;
+            m_schemaField.setText(schemaName);
+        }
+        if (!m_tableField.getText().equals(tableName)) {
+            changed = true;
+            m_tableField.setText(tableName);
+        }
+        if (changed) {
+            notifyChangeListeners();
+        }
     }
 
     /**
-     * Set the table name in the text field.
+     * Adds a listener which is notified whenever schema or table name have changed. Does nothing if the listener
+     * is already registered.
      *
-     * @param newTable the name of the new table
+     * @param l listener to add.
      */
-    public void setTable(final String newTable) {
-        m_tableField.setText(newTable);
+    public void addChangeListener(final ChangeListener l) {
+        if (!m_listeners.contains(l)) {
+            m_listeners.add(l);
+        }
+    }
+
+    /**
+     * Remove a specific listener.
+     *
+     * @param l listener to remove.
+     */
+    public void removeChangeListener(final ChangeListener l) {
+        m_listeners.remove(l);
+    }
+
+    /**
+     * Notifies all registered listeners about the change of the schema and/or table name
+     */
+    protected void notifyChangeListeners() {
+        for (ChangeListener l : m_listeners) {
+            l.stateChanged(new ChangeEvent(this));
+        }
     }
 }

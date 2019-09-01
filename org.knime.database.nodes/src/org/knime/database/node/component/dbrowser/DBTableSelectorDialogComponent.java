@@ -51,11 +51,14 @@ import java.sql.SQLType;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
+import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -83,10 +86,12 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * @param model the settingsmodel for the DB metadata
      * @param portIdx the index of the {@link DBSessionPortObjectSpec} to use to retrieve the meta data
      * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
+     * @param creator {@link FlowVariableModelCreator} or {@code null}
      */
     public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
-        final boolean viewEnabled) {
-        this(model, portIdx, viewEnabled, "Database Metadata Browser", "Show browser", "Database Metadata Browser");
+        final boolean viewEnabled, final FlowVariableModelCreator creator) {
+        this(model, portIdx, viewEnabled, "Database Metadata Browser", "Show browser", "Database Metadata Browser",
+            creator);
     }
 
     /**
@@ -98,10 +103,12 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * @param borderLabel of the component
      * @param buttonText text of button that will open the dialog
      * @param dialogTitle title of the dialog
+     * @param creator {@link FlowVariableModelCreator} or {@code null}
      */
     public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
-        final boolean viewEnabled, final String borderLabel, final String buttonText, final String dialogTitle) {
-        this(model, portIdx, viewEnabled, borderLabel, buttonText, dialogTitle, false);
+        final boolean viewEnabled, final String borderLabel, final String buttonText, final String dialogTitle,
+        final FlowVariableModelCreator creator) {
+        this(model, portIdx, viewEnabled, borderLabel, buttonText, dialogTitle, false, creator);
     }
 
     /**
@@ -114,11 +121,11 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * @param buttonText text of button that will open the dialog
      * @param dialogTitle title of the dialog
      * @param verticalLayout <code>true</code> if input boxes should be vertically arranged
+     * @param creator {@link FlowVariableModelCreator} or {@code null}
      */
     public DBTableSelectorDialogComponent(final SettingsModelDBMetadata model, final int portIdx,
         final boolean viewEnabled, final String borderLabel, final String buttonText, final String dialogTitle,
-        final boolean verticalLayout) {
-
+        final boolean verticalLayout, final FlowVariableModelCreator creator) {
         super(model);
         if (portIdx < 0) {
             throw new IllegalArgumentException("DBSessionPortObject must not be negative");
@@ -127,8 +134,30 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
 
         final JPanel existingPanel = getComponentPanel();
 
+        // add variable editor button if so desired
+        final Pair<FlowVariableModel, FlowVariableModel> fvm;
+        if (creator != null) {
+            fvm = model.registerFlowVariableModels(creator);
+            fvm.getFirst().addChangeListener(new ChangeListener() {
+                @Override
+                public void stateChanged(final ChangeEvent evt) {
+                    getModel().setEnabled(!fvm.getFirst().isVariableReplacementEnabled());
+                }
+            });
+            fvm.getSecond().addChangeListener(new ChangeListener() {
+                @Override
+                public void stateChanged(final ChangeEvent evt) {
+                    getModel().setEnabled(!fvm.getSecond().isVariableReplacementEnabled());
+                }
+            });
+        } else {
+            fvm = null;
+        }
+
         m_panel = new DBTableSelectorPanel(null, borderLabel, buttonText, dialogTitle,
-            new SelectionTableFilter(viewEnabled), new SelectedColumnContainerFilter(), verticalLayout);
+            new SelectionTableFilter(viewEnabled), new SelectedColumnContainerFilter(), verticalLayout, fvm);
+        //listen to changes in the panel to keep the model in sync
+        m_panel.addChangeListener(e -> updateModel());
 
         existingPanel.setLayout(new BorderLayout());
         existingPanel.add(m_panel, BorderLayout.NORTH);
@@ -177,8 +206,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
         }
 
         final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
-        m_panel.setSchema(model.getSchema());
-        m_panel.setTable(model.getTable());
+        m_panel.setSchemaAndTable(model.getSchema(), model.getTable());
         setEnabledComponents(model.isEnabled());
 
         getComponentPanel().updateUI();

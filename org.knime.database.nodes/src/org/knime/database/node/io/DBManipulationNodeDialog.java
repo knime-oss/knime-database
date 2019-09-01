@@ -113,8 +113,11 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_knimeToExternalComponent = new DialogComponentDataTypeMapping<>(config.getKnimeToExternalMapping());
 
         m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, false,
-            "Table to " + typeName.toLowerCase(), "Select a table", "Database Metadata Browser");
-        m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
+            "Table to " + typeName.toLowerCase(), "Select a table", "Database Metadata Browser",
+            (keys, type) -> {
+                return createFlowVariableModel(keys, type);
+            });
+        m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", Integer.valueOf(1));
         m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
         m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(),
             "Append " + typeName.toLowerCase() + " status columns");

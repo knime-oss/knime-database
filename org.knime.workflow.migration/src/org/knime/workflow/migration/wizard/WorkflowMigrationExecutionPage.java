@@ -42,10 +42,10 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.workflow.migration.action;
+package org.knime.workflow.migration.wizard;
 
-import static org.knime.workflow.migration.action.WorkflowMigrationWizard.PAGE_TITLE;
-import static org.knime.workflow.migration.action.WorkflowMigrationWizard.PAGE_TITLE_IMAGE;
+import static org.knime.workflow.migration.wizard.WorkflowMigrationWizard.PAGE_TITLE;
+import static org.knime.workflow.migration.wizard.WorkflowMigrationWizard.PAGE_TITLE_IMAGE;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;

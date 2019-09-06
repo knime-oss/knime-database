@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.workflow.migration.action;
+package org.knime.workflow.migration.wizard;
 
 import static java.util.Collections.emptySet;
 import static java.util.Collections.singletonList;
@@ -51,9 +51,8 @@ import static org.eclipse.ui.PlatformUI.getWorkbench;
 import static org.knime.workbench.explorer.ExplorerMountTable.getAllVisibleLocalMountIDs;
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystem.validateFilename;
 import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.hasOpenWorkflows;
-import static org.knime.workflow.migration.action.WorkflowMigrationAction.isWorkflow;
-import static org.knime.workflow.migration.action.WorkflowMigrationWizard.PAGE_TITLE;
-import static org.knime.workflow.migration.action.WorkflowMigrationWizard.PAGE_TITLE_IMAGE;
+import static org.knime.workflow.migration.wizard.WorkflowMigrationWizard.PAGE_TITLE;
+import static org.knime.workflow.migration.wizard.WorkflowMigrationWizard.PAGE_TITLE_IMAGE;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
@@ -83,6 +82,7 @@ import org.knime.core.node.workflow.WorkflowPersistor.WorkflowLoadResult;
 import org.knime.core.util.ProgressMonitorAdapter;
 import org.knime.workbench.explorer.dialogs.SpaceResourceSelectionDialog;
 import org.knime.workbench.explorer.dialogs.Validator;
+import org.knime.workbench.explorer.filesystem.AbstractExplorerFileInfo;
 import org.knime.workbench.explorer.filesystem.AbstractExplorerFileStore;
 import org.knime.workbench.explorer.filesystem.LocalExplorerFileStore;
 import org.knime.workbench.explorer.view.ContentObject;
@@ -103,6 +103,20 @@ class WorkflowMigrationStartPage extends WorkflowMigrationWizardPage {
     private static final int WORKFLOW_LAYOUT_COLUMNS = 3;
 
     private static final int WORKFLOW_LAYOUT_VERTICAL_SPACING = 9;
+
+    /**
+     * Returns whether an abstract file store is a workflow.
+     *
+     * @param fileStore the abstract file store to test.
+     * @return {@code true} iff the abstract file store is a workflow.
+     */
+    private static boolean isWorkflow(final AbstractExplorerFileStore fileStore) {
+        if (fileStore == null) {
+            return false;
+        }
+        final AbstractExplorerFileInfo fileInfo = fileStore.fetchInfo();
+        return fileInfo.exists() && fileInfo.isWorkflow();
+    }
 
     private Text m_migratedWorkflowParentText;
 

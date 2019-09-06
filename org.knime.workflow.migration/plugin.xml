@@ -2,18 +2,7 @@
 <?eclipse version="3.4"?>
 <plugin>
    <extension-point id="NodeMigrationRule" name="NodeMigrationRule" schema="schema/NodeMigrationRule.exsd"/>
-   <extension point="org.eclipse.ui.popupMenus">
-      <objectContribution
-            adaptable="false"
-            id="org.knime.workbench.explorer.view"
-            objectClass="org.knime.workbench.explorer.view.ContentObject">
-         <action
-               class="org.knime.workflow.migration.action.WorkflowMigrationAction"
-               enablesFor="+"
-               icon="icons/new_knime16.png"
-               id="org.knime.workbench.explorer.view.action.migrate-workflow"
-               label="Migrate workflow...">
-         </action>
-      </objectContribution>
+   <extension point="org.knime.workbench.editor.WorkflowEditorEventListener">
+      <WorkflowEditorEventListener class="org.knime.workflow.migration.MigrationWorkflowEditorEventListener"/>
    </extension>
 </plugin>

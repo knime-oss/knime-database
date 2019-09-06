@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.workflow.migration.action;
+package org.knime.workflow.migration.wizard;
 
 import static java.util.Objects.requireNonNull;
 import static org.eclipse.ui.PlatformUI.getWorkbench;

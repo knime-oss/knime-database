@@ -75,82 +75,82 @@ import org.knime.database.util.Wrappers;
  *
  * @author Noemi Balassa
  */
-class LocalTransactionManagingConnectionWrapper extends AbstractConnectionWrapper
-    implements TransactionManagingConnection, LocalTransactionManagingWrapper {
+class LocalTestTransactionManagingConnectionWrapper extends AbstractConnectionWrapper
+    implements TransactionManagingConnection, LocalTestTransactionManagingWrapper {
     private class LocalTransactionManagingArray extends AbstractArrayWrapper
-        implements LocalTransactionManagingWrapper {
+        implements LocalTestTransactionManagingWrapper {
         LocalTransactionManagingArray(final Array array) {
             super(array);
         }
 
         @Override
         protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
-            return LocalTransactionManagingConnectionWrapper.this.wrap(resultSet.getStatement(), resultSet);
+            return LocalTestTransactionManagingConnectionWrapper.this.wrap(resultSet.getStatement(), resultSet);
         }
     }
 
     private class LocalTransactionManagingCallableStatement extends AbstractCallableStatementWrapper
-        implements LocalTransactionManagingWrapper {
+        implements LocalTestTransactionManagingWrapper {
         LocalTransactionManagingCallableStatement(final CallableStatement statement) {
-            super(LocalTransactionManagingConnectionWrapper.this, statement);
+            super(LocalTestTransactionManagingConnectionWrapper.this, statement);
         }
 
         @Override
         protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
-            return LocalTransactionManagingConnectionWrapper.this.wrap(this, resultSet);
+            return LocalTestTransactionManagingConnectionWrapper.this.wrap(this, resultSet);
         }
     }
 
     private class LocalTransactionManagingDatabaseMetaData extends AbstractDatabaseMetaDataWrapper
-        implements LocalTransactionManagingWrapper {
+        implements LocalTestTransactionManagingWrapper {
         LocalTransactionManagingDatabaseMetaData(final DatabaseMetaData databaseMetaData) {
-            super(LocalTransactionManagingConnectionWrapper.this, databaseMetaData);
+            super(LocalTestTransactionManagingConnectionWrapper.this, databaseMetaData);
         }
 
         @Override
         protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
-            return LocalTransactionManagingConnectionWrapper.this.wrap(resultSet.getStatement(), resultSet);
+            return LocalTestTransactionManagingConnectionWrapper.this.wrap(resultSet.getStatement(), resultSet);
         }
     }
 
     private class LocalTransactionManagingPreparedStatement extends AbstractPreparedStatementWrapper
-        implements LocalTransactionManagingWrapper {
+        implements LocalTestTransactionManagingWrapper {
         LocalTransactionManagingPreparedStatement(final PreparedStatement statement) {
-            super(LocalTransactionManagingConnectionWrapper.this, statement);
+            super(LocalTestTransactionManagingConnectionWrapper.this, statement);
         }
 
         @Override
         protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
-            return LocalTransactionManagingConnectionWrapper.this.wrap(this, resultSet);
+            return LocalTestTransactionManagingConnectionWrapper.this.wrap(this, resultSet);
         }
     }
 
     private class LocalTransactionManagingResultSet extends AbstractResultSetWrapper
-        implements LocalTransactionManagingWrapper {
+        implements LocalTestTransactionManagingWrapper {
         LocalTransactionManagingResultSet(final Statement statement, final ResultSet resultSet) throws SQLException {
             super(requireLocalTransactionManagingStatement(statement), resultSet);
         }
 
         @Override
         protected Array wrap(final Array array) throws SQLException {
-            return LocalTransactionManagingConnectionWrapper.this.wrap(array);
+            return LocalTestTransactionManagingConnectionWrapper.this.wrap(array);
         }
     }
 
     private class LocalTransactionManagingStatement extends AbstractStatementWrapper
-        implements LocalTransactionManagingWrapper {
+        implements LocalTestTransactionManagingWrapper {
         LocalTransactionManagingStatement(final Statement statement) {
-            super(LocalTransactionManagingConnectionWrapper.this, statement);
+            super(LocalTestTransactionManagingConnectionWrapper.this, statement);
         }
 
         @Override
         protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
-            return LocalTransactionManagingConnectionWrapper.this.wrap(this, resultSet);
+            return LocalTestTransactionManagingConnectionWrapper.this.wrap(this, resultSet);
         }
     }
 
     private static boolean isLocalTransactionManaging(final Object object) throws SQLException {
-        return Wrappers.isWrapperFor(object, LocalTransactionManagingWrapper.class);
+        return Wrappers.isWrapperFor(object, LocalTestTransactionManagingWrapper.class);
     }
 
     private static Statement requireLocalTransactionManagingStatement(final Statement statement) throws SQLException {
@@ -165,12 +165,12 @@ class LocalTransactionManagingConnectionWrapper extends AbstractConnectionWrappe
     private final AttributeValueRepository m_attributeValues;
 
     /**
-     * Constructs a {@link LocalTransactionManagingConnectionWrapper} object.
+     * Constructs a {@link LocalTestTransactionManagingConnectionWrapper} object.
      *
      * @param connection the {@link Connection} object to wrap.
      * @param attributeValues the settings attribute values.
      */
-    LocalTransactionManagingConnectionWrapper(final Connection connection,
+    LocalTestTransactionManagingConnectionWrapper(final Connection connection,
         final AttributeValueRepository attributeValues) {
         super(connection);
         m_connection = connection;

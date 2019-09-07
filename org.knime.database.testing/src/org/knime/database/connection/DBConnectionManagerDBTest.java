@@ -269,8 +269,9 @@ public class DBConnectionManagerDBTest extends AbstractParametrizedDBTest {
         final Database<?> database = getDatabase();
         // expect
         m_expectedException.expect(SQLException.class);
-        m_expectedException.expectMessage(is("A transaction has been started in parallel. Please connect separately to"
-            + " the database or move the node after the end of the transaction."));
+        m_expectedException.expectMessage(is("A transaction has been started in parallel."
+                + " Please use another connection to the database"
+                + " or execute the node after the corresponding DB Transaction End node."));
         // when
         try (DBConnectionManager connectionManager =
             new DBConnectionManager(createConnectionController(database),

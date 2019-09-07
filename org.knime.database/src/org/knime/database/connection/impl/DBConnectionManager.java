@@ -318,7 +318,7 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
                     // Relinquishing the connection cannot hang.
                     try (Connection connectionToClose = connection) {
                         // The transaction closure might hang,
-                        // but it would be unsafe the return the connection before it is closed.
+                        // but it would be unsafe to return the connection before it is closed.
                         m_transaction.close();
                     }
                 }
@@ -381,8 +381,8 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
                     if (m_transaction != transaction.get()) {
                         throw new SQLException(m_transaction == null // Forced line break.
                             ? "A transaction has been started in parallel."
-                                + " Please connect separately to the database"
-                                + " or move the node after the end of the transaction."
+                                + " Please use another connection to the database"
+                                + " or execute the node after the corresponding DB Transaction End node."
                             : "A different transaction is in progress.");
                     }
                 } else if (m_transaction != null) {

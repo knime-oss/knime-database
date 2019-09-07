@@ -198,7 +198,7 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
             m_connectionController.getConnectionDescription(), JDBC_LOGGER);
         m_openConnections.add(connection);
         try {
-            return new LocalTransactionManagingConnectionWrapper(connection,
+            return new LocalTestTransactionManagingConnectionWrapper(connection,
                 AttributeValueRepository.builder().withAttributeCollection(m_driver.getAttributes()).build());
         } catch (final Throwable throwable) {
             try (Connection connectionToClose = connection) {

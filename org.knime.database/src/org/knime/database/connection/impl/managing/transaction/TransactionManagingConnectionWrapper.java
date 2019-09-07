@@ -198,10 +198,7 @@ public class TransactionManagingConnectionWrapper extends AbstractConnectionWrap
                 final Optional<LocalTransaction> localTransaction =
                     m_connection.unwrap(BroadTransactionManagingConnection.class).getLocalTransaction();
                 if (localTransaction.isPresent()) {
-                    final String notice = "A local transaction has not been closed!";
-                    LOGGER.coding(notice);
-                    // The coding problem is not visible in production.
-                    LOGGER.warn(notice);
+                    LOGGER.warn("A local transaction has not been closed!");
                     try (LocalTransaction transactionToClose = localTransaction.get()) {
                         LOGGER.debug("Closing the unclosed local transaction...");
                     } catch (final Throwable throwable) {

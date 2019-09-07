@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.transaction;
+package org.knime.database.node.transaction.start;
 
 import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeFactory;

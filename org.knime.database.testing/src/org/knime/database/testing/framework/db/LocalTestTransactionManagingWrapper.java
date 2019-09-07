@@ -51,5 +51,5 @@ import java.sql.Wrapper;
  *
  * @author Noemi Balassa
  */
-interface LocalTransactionManagingWrapper extends Wrapper {
+interface LocalTestTransactionManagingWrapper extends Wrapper {
 }

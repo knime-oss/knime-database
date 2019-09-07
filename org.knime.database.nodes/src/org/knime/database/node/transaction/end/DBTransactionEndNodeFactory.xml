@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode type="ScopeEnd" icon="./db_transaction_end.png"
+    xmlns="http://knime.org/node/v3.6"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+    <name>DB Transaction End</name>
+    <shortDescription>Ends a database transaction.</shortDescription>
+    <fullDescription>
+        <intro>
+            <p>
+            This node ends the <a href="https://en.wikipedia.org/wiki/Database_transaction">transaction</a> of the
+            input database connection.
+            </p>
+            <p> 
+            The node ends the transaction with a  
+            <a href="https://en.wikipedia.org/wiki/Commit_(data_management)">commit</a> that makes all changes visible
+            to other users if its body executed successfully.
+            Otherwise the node ends the transaction with a 
+            <a href="https://en.wikipedia.org/wiki/Rollback_(data_management)">rollback</a> returning the database to 
+            the state at the beginning of the transaction.
+            </p>
+        </intro>
+    </fullDescription>
+    <ports>
+        <inPort index="0" name="Transactional DB Connection">Transactional DB Connection.</inPort>
+        <inPort index="1" name="Original transactional DB Connection">
+            Output DB Connection of the DB Transaction Start node.
+        </inPort>
+        <outPort index="0" name="DB Connection">None-transactional DB Connection.</outPort>
+        <outPort index="1" name="Successful transaction">
+            Flow variable connection only active for successful (committed) transactions.
+        </outPort>
+        <outPort index="2" name="Failed transaction">
+            Flow variable connection only active for failed (rollback) transactions including failure (if any).
+        </outPort>
+    </ports>
+</knimeNode>

@@ -175,12 +175,12 @@
       <node
             category-path="/db/transaction"
             deprecated="false"
-            factory-class="org.knime.database.node.transaction.DBTransactionStartNodeFactory">
+            factory-class="org.knime.database.node.transaction.start.DBTransactionStartNodeFactory">
       </node>
       <node
             category-path="/db/transaction"
             deprecated="false"
-            factory-class="org.knime.database.node.transaction.DBTransactionEndNodeFactory">
+            factory-class="org.knime.database.node.transaction.end.DBTransactionEndNodeFactory">
       </node>
    </extension>
    <extension
@@ -223,7 +223,7 @@
             path="/db">
       </category>
       <category
-            icon="icons/category_connector.png"
+            icon="icons/category_transaction.png"
             level-id="transaction"
             locked="true"
             name="Transaction"

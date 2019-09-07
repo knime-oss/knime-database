@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.transaction;
+package org.knime.database.node.transaction.end;
 
 import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
 
@@ -60,10 +60,11 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.core.node.port.flowvariable.FlowVariablePortObject;
 import org.knime.core.node.port.inactive.InactiveBranchConsumer;
 import org.knime.core.node.port.inactive.InactiveBranchPortObject;
 import org.knime.core.node.port.inactive.InactiveBranchPortObjectSpec;
-import org.knime.core.node.workflow.FlowScopeContext;
+import org.knime.core.node.workflow.FlowTryCatchContext;
 import org.knime.core.node.workflow.ScopeEndNode;
 import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.port.AbstractDBPortObject;
@@ -77,11 +78,9 @@ import org.knime.database.session.DBSessionID;
  * @author Noemi Balassa
  */
 public class DBTransactionEndNodeModel extends NodeModel
-    implements InactiveBranchConsumer, ScopeEndNode<FlowScopeContext> {
+    implements InactiveBranchConsumer, ScopeEndNode<FlowTryCatchContext> {
 
     private static final PortObjectSpec[] NO_OUTPUT_PORT_OBJECT_SPECIFICATIONS = {null, null};
-
-    private static final PortType[] PORT_TYPES = {DBSessionPortObject.TYPE, DBSessionPortObject.TYPE};
 
     private static void validateSessionIds(final AbstractDBPortObject first, final AbstractDBPortObject second)
         throws InvalidSettingsException {
@@ -94,7 +93,8 @@ public class DBTransactionEndNodeModel extends NodeModel
      * Constructs a {@link DBTransactionEndNodeModel} object.
      */
     protected DBTransactionEndNodeModel() {
-        super(PORT_TYPES, PORT_TYPES);
+        super(new PortType[] {DBSessionPortObject.TYPE, DBSessionPortObject.TYPE}, new PortType[] {
+            DBSessionPortObject.TYPE, FlowVariablePortObject.TYPE, FlowVariablePortObject.TYPE});
     }
 
     @Override
@@ -132,36 +132,49 @@ public class DBTransactionEndNodeModel extends NodeModel
             throw new InvalidSettingsException("There is no transaction associated with the connection.");
         }
         DBSessionCache.getInstance().destroy(secondPortObject.getSessionID());
-        final DBSessionPortObject resultPortObject = new DBSessionPortObject(parentSessionId.get(),
+        final DBSessionPortObject resultPO = new DBSessionPortObject(parentSessionId.get(),
             secondPortObject.getKnimeToExternalTypeMapping(), secondPortObject.getExternalToKnimeTypeMapping());
-        return failed ? new PortObject[]{InactiveBranchPortObject.INSTANCE, resultPortObject}
-            : new PortObject[]{resultPortObject, InactiveBranchPortObject.INSTANCE};
+        // push error reasons on stack (they come from the ScopeObject
+        // which will we removed after this node, closing the scope).
+        final FlowTryCatchContext ftcc = getFlowContext();
+        if (ftcc != null && ftcc.hasErrorCaught()) {
+            pushFlowVariableString("FailingNode", ftcc.getNode());
+            pushFlowVariableString("FailingNodeMessage", ftcc.getReason());
+            pushFlowVariableString("FailingNodeStackTrace", ftcc.getStacktrace());
+        }
+        return failed ? new PortObject[]{resultPO, InactiveBranchPortObject.INSTANCE, FlowVariablePortObject.INSTANCE}
+            : new PortObject[]{resultPO, FlowVariablePortObject.INSTANCE, InactiveBranchPortObject.INSTANCE};
     }
 
     @Override
     protected void loadInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
+        //nothing to do
     }
 
     @Override
     protected void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        //nothing to do
     }
 
     @Override
     protected void reset() {
+        //nothing to do
     }
 
     @Override
     protected void saveInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
+        //nothing to do
     }
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
+        //nothing to do
     }
 
     @Override
     protected void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        //nothing to do
     }
-
 }

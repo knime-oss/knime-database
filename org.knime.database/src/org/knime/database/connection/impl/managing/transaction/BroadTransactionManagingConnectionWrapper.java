@@ -239,6 +239,7 @@ public class BroadTransactionManagingConnectionWrapper extends AbstractConnectio
                 m_localTransaction = Optional.empty();
                 SHORT_TRANSACTION_LOGGER.debug("The small-scale transaction has been removed.");
             } else {
+                //usually this should not happen only if someone kept the transaction object and reused it after closing
                 SHORT_TRANSACTION_LOGGER
                     .warn("The small-scale transaction could not be removed because it is not the current one.");
             }
@@ -353,7 +354,7 @@ public class BroadTransactionManagingConnectionWrapper extends AbstractConnectio
         }
         final boolean active = m_attributeValues.get(ATTRIBUTE_TRANSACTION_ENABLED)
             && m_broadTransaction.map(Transaction::getStatus).orElse(INACTIVE) != ACTIVE
-            && m_connection.getAutoCommit();
+            && m_connection.getAutoCommit(); //check auto commit to see if someone has tampered with original connection
         if (active) {
             m_connection.setAutoCommit(false);
         }

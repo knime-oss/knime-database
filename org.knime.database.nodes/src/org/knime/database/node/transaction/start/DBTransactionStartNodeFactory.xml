@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode type="ScopeStart" icon="./db_transaction_start.png"
+    xmlns="http://knime.org/node/v3.6"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+    <name>DB Transaction Start</name>
+    <shortDescription>Starts a database transaction.</shortDescription>
+    <fullDescription>
+        <intro>
+            <p>
+            This node starts a database <a href="https://en.wikipedia.org/wiki/Database_transaction">transaction</a> 
+            using the input database connection. A transaction allows you to group several database data manipulation 
+            operations into a single unit of work. This unit either completes entirely or not at all.            
+            </p>
+            <p>
+            As long as the transaction is in process the incoming database connection cannot be used outside of the 
+            transaction.
+            </p>
+            <p>            
+            Depending on the isolation level other connections might not see any changes in the database while the
+            transaction is in process. The transaction uses the default 
+            <a href="https://en.wikipedia.org/wiki/Isolation_(database_systems)">isolation level</a> of the connected
+            database.
+            </p>
+        </intro>
+    </fullDescription>
+    <ports>
+        <inPort index="0" name="DB Connection">None-transactional DB Connection.</inPort>
+        <outPort index="0" name="Transactional DB Connection">Transactional DB Connection.</outPort>
+    </ports>
+</knimeNode>

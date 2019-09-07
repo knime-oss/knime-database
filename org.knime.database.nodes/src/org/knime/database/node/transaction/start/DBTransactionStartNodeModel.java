@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.transaction;
+package org.knime.database.node.transaction.start;
 
 import java.io.File;
 import java.io.IOException;
@@ -58,7 +58,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
-import org.knime.core.node.workflow.FlowScopeContext;
+import org.knime.core.node.workflow.FlowTryCatchContext;
 import org.knime.core.node.workflow.ScopeStartNode;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
@@ -69,7 +69,7 @@ import org.knime.database.session.DBSessionID;
  *
  * @author Noemi Balassa
  */
-public class DBTransactionStartNodeModel extends NodeModel implements ScopeStartNode<FlowScopeContext> {
+public class DBTransactionStartNodeModel extends NodeModel implements ScopeStartNode<FlowTryCatchContext> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTransactionStartNodeModel.class);
 
@@ -102,15 +102,6 @@ public class DBTransactionStartNodeModel extends NodeModel implements ScopeStart
     }
 
     @Override
-    protected void loadInternals(final File nodeInternDir, final ExecutionMonitor exec)
-        throws IOException, CanceledExecutionException {
-    }
-
-    @Override
-    protected void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-    }
-
-    @Override
     protected void reset() {
         if (m_sessionId != null) {
             try {
@@ -122,23 +113,38 @@ public class DBTransactionStartNodeModel extends NodeModel implements ScopeStart
             }
         }
     }
-
+    
     @Override
     protected final void onDispose() {
+        //destroy the session when the workflow is closed
         reset();
+    }
+
+    @Override
+    protected void loadInternals(final File nodeInternDir, final ExecutionMonitor exec)
+        throws IOException, CanceledExecutionException {
+        //nothing to do
+    }
+
+    @Override
+    protected void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        //nothing to do
     }
 
     @Override
     protected void saveInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
+        //nothing to do
     }
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) {
+        //nothing to do
     }
 
     @Override
     protected void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        //nothing to do
     }
 
 }

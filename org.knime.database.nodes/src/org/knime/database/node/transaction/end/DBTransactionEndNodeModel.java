@@ -80,8 +80,6 @@ import org.knime.database.session.DBSessionID;
 public class DBTransactionEndNodeModel extends NodeModel
     implements InactiveBranchConsumer, ScopeEndNode<FlowTryCatchContext> {
 
-    private static final PortObjectSpec[] NO_OUTPUT_PORT_OBJECT_SPECIFICATIONS = {null, null};
-
     private static void validateSessionIds(final AbstractDBPortObject first, final AbstractDBPortObject second)
         throws InvalidSettingsException {
         if (!first.getSessionID().equals(second.getSessionID())) {
@@ -108,7 +106,7 @@ public class DBTransactionEndNodeModel extends NodeModel
                 asDBSessionPortObjectSpec(firstPortObjectSpec), // Forced line break.
                 asDBSessionPortObjectSpec(secondPortObjectSpec));
         }
-        return NO_OUTPUT_PORT_OBJECT_SPECIFICATIONS;
+        return new PortObjectSpec[] {null, null, null};
     }
 
     @Override

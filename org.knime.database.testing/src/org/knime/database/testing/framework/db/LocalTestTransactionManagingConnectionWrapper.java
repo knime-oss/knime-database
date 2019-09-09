@@ -57,9 +57,9 @@ import java.sql.Statement;
 import java.util.Optional;
 
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.connection.AbstractConnectionWrapper;
 import org.knime.database.connection.impl.AbstractArrayWrapper;
 import org.knime.database.connection.impl.AbstractCallableStatementWrapper;
-import org.knime.database.connection.impl.AbstractConnectionWrapper;
 import org.knime.database.connection.impl.AbstractDatabaseMetaDataWrapper;
 import org.knime.database.connection.impl.AbstractPreparedStatementWrapper;
 import org.knime.database.connection.impl.AbstractResultSetWrapper;

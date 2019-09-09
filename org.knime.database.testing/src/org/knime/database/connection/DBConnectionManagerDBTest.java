@@ -67,7 +67,6 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.database.connection.impl.AbstractConnectionWrapper;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.connection.transaction.Transaction;
 import org.knime.database.connection.transaction.TransactionManagingConnection;

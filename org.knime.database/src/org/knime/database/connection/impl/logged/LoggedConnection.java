@@ -55,7 +55,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.concurrent.atomic.AtomicLong;
 
-import org.knime.database.connection.impl.AbstractConnectionWrapper;
+import org.knime.database.connection.AbstractConnectionWrapper;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.Loggable;
 import org.knime.database.connection.logger.MethodCall;

@@ -23,7 +23,12 @@
     </Match>
     <Match>
         <Class name="~.*\.DefaultDBReader"/>
-        <Method name="~create(Statement|PreparedStatement)"/>
+        <Method name="~create(?:Statement|PreparedStatement)"/>
         <Bug pattern="OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE"/>
+    </Match>
+    <Match>
+        <Class name="org.knime.database.ui.DriverEditorDialog"/>
+        <Method name="validateData"/>
+        <Bug pattern="NS_DANGEROUS_NON_SHORT_CIRCUIT"/>
     </Match>
 </FindBugsFilter>

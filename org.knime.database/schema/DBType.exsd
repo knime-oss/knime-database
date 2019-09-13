@@ -59,7 +59,7 @@
          <attribute name="name" type="string" use="required">
             <annotation>
                <documentation>
-                  The short but descriptive name of the database type, to be shown in e.g. combo boxes.
+                  The short but descriptive name of the database type, to be shown e.g. in combo boxes.
                </documentation>
             </annotation>
          </attribute>
@@ -68,6 +68,16 @@
                <documentation>
                   The lengthier description of the database type.
                </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="urlTemplateValidator" type="string">
+            <annotation>
+               <documentation>
+                  The validator of connection URL templates. Optional.
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.UrlTemplateValidator"/>
+               </appinfo>
             </annotation>
          </attribute>
       </complexType>

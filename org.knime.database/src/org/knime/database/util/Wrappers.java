@@ -87,8 +87,6 @@ public final class Wrappers {
     private static boolean callIsWrapperFor(final Wrapper wrapper, final Class<?> interfaceClass) throws SQLException {
         try {
             return wrapper.isWrapperFor(interfaceClass);
-        } catch (final SQLException sqlException) {
-            throw sqlException;
         } catch (final Throwable throwable) {
             // Debug message because our wrappers do not throw these errors.
             // (The interface class has already been verified by the caller.)

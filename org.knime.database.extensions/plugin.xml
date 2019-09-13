@@ -4,12 +4,12 @@
 
    <!-- Database Types -->
    <extension point="org.knime.database.DBType">
-      <DBType id="h2" name="H2"/>
-      <DBType id="msaccess" name="Microsoft Access"/>
-      <DBType id="mssqlserver" name="Microsoft SQL Server"/>
-      <DBType id="mysql" name="MySQL"/>
-      <DBType id="postgres" name="PostgreSQL"/>
-      <DBType id="sqlite" name="SQLite"/>
+      <DBType id="h2" name="H2" urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator$ExecutableExtensionFactory"/>
+      <DBType id="msaccess" name="Microsoft Access" urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator$ExecutableExtensionFactory"/>
+      <DBType id="mssqlserver" name="Microsoft SQL Server" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory"/>
+      <DBType id="mysql" name="MySQL" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory"/>
+      <DBType id="postgres" name="PostgreSQL" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory"/>
+      <DBType id="sqlite" name="SQLite" urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator$ExecutableExtensionFactory"/>
    </extension>
 
    <!-- Agents -->

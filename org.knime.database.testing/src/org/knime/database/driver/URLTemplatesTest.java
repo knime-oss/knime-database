@@ -58,8 +58,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.database.util.BlankTokenValueException;
+import org.knime.database.util.NestedTokenException;
 import org.knime.database.util.NoSuchTokenException;
-import org.knime.database.util.StringTokenException;
 
 @SuppressWarnings("javadoc")
 public class URLTemplatesTest {
@@ -126,9 +126,8 @@ public class URLTemplatesTest {
     public void invalidConditionToken() throws Exception {
         // Expect
         m_expectedException.expect(NoSuchTokenException.class);
-        m_expectedException.expectMessage(
-            is(equalTo("The variable name (maybe empty) is not a valid reference in the driver URL template:"
-                + " \"jdbc:mydb://<host>:<port>/[maybe empty=?]\"")));
+        m_expectedException.expectMessage(is(equalTo("The variable name (maybe empty) is not a valid reference in a"
+            + " condition (maybe empty=?) of the driver URL template: \"jdbc:mydb://<host>:<port>/[maybe empty=?]\"")));
         m_expectedException.expect(hasProperty("token", equalTo("maybe empty")));
         // When
         resolveDriverUrl("jdbc:mydb://<host>:<port>/[maybe empty=?]", CONDITION_VARIABLE_VALUES, TOKEN_REPLACEMENTS);
@@ -138,9 +137,8 @@ public class URLTemplatesTest {
     public void invalidExistenceConditionToken() throws Exception {
         // Expect
         m_expectedException.expect(NoSuchTokenException.class);
-        m_expectedException.expectMessage(
-            is(equalTo("The variable name (optional) is not a valid reference in the driver URL template:"
-                + " \"jdbc:mydb://<host>:<port>/[optional?]\"")));
+        m_expectedException.expectMessage(is(equalTo("The variable name (optional) is not a valid reference in a"
+            + " condition (optional?) of the driver URL template: \"jdbc:mydb://<host>:<port>/[optional?]\"")));
         m_expectedException.expect(hasProperty("token", equalTo("optional")));
         // When
         resolveDriverUrl("jdbc:mydb://<host>:<port>/[optional?]", CONDITION_VARIABLE_VALUES, TOKEN_REPLACEMENTS);
@@ -159,7 +157,7 @@ public class URLTemplatesTest {
     @Test
     public void tooDeepNesting() throws Exception {
         // Expect
-        m_expectedException.expect(StringTokenException.class);
+        m_expectedException.expect(NestedTokenException.class);
         m_expectedException.expectMessage(
             is(equalTo("A token was found in the processed string after the allowed number of iterations (1):"
                 + " \"jdbc:mydb://<host>:<port>/[value1=true?/<database>]<database>\"")));

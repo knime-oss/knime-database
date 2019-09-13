@@ -69,8 +69,8 @@ public final class StringTokens {
      * @param replacementFunction the function that accepts the found token's name, its optional content, and returns
      *            the replacement of the token.
      * @return the processed string with all the tokens replaced.
-     * @throws StringTokenException if tokens are still found after the allowed number of matching iterations or a
-     *             different token-related error occurs.
+     * @throws NestedTokenException if tokens are still found after the allowed number of matching iterations.
+     * @throws StringTokenException if an error occurs during the replacement of the tokens.
      */
     public static String replaceAllTokens(final CharSequence input, final String tokenRegex,
         final int allowedIterations,
@@ -115,7 +115,7 @@ public final class StringTokens {
         if (iteration == allowedIterations) {
             tokenMatcher = tokenPattern.matcher(buffer);
             if (tokenMatcher.find()) {
-                throw new StringTokenException(tokenMatcher.group(1),
+                throw new NestedTokenException(tokenMatcher.group(1),
                     "A token was found in the processed string after the allowed number of iterations ("
                         + allowedIterations + "): \"" + buffer + '"');
             }
@@ -136,6 +136,7 @@ public final class StringTokens {
      * @return the processed string with all the tokens replaced.
      * @throws BlankTokenValueException if {@code replacementOptional} is {@code false} and a token's replacement is
      *             blank.
+     * @throws NestedTokenException if tokens are still found after the first and only matching iteration.
      * @throws NoSuchTokenException if a token is not present in the replacement mapping.
      * @throws StringTokenException if tokens are nested or a different token-related error occurs.
      */

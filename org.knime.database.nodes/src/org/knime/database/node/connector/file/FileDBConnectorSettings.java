@@ -74,6 +74,7 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.connector.DBSessionSettings;
 import org.knime.database.util.BlankTokenValueException;
+import org.knime.database.util.NestedTokenException;
 import org.knime.database.util.NoSuchTokenException;
 import org.knime.database.util.StringTokenException;
 
@@ -163,6 +164,11 @@ public abstract class FileDBConnectorSettings extends DBSessionSettings {
                 }
             }
             throw new InvalidSettingsException(message, exception);
+        } catch (final NestedTokenException exception) {
+            final String token = exception.getToken();
+            throw new InvalidSettingsException(
+                "The token " + (token == null ? null : '"' + token + '"') + " has illegally nested content.",
+                exception);
         } catch (final NoSuchTokenException exception) {
             final String token = exception.getToken();
             throw new InvalidSettingsException((token == null ? null : '"' + token + '"')

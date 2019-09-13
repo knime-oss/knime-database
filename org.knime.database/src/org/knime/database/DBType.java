@@ -50,6 +50,7 @@ import static org.apache.commons.lang3.StringUtils.strip;
 import static org.apache.commons.lang3.StringUtils.stripToNull;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Type of database e.g. Oracle, MySQL, etc.
@@ -61,7 +62,7 @@ public class DBType {
     /**
      * The singleton instance of the reserved "default" database type.
      */
-    public static final DBType DEFAULT = new DBType("default", "Default", null);
+    public static final DBType DEFAULT = new DBType("default", "Default", null, null);
 
     private final String m_description;
 
@@ -69,16 +70,20 @@ public class DBType {
 
     private final String m_name;
 
+    private final Optional<UrlTemplateValidator> m_urlTemplateValidator;
+
     /**
      * Constructs a {@link DBType}.
      *
      * @param id the unique ID of the database type.
      * @param name the short, visible name of the database type.
      * @param description the lengthier description of database type, optional.
+     * @param urlTemplateValidator the database URL template validator.
      * @throws IllegalArgumentException if {@code id} or {@code name} is empty or whitespace only.
      * @throws NullPointerException if {@code id} or {@code name} is {@code null}.
      */
-    DBType(final String id, final String name, final String description) {
+    DBType(final String id, final String name, final String description,
+        final UrlTemplateValidator urlTemplateValidator) {
         final String strippedId = strip(requireNonNull(id, "id"));
         if (strippedId.isEmpty()) {
             throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
@@ -90,6 +95,7 @@ public class DBType {
         m_id = id;
         m_name = name;
         m_description = stripToNull(description);
+        m_urlTemplateValidator = Optional.ofNullable(urlTemplateValidator);
     }
 
     /**
@@ -99,6 +105,16 @@ public class DBType {
      */
     public String getDescription() {
         return m_description;
+    }
+
+    /**
+     * Gets the database URL template validator.
+     *
+     * @return {@linkplain Optional optionally} a {@link UrlTemplateValidator} object or {@linkplain Optional#empty()
+     *         empty} if URL template validation is not supported for this database type.
+     */
+    public Optional<UrlTemplateValidator> getUrlTemplateValidator() {
+        return m_urlTemplateValidator;
     }
 
     /**

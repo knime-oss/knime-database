@@ -48,19 +48,24 @@ package org.knime.database.ui;
 import static java.util.Arrays.asList;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.isEmpty;
 import static org.apache.commons.lang3.StringUtils.strip;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
+import org.eclipse.draw2d.Cursors;
 import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.ProgressMonitorDialog;
@@ -69,8 +74,11 @@ import org.eclipse.jface.fieldassist.ControlDecoration;
 import org.eclipse.jface.fieldassist.FieldDecorationRegistry;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.StyleRange;
+import org.eclipse.swt.custom.StyledText;
 import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
@@ -86,9 +94,13 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Text;
+import org.eclipse.ui.ISharedImages;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.forms.widgets.ExpandableComposite;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
+import org.knime.database.UrlTemplateValidator;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.driver.UserDriverLocator;
 import org.knime.database.ui.generalhelper.DriverClassFinder;
@@ -105,21 +117,84 @@ public class DriverEditorDialog extends TrayDialog {
     private static final Image DECORATOR_IMAGE_REQUIRED =
         FieldDecorationRegistry.getDefault().getFieldDecoration(FieldDecorationRegistry.DEC_REQUIRED).getImage();
 
+    private static final Image DECORATOR_IMAGE_WARNING =
+        FieldDecorationRegistry.getDefault().getFieldDecoration(FieldDecorationRegistry.DEC_WARNING).getImage();
+
     private static final String DECORATOR_MESSAGE_BLANK = "Must not be empty or whitespace only.";
 
     private static final Pattern DRIVER_ID_PATTERN = Pattern.compile("^\\w+$");
 
     private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
+    private static final int HELP_FIELD_HEIGHT_IN_LINES = 5;
+
     private static final int HSPAN_DRIVER_CLASS_COMBO = 4;
 
     private static final int HSPAN_DRIVER_ID_TEXT_FIELD = 3;
 
-    private static final int HSPAN_DRIVER_NAME_TEXT_FIELD = 7;
-
     private static final int HSPAN_FIND_DRIVERS_BUTTON = 3;
 
+    private static final int HSPAN_FULL_WIDTH_TEXT_FIELD = 8;
+
+    private static final int HSPAN_LABELED_FULL_WIDTH_TEXT_FIELD = 7;
+
+    private static final Image IMAGE_HELP =
+        PlatformUI.getWorkbench().getSharedImages().getImage(ISharedImages.IMG_LCL_LINKTO_HELP);
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DriverEditorDialog.class);
+
+    private static void appendBold(final StringBuilder buffer, final String string,
+        final Collection<StyleRange> styleRanges) {
+        if (isEmpty(string)) {
+            return;
+        }
+        final StyleRange styleRange = new StyleRange();
+        styleRange.fontStyle = SWT.BOLD;
+        styleRange.length = string.length();
+        styleRange.start = buffer.length();
+        buffer.append(string);
+        styleRanges.add(styleRange);
+    }
+
+    private static void appendUrlTemplateVariables(final StringBuilder buffer,
+        final UrlTemplateValidator urlTemplateValidator, final Collection<StyleRange> styleRanges) {
+        final Map<String, String> conditionVariables = urlTemplateValidator.getConditionVariables();
+        final Map<String, String> tokenVariables = urlTemplateValidator.getTokenVariables();
+        if (conditionVariables.isEmpty() && tokenVariables.isEmpty()) {
+            buffer.append("Variables cannot be used with the current database type.");
+        }
+        if (tokenVariables.isEmpty()) {
+            buffer.append("Token variables cannot be used with the current database type.");
+        } else {
+            buffer.append("Available token variables for the database type:");
+            tokenVariables.forEach((name, description) -> {
+                buffer.append('\n');
+                appendBold(buffer, name, styleRanges);
+                buffer.append(": ").append(description);
+            });
+        }
+        buffer.append("\n\n");
+        if (conditionVariables.isEmpty()) {
+            buffer.append("Condition variables cannot be used with the current database type.\n");
+        } else {
+            buffer.append("Available condition variables for the database type:");
+            conditionVariables.forEach((name, description) -> {
+                buffer.append('\n');
+                appendBold(buffer, name, styleRanges);
+                buffer.append(": ").append(description);
+            });
+        }
+    }
+
+    private static int heightOfLines(final Control control, final int lines) {
+        final GC gc = new GC(control);
+        try {
+            gc.setFont(control.getFont());
+            return lines * gc.getFontMetrics().getHeight();
+        } finally {
+            gc.dispose();
+        }
+    }
 
     private static void showError(final ControlDecoration decoration, final String description, final Image image) {
         requireNonNull(decoration, "decoration").setDescriptionText(description);
@@ -153,7 +228,13 @@ public class DriverEditorDialog extends TrayDialog {
 
     private Text m_driverNameText;
 
-    private Text m_driverURLText;
+    private ControlDecoration m_driverUrlTemplateDecorator;
+
+    private ExpandableComposite m_driverUrlTemplateHelpExpandable;
+
+    private StyledText m_driverUrlTemplateHelpText;
+
+    private Text m_driverUrlTemplateText;
 
     private final Set<String> m_extensionDriverIds;
 
@@ -165,7 +246,7 @@ public class DriverEditorDialog extends TrayDialog {
         m_contentChanged = true;
         final Button okButton = getButton(IDialogConstants.OK_ID);
         if (okButton != null) {
-            okButton.setEnabled(isDataValid());
+            okButton.setEnabled(validateData());
         }
     };
 
@@ -321,12 +402,12 @@ public class DriverEditorDialog extends TrayDialog {
     @Override
     protected void createButtonsForButtonBar(final Composite parent) {
         super.createButtonsForButtonBar(parent);
-        getButton(IDialogConstants.OK_ID).setEnabled(isDataValid());
+        getButton(IDialogConstants.OK_ID).setEnabled(validateData());
     }
 
     @Override
     protected Point getInitialSize() {
-        return new Point(600, 600);
+        return new Point(600, 800);
     }
 
     @Override
@@ -349,7 +430,7 @@ public class DriverEditorDialog extends TrayDialog {
         final DBType dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
         m_driverLocator = new UserDriverLocator(strip(m_driverIdText.getText()), strip(m_driverNameText.getText()),
             asList(m_librarySelectorComposite.getDriverFiles()), driverClassName, dbType, m_driverDescText.getText(),
-            m_driverURLText.getText(), m_classVersions.getOrDefault(driverClassName, ""), Origin.USER);
+            m_driverUrlTemplateText.getText(), m_classVersions.getOrDefault(driverClassName, ""), Origin.USER);
 
         // TODO (AP-9134): Define the derived attributes.
         //if (m_knimePropertiesEditor != null && m_knimePropertiesEditor.isContentChanged()) {
@@ -367,48 +448,12 @@ public class DriverEditorDialog extends TrayDialog {
         super.okPressed();
     }
 
-    boolean isDataValid() {
-        final String id = m_driverIdText.getText();
-        final boolean newDriver = m_userDriverIds != null;
-        boolean idValid = false;
-        if (isBlank(id)) {
-            showError(m_driverIdDecorator, DECORATOR_MESSAGE_BLANK, DECORATOR_IMAGE_REQUIRED);
-        } else if (m_extensionDriverIds.contains(id)) {
-            showError(m_driverIdDecorator,
-                "An extension driver with the same ID already exists. This driver cannot be used.",
-                DECORATOR_IMAGE_ERROR);
-        } else if (newDriver && m_userDriverIds.contains(id)) {
-            showError(m_driverIdDecorator, "A driver with the same ID already exists. Please edit that driver.",
-                DECORATOR_IMAGE_ERROR);
-        } else if (newDriver && !DRIVER_ID_PATTERN.matcher(id).matches()) {
-            showError(m_driverIdDecorator, "The driver ID may consist of only alphanumeric characters and underscores.",
-                DECORATOR_IMAGE_ERROR);
-        } else {
-            idValid = true;
-            m_driverIdDecorator.hide();
-        }
-        final String name = m_driverNameText.getText();
-        boolean nameValid = false;
-        if (isBlank(name)) {
-            showError(m_driverNameDecorator, DECORATOR_MESSAGE_BLANK, DECORATOR_IMAGE_REQUIRED);
-        } else if (m_extensionDriverNames.contains(name)) {
-            showError(m_driverNameDecorator,
-                "An extension driver with the same name already exists. Please choose a different name.",
-                DECORATOR_IMAGE_ERROR);
-        } else if (m_userDriverNames.contains(name)) {
-            showError(m_driverNameDecorator,
-                "A driver with the same name already exists. Please choose a different name.", DECORATOR_IMAGE_ERROR);
-        } else {
-            nameValid = true;
-            m_driverNameDecorator.hide();
-        }
-        final boolean driverValid = !isBlank(m_classCombo.getText());
-        if (driverValid) {
-            m_classDecorator.hide();
-        } else {
-            m_classDecorator.show();
-        }
-        return idValid && nameValid && driverValid;
+    boolean validateData() {
+        // Not short-circuiting to update the messages.
+        return validateId() // Forced line break.
+            & validateName() // Forced line break.
+            & validateDriver() // Forced line break.
+            & validateUrlTemplate();
     }
 
     private int confirmCancel() {
@@ -425,6 +470,7 @@ public class DriverEditorDialog extends TrayDialog {
     private void createDriverTab(final TabFolder tabFolder) {
         final Composite generalComposite = new Composite(tabFolder, SWT.NONE);
         final GridLayout gridLayout = new GridLayout(8, false);
+        gridLayout.horizontalSpacing = 8;
         generalComposite.setLayout(gridLayout);
         createSettingsGroup(generalComposite);
         final TabItem generalTabItem = new TabItem(tabFolder, SWT.NONE);
@@ -443,7 +489,7 @@ public class DriverEditorDialog extends TrayDialog {
         driverIdLabelGridData.horizontalAlignment = GridData.BEGINNING;
         driverIdLabel.setLayoutData(driverIdLabelGridData);
         // Field
-        m_driverIdText = new Text(parent, SWT.BORDER | SWT.NONE);
+        m_driverIdText = new Text(parent, SWT.BORDER);
         final boolean newDriver = m_userDriverIds != null;
         m_driverIdText.setEditable(newDriver);
         m_driverIdDecorator = new ControlDecoration(m_driverIdText, SWT.TOP | SWT.LEFT);
@@ -464,11 +510,12 @@ public class DriverEditorDialog extends TrayDialog {
         comboLabelGridData.horizontalSpan = 2;
         comboLabel.setLayoutData(comboLabelGridData);
 
-        m_dbTypeCombo = new Combo(parent, SWT.NONE | SWT.READ_ONLY);
+        m_dbTypeCombo = new Combo(parent, SWT.READ_ONLY);
         final GridData dBTypeComboGridData = new GridData();
         dBTypeComboGridData.horizontalSpan = 2;
         m_dbTypeCombo.setLayoutData(dBTypeComboGridData);
         m_dbTypeCombo.addModifyListener(m_generalModifyListener);
+        m_dbTypeCombo.addModifyListener(event -> updateDriverUrlTemplateHelp());
 
         // Name
         // Label
@@ -479,11 +526,11 @@ public class DriverEditorDialog extends TrayDialog {
         driverNameLabelGridData.horizontalAlignment = GridData.BEGINNING;
         driverNameLabel.setLayoutData(driverNameLabelGridData);
         // Field
-        m_driverNameText = new Text(parent, SWT.BORDER | SWT.NONE);
+        m_driverNameText = new Text(parent, SWT.BORDER);
         m_driverNameDecorator = new ControlDecoration(m_driverNameText, SWT.TOP | SWT.LEFT);
         m_driverNameDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
         final GridData driverNameTextGridData = new GridData();
-        driverNameTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
+        driverNameTextGridData.horizontalSpan = HSPAN_LABELED_FULL_WIDTH_TEXT_FIELD;
         driverNameTextGridData.horizontalAlignment = GridData.FILL;
         driverNameTextGridData.grabExcessHorizontalSpace = true;
         m_driverNameText.setLayoutData(driverNameTextGridData);
@@ -498,10 +545,10 @@ public class DriverEditorDialog extends TrayDialog {
         driverDescLabelGridData.horizontalAlignment = GridData.BEGINNING;
         driverDescLabel.setLayoutData(driverDescLabelGridData);
 
-        m_driverDescText = new Text(parent, SWT.BORDER | SWT.NONE);
+        m_driverDescText = new Text(parent, SWT.BORDER);
 
         final GridData driverDescTextGridData = new GridData();
-        driverDescTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
+        driverDescTextGridData.horizontalSpan = HSPAN_LABELED_FULL_WIDTH_TEXT_FIELD;
         driverDescTextGridData.horizontalAlignment = GridData.FILL;
         driverDescTextGridData.grabExcessHorizontalSpace = true;
 
@@ -510,22 +557,49 @@ public class DriverEditorDialog extends TrayDialog {
         m_driverDescText.addModifyListener(m_generalModifyListener);
 
         // URL template
+        // Label
         final Label urlTemplateLabel = new Label(parent, SWT.NONE);
         urlTemplateLabel.setText("URL template:");
         final GridData uRlTemplateLabelGridData = new GridData();
         uRlTemplateLabelGridData.horizontalSpan = 1;
         uRlTemplateLabelGridData.horizontalAlignment = GridData.BEGINNING;
         urlTemplateLabel.setLayoutData(uRlTemplateLabelGridData);
-
-        m_driverURLText = new Text(parent, SWT.BORDER | SWT.NONE);
-
-        final GridData driverURLTextGridData = new GridData();
-        driverURLTextGridData.horizontalSpan = HSPAN_DRIVER_NAME_TEXT_FIELD;
-        driverURLTextGridData.horizontalAlignment = GridData.FILL;
-        driverURLTextGridData.grabExcessHorizontalSpace = true;
-        m_driverURLText.setLayoutData(driverURLTextGridData);
-
-        m_driverURLText.addModifyListener(m_generalModifyListener);
+        // Field
+        m_driverUrlTemplateText = new Text(parent, SWT.BORDER);
+        m_driverUrlTemplateDecorator = new ControlDecoration(m_driverUrlTemplateText, SWT.TOP | SWT.LEFT);
+        m_driverUrlTemplateDecorator.setImage(DECORATOR_IMAGE_REQUIRED);
+        final GridData driverUrlTemplateTextGridData = new GridData();
+        driverUrlTemplateTextGridData.horizontalSpan = HSPAN_LABELED_FULL_WIDTH_TEXT_FIELD;
+        driverUrlTemplateTextGridData.horizontalAlignment = GridData.FILL;
+        driverUrlTemplateTextGridData.grabExcessHorizontalSpace = true;
+        m_driverUrlTemplateText.setLayoutData(driverUrlTemplateTextGridData);
+        m_driverUrlTemplateText.addModifyListener(m_generalModifyListener);
+        // Help
+        final ExpandableComposite driverUrlTemplateHelpExpandable = new ExpandableComposite(parent, SWT.NONE,
+            ExpandableComposite.LEFT_TEXT_CLIENT_ALIGNMENT | ExpandableComposite.TWISTIE);
+        m_driverUrlTemplateHelpExpandable = driverUrlTemplateHelpExpandable;
+        final GridData driverUrlTemplateHelpExpandableGridData = new GridData();
+        driverUrlTemplateHelpExpandableGridData.horizontalSpan = HSPAN_FULL_WIDTH_TEXT_FIELD;
+        driverUrlTemplateHelpExpandableGridData.horizontalAlignment = GridData.FILL;
+        driverUrlTemplateHelpExpandableGridData.grabExcessHorizontalSpace = true;
+        driverUrlTemplateHelpExpandable.setLayoutData(driverUrlTemplateHelpExpandableGridData);
+        driverUrlTemplateHelpExpandable.setText("URL template syntax information");
+        final Label driverUrlTemplateHelpExpandableLabel = new Label(driverUrlTemplateHelpExpandable, SWT.NONE);
+        driverUrlTemplateHelpExpandableLabel.addListener(SWT.MouseUp,
+            event -> driverUrlTemplateHelpExpandable.setExpanded(!driverUrlTemplateHelpExpandable.isExpanded()));
+        driverUrlTemplateHelpExpandableLabel.setCursor(Cursors.HAND);
+        driverUrlTemplateHelpExpandableLabel.setImage(IMAGE_HELP);
+        driverUrlTemplateHelpExpandable.setTextClient(driverUrlTemplateHelpExpandableLabel);
+        m_driverUrlTemplateHelpText =
+            new StyledText(driverUrlTemplateHelpExpandable, SWT.BORDER | SWT.MULTI | SWT.READ_ONLY | SWT.V_SCROLL);
+        final GridData driverUrlTemplateHelpTextGridData = new GridData();
+        final int driverUrlTemplateHelpTextHeight =
+            heightOfLines(m_driverUrlTemplateHelpText, HELP_FIELD_HEIGHT_IN_LINES);
+        driverUrlTemplateHelpTextGridData.heightHint = driverUrlTemplateHelpTextHeight;
+        driverUrlTemplateHelpTextGridData.horizontalAlignment = GridData.FILL;
+        driverUrlTemplateHelpTextGridData.grabExcessHorizontalSpace = true;
+        m_driverUrlTemplateHelpText.setLayoutData(driverUrlTemplateHelpTextGridData);
+        driverUrlTemplateHelpExpandable.setClient(m_driverUrlTemplateHelpText);
 
         createLibrariesGroup(parent);
     }
@@ -570,7 +644,7 @@ public class DriverEditorDialog extends TrayDialog {
             m_driverDescText.setText(description);
         }
 
-        m_driverURLText.setText(m_driverLocator.getURLTemplate());
+        m_driverUrlTemplateText.setText(m_driverLocator.getURLTemplate());
 
         loadDriverClasses();
         final String driverClassName = m_driverLocator.getDriverClassName();
@@ -578,6 +652,8 @@ public class DriverEditorDialog extends TrayDialog {
             m_classCombo.select(m_classCombo.indexOf(driverClassName));
         }
         driverClassChanged(null);
+
+        updateDriverUrlTemplateHelp();
     }
 
     private void loadDriverClasses() {
@@ -601,6 +677,106 @@ public class DriverEditorDialog extends TrayDialog {
         } catch (InterruptedException e) {
             LOGGER.error(e);
         }
+    }
+
+    private void updateDriverUrlTemplateHelp() {
+        final StringBuilder buffer = new StringBuilder("Mandatory value token: ");
+        final Collection<StyleRange> styleRanges = new LinkedList<>();
+        appendBold(buffer, "<variable>", styleRanges);
+        buffer.append("\nOptional value token: ");
+        appendBold(buffer, "[variable]", styleRanges);
+        buffer.append("\nConditional part: ");
+        appendBold(buffer, "[variable1=value?content <variable2>[variable3]]", styleRanges);
+        buffer.append("\n\n");
+        final Optional<UrlTemplateValidator> urlTemplateValidator = DBTypeRegistry.getInstance()
+            .getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText()).getUrlTemplateValidator();
+        if (urlTemplateValidator.isPresent()) {
+            appendUrlTemplateVariables(buffer, urlTemplateValidator.get(), styleRanges);
+        } else {
+            buffer.append("Variable information for the database type is not available.");
+        }
+        m_driverUrlTemplateHelpText.setStyleRange(null); // Deletes all the styles.
+        m_driverUrlTemplateHelpText.setText(buffer.toString());
+        styleRanges.forEach(m_driverUrlTemplateHelpText::setStyleRange);
+        m_driverUrlTemplateHelpExpandable.layout(true);
+    }
+
+    private boolean validateDriver() {
+        final boolean valid = !isBlank(m_classCombo.getText());
+        if (valid) {
+            m_classDecorator.hide();
+        } else {
+            m_classDecorator.show();
+        }
+        return valid;
+    }
+
+    private boolean validateId() {
+        final String id = m_driverIdText.getText();
+        final boolean newDriver = m_userDriverIds != null;
+        boolean valid = false;
+        if (isBlank(id)) {
+            showError(m_driverIdDecorator, DECORATOR_MESSAGE_BLANK, DECORATOR_IMAGE_REQUIRED);
+        } else if (m_extensionDriverIds.contains(id)) {
+            showError(m_driverIdDecorator,
+                "An extension driver with the same ID already exists. This driver cannot be used.",
+                DECORATOR_IMAGE_ERROR);
+        } else if (newDriver && m_userDriverIds.contains(id)) {
+            showError(m_driverIdDecorator, "A driver with the same ID already exists. Please edit that driver.",
+                DECORATOR_IMAGE_ERROR);
+        } else if (newDriver && !DRIVER_ID_PATTERN.matcher(id).matches()) {
+            showError(m_driverIdDecorator, "The driver ID may consist of only alphanumeric characters and underscores.",
+                DECORATOR_IMAGE_ERROR);
+        } else {
+            valid = true;
+            m_driverIdDecorator.hide();
+        }
+        return valid;
+    }
+
+    private boolean validateName() {
+        final String name = m_driverNameText.getText();
+        boolean valid = false;
+        if (isBlank(name)) {
+            showError(m_driverNameDecorator, DECORATOR_MESSAGE_BLANK, DECORATOR_IMAGE_REQUIRED);
+        } else if (m_extensionDriverNames.contains(name)) {
+            showError(m_driverNameDecorator,
+                "An extension driver with the same name already exists. Please choose a different name.",
+                DECORATOR_IMAGE_ERROR);
+        } else if (m_userDriverNames.contains(name)) {
+            showError(m_driverNameDecorator,
+                "A driver with the same name already exists. Please choose a different name.", DECORATOR_IMAGE_ERROR);
+        } else {
+            valid = true;
+            m_driverNameDecorator.hide();
+        }
+        return valid;
+    }
+
+    private boolean validateUrlTemplate() {
+        final DBType dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText());
+        final String urlTemplate = m_driverUrlTemplateText.getText();
+        boolean valid = false;
+        if (isBlank(urlTemplate)) {
+            showError(m_driverUrlTemplateDecorator, DECORATOR_MESSAGE_BLANK, DECORATOR_IMAGE_REQUIRED);
+        } else {
+            final Optional<UrlTemplateValidator> urlTemplateValidator = dbType.getUrlTemplateValidator();
+            if (urlTemplateValidator.isPresent()) {
+                final Optional<String> urlValidationMessage =
+                    urlTemplateValidator.get().validate(urlTemplate).filter(StringUtils::isNotBlank);
+                if (urlValidationMessage.isPresent()) {
+                    showError(m_driverUrlTemplateDecorator, urlValidationMessage.get(), DECORATOR_IMAGE_ERROR);
+                } else {
+                    valid = true;
+                    m_driverUrlTemplateDecorator.hide();
+                }
+            } else {
+                valid = true;
+                showError(m_driverUrlTemplateDecorator, "Validation is not available for the database type.",
+                    DECORATOR_IMAGE_WARNING);
+            }
+        }
+        return valid;
     }
 
 }

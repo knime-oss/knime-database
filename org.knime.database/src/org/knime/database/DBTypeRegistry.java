@@ -79,6 +79,8 @@ public final class DBTypeRegistry {
 
     private static final String EXTENSION_POINT_ATTRIBUTE_NAME = "name";
 
+    private static final String EXTENSION_POINT_ATTRIBUTE_URL_TEMPLATE_VALIDATOR = "urlTemplateValidator";
+
     private static final DBTypeRegistry INSTANCE = new DBTypeRegistry();
 
     /**
@@ -120,8 +122,31 @@ public final class DBTypeRegistry {
                 return;
             }
             final String description = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_DESCRIPTION));
+            final UrlTemplateValidator urlTemplateValidator;
+            if (configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_URL_TEMPLATE_VALIDATOR) == null) {
+                urlTemplateValidator = null;
+            } else {
+                final Object rawUrlTemplateValidator;
+                try {
+                    rawUrlTemplateValidator =
+                        configuration.createExecutableExtension(EXTENSION_POINT_ATTRIBUTE_URL_TEMPLATE_VALIDATOR);
+                } catch (final Throwable throwable) {
+                    LOGGER.warn("Uninstantiable URL template validator for the database type of ID " + id
+                        + " in extension:" + extensionNamespace, throwable);
+                    return;
+                }
+                if (rawUrlTemplateValidator == null || rawUrlTemplateValidator instanceof UrlTemplateValidator) {
+                    urlTemplateValidator = (UrlTemplateValidator)rawUrlTemplateValidator;
+                } else {
+                    LOGGER.warnWithFormat(
+                        "The URL template validator for the database type of ID %s is of the invalid type %s in"
+                            + " extension: %s",
+                        id, rawUrlTemplateValidator.getClass().getTypeName(), extensionNamespace);
+                    return;
+                }
+            }
             // The instance is always created because it greatly simplifies logging even if it won't be registered.
-            final DBType dbType = new DBType(id, name, description);
+            final DBType dbType = new DBType(id, name, description, urlTemplateValidator);
             final Pair<DBType, String> registered = idToTypeAndExtensionMapping.get(id);
             if (registered != null) {
                 if (extensionNamespace.equals(registered.getSecond())) {
@@ -208,6 +233,6 @@ public final class DBTypeRegistry {
                 "id has already been registered. Use getRegisteredDBType to acquire the corresponding DBType object: "
                     + strippedId);
         }
-        return new DBType(strippedId, strippedId, null);
+        return new DBType(strippedId, strippedId, null, null);
     }
 }

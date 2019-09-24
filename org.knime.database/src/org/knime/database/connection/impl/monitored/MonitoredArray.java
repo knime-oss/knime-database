@@ -51,7 +51,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.connection.impl.AbstractArrayWrapper;
+import org.knime.database.connection.wrappers.AbstractArrayWrapper;
 
 /**
  * {@link Array} wrapper that assigns an {@link ExecutionMonitor} for reporting or receiving execution updates.

@@ -51,7 +51,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
-import org.knime.database.connection.impl.AbstractResultSetWrapper;
+import org.knime.database.connection.wrappers.AbstractResultSetWrapper;
 
 /**
  * {@link ResultSet} wrapper that add logger for JDBC operations.

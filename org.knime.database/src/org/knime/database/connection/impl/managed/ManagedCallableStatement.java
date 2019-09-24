@@ -48,7 +48,7 @@ import java.sql.CallableStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.knime.database.connection.impl.AbstractCallableStatementWrapper;
+import org.knime.database.connection.wrappers.AbstractCallableStatementWrapper;
 
 /**
  * {@link CallableStatement} wrapper that associates the instance with a connection manager.

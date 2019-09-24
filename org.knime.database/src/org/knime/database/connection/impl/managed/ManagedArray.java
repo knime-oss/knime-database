@@ -50,7 +50,7 @@ import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.knime.database.connection.impl.AbstractArrayWrapper;
+import org.knime.database.connection.wrappers.AbstractArrayWrapper;
 
 /**
  * {@link Array} wrapper that associates the instance with a connection manager.

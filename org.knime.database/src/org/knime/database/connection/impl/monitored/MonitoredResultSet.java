@@ -52,7 +52,7 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.connection.impl.AbstractResultSetWrapper;
+import org.knime.database.connection.wrappers.AbstractResultSetWrapper;
 
 /**
  * {@link ResultSet} wrapper that assigns an {@link ExecutionMonitor} for reporting or receiving execution updates.

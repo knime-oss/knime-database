@@ -57,18 +57,18 @@ import java.sql.Statement;
 import java.util.Optional;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.database.connection.AbstractConnectionWrapper;
-import org.knime.database.connection.impl.AbstractArrayWrapper;
-import org.knime.database.connection.impl.AbstractCallableStatementWrapper;
-import org.knime.database.connection.impl.AbstractDatabaseMetaDataWrapper;
-import org.knime.database.connection.impl.AbstractPreparedStatementWrapper;
-import org.knime.database.connection.impl.AbstractResultSetWrapper;
-import org.knime.database.connection.impl.AbstractStatementWrapper;
 import org.knime.database.connection.transaction.LocalTransaction;
 import org.knime.database.connection.transaction.LocalTransaction.CompletionAction;
 import org.knime.database.connection.transaction.Transaction;
 import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.connection.transaction.impl.BroadTransactionManagingConnection;
+import org.knime.database.connection.wrappers.AbstractArrayWrapper;
+import org.knime.database.connection.wrappers.AbstractCallableStatementWrapper;
+import org.knime.database.connection.wrappers.AbstractConnectionWrapper;
+import org.knime.database.connection.wrappers.AbstractDatabaseMetaDataWrapper;
+import org.knime.database.connection.wrappers.AbstractPreparedStatementWrapper;
+import org.knime.database.connection.wrappers.AbstractResultSetWrapper;
+import org.knime.database.connection.wrappers.AbstractStatementWrapper;
 import org.knime.database.util.Wrappers;
 import org.knime.database.util.closeable.ThrowingCloseable;
 

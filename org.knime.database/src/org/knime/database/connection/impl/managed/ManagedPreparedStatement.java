@@ -48,7 +48,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.knime.database.connection.impl.AbstractPreparedStatementWrapper;
+import org.knime.database.connection.wrappers.AbstractPreparedStatementWrapper;
 
 /**
  * {@link PreparedStatement} wrapper that associates the instance with a connection manager.

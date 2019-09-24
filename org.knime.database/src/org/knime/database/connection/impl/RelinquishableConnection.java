@@ -53,6 +53,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import org.knime.database.connection.wrappers.AbstractArrayWrapper;
+import org.knime.database.connection.wrappers.AbstractCallableStatementWrapper;
+import org.knime.database.connection.wrappers.AbstractDatabaseMetaDataWrapper;
+import org.knime.database.connection.wrappers.AbstractPreparedStatementWrapper;
+import org.knime.database.connection.wrappers.AbstractResultSetWrapper;
+import org.knime.database.connection.wrappers.AbstractStatementWrapper;
 import org.knime.database.util.Wrappers;
 
 /**

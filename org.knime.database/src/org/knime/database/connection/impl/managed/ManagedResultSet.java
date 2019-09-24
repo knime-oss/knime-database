@@ -51,7 +51,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import org.knime.database.connection.impl.AbstractResultSetWrapper;
+import org.knime.database.connection.wrappers.AbstractResultSetWrapper;
 
 /**
  * {@link ResultSet} wrapper that associates the instance with a connection manager.

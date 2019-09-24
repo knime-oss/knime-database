@@ -50,7 +50,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 import org.knime.core.node.NodeLogger;
-import org.knime.database.connection.AbstractConnectionWrapper;
+import org.knime.database.connection.wrappers.AbstractConnectionWrapper;
 
 /**
  * {@link Connection} wrapper that lets its wrapped connection be returned to its manager, i.e.&nbsp;relinquished.

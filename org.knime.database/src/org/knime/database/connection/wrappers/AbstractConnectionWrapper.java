@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.connection;
+package org.knime.database.connection.wrappers;
 
 import java.sql.Array;
 import java.sql.Blob;

@@ -49,7 +49,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import org.knime.database.connection.impl.AbstractDatabaseMetaDataWrapper;
+import org.knime.database.connection.wrappers.AbstractDatabaseMetaDataWrapper;
 
 /**
  * {@link DatabaseMetaData} wrapper that add logger for JDBC operations.

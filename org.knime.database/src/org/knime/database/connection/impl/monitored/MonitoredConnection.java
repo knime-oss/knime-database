@@ -56,7 +56,7 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.connection.AbstractConnectionWrapper;
+import org.knime.database.connection.wrappers.AbstractConnectionWrapper;
 
 /**
  * {@link Connection} wrapper that assigns an {@link ExecutionMonitor} for reporting or receiving execution updates.

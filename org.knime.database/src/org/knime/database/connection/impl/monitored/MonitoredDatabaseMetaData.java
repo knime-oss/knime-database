@@ -50,7 +50,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.connection.impl.AbstractDatabaseMetaDataWrapper;
+import org.knime.database.connection.wrappers.AbstractDatabaseMetaDataWrapper;
 
 /**
  * {@link DatabaseMetaData} wrapper that assigns an {@link ExecutionMonitor} for reporting or receiving execution

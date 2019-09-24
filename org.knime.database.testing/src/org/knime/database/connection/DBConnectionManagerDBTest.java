@@ -70,6 +70,7 @@ import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.impl.DBConnectionManager;
 import org.knime.database.connection.transaction.Transaction;
 import org.knime.database.connection.transaction.TransactionManagingConnection;
+import org.knime.database.connection.wrappers.AbstractConnectionWrapper;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.Database;
 

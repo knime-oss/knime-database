@@ -55,10 +55,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.concurrent.atomic.AtomicLong;
 
-import org.knime.database.connection.AbstractConnectionWrapper;
 import org.knime.database.connection.logger.JDBCLogger;
 import org.knime.database.connection.logger.Loggable;
 import org.knime.database.connection.logger.MethodCall;
+import org.knime.database.connection.wrappers.AbstractConnectionWrapper;
 
 /**
  * {@link Connection} wrapper that add logger for JDBC operations.

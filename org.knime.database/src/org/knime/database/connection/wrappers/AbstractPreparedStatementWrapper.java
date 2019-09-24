@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.connection.impl;
+package org.knime.database.connection.wrappers;
 
 import java.io.InputStream;
 import java.io.Reader;

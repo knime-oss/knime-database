@@ -53,9 +53,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.knime.database.connection.impl.AbstractCallableStatementWrapper;
 import org.knime.database.connection.logger.Loggable;
 import org.knime.database.connection.logger.MethodCall;
+import org.knime.database.connection.wrappers.AbstractCallableStatementWrapper;
 
 /**
  * {@link CallableStatement} wrapper that add logger for JDBC operations.

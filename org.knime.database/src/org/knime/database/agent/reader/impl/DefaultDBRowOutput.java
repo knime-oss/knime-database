@@ -50,12 +50,16 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
 
+import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.container.CellFactory;
-import org.knime.core.data.convert.map.MappingFramework;
+import org.knime.core.data.convert.datacell.JavaToDataCellConverter;
+import org.knime.core.data.convert.map.CellValueProducer;
+import org.knime.core.data.convert.map.MappingException;
 import org.knime.core.data.convert.map.ProductionPath;
+import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
@@ -85,11 +89,15 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private final DBSource m_dbSource;
 
-    private DBParameters<DBDestination, DBSource>[] m_parameters;
+    private final DBParameters<DBDestination, DBSource>[] m_parameters;
 
     private boolean m_resultSetClosed;
 
     private final FileStoreFactory m_fileStoreFactory;
+
+    private final JavaToDataCellConverter<?>[] m_converters;
+
+    private final CellValueProducer<DBSource, ?, DBParameters<DBDestination, DBSource>>[] m_producers;
 
     /**
      * Constructs the {@code DefaultDBRowOutput} object.
@@ -118,6 +126,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param parameters {@link DBParameters}s that need to be in sync with the {@link ProductionPath}s
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
+    @SuppressWarnings("unchecked")
     public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
         final DBTableSpec dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
         final DBParameters<DBDestination, DBSource>[] parameters, final long rowIndex) {
@@ -127,13 +136,23 @@ public class DefaultDBRowOutput implements DBRowOutput {
         m_dbSource = new DBSource(resultSet);
         m_paths = paths;
         m_parameters = parameters;
-        if (m_paths.length != m_parameters.length) {
+        final int mappingLength = m_paths.length;
+        if (mappingLength != m_parameters.length) {
             throw new IllegalArgumentException("Production paths and parameters should have the same length");
         }
         if (rowIndex < 0) {
             throw new IllegalArgumentException("The rowIndex argument must be greater then or equal to 0.");
         }
         m_rowIndex = rowIndex;
+
+        m_converters = new JavaToDataCellConverter[mappingLength];
+        m_producers = new CellValueProducer[mappingLength];
+        for (int i = 0; i < mappingLength; i++) {
+            m_converters[i] = m_paths[i].m_converterFactory.create(m_fileStoreFactory);
+            m_producers[i] =
+                (CellValueProducer<DBSource, ?, DBParameters<DBDestination, DBSource>>)m_paths[i].m_producerFactory
+                    .create();
+        }
     }
 
     @Override
@@ -173,17 +192,27 @@ public class DefaultDBRowOutput implements DBRowOutput {
         if (!hasNext()) {
             throw new NoSuchElementException();
         }
-        final DataRow result;
         try {
-            result = MappingFramework.map(RowKey.createRowKey(m_rowIndex++), m_fileStoreFactory, m_dbSource, m_paths,
-                m_parameters);
+            final int colCount = m_converters.length;
+            final DataCell[] cells = new DataCell[colCount];
+            for (int i = 0; i < colCount; i++) {
+                final JavaToDataCellConverter<?> converter = m_converters[i];
+                final CellValueProducer<DBSource, ?, DBParameters<DBDestination, DBSource>> producer = m_producers[i];
+                try {
+                    cells[i] = converter.convertUnsafe(producer.produceCellValue(m_dbSource, m_parameters[i]));
+                } catch (final Exception e) {
+                    final Throwable cause = e.getCause();
+                    final String message = cause != null ? cause.getMessage() : "Data type mapping exception";
+                    throw new MappingException(message, cause);
+                }
+            }
+            // Advance only if successful
+            m_beforeNext = false;
+            return new DefaultRow(RowKey.createRowKey(m_rowIndex++), cells);
         } catch (final Exception exception) {
             LOGGER.error("Exception reading data row: " + exception.getMessage(), exception);
             throw new IllegalStateException(exception.getMessage(), exception);
         }
-        // Advance only if successful
-        m_beforeNext = false;
-        return result;
     }
 
     @Override

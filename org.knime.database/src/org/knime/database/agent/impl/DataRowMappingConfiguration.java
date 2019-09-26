@@ -53,8 +53,13 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.data.convert.java.DataCellToJavaConverter;
+import org.knime.core.data.convert.map.CellValueConsumer;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBParameters;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -99,6 +104,10 @@ public class DataRowMappingConfiguration {
 
     private final int[] m_uniqueCellIndices;
 
+    private final DataCellToJavaConverter<?, ?>[] m_converter;
+
+    private final CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] m_consumer;
+
     /**
      * Constructs a {@link DataRowMappingConfiguration}.
      *
@@ -107,6 +116,7 @@ public class DataRowMappingConfiguration {
      * @param knimeToExternal the configuration that contains the data type mapping rules.
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns.
      */
+    @SuppressWarnings("unchecked")
     public DataRowMappingConfiguration(final DataTableSpec dataTableSpec, final String[] columns,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         // Map the columns i.e. cells in rows
@@ -121,11 +131,17 @@ public class DataRowMappingConfiguration {
         // Map the consumption paths
         final int mappingLength = cellIndices.length;
         m_consumptionPaths = new ConsumptionPath[mappingLength];
+        m_converter = new DataCellToJavaConverter[mappingLength];
+        m_consumer = new CellValueConsumer[mappingLength];
         for (int i = 0; i < mappingLength; i++) {
             final int columnIndex = cellIndices[i];
             // Throw early if a consumption path is missing
-            m_consumptionPaths[i] =
-                Objects.requireNonNull(consumptionPaths[columnIndex], "consumptionPaths[" + columnIndex + ']');
+            final ConsumptionPath consumptionPath =
+                    Objects.requireNonNull(consumptionPaths[columnIndex], "consumptionPaths[" + columnIndex + ']');
+            m_consumptionPaths[i] = consumptionPath;
+            m_converter[i] = consumptionPath.m_converterFactory.create();
+            m_consumer[i] = (CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>)
+                    consumptionPath.m_consumerFactory.create();
         }
         // Filter the cell indices
         final Set<Integer> uniqueIndices = new LinkedHashSet<>(mappingLength);
@@ -166,6 +182,22 @@ public class DataRowMappingConfiguration {
      */
     public ConsumptionPath[] getConsumptionPaths() {
         return m_consumptionPaths;
+    }
+
+    /**
+     * The data type mapping {@link CellValueConsumer} to use.
+     * @return the consumers
+     */
+    public CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] getConsumer() {
+        return m_consumer;
+    }
+
+    /**
+     * The data type mapping {@link DataCellToJavaConverter} to use.
+     * @return the converters
+     */
+    public DataCellToJavaConverter<?, ?>[] getConverter() {
+        return m_converter;
     }
 
     /**

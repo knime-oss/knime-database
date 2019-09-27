@@ -45,8 +45,11 @@
 
 package org.knime.database.agent.writer;
 
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
+import static java.util.Collections.unmodifiableList;
+
 import java.sql.SQLType;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -82,7 +85,7 @@ public class WriterParameters {
         m_uiParameters = uiParameters;
         m_inputData = inputData;
         m_knimeToExternal = Objects.requireNonNull(knimeToExternal, "knimeToExternal");
-        m_listeners = Arrays.asList(listeners);
+        m_listeners = listeners == null || listeners.length == 0 ? emptyList() : unmodifiableList(asList(listeners));
     }
 
     /**

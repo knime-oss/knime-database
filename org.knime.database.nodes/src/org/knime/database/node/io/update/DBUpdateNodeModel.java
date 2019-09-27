@@ -47,7 +47,7 @@ package org.knime.database.node.io.update;
 
 import java.sql.SQLType;
 
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.UIParameters;
@@ -82,15 +82,14 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
     protected UpdateParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
-
-        return new UpdateParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal,
-            statusListener);
+        return statusListener == null
+            ? new UpdateParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal)
+            : new UpdateParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal, statusListener);
     }
 
     @Override
-    protected DMLResult executeWriter(final ExecutionContext exec, final DBSession session, final DBWriter writer,
+    protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
         final UpdateParameters params, final DefaultDBTable table) throws Exception {
-
         return writer.update(exec, table, params);
     }
 

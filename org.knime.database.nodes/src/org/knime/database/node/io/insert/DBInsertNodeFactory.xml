@@ -39,7 +39,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
 
             <option name="Append insert status columns">
-                Enable this to append two additional (status and warning) columns to the output table (see description).
+                Enable this to append two additional (status and error) columns to the output table (see description).
             </option>
             <option name="Select the columns to insert (SET in SQL)">
                 Select the columns which should be inserted in the database. The column names in the KNIME input 

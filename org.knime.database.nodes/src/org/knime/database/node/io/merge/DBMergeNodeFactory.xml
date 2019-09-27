@@ -44,7 +44,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
 
             <option name="Append merge status columns">
-                Enable this to append two additional (status and warning) columns to the output table (see description).
+                Enable this to append two additional (status and error) columns to the output table (see description).
             </option>
             <option name="Select the columns to merge (SET in SQL)">
                 Select the columns which should be merged in the database e.g. if a matching row exists the values

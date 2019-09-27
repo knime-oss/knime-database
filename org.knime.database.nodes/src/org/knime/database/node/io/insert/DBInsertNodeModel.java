@@ -47,7 +47,7 @@ package org.knime.database.node.io.insert;
 
 import java.sql.SQLType;
 
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
@@ -81,16 +81,15 @@ public class DBInsertNodeModel extends DBManipulationNodeModel<InsertParameters>
     @Override
     protected InsertParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal,
-        final DMLStatusListener statusListener) {
-
-        return new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal, statusListener);
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
+        return statusListener == null // Forced line break.
+            ? new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal)
+            : new InsertParameters(uiParameters, inputData, setColumns, knimeToExternal, statusListener);
     }
 
     @Override
-    protected DMLResult executeWriter(final ExecutionContext exec, final DBSession session, final DBWriter writer,
+    protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
         final InsertParameters params, final DefaultDBTable table) throws Exception {
-
         return writer.insert(exec, table, params);
     }
 

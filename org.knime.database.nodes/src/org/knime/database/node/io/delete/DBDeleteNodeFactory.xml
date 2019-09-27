@@ -40,7 +40,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
 
             <option name="Append delete status columns">
-                Enable this to append two additional (status and warning) columns to the output table (see description).
+                Enable this to append two additional (status and error) columns to the output table (see description).
             </option>
             <option name="Select identification columns (WHERE in SQL)">
                 Select all columns used to identify the records in the database that should be deleted.

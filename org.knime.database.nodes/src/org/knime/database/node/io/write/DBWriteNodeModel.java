@@ -132,7 +132,7 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
     }
 
     @Override
-    protected DMLResult executeWriter(final ExecutionContext exec, final DBSession session, final DBWriter writer,
+    protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
         final InsertParameters params, final DefaultDBTable table) throws Exception {
         final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
         final boolean dropExistingTable = m_dropExisting.getBooleanValue();

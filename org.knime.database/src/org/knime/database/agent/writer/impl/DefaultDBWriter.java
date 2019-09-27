@@ -283,12 +283,15 @@ public class DefaultDBWriter implements DBWriter {
     /**
      * Gets the status sender object.
      *
-     * @param statuses the status listeners to add
+     * @param statusListeners the status listeners to add
      * @return the {@link DefaultDMLStatusSender} object
      */
-    public DefaultDMLStatusSender getStatusSender(final List<DMLStatusListener> statuses) {
+    public DefaultDMLStatusSender getStatusSender(final List<DMLStatusListener> statusListeners) {
+        if (statusListeners.isEmpty()) {
+            return DefaultDMLStatusSender.getNoopStatusSender();
+        }
         final DefaultDMLStatusSender sender = new DefaultDMLStatusSender();
-        statuses.forEach(sender::addStatusListener);
+        statusListeners.forEach(sender::addStatusListener);
         return sender;
     }
 

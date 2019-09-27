@@ -42,7 +42,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
 
             <option name="Append update status columns">
-                Enable this to append two additional (status and warning) columns to the output table   .
+                Enable this to append two additional (status and error) columns to the output table   .
             </option>
             <option name="Select the columns to update (SET in SQL)">
                 Select the columns which should be updated in the database. 

@@ -49,8 +49,10 @@ import java.util.Objects;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
-import org.knime.core.data.MissingCell;
+import org.knime.core.data.DataType;
+import org.knime.core.data.RowKey;
 import org.knime.core.data.append.AppendedColumnRow;
+import org.knime.core.data.container.BlobSupportDataRow;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.NodeLogger;
@@ -63,46 +65,113 @@ import org.knime.database.agent.writer.dml.DMLStatusListener;
  *
  * @author Viktor Buria
  */
-public class StreamingDMLStatusListener implements DMLStatusListener {
+public abstract class StreamingDMLStatusListener implements DMLStatusListener {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(StreamingDMLStatusListener.class);
 
-    private final RowOutput m_rowOutput;
+    /**
+     * Returns a {@link DMLStatusListener} object for streaming the input rows with additional operation status cells
+     * appended to them.
+     *
+     * @param rowOutput the output to push data rows to.
+     * @return a {@link DMLStatusListener} object.
+     */
+    public static DMLStatusListener forStreamingInputWithStatus(final RowOutput rowOutput) {
+        return new StreamingDMLStatusListener(rowOutput) {
+            @Override
+            DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
+                return new AppendedColumnRow(inputRow, statusCell, warningCell);
+            }
+        };
+    }
 
-    private final boolean m_addStatus;
+    /**
+     * Returns a {@link DMLStatusListener} object for streaming rows that contain only the operation status cells for
+     * each input row identifier in order.
+     *
+     * @param rowOutput the output to push data rows to.
+     * @return a {@link DMLStatusListener} object.
+     */
+    public static DMLStatusListener forStreamingStatusOnly(final RowOutput rowOutput) {
+        return new StreamingDMLStatusListener(rowOutput) {
+            @Override
+            DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
+                return createRow(inputRow.getKey(), statusCell, warningCell);
+            }
+        };
+    }
+
+    /**
+     * Returns a {@link DMLStatusListener} object for streaming the input rows without any change.
+     *
+     * @param rowOutput the output to push data rows to.
+     * @return a {@link DMLStatusListener} object.
+     */
+    public static DMLStatusListener forStreamingUnchangedInput(final RowOutput rowOutput) {
+        return new StreamingDMLStatusListener(rowOutput) {
+            @Override
+            DataRow createOutputRow(final DataRow inputRow, final IntCell statusCell, final DataCell warningCell) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            DataRow getOutputRow(final DMLStatus status) {
+                return status.getRow();
+            }
+        };
+    }
+
+    private static DataRow createRow(final RowKey key, final DataCell... cells) {
+        return new BlobSupportDataRow(key, cells); // The cell array is not copied, unlike with DefaultRow.
+    }
+
+    private final RowOutput m_rowOutput;
 
     /**
      * Constructs the {@link StreamingDMLStatusListener} object.
      *
-     * @param rowOutput the instance of {@link RowOutput} to push data rows
-     * @param addStatus a boolean flag to define when Status column should be added to output data row.
+     * @param rowOutput the instance of {@link RowOutput} to push data rows to.
+     * @param statusOutputOnly whether to create rows only with the additional cells (if {@code true}) or append to the
+     *            input.
      */
-    public StreamingDMLStatusListener(final RowOutput rowOutput, final boolean addStatus) {
+    private StreamingDMLStatusListener(final RowOutput rowOutput) {
         m_rowOutput = Objects.requireNonNull(rowOutput, "rowOutput");
-        m_addStatus = addStatus;
     }
 
     @Override
     public void accept(final DMLStatus[] executionStatuses) {
         for (DMLStatus status : executionStatuses) {
-
-            final DataRow inputRow = status.getRow();
-
-            DataRow outputRow = inputRow;
-            if (m_addStatus) {
-                final IntCell statusCell = new IntCell(status.getNoOfRowsAffected());
-
-                final DataCell warningCell =
-                    status.hasWarning() ? new StringCell(status.getWarning().getMessage()) : new MissingCell(null);
-
-                outputRow = new AppendedColumnRow(inputRow, statusCell, warningCell);
-            }
-
             try {
-                m_rowOutput.push(outputRow);
+                m_rowOutput.push(getOutputRow(status));
             } catch (InterruptedException e) {
-                LOGGER.warn("Cannot push the " + outputRow.getKey() + " DataRow to an output table.", e);
+                final DataRow inputRow = status == null ? null : status.getRow();
+                LOGGER.warn(
+                    "Cannot push the " + (inputRow == null ? null : inputRow.getKey()) + " DataRow to an output table.",
+                    e);
             }
         }
+    }
+
+    /**
+     * Creates a new output row based on the input row and status cells.
+     *
+     * @param inputRow the input row.
+     * @param statusCell the status cell containing the number of affected database rows.
+     * @param warningCell the optional cell that may contain an additional description message.
+     * @return a {@link DataRow} object.
+     */
+    abstract DataRow createOutputRow(DataRow inputRow, IntCell statusCell, DataCell warningCell);
+
+    /**
+     * Gets the output row from an input row's operation status.
+     *
+     * @param status the operation status of an input row.
+     * @return a {@link DataRow} object.
+     */
+    DataRow getOutputRow(final DMLStatus status) {
+        final IntCell statusCell = new IntCell(status.getNoOfRowsAffected());
+        final DataCell warningCell =
+            status.hasWarning() ? new StringCell(status.getWarning().getMessage()) : DataType.getMissingCell();
+        return createOutputRow(status.getRow(), statusCell, warningCell);
     }
 }

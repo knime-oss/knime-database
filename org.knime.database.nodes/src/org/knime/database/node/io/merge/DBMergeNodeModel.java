@@ -47,7 +47,7 @@ package org.knime.database.node.io.merge;
 
 import java.sql.SQLType;
 
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.MergeParameters;
@@ -82,12 +82,13 @@ public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
     protected MergeParameters createParameters(final UIParameters uiParameters, final InputData inputData,
         final String[] setColumns, final String[] whereColumns,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
-        return new MergeParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal,
-            statusListener);
+        return statusListener == null
+            ? new MergeParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal)
+            : new MergeParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal, statusListener);
     }
 
     @Override
-    protected DMLResult executeWriter(final ExecutionContext exec, final DBSession session, final DBWriter writer,
+    protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
         final MergeParameters params, final DefaultDBTable table) throws Exception {
         return writer.merge(exec, table, params);
     }

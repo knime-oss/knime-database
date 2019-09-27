@@ -52,7 +52,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
 
             <option name="Append write status columns">
-                Enable this option to append two additional (status and warning) columns to the output table 
+                Enable this option to append two additional (status and error) columns to the output table 
                 (see description).
             </option>
             <option name="Remove existing table">

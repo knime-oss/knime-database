@@ -45,11 +45,15 @@
 
 package org.knime.database.agent.writer.impl;
 
+import static java.util.Collections.emptyList;
+import static java.util.Objects.requireNonNull;
+
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedList;
 import java.util.List;
-import java.util.Stack;
 
 import org.knime.core.data.DataRow;
 import org.knime.database.agent.writer.dml.DMLStatus;
@@ -63,7 +67,51 @@ import org.knime.database.agent.writer.impl.dml.DefaultDMLStatus;
  */
 public class DefaultDMLStatusSender {
 
-    private final List<DMLStatusListener> m_dmlStatusListenerList = new ArrayList<>();
+    private static final DefaultDMLStatusSender NOOP_STATUS_SENDER = new DefaultDMLStatusSender(emptyList()) {
+        @Override
+        public void sendStatusesToListeners(final List<DataRow> dataRows, final int[] results,
+            final SQLException sqlException) {
+            // Nothing is sent.
+        }
+
+        @Override
+        public void sendStatusToListeners(final DataRow dataRow, final int result) {
+            // Nothing is sent.
+        }
+
+        @Override
+        public void sendStatusToListeners(final DataRow dataRow, final int result, final SQLException warning) {
+            // Nothing is sent.
+        }
+
+        @Override
+        protected void sendStatusesToListeners(final DMLStatus[] dmlStatuses) {
+            throw new UnsupportedOperationException();
+        }
+    };
+
+    /**
+     * Gets a {@link DefaultDMLStatusSender} object that can never have any listeners and does not process the status
+     * information it receives.
+     *
+     * @return an immutable {@link DefaultDMLStatusSender} object.
+     */
+    public static DefaultDMLStatusSender getNoopStatusSender() {
+        return NOOP_STATUS_SENDER;
+    }
+
+    private final List<DMLStatusListener> m_dmlStatusListenerList;
+
+    /**
+     * Constructs a {@link DefaultDMLStatusSender} object.
+     */
+    public DefaultDMLStatusSender() {
+        this(new ArrayList<>());
+    }
+
+    private DefaultDMLStatusSender(final List<DMLStatusListener> dmlStatusListeners) {
+        m_dmlStatusListenerList = requireNonNull(dmlStatusListeners, "dmlStatusListeners");
+    }
 
     /**
      * Adds a {@link DMLStatusListener} to listeners.
@@ -72,7 +120,6 @@ public class DefaultDMLStatusSender {
      */
     public void addStatusListener(final DMLStatusListener statusListener) {
         m_dmlStatusListenerList.add(statusListener);
-
     }
 
     /**
@@ -110,7 +157,7 @@ public class DefaultDMLStatusSender {
 
         final int count = dataRows.size();
         if (results != null && results.length == count) {
-            final Stack<SQLException> sqlExceptions = makeExceptionStack(sqlException);
+            final Deque<SQLException> sqlExceptions = makeExceptionStack(sqlException);
             final DMLStatus[] dmlStatusArray = makeStatusForEveryRow(dataRows, results, sqlExceptions);
             sendStatusesToListeners(dmlStatusArray);
         } else {
@@ -125,16 +172,14 @@ public class DefaultDMLStatusSender {
      * @param sqlException the {@link SQLException} from database
      * @return stack of {@link SQLException}s
      */
-    protected Stack<SQLException> makeExceptionStack(final SQLException sqlException) {
-
+    protected Deque<SQLException> makeExceptionStack(final SQLException sqlException) {
         if (sqlException != null) {
-            final Stack<SQLException> sqlExceptions = new Stack<>();
+            final Deque<SQLException> sqlExceptions = new LinkedList<>();
             sqlException.forEach(ex -> {
                 sqlExceptions
-                    .add(ex instanceof SQLException ? (SQLException)ex : new SQLException(ex.getMessage(), ex));
+                    .push(ex instanceof SQLException ? (SQLException)ex : new SQLException(ex.getMessage(), ex));
             });
             return sqlExceptions;
-
         } else {
             return null;
         }
@@ -149,7 +194,7 @@ public class DefaultDMLStatusSender {
      * @return {@link DMLStatus} array to send
      */
     protected DMLStatus[] makeStatusForEveryRow(final List<DataRow> dataRows, final int[] results,
-        final Stack<SQLException> sqlExceptions) {
+        final Deque<SQLException> sqlExceptions) {
 
         final DMLStatus[] dmlStatuses = new DefaultDMLStatus[dataRows.size()];
         for (int i = 0; i < dataRows.size(); i++) {
@@ -167,14 +212,14 @@ public class DefaultDMLStatusSender {
      * @param sqlExceptions the SQL exception stack from the original SQL exception
      * @return {@link DMLStatus} for current row
      */
-    protected DMLStatus makeStatusWithRealOrFakeWarning(final DataRow row, final Stack<SQLException> sqlExceptions) {
+    protected DMLStatus makeStatusWithRealOrFakeWarning(final DataRow row, final Deque<SQLException> sqlExceptions) {
         final SQLException exception = isEmpty(sqlExceptions)
             ? new SQLException("Something happened with this row while batch execution.") : sqlExceptions.pop();
 
         return new DefaultDMLStatus(row, Statement.EXECUTE_FAILED, exception);
     }
 
-    private static boolean isEmpty(final Stack<SQLException> sqlExceptions) {
+    private static boolean isEmpty(final Deque<SQLException> sqlExceptions) {
         return sqlExceptions == null || sqlExceptions.isEmpty();
     }
 

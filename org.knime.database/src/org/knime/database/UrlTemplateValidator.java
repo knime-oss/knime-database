@@ -44,6 +44,7 @@
  */
 package org.knime.database;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -54,12 +55,25 @@ import java.util.Optional;
  */
 public interface UrlTemplateValidator {
     /**
-     * Validates a database URL template.
+     * Represents a URL template example with optional additional information.
      *
-     * @param urlTemplate the URL template to validate.
-     * @return {@linkplain Optional optionally} an error message or {@linkplain Optional#empty() empty}.
+     * @author Noemi Balassa
      */
-    Optional<String> validate(CharSequence urlTemplate);
+    public interface UrlTemplateExample {
+        /**
+         * Gets the non-blank URL template of this example.
+         *
+         * @return a non-blank string.
+         */
+        String getTemplate();
+
+        /**
+         * Gets the optionally empty title of this URL template example.
+         *
+         * @return a string that is either empty ({@code ""}) or non-blank.
+         */
+        String getTitle();
+    }
 
     /**
      * Gets the mapping of the available condition variables to their descriptions.
@@ -69,9 +83,24 @@ public interface UrlTemplateValidator {
     Map<String, String> getConditionVariables();
 
     /**
+     * Gets the valid URL template examples.
+     *
+     * @return a non-{@code null}, but possibly empty, immutable list of {@link UrlTemplateExample} objects.
+     */
+    List<UrlTemplateExample> getExamples();
+
+    /**
      * Gets the mapping of the available token variables to their descriptions.
      *
      * @return a mapping of variable name keys to description values.
      */
     Map<String, String> getTokenVariables();
+
+    /**
+     * Validates a database URL template.
+     *
+     * @param urlTemplate the URL template to validate.
+     * @return {@linkplain Optional optionally} an error message or {@linkplain Optional#empty() empty}.
+     */
+    Optional<String> validate(CharSequence urlTemplate);
 }

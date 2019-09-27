@@ -56,6 +56,7 @@ import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -63,12 +64,11 @@ import java.util.stream.Collectors;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
+import org.knime.database.UrlTemplateValidator.UrlTemplateExample;
 import org.knime.database.testing.framework.AbstractTest;
 
 @SuppressWarnings("javadoc")
 public class DBTypeRegistryTest extends AbstractTest {
-    
-    
     @Rule
     public ExpectedException m_expectedException = ExpectedException.none();
 
@@ -92,6 +92,29 @@ public class DBTypeRegistryTest extends AbstractTest {
         assertTrue(dbType.isPresent());
         assertThat(dbType.get().getId(), is(equalTo("postgres")));
         assertThat(dbType.get().getName(), is(equalTo("PostgreSQL")));
+    }
+
+    @Test
+    public void canRetrieveRegisteredDBTypeWithUrlTemplateValidator() {
+        // when
+        final Optional<DBType> optionalDbType = DBTypeRegistry.getInstance().getRegisteredDBType("postgres");
+        // then
+        assertThat(optionalDbType, is(notNullValue()));
+        assertThat(optionalDbType.isPresent(), is(true));
+        final DBType dbType = optionalDbType.get();
+        assertThat(dbType.getId(), is(equalTo("postgres")));
+        assertThat(dbType.getName(), is(equalTo("PostgreSQL")));
+        final Optional<UrlTemplateValidator> optionalUrlTemplateValidator = dbType.getUrlTemplateValidator();
+        assertThat(optionalUrlTemplateValidator, is(notNullValue()));
+        assertThat(optionalUrlTemplateValidator.isPresent(), is(true));
+        final UrlTemplateValidator urlTemplateValidator = optionalUrlTemplateValidator.get();
+        final List<UrlTemplateExample> urlTemplateExamples = urlTemplateValidator.getExamples();
+        assertThat(urlTemplateExamples, is(notNullValue()));
+        assertThat(urlTemplateExamples, hasSize(1));
+        final UrlTemplateExample urlTemplateExample = urlTemplateExamples.get(0);
+        assertThat(urlTemplateExample, is(notNullValue()));
+        assertThat(urlTemplateExample.getTitle(), is(equalTo("")));
+        assertThat(urlTemplateExample.getTemplate(), is(equalTo("jdbc:postgresql://<host>:<port>/[database]")));
     }
 
     @Test

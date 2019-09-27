@@ -49,6 +49,9 @@
 
    <element name="DBType">
       <complexType>
+         <sequence>
+            <element ref="UrlTemplateExamples" minOccurs="0" maxOccurs="1"/>
+         </sequence>
          <attribute name="id" type="string" use="required">
             <annotation>
                <documentation>
@@ -80,6 +83,33 @@
                </appinfo>
             </annotation>
          </attribute>
+      </complexType>
+   </element>
+
+   <element name="UrlTemplateExample">
+      <complexType>
+         <attribute name="title" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="template" type="string" use="required">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <element name="UrlTemplateExamples">
+      <complexType>
+         <sequence>
+            <element ref="UrlTemplateExample" minOccurs="1" maxOccurs="unbounded"/>
+         </sequence>
       </complexType>
    </element>
 

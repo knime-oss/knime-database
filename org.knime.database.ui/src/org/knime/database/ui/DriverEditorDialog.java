@@ -55,6 +55,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -101,6 +102,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.UrlTemplateValidator;
+import org.knime.database.UrlTemplateValidator.UrlTemplateExample;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.driver.UserDriverLocator;
 import org.knime.database.ui.generalhelper.DriverClassFinder;
@@ -145,15 +147,44 @@ public class DriverEditorDialog extends TrayDialog {
 
     private static void appendBold(final StringBuilder buffer, final String string,
         final Collection<StyleRange> styleRanges) {
+        appendStyled(buffer, string, SWT.BOLD, styleRanges);
+    }
+
+    private static void appendItalic(final StringBuilder buffer, final String string,
+        final Collection<StyleRange> styleRanges) {
+        appendStyled(buffer, string, SWT.ITALIC, styleRanges);
+    }
+
+    private static void appendStyled(final StringBuilder buffer, final String string, final int fontStyle,
+        final Collection<StyleRange> styleRanges) {
         if (isEmpty(string)) {
             return;
         }
         final StyleRange styleRange = new StyleRange();
-        styleRange.fontStyle = SWT.BOLD;
+        styleRange.fontStyle = fontStyle;
         styleRange.length = string.length();
         styleRange.start = buffer.length();
         buffer.append(string);
         styleRanges.add(styleRange);
+    }
+
+    private static void appendUrlTemplateExamples(final StringBuilder buffer,
+        final UrlTemplateValidator urlTemplateValidator, final Collection<StyleRange> styleRanges) {
+        final List<UrlTemplateExample> examples = urlTemplateValidator.getExamples();
+        if (examples.isEmpty()) {
+            return;
+        }
+        buffer.append("Possible template examples for the selected database type:\n");
+        for (final UrlTemplateExample example : examples) {
+            final String title = example.getTitle();
+            if (!title.isEmpty()) {
+                appendItalic(buffer, title.concat(":"), styleRanges);
+                buffer.append('\n');
+            }
+            appendBold(buffer, example.getTemplate(), styleRanges);
+            buffer.append('\n');
+        }
+        buffer.append('\n');
     }
 
     private static void appendUrlTemplateVariables(final StringBuilder buffer,
@@ -680,16 +711,20 @@ public class DriverEditorDialog extends TrayDialog {
     }
 
     private void updateDriverUrlTemplateHelp() {
-        final StringBuilder buffer = new StringBuilder("Mandatory value token: ");
+        final StringBuilder buffer = new StringBuilder();
         final Collection<StyleRange> styleRanges = new LinkedList<>();
+        final Optional<UrlTemplateValidator> urlTemplateValidator = DBTypeRegistry.getInstance()
+                .getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText()).getUrlTemplateValidator();
+        if (urlTemplateValidator.isPresent()) {
+            appendUrlTemplateExamples(buffer, urlTemplateValidator.get(), styleRanges);
+        }
+        buffer.append("Syntax:\nMandatory value token: ");
         appendBold(buffer, "<variable>", styleRanges);
         buffer.append("\nOptional value token: ");
         appendBold(buffer, "[variable]", styleRanges);
         buffer.append("\nConditional part: ");
         appendBold(buffer, "[variable1=value?content <variable2>[variable3]]", styleRanges);
         buffer.append("\n\n");
-        final Optional<UrlTemplateValidator> urlTemplateValidator = DBTypeRegistry.getInstance()
-            .getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText()).getUrlTemplateValidator();
         if (urlTemplateValidator.isPresent()) {
             appendUrlTemplateVariables(buffer, urlTemplateValidator.get(), styleRanges);
         } else {

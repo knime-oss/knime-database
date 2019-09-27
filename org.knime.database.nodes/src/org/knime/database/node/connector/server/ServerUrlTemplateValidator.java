@@ -56,9 +56,12 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IConfigurationElement;
+import org.eclipse.core.runtime.IExecutableExtension;
 import org.eclipse.core.runtime.IExecutableExtensionFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.UrlTemplateValidator;
+import org.knime.database.node.connector.AbstractUrlTemplateValidator;
 import org.knime.database.util.NestedTokenException;
 import org.knime.database.util.NoSuchTokenException;
 import org.knime.database.util.StringTokenException;
@@ -67,9 +70,9 @@ import org.knime.database.util.StringTokenException;
  * {@link UrlTemplateValidator} implementation that validates server URL templates based on the common database server
  * connector inputs.
  *
- * @author Noemi_Balassa
+ * @author Noemi Balassa
  */
-public final class ServerUrlTemplateValidator implements UrlTemplateValidator {
+public final class ServerUrlTemplateValidator extends AbstractUrlTemplateValidator implements IExecutableExtension {
 
     /**
      * Executable extension factory that prevents the creation of multiple {@link ServerUrlTemplateValidator} objects by
@@ -103,8 +106,25 @@ public final class ServerUrlTemplateValidator implements UrlTemplateValidator {
      */
     static final ServerUrlTemplateValidator INSTANCE = new ServerUrlTemplateValidator();
 
-    private ServerUrlTemplateValidator() {
-        // Hidden constructor.
+    @Override
+    public void setInitializationData(final IConfigurationElement config, final String propertyName, final Object data)
+        throws CoreException {
+        try {
+            setExamplesFrom(config, false);
+        } catch (final Throwable throwable) {
+            LOGGER.error("The examples of an URL template validator could not be set in the extension: "
+                + config.getDeclaringExtension().getNamespaceIdentifier(), throwable);
+        }
+    }
+
+    @Override
+    public Map<String, String> getConditionVariables() {
+        return VARIABLES;
+    }
+
+    @Override
+    public Map<String, String> getTokenVariables() {
+        return VARIABLES;
     }
 
     @Override
@@ -126,16 +146,6 @@ public final class ServerUrlTemplateValidator implements UrlTemplateValidator {
             LOGGER.error("An error occurred during URL template validation.", throwable);
         }
         return Optional.empty();
-    }
-
-    @Override
-    public Map<String, String> getConditionVariables() {
-        return VARIABLES;
-    }
-
-    @Override
-    public Map<String, String> getTokenVariables() {
-        return VARIABLES;
     }
 
 }

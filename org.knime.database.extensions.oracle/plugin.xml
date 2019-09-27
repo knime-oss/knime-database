@@ -5,7 +5,12 @@
     <!--************************** DB Extensions **************************-->
 
    <extension point="org.knime.database.DBType">
-      <DBType id="oracle" name="Oracle" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory"/>
+      <DBType id="oracle" name="Oracle" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+          <UrlTemplateExamples>
+             <UrlTemplateExample title="Service" template="jdbc:oracle:thin:@&lt;host&gt;:&lt;port&gt;/&lt;database&gt;"/>
+             <UrlTemplateExample title="SID" template="jdbc:oracle:thin:@&lt;host&gt;:&lt;port&gt;:&lt;database&gt;"/>
+          </UrlTemplateExamples>
+      </DBType>
    </extension>
 
     <extension point="org.knime.database.Agent">

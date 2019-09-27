@@ -47,9 +47,15 @@ package org.knime.database.agent.writer.impl;
 
 import java.sql.SQLType;
 
+import org.knime.core.data.convert.java.DataCellToJavaConverter;
+import org.knime.core.data.convert.map.CellValueConsumer;
+import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBParameters;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -63,6 +69,10 @@ public class FillProperties extends DataRowMappingConfiguration {
 
     private final long m_rowCount;
 
+    private final DataCellToJavaConverter<?, ?>[] m_converters;
+
+    private final CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] m_consumers;
+
     /**
      * Constructs a {@link FillProperties} object.
      *
@@ -72,11 +82,22 @@ public class FillProperties extends DataRowMappingConfiguration {
      * @param knimeToExternal the configuration that contains the data type mapping rules
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
+    @SuppressWarnings("unchecked")
     public FillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         super(rowInput.getDataTableSpec(), columns, knimeToExternal);
         m_rowInput = rowInput;
         m_rowCount = rowCount;
+        final ConsumptionPath[] consumptionPaths = getConsumptionPaths();
+        final int mappingLength = consumptionPaths.length;
+        m_converters = new DataCellToJavaConverter[mappingLength];
+        m_consumers = new CellValueConsumer[mappingLength];
+        for (int i = 0; i < mappingLength; i++) {
+            final ConsumptionPath consumptionPath = consumptionPaths[i];
+            m_converters[i] = consumptionPath.m_converterFactory.create();
+            m_consumers[i] = (CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>)
+                    consumptionPath.m_consumerFactory.create();
+        }
     }
 
     /**
@@ -95,6 +116,22 @@ public class FillProperties extends DataRowMappingConfiguration {
      */
     public long getRowCount() {
         return m_rowCount;
+    }
+
+    /**
+     * The data type mapping {@link CellValueConsumer} to use.
+     * @return the consumers
+     */
+    public CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] getConsumers() {
+        return m_consumers;
+    }
+
+    /**
+     * The data type mapping {@link DataCellToJavaConverter} to use.
+     * @return the converters
+     */
+    public DataCellToJavaConverter<?, ?>[] getConverters() {
+        return m_converters;
     }
 
 }

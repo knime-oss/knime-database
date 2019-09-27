@@ -203,7 +203,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
                 } catch (final Exception e) {
                     final Throwable cause = e.getCause();
                     final String message = cause != null ? cause.getMessage() : "Data type mapping exception";
-                    throw new MappingException(message, cause);
+                    throw new MappingException(message, cause != null ? cause : e);
                 }
             }
             // Advance only if successful

@@ -72,7 +72,6 @@ import org.knime.core.data.container.CellFactory;
 import org.knime.core.data.convert.java.DataCellToJavaConverter;
 import org.knime.core.data.convert.map.CellValueConsumer;
 import org.knime.core.data.convert.map.ConsumptionPath;
-import org.knime.core.data.convert.map.MappingException;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.JoinedRow;
@@ -334,16 +333,15 @@ public class DefaultDBReader implements DBReader {
                 showProgress(exec, dataCounter, startRowIndex);
                 exec.checkCanceled();
                 try {
-                    final DataRow transformedRow = DataRows.transform(inputRow, inputCellIndices);
                     for (int i = 0; i < mappingLength; i++) {
                         try {
-                            final DataCell cell = transformedRow.getCell(i);
+                            final DataCell cell = inputRow.getCell(inputCellIndices[i]);
                             final Object cellValue = cell.isMissing() ? null : converters[i].convertUnsafe(cell);
                             consumers[i].consumeCellValue(destination, cellValue, inputDataTypeMappingParameters[i]);
                         } catch (final Exception e) {
                             final Throwable cause = e.getCause();
                             final String message = cause != null ? cause.getMessage() : "Data type mapping exception";
-                            throw new MappingException(message, cause);
+                            throw new Exception(message, cause != null ? cause : e);
                         }
                     }
                     try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
@@ -359,7 +357,7 @@ public class DefaultDBReader implements DBReader {
                         }
                     }
                     dataCounter++;
-                } catch (final SQLException | MappingException exception) {
+                } catch (final Exception exception) {
                     LOGGER.debug("Exception: " + exception.getMessage());
                     if (!inputConfig.isFailIfException()) {
                         final AppendedColumnRow appendedRow =

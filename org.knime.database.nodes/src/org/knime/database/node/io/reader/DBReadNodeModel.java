@@ -85,6 +85,8 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  */
 public class DBReadNodeModel extends DBNodeModel {
 
+    private static final int PROGRESS_ROW_COUNT = 100;
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBReadNodeModel.class);
 
     private DataTableSpec m_dataTableSpec;
@@ -139,7 +141,10 @@ public class DBReadNodeModel extends DBNodeModel {
                         long counter = 0;
                         while (output.hasNext()) {
                             rowOutput.push(output.next());
-                            exec.setMessage(++counter + " row(s) have been read from the database.");
+                            if (++counter % PROGRESS_ROW_COUNT == 0) {
+                                //show progress only every 100 rows since it is expensive
+                                exec.setMessage(counter + " row(s) have been read from the database.");
+                            }
                         }
                         return rowOutput;
                     } catch (InterruptedException e) {

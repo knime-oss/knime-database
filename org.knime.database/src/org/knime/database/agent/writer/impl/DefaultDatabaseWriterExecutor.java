@@ -70,7 +70,6 @@ import org.knime.database.agent.writer.impl.dml.DefaultDMLResult;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.util.DataRows;
 
 /**
  * The default executor implementation for the {@link DBWriter}.
@@ -426,19 +425,19 @@ public class DefaultDatabaseWriterExecutor {
         final int mappingLength = consumptionPaths.length;
         final DBParameters<DBDestination, DBSource>[] dataTypeMappingParameters =
             DBParameters.createDefault(mappingLength, executionData.getSession());
-        final DataCellToJavaConverter<?, ?>[] converter = fillProperties.getConverter();
-        final CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] consumer =
-                fillProperties.getConsumer();
-        final DataRow transformedRow = DataRows.transform(row, fillProperties.getCellIndices());
+        final DataCellToJavaConverter<?, ?>[] converters = fillProperties.getConverters();
+        final CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] consumers =
+                fillProperties.getConsumers();
+        final int[] cellIndices = fillProperties.getCellIndices();
         for (int i = 0; i < mappingLength; i++) {
             try {
-                final DataCell cell = transformedRow.getCell(i);
-                final Object cellValue = cell.isMissing() ? null : converter[i].convertUnsafe(cell);
-                consumer[i].consumeCellValue(dest, cellValue, dataTypeMappingParameters[i]);
+                final DataCell cell = row.getCell(cellIndices[i]);
+                final Object cellValue = cell.isMissing() ? null : converters[i].convertUnsafe(cell);
+                consumers[i].consumeCellValue(dest, cellValue, dataTypeMappingParameters[i]);
             } catch (final Exception e) {
                 final Throwable cause = e.getCause();
                 final String message = cause != null ? cause.getMessage() : "Data type mapping exception";
-                throw new MappingException(message, cause);
+                throw new MappingException(message, cause != null ? cause : e);
             }
         }
     }

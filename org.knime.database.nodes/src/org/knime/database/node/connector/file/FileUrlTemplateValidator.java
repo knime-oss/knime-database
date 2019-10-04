@@ -77,7 +77,7 @@ public final class FileUrlTemplateValidator extends AbstractUrlTemplateValidator
     /**
      * Executable extension factory that prevents the creation of multiple {@link FileUrlTemplateValidator} objects by
      * the executable extension creation process. Although multiple factory objects are still created, those instances
-     * can be discarded after production of the singleton result.
+     * can be discarded after the production of the singleton result.
      *
      * @author Noemi Balassa
      */

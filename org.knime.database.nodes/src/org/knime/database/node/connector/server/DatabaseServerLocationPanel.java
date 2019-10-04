@@ -71,7 +71,7 @@ import org.knime.database.node.util.HistoryPanelHelper;
  * @param <S> a subclass of {@link ServerDBConnectorSettings}
  * @author Viktor Buria
  */
-public class DatabaseServerLocationPanel<S extends ServerDBConnectorSettings> extends JPanel {
+public class DatabaseServerLocationPanel<S extends UnauthenticatedServerDBConnectorSettings> extends JPanel {
 
     private static final long serialVersionUID = 5107567313142629692L;
 

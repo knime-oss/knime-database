@@ -48,9 +48,16 @@ package org.knime.database;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.strip;
 import static org.apache.commons.lang3.StringUtils.stripToNull;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 
 import java.util.Objects;
 import java.util.Optional;
+
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IExecutableExtensionFactory;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 
 /**
  * Type of database e.g. Oracle, MySQL, etc.
@@ -60,9 +67,107 @@ import java.util.Optional;
  */
 public class DBType {
     /**
+     * Supplier of all the default database attribute definitions for database types without their own supplier.
+     *
+     * @author Noemi Balassa
+     */
+    public static class DefaultAttributeSupplier implements DatabaseAttributeCollectionSupplier {
+        private static final AttributeCollection ATTRIBUTES_CONNECTION;
+
+        static {
+            final AttributeCollection.Builder builder =
+                AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
+            builder.add(Accessibility.EDITABLE, ATTRIBUTE_TRANSACTION_ENABLED);
+            ATTRIBUTES_CONNECTION = builder.build();
+        }
+
+        private static final DefaultAttributeSupplier INSTANCE = new DefaultAttributeSupplier();
+
+        /**
+         * Gets the singleton {@link DefaultAttributeSupplier} instance.
+         *
+         * @return the {@link DefaultAttributeSupplier} object meant to be reused.
+         */
+        public static DefaultAttributeSupplier getInstance() {
+            return INSTANCE;
+        }
+
+        /**
+         * Constructs a {@link DefaultAttributeSupplier} object.
+         */
+        protected DefaultAttributeSupplier() {
+            // Visibility.
+        }
+
+        @Override
+        public AttributeCollection getConnectionAttributes() {
+            return ATTRIBUTES_CONNECTION;
+        }
+    }
+
+    /**
+     * Supplier of all the default database attribute definitions for database types without transaction support.
+     *
+     * @author Noemi Balassa
+     */
+    public static class NonTransactionalDefaultAttributeSupplier extends DefaultAttributeSupplier {
+
+        /**
+         * Executable extension factory that prevents the creation of extraneous
+         * {@link NonTransactionalDefaultAttributeSupplier} objects by the executable extension creation process.
+         * Although multiple factory objects are still created, those instances can be discarded after the production of
+         * the singleton result.
+         *
+         * @author Noemi Balassa
+         */
+        public static class Factory implements IExecutableExtensionFactory {
+            @Override
+            public Object create() throws CoreException {
+                return getInstance();
+            }
+        }
+
+        private static final AttributeCollection ATTRIBUTES_CONNECTION;
+
+        static {
+            final AttributeCollection.Builder builder =
+                AttributeCollection.builder(DefaultAttributeSupplier.getInstance().getConnectionAttributes());
+            builder.add(Accessibility.EDITABLE, ATTRIBUTE_TRANSACTION_ENABLED, false);
+            ATTRIBUTES_CONNECTION = builder.build();
+        }
+
+        private static final NonTransactionalDefaultAttributeSupplier INSTANCE =
+            new NonTransactionalDefaultAttributeSupplier();
+
+        /**
+         * Gets the singleton {@link NonTransactionalDefaultAttributeSupplier} instance.
+         *
+         * @return the {@link NonTransactionalDefaultAttributeSupplier} object meant to be reused.
+         */
+        public static NonTransactionalDefaultAttributeSupplier getInstance() {
+            return INSTANCE;
+        }
+
+        /**
+         * Constructs a {@link NonTransactionalDefaultAttributeSupplier} object.
+         */
+        protected NonTransactionalDefaultAttributeSupplier() {
+            // Visibility.
+        }
+
+        @Override
+        public AttributeCollection getConnectionAttributes() {
+            return ATTRIBUTES_CONNECTION;
+        }
+
+    }
+
+    /**
      * The singleton instance of the reserved "default" database type.
      */
-    public static final DBType DEFAULT = new DBType("default", "Default", null, null);
+    public static final DBType DEFAULT = new DBType("default", "Default", null, null, null);
+
+    private final DatabaseAttributeCollectionSupplier m_defaultAttributeDefinitionSupplier;
 
     private final String m_description;
 
@@ -79,11 +184,13 @@ public class DBType {
      * @param name the short, visible name of the database type.
      * @param description the lengthier description of database type, optional.
      * @param urlTemplateValidator the database URL template validator.
+     * @param defaultAttributeDefinitionSupplier the optional supplier of default database attribute definitions.
      * @throws IllegalArgumentException if {@code id} or {@code name} is empty or whitespace only.
      * @throws NullPointerException if {@code id} or {@code name} is {@code null}.
      */
     DBType(final String id, final String name, final String description,
-        final UrlTemplateValidator urlTemplateValidator) {
+        final UrlTemplateValidator urlTemplateValidator,
+        final DatabaseAttributeCollectionSupplier defaultAttributeDefinitionSupplier) {
         final String strippedId = strip(requireNonNull(id, "id"));
         if (strippedId.isEmpty()) {
             throw new IllegalArgumentException("id must not be " + (id.isEmpty() ? "empty." : "whitespace only."));
@@ -96,6 +203,17 @@ public class DBType {
         m_name = name;
         m_description = stripToNull(description);
         m_urlTemplateValidator = Optional.ofNullable(urlTemplateValidator);
+        m_defaultAttributeDefinitionSupplier = defaultAttributeDefinitionSupplier == null
+            ? DefaultAttributeSupplier.getInstance() : defaultAttributeDefinitionSupplier;
+    }
+
+    /**
+     * Gets the supplier of default database attribute definitions.
+     *
+     * @return a {@link DatabaseAttributeCollectionSupplier} object.
+     */
+    public DatabaseAttributeCollectionSupplier getDefaultAttributeDefinitionSupplier() {
+        return m_defaultAttributeDefinitionSupplier;
     }
 
     /**

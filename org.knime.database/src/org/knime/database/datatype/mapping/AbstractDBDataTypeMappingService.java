@@ -82,6 +82,7 @@ import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.core.data.time.period.PeriodCellFactory;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
 import org.knime.core.data.xml.XMLCell;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
 import org.knime.datatype.mapping.AbstractDataTypeMappingService;
 
@@ -97,6 +98,8 @@ public class AbstractDBDataTypeMappingService<S extends DBSource, D extends DBDe
 
     private static final Map<SQLType, String> DEFAULT_COLUMN_TYPES = Collections.unmodifiableMap(Stream
         .of(JDBCType.values()).collect(Collectors.toMap(Function.identity(), type -> type.getName().toLowerCase())));
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBDataTypeMappingService.class);
 
     private final Map<SQLType, String> m_columnTypes = new HashMap<>(DEFAULT_COLUMN_TYPES);
 
@@ -131,7 +134,9 @@ public class AbstractDBDataTypeMappingService<S extends DBSource, D extends DBDe
 
     @Override
     public String getColumnType(final SQLType sqlType) {
-        return m_columnTypes.get(sqlType);
+        final String columnType = m_columnTypes.get(sqlType);
+        LOGGER.debugWithFormat("Column type of %s: %s", sqlType, columnType);
+        return columnType;
     }
 
     /**

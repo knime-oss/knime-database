@@ -83,6 +83,16 @@
                </appinfo>
             </annotation>
          </attribute>
+         <attribute name="defaultAttributeDefinitionSupplier" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.DatabaseAttributeCollectionSupplier"/>
+               </appinfo>
+            </annotation>
+         </attribute>
       </complexType>
    </element>
 

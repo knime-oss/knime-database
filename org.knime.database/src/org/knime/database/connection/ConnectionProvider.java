@@ -46,6 +46,7 @@
 package org.knime.database.connection;
 
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -54,7 +55,7 @@ import org.knime.database.connection.transaction.TransactionManagingConnection;
 /**
  * Interface for types that can provide a database connection.
  *
- * @author Viktor Buria
+ * @author Noemi Balassa
  */
 @FunctionalInterface
 public interface ConnectionProvider {
@@ -70,5 +71,20 @@ public interface ConnectionProvider {
      */
     TransactionManagingConnection getConnection(ExecutionMonitor monitor)
         throws CanceledExecutionException, SQLException;
+
+    /**
+     * Gets the controller of the connection if it is accessible as the given type.
+     * <p>
+     * The default implementation of this method always returns {@linkplain Optional#empty() empty}.
+     * </p>
+     *
+     * @param <T> the type of the connection controller object to get.
+     * @param controllerType the class object representing the type of the requested connection controller object.
+     * @return {@linkplain Optional optionally} an object of type {@code T} or {@linkplain Optional#empty() empty}.
+     * @see DBConnectionController#getController(Class)
+     */
+    default <T> Optional<T> getController(final Class<? extends T> controllerType) {
+        return Optional.empty();
+    }
 
 }

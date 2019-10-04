@@ -45,6 +45,8 @@
 
 package org.knime.database.dialect.impl;
 
+import static org.knime.database.attribute.AttributeCollection.Accessibility.EDITABLE;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -68,6 +70,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.attribute.AttributeGroup;
+import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBJoinFromClauseParameters;
@@ -139,12 +142,14 @@ public class SQL92DBSQLDialect
 
     /**
      * Attribute that indicates the capability of table references being derived tables.
+     *
      * @see #forMetadataOnly(SQLQuery)
      */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE;
 
     /**
      * Attribute that indicates the capability to insert into a table via a select statement.
+     *
      * @see #createInsertAsSelectStatement(DBSchemaObject, SQLQuery, String...)
      */
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT;
@@ -193,6 +198,16 @@ public class SQL92DBSQLDialect
     public static final Attribute<Boolean> ATTRIBUTE_SYNTAX_IDENTIFIER_DELIMITING_ONLY_SPACES;
 
     /**
+     * Attribute that contains the replacement for non-word identifier characters.
+     */
+    public static final Attribute<String> ATTRIBUTE_SYNTAX_IDENTIFIER_NON_WORD_CHARACTER_REPLACEMENT;
+
+    /**
+     * Attribute that indicates to replace non-word characters in identifiers.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_SYNTAX_IDENTIFIER_REPLACE_NON_WORD_CHARACTERS;
+
+    /**
      * Attribute that contains the keyword between the table/view name or derived table and the correlation name in
      * table reference expressions.
      */
@@ -222,10 +237,10 @@ public class SQL92DBSQLDialect
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.table_reference.derived_table", true,
                 "Derived table reference", "Whether table references can be derived tables.");
-        ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT = builder.add(Accessibility.EDITABLE,
-            "knime.db.dialect.sql.insert_into_table_with_select", false,
-            "Insert into table from query", "Whether insertion into a table via a select statement is supported "
-            + "e.g. INSERT INTO T1 (C1) (SELECT C1 FROM T2 )");
+        ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT =
+            builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.insert_into_table_with_select", false,
+                "Insert into table from query", "Whether insertion into a table via a select statement is supported "
+                    + "e.g. INSERT INTO T1 (C1) (SELECT C1 FROM T2 )");
         ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
             builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.capability.expression.case", false,
                 "CASE expressions", "Whether CASE expressions are allowed in generated statements.");
@@ -233,8 +248,8 @@ public class SQL92DBSQLDialect
             builder.add(Accessibility.HIDDEN, "knime.db.dialect.sql.capability.operation.minus", false,
                 "Minus operation", "Whether MINUS set operations are supported or not.");
 
-        // Etc.
-        builder.setGroup(null);
+        // Syntax
+        builder.setGroup("knime.db.dialect.syntax", "Dialect syntax");
         ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_CLOSING = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.delimiter.identifier.closing", "\"", "Identifier delimiter (closing)", null);
         ATTRIBUTE_SYNTAX_DELIMITER_IDENTIFIER_OPENING = builder.add(Accessibility.EDITABLE,
@@ -242,6 +257,16 @@ public class SQL92DBSQLDialect
         ATTRIBUTE_SYNTAX_IDENTIFIER_DELIMITING_ONLY_SPACES = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.identifier.delimiting.onlyspaces", false, "Delimit only identifier with spaces",
             "If selected only identifiers e.g. columns or table names with spaces are delimited.");
+        ATTRIBUTE_SYNTAX_IDENTIFIER_NON_WORD_CHARACTER_REPLACEMENT =
+            builder.add(EDITABLE, "knime.db.dialect.sql.identifier.replace.character.non_word.replacement", "",
+                "Identifier non-word character replacement",
+                "The replacement for non-word characters in identifiers when their replacement is enabled."
+                    + " An empty value results in the removal of non-word characters.");
+        ATTRIBUTE_SYNTAX_IDENTIFIER_REPLACE_NON_WORD_CHARACTERS =
+            builder.add(EDITABLE, "knime.db.dialect.sql.identifier.replace.character.non_word.enabled", false,
+                "Replace non-word characters in identifiers",
+                "Whether to replace non-word characters in identifiers, e.g. table or column names. Non-word characters"
+                    + " include all characters other than alphanumeric characters (a-z, A-Z, 0-9) and underscore (_).");
         ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.EDITABLE,
             "knime.db.dialect.sql.create_table.if_not_exists", "", "CREATE TABLE \"if not exists\" syntax",
             "The syntax for the table creation statement condition \"if not exists\"."
@@ -401,14 +426,16 @@ public class SQL92DBSQLDialect
     @Override
     public String delimit(final String identifier) {
         Objects.requireNonNull(identifier, "identifier");
-        final String result;
-        if (getDialectParameters().isIdentifierDelimitingEnabled()
-                && (!getDialectParameters().isDelimitIdentifierWithSpacesOnly()
-                        || identifierContainsSpaces(identifier))) {
-            result = getDialectParameters().getOpeningDelimiter() + identifier
-                + getDialectParameters().getClosingDelimiter();
-        } else {
-            result = identifier;
+        final DBSQLDialectParameters parameters = getDialectParameters();
+        String result = identifier;
+        final AttributeValueRepository attributeValues = parameters.getAttributeValues();
+        if (attributeValues.get(ATTRIBUTE_SYNTAX_IDENTIFIER_REPLACE_NON_WORD_CHARACTERS)) {
+            result = result.replaceAll("\\W",
+                attributeValues.get(ATTRIBUTE_SYNTAX_IDENTIFIER_NON_WORD_CHARACTER_REPLACEMENT));
+        }
+        if (parameters.isIdentifierDelimitingEnabled()
+            && (!parameters.isDelimitIdentifierWithSpacesOnly() || identifierContainsSpaces(result))) {
+            result = parameters.getOpeningDelimiter() + result + parameters.getClosingDelimiter();
         }
         return result;
     }
@@ -801,10 +828,9 @@ public class SQL92DBSQLDialect
         if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT)) {
             throw new UnsupportedOperationException("Insert into table from a query is not supported.");
         }
-        final String columnsList = Arrays.stream(columnNames).map(
-            c -> delimit(c)).collect(Collectors.joining(", "));
-        final String insert = String.format("INSERT INTO %s(%s) (%s)", createFullName(schemaObject), columnsList,
-            query.getQuery());
+        final String columnsList = Arrays.stream(columnNames).map(c -> delimit(c)).collect(Collectors.joining(", "));
+        final String insert =
+            String.format("INSERT INTO %s(%s) (%s)", createFullName(schemaObject), columnsList, query.getQuery());
         return new SQLCommand(insert);
     }
 
@@ -821,19 +847,15 @@ public class SQL92DBSQLDialect
         final String outerGroupByStatement;
         // This needs could also be the result of the evaluation of conformance with the standard.
         if (getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_EXPRESSION_CASE)) {
-            outerSelectStatement =
-                createOuterSelectStatementForCasePivot(groupByColumns);
+            outerSelectStatement = createOuterSelectStatementForCasePivot(groupByColumns);
             innerStatement = createInnerStatementForCasePivot(outerSelectStatement, queryString, pivotColumnData,
                 aggValues, pivotParameters);
-            outerGroupByStatement =
-                createOuterSelectStatementForCasePivot(groupByColumns);
+            outerGroupByStatement = createOuterSelectStatementForCasePivot(groupByColumns);
         } else {
             outerSelectStatement =
                 createOuterSelectStatement(queryString, groupByColumns, pivotColumnData, aggValues, pivotParameters);
-            innerStatement =
-                createInnerStatement(queryString, groupByColumns, pivotColumnData, aggValues);
-            outerGroupByStatement =
-                createOuterGroupByStatement(groupByColumns, pivotColumnData, aggValues);
+            innerStatement = createInnerStatement(queryString, groupByColumns, pivotColumnData, aggValues);
+            outerGroupByStatement = createOuterGroupByStatement(groupByColumns, pivotColumnData, aggValues);
         }
         return new SQLQuery(getResultStatement(outerSelectStatement, innerStatement, outerGroupByStatement).toString());
     }
@@ -856,7 +878,7 @@ public class SQL92DBSQLDialect
 
     @Override
     public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(asTable(selectAll().getPart() + "FROM (" + query.getQuery() + "\n) ",  getTempTableName())
+        return new SQLQuery(asTable(selectAll().getPart() + "FROM (" + query.getQuery() + "\n) ", getTempTableName())
             + " LIMIT " + count);
     }
 
@@ -1015,8 +1037,7 @@ public class SQL92DBSQLDialect
                 onStatement.append("(").append(columnsGroupByOuterSelection.get(i - 1)).append("=")
                     .append(delimit(identifier)).append(".g").append(i);
                 onStatement.append(" OR (").append(columnsGroupByOuterSelection.get(i - 1)).append(" IS NULL AND ")
-                    .append(delimit(identifier)).append(".g").append(i).append(" IS NULL)")
-                    .append(")");
+                    .append(delimit(identifier)).append(".g").append(i).append(" IS NULL)").append(")");
             }
             if (onStatement.length() > 0) {
                 innerStatement.append(" ON ").append(onStatement);

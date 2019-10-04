@@ -83,7 +83,7 @@ public class DBAgentRegistryTest extends AbstractTest {
     public void canRegisterExtensions() {
         // given
         final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
-        assertThat(dbTypes, hasSize(9)); // Also checked in DBTypeRegistryTest
+        assertThat(dbTypes, hasSize(10)); // Also checked in DBTypeRegistryTest
 
         // when
         final DBAgentRegistry registry = DBAgentRegistry.getInstance();

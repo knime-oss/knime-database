@@ -117,7 +117,7 @@ public abstract class AbstractDBBinnerNodeModel extends DBNodeModel {
         try {
             return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, newQuery, externalToKnime);
         } catch (SQLException e) {
-            throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage());
+            throw new InvalidSettingsException("Failure during query generation. Error: " + e.getMessage(), e);
         }
     }
 

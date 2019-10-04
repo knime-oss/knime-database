@@ -50,6 +50,7 @@ import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIB
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -83,6 +84,27 @@ public abstract class DBConnectionController {
      * @return a connection description string or {@code null}.
      */
     public abstract String getConnectionDescription();
+
+    /**
+     * Gets a controller object if it is accessible as the given type.
+     * <p>
+     * The default implementation of this method always returns {@linkplain Optional#empty() empty}.
+     * </p>
+     * <p>
+     * Overridden implementations may return this controller object, surrogate objects, and/or any related object
+     * depending on the given argument. E.g. if {@code controllerType} is an interface, the
+     * {@link DBConnectionController} subclass may implement the interface and return {@code this}, or a separate object
+     * implementing the interface may be returned to prevent direct access to the subclass instance. An implementation
+     * of this method may also return field values based on their distinctive types.
+     * </p>
+     *
+     * @param <T> the type of the connection controller object to get.
+     * @param controllerType the class object representing the type of the requested connection controller object.
+     * @return {@linkplain Optional optionally} an object of type {@code T} or {@linkplain Optional#empty() empty}.
+     */
+    public <T> Optional<T> getController(final Class<? extends T> controllerType) {
+        return Optional.empty();
+    }
 
     /**
      * Saves the internals of this database connection management controller.

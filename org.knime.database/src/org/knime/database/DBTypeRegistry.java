@@ -73,6 +73,9 @@ public final class DBTypeRegistry {
 
     private static final String EXTENSION_POINT_ID = "org.knime.database.DBType";
 
+    private static final String EXTENSION_POINT_ATTRIBUTE_DEFAULT_ATTRIBUTE_DEFINITION_SUPPLIER =
+        "defaultAttributeDefinitionSupplier";
+
     private static final String EXTENSION_POINT_ATTRIBUTE_DESCRIPTION = "description";
 
     private static final String EXTENSION_POINT_ATTRIBUTE_ID = "id";
@@ -122,6 +125,30 @@ public final class DBTypeRegistry {
                 return;
             }
             final String description = stripToNull(configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_DESCRIPTION));
+            final DatabaseAttributeCollectionSupplier defaultAttributeDefinitionSupplier;
+            if (configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_DEFAULT_ATTRIBUTE_DEFINITION_SUPPLIER) == null) {
+                defaultAttributeDefinitionSupplier = null;
+            } else {
+                final Object rawDefaultAttributeDefinitionSupplier;
+                try {
+                    rawDefaultAttributeDefinitionSupplier = configuration
+                        .createExecutableExtension(EXTENSION_POINT_ATTRIBUTE_DEFAULT_ATTRIBUTE_DEFINITION_SUPPLIER);
+                } catch (final Throwable throwable) {
+                    LOGGER.warn("Uninstantiable default attribute definition supplier for the database type of ID " + id
+                        + " in extension:" + extensionNamespace, throwable);
+                    return;
+                }
+                if (rawDefaultAttributeDefinitionSupplier instanceof DatabaseAttributeCollectionSupplier) {
+                    defaultAttributeDefinitionSupplier =
+                        (DatabaseAttributeCollectionSupplier)rawDefaultAttributeDefinitionSupplier;
+                } else {
+                    LOGGER.warnWithFormat(
+                        "The default attribute definition supplier for the database type of ID %s is of the invalid"
+                            + " type %s in extension: %s",
+                        id, rawDefaultAttributeDefinitionSupplier.getClass().getTypeName(), extensionNamespace);
+                    return;
+                }
+            }
             final UrlTemplateValidator urlTemplateValidator;
             if (configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_URL_TEMPLATE_VALIDATOR) == null) {
                 urlTemplateValidator = null;
@@ -135,7 +162,7 @@ public final class DBTypeRegistry {
                         + " in extension:" + extensionNamespace, throwable);
                     return;
                 }
-                if (rawUrlTemplateValidator == null || rawUrlTemplateValidator instanceof UrlTemplateValidator) {
+                if (rawUrlTemplateValidator instanceof UrlTemplateValidator) {
                     urlTemplateValidator = (UrlTemplateValidator)rawUrlTemplateValidator;
                 } else {
                     LOGGER.warnWithFormat(
@@ -146,7 +173,8 @@ public final class DBTypeRegistry {
                 }
             }
             // The instance is always created because it greatly simplifies logging even if it won't be registered.
-            final DBType dbType = new DBType(id, name, description, urlTemplateValidator);
+            final DBType dbType =
+                new DBType(id, name, description, urlTemplateValidator, defaultAttributeDefinitionSupplier);
             final Pair<DBType, String> registered = idToTypeAndExtensionMapping.get(id);
             if (registered != null) {
                 if (extensionNamespace.equals(registered.getSecond())) {
@@ -233,6 +261,6 @@ public final class DBTypeRegistry {
                 "id has already been registered. Use getRegisteredDBType to acquire the corresponding DBType object: "
                     + strippedId);
         }
-        return new DBType(strippedId, strippedId, null, null);
+        return new DBType(strippedId, strippedId, null, null, null);
     }
 }

@@ -49,7 +49,6 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableSet;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.stripToEmpty;
-import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -58,8 +57,6 @@ import java.util.Set;
 
 import org.knime.database.DBType;
 import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 
 /**
@@ -68,15 +65,6 @@ import org.knime.database.driver.DBDriverDefinition.Origin;
  * @author Noemi Balassa
  */
 public class UserDriverLocator extends AbstractDriverLocator {
-    private static final AttributeCollection ATTRIBUTES;
-
-    static {
-        final AttributeCollection.Builder builder =
-            AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
-        builder.add(Accessibility.EDITABLE, ATTRIBUTE_TRANSACTION_ENABLED);
-        ATTRIBUTES = builder.build();
-    }
-
     private final DBType m_dbType;
 
     private final String m_driverClassName;
@@ -114,7 +102,6 @@ public class UserDriverLocator extends AbstractDriverLocator {
     public UserDriverLocator(final String driverId, final String driverName, final Collection<String> driverPaths,
         final String driverClassName, final DBType dbType, final String description, final String urlTemplate,
         final String version, final Origin origin) {
-        super(ATTRIBUTES);
         m_driverId = driverId;
         m_driverName = driverName;
         m_driverPaths = requireNonNull(driverPaths, "driverPaths").isEmpty() ? emptySet()
@@ -140,6 +127,15 @@ public class UserDriverLocator extends AbstractDriverLocator {
         }
         final UserDriverLocator other = (UserDriverLocator)obj;
         return Objects.equals(m_driverId, other.m_driverId);
+    }
+
+    @Override
+    public AttributeCollection getAttributes() {
+        final DBType dbType = m_dbType;
+        return (dbType == null // Forced line break.
+            ? DBType.DefaultAttributeSupplier.getInstance() // Forced line break.
+            : dbType.getDefaultAttributeDefinitionSupplier()) // Forced line break.
+                .getConnectionAttributes();
     }
 
     @Override

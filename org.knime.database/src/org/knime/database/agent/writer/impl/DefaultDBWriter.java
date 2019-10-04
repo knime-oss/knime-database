@@ -92,7 +92,13 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 public class DefaultDBWriter implements DBWriter {
 
     /**
-     * Attribute that indicates whether to commit after each execution if the requested behavior is to fail on errors.
+     * Attribute that enables or disables the batch processing of DML statements.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_BATCH_PROCESSING_ENABLED;
+
+    /**
+     * Attribute that indicates whether to commit after each execution if the requested behavior is not to fail on
+     * errors.
      */
     public static final Attribute<Boolean> ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR;
 
@@ -105,6 +111,8 @@ public class DefaultDBWriter implements DBWriter {
 
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder();
+        ATTRIBUTE_BATCH_PROCESSING_ENABLED = builder.add(Accessibility.HIDDEN, "knime.db.agent.writer.batch.enabled",
+            true, "Batch processing enabled", "Enables or disables the batch processing of DML statements.");
         ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR = builder.add(Accessibility.HIDDEN,
             "knime.db.agent.writer.autocommit_if_failing_on_error", false, "Emulate autocommit if not to fail on error",
             "Commit after each statement if failing on error behavior is disabled, to avoid full rollback.");

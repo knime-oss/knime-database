@@ -45,16 +45,13 @@
 
 package org.knime.database.node.connector.server;
 
-import static org.knime.database.node.connector.ConnectorMessages.EMPTY_DRIVER_LIST;
-
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
-import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.PortType;
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UserDBConnectionController;
-import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
 
 /**
  * The abstract model class for the server-based database connector nodes.
@@ -63,7 +60,7 @@ import org.knime.database.node.connector.AbstractDBConnectorNodeModel;
  * @author Viktor Buria
  */
 public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSettings>
-    extends AbstractDBConnectorNodeModel<S> {
+    extends UnauthenticatedServerDBConnectorNodeModel<S> {
 
     /**
      * Creates a {@link ServerDBConnectorNodeModel} object.
@@ -72,6 +69,16 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
      */
     protected ServerDBConnectorNodeModel(final S settings) {
         super(settings);
+    }
+
+    /**
+     * Creates a {@link ServerDBConnectorNodeModel} object.
+     *
+     * @param settings the server-based database connector {@linkplain ServerDBConnectorSettings settings}.
+     * @param inPortTypes an array of non-null in-port types.
+     */
+    protected ServerDBConnectorNodeModel(final S settings, final PortType[] inPortTypes) {
+        super(settings, inPortTypes);
     }
 
     @Override
@@ -83,23 +90,11 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
     @Override
     protected DBConnectionController createConnectionController(final S sessionSettings)
         throws InvalidSettingsException {
-        final SettingsModelAuthentication authentication = getSettings().getAuthenticationModel();
+        final SettingsModelAuthentication authentication = sessionSettings.getAuthenticationModel();
         final CredentialsProvider credentialsProvider = getCredentialsProvider();
         return new UserDBConnectionController(sessionSettings.getDBUrl(), authentication.getAuthenticationType(),
             authentication.getUserName(credentialsProvider), authentication.getPassword(credentialsProvider),
             authentication.getCredential(), credentialsProvider);
-    }
-
-    @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        // Call first to initialize the input/output type mappings even if an exception is thrown later.
-        initializeTypeMapping();
-        final S settings = getSettings();
-        if (settings.getDriver() == null) {
-            settings.logEmptyDriverMessage();
-            throw new InvalidSettingsException(EMPTY_DRIVER_LIST);
-        }
-        return super.configure(inSpecs);
     }
 
 }

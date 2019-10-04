@@ -64,7 +64,6 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.util.Pair;
-import org.knime.database.node.connector.AbstractDBConnectorNodeDialog;
 import org.knime.database.node.connector.ConfigurationPanel;
 
 /**
@@ -75,9 +74,7 @@ import org.knime.database.node.connector.ConfigurationPanel;
  * @author Viktor Buria
  */
 public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSettings>
-    extends AbstractDBConnectorNodeDialog<S> {
-
-    private final DatabaseServerLocationPanel<S> m_locationPanel;
+    extends UnauthenticatedServerDBConnectorNodeDialog<S> {
 
     private final SettingsModelAuthentication m_modelAuthentication = getSettings().getAuthenticationModel();
 
@@ -115,22 +112,18 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
      *
      * @param settings the connector settings
      * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
-     * @param remoteConnectionPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
+     * @param locationPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
      * @param authenticationTypes supported {@link AuthenticationType}s
      * @param namingMap The map containing the {@link AuthenticationType} as key and a pair consisting of the label and
      *            the tooltip String for the radio buttons for authentication types
      */
     private ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
-        final DatabaseServerLocationPanel<S> remoteConnectionPanel,
+        final DatabaseServerLocationPanel<S> locationPanel,
         final Collection<AuthenticationType> authenticationTypes,
         final Map<AuthenticationType, Pair<String, String>> namingMap) {
-        super(settings, configurationPanel);
-
+        super(settings, configurationPanel, locationPanel);
         m_componentAuthentication =
             new DialogComponentAuthentication(m_modelAuthentication, "Authentication", authenticationTypes, namingMap);
-
-        m_locationPanel = remoteConnectionPanel;
-
         initializeConnectionSettingsPanel();
     }
 
@@ -139,6 +132,7 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
     /**
      * Initializes the panel of the <em>Connection Settings</em> tab.
      */
+    @Override
     protected void initializeConnectionSettingsPanel() {
         final JPanel panel = getConnectionSettingsPanel();
         final GridBagConstraints gbc = new GridBagConstraints();
@@ -151,7 +145,7 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
         panel.add(getConfigurationPanel(), gbc);
         // location
         gbc.gridy++;
-        panel.add(m_locationPanel, gbc);
+        panel.add(getLocationPanel(), gbc);
         // authentication
         gbc.gridy++;
         panel.add(m_componentAuthentication.getComponentPanel(), gbc);
@@ -177,18 +171,6 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
         super.loadSettingsFrom(settings, specs);
         // The authentication data loading is redundant, but the call is required for component initialization.
         m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
-    }
-
-    @Override
-    protected void updateComponents(final S settings, final PortObjectSpec[] specs) throws NotConfigurableException {
-        super.updateComponents(settings, specs);
-        m_locationPanel.updateComponent(getSettings(), specs);
-    }
-
-    @Override
-    protected void updateSettings(final S settings) throws InvalidSettingsException {
-        super.updateSettings(settings);
-        m_locationPanel.updateSettings(getSettings());
     }
 
 }

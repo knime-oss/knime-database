@@ -64,13 +64,16 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
+import org.knime.core.node.defaultnodesettings.SettingsModelInteger;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
@@ -113,11 +116,11 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_knimeToExternalComponent = new DialogComponentDataTypeMapping<>(config.getKnimeToExternalMapping());
 
         m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, false,
-            "Table to " + typeName.toLowerCase(), "Select a table", "Database Metadata Browser",
+            "Table to " + typeName.toLowerCase(), "Select a table", "Database Metadata Browser", // Forced line break.
             (keys, type) -> {
                 return createFlowVariableModel(keys, type);
             });
-        m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", Integer.valueOf(1));
+        m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
         m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
         m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(),
             "Append " + typeName.toLowerCase() + " status columns");
@@ -201,11 +204,22 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             m_setColumnsPanel.loadConfiguration(m_config.getSetColumns(), tableSpec);
         }
         m_batchSize.loadSettingsFrom(settings, specs);
+        final DBSession session = sessionSpec.getDBSession();
+        final boolean batchProcessingEnabled =
+            session.getAttributeValues().get(DefaultDBWriter.ATTRIBUTE_BATCH_PROCESSING_ENABLED);
+        final SettingsModelInteger batchSizeModel = (SettingsModelInteger)m_batchSize.getModel();
+        batchSizeModel.setEnabled(batchProcessingEnabled);
+        if (batchProcessingEnabled) {
+            m_batchSize.setToolTipText(null);
+        } else {
+            m_batchSize.setToolTipText("Batch processing is not supported by the database.");
+            batchSizeModel.setIntValue(1);
+        }
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
 
         final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(sessionSpec.getDBSession().getDBType());
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         m_knimeToExternalComponent.setMappingService(mappingService);
         final DataTypeMappingConfiguration<SQLType> knimeToExternal;
         try {

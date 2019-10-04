@@ -127,6 +127,7 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     /**
      * Attribute that indicates the capability to insert into a table via a select statement.
+     *
      * @see #createInsertAsSelectStatement(DBSchemaObject, SQLQuery, String...)
      */
     @SuppressWarnings("hiding")
@@ -196,35 +197,39 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DEFINE_CREATE_TABLE_CONSTRAINT_NAME, true);
 
-        ATTRIBUTE_CAPABILITY_DROP_TABLE = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
+        ATTRIBUTE_CAPABILITY_DROP_TABLE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_DROP_TABLE, true);
 
         ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE = builder.add(Accessibility.HIDDEN,
             SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_TABLE_REFERENCE_DERIVED_TABLE, true);
 
-        ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT, true);
+        ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT, true);
 
-        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
+        ATTRIBUTE_CAPABILITY_EXPRESSION_CASE =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_EXPRESSION_CASE, true);
 
-        ATTRIBUTE_CAPABILITY_MINUS_OPERATION = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
+        ATTRIBUTE_CAPABILITY_MINUS_OPERATION =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION, true);
 
-        // Etc.
-        builder.setGroup(null);
+        // Syntax
+        builder.setGroup("knime.db.dialect.syntax", "Dialect syntax");
 
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS, "");
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_IF_NOT_EXISTS, "");
 
-        ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD, "AS");
+        builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_IDENTIFIER_NON_WORD_CHARACTER_REPLACEMENT);
 
-        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "");
+        builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_IDENTIFIER_REPLACE_NON_WORD_CHARACTERS);
 
-        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD = builder.add(Accessibility.HIDDEN,
-            SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "EXCEPT");
+        ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_TABLE_REFERENCE_KEYWORD, "AS");
+
+        ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_CREATE_TABLE_TEMPORARY, "");
+
+        ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD =
+            builder.add(Accessibility.HIDDEN, SQL92DBSQLDialect.ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD, "EXCEPT");
         ATTRIBUTES = builder.build();
     }
 
@@ -284,8 +289,9 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return new SQLCommand[]{new SQLCommand(asTable("SELECT * INTO " + createFullName(schemaObject) + " FROM ("
-            + sql.getQuery() + "\n)",  getTempTableName()))};
+        return new SQLCommand[]{
+            new SQLCommand(asTable("SELECT * INTO " + createFullName(schemaObject) + " FROM (" + sql.getQuery() + "\n)",
+                getTempTableName()))};
     }
 
     @Override
@@ -308,8 +314,8 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
 
     @Override
     public SQLQuery createLimitQuery(final SQLQuery query, final long count) {
-        return new SQLQuery(asTable("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n)",
-            getTempTableName()));
+        return new SQLQuery(
+            asTable("SELECT TOP " + count + " * FROM (" + query.getQuery() + "\n)", getTempTableName()));
     }
 
     @Override

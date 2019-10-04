@@ -302,6 +302,11 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     }
 
     @Override
+    public <T> Optional<T> getController(final Class<? extends T> controllerType) {
+        return m_controller.getController(controllerType);
+    }
+
+    @Override
     public void close() throws SQLException {
         // This method is called only when the session is closed, i.e. a connector node is being reset or disposed. At
         // that time, and later, no related executions are allowed. For these reasons the borrowed connection is not

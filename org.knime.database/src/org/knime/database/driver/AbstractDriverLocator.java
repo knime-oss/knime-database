@@ -68,9 +68,23 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
         m_attributes = Objects.requireNonNull(attributes, "attributes");
     }
 
+    /**
+     * Constructs an {@link AbstractDriverLocator} object without attributes.
+     * <p>
+     * This constructor is only available in the package for the user driver locator.
+     * </p>
+     */
+    AbstractDriverLocator() {
+        m_attributes = null;
+    }
+
     @Override
     public AttributeCollection getAttributes() {
-        return m_attributes;
+        final AttributeCollection attributes = m_attributes;
+        if (attributes == null) {
+            throw new UnsupportedOperationException("No attributes are available.");
+        }
+        return attributes;
     }
 
     @Override

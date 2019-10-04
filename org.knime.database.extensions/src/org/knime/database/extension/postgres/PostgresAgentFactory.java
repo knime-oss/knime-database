@@ -70,7 +70,7 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
     private static final AttributeCollection SAMPLING_ATTRIBUTES;
 
     static {
-        AttributeCollection.Builder builder = AttributeCollection.builder();
+        AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBWriter.ATTRIBUTES);
         builder.add(Accessibility.HIDDEN, DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR, true);
         WRITER_ATTRIBUTES = builder.build();
 

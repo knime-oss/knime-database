@@ -45,12 +45,16 @@
 
 package org.knime.database.node.connector;
 
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
+import static java.util.Collections.unmodifiableList;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RESTORE_CONNECTION;
 
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -99,7 +103,15 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  */
 public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> extends DBNodeModel {
 
+    private static final PortType[] INPUT_PORT_TYPES = null;
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractDBConnectorNodeModel.class);
+
+    private static final PortType[] OUTPUT_PORT_TYPES = {DBSessionPortObject.TYPE};
+
+    private static List<PortObject> asUnmodifiableList(final PortObject... portObjects) {
+        return portObjects == null || portObjects.length == 0 ? emptyList() : unmodifiableList(asList(portObjects));
+    }
 
     private final S m_settings;
 
@@ -119,8 +131,38 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
      * @param settings the model settings
      */
     protected AbstractDBConnectorNodeModel(final S settings) {
-        super(new PortType[]{}, new PortType[]{DBSessionPortObject.TYPE});
+        super(INPUT_PORT_TYPES, OUTPUT_PORT_TYPES);
         m_settings = settings;
+    }
+
+    /**
+     * Constructs an {@link AbstractDBConnectorNodeModel}.
+     *
+     * @param settings the model settings
+     * @param inPortTypes an array of non-null in-port types.
+     */
+    protected AbstractDBConnectorNodeModel(final S settings, final PortType[] inPortTypes) {
+        super(inPortTypes, OUTPUT_PORT_TYPES);
+        m_settings = settings;
+    }
+
+    /**
+     * Creates a {@linkplain DBConnectionController} from the given arguments.
+     * <p>
+     * The default implementation of this method calls {@link #createConnectionController(DBSessionSettings)} with the
+     * 2nd argument received.
+     * </p>
+     *
+     * @param inObjects the unmodifiable list of the objects received through the in-ports.
+     * @param sessionSettings the {@link DBSessionSettings} with data for the connection controller to be created.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @return a {@link DBConnectionController} object.
+     * @throws InvalidSettingsException if the settings are not valid.
+     * @see #createConnectionController(DBSessionSettings)
+     */
+    protected DBConnectionController createConnectionController(final List<PortObject> inObjects,
+        final S sessionSettings, final ExecutionMonitor monitor) throws InvalidSettingsException {
+        return createConnectionController(sessionSettings);
     }
 
     /**
@@ -136,13 +178,21 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     /**
      * Creates a {@linkplain DBConnectionController} from the given {@link DBSessionSettings}.
+     * <p>
+     * The default implementation of this method throws {@link UnsupportedOperationException}. Either this method or
+     * {@link #createConnectionController(List, DBSessionSettings, ExecutionMonitor)} has to be overridden for the
+     * default {@link #execute(PortObject[], ExecutionContext)} implementation to work.
+     * </p>
      *
-     * @param sessionSettings the {@link DBSessionSettings} with data for the connection controller to create.
+     * @param sessionSettings the {@link DBSessionSettings} with data for the connection controller to be created.
      * @return a {@link DBConnectionController} object.
      * @throws InvalidSettingsException if the settings are not valid.
+     * @see #createConnectionController(List, DBSessionSettings, ExecutionMonitor)
      */
-    protected abstract DBConnectionController createConnectionController(S sessionSettings)
-        throws InvalidSettingsException;
+    protected DBConnectionController createConnectionController(final S sessionSettings)
+        throws InvalidSettingsException {
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * Gets the model settings.
@@ -164,7 +214,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         if (m_sessionInfo == null) {
-            m_sessionInfo = createSessionInfo();
+            m_sessionInfo = createSessionInfo(inObjects, exec);
         }
         final DBSession session = registerSession(exec);
         final DBType dbType = session.getDBType();
@@ -275,11 +325,14 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     /**
      * Creates the description of the session to be created and registered.
      *
+     * @param inObjects the objects received through the in-ports.
+     * @param monitor the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
      * @return the {@link DBSessionInformation} describing the session to be created and registered.
      * @throws InvalidSettingsException if {@link DBSessionInformation} creation is not possible because of invalid
      *             settings.
      */
-    private DBSessionInformation createSessionInfo() throws InvalidSettingsException {
+    private DBSessionInformation createSessionInfo(final PortObject[] inObjects, final ExecutionMonitor monitor)
+        throws InvalidSettingsException {
         m_settings.validate(getVariableContext());
 
         final DBSessionID sessionID = new DBSessionID();
@@ -322,7 +375,8 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
             return substitute;
         });
 
-        final DBConnectionController connectionController = createConnectionController(m_settings);
+        final DBConnectionController connectionController =
+            createConnectionController(asUnmodifiableList(inObjects), m_settings, monitor);
 
         return new DefaultDBSessionInformation(dbType, dialectId, sessionID, driver.getDriverDefinition(),
             connectionController, m_settings.getAttributeValues());

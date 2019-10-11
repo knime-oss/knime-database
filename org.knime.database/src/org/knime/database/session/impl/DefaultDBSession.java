@@ -214,8 +214,10 @@ public class DefaultDBSession implements CloseableDBSession {
         String[] sqlKeywords;
         String[] sqlFunctions;
         try (Connection connection = m_connectionManager.getConnection(monitor)) {
-            sqlKeywords = fetchSQLKeywords(connection);
-            sqlFunctions = fetchSQLFunctions(connection);
+            //fetch meta data only once since it might be expensive
+            final DatabaseMetaData metaData = connection.getMetaData();
+            sqlKeywords = fetchSQLKeywords(metaData);
+            sqlFunctions = fetchSQLFunctions(metaData);
         } catch (CanceledExecutionException | SQLException e) {
             sqlKeywords = EMPTY_STRING_ARRAY;
             sqlFunctions = EMPTY_STRING_ARRAY;
@@ -383,18 +385,17 @@ public class DefaultDBSession implements CloseableDBSession {
         return m_initialized;
     }
 
-    private static String[] fetchSQLKeywords(final Connection connection) {
+    private static String[] fetchSQLKeywords(final DatabaseMetaData metaData) {
         try {
-            return connection.getMetaData().getSQLKeywords().split(",");
+            return metaData.getSQLKeywords().split(",");
         } catch (Exception e) {
             LOGGER.warn("Couldn't fetch SQL keywords from database. ", e);
             return EMPTY_STRING_ARRAY;
         }
     }
 
-    private static String[] fetchSQLFunctions(final Connection connection) {
+    private static String[] fetchSQLFunctions(final DatabaseMetaData metaData) {
         try {
-            final DatabaseMetaData metaData = connection.getMetaData();
             return (metaData.getNumericFunctions() + "," + metaData.getStringFunctions() + ","
                 + metaData.getSystemFunctions() + "," + metaData.getTimeDateFunctions()).split(",");
         } catch (Exception e) {

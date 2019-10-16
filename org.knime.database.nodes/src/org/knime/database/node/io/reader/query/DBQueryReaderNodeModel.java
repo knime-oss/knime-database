@@ -50,7 +50,6 @@ import java.sql.SQLType;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.base.util.flowvariable.FlowVariableResolver;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.BufferedDataContainer;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
@@ -63,6 +62,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -162,7 +162,7 @@ final class DBQueryReaderNodeModel extends DBNodeModel implements FlowVariablePr
             .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
 
         final BufferedDataTable table =
-            session.getAgent(DBReader.class).read(exec, FileStoreFactory.createFileStoreFactory(exec),
+            session.getAgent(DBReader.class).read(exec, FileStoreFactoryCreator.createFileStoreFactoryCreator(exec),
                 function, new SQLQuery(query), externalToKnime);
 
         return new PortObject[]{table};

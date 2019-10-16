@@ -47,7 +47,7 @@ package org.knime.database.functional;
 
 import static org.knime.database.TestResources.DB_WRITER_NO_CAT_CSV_PATH;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
-import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
@@ -350,7 +350,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             return readDataMap;
         };
 
-        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, function, sqlQuery, createExternalToKnimeMapping());
+        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR, function, sqlQuery,
+            createExternalToKnimeMapping());
     }
 
     private static ExecuteParameters makeDataFromCSVFile(final String path) throws IOException {

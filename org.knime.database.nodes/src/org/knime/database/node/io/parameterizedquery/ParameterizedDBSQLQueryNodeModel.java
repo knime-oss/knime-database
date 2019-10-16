@@ -56,7 +56,6 @@ import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.StringCell;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -83,6 +82,7 @@ import org.knime.core.util.Pair;
 import org.knime.core.util.UniqueNameGenerator;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.connection.DBConnectionManagerAttributes;
@@ -282,7 +282,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
             final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
             try {
                 final SQLQuery query = parsingResult.getFirst();
-                final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+                final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
                 m_outputConfig =
                     createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, tableSpec, query);
 
@@ -307,7 +307,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return new DataTableSpec[]{outputTableSpec, m_outputErrorSpec};
     }
 
-    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactory fsf,
+    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactoryCreator fsf,
         final DBPortObject dbPortObject, final DataTableSpec paramsSpec, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final DBSession session = dbPortObject.getDBSession();
@@ -326,7 +326,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
         return createOutputConfig(exec, fsf, session, knimeToExternal, externalToKnime, paramsSpec, query);
     }
 
-    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactory fsf,
+    private OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactoryCreator fsf,
         final DBSession session, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final DataTableSpec paramsSpec,
         final SQLQuery query) throws CanceledExecutionException, InvalidSettingsException, SQLException {
@@ -380,8 +380,9 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
             final SQLQuery query = parsingResult.getFirst();
 
+            final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createFileStoreFactoryCreator(exec);
             m_outputConfig =
-                createOutputConfig(exec, FileStoreFactory.createFileStoreFactory(exec), dataObject, paramsSpec, query);
+                createOutputConfig(exec, fsf, dataObject, paramsSpec, query);
         }
 
         final BufferedDataTableRowOutput dataOutput =

@@ -76,7 +76,6 @@ import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.JoinedRow;
 import org.knime.core.data.def.StringCell;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -91,6 +90,7 @@ import org.knime.database.agent.impl.DataRowMappingConfiguration;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.InputConfig;
 import org.knime.database.agent.reader.OutputConfig;
 import org.knime.database.agent.reader.ReaderFunction;
@@ -133,7 +133,7 @@ public class DefaultDBReader implements DBReader {
      * long, long)}).
      */
     @Override
-    public <R> R read(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+    public <R> R read(final ExecutionMonitor exec, final FileStoreFactoryCreator fileStoreFactory,
         final ReaderFunction<R> function, final SQLQuery query,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
@@ -151,7 +151,7 @@ public class DefaultDBReader implements DBReader {
     }
 
     @Override
-    public <R> R read(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+    public <R> R read(final ExecutionMonitor exec, final FileStoreFactoryCreator fileStoreFactory,
         final ReaderFunction<R> function, final SQLQuery query, final DBTableSpec dbTableSpec,
         final ProductionPath[] productionPaths)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, IOException {
@@ -172,7 +172,7 @@ public class DefaultDBReader implements DBReader {
      * Reads the result from the database.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @param fileStoreFactory {@link FileStoreFactoryCreator} which may be used for creating {@link CellFactory}s.
      * @param rs {@link ResultSet} to loop over
      * @param dbTableSpec {@link DBTableSpec}
      * @param productionPaths {@link ProductionPath}s
@@ -182,7 +182,7 @@ public class DefaultDBReader implements DBReader {
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from the database
      */
-    protected DBRowOutput readResult(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+    protected DBRowOutput readResult(final ExecutionMonitor exec, final FileStoreFactoryCreator fileStoreFactory,
         final ResultSet rs, final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths,
         final long startRowIndex) throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
@@ -199,7 +199,7 @@ public class DefaultDBReader implements DBReader {
      * Reads the result from the database.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @param fileStoreFactory {@link FileStoreFactoryCreator} which may be used for creating {@link CellFactory}s.
      * @param rs {@link ResultSet} to loop over
      * @param externalToKnime the configuration that contains the data type mapping rules
      * @param startRowIndex the initial row index
@@ -208,7 +208,7 @@ public class DefaultDBReader implements DBReader {
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException if something happens while reading from the database
      */
-    protected DBRowOutput readResult(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+    protected DBRowOutput readResult(final ExecutionMonitor exec, final FileStoreFactoryCreator fileStoreFactory,
         final ResultSet rs, final DataTypeMappingConfiguration<SQLType> externalToKnime, final long startRowIndex)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
@@ -228,7 +228,7 @@ public class DefaultDBReader implements DBReader {
     }
 
     @Override
-    public OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactory fileStoreFactory,
+    public OutputConfig createOutputConfig(final ExecutionMonitor exec, final FileStoreFactoryCreator fileStoreFactory,
         final InputConfig inputConfig, final DataTypeMappingConfiguration<SQLType> knimeToExternal,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final SQLQuery query)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
@@ -347,9 +347,10 @@ public class DefaultDBReader implements DBReader {
                     try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
                         exec.checkCanceled();
 
-                        try (DBRowOutput inputRowResult = new DefaultDBRowOutput(outputConfig.getFileStoreFactory(),
-                            outputConfig.getOutputDataSpec(), outputConfig.getDBTableSpec(), rs, productionPaths,
-                            outputDataTypeMappingParameters, startRowIndex)) {
+                        try (DBRowOutput inputRowResult = new DefaultDBRowOutput(
+                            outputConfig.getFileStoreFactoryCreator(), outputConfig.getOutputDataSpec(),
+                            outputConfig.getDBTableSpec(), rs, productionPaths, outputDataTypeMappingParameters,
+                            startRowIndex)) {
                             startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
                                 DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
                         } catch (IOException e) {

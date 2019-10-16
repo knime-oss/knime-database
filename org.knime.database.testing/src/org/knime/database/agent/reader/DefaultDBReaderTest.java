@@ -54,7 +54,7 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assume.assumeThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
-import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -189,7 +189,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             // then
@@ -225,7 +225,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             // then
@@ -262,7 +262,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final SQLQuery query = createQueryForTest(session);
 
             // when
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             // then
@@ -302,7 +302,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
@@ -351,7 +351,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
@@ -401,7 +401,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
@@ -453,7 +453,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
@@ -516,7 +516,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
 
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);
@@ -563,7 +563,7 @@ public class DefaultDBReaderTest extends AbstractParametrizedDBTest {
             final RowInput dataInput =
                 new DefaultRowInput(inputDataBuilder.getDataTableSpec(), inputDataBuilder.getDataRows());
 
-            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final OutputConfig outputConfig = reader.createOutputConfig(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                     inputConfig, createKnimeToExternalMapping(), createExternalToKnimeMapping(), query);
 
             final RowOutput dataOutput = Mockito.mock(RowOutput.class);

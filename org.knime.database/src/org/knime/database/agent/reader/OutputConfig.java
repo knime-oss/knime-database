@@ -69,18 +69,18 @@ public class OutputConfig {
 
     private final ProductionPath[] m_productionPaths;
 
-    private final FileStoreFactory m_fileStoreFactory;
+    private final FileStoreFactoryCreator m_fileStoreFactory;
 
     /**
      * Constructs an output data configuration.
      *
-     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @param fileStoreFactory {@link FileStoreFactoryCreator} which may be used for creating {@link CellFactory}s.
      * @param query the {@link SQLQuery} object
      * @param outputDataSpec the input data specification
      * @param dbTableSpec the database table specification
      * @param productionPaths the production paths for the results obtained from the database
      */
-    public OutputConfig(final FileStoreFactory fileStoreFactory, final SQLQuery query,
+    public OutputConfig(final FileStoreFactoryCreator fileStoreFactory, final SQLQuery query,
         final DataTableSpec outputDataSpec, final DBTableSpec dbTableSpec, final ProductionPath[] productionPaths) {
         m_fileStoreFactory = fileStoreFactory;
         m_query = requireNonNull(query, "query");
@@ -94,7 +94,7 @@ public class OutputConfig {
      *
      * @return the fileStoreFactory
      */
-    public FileStoreFactory getFileStoreFactory() {
+    public FileStoreFactoryCreator getFileStoreFactoryCreator() {
         return m_fileStoreFactory;
     }
 

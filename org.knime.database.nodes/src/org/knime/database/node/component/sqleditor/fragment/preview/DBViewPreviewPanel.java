@@ -73,7 +73,6 @@ import javax.swing.border.EmptyBorder;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTable;
 import org.knime.core.data.container.DataContainer;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.internal.CorePlugin;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -85,6 +84,7 @@ import org.knime.core.node.util.ViewUtils;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.session.DBSession;
@@ -475,7 +475,7 @@ public class DBViewPreviewPanel extends JPanel {
                             container.close();
                             return container.getTable();
                         };
-                        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+                        final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
                         results.m_results = reader.read(exec, fsf, function, limitQuery,
                             m_externalToKnimeSupplier.get());
                     } catch (final CanceledExecutionException canceledException) {

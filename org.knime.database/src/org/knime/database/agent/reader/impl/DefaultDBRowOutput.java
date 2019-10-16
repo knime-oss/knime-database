@@ -64,6 +64,7 @@ import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
 import org.knime.database.DBTableSpec;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
@@ -93,7 +94,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private boolean m_resultSetClosed;
 
-    private final FileStoreFactory m_fileStoreFactory;
+    private final FileStoreFactory[] m_fileStoreFactory;
 
     private final JavaToDataCellConverter<?>[] m_converters;
 
@@ -102,14 +103,14 @@ public class DefaultDBRowOutput implements DBRowOutput {
     /**
      * Constructs the {@code DefaultDBRowOutput} object.
      *
-     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @param fileStoreFactory {@link FileStoreFactoryCreator} which may be used for creating {@link CellFactory}s.
      * @param dataTableSpec the data table specification
      * @param dbTableSpec the database table specification
      * @param resultSet the {@link ResultSet} to iterate throw
      * @param paths the array of {@link ProductionPath}s
      * @param parameter {@link DBParameters} that need to be in sync with the {@link ProductionPath}s
      */
-    public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
+    public DefaultDBRowOutput(final FileStoreFactoryCreator fileStoreFactory, final DataTableSpec dataTableSpec,
         final DBTableSpec dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
         final DBParameters<DBDestination, DBSource>[] parameter) {
         this(fileStoreFactory, dataTableSpec, dbTableSpec, resultSet, paths, parameter, 0);
@@ -118,7 +119,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
     /**
      * Constructs the {@code DefaultDBRowOutput} object with the initial row index.
      *
-     * @param fileStoreFactory {@link FileStoreFactory} which may be used for creating {@link CellFactory}s.
+     * @param fileStoreFactory {@link FileStoreFactoryCreator} which may be used for creating {@link CellFactory}s.
      * @param dataTableSpec the data table specification
      * @param dbTableSpec the database table specification
      * @param resultSet the {@link ResultSet} to iterate throw
@@ -127,10 +128,9 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
     @SuppressWarnings("unchecked")
-    public DefaultDBRowOutput(final FileStoreFactory fileStoreFactory, final DataTableSpec dataTableSpec,
+    public DefaultDBRowOutput(final FileStoreFactoryCreator fileStoreFactory, final DataTableSpec dataTableSpec,
         final DBTableSpec dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
         final DBParameters<DBDestination, DBSource>[] parameters, final long rowIndex) {
-        m_fileStoreFactory = fileStoreFactory;
         m_knimeTableSpec = dataTableSpec;
         m_dbTableSpec = dbTableSpec;
         m_dbSource = new DBSource(resultSet);
@@ -143,12 +143,16 @@ public class DefaultDBRowOutput implements DBRowOutput {
         if (rowIndex < 0) {
             throw new IllegalArgumentException("The rowIndex argument must be greater then or equal to 0.");
         }
+        m_fileStoreFactory = new FileStoreFactory[mappingLength];
+        for (int i = 0; i < mappingLength; i++) {
+            m_fileStoreFactory[i] = fileStoreFactory.create(i + "-");
+        }
         m_rowIndex = rowIndex;
 
         m_converters = new JavaToDataCellConverter[mappingLength];
         m_producers = new CellValueProducer[mappingLength];
         for (int i = 0; i < mappingLength; i++) {
-            m_converters[i] = m_paths[i].m_converterFactory.create(m_fileStoreFactory);
+            m_converters[i] = m_paths[i].m_converterFactory.create(m_fileStoreFactory[i]);
             m_producers[i] =
                 (CellValueProducer<DBSource, ?, DBParameters<DBDestination, DBSource>>)m_paths[i].m_producerFactory
                     .create();

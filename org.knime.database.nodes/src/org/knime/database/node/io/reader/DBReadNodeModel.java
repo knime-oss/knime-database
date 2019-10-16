@@ -47,7 +47,6 @@ package org.knime.database.node.io.reader;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.ProductionPath;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -68,6 +67,7 @@ import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.database.DBTableSpec;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -159,7 +159,7 @@ public class DBReadNodeModel extends DBNodeModel {
                 final DBSession session = dbDataPortObject.getDBSession();
                 //use the db table spec and production paths from configure also during execution in case they
                 //have changed (see AP-10964)
-                session.getAgent(DBReader.class).read(exec, FileStoreFactory.createFileStoreFactory(exec),
+                session.getAgent(DBReader.class).read(exec, FileStoreFactoryCreator.createFileStoreFactoryCreator(exec),
                     function, dbDataPortObject.getData().getQuery(), m_dbTableSpec, m_productionPaths);
 
                 rowOutput.close();

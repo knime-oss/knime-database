@@ -58,13 +58,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.agent.rowfilter.DBRowFilter;
 import org.knime.database.session.DBSession;
@@ -153,7 +153,7 @@ public final class DBPanelPossibleValuesReader {
 
         PossibleValues result;
         try {
-            final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+            final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
             result = dbReader.read(exec, fsf, readerFunction, possibleValuesQuery, m_externalToKnime);
         } catch (CanceledExecutionException e) {
             LOGGER.warn("Fetching the \"" + column.getName() + "\" column values has been canceled.", e);

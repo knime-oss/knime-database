@@ -56,6 +56,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
@@ -85,6 +86,12 @@ public final class DBTestHelper {
      * A dummy value of the {@link FileStoreFactory}.
      */
     public static final FileStoreFactory FILE_STORE_FACTORY = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+
+    /**
+     * A dummy value of the {@link FileStoreFactoryCreator}.
+     */
+    public static final FileStoreFactoryCreator FILE_STORE_FACTORY_CREATOR =
+            FileStoreFactoryCreator.createNotInWorkflowCreator();
 
     private DBTestHelper() {
         throw new UnsupportedOperationException();

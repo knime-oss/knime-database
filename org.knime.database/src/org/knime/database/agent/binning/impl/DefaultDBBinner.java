@@ -71,7 +71,6 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.MissingCell;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -82,6 +81,7 @@ import org.knime.database.agent.binning.DBBinner;
 import org.knime.database.agent.binning.DBBinnerMaps;
 import org.knime.database.agent.binning.DBBinnerParameters;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
@@ -333,7 +333,7 @@ public class DefaultDBBinner implements DBBinner {
 
             return maxMinMap;
         };
-        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+        final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
         return session.getAgent(DBReader.class).read(exec, fsf, readerFunction, new SQLQuery(minMaxQuery.toString()),
             externalToKnimeMapping);
     }

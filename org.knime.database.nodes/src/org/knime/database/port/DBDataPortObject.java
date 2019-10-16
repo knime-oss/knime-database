@@ -79,7 +79,6 @@ import org.knime.core.data.DirectAccessTable;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.container.DataContainer;
 import org.knime.core.data.def.DefaultRow;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -96,6 +95,7 @@ import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.session.DBSession;
@@ -374,7 +374,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
                     };
                     final DataTypeMappingConfigurationData externalToKnime = getExternalToKnimeTypeMapping();
                     try {
-                        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+                        final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
                         return reader.read(exec, fsf, function, limitQuery,
                             externalToKnime.resolve(
                                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSession.getDBType()),
@@ -503,7 +503,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
         final DBReader reader = dbSession.getAgent(DBReader.class);
         try {
             final List<DataRow> chunk = new ArrayList<>();
-            final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+            final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
             return reader.read(exec == null ? new ExecutionMonitor() : exec, fsf, dbRow -> {
                 if (!withOffset.get()) {
                     //fall-back if a query with offset is not possible

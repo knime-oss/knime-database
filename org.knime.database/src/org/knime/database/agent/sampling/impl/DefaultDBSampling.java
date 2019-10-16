@@ -62,13 +62,13 @@ import java.util.TreeMap;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DoubleValue;
 import org.knime.core.data.MissingCell;
-import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.reader.DBReader;
+import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.DBSamplingParameters;
@@ -239,7 +239,7 @@ public class DefaultDBSampling implements DBSampling {
         final ReaderFunction<Integer> counterFunction =
             rowOutput -> rowOutput.hasNext() ? (int)((DoubleValue)rowOutput.next().getCell(0)).getDoubleValue() : 0;
 
-        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+        final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
         final int totalCount =
             session.getAgent(DBReader.class).read(exec, fsf, counterFunction, countQuery, externalToKnime);
         return totalCount;
@@ -399,7 +399,7 @@ public class DefaultDBSampling implements DBSampling {
 
         final SQLQuery classNamesAndCountQuery = new SQLQuery(builder.toString());
 
-        final FileStoreFactory fsf = FileStoreFactory.createNotInWorkflowFileStoreFactory();
+        final FileStoreFactoryCreator fsf = FileStoreFactoryCreator.createNotInWorkflowCreator();
         return session.getAgent(DBReader.class).read(exec, fsf, classCounterFunction, classNamesAndCountQuery,
             externalToKnime);
     }

@@ -47,7 +47,7 @@ package org.knime.database.functional;
 
 import static org.knime.database.TestResources.DATA_TYPE_MAPPING_CSV_PATH;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
-import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
@@ -1051,7 +1051,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
         final DBReader dbReader = session.getAgent(DBReader.class);
 
-        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, readerFunction, query,
+        return dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR, readerFunction, query,
             getExternalToKnimeMapping(session, columnTypeMap));
     }
 

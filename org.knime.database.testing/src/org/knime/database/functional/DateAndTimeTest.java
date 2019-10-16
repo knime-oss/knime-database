@@ -54,7 +54,7 @@ import static org.junit.Assert.assertThat;
 import static org.junit.Assume.assumeThat;
 import static org.knime.database.testing.framework.DBSessionTestHelper.createDBSession;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
-import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
 import static org.knime.datatype.mapping.DataTypeMappingDirection.EXTERNAL_TO_KNIME;
 import static org.knime.datatype.mapping.DataTypeMappingDirection.KNIME_TO_EXTERNAL;
 
@@ -242,7 +242,7 @@ public class DateAndTimeTest extends AbstractParametrizedDBTest {
             final SQLQuery query =
                 session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
             final List<DataRow> readEctData = session.getAgent(DBReader.class).read(EXECUTION_MONITOR,
-                FILE_STORE_FACTORY, DateAndTimeTest::toList, query, externalToKnimeTypeMappingConfiguration);
+                FILE_STORE_FACTORY_CREATOR, DateAndTimeTest::toList, query, externalToKnimeTypeMappingConfiguration);
             // Then
             assertThat(readEctData, is(equalTo(expectedDataRows)));
         }

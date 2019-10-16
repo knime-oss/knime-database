@@ -48,7 +48,7 @@ package org.knime.database.functional;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
-import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 
 import java.sql.Connection;
@@ -111,7 +111,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final SQLQuery sqlQuery = new SQLQuery("SELECT * FROM users");
 
             // when
-            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                 this::readTheFirstValue, sqlQuery, createExternalToKnimeMapping());
 
             // then
@@ -139,7 +139,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final SQLQuery sqlQuery = dialect.dataManipulation().createSelectStatement(null, "users");
 
             // when
-            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                 this::readTheFirstValue, sqlQuery, createExternalToKnimeMapping());
 
             // then
@@ -165,7 +165,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
             final SQLQuery sqlQuery = dialect.dataManipulation().createSelectStatement(null, "USers");
 
             // when
-            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY,
+            final String result = session.getAgent(DBReader.class).read(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR,
                 this::readTheFirstValue, sqlQuery, createExternalToKnimeMapping());
 
             // then
@@ -208,7 +208,7 @@ public class ReaderFunctionalTest extends AbstractParametrizedDBTest {
 
             // when
             final DataRow result =
-                session.getAgent(DBReader.class).read(new ExecutionMonitor(), DBTestHelper.FILE_STORE_FACTORY, row -> {
+                session.getAgent(DBReader.class).read(new ExecutionMonitor(), DBTestHelper.FILE_STORE_FACTORY_CREATOR, row -> {
                     assertThat(row.hasNext(), is(true));
                     final DataRow dataRow = row.next();
                     assertThat(row.hasNext(), is(false));

@@ -48,7 +48,7 @@ package org.knime.database.agent.reader;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TIME_ZONE;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
-import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY;
+import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
 
 import java.sql.SQLException;
 import java.time.ZoneId;
@@ -156,8 +156,9 @@ public class DBReaderDBTest extends AbstractDBTest {
 
         // when
         final List<String> dataRowList =
-            dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY, function, sqlQuery, DBTypeMappingRegistry.getInstance()
-                .getDBTypeMappingService(H2.DB_TYPE).newDefaultExternalToKnimeMappingConfiguration());
+            dbReader.read(EXECUTION_MONITOR, FILE_STORE_FACTORY_CREATOR, function, sqlQuery,
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(H2.DB_TYPE)
+                .newDefaultExternalToKnimeMappingConfiguration());
 
         // then
         Assert.assertThat(dataRowList, CoreMatchers.hasItems("John", "Sarah"));

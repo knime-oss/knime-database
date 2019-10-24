@@ -59,12 +59,12 @@ import static org.eclipse.core.runtime.FileLocator.toFileURL;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -108,9 +108,62 @@ import org.osgi.service.prefs.Preferences;
  * @author Noemi Balassa
  */
 public final class DBDriverRegistry {
+    private static class DriverClassLoader extends URLClassLoader {
+        private static final Method METHOD_FIND_LIBRARY;
+
+        static {
+            ClassLoader.registerAsParallelCapable();
+            Method findLibraryMethod = null;
+            try {
+                findLibraryMethod = ClassLoader.class.getDeclaredMethod("findLibrary", String.class);
+                findLibraryMethod.setAccessible(true);
+            } catch (final ReflectiveOperationException exception) {
+                LOGGER.error("Finding native libraries in built-in drivers is not possible.", exception);
+            }
+            METHOD_FIND_LIBRARY = findLibraryMethod;
+        }
+
+        private final boolean m_libraryFromParent;
+
+        DriverClassLoader(final URL... urls) {
+            super(urls);
+            m_libraryFromParent = false;
+        }
+
+        DriverClassLoader(final ClassLoader parent, final URL... urls) {
+            super(urls, parent);
+            m_libraryFromParent = METHOD_FIND_LIBRARY != null && parent != null;
+        }
+
+        @Override
+        protected String findLibrary(final String libname) {
+            try {
+                if (m_libraryFromParent) {
+                    LOGGER.debugWithFormat("Looking for the library \"%s\" using the parent class loader.", libname);
+                    return (String)METHOD_FIND_LIBRARY.invoke(getParent(), libname);
+                } else {
+                    LOGGER.debugWithFormat("Looking for the library \"%s\" in the custom driver classpath.", libname);
+                    final String mappedName = System.mapLibraryName(libname);
+                    LOGGER.debugWithFormat("Looking for the mapped library \"%s\" in the custom driver classpath.",
+                        mappedName);
+                    final URL resourceURL = getResource(mappedName);
+                    LOGGER.debugWithFormat("Mapped library (%s) resource URL: %s", mappedName, resourceURL);
+                    if (resourceURL != null && "file".equals(resourceURL.getProtocol())) {
+                        final String path = Paths.get(resourceURL.toURI()).toAbsolutePath().toString();
+                        LOGGER.debugWithFormat("Mapped library (%s) path: %s", mappedName, path);
+                        return path;
+                    }
+                }
+            } catch (final Throwable throwable) {
+                LOGGER.error("An error occurred while looking for the library:" + libname, throwable);
+            }
+            return null;
+        }
+    }
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverRegistry.class);
 
-    private static final URL[] EMPTY_URL_ARRAY = new URL[0];
+    private static final URL[] EMPTY_URL_ARRAY = {};
 
     /**
      * Eclipse preference key for the driver database type field.
@@ -384,21 +437,21 @@ public final class DBDriverRegistry {
                 final Bundle bundle =
                     Platform.getBundle(configuration.getDeclaringExtension().getNamespaceIdentifier());
                 final URL[] urls = createURLs(locator.getDriverPaths(), configuration);
-                if (urls == null || urls.length == 0) {
+                if (urls.length == 0) {
                     LOGGER.debug("No valid file urls found for extension driver (" + locator.getDriverId() + ") \""
                         + locator.getDriverName() + "\". Loading driver with class loader of bundle "
                         + bundle.getSymbolicName() + ".");
                 }
-                classLoader = URLClassLoader.newInstance(urls, bundle.adapt(BundleWiring.class).getClassLoader());
+                classLoader = new DriverClassLoader(bundle.adapt(BundleWiring.class).getClassLoader(), urls);
                 driverFiles = createPaths(urls);
             } else {
                 driverFiles = createPaths(locator.getDriverPaths());
                 final URL[] urls = createURLs(driverFiles);
-                if (urls == null || urls.length == 0) {
+                if (urls.length == 0) {
                     LOGGER.warn("No valid file urls found for user driver (" + locator.getDriverId() + ") \""
                         + locator.getDriverName() + "\".");
                 }
-                classLoader = URLClassLoader.newInstance(urls);
+                classLoader = new DriverClassLoader(urls);
             }
             try {
                 final Driver driver = createDriver(locator.getDriverClassName(), classLoader);
@@ -424,19 +477,8 @@ public final class DBDriverRegistry {
         for (final String origin : origins) {
             if (origin != null) {
                 final Path originPath = Paths.get(origin);
-                if (Files.isDirectory(originPath, LinkOption.NOFOLLOW_LINKS)) {
-                    try (DirectoryStream<Path> stream = Files.newDirectoryStream(originPath)) {
-                        for (final Path path : stream) {
-                            // From directories non-archive files are also included,
-                            // they might be e.g. native libraries.
-                            if (Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
-                                paths.add(path);
-                            }
-                        }
-                    } catch (final IOException exception) {
-                        LOGGER.error(exception.getMessage(), exception);
-                    }
-                } else if (ArchivePaths.isJarOrZipFilePath(originPath, LinkOption.NOFOLLOW_LINKS)) {
+                if (Files.isDirectory(originPath, LinkOption.NOFOLLOW_LINKS)
+                    || ArchivePaths.isJarOrZipFilePath(originPath, LinkOption.NOFOLLOW_LINKS)) {
                     paths.add(originPath);
                 } else {
                     LOGGER.info("The following driver path is ignored: " + originPath);
@@ -513,7 +555,7 @@ public final class DBDriverRegistry {
                         + wrapper.toString());
                 } catch (final Throwable throwable) {
                     LOGGER.error("Failed to load built-in database driver (" + driverId + ") \""
-                            + locator.getDriverName() + "\" from extension " + extensionNamespace + '.', throwable);
+                        + locator.getDriverName() + "\" from extension " + extensionNamespace + '.', throwable);
                 }
             });
         LOGGER.debug("Built-in drivers registered");

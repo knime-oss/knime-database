@@ -50,8 +50,14 @@ import java.util.List;
 import java.util.Objects;
 
 import javax.swing.DefaultCellEditor;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JList;
 import javax.swing.JTable;
+
+import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
+import org.knime.core.data.convert.map.ProductionPath;
 
 /**
  * Cell editor for type mapping table.
@@ -87,6 +93,30 @@ public class ComboBoxCellEditor extends DefaultCellEditor {
 
     private ComboBoxCellEditor(final JComboBox<String> comboBox) {
         super(comboBox);
+        comboBox.setRenderer(new DefaultListCellRenderer() {
+            private static final long serialVersionUID = 1L;
+            @Override
+            public Component getListCellRendererComponent(final JList list, final Object value,
+                                final int index, final boolean isSelected, final boolean cellHasFocus) {
+                final JComponent comp = (JComponent) super.getListCellRendererComponent(list,
+                        value, index, isSelected, cellHasFocus);
+                if (value instanceof ProductionPathCellValue) {
+                    final ProductionPath productionPath = ((ProductionPathCellValue)value).getProductionPath();
+                    String toolTip = null;
+                    if (productionPath != null) {
+                        final JavaToDataCellConverterFactory<?> factory =
+                                productionPath.getConverterFactory();
+                        final String factoryName = factory.getName();
+                        if (!factoryName.equals(factory.getSourceType().getSimpleName())) {
+                            toolTip = factory.getName();
+                        }
+                    }
+                    list.setToolTipText(toolTip);
+                }
+                return comp;
+            }
+
+        });
     }
 
     @Override

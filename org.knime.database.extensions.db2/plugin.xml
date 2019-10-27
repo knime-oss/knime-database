@@ -5,7 +5,12 @@
     <!--************************** DB Extensions **************************-->
 
    <extension point="org.knime.database.DBType">
-      <DBType id="db2" name="IBM Db2"/>
+      <DBType id="db2" name="IBM Db2"
+        urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+            <UrlTemplateExamples>
+            <UrlTemplateExample template="jdbc:db2://&lt;host&gt;:&lt;port&gt;/&lt;database&gt;"/>
+        </UrlTemplateExamples>
+      </DBType>
    </extension>
 
     <extension point="org.knime.database.Agent">

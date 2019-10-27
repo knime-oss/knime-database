@@ -208,6 +208,7 @@ class PropertiesTable extends JTable {
             comboBox.addItem(ValueType.CREDENTIALS_LOGIN);
             comboBox.addItem(ValueType.CREDENTIALS_PASSWORD);
             comboBox.addItem(ValueType.LOCAL_URL);
+            comboBox.addItem(ValueType.LOCAL_URL_AS_URL);
             //comboBox.addItem(ValueType.CONTEXT_PROPERTY);
             return comboBox;
         }
@@ -280,7 +281,8 @@ class PropertiesTable extends JTable {
         map.put(ValueType.CREDENTIALS_PASSWORD, Pair.create(SharedIcons.TYPE_PASSWORD.get(), "Credentials - password"));
         map.put(ValueType.FLOW_VARIABLE, Pair.create(SharedIcons.FLOWVAR_GENERAL.get(), "Flow variable"));
         map.put(ValueType.LITERAL, Pair.create(SharedIcons.TYPE_LITERAL.get(), "Literal value"));
-        map.put(ValueType.LOCAL_URL, Pair.create(SharedIcons.TYPE_URI_INPUT.get(), "KNIME URL"));
+        map.put(ValueType.LOCAL_URL, Pair.create(SharedIcons.TYPE_URI_INPUT.get(), "KNIME URL to local path"));
+        map.put(ValueType.LOCAL_URL_AS_URL, Pair.create(SharedIcons.TYPE_URI_INPUT.get(), "KNIME URL to local URL"));
         VALUE_TYPE_VISUALS = Collections.unmodifiableMap(map);
     }
 

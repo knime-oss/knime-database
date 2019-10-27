@@ -52,7 +52,9 @@ import static java.util.Objects.requireNonNull;
 import static org.knime.database.util.PropertiesObjects.flatCopy;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Reader;
 import java.io.Serializable;
 import java.io.Writer;
@@ -66,6 +68,7 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 
+import org.apache.commons.io.FilenameUtils;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
 import org.knime.core.util.ContextProperties;
@@ -180,10 +183,16 @@ public class DerivableProperties implements Serializable {
             LITERAL(false),
 
             /**
-             * Represents a local, possibly 'knime', URL. If the URL is not local, the resolved value will be
-             * {@code ""}.
+             * Represents a 'knime' URL or local path. If the KNIME URL is not local, the corresponding file is
+             * downloaded and the path of the local temporary file is returned as local path.
              */
-            LOCAL_URL(false);
+            LOCAL_URL(false),
+
+            /**
+             * Represents a 'knime' URL or local path. If the KNIME URL is not local, the corresponding file is
+             * downloaded and the path of the local temporary file is returned as "file:" URL.
+             */
+            LOCAL_URL_AS_URL(false);
 
         private final boolean m_restricted;
 
@@ -213,8 +222,13 @@ public class DerivableProperties implements Serializable {
      * Named {@code boolean} constant that indicates to validate values whose derivation requires external resources.
      */
     private static final boolean INCLUDING_EXTERNAL_RESOURCES = true;
+    /**
+     * Named {@code boolean} constant that indicates to validate values only but not download any files.
+     */
+    private static final boolean VALIDATE_ONLY = true;
 
     private static final long serialVersionUID = -9010348352904712117L;
+
 
     private final DerivableProperties m_defaults;
 
@@ -339,7 +353,7 @@ public class DerivableProperties implements Serializable {
     public Properties getDerivedProperties(final VariableContext variableContext) {
         // Be sure to use the flattened properties since the default property mechanism does not work when someone
         // calls the map methods, e.g. keys() or keySet(), like some JDBC drivers do!
-        return flatCopy(getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES));
+        return flatCopy(getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES, !VALIDATE_ONLY));
     }
 
     /**
@@ -477,7 +491,7 @@ public class DerivableProperties implements Serializable {
      * @throws IllegalStateException if any of the tested values cannot be derived.
      */
     public void validateWithoutExternalResources() {
-        getDerivedProperties(null, !INCLUDING_EXTERNAL_RESOURCES);
+        getDerivedProperties(null, !INCLUDING_EXTERNAL_RESOURCES, VALIDATE_ONLY);
     }
 
     /**
@@ -488,7 +502,7 @@ public class DerivableProperties implements Serializable {
      * @throws NullPointerException if {@code variableContext} is {@code null}.
      */
     public void validate(final VariableContext variableContext) {
-        getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES);
+        getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES, VALIDATE_ONLY);
     }
 
     private void addKeys(final Collection<String> keys) {
@@ -507,13 +521,15 @@ public class DerivableProperties implements Serializable {
     }
 
     private Properties getDerivedProperties(final VariableContext variableContext,
-        final boolean includingExternalResources) {
+        final boolean includingExternalResources, final boolean validateOnly) {
         if (includingExternalResources) {
             requireNonNull(variableContext, "variableContext");
         }
         final DerivableProperties defaults = m_defaults;
+        //copy defaults only if it is not validation only
         final Properties properties = new Properties(
-            defaults == null ? null : defaults.getDerivedProperties(variableContext, includingExternalResources));
+            validateOnly || defaults == null ? null
+                : defaults.getDerivedProperties(variableContext, includingExternalResources, validateOnly));
         for (final Map.Entry<String, Value> entry : m_map.entrySet()) {
             final Value propertyValue = entry.getValue();
             final String rawValue = propertyValue.getValue();
@@ -562,12 +578,42 @@ public class DerivableProperties implements Serializable {
                     case LITERAL:
                         value = rawValue;
                         break;
+                    //LOCAL_URL and LOCAL_PATH are treated the same except for the final value representation
                     case LOCAL_URL:
-                        final File file = FileUtil.getFileFromURL(new URL(rawValue));
-                        if (file == null) {
-                            throw new IllegalStateException("Invalid KNIME URL: \"" + rawValue + '"');
+                    case LOCAL_URL_AS_URL:
+                        if (!includingExternalResources) {
+                            continue;
                         }
-                        value = file.getPath();
+                        final URL fileUrl = new URL(rawValue);
+                        File file = FileUtil.getFileFromURL(fileUrl);
+                        if (file == null) {
+                            //this is a non-local file check if we can access it via REST
+                            try (InputStream in = FileUtil.openStreamWithTimeout(fileUrl)) {
+                                if (validateOnly) {
+                                    //open stream is enough for validation
+                                    continue;
+                                }
+                                //download the file to local temporary directory to keep the original file name
+                                final String fileName = FilenameUtils.getName(fileUrl.getFile());
+                                //FileUtil takes care to recursively delete temp dir when workflow is closed
+                                final File tempDir = FileUtil.createTempDir("dbParam");
+                                file = new File(tempDir, fileName);
+                                try (FileOutputStream out = new FileOutputStream(file)) {
+                                    //copy the remote file into the temporary local file
+                                    FileUtil.copy(in, out);
+                                }
+                            } catch (Exception e) {
+                                throw new IOException("Problem resolving KNIME URL: "
+                                        + rawValue + ". Error: " + e.getMessage(), e);
+                            }
+                        }
+                        if (ValueType.LOCAL_URL == valueType) {
+                            //return the file path
+                            value = file.getPath();
+                        } else { //LOCAL_URL_AS_URL
+                            //return file: url e.g. MySQL expects a URL for the clientCertificateKeyStoreUrl parameter
+                            value = file.toURI().toURL().toString();
+                        }
                         break;
                     default:
                         throw new IllegalStateException("Unhandled property value type: " + propertyValue.getType());
@@ -575,7 +621,10 @@ public class DerivableProperties implements Serializable {
             } catch (IllegalArgumentException | IOException exception) {
                 throw new IllegalStateException(exception.getMessage(), exception);
             }
-            properties.setProperty(entry.getKey(), value);
+            if (!validateOnly) {
+                //set property only if it is not validation only
+                properties.setProperty(entry.getKey(), value);
+            }
         }
         return properties;
     }

@@ -134,7 +134,10 @@ final class DBFilterRowNodeModel extends DBDataNodeModel {
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        settings.addString(KEY_DB_TYPE, m_dbType.getId());
+        //use default db type if it is not available which happens when the node settings are saved during migration
+        //from the legacy row filter node
+        final String typeId = m_dbType != null ? m_dbType.getId() : DBType.DEFAULT.getId();
+        settings.addString(KEY_DB_TYPE, typeId);
         m_config.saveSettingsTo(settings);
     }
 

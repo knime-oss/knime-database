@@ -152,6 +152,12 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<Boolean> ATTRIBUTE_TRANSACTION_ENABLED;
 
     /**
+     * Attribute that enables or disables the restoration of the database connection when an executed connector node 
+     * is loaded.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_RESTORE_CONNECTION;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
@@ -256,6 +262,11 @@ public final class DBConnectionManagerAttributes {
             builder.setGroup(new AttributeGroup("knime.db.connection.transaction", "Transaction")).add(
                 Accessibility.HIDDEN, "knime.db.connection.transaction.enabled", true, "Enable",
                 "Enables or disables JDBC transaction operations.");
+
+        ATTRIBUTE_RESTORE_CONNECTION =
+            builder.setGroup(null).add(Accessibility.EDITABLE, "knime.db.connection.restore", false,
+                "Restore database connection", "Enables or disables the restoration of the database connection "
+                + "when an executed connector node is loaded.");
 
         ATTRIBUTES = builder.build();
     }

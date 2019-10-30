@@ -51,6 +51,8 @@ import static org.junit.Assert.assertThat;
 import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsNotPresent;
 import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsPresent;
 
+import java.nio.file.Paths;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -65,8 +67,6 @@ import org.knime.database.node.connector.DBLocationType;
 import org.knime.database.node.testing.framework.NodeModelTest;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionID;
-
-import java.nio.file.Paths;
 
 @SuppressWarnings("javadoc")
 public class SQLiteDBConnectorNodeModelTest extends NodeModelTest<SQLiteDBConnectorNodeModel> {
@@ -187,7 +187,7 @@ public class SQLiteDBConnectorNodeModelTest extends NodeModelTest<SQLiteDBConnec
     }
 
     @Test
-    public void canRestoreNode() throws Throwable {
+    public void sessionNotRestored() throws Throwable {
         // given
         canConfigureNode_withoutDialogSettings();
         final PortObject[] ports = executeNode(new PortObject[0]);
@@ -202,7 +202,7 @@ public class SQLiteDBConnectorNodeModelTest extends NodeModelTest<SQLiteDBConnec
         loadNodeInternals(m_nodeInternalsFolder.getRoot());
 
         // then
-        assertSessionIsPresent(sessionID);
+        assertSessionIsNotPresent(sessionID);
     }
 
     @Test

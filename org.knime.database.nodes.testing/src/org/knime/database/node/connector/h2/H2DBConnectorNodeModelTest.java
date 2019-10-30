@@ -273,7 +273,7 @@ public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeM
     }
 
     @Test
-    public void canRestoreNode() throws Throwable {
+    public void sessionNotRestored() throws Throwable {
         // given
         canConfigureNode_withoutDialogSettings();
         final PortObject[] ports = executeNode(new PortObject[0]);
@@ -288,7 +288,7 @@ public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeM
         loadNodeInternals(m_nodeInternalsFolder.getRoot());
 
         // then
-        assertSessionIsPresent(sessionID);
+        assertSessionIsNotPresent(sessionID);
     }
 
     @Test

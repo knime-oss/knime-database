@@ -46,6 +46,7 @@
 package org.knime.database.node.connector;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RESTORE_CONNECTION;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_COMPATIBLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
@@ -81,6 +82,10 @@ import org.knime.database.node.component.attribute.Attributes;
  */
 public abstract class DBSessionSettings {
 
+    private static final String CFG_VERSION = "version";
+
+    private static final int CURRENT_VERSION = 1;
+
     private static final String CONFIG_SESSION_INFO = "session_info";
 
     private static final String CONFIG_ATTRIBUTES = "attributes";
@@ -90,6 +95,7 @@ public abstract class DBSessionSettings {
     private static final String KEY_DB_DIALECT = "db_dialect";
 
     private static final String KEY_DB_DRIVER = "db_driver";
+
 
     private static void validatePrimaryIds(final String dbTypeId, final String dialectId, final String driverId)
         throws InvalidSettingsException {
@@ -231,6 +237,7 @@ public abstract class DBSessionSettings {
      * @param settings the {@link NodeSettings} object
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
+        settings.addInt(CFG_VERSION, CURRENT_VERSION);
         final NodeSettingsWO sessionInfoSettings = settings.addNodeSettings(CONFIG_SESSION_INFO);
         sessionInfoSettings.addString(KEY_DB_TYPE, m_dbType);
         sessionInfoSettings.addString(KEY_DB_DIALECT, m_dialect);
@@ -310,12 +317,16 @@ public abstract class DBSessionSettings {
      * @throws InvalidSettingsException if any of the settings keys is not available or a setting is invalid.
      */
     protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        final int version = settings.getInt(CFG_VERSION, 0);
         final NodeSettingsRO sessionInfoSettings = settings.getNodeSettings(CONFIG_SESSION_INFO);
         m_dbType = sessionInfoSettings.getString(KEY_DB_TYPE);
         m_dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
         m_driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
         if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
             Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getNodeSettings(CONFIG_ATTRIBUTES));
+        }
+        if (version < 1) {
+            m_attributeValues.put(ATTRIBUTE_RESTORE_CONNECTION.getId(), Boolean.TRUE);
         }
         getSessionInfoSettings(sessionInfoSettings);
     }

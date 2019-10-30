@@ -45,10 +45,13 @@
 
 package org.knime.database.node.connector;
 
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RESTORE_CONNECTION;
+
 import java.io.File;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -241,19 +244,25 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     @Override
     protected void saveAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
-        if (m_sessionInfo != null) {
-            DBSessionInternalsSerializer.saveToInternals(m_sessionInfo, nodeInternDir);
-        }
+        DBSessionInternalsSerializer.saveToInternals(m_sessionInfo, nodeInternDir);
     }
 
     @Override
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
         m_sessionInfo = DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, this::createConnectionController);
-        try {
-            registerSession(exec);
-        } catch (final Exception exception) {
-            throw new IOException(exception.getMessage(), exception);
+        @SuppressWarnings("unchecked")
+        final boolean restore = ((Map<String, Boolean>)m_sessionInfo.getAttributeValues()).getOrDefault(
+            ATTRIBUTE_RESTORE_CONNECTION.getId(), ATTRIBUTE_RESTORE_CONNECTION.getDefaultValue());
+        if (restore) {
+            try {
+                registerSession(exec);
+            } catch (final Exception exception) {
+                throw new IOException(exception.getMessage(), exception);
+            }
+        } else {
+            setWarningMessage(
+                "DB Connection no longer available. Go to advanced settings to enable connection restoration.");
         }
     }
 

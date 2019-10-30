@@ -153,7 +153,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
     }
 
     @Test
-    public void canRestoreNode() throws Throwable {
+    public void sessionNotRestored() throws Throwable {
         // given
         canConfigureNode();
         final PortObject[] ports = executeNode(new PortObject[0]);
@@ -168,7 +168,7 @@ public class DBConnectorNodeModelTest extends NodeModelTest<DBConnectorNodeModel
         loadNodeInternals(m_nodeInternalsFolder.getRoot());
 
         // then
-        assertSessionIsPresent(sessionID);
+        assertSessionIsNotPresent(sessionID);
     }
 
     @Test

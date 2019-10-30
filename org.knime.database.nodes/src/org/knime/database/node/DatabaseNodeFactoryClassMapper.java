@@ -45,6 +45,10 @@
 
 package org.knime.database.node;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import org.knime.core.node.MapNodeFactoryClassMapper;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeFactoryClassMapper;
 import org.knime.core.node.NodeModel;
@@ -75,89 +79,43 @@ import org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory;
  *
  * @author Mor Kalla
  */
-public class DatabaseNodeFactoryClassMapper extends NodeFactoryClassMapper {
+public class DatabaseNodeFactoryClassMapper extends MapNodeFactoryClassMapper {
 
     private static final String NODE_PACKAGE_BASE = "org.knime.database.node.";
-
     private static final String NODE_PACKAGE_MANIPULATION = NODE_PACKAGE_BASE + "manipulation.";
-
     private static final String NODE_PACKAGE_IO = NODE_PACKAGE_BASE + "io.";
-
     private static final String NODE_PACKAGE_UTILITY = NODE_PACKAGE_BASE + "utility.";
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public NodeFactory<? extends NodeModel> mapFactoryClassName(final String factoryClassName) {
-
-        NodeFactory<? extends NodeModel> factory = null;
-        switch (factoryClassName) {
-            case NODE_PACKAGE_MANIPULATION + "binning.apply.DBApplyBinnerNodeFactory":
-                factory = new DBBinnerApplyNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "binning.auto.DBAutoBinnerNodeFactory":
-                factory = new DBBinnerAutoNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "binning.numeric.DBNumericBinnerNodeFactory":
-                factory = new DBBinnerNumericNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "filter.column.DBColumnFilterNodeFactory":
-                factory = new DBFilterColumnNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "filter.row.DBRowFilterNodeFactory":
-                factory = new DBFilterRowNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "columnrename.DBColumnRenameNodeFactory":
-                factory = new DBRenameColumnNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "columnrename.regex.DBColumnRenameRegexNodeFactory":
-                factory = new DBRenameColumnRegexNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "query.DBQueryNodeFactory":
-                factory = new DBSQLQueryNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "sampling.sampling.DBSamplingNodeFactory":
-                factory = new DBSampleNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "sorter.DBSorterNodeFactory":
-                factory = new DBSortNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "joiner.DBJoinerNodeFactory":
-                factory = new DBJoinNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "groupby.DBGroupByNodeFactory":
-                factory = new DBGroupByNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "pivot.DBPivotNodeFactory":
-                factory = new DBPivotNodeFactory();
-                break;
-            case NODE_PACKAGE_MANIPULATION + "executor.DBSQLExecutorNodeFactory":
-                factory = new DBExecutorNodeFactory();
-                break;
-            case NODE_PACKAGE_IO + "update.DBUpdateNodeFactory":
-                factory = new DBUpdateNodeFactory();
-                break;
-            case NODE_PACKAGE_IO + "writer.DBWriterNodeFactory":
-                factory = new DBInsertNodeFactory();
-                break;
-            case NODE_PACKAGE_IO + "reader.DBReaderNodeFactory":
-                factory = new DBReadNodeFactory();
-                break;
-            case NODE_PACKAGE_IO + "parameterizedquery.ParameterizedDBQueryNodeFactory":
-                factory = new ParameterizedDBSQLQueryNodeFactory();
-                break;
-            case NODE_PACKAGE_UTILITY + "tableselector.DBTableSelectorNodeFactory":
-                factory = new DBTableSelectNodeFactory();
-                break;
-            case NODE_PACKAGE_UTILITY + "droptable.DBDropTableNodeFactory":
-                factory = new DBTableDropNodeFactory();
-                break;
-            case NODE_PACKAGE_UTILITY + "tablecreator.DBTableCreatorNodeFactory":
-                factory = new DBTableCreateNodeFactory();
-                break;
-            default:
-                break;
-        }
-
-        return factory;
+    protected Map<String, Class<? extends NodeFactory<? extends NodeModel>>> getMapInternal() {
+        final Map<String, Class<? extends NodeFactory<? extends NodeModel>>> map = new HashMap<>(21);
+        map.put(NODE_PACKAGE_MANIPULATION + "binning.apply.DBApplyBinnerNodeFactory", DBBinnerApplyNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "binning.auto.DBAutoBinnerNodeFactory", DBBinnerAutoNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "binning.numeric.DBNumericBinnerNodeFactory",
+            DBBinnerNumericNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "filter.column.DBColumnFilterNodeFactory", DBFilterColumnNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "filter.row.DBRowFilterNodeFactory", DBFilterRowNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "columnrename.DBColumnRenameNodeFactory", DBRenameColumnNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "columnrename.regex.DBColumnRenameRegexNodeFactory",
+            DBRenameColumnRegexNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "query.DBQueryNodeFactory", DBSQLQueryNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "sampling.sampling.DBSamplingNodeFactory", DBSampleNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "sorter.DBSorterNodeFactory", DBSortNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "joiner.DBJoinerNodeFactory", DBJoinNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "groupby.DBGroupByNodeFactory", DBGroupByNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "pivot.DBPivotNodeFactory", DBPivotNodeFactory.class);
+        map.put(NODE_PACKAGE_MANIPULATION + "executor.DBSQLExecutorNodeFactory", DBExecutorNodeFactory.class);
+        map.put(NODE_PACKAGE_IO + "update.DBUpdateNodeFactory", DBUpdateNodeFactory.class);
+        map.put(NODE_PACKAGE_IO + "writer.DBWriterNodeFactory", DBInsertNodeFactory.class);
+        map.put(NODE_PACKAGE_IO + "reader.DBReaderNodeFactory", DBReadNodeFactory.class);
+        map.put(NODE_PACKAGE_IO + "parameterizedquery.ParameterizedDBQueryNodeFactory",
+            ParameterizedDBSQLQueryNodeFactory.class);
+        map.put(NODE_PACKAGE_UTILITY + "tableselector.DBTableSelectorNodeFactory", DBTableSelectNodeFactory.class);
+        map.put(NODE_PACKAGE_UTILITY + "droptable.DBDropTableNodeFactory", DBTableDropNodeFactory.class);
+        map.put(NODE_PACKAGE_UTILITY + "tablecreator.DBTableCreatorNodeFactory", DBTableCreateNodeFactory.class);
+        return map;
     }
-
 }

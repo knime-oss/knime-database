@@ -45,6 +45,10 @@
 
 package org.knime.database.extension;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import org.knime.core.node.MapNodeFactoryClassMapper;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeFactoryClassMapper;
 import org.knime.core.node.NodeModel;
@@ -59,32 +63,26 @@ import org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeF
  *
  * @author Mor Kalla
  */
-public class DatabaseConnectorNodeFactoryClassMapper extends NodeFactoryClassMapper {
+public class DatabaseConnectorNodeFactoryClassMapper extends MapNodeFactoryClassMapper {
 
     private static final String NODE_PACKAGE_CONNECTOR_BASE = "org.knime.database.extension.";
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public NodeFactory<? extends NodeModel> mapFactoryClassName(final String factoryClassName) {
-
-        NodeFactory<? extends NodeModel> factory = null;
-        switch (factoryClassName) {
-            case NODE_PACKAGE_CONNECTOR_BASE + "h2.node.connector.H2ConnectorNodeFactory":
-                factory = new H2DBConnectorNodeFactory();
-                break;
-            case NODE_PACKAGE_CONNECTOR_BASE + "sqlite.node.connector.SQLiteConnectorNodeFactory":
-                factory = new SQLiteDBConnectorNodeFactory();
-                break;
-            case NODE_PACKAGE_CONNECTOR_BASE + "mysql.node.connector.MySQLConnectorNodeFactory":
-                factory = new MySQLDBConnectorNodeFactory();
-                break;
-            case NODE_PACKAGE_CONNECTOR_BASE + "mssql.node.connector.MSSQLServerConnectorNodeFactory":
-                factory = new MSSQLDBConnectorNodeFactory();
-                break;
-            case NODE_PACKAGE_CONNECTOR_BASE + "postgres.node.connector.PostgreSQLConnectorNodeFactory":
-                factory = new PostgreSQLDBConnectorNodeFactory();
-                break;
-        }
-        return factory;
+    protected Map<String, Class<? extends NodeFactory<? extends NodeModel>>> getMapInternal() {
+        final Map<String, Class<? extends NodeFactory<? extends NodeModel>>> map = new HashMap<>(5);
+        map.put(NODE_PACKAGE_CONNECTOR_BASE + "h2.node.connector.H2ConnectorNodeFactory",
+            H2DBConnectorNodeFactory.class);
+        map.put(NODE_PACKAGE_CONNECTOR_BASE + "sqlite.node.connector.SQLiteConnectorNodeFactory",
+            SQLiteDBConnectorNodeFactory.class);
+        map.put(NODE_PACKAGE_CONNECTOR_BASE + "mysql.node.connector.MySQLConnectorNodeFactory",
+            MySQLDBConnectorNodeFactory.class);
+        map.put(NODE_PACKAGE_CONNECTOR_BASE + "mssql.node.connector.MSSQLServerConnectorNodeFactory",
+            MSSQLDBConnectorNodeFactory.class);
+        map.put(NODE_PACKAGE_CONNECTOR_BASE + "postgres.node.connector.PostgreSQLConnectorNodeFactory",
+            PostgreSQLDBConnectorNodeFactory.class);
+        return map;
     }
-
 }

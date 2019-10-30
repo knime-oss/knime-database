@@ -45,6 +45,10 @@
 
 package org.knime.database.extension.oracle;
 
+import java.util.Collections;
+import java.util.Map;
+
+import org.knime.core.node.MapNodeFactoryClassMapper;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeFactoryClassMapper;
 import org.knime.core.node.NodeModel;
@@ -55,13 +59,14 @@ import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeF
  *
  * @author Mor Kalla
  */
-public class OracleConnectorNodeFactoryClassMapper extends NodeFactoryClassMapper {
+public class OracleConnectorNodeFactoryClassMapper extends MapNodeFactoryClassMapper {
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public NodeFactory<? extends NodeModel> mapFactoryClassName(final String factoryClassName) {
-
-        return "org.knime.database.extension.oracle.node.connector.OracleConnectorNodeFactory".equals(factoryClassName)
-            ? new OracleDBConnectorNodeFactory() : null;
+    protected Map<String, Class<? extends NodeFactory<? extends NodeModel>>> getMapInternal() {
+        return Collections.singletonMap("org.knime.database.extension.oracle.node.connector.OracleConnectorNodeFactory",
+            OracleDBConnectorNodeFactory.class);
     }
-
 }

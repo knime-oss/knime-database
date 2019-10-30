@@ -77,10 +77,10 @@ public class DBTypeRegistryTest extends AbstractTest {
         // when
         final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
         // then
-        assertThat(dbTypes, hasSize(10));
+        assertThat(dbTypes, hasSize(9));
         final Set<String> dbTypeIds = dbTypes.stream().map(DBType::getId).collect(Collectors.toSet());
         assertThat(dbTypeIds, containsInAnyOrder("default", "h2", "mssqlserver", "mysql", "postgres", "sqlite", "db2",
-            "oracle", "msaccess", "bigquery"));
+            "oracle", "msaccess"));
     }
 
     @Test

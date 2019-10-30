@@ -73,8 +73,6 @@ import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.extension.bigquery.BigQueryDestination;
-import org.knime.database.extension.bigquery.BigQuerySource;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.msaccess.MSAccessDestination;
 import org.knime.database.extension.msaccess.MSAccessSource;
@@ -113,22 +111,6 @@ public class DatabaseExtensionsPlugin extends Plugin {
      */
     public static DatabaseExtensionsPlugin getInstance() {
         return plugin;
-    }
-
-    //------------------------------ BigQuery ------------------------------//
-
-    private static void registerBigQueryConsumers() {
-        final ConsumerRegistry<SQLType, BigQueryDestination> registry =
-                MappingFramework.forDestinationType(BigQueryDestination.class);
-        registry.setParent(DBDestination.class);
-        registry.unregisterAllConsumers();
-    }
-
-    private static void registerBigQueryProducers() {
-        final ProducerRegistry<SQLType, BigQuerySource> registry =
-                MappingFramework.forSourceType(BigQuerySource.class);
-        registry.setParent(DBSource.class);
-        registry.unregisterAllProducers();
     }
 
     //------------------------------ SQLite ------------------------------//
@@ -252,9 +234,6 @@ public class DatabaseExtensionsPlugin extends Plugin {
      * Registers the mappings from Java types to database types.
      */
     private static void registerTypeMappings() {
-        registerBigQueryConsumers();
-        registerBigQueryProducers();
-
         registerSQLiteProducers();
 
         registerMSAccessConsumers();

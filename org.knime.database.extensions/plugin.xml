@@ -4,13 +4,6 @@
 
    <!-- Database Types -->
    <extension point="org.knime.database.DBType">
-      <DBType id="bigquery" name="Google BigQuery"
-            urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory"
-            defaultAttributeDefinitionSupplier="org.knime.database.DBType$NonTransactionalDefaultAttributeSupplier$Factory">
-          <UrlTemplateExamples>
-             <UrlTemplateExample template="jdbc:bigquery://&lt;host&gt;:&lt;port&gt;;ProjectId=&lt;database&gt;"/>
-          </UrlTemplateExamples>
-      </DBType>
       <DBType id="h2" name="H2" urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator">
           <UrlTemplateExamples>
              <UrlTemplateExample template="jdbc:h2:[location=file?&lt;file&gt;][location=in-memory?mem:&lt;database&gt;]"/>
@@ -47,15 +40,6 @@
    <!-- Agents -->
 
    <extension point="org.knime.database.Agent">
-      <!-- BigQuery -->
-      <Agent
-            dbTypes="bigquery"
-            factory="org.knime.database.extension.bigquery.BigQueryAgentFactory"
-            interface="org.knime.database.agent.loader.DBLoader"/>
-      <Agent
-            dbTypes="bigquery"
-            factory="org.knime.database.extension.bigquery.BigQueryAgentFactory"
-            interface="org.knime.database.agent.writer.DBWriter"/>
       <!-- H2 -->
       <Agent
             dbTypes="h2"
@@ -148,7 +132,6 @@
    <!-- Dialects -->
 
    <extension point="org.knime.database.SQLDialect">
-      <SQLDialect dbTypes="bigquery" factory="org.knime.database.extension.bigquery.dialect.BigQueryDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="h2" factory="org.knime.database.extension.h2.dialect.H2DBSQLDialect$Factory"/>
       <SQLDialect dbTypes="msaccess" factory="org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect$Factory"/>
       <SQLDialect dbTypes="mssqlserver" factory="org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect$Factory"/>
@@ -185,43 +168,42 @@
       <!-- AvgDistinctDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
 
       <!-- CountDistinctDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
 
       <!-- MaxDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
 
       <!-- MinDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
 
       <!-- SumDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
-
+            dbTypes="h2,msaccess,mssqlserver,mysql,postgres,sqlite"/>
 
       <!-- BitAndDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,mssqlserver,mysql,postgres"/>
+            dbTypes="h2,mssqlserver,mysql,postgres"/>
 
       <!-- BitOrDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,mysql,postgres"/>
+            dbTypes="h2,mysql,postgres"/>
     
     <!-- BitXOrDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.BitXOrDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,mysql,postgres"/>
+            dbTypes="h2,mysql,postgres"/>
 
       <!-- GroupConcatDBAggregationFunction -->
       <AggregationFunction
@@ -231,22 +213,22 @@
       <!-- StdDevPopDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,mysql,postgres"/>
+            dbTypes="h2,mysql,postgres"/>
 
       <!-- StdDevSampDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,mysql,postgres"/>
+            dbTypes="h2,mysql,postgres"/>
 
       <!-- VarPopDBAggregationFunction -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,mysql,postgres"/>
+            dbTypes="h2,mysql,postgres"/>
 
       <!--VarSampDBAggregationFunction  -->
       <AggregationFunction
             factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
-            dbTypes="bigquery,h2,mysql,postgres"/>
+            dbTypes="h2,mysql,postgres"/>
 
       <!-- ************************** H2 ************************** -->
 
@@ -387,13 +369,7 @@
 
    <!-- Connector Nodes -->
 
-   <extension
-         point="org.knime.workbench.repository.nodes">
-      <node
-            category-path="/db/connector"
-            deprecated="false"
-            factory-class="org.knime.database.extension.bigquery.node.connector.BigQueryDBConnectorNodeFactory">
-      </node>
+   <extension point="org.knime.workbench.repository.nodes">
       <node
             category-path="/db/connector"
             deprecated="false"
@@ -480,12 +456,7 @@
       </NodeFactoryClassMapper>
    </extension>
 
-   <extension
-         point="org.knime.database.DBTypeMappingService">
-      <!-- BigQuery -->
-      <DBTypeMappingService
-            dbTypeId="bigquery"
-            supplier="org.knime.database.extension.bigquery.BigQueryTypeMappingServiceSupplier"/>
+   <extension point="org.knime.database.DBTypeMappingService">
       <!-- H2 -->
       <DBTypeMappingService
             dbTypeId="h2"
@@ -514,14 +485,8 @@
 
    <!-- Loader node implementations -->
    <extension point="org.knime.database.nodes.LoaderNode">
-      <LoaderNode dbTypes="bigquery" class="org.knime.database.extension.bigquery.node.io.load.BigQueryLoaderNode"/>
       <LoaderNode dbTypes="h2" class="org.knime.database.extension.h2.node.io.load.H2LoaderNode"/>
       <LoaderNode dbTypes="mysql" class="org.knime.database.extension.mysql.node.io.load.MySQLLoaderNode"/>
       <LoaderNode dbTypes="postgres" class="org.knime.database.extension.postgres.node.io.load.PostgreSQLLoaderNode"/>
-   </extension>
-
-   <!-- Google OAuth scopes -->
-   <extension point="org.knime.google.api.knimeGoogleAuthScope">
-      <KnimeGoogleAuthScope KnimeGoogleAuthScope="org.knime.database.extension.bigquery.auth.scopes.BigQueryAuthScope$ExecutableExtensionFactory"/>
    </extension>
 </plugin>

@@ -48,6 +48,7 @@ package org.knime.database;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.strip;
 import static org.apache.commons.lang3.StringUtils.stripToNull;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 
 import java.util.Objects;
@@ -152,6 +153,65 @@ public class DBType {
          * Constructs a {@link NonTransactionalDefaultAttributeSupplier} object.
          */
         protected NonTransactionalDefaultAttributeSupplier() {
+            // Visibility.
+        }
+
+        @Override
+        public AttributeCollection getConnectionAttributes() {
+            return ATTRIBUTES_CONNECTION;
+        }
+
+    }
+
+    /**
+     * Supplier of all the default database attribute definitions for database types without transaction support and
+     * with impractically slow metadata fetching.
+     *
+     * @author Noemi Balassa
+     */
+    public static class NonTransactionalAndNonFetchingDefaultAttributeSupplier
+        extends NonTransactionalDefaultAttributeSupplier {
+
+        /**
+         * Executable extension factory that prevents the creation of extraneous
+         * {@link NonTransactionalAndNonFetchingDefaultAttributeSupplier} objects by the executable extension creation
+         * process. Although multiple factory objects are still created, those instances can be discarded after the
+         * production of the singleton result.
+         *
+         * @author Noemi Balassa
+         */
+        public static class Factory implements IExecutableExtensionFactory {
+            @Override
+            public Object create() throws CoreException {
+                return getInstance();
+            }
+        }
+
+        private static final AttributeCollection ATTRIBUTES_CONNECTION;
+
+        static {
+            final AttributeCollection.Builder builder = AttributeCollection
+                .builder(NonTransactionalDefaultAttributeSupplier.getInstance().getConnectionAttributes());
+            builder.add(Accessibility.EDITABLE, ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED, false);
+            ATTRIBUTES_CONNECTION = builder.build();
+        }
+
+        private static final NonTransactionalAndNonFetchingDefaultAttributeSupplier INSTANCE =
+            new NonTransactionalAndNonFetchingDefaultAttributeSupplier();
+
+        /**
+         * Gets the singleton {@link NonTransactionalDefaultAttributeSupplier} instance.
+         *
+         * @return the {@link NonTransactionalDefaultAttributeSupplier} object meant to be reused.
+         */
+        public static NonTransactionalAndNonFetchingDefaultAttributeSupplier getInstance() {
+            return INSTANCE;
+        }
+
+        /**
+         * Constructs a {@link NonTransactionalDefaultAttributeSupplier} object.
+         */
+        protected NonTransactionalAndNonFetchingDefaultAttributeSupplier() {
             // Visibility.
         }
 

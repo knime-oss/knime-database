@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+    <!--************************** DB Type **************************-->
+   <extension point="org.knime.database.DBType">
+      <DBType
+            description="Vertica Analytics Platform"
+            id="vertica"
+            name="Vertica"
+            urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+        <UrlTemplateExamples>
++             <UrlTemplateExample template="jdbc:vertica://&lt;host&gt;:&lt;port&gt;/&lt;database&gt;"/>
++          </UrlTemplateExamples>
+      </DBType>
+   </extension>
+
+    <!--************************** DB Agents **************************-->
+    <extension point="org.knime.database.Agent">
+      <Agent
+            dbTypes="vertica"
+            factory="org.knime.database.extension.vertica.VerticaAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="vertica"
+            factory="org.knime.database.extension.vertica.VerticaAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+    </extension>
+
+
+   <!-- ********************************** DB Aggregation Functions ********************************** -->
+   <extension point="org.knime.database.AggregationFunction">
+
+      <!-- AvgDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- BitAndDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.BitAndDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- BitOrDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.BitOrDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+    
+      <!-- BitXOrDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.BitXOrDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- CorrDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- CountDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- CovarPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarPopDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- CovarSampDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- MaxDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- MinDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrAvgXDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgXDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrAvgYDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgYDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrCountDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrCountDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrInterceptDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrInterceptDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrR2DBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrR2DBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrSlopeDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSlopeDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrSXXDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXXDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrSXYDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXYDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- RegrSYYDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSYYDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+    <!-- StdDevDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- StdDevPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- StdDevSampDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- SumDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!-- VarianceDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarianceDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+            
+      <!-- VarPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+
+      <!--VarSampDBAggregationFunction  -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
+            dbTypes="vertica"/>
+    </extension>
+   
+   <!-- SQL Dialect -->   
+   <extension point="org.knime.database.SQLDialect">
+      <SQLDialect
+            dbTypes="vertica"
+            factory="org.knime.database.extension.vertica.dialect.VerticaDBSQLDialect$Factory"/>
+   </extension>
+   
+   <!-- Nodes -->   
+   <extension
+         point="org.knime.workbench.repository.nodes">
+      <node
+            category-path="/db/connector"
+            deprecated="false"
+            factory-class="org.knime.database.extension.vertica.node.connector.VerticaDBConnectorNodeFactory">
+      </node>
+   </extension>
+   
+   <!-- DB Type mapping -->
+   <extension
+         point="org.knime.database.DBTypeMappingService">
+      <DBTypeMappingService
+            dbTypeId="vertica"
+            supplier="org.knime.database.extension.vertica.VerticaTypeMappingServiceSupplier">
+      </DBTypeMappingService>
+   </extension>
+
+   <!-- Vertica driver locator -->
+   <extension
+         point="org.knime.database.Driver">
+      <Driver
+            locator="org.knime.database.extension.vertica.VerticaDriverLocator">
+      </Driver>
+   </extension>
+
+   <!-- Node Migration Rules -->
+   <extension point="org.knime.workflow.migration.NodeMigrationRule">
+      <Rule class="org.knime.database.extension.vertica.node.connector.VerticaDBConnectorNodeMigrationRule"/>
+   </extension>
+</plugin>

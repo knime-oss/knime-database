@@ -205,7 +205,7 @@ public abstract class DBSessionSettings {
      * @return an unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute}
      *         {@linkplain Attribute#getId() IDs} to values.
      */
-    public Map<String, Serializable> getAttributeValues() {
+    public Map<String, ? extends Serializable> getAttributeValues() {
         return m_unmodifiableAttributeValues;
     }
 

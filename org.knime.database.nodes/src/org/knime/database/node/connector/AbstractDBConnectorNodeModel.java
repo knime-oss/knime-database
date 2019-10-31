@@ -250,11 +250,12 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     @Override
     protected void loadAdditionalInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
-        m_sessionInfo = DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, this::createConnectionController);
         @SuppressWarnings("unchecked")
-        final boolean restore = ((Map<String, Boolean>)m_sessionInfo.getAttributeValues()).getOrDefault(
-            ATTRIBUTE_RESTORE_CONNECTION.getId(), ATTRIBUTE_RESTORE_CONNECTION.getDefaultValue());
+        final boolean restore = ((Map<String, Boolean>)m_settings.getAttributeValues())
+            .getOrDefault(ATTRIBUTE_RESTORE_CONNECTION.getId(), ATTRIBUTE_RESTORE_CONNECTION.getDefaultValue());
         if (restore) {
+            m_sessionInfo =
+                DBSessionInternalsSerializer.loadFromInternals(nodeInternDir, this::createConnectionController);
             try {
                 registerSession(exec);
             } catch (final Exception exception) {

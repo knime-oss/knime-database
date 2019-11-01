@@ -109,14 +109,13 @@ public abstract class DBSessionSettings {
 
         if (isBlank(driverId) || !DBDriverRegistry.getInstance().getDriver(driverId).isPresent()) {
             throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId));
-        } else {
-            final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driverId)
-                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
-            final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-            if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
-                throw new InvalidSettingsException(
-                    String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driverId, dbType.getName()));
-            }
+        }
+        final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driverId)
+            .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
+        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+        if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
+            throw new InvalidSettingsException(
+                String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driverId, dbType.getName()));
         }
     }
 
@@ -237,8 +236,8 @@ public abstract class DBSessionSettings {
      * @param settings the {@link NodeSettings} object
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        settings.addInt(CFG_VERSION, CURRENT_VERSION);
         final NodeSettingsWO sessionInfoSettings = settings.addNodeSettings(CONFIG_SESSION_INFO);
+        sessionInfoSettings.addInt(CFG_VERSION, CURRENT_VERSION);
         sessionInfoSettings.addString(KEY_DB_TYPE, m_dbType);
         sessionInfoSettings.addString(KEY_DB_DIALECT, m_dialect);
         sessionInfoSettings.addString(KEY_DB_DRIVER, m_driver);
@@ -296,6 +295,7 @@ public abstract class DBSessionSettings {
      * @param sessionInfoSettings the session info settings which are to be written to a store.
      */
     protected void addSessionInfoSettings(final NodeSettingsWO sessionInfoSettings) {
+        //can be overwritten for add additional session settings
     }
 
     /**
@@ -308,6 +308,7 @@ public abstract class DBSessionSettings {
      * @throws InvalidSettingsException if any of the settings keys is not available or a setting is invalid.
      */
     protected void getSessionInfoSettings(final NodeSettingsRO sessionInfoSettings) throws InvalidSettingsException {
+        //can be overwritten for get additional session settings
     }
 
     /**
@@ -317,8 +318,8 @@ public abstract class DBSessionSettings {
      * @throws InvalidSettingsException if any of the settings keys is not available or a setting is invalid.
      */
     protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final int version = settings.getInt(CFG_VERSION, 0);
         final NodeSettingsRO sessionInfoSettings = settings.getNodeSettings(CONFIG_SESSION_INFO);
+        final int version = sessionInfoSettings.getInt(CFG_VERSION, 0);
         m_dbType = sessionInfoSettings.getString(KEY_DB_TYPE);
         m_dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
         m_driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
@@ -326,6 +327,7 @@ public abstract class DBSessionSettings {
             Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getNodeSettings(CONFIG_ATTRIBUTES));
         }
         if (version < 1) {
+            //these settings are older then KNIME 4.1.where 0 the db session of executed nodes was restored by default
             m_attributeValues.put(ATTRIBUTE_RESTORE_CONNECTION.getId(), Boolean.TRUE);
         }
         getSessionInfoSettings(sessionInfoSettings);
@@ -342,5 +344,6 @@ public abstract class DBSessionSettings {
      */
     protected void validateSessionInfoSettings(final NodeSettingsRO sessionInfoSettings)
         throws InvalidSettingsException {
+        //can be overwritten for additional validation
     }
 }

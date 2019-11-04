@@ -122,7 +122,7 @@ public final class NodeMigrationRuleRegistry {
         }
         // Registry initialization
         m_rules = rules.isEmpty() ? emptyList() : unmodifiableCollection(rules);
-        LOGGER.info("Node migration rules: " + rules);
+        LOGGER.debug("Node migration rules: " + rules);
     }
 
     /**

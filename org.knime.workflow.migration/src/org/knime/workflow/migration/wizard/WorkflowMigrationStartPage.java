@@ -280,10 +280,10 @@ class WorkflowMigrationStartPage extends WorkflowMigrationWizardPage {
                 final WorkflowLoadResult loadResult =
                     WorkflowManager.loadProject(workflowDirectory, new ExecutionMonitor(), loadHelper);
                 final WorkflowManager workflowManager = loadResult.getWorkflowManager();
-                LOGGER.info("Workflow: " + workflowManager.getName());
+                LOGGER.debug("Workflow: " + workflowManager.getName());
                 final WorkflowMigrationManager workflowMigrationManager = new WorkflowMigrationManager(workflowManager);
                 wizard.setWorkflowMigrationManager(workflowMigrationManager);
-                LOGGER.info("Nodes:\n" + workflowMigrationManager.listNodesAndConnections());
+                LOGGER.debug("Nodes:\n" + workflowMigrationManager.listNodesAndConnections());
                 monitor.worked(1);
                 if (monitor.isCanceled()) {
                     wizard.reset();

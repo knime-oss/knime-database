@@ -1038,7 +1038,8 @@ public class MigrationNode {
         try {
             m_migrationWorkflow.getWorkflowManager().loadNodeSettings(m_newNode.getID(), settings);
         } catch (final InvalidSettingsException settingsException) {
-            LOGGER.error("The new settings of the node could not be loaded: " + this, settingsException);
+            LOGGER.error("The new settings of the node could not be loaded: " + this.toShortString(),
+                settingsException);
             throw new MigrationException(settingsException);
         }
     }

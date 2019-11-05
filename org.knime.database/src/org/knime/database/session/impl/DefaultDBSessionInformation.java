@@ -171,7 +171,17 @@ public class DefaultDBSessionInformation implements DBSessionInformation {
         appendHtmlSection(sb, "Database type", getDBType(), DBType::getName);
         appendHtmlSection(sb, "Connection", getConnectionController(),
             DBConnectionController::getConnectionDescription);
+        appendHtmlSection(sb, "Driver", getDriverDescription());
         return sb.append("</body></html>").toString();
+    }
+
+    private String getDriverDescription() {
+        if (m_driverDefinition == null) {
+            return NOT_AVAILABLE;
+        } else {
+            return String.format("%s (ID=%s, Version=%s)", m_driverDefinition.getName(), m_driverDefinition.getId(),
+                m_driverDefinition.getVersion());
+        }
     }
 
     @Override

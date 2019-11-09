@@ -8,7 +8,7 @@
             description="Vertica Analytics Platform"
             id="vertica"
             name="Vertica"
-            urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+            urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory">
         <UrlTemplateExamples>
 +             <UrlTemplateExample template="jdbc:vertica://&lt;host&gt;:&lt;port&gt;/&lt;database&gt;"/>
 +          </UrlTemplateExamples>

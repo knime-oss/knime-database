@@ -4,33 +4,39 @@
 
    <!-- Database Types -->
    <extension point="org.knime.database.DBType">
-      <DBType id="h2" name="H2" urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator">
+      <DBType id="h2" name="H2" 
+        urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator$ExecutableExtensionFactory">
           <UrlTemplateExamples>
              <UrlTemplateExample template="jdbc:h2:[location=file?&lt;file&gt;][location=in-memory?mem:&lt;database&gt;]"/>
           </UrlTemplateExamples>
       </DBType>
-      <DBType id="msaccess" name="Microsoft Access" urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator">
+      <DBType id="msaccess" name="Microsoft Access" 
+        urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator$ExecutableExtensionFactory">
           <UrlTemplateExamples>
              <UrlTemplateExample template="jdbc:ucanaccess://&lt;file&gt;"/>
           </UrlTemplateExamples>
       </DBType>
-      <DBType id="mssqlserver" name="Microsoft SQL Server" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+      <DBType id="mssqlserver" name="Microsoft SQL Server" 
+        urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory">
           <UrlTemplateExamples>
              <UrlTemplateExample title="jTDS" template="jdbc:jtds:sqlserver://&lt;host&gt;:&lt;port&gt;/[database]"/>
              <UrlTemplateExample title="Official" template="jdbc:sqlserver://&lt;host&gt;:&lt;port&gt;;databaseName=[database]"/>
           </UrlTemplateExamples>
       </DBType>
-      <DBType id="mysql" name="MySQL" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+      <DBType id="mysql" name="MySQL" 
+        urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory">
           <UrlTemplateExamples>
              <UrlTemplateExample template="jdbc:mysql://&lt;host&gt;:&lt;port&gt;/[database]"/>
           </UrlTemplateExamples>
       </DBType>
-      <DBType id="postgres" name="PostgreSQL" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+      <DBType id="postgres" name="PostgreSQL" 
+        urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory">
           <UrlTemplateExamples>
              <UrlTemplateExample template="jdbc:postgresql://&lt;host&gt;:&lt;port&gt;/[database]"/>
           </UrlTemplateExamples>
       </DBType>
-      <DBType id="sqlite" name="SQLite" urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator">
+      <DBType id="sqlite" name="SQLite" 
+        urlTemplateValidator="org.knime.database.node.connector.file.FileUrlTemplateValidator$ExecutableExtensionFactory">
           <UrlTemplateExamples>
              <UrlTemplateExample template="jdbc:sqlite:[location=file?&lt;file&gt;][location=in-memory?file:&lt;database&gt;?mode=memory&amp;cache=shared]"/>
           </UrlTemplateExamples>

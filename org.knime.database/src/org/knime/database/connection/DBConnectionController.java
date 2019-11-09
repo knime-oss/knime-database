@@ -172,4 +172,12 @@ public abstract class DBConnectionController {
         return driver;
     }
 
+    /**
+     * Is called when the corresponding DB session is destroyed and can be used to cleanup any resources the
+     * {@link DBConnectionController} has created and maintained during session creation.
+     */
+    public void cleanup() {
+        //override if needed
+    }
+
 }

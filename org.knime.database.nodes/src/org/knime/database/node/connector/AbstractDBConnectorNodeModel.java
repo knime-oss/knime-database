@@ -392,6 +392,7 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
 
     private void destroySession() {
         if (m_sessionInfo != null) {
+            m_sessionInfo.getConnectionController().cleanup();
             DBSessionCache.getInstance().destroy(m_sessionInfo.getID());
             m_sessionInfo = null;
         }

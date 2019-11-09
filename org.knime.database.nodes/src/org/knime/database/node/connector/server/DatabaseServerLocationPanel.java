@@ -180,4 +180,20 @@ public class DatabaseServerLocationPanel<S extends UnauthenticatedServerDBConnec
         HistoryPanelHelper.setValueToStringHistoryPanel(m_databaseName, settings.getDatabaseName());
     }
 
+    /**
+     * Returns the currently selected host name.
+     * @return the currently selected host name
+     */
+    public String getHostname() {
+        return m_hostname.getSelectedString();
+    }
+
+    /**
+     * Changes the selected host name.
+     * @param hostname the host name to select
+     */
+    public void setHostname(final String hostname) {
+        m_hostname.setSelectedString(hostname);
+    }
+
 }

@@ -47,7 +47,9 @@ package org.knime.database.port;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import javax.swing.Icon;
 import javax.swing.JPanel;
@@ -142,6 +144,7 @@ public class DBDataSpecificationView extends JPanel {
 
         final int rowCount = dbTableSpec.getColumnCount();
         final DataContainer result = new DataContainer(tableSpec);
+        final Set<String> uniqueColNames = new HashSet<>(rowCount);
         for (int i = 0; i < rowCount; i++) {
             final DataCell[] dataCells = new DataCell[COLUMNS];
             final DBColumn dbColumn = dbTableSpec.getColumns()[i];
@@ -150,8 +153,13 @@ public class DBDataSpecificationView extends JPanel {
             dataCells[COLUMN_DB_TYPE_NAME] = new StringCell(dbColumn.getColumnTypeName());
             dataCells[COLUMN_KNIME_TYPE] = new StringCell(knimeType.getName());
             dataCells[COLUMN_INDEX] = new IntCell(i);
-
-            final DataRow dataRow = new DefaultRow(dbColumn.getName(), dataCells);
+            final String colName = dbColumn.getName().trim();
+            String uniqueColName = colName;
+            int uniquifier = 1;
+            while (!uniqueColNames.add(uniqueColName)) {
+                uniqueColName = colName + " (#" + uniquifier++ + ")";
+            }
+            final DataRow dataRow = new DefaultRow(uniqueColName, dataCells);
             result.addRowToTable(dataRow);
         }
         result.close();

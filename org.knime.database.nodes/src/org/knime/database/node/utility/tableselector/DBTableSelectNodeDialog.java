@@ -49,7 +49,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.sql.SQLException;
 import java.sql.SQLType;
-import java.util.Collection;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -79,7 +78,6 @@ import org.knime.database.node.component.dbrowser.filter.selection.SelectionTabl
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
-import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -94,8 +92,6 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  */
 public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVariableProvider {
 
-    private final FlowVariableFragment m_flowVariables;
-
     private final SQLTextEditor m_sqlEditor;
 
     private final AutoCompletionResolver m_completionResolver;
@@ -105,6 +101,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
     private final JCheckBox m_customQueryEnabled;
 
     private final JPanel m_queryInputPanel;
+
+    private final DBTableSelectorToolFrame m_toolFrame;
 
     private final SettingsModelDBMetadata m_model = DBTableSelectNodeModel.createModel();
 
@@ -150,11 +148,13 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
             getPanel().updateUI();
         });
         m_completionResolver = new AutoCompletionResolver(m_sqlEditor.getEditor());
-        m_flowVariables = new FlowVariableFragment(m_sqlEditor::replaceSelection);
-        m_completionResolver.registerAutoCompletable(m_flowVariables);
+
+        m_toolFrame = new DBTableSelectorToolFrame(m_sqlEditor::replaceSelection, m_completionResolver);
+
         m_queryInputPanel = new JPanel(new BorderLayout());
         final JSplitPane queryInputSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
-        queryInputSplitPane.setLeftComponent(m_flowVariables.createPanel(new Dimension(200, 300)));
+        queryInputSplitPane.setResizeWeight(0.2);
+        queryInputSplitPane.setLeftComponent(m_toolFrame.getToolFramePanel());
         queryInputSplitPane.setRightComponent(m_sqlEditor.getEditorComponent());
         m_queryInputPanel.add(queryInputSplitPane, BorderLayout.CENTER);
         m_queryInputPanel.setVisible(false);
@@ -179,6 +179,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
     @Override
     public void onClose() {
         m_sqlEditor.cancelExecutingOperations();
+        m_toolFrame.cancelExecutingOperations();
         super.onClose();
     }
 
@@ -229,11 +230,9 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
         m_sqlEditor.setText(
             settings.getString(DBTableSelectNodeModel.CFG_SQL_STATEMENT, DBTableSelectNodeModel.DEFAULT_SQL_STATEMENT));
 
-        final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
-        m_flowVariables.updateFlowVariables(flowVariables);
-
         try {
             m_model.loadSettingsFrom(settings);
+            m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
             m_tableSelectorPanel.setSchemaAndTable(m_model.getSchema(), m_model.getTable());
             m_tableSelectorPanel.updateUI();
             if (sessionSpec != null) {
@@ -253,13 +252,20 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
                         .getDataTypeMappingConfiguration(mappingService));
 
                 m_sqlEditor.initialize(session, externalToKnimeSupplier);
+                m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
                 final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+                m_toolFrame.setSQLDialect(session.getDialect());
+                m_toolFrame.setMetadataReader(metadataReader);
+
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
                 m_tableSelectorPanel.updateMetadataReader(metadataReader);
                 m_tableSelectorPanel.setDataTypeMapping(externalToKnimeSupplier);
             } else {
                 m_sqlEditor.initialize(null, null);
+                m_toolFrame.setSQLDialect(null);
+                m_toolFrame.setMetadataReader(null);
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
                 m_tableSelectorPanel.updateMetadataReader(null);

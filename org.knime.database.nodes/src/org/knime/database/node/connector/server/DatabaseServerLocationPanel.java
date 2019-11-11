@@ -103,12 +103,22 @@ public class DatabaseServerLocationPanel<S extends UnauthenticatedServerDBConnec
      * @param historyPrefix the prefix for the history record IDs
      */
     public DatabaseServerLocationPanel(final String historyPrefix) {
+        this(historyPrefix, true);
+    }
+
+    /**
+     * Creates a server-based database {@linkplain DatabaseServerLocationPanel location panel}.
+     *
+     * @param historyPrefix the prefix for the history record IDs
+     * @param showDatabase <code>true</code> if the database input field should be shown
+     */
+    public DatabaseServerLocationPanel(final String historyPrefix, final boolean showDatabase) {
         super(new GridBagLayout());
 
         m_hostname = new StringHistoryPanel(historyPrefix + "_hostname");
         m_databaseName = new StringHistoryPanel(historyPrefix + "_databaseName");
 
-        setupPanel();
+        setupPanel(showDatabase);
     }
 
     /**
@@ -120,7 +130,7 @@ public class DatabaseServerLocationPanel<S extends UnauthenticatedServerDBConnec
         return m_gbc;
     }
 
-    private void setupPanel() {
+    private void setupPanel(final boolean showDatabase) {
         setBorder(BorderFactory.createTitledBorder(TITLE));
 
         m_gbc.gridx = 0;
@@ -143,14 +153,16 @@ public class DatabaseServerLocationPanel<S extends UnauthenticatedServerDBConnec
         m_gbc.gridx = 1;
         add(m_port, m_gbc);
 
-        m_gbc.gridx = 0;
-        m_gbc.gridy++;
-        add(new JLabel("Database name   "), m_gbc);
+        if (showDatabase) {
+            m_gbc.gridx = 0;
+            m_gbc.gridy++;
+            add(new JLabel("Database name   "), m_gbc);
 
-        m_gbc.gridy++;
-        m_gbc.fill = GridBagConstraints.HORIZONTAL;
-        m_gbc.weightx = 1;
-        add(m_databaseName, m_gbc);
+            m_gbc.gridy++;
+            m_gbc.fill = GridBagConstraints.HORIZONTAL;
+            m_gbc.weightx = 1;
+            add(m_databaseName, m_gbc);
+        }
     }
 
     //********************** Save / Load Settings **********************

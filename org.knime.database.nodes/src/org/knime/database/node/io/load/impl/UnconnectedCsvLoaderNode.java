@@ -138,7 +138,7 @@ public class UnconnectedCsvLoaderNode
         final DBSession session = sessionPortObject.getDBSession();
         final ExecutionContext executionContext = parameters.getExecutionContext();
         final UnconnectedCsvLoaderNodeSettings customSettings = parameters.getCustomSettings();
-        final DBTable table = parameters.getCustomSettings().getTableNameModel().toDBTable();
+        final DBTable table = customSettings.getTableNameModel().toDBTable();
         // Create and write to the temporary file
         final Path temporaryFile = createTempFile("knime2db", ".csv").toPath();
         try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {

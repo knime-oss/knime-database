@@ -131,6 +131,7 @@ public class DialogComponentCsvFileFormat extends DialogComponent {
         }
         m_charset = new JComboBox<>(charsetArray);
         initialize();
+        model.addChangeListener(event -> setEnabledComponents(model.isEnabled()));
     }
 
     @Override

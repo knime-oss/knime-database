@@ -4,11 +4,8 @@
 
     <!--************************** DB Type **************************-->
    <extension point="org.knime.database.DBType">
-      <DBType
-            description="Vertica Analytics Platform"
-            id="vertica"
-            name="Vertica"
-            urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator$ExecutableExtensionFactory">
+      <DBType description="Vertica Analytics Platform" id="vertica" name="Vertica"
+            urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
         <UrlTemplateExamples>
 +             <UrlTemplateExample template="jdbc:vertica://&lt;host&gt;:&lt;port&gt;/&lt;database&gt;"/>
 +          </UrlTemplateExamples>

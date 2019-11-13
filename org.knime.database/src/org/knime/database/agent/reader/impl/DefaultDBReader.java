@@ -69,9 +69,9 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.append.AppendedColumnRow;
 import org.knime.core.data.container.CellFactory;
-import org.knime.core.data.convert.java.DataCellToJavaConverter;
-import org.knime.core.data.convert.map.CellValueConsumer;
 import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.KnimeToExternalMapper;
+import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.JoinedRow;
@@ -293,7 +293,6 @@ public class DefaultDBReader implements DBReader {
         return result;
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void read(final ExecutionMonitor exec, final InputConfig inputConfig,
         final DataTypeMappingConfiguration<SQLType> inputDataTypeMappingConfiguration, final RowInput dataInput,
@@ -305,9 +304,8 @@ public class DefaultDBReader implements DBReader {
         final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
         final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
         final DBSession session = m_sessionReference.get();
-        final int mappingLength = consumptionPaths.length;
         final DBParameters<DBDestination, DBSource>[] inputDataTypeMappingParameters =
-            DBParameters.createDefault(mappingLength, session);
+            DBParameters.createDefault(consumptionPaths.length, session);
         // Production (output) paths
         final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
         final DBParameters<DBDestination, DBSource>[] outputDataTypeMappingParameters =
@@ -318,14 +316,8 @@ public class DefaultDBReader implements DBReader {
                 LocalTransaction localTransaction = connection.beginLocalTransaction(ROLLBACK);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
-            final DataCellToJavaConverter<?, ?>[] converters = new DataCellToJavaConverter[mappingLength];
-            final CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] consumers =
-                    new CellValueConsumer[mappingLength];
-            for (int i = 0; i < mappingLength; i++) {
-                converters[i] = consumptionPaths[i].m_converterFactory.create();
-                consumers[i] = (CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>)
-                        consumptionPaths[i].m_consumerFactory.create();
-            }
+            final KnimeToExternalMapper<DBDestination, DBParameters<DBDestination, DBSource>> mapper =
+                MappingFramework.createMapper(consumptionPaths);
             long startRowIndex = 0;
             long dataCounter = 1;
             DataRow inputRow;
@@ -333,24 +325,15 @@ public class DefaultDBReader implements DBReader {
                 showProgress(exec, dataCounter, startRowIndex);
                 exec.checkCanceled();
                 try {
-                    for (int i = 0; i < mappingLength; i++) {
-                        try {
-                            final DataCell cell = inputRow.getCell(inputCellIndices[i]);
-                            final Object cellValue = cell.isMissing() ? null : converters[i].convertUnsafe(cell);
-                            consumers[i].consumeCellValue(destination, cellValue, inputDataTypeMappingParameters[i]);
-                        } catch (final Exception e) {
-                            final Throwable cause = e.getCause();
-                            final String message = cause != null ? cause.getMessage() : "Data type mapping exception";
-                            throw new Exception(message, cause != null ? cause : e);
-                        }
-                    }
+                    mapper.map(DataRows.transform(inputRow, inputCellIndices), destination,
+                        inputDataTypeMappingParameters);
                     try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
                         exec.checkCanceled();
 
-                        try (DBRowOutput inputRowResult = new DefaultDBRowOutput(
-                            outputConfig.getFileStoreFactoryCreator(), outputConfig.getOutputDataSpec(),
-                            outputConfig.getDBTableSpec(), rs, productionPaths, outputDataTypeMappingParameters,
-                            startRowIndex)) {
+                        try (DBRowOutput inputRowResult =
+                            new DefaultDBRowOutput(outputConfig.getFileStoreFactoryCreator(),
+                                outputConfig.getOutputDataSpec(), outputConfig.getDBTableSpec(), rs, productionPaths,
+                                outputDataTypeMappingParameters, startRowIndex)) {
                             startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
                                 DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
                         } catch (IOException e) {

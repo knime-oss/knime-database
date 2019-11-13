@@ -58,9 +58,6 @@ import java.util.concurrent.ExecutionException;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
-import org.knime.core.data.convert.java.DataCellToJavaConverter;
-import org.knime.core.data.convert.map.CellValueConsumer;
-import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.MappingException;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -71,7 +68,7 @@ import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.impl.dml.DefaultDMLResult;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBParameters;
-import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.util.DataRows;
 
 /**
  * The default executor implementation for the {@link DBWriter}.
@@ -423,25 +420,8 @@ public class DefaultDatabaseWriterExecutor {
      */
     protected void fillValuesToDBDestinationWithMapping(final DBDestination dest, final DataRow row,
         final ExecutionData executionData, final FillProperties fillProperties) throws Exception {
-        final ConsumptionPath[] consumptionPaths = fillProperties.getConsumptionPaths();
-        final int mappingLength = consumptionPaths.length;
-        final DBParameters<DBDestination, DBSource>[] dataTypeMappingParameters =
-            DBParameters.createDefault(mappingLength, executionData.getSession());
-        final DataCellToJavaConverter<?, ?>[] converters = fillProperties.getConverters();
-        final CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] consumers =
-                fillProperties.getConsumers();
-        final int[] cellIndices = fillProperties.getCellIndices();
-        for (int i = 0; i < mappingLength; i++) {
-            try {
-                final DataCell cell = row.getCell(cellIndices[i]);
-                final Object cellValue = cell.isMissing() ? null : converters[i].convertUnsafe(cell);
-                consumers[i].consumeCellValue(dest, cellValue, dataTypeMappingParameters[i]);
-            } catch (final Exception e) {
-                final Throwable cause = e.getCause();
-                final String message = cause != null ? cause.getMessage() : "Data type mapping exception";
-                throw new MappingException(message, cause != null ? cause : e);
-            }
-        }
+        fillProperties.getKnimeToExternalMapper().map(DataRows.transform(row, fillProperties.getCellIndices()), dest,
+            DBParameters.createDefault(fillProperties.getConsumptionPaths().length, executionData.getSession()));
     }
 
     /**

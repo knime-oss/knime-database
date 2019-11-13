@@ -124,9 +124,8 @@ public class DataRowMappingConfiguration {
         for (int i = 0; i < mappingLength; i++) {
             final int columnIndex = cellIndices[i];
             // Throw early if a consumption path is missing
-            final ConsumptionPath consumptionPath =
-                    Objects.requireNonNull(consumptionPaths[columnIndex], "consumptionPaths[" + columnIndex + ']');
-            m_consumptionPaths[i] = consumptionPath;
+            m_consumptionPaths[i] =
+                Objects.requireNonNull(consumptionPaths[columnIndex], "consumptionPaths[" + columnIndex + ']');
         }
         // Filter the cell indices
         final Set<Integer> uniqueIndices = new LinkedHashSet<>(mappingLength);

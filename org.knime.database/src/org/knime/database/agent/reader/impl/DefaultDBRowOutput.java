@@ -50,16 +50,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
 
-import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.container.CellFactory;
-import org.knime.core.data.convert.datacell.JavaToDataCellConverter;
-import org.knime.core.data.convert.map.CellValueProducer;
-import org.knime.core.data.convert.map.MappingException;
+import org.knime.core.data.convert.map.ExternalToKnimeMapper;
+import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProductionPath;
-import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.filestore.FileStoreFactory;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBRowOutput;
@@ -80,25 +77,21 @@ public class DefaultDBRowOutput implements DBRowOutput {
 
     private boolean m_beforeNext = false;
 
+    private final DBSource m_dbSource;
+
     private final DBTableSpec m_dbTableSpec;
+
+    private final ExternalToKnimeMapper<DBSource, DBParameters<DBDestination, DBSource>> m_externalToKnimeMapper;
 
     private final DataTableSpec m_knimeTableSpec;
 
-    private final ProductionPath[] m_paths;
-
-    private long m_rowIndex;
-
-    private final DBSource m_dbSource;
-
     private final DBParameters<DBDestination, DBSource>[] m_parameters;
+
+    private final ProductionPath[] m_paths;
 
     private boolean m_resultSetClosed;
 
-    private final FileStoreFactory[] m_fileStoreFactory;
-
-    private final JavaToDataCellConverter<?>[] m_converters;
-
-    private final CellValueProducer<DBSource, ?, DBParameters<DBDestination, DBSource>>[] m_producers;
+    private long m_rowIndex;
 
     /**
      * Constructs the {@code DefaultDBRowOutput} object.
@@ -119,7 +112,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
     /**
      * Constructs the {@code DefaultDBRowOutput} object with the initial row index.
      *
-     * @param fileStoreFactory {@link FileStoreFactoryCreator} which may be used for creating {@link CellFactory}s.
+     * @param fileStoreFactoryCreator {@link FileStoreFactoryCreator} which may be used to create
+     *            {@link FileStoreFactory} objects.
      * @param dataTableSpec the data table specification
      * @param dbTableSpec the database table specification
      * @param resultSet the {@link ResultSet} to iterate throw
@@ -127,8 +121,7 @@ public class DefaultDBRowOutput implements DBRowOutput {
      * @param parameters {@link DBParameters}s that need to be in sync with the {@link ProductionPath}s
      * @param rowIndex the initial row index which must be greater then or equal to 0
      */
-    @SuppressWarnings("unchecked")
-    public DefaultDBRowOutput(final FileStoreFactoryCreator fileStoreFactory, final DataTableSpec dataTableSpec,
+    public DefaultDBRowOutput(final FileStoreFactoryCreator fileStoreFactoryCreator, final DataTableSpec dataTableSpec,
         final DBTableSpec dbTableSpec, final ResultSet resultSet, final ProductionPath[] paths,
         final DBParameters<DBDestination, DBSource>[] parameters, final long rowIndex) {
         m_knimeTableSpec = dataTableSpec;
@@ -143,20 +136,8 @@ public class DefaultDBRowOutput implements DBRowOutput {
         if (rowIndex < 0) {
             throw new IllegalArgumentException("The rowIndex argument must be greater then or equal to 0.");
         }
-        m_fileStoreFactory = new FileStoreFactory[mappingLength];
-        for (int i = 0; i < mappingLength; i++) {
-            m_fileStoreFactory[i] = fileStoreFactory.create(i + "-");
-        }
         m_rowIndex = rowIndex;
-
-        m_converters = new JavaToDataCellConverter[mappingLength];
-        m_producers = new CellValueProducer[mappingLength];
-        for (int i = 0; i < mappingLength; i++) {
-            m_converters[i] = m_paths[i].m_converterFactory.create(m_fileStoreFactory[i]);
-            m_producers[i] =
-                (CellValueProducer<DBSource, ?, DBParameters<DBDestination, DBSource>>)m_paths[i].m_producerFactory
-                    .create();
-        }
+        m_externalToKnimeMapper = MappingFramework.createMapper(i -> fileStoreFactoryCreator.create(i + "-"), paths);
     }
 
     @Override
@@ -196,27 +177,17 @@ public class DefaultDBRowOutput implements DBRowOutput {
         if (!hasNext()) {
             throw new NoSuchElementException();
         }
+        final DataRow result;
         try {
-            final int colCount = m_converters.length;
-            final DataCell[] cells = new DataCell[colCount];
-            for (int i = 0; i < colCount; i++) {
-                final JavaToDataCellConverter<?> converter = m_converters[i];
-                final CellValueProducer<DBSource, ?, DBParameters<DBDestination, DBSource>> producer = m_producers[i];
-                try {
-                    cells[i] = converter.convertUnsafe(producer.produceCellValue(m_dbSource, m_parameters[i]));
-                } catch (final Exception e) {
-                    final Throwable cause = e.getCause();
-                    final String message = cause != null ? cause.getMessage() : "Data type mapping exception";
-                    throw new MappingException(message, cause != null ? cause : e);
-                }
-            }
-            // Advance only if successful
-            m_beforeNext = false;
-            return new DefaultRow(RowKey.createRowKey(m_rowIndex++), cells);
+            result = m_externalToKnimeMapper.map(RowKey.createRowKey(m_rowIndex), m_dbSource, m_parameters);
         } catch (final Exception exception) {
             LOGGER.error("Exception reading data row: " + exception.getMessage(), exception);
             throw new IllegalStateException(exception.getMessage(), exception);
         }
+        // Advance only if successful
+        ++m_rowIndex;
+        m_beforeNext = false;
+        return result;
     }
 
     @Override

@@ -45,11 +45,11 @@
 
 package org.knime.database.agent.writer.impl;
 
+import static org.knime.core.data.convert.map.MappingFramework.createMapper;
+
 import java.sql.SQLType;
 
-import org.knime.core.data.convert.java.DataCellToJavaConverter;
-import org.knime.core.data.convert.map.CellValueConsumer;
-import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.KnimeToExternalMapper;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.agent.impl.DataRowMappingConfiguration;
@@ -65,13 +65,11 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  */
 public class FillProperties extends DataRowMappingConfiguration {
 
+    private final KnimeToExternalMapper<DBDestination, DBParameters<DBDestination, DBSource>> m_knimeToExternalMapper;
+
     private final RowInput m_rowInput;
 
     private final long m_rowCount;
-
-    private final DataCellToJavaConverter<?, ?>[] m_converters;
-
-    private final CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] m_consumers;
 
     /**
      * Constructs a {@link FillProperties} object.
@@ -88,16 +86,16 @@ public class FillProperties extends DataRowMappingConfiguration {
         super(rowInput.getDataTableSpec(), columns, knimeToExternal);
         m_rowInput = rowInput;
         m_rowCount = rowCount;
-        final ConsumptionPath[] consumptionPaths = getConsumptionPaths();
-        final int mappingLength = consumptionPaths.length;
-        m_converters = new DataCellToJavaConverter[mappingLength];
-        m_consumers = new CellValueConsumer[mappingLength];
-        for (int i = 0; i < mappingLength; i++) {
-            final ConsumptionPath consumptionPath = consumptionPaths[i];
-            m_converters[i] = consumptionPath.m_converterFactory.create();
-            m_consumers[i] = (CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>)
-                    consumptionPath.m_consumerFactory.create();
-        }
+        m_knimeToExternalMapper = createMapper(getConsumptionPaths());
+    }
+
+    /**
+     * Gets the executor of consumption and KNIME to database type mapping operations.
+     *
+     * @return a {@link KnimeToExternalMapper} object.
+     */
+    public KnimeToExternalMapper<DBDestination, DBParameters<DBDestination, DBSource>> getKnimeToExternalMapper() {
+        return m_knimeToExternalMapper;
     }
 
     /**
@@ -116,22 +114,6 @@ public class FillProperties extends DataRowMappingConfiguration {
      */
     public long getRowCount() {
         return m_rowCount;
-    }
-
-    /**
-     * The data type mapping {@link CellValueConsumer} to use.
-     * @return the consumers
-     */
-    public CellValueConsumer<DBDestination, Object, DBParameters<DBDestination, DBSource>>[] getConsumers() {
-        return m_consumers;
-    }
-
-    /**
-     * The data type mapping {@link DataCellToJavaConverter} to use.
-     * @return the converters
-     */
-    public DataCellToJavaConverter<?, ?>[] getConverters() {
-        return m_converters;
     }
 
 }

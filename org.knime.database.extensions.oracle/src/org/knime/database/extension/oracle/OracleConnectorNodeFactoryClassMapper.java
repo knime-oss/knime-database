@@ -61,9 +61,6 @@ import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeF
  */
 public class OracleConnectorNodeFactoryClassMapper extends MapNodeFactoryClassMapper {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Map<String, Class<? extends NodeFactory<? extends NodeModel>>> getMapInternal() {
         return Collections.singletonMap("org.knime.database.extension.oracle.node.connector.OracleConnectorNodeFactory",

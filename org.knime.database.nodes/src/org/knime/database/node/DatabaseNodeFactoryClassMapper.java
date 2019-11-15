@@ -86,9 +86,6 @@ public class DatabaseNodeFactoryClassMapper extends MapNodeFactoryClassMapper {
     private static final String NODE_PACKAGE_IO = NODE_PACKAGE_BASE + "io.";
     private static final String NODE_PACKAGE_UTILITY = NODE_PACKAGE_BASE + "utility.";
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected Map<String, Class<? extends NodeFactory<? extends NodeModel>>> getMapInternal() {
         final Map<String, Class<? extends NodeFactory<? extends NodeModel>>> map = new HashMap<>(21);

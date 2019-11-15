@@ -67,9 +67,7 @@ public class DatabaseConnectorNodeFactoryClassMapper extends MapNodeFactoryClass
 
     private static final String NODE_PACKAGE_CONNECTOR_BASE = "org.knime.database.extension.";
 
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     protected Map<String, Class<? extends NodeFactory<? extends NodeModel>>> getMapInternal() {
         final Map<String, Class<? extends NodeFactory<? extends NodeModel>>> map = new HashMap<>(5);

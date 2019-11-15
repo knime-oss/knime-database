@@ -61,31 +61,21 @@ import java.util.Calendar;
 
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.preferences.InstanceScope;
-import org.knime.base.data.filter.row.dialog.registry.OperatorValue;
 import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.node.NodeLogger;
-import org.knime.database.agent.rowfilter.DBOperators;
-import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
-import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
 import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.msaccess.MSAccessDestination;
 import org.knime.database.extension.msaccess.MSAccessSource;
-import org.knime.database.extension.msaccess.agent.rowfilter.MSAccessDBOperatorFunctionBetween;
-import org.knime.database.extension.msaccess.agent.rowfilter.MSAccessDBOperatorUnaryFunction;
 import org.knime.database.extension.mssql.MSSQLServerDestination;
 import org.knime.database.extension.mssql.MSSQLServerSource;
 import org.knime.database.extension.mysql.MySQLDestination;
 import org.knime.database.extension.mysql.MySQLSource;
-import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.extension.sqlite.SQLiteSource;
-import org.knime.database.extension.sqlite.agent.rowfilter.SQLiteDBOperatorFunctionBetween;
-import org.knime.database.extension.sqlite.agent.rowfilter.SQLiteDBOperatorUnaryFunction;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.prefs.BackingStoreException;
 
@@ -205,10 +195,9 @@ public class DatabaseExtensionsPlugin extends Plugin {
         reg.register(new DBCellValueConsumerFactory<>(LocalTime.class, JDBCType.TIME, (ps, parameters, v) -> {
             ps.setTime(parameters.getColumnIndex(), Time.valueOf(v), CALENDAR);
         }));
-        reg.register(
-            new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BLOB, (ps, parameters, v) -> {
-                ps.setBinaryStream(parameters.getColumnIndex(), v);
-            }));
+        reg.register(new DBCellValueConsumerFactory<>(InputStream.class, JDBCType.BLOB, (ps, parameters, v) -> {
+            ps.setBinaryStream(parameters.getColumnIndex(), v);
+        }));
     }
 
     private static void registerMySQLProducers() {
@@ -246,82 +235,6 @@ public class DatabaseExtensionsPlugin extends Plugin {
         registerMySQLProducers();
     }
 
-    /**
-     * Registers the operators for SQLite database Row Filter component.
-     */
-    private static void registerSQLiteRowFilterOperators() {
-        // Functions
-        final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(SQLite.DB_TYPE);
-
-        final DBOperatorFunction unaryFunction = new SQLiteDBOperatorUnaryFunction();
-
-        // EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.EQUAL, OperatorValue.builder(unaryFunction).build());
-
-        // NOT EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.NOT_EQUAL, OperatorValue.builder(unaryFunction).build());
-
-        // GREATER
-        operatorRegistry.addDateTimeOperator(DBOperators.GREATER, OperatorValue.builder(unaryFunction).build());
-
-        // GREATER OR EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.GREATER_OR_EQUAL,
-            OperatorValue.builder(unaryFunction).build());
-
-        // LESS
-        operatorRegistry.addDateTimeOperator(DBOperators.LESS, OperatorValue.builder(unaryFunction).build());
-
-        // LESS OR EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.LESS_OR_EQUAL, OperatorValue.builder(unaryFunction).build());
-
-        // BETWEEN
-        operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN,
-            OperatorValue.<DBOperatorFunction> builder(new SQLiteDBOperatorFunctionBetween()).build());
-
-        /* TODO: AP-10402: Support "IN" operation in DB Row Filter node
-        // IN
-        operatorRegistry.addDateTimeOperator(DBOperators.IN,
-            OperatorValue.<DBOperatorFunction> builder(new SQLiteDBOperatorFunctionIn()).build());*/
-    }
-
-    /**
-     * Registers the operators for Microsoft Access database Row Filter component.
-     */
-    private static void registerMSAccessRowFilterOperators() {
-        // Functions
-        final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getInstance(MSAccess.DB_TYPE);
-
-        final DBOperatorFunction unaryFunction = new MSAccessDBOperatorUnaryFunction();
-
-        // EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.EQUAL, OperatorValue.builder(unaryFunction).build());
-
-        // NOT EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.NOT_EQUAL, OperatorValue.builder(unaryFunction).build());
-
-        // GREATER
-        operatorRegistry.addDateTimeOperator(DBOperators.GREATER, OperatorValue.builder(unaryFunction).build());
-
-        // GREATER OR EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.GREATER_OR_EQUAL,
-            OperatorValue.builder(unaryFunction).build());
-
-        // LESS
-        operatorRegistry.addDateTimeOperator(DBOperators.LESS, OperatorValue.builder(unaryFunction).build());
-
-        // LESS OR EQUAL
-        operatorRegistry.addDateTimeOperator(DBOperators.LESS_OR_EQUAL, OperatorValue.builder(unaryFunction).build());
-
-        // BETWEEN
-        operatorRegistry.addDateTimeOperator(DBOperators.BETWEEN,
-            OperatorValue.<DBOperatorFunction> builder(new MSAccessDBOperatorFunctionBetween()).build());
-
-        /* TODO: AP-10402: Support "IN" operation in DB Row Filter node
-        // IN
-        operatorRegistry.addDateTimeOperator(DBOperators.IN,
-            OperatorValue.<DBOperatorFunction> builder(new MSAccessDBOperatorFunctionIn()).build());*/
-    }
-
     private static void setInstance(final DatabaseExtensionsPlugin instance) {
         plugin = instance;
     }
@@ -336,8 +249,6 @@ public class DatabaseExtensionsPlugin extends Plugin {
     @Override
     public void start(final BundleContext context) throws Exception {
         registerTypeMappings();
-        registerSQLiteRowFilterOperators();
-        registerMSAccessRowFilterOperators();
     }
 
     @Override

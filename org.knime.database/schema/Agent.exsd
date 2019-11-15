@@ -99,6 +99,7 @@
             dbTypes=&quot;mydb&quot;
             factory=&quot;org.knime.database.extension.mydb.agent.MyAgentFactory&quot;
             interface=&quot;org.knime.database.extension.mydb.agent.MyAgentInterface&quot;/&gt;
+    &lt;/extension&gt;
 &lt;/pre&gt;
       </documentation>
    </annotation>

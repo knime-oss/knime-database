@@ -9,6 +9,7 @@
                     schema="schema/AggregationFunction.exsd"/>
    <extension-point id="SQLDialect" name="SQLDialect" schema="schema/SQLDialect.exsd"/>
    <extension-point id="DBTypeMappingService" name="DBTypeMappingService" schema="schema/DBTypeMappingService.exsd"/>
+   <extension-point id="RowFilter" name="RowFilter" schema="schema/RowFilter.exsd"/>
 
    <!--************************** Agents **************************-->
 

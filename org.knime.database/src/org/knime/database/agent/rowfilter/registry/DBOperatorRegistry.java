@@ -59,8 +59,10 @@ import org.knime.base.data.filter.row.dialog.registry.AbstractOperatorRegistry;
 import org.knime.base.data.filter.row.dialog.registry.OperatorKey;
 import org.knime.base.data.filter.row.dialog.registry.OperatorRegistry;
 import org.knime.core.data.DataType;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
+import org.knime.database.util.ExtensionPoints;
 
 /**
  * Implementation of the {@link OperatorRegistry} interface for the database Row Filter.
@@ -70,7 +72,26 @@ import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
 public final class DBOperatorRegistry extends AbstractOperatorRegistry<DBOperatorFunction>
     implements DateTimeOperatorRegistry<DBOperatorFunction> {
 
+    private static final String EXTENSION_POINT_ATTRIBUTE_INITIALIZER = "initializer";
+
+    private static final String EXTENSION_POINT_ID = "org.knime.database.RowFilter";
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBOperatorRegistry.class);
+
     private static final Map<DBType, DBOperatorRegistry> REGISTRIES = new HashMap<>();
+
+    static {
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE_INITIALIZER,
+            Runnable.class, (initializer, configuration) -> {
+                try {
+                    initializer.run();
+                } catch (final Throwable throwable) {
+                    LOGGER.error("Failure while running the row filter initialization performed by "
+                        + configuration.getAttribute(EXTENSION_POINT_ATTRIBUTE_INITIALIZER) + ". Extension: "
+                        + configuration.getDeclaringExtension().getNamespaceIdentifier(), throwable);
+                }
+            });
+    }
 
     private final DBType m_dbType;
 

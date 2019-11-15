@@ -272,4 +272,9 @@
    <extension point="org.knime.workflow.migration.NodeMigrationRule">
       <Rule class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeMigrationRule"/>
    </extension>
+
+   <!-- Row filters  -->
+   <extension point="org.knime.database.RowFilter">
+      <RowFilter initializer="org.knime.database.extension.oracle.agent.rowfilter.OracleRowFilterInitializer"/>
+   </extension>
 </plugin>

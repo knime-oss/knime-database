@@ -489,4 +489,10 @@
       <LoaderNode dbTypes="mysql" class="org.knime.database.extension.mysql.node.io.load.MySQLLoaderNode"/>
       <LoaderNode dbTypes="postgres" class="org.knime.database.extension.postgres.node.io.load.PostgreSQLLoaderNode"/>
    </extension>
+
+   <!-- Row filters  -->
+   <extension point="org.knime.database.RowFilter">
+      <RowFilter initializer="org.knime.database.extension.msaccess.agent.rowfilter.MSAccessRowFilterInitializer"/>
+      <RowFilter initializer="org.knime.database.extension.sqlite.agent.rowfilter.SQLiteRowFilterInitializer"/>
+   </extension>
 </plugin>

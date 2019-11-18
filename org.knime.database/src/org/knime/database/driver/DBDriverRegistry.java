@@ -65,6 +65,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -477,8 +478,19 @@ public final class DBDriverRegistry {
         for (final String origin : origins) {
             if (origin != null) {
                 final Path originPath = Paths.get(origin);
-                if (Files.isDirectory(originPath, LinkOption.NOFOLLOW_LINKS)
-                    || ArchivePaths.isJarOrZipFilePath(originPath, LinkOption.NOFOLLOW_LINKS)) {
+                if (Files.isDirectory(originPath, LinkOption.NOFOLLOW_LINKS)) {
+                    try (DirectoryStream<Path> stream = Files.newDirectoryStream(originPath)) {
+                        for (final Path path : stream) {
+                            if (ArchivePaths.isJarOrZipFilePath(path, LinkOption.NOFOLLOW_LINKS)) {
+                                paths.add(path);
+                            }
+                        }
+                    } catch (final IOException exception) {
+                        LOGGER.error(exception.getMessage(), exception);
+                    }
+                    //add the directory also to the class path to include native libraries
+                    paths.add(originPath);
+                } else if (ArchivePaths.isJarOrZipFilePath(originPath, LinkOption.NOFOLLOW_LINKS)) {
                     paths.add(originPath);
                 } else {
                     LOGGER.info("The following driver path is ignored: " + originPath);

@@ -50,6 +50,9 @@ import java.io.File;
 import java.net.URI;
 import java.util.Optional;
 
+import org.eclipse.jface.preference.PreferenceDialog;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.dialogs.PreferencesUtil;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.workbench.core.WorkflowMigrationSettings;
@@ -104,6 +107,13 @@ public class MigrationWorkflowEditorEventListener implements WorkflowEditorEvent
                             // may have changed it since the message had been displayed.
                             new WorkflowMigrationWizardDialog(getActiveShell(),
                                 getFileStore(workflowEditor.getWorkflowURI())).open();
+                        }), new MessageButton("Disable this message", () ->  {
+                            final PreferenceDialog dialog = PreferencesUtil.createPreferenceDialogOn(
+                                PlatformUI.getWorkbench().getDisplay().getActiveShell(),
+                                "org.knime.workbench.ui.preferences.database",
+                                new String[] {"org.knime.workbench.ui.preferences.database",
+                                    "org.knime.database.ui.eclipse.DBPreferencePage"}, null);
+                            dialog.open();
                         })));
                 }
             }

@@ -274,9 +274,11 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             whereFilters = null;
         }
 
-        if (hasInvalidIncludedColumn(setCols, setFilters)
-                || hasInvalidIncludedColumn(whereCols, whereFilters)) {
-            throw new InvalidSettingsException("Included column list contains invalid column(s)!");
+        if (hasInvalidIncludedColumn(setCols, setFilters)) {
+            throw new InvalidSettingsException("Set column list contains invalid column(s)!");
+        }
+        if (hasInvalidIncludedColumn(whereCols, whereFilters)) {
+            throw new InvalidSettingsException("Where column list contains invalid column(s)!");
         }
 
         final List<String> includedSetColumns =

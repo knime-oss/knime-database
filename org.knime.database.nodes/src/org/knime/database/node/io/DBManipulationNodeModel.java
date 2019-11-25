@@ -81,6 +81,7 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.core.node.streamable.StreamableOperator;
 import org.knime.core.node.util.filter.NameFilterConfiguration.FilterResult;
+import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
@@ -253,13 +254,28 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      */
     protected void validateColumnsSettings(final DataTableSpec tableSpec) throws InvalidSettingsException {
 
-        final FilterResult setFilters =
-            m_config.isSetColumnsAllowed() ? m_config.getSetColumns().applyTo(tableSpec) : null;
+        final DataColumnSpecFilterConfiguration setCols;
+        final FilterResult setFilters;
+        if (m_config.isSetColumnsAllowed()) {
+            setCols = m_config.getSetColumns();
+            setFilters = setCols.applyTo(tableSpec);
+        } else {
+            setCols = null;
+            setFilters = null;
+        }
 
-        final FilterResult whereFilters =
-            m_config.isWhereColumnsAllowed() ? m_config.getWhereColumns().applyTo(tableSpec) : null;
+        final DataColumnSpecFilterConfiguration whereCols;
+        final FilterResult whereFilters;
+        if (m_config.isWhereColumnsAllowed()) {
+            whereCols = m_config.getWhereColumns();
+            whereFilters = whereCols.applyTo(tableSpec);
+        } else {
+            whereCols = null;
+            whereFilters = null;
+        }
 
-        if (hasInvalidIncludedColumn(setFilters, whereFilters)) {
+        if (hasInvalidIncludedColumn(setCols, setFilters)
+                || hasInvalidIncludedColumn(whereCols, whereFilters)) {
             throw new InvalidSettingsException("Included column list contains invalid column(s)!");
         }
 
@@ -280,9 +296,12 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         }
     }
 
-    private static boolean hasInvalidIncludedColumn(final FilterResult setFilters, final FilterResult whereFilters) {
-        return (setFilters != null && setFilters.getRemovedFromIncludes().length != 0)
-            || (whereFilters != null && whereFilters.getRemovedFromIncludes().length != 0);
+    private static boolean hasInvalidIncludedColumn(final DataColumnSpecFilterConfiguration cols,
+        final FilterResult filters) {
+        if (cols == null || filters == null) {
+            return false;
+        }
+        return cols.isEnforceInclusion() && filters.getRemovedFromIncludes().length != 0;
     }
 
     private static boolean hasDuplicateColumns(final FilterResult setFilters, final List<String> includedSetColumns,

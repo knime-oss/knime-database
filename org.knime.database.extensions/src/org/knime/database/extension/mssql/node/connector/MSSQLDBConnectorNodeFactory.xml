@@ -60,6 +60,9 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 The name of the database you want to connect to. The corresponding driver URL template variable is
                 <tt>database</tt>.
             </option>
+            <option name="None/native authentication">
+                TBD
+            </option>
             <option name="Credentials">
                 If checked, the credentials (user and password) are used as defined on
                 the workflow. The credential name links to the specified user and password.

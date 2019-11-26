@@ -85,11 +85,11 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
      *
      * @param settings the connector settings
      * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
-     * @param remoteConnectionPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
+     * @param locationPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
      */
     protected ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
-        final DatabaseServerLocationPanel<S> remoteConnectionPanel) {
-        this(settings, configurationPanel, remoteConnectionPanel, Arrays.asList(AuthenticationType.NONE,
+        final DatabaseServerLocationPanel<S> locationPanel) {
+        this(settings, configurationPanel, locationPanel, Arrays.asList(AuthenticationType.NONE,
             AuthenticationType.USER, AuthenticationType.USER_PWD, AuthenticationType.CREDENTIALS));
     }
 
@@ -98,13 +98,12 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
      *
      * @param settings the connector settings
      * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
-     * @param remoteConnectionPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
+     * @param locationPanel the {@linkplain DatabaseServerLocationPanel database server location} panel
      * @param authenticationTypes supported {@link AuthenticationType}s
      */
     protected ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
-        final DatabaseServerLocationPanel<S> remoteConnectionPanel,
-        final Collection<AuthenticationType> authenticationTypes) {
-        this(settings, configurationPanel, remoteConnectionPanel, authenticationTypes, null);
+        final DatabaseServerLocationPanel<S> locationPanel, final Collection<AuthenticationType> authenticationTypes) {
+        this(settings, configurationPanel, locationPanel, authenticationTypes, null);
     }
 
     /**
@@ -117,9 +116,8 @@ public abstract class ServerDBConnectorNodeDialog<S extends ServerDBConnectorSet
      * @param namingMap The map containing the {@link AuthenticationType} as key and a pair consisting of the label and
      *            the tooltip String for the radio buttons for authentication types
      */
-    private ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
-        final DatabaseServerLocationPanel<S> locationPanel,
-        final Collection<AuthenticationType> authenticationTypes,
+    protected ServerDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
+        final DatabaseServerLocationPanel<S> locationPanel, final Collection<AuthenticationType> authenticationTypes,
         final Map<AuthenticationType, Pair<String, String>> namingMap) {
         super(settings, configurationPanel, locationPanel);
         m_componentAuthentication =

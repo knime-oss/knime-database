@@ -45,9 +45,19 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
-import java.util.Arrays;
+import static java.util.Arrays.asList;
+import static java.util.Collections.singletonMap;
+import static java.util.Collections.unmodifiableList;
+import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.CREDENTIALS;
+import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.KERBEROS;
+import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.NONE;
+import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.USER_PWD;
+
+import java.util.List;
+import java.util.Map;
 
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.core.util.Pair;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.database.node.connector.DBConnectorUIHelper;
@@ -66,6 +76,15 @@ public class MSSQLDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<MSSQ
 
     private static final String HISTORY_PREFIX = "ms_sql_server_connector_node_";
 
+    private static final Map<AuthenticationType, Pair<String, String>> AUTHENTICATION_TYPE_NAME_MAPPING =
+        singletonMap(NONE,
+            new Pair<>("None/native authentication",
+                "No authentication is required or native authenticaton is to be used."
+                    + " Please see the node description for details."));
+
+    private static final List<AuthenticationType> AUTHENTICATION_TYPES =
+        unmodifiableList(asList(NONE, USER_PWD, CREDENTIALS, KERBEROS));
+
     /**
      * Constructs a {@link MSSQLDBConnectorNodeDialog}.
      */
@@ -73,8 +92,7 @@ public class MSSQLDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<MSSQ
         super(new MSSQLDBConnectorSettings(),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-            new DatabaseServerLocationPanel<>(HISTORY_PREFIX), Arrays.asList(AuthenticationType.USER_PWD,
-                AuthenticationType.CREDENTIALS, AuthenticationType.KERBEROS));
+            new DatabaseServerLocationPanel<>(HISTORY_PREFIX), AUTHENTICATION_TYPES, AUTHENTICATION_TYPE_NAME_MAPPING);
     }
 
 }

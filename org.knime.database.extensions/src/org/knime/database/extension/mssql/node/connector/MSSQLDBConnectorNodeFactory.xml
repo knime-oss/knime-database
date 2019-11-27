@@ -61,7 +61,25 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 <tt>database</tt>.
             </option>
             <option name="None/native authentication">
-                TBD
+                <p>
+                If checked the node uses <a href="https://docs.microsoft.com/en-us/dotnet/framework/data/adonet/sql/authentication-in-sql-server">Windows native authentication</a> 
+                to connect to the Microsoft SQL Server. To use this mode KNIME Analytics Platform needs to run on a 
+                Windows machine and you need to be logged in a Windows domain that is accepted by the Microsoft SQL 
+                Server you are connecting to.
+                </p>
+                <p>
+                <b>If you are using the provided Official driver for Microsoft SQL Server you need to specify the 
+                following entry in the JDBC Parameters tab: <i>integratedSecurity</i> with value <i>true</i></b>
+                <br/>
+                For more details see the 
+                <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/using-kerberos-integrated-authentication-to-connect-to-sql-server">Microsoft documentation</a>.
+                </p>
+                <p>
+                All necessary files such as the sqljdbc_auth.dll or the ntlmauth.dll are part of the provided drivers. 
+                However if you want to use your own driver you need to copy all required native libraries 
+                e.g. DLLs into a single folder and then register this folder via the <i>Add directory</i> button in 
+                addition to the JDBC driver jar file in the driver settings dialog.
+                </p> 
             </option>
             <option name="Credentials">
                 If checked, the credentials (user and password) are used as defined on

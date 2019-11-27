@@ -54,8 +54,10 @@ import static org.knime.database.node.util.SwingHelper.actionListener;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -114,8 +116,29 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
         gbc.weightx = 1;
         gbc.insets = INSETS_FIELD;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        m_dbUrl.setPreferredSize(new Dimension(200, m_dbUrl.getPreferredSize().height));
-        add(m_dbUrl, gbc);
+        final JPanel urlComboRestrictingPanel = new JPanel(new GridBagLayout()) {
+            private static final long serialVersionUID = 4549311993931667367L;
+
+            @Override
+            public Dimension getMaximumSize() {
+                return new Dimension(Integer.MAX_VALUE, super.getMaximumSize().height);
+            }
+
+            @Override
+            public Dimension getMinimumSize() {
+                return new Dimension(0, super.getMinimumSize().height);
+            }
+
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(0, super.getPreferredSize().height);
+            }
+        };
+        final GridBagConstraints urlComboRestrictingConstraints = new GridBagConstraints();
+        urlComboRestrictingConstraints.fill = GridBagConstraints.HORIZONTAL;
+        urlComboRestrictingConstraints.weightx = 1;
+        urlComboRestrictingPanel.add(m_dbUrl.getComboBox(), urlComboRestrictingConstraints);
+        add(urlComboRestrictingPanel, gbc);
     }
 
     //********************** Action Listeners **********************

@@ -475,6 +475,12 @@ public class SQL92DBSQLDialect
     // DDL
 
     @Override
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        // Not part of the standard.
+        throw new UnsupportedOperationException("CREATE TABLE AS SELECT is not part of the SQL-92 syntax.");
+    }
+
+    @Override
     public SQLCommand getCreateTableStatement(final CreateTableParameters parameters) {
         final StringBuilder builder = new StringBuilder();
         appendTableDefinitionStart(builder, parameters);
@@ -489,12 +495,6 @@ public class SQL92DBSQLDialect
             builder.append(" ").append(parameters.getAdditionalSQLStatement());
         }
         return new SQLCommand(builder.toString());
-    }
-
-    @Override
-    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        // Not part of the standard.
-        throw new UnsupportedOperationException("CREATE TABLE AS SELECT is not part of the SQL-92 syntax.");
     }
 
     /**
@@ -517,6 +517,25 @@ public class SQL92DBSQLDialect
             statement.append(" CASCADE");
         }
         return new SQLCommand(statement.toString());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Database Language SQL (ISO/IEC 9075:1992)
+     * </p>
+     * <ul>
+     * <li>11.3 &lt;table definition&gt;</li>
+     * </ul>
+     */
+    @Override
+    public SQLCommand[] getReplaceTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        final SQLCommand[] createTableAsSelectStatements = getCreateTableAsSelectStatement(schemaObject, sql);
+        final int createTableAsSelectStatementCount = createTableAsSelectStatements.length;
+        final SQLCommand[] result = new SQLCommand[createTableAsSelectStatementCount + 1];
+        result[0] = getDropTableStatement(schemaObject, true);
+        System.arraycopy(createTableAsSelectStatements, 0, result, 1, createTableAsSelectStatementCount);
+        return result;
     }
 
     /**

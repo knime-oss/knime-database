@@ -119,4 +119,17 @@ public interface DBStructureManipulator {
     void executeStatements(ExecutionMonitor executionMonitor, SQLCommand... statements)
         throws CanceledExecutionException, SQLException;
 
+    /**
+     * Replaces an existing table with one that contains the result of a query.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor} for propagating progress information and detecting
+     *            cancellation.
+     * @param table the table to be replaced.
+     * @param sql the query whose result defines the replacement table's structure and is to be included as its content.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if a database error occurs.
+     */
+    void replaceTableAsSelect(ExecutionMonitor executionMonitor, DBTable table, SQLQuery sql)
+        throws CanceledExecutionException, SQLException;
+
 }

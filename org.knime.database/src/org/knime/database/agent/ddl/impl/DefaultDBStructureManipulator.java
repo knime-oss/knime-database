@@ -154,15 +154,8 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void createTableAsSelect(final ExecutionMonitor executionMonitor, final DBTable table, final SQLQuery sql)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        final DBSession session = m_sessionReference.get();
-        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
-                Statement statement = connection.createStatement()) {
-            final SQLCommand[] commands =
-                session.getDialect().dataDefinition().getCreateTableAsSelectStatement(table, sql);
-            for (SQLCommand command : commands) {
-                statement.execute(command.getSQL());
-            }
-        }
+        executeStatements(executionMonitor,
+            m_sessionReference.get().getDialect().dataDefinition().getCreateTableAsSelectStatement(table, sql));
     }
 
     @Override
@@ -171,9 +164,9 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         executionMonitor.checkCanceled();
         try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement()) {
-            for (SQLCommand stmt : statements) {
+            for (final SQLCommand command : statements) {
                 executionMonitor.checkCanceled();
-                statement.execute(stmt.getSQL());
+                statement.execute(command.getSQL());
             }
         }
     }
@@ -191,5 +184,13 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
                 statement.execute(command.getSQL());
             }
         }
+    }
+
+    @Override
+    public void replaceTableAsSelect(final ExecutionMonitor executionMonitor, final DBTable table, final SQLQuery sql)
+        throws CanceledExecutionException, SQLException {
+        executionMonitor.checkCanceled();
+        executeStatements(executionMonitor,
+            m_sessionReference.get().getDialect().dataDefinition().getReplaceTableAsSelectStatement(table, sql));
     }
 }

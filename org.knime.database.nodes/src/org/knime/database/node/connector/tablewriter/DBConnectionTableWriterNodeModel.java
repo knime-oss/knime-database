@@ -55,7 +55,6 @@ import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.ddl.DBStructureManipulator;
-import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -127,12 +126,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
                     exec.setMessage("Table exists");
                     throw new Exception("Table exists");
                 case OVERWRITE:
-                    final DBStructureManipulator manipulator = session.getAgent(DBStructureManipulator.class);
-                    final DefaultDBTable tmpTable =
-                        new DefaultDBTable(session.getDialect().getTempTableName(), m_tableSelectModel.getSchema());
-                    manipulator.createTableAsSelect(exec, tmpTable, data.getQuery());
-                    manipulator.dropTable(exec, new DropTableParameters(table, true));
-                    manipulator.renameTable(exec, tmpTable, table);
+                    session.getAgent(DBStructureManipulator.class).replaceTableAsSelect(exec, table, data.getQuery());
                     break;
                 default: //APPEND
                     session.getAgent(DBWriter.class).insertAsSelect(exec, table, data);

@@ -66,22 +66,22 @@ public interface DBSQLDialect {
      */
     interface DataDefinitionLanguage {
         /**
+         * Creates a CREATE TABLE AS SELECT statement.
+         *
+         * @param schemaObject the {@link DBSchemaObject} with the name of the table to create.
+         * @param sql the {@link SQLQuery} that should be used to create the table
+         * @return the array of {@link SQLCommand} statements that create a table with the given name from the given SQL
+         *         query
+         */
+        SQLCommand[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
+
+        /**
          * Creates a CREATE TABLE statement.
          *
          * @param parameters the parameters controlling the {@code CREATE TABLE} statement creation.
          * @return the {@link SQLQuery} that creates a new table
          */
         SQLCommand getCreateTableStatement(CreateTableParameters parameters);
-
-        /**
-         * Creates a CREATE TABLE AS SELECT statement.
-         *
-         * @param schemaObject the {@link DBSchemaObject} with the name of the table to create.
-         * @param sql the {@link SQLQuery} that should be used to create the table
-         * @return the array of {@link SQLQuery} statements that creates a table with the given name from the given SQL
-         *         query
-         */
-        SQLCommand[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
 
         /**
          * Creates a DROP TABLE statement.
@@ -91,6 +91,21 @@ public interface DBSQLDialect {
          * @return the {@link SQLQuery} statement to drop the given table
          */
         SQLCommand getDropTableStatement(DBSchemaObject schemaObject, boolean cascade);
+
+        /**
+         * Creates one or more statements that achieve the result of a [CREATE OR ]REPLACE TABLE AS SELECT statement,
+         * with the precondition of the table already existing.
+         * <p>
+         * The precondition ensures that if a DROP statement is part of the produced statement sequence, it will not
+         * fail.
+         * </p>
+         *
+         * @param schemaObject the schema object for which to create the statement.
+         * @param sql the SQL query whose result to create the replacement table with.
+         * @return the SQL statement or statements replacing the exiting table with one that contains the result of the
+         *         query argument.
+         */
+        SQLCommand[] getReplaceTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
     }
 
     /**
@@ -212,7 +227,6 @@ public interface DBSQLDialect {
          * @return the {@link SQLQuery} containing the select statement.
          */
         SQLQuery createSelectStatement(String schema, String name);
-
 
         /**
          * Creates a limit query.
@@ -365,8 +379,8 @@ public interface DBSQLDialect {
     String delimit(String identifier);
 
     /**
-     * Returns the unqualified column name e.g. the column name without any quotes or qualifiers
-     * such as table name or database name.
+     * Returns the unqualified column name e.g. the column name without any quotes or qualifiers such as table name or
+     * database name.
      *
      * @param columnName the column name where all qualifications such as table name or quotes should be removed
      * @return the unqualified column name

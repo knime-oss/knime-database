@@ -69,7 +69,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 </p>
                 <p>
                 <b>If you are using the provided Official driver for Microsoft SQL Server you need to specify the 
-                following entry in the JDBC Parameters tab: <i>integratedSecurity</i> with value <i>true</i></b>
+                following entry in the JDBC Parameters tab:</b> <i>integratedSecurity</i><b> with value</b><i>true</i>.
                 <br/>
                 For more details see the 
                 <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/using-kerberos-integrated-authentication-to-connect-to-sql-server">Microsoft documentation</a>.

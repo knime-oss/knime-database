@@ -95,6 +95,8 @@ public class UrlDBConnectionController extends DBConnectionController {
                 return m_driver.connect(url, info);
             } catch (final Throwable throwable) {
                 error = true;
+                LOGGER.info("Could not create connection to database using URL: " + url + " and parameters: "
+                    + info.keySet() + ". Exception: " + throwable.getMessage());
                 throw throwable;
             } finally {
                 if (error) {

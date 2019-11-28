@@ -69,6 +69,8 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
+import org.knime.core.node.port.inactive.InactiveBranchPortObject;
+import org.knime.core.node.port.inactive.InactiveBranchPortObjectSpec;
 import org.knime.core.node.streamable.BufferedDataTableRowOutput;
 import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.streamable.InputPortRole;
@@ -203,12 +205,20 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
-        m_dataPortOutputSpec =
-            DBDataPortObjectSpec.create(exec, session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
-                DataTypeMappingConfigurationData.from(externalToKnime), () -> createDbDataObject(exec, session,
-                    externalToKnime, m_config.getTableSelector().getSchema(), m_config.getTableSelector().getTable()));
+        final PortObjectSpec dbDataOutputSpec;
+        if (m_config.getDisableDbDataPort().getBooleanValue()) {
+            dbDataOutputSpec = InactiveBranchPortObjectSpec.INSTANCE;
+        } else {
+            m_dataPortOutputSpec =
+                    DBDataPortObjectSpec.create(exec, session.getID(),
+                        DataTypeMappingConfigurationData.from(knimeToExternal),
+                        DataTypeMappingConfigurationData.from(externalToKnime), () -> createDbDataObject(exec, session,
+                            externalToKnime, m_config.getTableSelector().getSchema(),
+                            m_config.getTableSelector().getTable()));
+            dbDataOutputSpec = m_dataPortOutputSpec;
+        }
 
-        return new PortObjectSpec[]{dataOutputSpec, m_dataPortOutputSpec};
+        return new PortObjectSpec[]{dataOutputSpec, dbDataOutputSpec};
     }
 
     private boolean isShowStatus() {
@@ -417,13 +427,17 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         addExistingWarningsToNode(result);
 
-        final DBDataObject data = m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData()
-            : createDbDataObject(exec, session,
-                sessionPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
-                    DataTypeMappingDirection.EXTERNAL_TO_KNIME),
-                m_config.getTableSelector().getSchema(), m_config.getTableSelector().getTable());
+        if (m_config.getDisableDbDataPort().getBooleanValue()) {
+            dbDataOutput.setPortObject(InactiveBranchPortObject.INSTANCE);
+        } else {
+            final DBDataObject data = m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData()
+                : createDbDataObject(exec, session,
+                    sessionPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
+                        DataTypeMappingDirection.EXTERNAL_TO_KNIME),
+                    m_config.getTableSelector().getSchema(), m_config.getTableSelector().getTable());
 
-        dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));
+            dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));
+        }
 
         if (dataOutput != null) {
             // close output port

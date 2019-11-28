@@ -55,11 +55,18 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 Enable this option to append two additional (status and error) columns to the output table 
                 (see description).
             </option>
+            
+            <option name="Disable DB Data output port">
+                Select this option to disable the DB Data output port and the execution of the metadata query at the 
+                end of the node execution which might cause problems with databases that do not support subqueries.
+            </option>
+            
             <option name="Remove existing table">
                 Enable this option to remove any table with the given name from the database. This is usually
                 done by executing the SQL command <i>drop</i>.
                 If this option is not selected the data rows will be appended to an existing table.
             </option>
+            
             <option name="Select the columns to write (SET in SQL)">
                 Select the columns to write into the database. 
                 The column names in the KNIME input table need to match the column names in corresponding database table.

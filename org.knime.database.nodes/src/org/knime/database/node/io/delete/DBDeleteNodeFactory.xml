@@ -42,6 +42,12 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             <option name="Append delete status columns">
                 Enable this to append two additional (status and error) columns to the output table (see description).
             </option>
+            
+            <option name="Disable DB Data output port">
+                Select this option to disable the DB Data output port and the execution of the metadata query at the 
+                end of the node execution which might cause problems with databases that do not support subqueries. 
+            </option>
+            
             <option name="Select identification columns (WHERE in SQL)">
                 Select all columns used to identify the records in the database that should be deleted.
                 Only records in the database that match all values from a row of the input table are deleted.

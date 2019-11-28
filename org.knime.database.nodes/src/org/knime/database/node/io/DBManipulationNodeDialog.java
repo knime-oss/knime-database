@@ -45,6 +45,7 @@
 
 package org.knime.database.node.io;
 
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -99,9 +100,11 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private final DialogComponentBoolean m_showStatuses;
 
+    private final DialogComponentBoolean m_disableDbDataPort;
+
     private final DialogComponentDataTypeMapping<SQLType> m_knimeToExternalComponent;
 
-    private final JPanel m_settingsPanel = new JPanel(new GridLayout(1, 2));
+    private final JPanel m_settingsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
     /**
      * Creates new dialog.
@@ -124,10 +127,13 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
         m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(),
             "Append " + typeName.toLowerCase() + " status columns");
+        m_disableDbDataPort =
+                new DialogComponentBoolean(m_config.getDisableDbDataPort(), "Disable DB Data output port");
 
         m_settingsPanel.add(m_batchSize.getComponentPanel());
         m_settingsPanel.add(m_failOnError.getComponentPanel());
         m_settingsPanel.add(m_showStatuses.getComponentPanel());
+        m_settingsPanel.add(m_disableDbDataPort.getComponentPanel());
 
         final JPanel panel = new JPanel(new GridBagLayout());
         final GridBagConstraints gbc = new GridBagConstraints();
@@ -178,7 +184,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
     }
 
     /**
-     * Settings panle that contains the additional setting such as batch size etc.
+     * Settings panel that contains the additional setting such as batch size etc. The panel uses the that uses
+     * {@link FlowLayout} to place the components next to each other.
      *
      * @return the {@link JPanel} that contains the batch size etc.
      */
@@ -217,6 +224,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         }
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
+        m_disableDbDataPort.loadSettingsFrom(settings, specs);
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
@@ -249,6 +257,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         m_batchSize.saveSettingsTo(settings);
         m_failOnError.saveSettingsTo(settings);
         m_showStatuses.saveSettingsTo(settings);
+        m_disableDbDataPort.saveSettingsTo(settings);
         m_knimeToExternalComponent.saveSettingsTo(settings);
     }
 

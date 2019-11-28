@@ -44,8 +44,6 @@
  */
 package org.knime.database.node.io.write;
 
-import java.awt.GridBagConstraints;
-
 import javax.swing.JPanel;
 
 import org.knime.core.node.InvalidSettingsException;
@@ -76,7 +74,7 @@ public class DBWriteNodeDialog extends DBManipulationNodeDialog {
     public DBWriteNodeDialog(final DBManipulationConfig config, final String typeName) {
         super(config, typeName);
         final JPanel settingsPanel = getSettingsPanel();
-        settingsPanel.add(m_dropExisting.getComponentPanel(), new GridBagConstraints());
+        settingsPanel.add(m_dropExisting.getComponentPanel());
     }
 
     @Override

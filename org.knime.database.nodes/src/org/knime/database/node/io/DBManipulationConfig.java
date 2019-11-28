@@ -80,6 +80,8 @@ public class DBManipulationConfig implements DBNodeConfig {
     private final SettingsModelIntegerBounded m_batchSizeModel =
         new SettingsModelIntegerBounded("batchSize", 1000, 1, Integer.MAX_VALUE);
 
+    private final SettingsModelBoolean m_disableDbDataPortModel = new SettingsModelBoolean("disableDbDataPort", false);
+
     private final SettingsModelBoolean m_failOnErrorModel = new SettingsModelBoolean("failOnError", true);
 
     private final SettingsModelBoolean m_showStatusModel = new SettingsModelBoolean("showStatus", true);
@@ -120,6 +122,14 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     private static void setEnforceInclusion(final DataColumnSpecFilterConfiguration columnSpecConfig) {
         columnSpecConfig.loadDefaults(new String[]{}, new String[]{}, EnforceOption.EnforceInclusion);
+    }
+
+    /**
+     * Gets the settings model to disable the DB data port.
+     * @return the {@link SettingsModelDBMetadata} to disable the DB data port
+     */
+    public SettingsModelBoolean getDisableDbDataPort() {
+        return m_disableDbDataPortModel;
     }
 
     /**
@@ -208,6 +218,7 @@ public class DBManipulationConfig implements DBNodeConfig {
         m_tableSelectorModel.saveSettingsTo(settings);
         m_failOnErrorModel.saveSettingsTo(settings);
         m_batchSizeModel.saveSettingsTo(settings);
+        m_disableDbDataPortModel.saveSettingsTo(settings);
         m_showStatusModel.saveSettingsTo(settings);
         m_knimeToExternal.saveSettingsTo(settings);
 
@@ -235,6 +246,10 @@ public class DBManipulationConfig implements DBNodeConfig {
         if (batchSize <= 0) {
             throw new InvalidSettingsException("Batch size must be greater than 0, is " + batchSize);
         }
+        if (settings.containsKey(m_disableDbDataPortModel.getConfigName())) {
+            //introduce with KNIME 4.1
+            m_disableDbDataPortModel.validateSettings(settings);
+        }
     }
 
     @Override
@@ -251,6 +266,10 @@ public class DBManipulationConfig implements DBNodeConfig {
 
         if (m_whereColumnsAllowed) {
             m_whereColumns.loadConfigurationInModel(settings);
+        }
+        if (settings.containsKey(m_disableDbDataPortModel.getConfigName())) {
+            //introduce with KNIME 4.1
+            m_disableDbDataPortModel.loadSettingsFrom(settings);
         }
     }
 }

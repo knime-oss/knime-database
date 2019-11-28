@@ -44,11 +44,18 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             <option name="Append update status columns">
                 Enable this to append two additional (status and error) columns to the output table   .
             </option>
+            
+            <option name="Disable DB Data output port">
+                Select this option to disable the DB Data output port and the execution of the metadata query at the 
+                end of the node execution which might cause problems with databases that do not support subqueries.
+            </option>
+            
             <option name="Select the columns to update (SET in SQL)">
                 Select the columns which should be updated in the database. 
                 The column names in the KNIME input table need to match the column names in corresponding database table.
                 In SQL this is equivalent to the <i>SET</i> columns.
             </option>
+            
             <option name="Select identification columns (WHERE in SQL)">
                 Select all columns used to identify the records in the database that should be updated.
                 Only records in the database that match the values from the input table are updated.

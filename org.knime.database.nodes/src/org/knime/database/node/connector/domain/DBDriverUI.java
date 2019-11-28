@@ -65,17 +65,28 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     private final String m_toolTip;
 
+
     /**
      * Constructs the {@link DBDriverUI} object.
      *
      * @param driver the {@linkplain DBDriverWrapper driver wrapper}
      */
     public DBDriverUI(final DBDriverWrapper driver) {
-        m_driver = requireNonNull(driver, "driver");
-        m_toolTip = buildToolTip(driver);
+        this(driver, buildToolTip(driver));
     }
 
-    private String buildToolTip(final DBDriverWrapper driver) {
+    /**
+     * Constructs the {@link DBDriverUI} object.
+     *
+     * @param driver the {@linkplain DBDriverWrapper driver wrapper}
+     * @param toolTip tool tip to display on mouse over
+     */
+    public DBDriverUI(final DBDriverWrapper driver, final String toolTip) {
+        m_driver = requireNonNull(driver, "driver");
+        m_toolTip = toolTip;
+    }
+
+    private static String buildToolTip(final DBDriverWrapper driver) {
         final DBDriverDefinition definition = driver.getDriverDefinition();
         final StringBuilder sb = new StringBuilder("<html>") // Forced line break.
             .append("<b>ID:</b>&nbsp;").append(escapeHtml3(definition.getId())) // Forced line break.

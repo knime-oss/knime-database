@@ -16,8 +16,8 @@
       </DBType>
       <DBType id="mssqlserver" name="Microsoft SQL Server" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
           <UrlTemplateExamples>
-             <UrlTemplateExample title="jTDS" template="jdbc:jtds:sqlserver://&lt;host&gt;:&lt;port&gt;/[database]"/>
              <UrlTemplateExample title="Official" template="jdbc:sqlserver://&lt;host&gt;:&lt;port&gt;;databaseName=[database]"/>
+             <UrlTemplateExample title="jTDS" template="jdbc:jtds:sqlserver://&lt;host&gt;:&lt;port&gt;/[database]"/>
           </UrlTemplateExamples>
       </DBType>
       <DBType id="mysql" name="MySQL" urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">

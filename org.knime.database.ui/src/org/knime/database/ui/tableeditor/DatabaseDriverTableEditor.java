@@ -356,8 +356,8 @@ public class DatabaseDriverTableEditor extends TableEditor {
     protected void add() {
         final DBDriverRegistry driverRegistry = DBDriverRegistry.getInstance();
         final DriverEditorDialog driverEditorDialog = new DriverEditorDialog(Display.getDefault().getActiveShell(),
-            new UserDriverLocator("", "", emptySet(), "", DBType.DEFAULT, "",
-                "jdbc:<protocol>://<host>:<port>/<database>", "", Origin.USER),
+            new UserDriverLocator("", "", emptySet(), "", DBType.DEFAULT, "", DriverEditorDialog.GENERIC_URL_TEMPLATE,
+                "", Origin.USER),
             driverRegistry.getExtensionDriverIds(), driverRegistry.getExtensionDriverNames(), m_driverIds,
             getDriverNamesExcept(null));
         if (driverEditorDialog.open() == Window.OK) {

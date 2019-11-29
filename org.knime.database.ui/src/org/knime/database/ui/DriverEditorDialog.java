@@ -46,6 +46,7 @@
 package org.knime.database.ui;
 
 import static java.util.Arrays.asList;
+import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
@@ -113,6 +114,29 @@ import org.knime.database.ui.generalhelper.DriverClassFinder;
  */
 public class DriverEditorDialog extends TrayDialog {
 
+    private class DatabaseTypeModifyListener implements ModifyListener {
+        private DBType m_lastDbType;
+
+        @Override
+        public void modifyText(final ModifyEvent e) {
+            final String dbTypeText = m_dbTypeCombo.getText();
+            if (isEmpty(dbTypeText)) {
+                // removeAll has been called during value (re-)initialization.
+                m_lastDbType = null;
+                return;
+            }
+            final DBType dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(dbTypeText);
+            updateDriverUrlTemplateHelp(dbType);
+            updateDriverUrlTemplate(m_lastDbType, dbType);
+            m_lastDbType = dbType;
+        }
+    }
+
+    /**
+     * Placeholder URL template for database types without any example templates.
+     */
+    public static final String GENERIC_URL_TEMPLATE = "jdbc:<protocol>://<host>:<port>/<database>";
+
     private static final Image DECORATOR_IMAGE_ERROR =
         FieldDecorationRegistry.getDefault().getFieldDecoration(FieldDecorationRegistry.DEC_ERROR).getImage();
 
@@ -127,6 +151,19 @@ public class DriverEditorDialog extends TrayDialog {
     private static final Pattern DRIVER_ID_PATTERN = Pattern.compile("^\\w+$");
 
     private static final String[] EMPTY_STRING_ARRAY = new String[0];
+
+    private static final List<UrlTemplateExample> GENERIC_URL_TEMPLATE_EXAMPLES =
+        singletonList(new UrlTemplateExample() {
+            @Override
+            public String getTitle() {
+                return "";
+            }
+
+            @Override
+            public String getTemplate() {
+                return GENERIC_URL_TEMPLATE;
+            }
+        });
 
     private static final int HELP_FIELD_HEIGHT_IN_LINES = 5;
 
@@ -217,6 +254,11 @@ public class DriverEditorDialog extends TrayDialog {
         }
     }
 
+    private static List<UrlTemplateExample> getNonEmptyUrlTemplateExamples(final DBType dbType) {
+        return requireNonNull(dbType, "dbType").getUrlTemplateValidator().map(UrlTemplateValidator::getExamples)
+            .filter(examples -> !examples.isEmpty()).orElse(GENERIC_URL_TEMPLATE_EXAMPLES);
+    }
+
     private static int heightOfLines(final Control control, final int lines) {
         final GC gc = new GC(control);
         try {
@@ -273,7 +315,7 @@ public class DriverEditorDialog extends TrayDialog {
 
     private Button m_findClassButton;
 
-    private ModifyListener m_generalModifyListener = event -> {
+    private final ModifyListener m_generalModifyListener = event -> {
         m_contentChanged = true;
         final Button okButton = getButton(IDialogConstants.OK_ID);
         if (okButton != null) {
@@ -546,7 +588,7 @@ public class DriverEditorDialog extends TrayDialog {
         dBTypeComboGridData.horizontalSpan = 2;
         m_dbTypeCombo.setLayoutData(dBTypeComboGridData);
         m_dbTypeCombo.addModifyListener(m_generalModifyListener);
-        m_dbTypeCombo.addModifyListener(event -> updateDriverUrlTemplateHelp());
+        m_dbTypeCombo.addModifyListener(new DatabaseTypeModifyListener());
 
         // Name
         // Label
@@ -683,8 +725,6 @@ public class DriverEditorDialog extends TrayDialog {
             m_classCombo.select(m_classCombo.indexOf(driverClassName));
         }
         driverClassChanged(null);
-
-        updateDriverUrlTemplateHelp();
     }
 
     private void loadDriverClasses() {
@@ -710,11 +750,31 @@ public class DriverEditorDialog extends TrayDialog {
         }
     }
 
-    private void updateDriverUrlTemplateHelp() {
+    private void updateDriverUrlTemplate(final DBType oldDbType, final DBType newDbType) {
+        if (oldDbType == null) {
+            // The initial type and the corresponding template are being set.
+            return;
+        }
+        final String currentUrlTemplateText = m_driverUrlTemplateText.getText();
+        boolean oldDefaultTemplate = isBlank(currentUrlTemplateText);
+        if (!oldDefaultTemplate) {
+            // The current template is not blank, thus it is not null.
+            for (final UrlTemplateExample example : getNonEmptyUrlTemplateExamples(oldDbType)) {
+                if (currentUrlTemplateText.equals(example.getTemplate())) {
+                    oldDefaultTemplate = true;
+                    break;
+                }
+            }
+        }
+        if (oldDefaultTemplate) {
+            m_driverUrlTemplateText.setText(getNonEmptyUrlTemplateExamples(newDbType).get(0).getTemplate());
+        }
+    }
+
+    private void updateDriverUrlTemplateHelp(final DBType dbType) {
         final StringBuilder buffer = new StringBuilder();
         final Collection<StyleRange> styleRanges = new LinkedList<>();
-        final Optional<UrlTemplateValidator> urlTemplateValidator = DBTypeRegistry.getInstance()
-                .getRegisteredOrUnregisteredDBType(m_dbTypeCombo.getText()).getUrlTemplateValidator();
+        final Optional<UrlTemplateValidator> urlTemplateValidator = dbType.getUrlTemplateValidator();
         if (urlTemplateValidator.isPresent()) {
             appendUrlTemplateExamples(buffer, urlTemplateValidator.get(), styleRanges);
         }

@@ -28,8 +28,9 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
             <option name="Driver Name">
                 Choose the registered database driver here.
-                Additional drivers can be registered via KNIME's preference 
-                page "KNIME -> Databases".
+                Additional drivers can be registered via KNIME's preference page "KNIME -> Databases". 
+                For more details on how to register a new driver see the
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc">database documentation</a>. 
             </option>
             <option name="Database URL">
                 Enter the database name here, for example

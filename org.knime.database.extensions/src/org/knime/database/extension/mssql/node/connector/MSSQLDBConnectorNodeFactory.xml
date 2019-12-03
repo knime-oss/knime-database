@@ -41,22 +41,41 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             <option name="None/native authentication">
                 <p>
                 If checked the node uses <a href="https://docs.microsoft.com/en-us/dotnet/framework/data/adonet/sql/authentication-in-sql-server">Windows native authentication</a> 
-                to connect to the Microsoft SQL Server. To use this mode KNIME Analytics Platform needs to run on a 
-                Windows machine and you need to be logged in a Windows domain that is accepted by the Microsoft SQL 
-                Server you are connecting to.
+                to connect to the Microsoft SQL Server.
                 </p>
                 <p>
-                <b>If you are using the provided Official driver for Microsoft SQL Server you need to specify the 
-                following entry in the JDBC Parameters tab:</b> <i>integratedSecurity</i><b> with value</b><i>true</i>.
+                To use this mode with the provided <b>Official driver for Microsoft SQL Server</b> 
+                KNIME Analytics Platform needs to run on a Windows machine and you need to be logged in a Windows 
+                domain that is accepted by the Microsoft SQL Server you are connecting to.
+                <b>In addition you need to specify the following entry in the JDBC Parameters tab:</b> 
+                <i>integratedSecurity</i><b> with value</b><i>true</i>.
                 <br/>
                 For more details see the 
                 <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/using-kerberos-integrated-authentication-to-connect-to-sql-server">Microsoft documentation</a>.
+                </p>
+                <p>
+                If you are using the provided <b>jTDS for Microsoft SQL Server</b> driver and KNIME Analytics Platform
+                runs on a Windows machine that is logged into a Windows domain that is accepted by the 
+                Microsoft SQL Server you are connecting to you do not need to specify any JDBC parameters.
+                <br/>
+                If KNIME Analytics Platform runs on a non-Windows machine you need to provide the user name and 
+                password of the Windows domain user you want to use for authentication. To do so please select either
+                the "Credentials" option or the "Username &amp; password" option.
+                <b>In addition you need to specify the following entry in the JDBC Parameters tab:</b> 
+                <i>domain</i><b> with the</b> <i>Windows domain name</i> <b>as value</b>.
+                <br/>
+                For more details see the description of the domain property in the 
+                <a href="http://jtds.sourceforge.net/faq.html">jTDS FAQ</a> or see the 
+                <a href="https://github.com/milesibastos/jTDS/blob/master/README.SSO">README.sso</a>.
                 </p>
                 <p>
                 All necessary files such as the sqljdbc_auth.dll or the ntlmauth.dll are part of the provided drivers. 
                 However if you want to use your own driver you need to copy all required native libraries 
                 e.g. DLLs into a single folder and then register this folder via the <i>Add directory</i> button in 
                 addition to the JDBC driver jar file in the driver settings dialog.
+                <br/>
+                For more details see the
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc">database documentation</a>.
                 </p> 
             </option>
             <option name="Credentials">

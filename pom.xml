@@ -3,31 +3,110 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
     xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <modelVersion>4.0.0</modelVersion>
-    <parent>
-        <groupId>org.knime</groupId>
-        <artifactId>knime-parent</artifactId>
-        <version>4.0.0-SNAPSHOT</version>
-        <relativePath>./parent-pom.xml</relativePath>
-    </parent>
+
+	<parent>
+		<groupId>org.knime.maven</groupId>
+		<artifactId>ap.parent</artifactId>
+		<version>1.0.0</version>
+	</parent>
+
+
+    <groupId>org.knime</groupId>
     <artifactId>knime-database</artifactId>
-    <version>4.2.0-SNAPSHOT</version>
+	<version>${revision}${changelist}</version>
     <packaging>pom</packaging>
 
     <modules>
+        <module>org.knime.bigdata.vertica</module>
         <module>org.knime.database</module>
+        <module>org.knime.database.connectors</module>
         <module>org.knime.database.testing</module>
         <module>org.knime.database.extensions</module>
         <module>org.knime.database.extensions.oracle</module>
         <module>org.knime.database.extensions.db2</module>
+        <module>org.knime.database.extensions.oracle</module>
+        <module>org.knime.database.extensions.vertica</module>
         <module>org.knime.database.nodes</module>
         <module>org.knime.database.nodes.testing</module>
         <module>org.knime.database.ui</module>
         <module>org.knime.database.ui.testing</module>
+        <module>org.knime.features.database</module>
+        <module>org.knime.features.dbdrivers</module>
+        <module>org.knime.features.mongodb</module>
+        <module>org.knime.mongodb</module>
+        <module>org.knime.update.database</module>
         <module>org.knime.workflow.migration</module>
     </modules>
 
+    <repositories>
+		<repository>
+			<id>p2-knime-base</id>
+			<layout>p2</layout>
+			<url>${knime.base.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-kerberos</id>
+			<layout>p2</layout>
+			<url>${knime.p2.repo}/knime-kerberos/${git.branch}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-workbench</id>
+			<layout>p2</layout>
+			<url>${knime.workbench.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-js-core</id>
+			<layout>p2</layout>
+			<url>${knime.js.core.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-expressions</id>
+			<layout>p2</layout>
+			<url>${knime.expressions.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-filehandling</id>
+			<layout>p2</layout>
+			<url>${knime.filehandling.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-svg</id>
+			<layout>p2</layout>
+			<url>${knime.svg.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-json</id>
+			<layout>p2</layout>
+			<url>${knime.json.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-javasnippet</id>
+			<layout>p2</layout>
+			<url>${knime.javasnippet.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-core</id>
+			<layout>p2</layout>
+			<url>${knime.core.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-shared</id>
+			<layout>p2</layout>
+			<url>${knime.shared.p2}</url>
+		</repository>
+		<repository>
+			<id>p2-knime-tp</id>
+			<layout>p2</layout>
+			<url>${knime.tp.p2}</url>
+		</repository>
+	</repositories>
 
     <properties>
+        <revision>4.2.0</revision>
+        <changelist>-SNAPSHOT</changelist>
+        <feature-branch-extension.branchListProperty>git.branch</feature-branch-extension.branchListProperty>
+        <feature-branch-extension.appendArtifactoryProperties>false</feature-branch-extension.appendArtifactoryProperties>
+
         <parent.project.basedir>${project.basedir}</parent.project.basedir>
 
         <checkstyle.config.location>${parent.project.basedir}/preferences/checkstyle/Checkstyle.xml</checkstyle.config.location>
@@ -51,37 +130,37 @@
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database</artifactId>
-                <version>4.2.0-SNAPSHOT</version>
+                <version>${revision}${changelist}</version>
             </dependency>
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database.extensions</artifactId>
-                <version>4.2.0-SNAPSHOT</version>
+                <version>${revision}${changelist}</version>
             </dependency>
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database.extensions.db2</artifactId>
-                <version>4.2.0-SNAPSHOT</version>
+                <version>${revision}${changelist}</version>
             </dependency>
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database.extensions.oracle</artifactId>
-                <version>4.2.0-SNAPSHOT</version>
+                <version>${revision}${changelist}</version>
             </dependency>
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database.nodes</artifactId>
-                <version>4.2.0-SNAPSHOT</version>
+                <version>${revision}${changelist}</version>
             </dependency>
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.database.ui</artifactId>
-                <version>4.2.0-SNAPSHOT</version>
+                <version>${revision}${changelist}</version>
             </dependency>
             <dependency>
                 <groupId>org.knime</groupId>
                 <artifactId>org.knime.workflow.migration</artifactId>
-                <version>4.2.0-SNAPSHOT</version>
+                <version>${revision}${changelist}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

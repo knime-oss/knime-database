@@ -2,3 +2,9 @@
 */target/
 */build/
 .checkstyle
+
+.flattened-pom.xml
+*/**.flattened-pom.xml
+
+org.knime.bigdata.vertica/knime-vertica.jar
+org.knime.database.connectors/knime-db-connectors.jar

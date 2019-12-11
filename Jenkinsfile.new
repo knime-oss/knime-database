@@ -1,0 +1,87 @@
+#!groovy
+def BN = BRANCH_NAME == "master" || BRANCH_NAME.startsWith("releases/") ? BRANCH_NAME : "master"
+
+library "knime-pipeline@$BN"
+
+properties([
+  parameters([
+    booleanParam(
+      name: 'TEST_IN_MEMORY_DATABASES_ONLY',
+      defaultValue: 'false',
+      description: 'Whether or not to test all in-memory databases, e.g. H2.'
+    ),
+    booleanParam(
+      name: 'TEST_H2',
+      defaultValue: 'true',
+      description: 'Whether or not to test H2.'
+    ),
+    booleanParam(
+      name: 'TEST_SQLITE',
+      defaultValue: 'true',
+      description: 'Whether or not to test SQLite.'
+    ),
+    booleanParam(
+      name: 'TEST_MSACCESS',
+      defaultValue: 'true',
+      description: 'Whether or not to test MS Access.'
+    ),
+    booleanParam(
+      name: 'TEST_MYSQL5',
+      defaultValue: 'true',
+      description: 'Whether or not to test MySQL 5.'
+    ),
+    booleanParam(
+      name: 'TEST_MYSQL8',
+      defaultValue: 'true',
+      description: 'Whether or not to test MySQL 8.'
+    ),
+    booleanParam(
+      name: 'TEST_POSTGRES',
+      defaultValue: 'true',
+      description: 'Whether or not to test Postgres.'
+    ),
+    booleanParam(
+      name: 'TEST_DB2',
+      defaultValue: 'false',
+      description: 'Whether or not to test DB2.'
+    ),
+    booleanParam(
+      name: 'TEST_ORACLE',
+      defaultValue: 'true',
+      description: 'Whether or not to test Oracle.'
+    ),
+    booleanParam(
+      name: 'TEST_MSSQL',
+      defaultValue: 'true',
+      description: 'Whether or not to test MS-SQL.'
+    ),
+    booleanParam(
+      name: 'SKIP_CHECKSTYLE',
+      defaultValue: 'false',
+      description: 'Enable or disable the Checkstyle runner.'
+    ),
+    booleanParam(
+      name: 'SKIP_SPOTBUGS',
+      defaultValue: 'false',
+      description: 'Enable or disable the SpotBugs runner.'
+    ),
+    booleanParam(
+      name: 'SKIP_JAVADOC',
+      defaultValue: 'false',
+      description: 'Enable or disable Javadoc generation.'
+    )
+  ]),
+
+  disableConcurrentBuilds(),
+  buildDiscarder(logRotator(numToKeepStr: '5'))
+])
+
+try{
+	knimetools.defaultTychoBuild('org.knime.update.database')
+
+ } catch (ex) {
+	 currentBuild.result = 'FAILED'
+	 throw ex
+ } finally {
+	 notifications.notifyBuild(currentBuild.result);
+ }

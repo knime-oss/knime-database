@@ -4,10 +4,10 @@
     <parent>
         <groupId>org.knime</groupId>
         <artifactId>knime-database</artifactId>
-        <version>4.1.0-SNAPSHOT</version>
+        <version>4.2.0-SNAPSHOT</version>
     </parent>
     <artifactId>org.knime.database.ui.testing</artifactId>
-    <version>4.1.0-SNAPSHOT</version>
+    <version>4.2.0-SNAPSHOT</version>
     <packaging>eclipse-test-plugin</packaging>
 
     <properties>

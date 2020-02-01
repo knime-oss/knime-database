@@ -98,7 +98,6 @@ import org.knime.database.datatype.mapping.DBCellValueConsumerFactory;
 import org.knime.database.datatype.mapping.DBCellValueProducerFactory;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
-import org.knime.kerberos.api.KerberosProvider;
 import org.osgi.framework.BundleContext;
 import org.osgi.service.prefs.BackingStoreException;
 import org.w3c.dom.Document;
@@ -596,9 +595,6 @@ public class DatabasePlugin extends Plugin {
     public void start(final BundleContext context) throws Exception {
         registerTypeMappings();
         registerRowFilterOperators();
-
-        // ensure Kerberos debug logging is properly initialized
-        KerberosProvider.ensureInitialized();
     }
 
     @Override

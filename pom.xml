@@ -27,7 +27,9 @@
         <module>org.knime.database.extensions.oracle</module>
         <module>org.knime.database.extensions.vertica</module>
         <module>org.knime.database.nodes</module>
-        <module>org.knime.database.nodes.testing</module>
+        <!-- <module>org.knime.database.nodes.testing</module> -->
+        <module>org.knime.database.testing</module>
+        <!-- <module>org.knime.database.ui.testing</module> -->
         <module>org.knime.database.ui</module>
         <module>org.knime.database.ui.testing</module>
         <module>org.knime.features.database</module>

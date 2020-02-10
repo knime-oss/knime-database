@@ -76,48 +76,54 @@ properties([
   buildDiscarder(logRotator(numToKeepStr: '5'))
 ])
 
+node('docker'){
+
 def sidecars = dockerTools.createSideCarFactory()
+dockerTools.ecrLogin()
+
+def ecrPrefix = "910065342149.dkr.ecr.eu-west-1.amazonaws.com/"
+
 try {
 	// MySQL5
 	if ("$TEST_MYSQL5" == "true") {
 	   	def String [] mysql5EnvArgs = [ "MYSQL_ROOT_PASSWORD=root", "MYSQL_DATABASE=knime01", "MYSQL_USER=knime01", "MYSQL_PASSWORD=password" ]
 	   	def String [] mysql5Ports = [ "3306:3306" ]
-	   	def mysql5 = sidecars.createSideCar("knime/mysql5", "mysql5", mysql5EnvArgs, mysql5Ports).start()
+	   	def mysql5 = sidecars.createSideCar("${ecrPrefix}knime/mysql5", "mysql5", mysql5EnvArgs, mysql5Ports).start()
 	}
 
 	// MySQL8
 	if ("$TEST_MYSQL8" == "true") {
 	   	def String [] mysql8EnvArgs = [ "MYSQL_ROOT_PASSWORD=root", "MYSQL_DATABASE=knime01", "MYSQL_USER=knime01", "MYSQL_PASSWORD=password" ]
 	   	def String [] mysql8Ports = [ "3308:3306" ]
-	   	def mysql8 = sidecars.createSideCar("knime/mysql8", "mysql8", mysql8EnvArgs, mysql8Ports).start()
+	   	def mysql8 = sidecars.createSideCar("${ecrPrefix}knime/mysql8", "mysql8", mysql8EnvArgs, mysql8Ports).start()
 	}
 
 	// Postgres
 	if ("$TEST_POSTGRES" == "true") {
 	   	def String [] postgresEnvArgs = [ "POSTGRES_USER=knime01", "POSTGRES_PASSWORD=password" ]
 	   	def String [] postgresPorts = [ "5432:5432" ]
-	   	def postgres = sidecars.createSideCar("knime/postgres", "postgres", postgresEnvArgs, postgresPorts).start()
+	   	def postgres = sidecars.createSideCar("${ecrPrefix}knime/postgres", "postgres", postgresEnvArgs, postgresPorts).start()
 	}
 
 	// Oracle XE 11g
 	if ("$TEST_ORACLE" == "true") {
 	   	def String [] oracleEnvArgs = [  ]
 	   	def String [] oraclePorts = [ "1521:1521" ]
-	   	def oracle = sidecars.createSideCar("knime/oracle-xe-11g", "oracle-xe-11g", oracleEnvArgs, oraclePorts).start()
+	   	def oracle = sidecars.createSideCar("${ecrPrefix}knime/oracle-xe-11g", "oracle-xe-11g", oracleEnvArgs, oraclePorts).start()
 	}
 
 	// MSSQL
 	if ("$TEST_MSSQL" == "true") {
 	   	def String [] mssqlEnvArgs = [ "ACCEPT_EULA=Y", "SA_PASSWORD=@SaPassword123", "MSSQL_DB=knime01", "MSSQL_USER=knime01", "MSSQL_PASSWORD=My@Super@Secret" ]
 	   	def String [] mssqlPorts = [ "1433:1433" ]
-	   	def mssql = sidecars.createSideCar("knime/mssql-server", "mssql-server", mssqlEnvArgs, mssqlPorts).start()
+	   	def mssql = sidecars.createSideCar("${ecrPrefix}knime/mssql-server", "mssql-server", mssqlEnvArgs, mssqlPorts).start()
 	}
 
 	// DB2 Express
 	if ("$TEST_DB2" == "true") {
 	   	def String [] db2EnvArgs = [ "LICENSE=accept", "DB2INST1_PASSWORD=@SaPassword123" ]
 	   	def String [] db2Ports = [ "50000:50000" ]
-	   	def db2 = sidecars.createSideCar("knime/db2express", "db2express", db2EnvArgs, db2Ports).start()
+	   	def db2 = sidecars.createSideCar("${ecrPrefix}knime/db2express", "db2express", db2EnvArgs, db2Ports).start()
 	}
 
 	knimetools.defaultTychoBuild('org.knime.update.database')
@@ -129,5 +135,7 @@ try {
 	 notifications.notifyBuild(currentBuild.result);
 
    	// Stop and remove all sidecar containers of a collection
-   	sidecars.stop()
+   	sidecars.close()
  }
+
+}

@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Microsoft JDBC Driver For SQL Server
+Bundle-SymbolicName: org.knime.database.connectors.sqlserver.driver;singleton:=true
+Bundle-Version: 8.2.0.qualifier
+Fragment-Host: org.knime.database.connectors;bundle-version="3.5.0.qualifier"
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-Vendor: KNIME AG, Zurich, Switzerland
+Bundle-ClassPath: lib/mssql-jdbc-8.2.0.jre8.jar
+Eclipse-BundleShape: dir

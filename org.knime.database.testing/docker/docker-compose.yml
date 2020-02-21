@@ -1,9 +1,7 @@
 version: '3'
 services:
     mysql5:
-        build:
-            context: mysql5
-        image: "knime/mysql5"
+        image: "910065342149.dkr.ecr.eu-west-1.amazonaws.com/knime/mysql5"
         container_name: mysql5
         ports:
             - "3306:3306"
@@ -13,9 +11,7 @@ services:
             - MYSQL_USER=knime01
             - MYSQL_PASSWORD=password
     mysql8:
-        build:
-            context: mysql8
-        image: "knime/mysql8"
+        image: "910065342149.dkr.ecr.eu-west-1.amazonaws.com/knime/mysql8"
         container_name: mysql8
         ports:
             - "3308:3306"
@@ -25,9 +21,7 @@ services:
             - MYSQL_USER=knime01
             - MYSQL_PASSWORD=password
     postgres:
-        build:
-            context: postgres
-        image: "knime/postgres"
+        image: "910065342149.dkr.ecr.eu-west-1.amazonaws.com/knime/postgres"
         container_name: postgres
         ports:
             - "5432:5432"
@@ -38,17 +32,13 @@ services:
         # SID: XE
         # USER: knime01
         # PASSWORD: password    
-        build:
-            context: oracle
-        image: "knime/oracle-xe-11g"
+        image: "910065342149.dkr.ecr.eu-west-1.amazonaws.com/knime/oracle-xe-11g"
         container_name: oracle-xe-11g
         ports:
             # - "127.0.0.1:1521:1521"
             - "1521:1521"
     mssql-server:
-        build:
-            context: mssql-server
-        image: "knime/mssql-server"
+        image: "910065342149.dkr.ecr.eu-west-1.amazonaws.com/knime/mssql-server"
         container_name: mssql-server
         ports:
             - "1433:1433"
@@ -62,9 +52,7 @@ services:
         # DATABASE: knime01
         # USER: knime01
         # PASSWORD: password     
-        build:
-            context: db2
-        image: knime/db2express
+        image: "910065342149.dkr.ecr.eu-west-1.amazonaws.com/knime/db2express"
         container_name: db2express
         ports:
           - "50000:50000"

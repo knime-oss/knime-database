@@ -48,7 +48,7 @@
 		<repository>
 			<id>p2-knime-kerberos</id>
 			<layout>p2</layout>
-			<url>${knime.p2.repo}/knime-kerberos/${git.branch}</url>
+			<url>${knime.kerberos.p2}</url>
 		</repository>
 		<repository>
 			<id>p2-knime-workbench</id>
@@ -123,6 +123,7 @@
         <spotbugs.maxRank>20</spotbugs.maxRank>
         <spotbugs.xmlOutput>true</spotbugs.xmlOutput>
         <spotbugs.config.directory>${parent.project.basedir}/preferences/spotbugs</spotbugs.config.directory>
+
     </properties>
 
     <!-- To support the non-Eclipse IDEs -->

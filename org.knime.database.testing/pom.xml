@@ -13,6 +13,35 @@
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
         <checkstyle.config.location>${parent.project.basedir}/preferences/checkstyle/Checkstyle-testing.xml</checkstyle.config.location>
+
+        <!-- Test database settings -->
+        <knime.h2.enable>false</knime.h2.enable>
+        <knime.sqlite.enable>false</knime.sqlite.enable>
+        <knime.msaccess.enable>false</knime.msaccess.enable>
+
+        <knime.mysql.enable>false</knime.mysql.enable>
+        <knime.mysql.host>localhost</knime.mysql.host>
+        <knime.mysql.port>3306</knime.mysql.port>
+        
+        <!-- Driver selection for mysql-->
+        <knime.mysql.5.enable>false</knime.mysql.5.enable>
+        <knime.mysql.8.enable>false</knime.mysql.8.enable>
+
+        <knime.postgres.enable>false</knime.postgres.enable>
+        <knime.postgres.host>localhost</knime.postgres.host>
+        <knime.postgres.port>5432</knime.postgres.port>
+
+        <knime.mssqlserver.enable>false</knime.mssqlserver.enable>
+        <knime.mssqlserver.host>localhost</knime.mssqlserver.host>
+        <knime.mssqlserver.port>1433</knime.mssqlserver.port>
+
+        <knime.oracle.enable>false</knime.oracle.enable>
+        <knime.oracle.host>localhost</knime.oracle.host>
+        <knime.oracle.port>1521</knime.oracle.port>
+
+        <knime.db2.enable>false</knime.db2.enable>
+        <knime.db2.host>localhost</knime.db2.host>
+        <knime.db2.port>50000</knime.db2.port>
     </properties>
 
     <build>
@@ -24,6 +53,32 @@
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>tycho-surefire-plugin</artifactId>
+                <configuration>
+                    <systemProperties>
+                        <knime.database.h2.enable>${knime.h2.enable}</knime.database.h2.enable>
+                        <knime.database.sqlite.enable>${knime.sqlite.enable}</knime.database.sqlite.enable>
+                        <knime.database.msaccess.enable>${knime.msaccess.enable}</knime.database.msaccess.enable>
+                        <knime.database.mysql.enable>${knime.mysql.enable}</knime.database.mysql.enable>
+                        <knime.database.mysql.5.enable>${knime.mysql.5.enable}</knime.database.mysql.5.enable>
+                        <knime.database.mysql.8.enable>${knime.mysql.8.enable}</knime.database.mysql.8.enable>
+                        <knime.database.mysql.host>${knime.mysql.host}</knime.database.mysql.host>
+                        <knime.database.postgres.enable>${knime.postgres.enable}</knime.database.postgres.enable>
+                        <knime.database.postgres.host>${knime.postgres.host}</knime.database.postgres.host>
+                        <knime.database.postgres.port>${knime.postgres.port}</knime.database.postgres.port>
+                        <knime.database.mssqlserver.enable>${knime.mssqlserver.enable}</knime.database.mssqlserver.enable>
+                        <knime.database.mssqlserver.host>${knime.mssqlserver.host}</knime.database.mssqlserver.host>
+                        <knime.database.mssqlserver.port>${knime.mssqlserver.port}</knime.database.mssqlserver.port>
+                        <knime.database.oracle.enable>${knime.oracle.enable}</knime.database.oracle.enable>
+                        <knime.database.oracle.host>${knime.oracle.host}</knime.database.oracle.host>
+                        <knime.database.oracle.port>${knime.oracle.port}</knime.database.oracle.port>
+                        <knime.database.db2.enable>${knime.db2.enable}</knime.database.db2.enable>
+                        <knime.database.db2.host>${knime.db2.host}</knime.database.db2.host>
+                    </systemProperties>
+                </configuration>
             </plugin>
         </plugins>
     </build>

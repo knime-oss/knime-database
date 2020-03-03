@@ -136,7 +136,9 @@ public class DBLoaderTest extends AbstractTest {
     @Test
     public void loadDataIntoH2() throws Exception {
         // Given
-        final Database<?> database = getFirstAvailableDatabaseOf(H2.DB_TYPE).get();
+        final Optional<Database<?>> optionalDatabase = getFirstAvailableDatabaseOf(H2.DB_TYPE);
+        assumeThat(optionalDatabase.isPresent(), is(true));
+        final Database<?> database = optionalDatabase.get();
         try (CloseableDBSession session = createDBSession(database, EXECUTION_MONITOR);
                 AutoCloseable tableDropper = createTable(session)) {
             // When

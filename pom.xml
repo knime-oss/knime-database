@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project
-    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
-    xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd" 
+    xmlns="http://maven.apache.org/POM/4.0.0" 
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <modelVersion>4.0.0</modelVersion>
 
-	<parent>
-		<groupId>org.knime.maven</groupId>
-		<artifactId>ap.parent</artifactId>
-		<version>1.0.0</version>
-	</parent>
+    <parent>
+        <groupId>org.knime.maven</groupId>
+        <artifactId>ap.parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
 
 
     <groupId>org.knime</groupId>
     <artifactId>knime-database</artifactId>
-	<version>${revision}${changelist}</version>
+    <version>${revision}${changelist}</version>
     <packaging>pom</packaging>
 
     <modules>
@@ -40,67 +40,67 @@
     </modules>
 
     <repositories>
-		<repository>
-			<id>p2-knime-base</id>
-			<layout>p2</layout>
-			<url>${knime.base.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-kerberos</id>
-			<layout>p2</layout>
-			<url>${knime.kerberos.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-workbench</id>
-			<layout>p2</layout>
-			<url>${knime.workbench.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-js-core</id>
-			<layout>p2</layout>
-			<url>${knime.js.core.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-expressions</id>
-			<layout>p2</layout>
-			<url>${knime.expressions.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-filehandling</id>
-			<layout>p2</layout>
-			<url>${knime.filehandling.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-svg</id>
-			<layout>p2</layout>
-			<url>${knime.svg.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-json</id>
-			<layout>p2</layout>
-			<url>${knime.json.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-javasnippet</id>
-			<layout>p2</layout>
-			<url>${knime.javasnippet.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-core</id>
-			<layout>p2</layout>
-			<url>${knime.core.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-shared</id>
-			<layout>p2</layout>
-			<url>${knime.shared.p2}</url>
-		</repository>
-		<repository>
-			<id>p2-knime-tp</id>
-			<layout>p2</layout>
-			<url>${knime.tp.p2}</url>
-		</repository>
-	</repositories>
+        <repository>
+            <id>p2-knime-base</id>
+            <layout>p2</layout>
+            <url>${knime.base.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-kerberos</id>
+            <layout>p2</layout>
+            <url>${knime.kerberos.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-workbench</id>
+            <layout>p2</layout>
+            <url>${knime.workbench.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-js-core</id>
+            <layout>p2</layout>
+            <url>${knime.js.core.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-expressions</id>
+            <layout>p2</layout>
+            <url>${knime.expressions.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-filehandling</id>
+            <layout>p2</layout>
+            <url>${knime.filehandling.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-svg</id>
+            <layout>p2</layout>
+            <url>${knime.svg.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-json</id>
+            <layout>p2</layout>
+            <url>${knime.json.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-javasnippet</id>
+            <layout>p2</layout>
+            <url>${knime.javasnippet.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-core</id>
+            <layout>p2</layout>
+            <url>${knime.core.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-shared</id>
+            <layout>p2</layout>
+            <url>${knime.shared.p2}</url>
+        </repository>
+        <repository>
+            <id>p2-knime-tp</id>
+            <layout>p2</layout>
+            <url>${knime.tp.p2}</url>
+        </repository>
+    </repositories>
 
     <properties>
         <revision>4.2.0</revision>
@@ -229,7 +229,7 @@
                             </goals>
                         </execution>
                     </executions>
-                </plugin>                
+                </plugin>
                 <plugin>
                     <groupId>com.github.spotbugs</groupId>
                     <artifactId>spotbugs-maven-plugin</artifactId>
@@ -237,7 +237,7 @@
                     <configuration>
                         <includeFilterFile>${spotbugs.config.directory}/spotbugs-include.xml</includeFilterFile>
                         <excludeFilterFile>${spotbugs.config.directory}/spotbugs-exclude.xml</excludeFilterFile>
-                    </configuration>                    
+                    </configuration>
                     <executions>
                         <execution>
                             <id>compile-check</id>

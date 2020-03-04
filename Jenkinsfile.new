@@ -6,10 +6,10 @@ library "knime-pipeline@$BN"
 properties([
     disableConcurrentBuilds(),
     buildDiscarder(logRotator(numToKeepStr: '5')),
-    pipelineTriggers([upstream(
-		'knime-workbench/' + env.BRANCH_NAME.replaceAll('/', '%2F') + ',' +
-		'knime-kerberos/' + env.BRANCH_NAME.replaceAll('/', '%2F')
-	)]),
+     pipelineTriggers([
+        upstream('knime-workbench/' + env.BRANCH_NAME.replaceAll('/', '%2F')),
+        upstream('knime-kerberos/' + env.BRANCH_NAME.replaceAll('/', '%2F'))
+    ]),
 
 ])
 
@@ -36,7 +36,7 @@ try {
     }
   }
 } catch (ex) {
-    currentBuild.result = 'FAILED'
+    currentBuild.result = 'FAILURE'
     throw ex
 } finally {
     notifications.notifyBuild(currentBuild.result);
@@ -52,7 +52,7 @@ testConfigurations = [
  Postgres: {
     dbTest(
       dbName: "postgres",
-      containerType: ecrPrefix + "knime/postgres",
+      containerImage: ecrPrefix + "knime/postgres",
       envArgs: ["POSTGRES_USER=knime01", "POSTGRES_PASSWORD=password"],
       ports: [5432, 5432]
     )
@@ -60,7 +60,7 @@ testConfigurations = [
   Mssql: {
     dbTest(
       dbName: "mssqlserver",
-      containerType: ecrPrefix + "knime/mssql-server",
+      containerImage: ecrPrefix + "knime/mssql-server",
       envArgs: [ "ACCEPT_EULA=Y", "SA_PASSWORD=@SaPassword123", "MSSQL_DB=knime01", "MSSQL_USER=knime01", "MSSQL_PASSWORD=My@Super@Secret" ],
       ports: [ 1433, 1433 ]
     )
@@ -68,7 +68,7 @@ testConfigurations = [
   Db2: {
     dbTest(
       dbName: "db2",
-      containerType: ecrPrefix + "knime/db2express",
+      containerImage: ecrPrefix + "knime/db2express",
       envArgs: [ "LICENSE=accept", "DB2INST1_PASSWORD=@SaPassword123" ],
       ports: [ 50000,50000]
     )
@@ -76,7 +76,7 @@ testConfigurations = [
   Oracle11: {
     dbTest(
       dbName: "oracle",
-      containerType: ecrPrefix + "knime/oracle-xe-11g",
+      containerImage: ecrPrefix + "knime/oracle-xe-11g",
       envArgs: [ ],
       ports: [ 1521,1521]
     )
@@ -85,7 +85,7 @@ testConfigurations = [
     dbTest(
       dbName: "mysql.5",
       genericName: "mysql",
-      containerType: ecrPrefix + "knime/mysql5",
+      containerImage: ecrPrefix + "knime/mysql5",
       envArgs: ["MYSQL_ROOT_PASSWORD=root", "MYSQL_DATABASE=knime01", "MYSQL_USER=knime01", "MYSQL_PASSWORD=password" ],
       ports: [ 3306,3306],
     )
@@ -94,7 +94,7 @@ testConfigurations = [
     dbTest(
       dbName: "mysql.8",
       genericName: "mysql",
-      containerType: ecrPrefix + "knime/mysql8",
+      containerImage: ecrPrefix + "knime/mysql8",
       envArgs: [ "MYSQL_ROOT_PASSWORD=root", "MYSQL_DATABASE=knime01", "MYSQL_USER=knime01", "MYSQL_PASSWORD=password" ],
       ports: [ 3308,3306],
     )
@@ -137,10 +137,9 @@ def inMemoryDbTest(){
         }
       }
     } catch (ex) {
-        currentBuild.result = 'FAILED'
+        currentBuild.result = 'FAILURE'
         throw ex
     } finally {
-        // Stop and remove all sidecar containers
         notifications.notifyBuild(currentBuild.result);
     }
   }
@@ -163,54 +162,47 @@ def dbTest(Map args = [:]) {
         def hostPort = argPort + (buildNumber % 42)
         String[] ports = [ "${hostPort}:${args.ports[1]}" ]
 
-        String containerType = args.containerType
+        String containerImage = args.containerImage
         String[] envArgs = args.envArgs
         String dbName = args.dbName
 
-        def networkId = "jenkins-${env.JOB_NAME.replace('/', '-').replace('%', '-')}-${env.BUILD_NUMBER}-${dbName}" 
+        // launch sidecar container with database
         sh """
-            docker network create ${networkId}
-            docker network connect ${networkId} \$(head -1 /proc/self/cgroup | awk -F / '{ print \$NF }')
-        """
-        withEnv(["DOCKER_NETWORK=${networkId}"]) {
-          // launch sidecar container with database
-          sh """
-		        set +x
-		        \$(aws ecr get-login --region eu-west-1 --no-include-email)
-		        set -x
-	        """
-          def container = sidecars.createSideCar(containerType, dbName, envArgs, ports).start()
+		      set +x
+		      \$(aws ecr get-login --region eu-west-1 --no-include-email)
+		      set -x
+	      """
+        def container = sidecars.createSideCar(containerImage, dbName, envArgs, ports).start()
 
-          withMavenJarsignerCredentials {
-            withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
+        withMavenJarsignerCredentials {
+          withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
 
-              // define maven properties to override
-			        def testParams
-              if(args?.genericName){
-              	// we need to enable both the generic database and the specific subinstance, the host parameter is set to the generic property  
-              	testParams = "-Dknime.${args.genericName}.enable=true -Dknime.${args.genericName}.host=${container.getContainerIP()} -Dknime.${args.genericName}.port=${hostPort}  -Dknime.${args.dbName}.enable=true "
-              } else {
-                // regular case, we can just enable the database and set the host parameter
-              	testParams = "-Dknime.${args.dbName}.enable=true -Dknime.${args.dbName}.host=${container.getContainerIP()} -Dknime.${args.dbName}.port=${hostPort}"
-              }
-
-              echo testParams
-
-              // run tests
-              withEnv(["TEST_PARAMS=${testParams}"]) {
-                sh '''
-                 mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify
-                '''
-              }
-
-               // Collect test results
-               junit allowEmptyResults: true, testResults: '**/target/surefire-reports/TEST-*.xml'
+            // define maven properties to override
+			      def testParams
+            if(args?.genericName){
+             // we need to enable both the generic database and the specific subinstance, the host parameter is set to the generic property  
+             testParams = "-Dknime.${args.genericName}.enable=true -Dknime.${args.genericName}.host=${container.getContainerIP()} -Dknime.${args.genericName}.port=${hostPort}  -Dknime.${args.dbName}.enable=true "
+            } else {
+              // regular case, we can just enable the database and set the host parameter
+             testParams = "-Dknime.${args.dbName}.enable=true -Dknime.${args.dbName}.host=${container.getContainerIP()} -Dknime.${args.dbName}.port=${hostPort}"
             }
+
+            echo testParams
+
+            // run tests
+            withEnv(["TEST_PARAMS=${testParams}"]) {
+              sh '''
+               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify
+              '''
+            }
+
+             // Collect test results
+             junit allowEmptyResults: true, testResults: '**/target/surefire-reports/TEST-*.xml'
           }
         }
       }
     } catch (ex) {
-        currentBuild.result = 'FAILED'
+        currentBuild.result = 'FAILURE'
         throw ex
     } finally {
         // Stop and remove all sidecar containers

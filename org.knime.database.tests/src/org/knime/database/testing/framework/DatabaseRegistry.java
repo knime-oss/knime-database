@@ -179,14 +179,10 @@ public final class DatabaseRegistry {
         addDatabaseIfEnabled(MSAccess.DB_TYPE, MSAccessDBSQLDialect.ID, MSAccessDriverLocator.DRIVER_ID,
             (dialect, driver) -> MSAccessDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
         if (!isInMemoryOnly()) {
-            if (Boolean.parseBoolean(DBProperties.get("mysql.5.enable"))) {
-                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID,
-                    (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
-            }
-            if (Boolean.parseBoolean(DBProperties.get("mysql.8.enable"))) {
-                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID,
-                    (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
-            }
+            addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID,
+                (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID,
+                (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
             addDatabaseIfEnabled(Postgres.DB_TYPE, PostgreSQLDBSQLDialect.ID, PostgresDriverLocator.DRIVER_ID,
                 (dialect, driver) -> PostgreSQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
             addDatabaseIfEnabled(Oracle.DB_TYPE, OracleDBSQLDialect.ID, OracleTestDriverLocator.DRIVER_ID,
@@ -253,13 +249,13 @@ public final class DatabaseRegistry {
     private static void addDatabaseIfEnabled(final DBType type, final String dialect, final String driver,
         final ThrowingBiFunction<String, String, Database<?>, SQLException> databaseFunction,
         final Collection<Database<?>> databases, final Collection<ErrorDescription> errorDescriptions) {
-        requireNonNull(type, "type");
-        requireNonNull(dialect, "dialect");
-        requireNonNull(driver, "driver");
-        requireNonNull(databaseFunction, "databaseFunction");
-        requireNonNull(databases, "databases");
-        requireNonNull(errorDescriptions, "errorDescriptions");
         if (isEnabled(type)) {
+            requireNonNull(type, "type");
+            requireNonNull(dialect, "dialect");
+            requireNonNull(driver, "driver");
+            requireNonNull(databaseFunction, "databaseFunction");
+            requireNonNull(databases, "databases");
+            requireNonNull(errorDescriptions, "errorDescriptions");
             LOGGER.infoWithFormat("%s is enabled.", type.getName());
             try {
                 databases.add(databaseFunction.apply(dialect, driver));

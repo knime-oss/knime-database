@@ -181,8 +181,8 @@ public final class DBProperties {
         final String propertyKey = prefix + key;
         final String systemProperty = System.getProperty(propertyKey, System.getenv().get(propertyKey));
         if (systemProperty != null) {
-            LOGGER.warn(
-                "System or environment property found for key: " + propertyKey + " with value " + systemProperty);
+            LOGGER.info("System or environment property found for key: " 
+                    + propertyKey + " with value " + systemProperty);
         }
         return Optional.ofNullable(systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey));
     }

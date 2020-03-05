@@ -6,7 +6,7 @@
         <artifactId>knime-database</artifactId>
         <version>${revision}${changelist}</version>
     </parent>
-    <artifactId>org.knime.database.ui.testing</artifactId>
+    <artifactId>org.knime.database.ui.tests</artifactId>
     <version>${revision}${changelist}</version>
     <packaging>eclipse-test-plugin</packaging>
 

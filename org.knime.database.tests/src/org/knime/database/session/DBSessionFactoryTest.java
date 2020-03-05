@@ -47,9 +47,12 @@ package org.knime.database.session;
 import static java.util.Collections.emptyMap;
 import static java.util.Objects.requireNonNull;
 import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assume.assumeTrue;
 import static org.knime.database.testing.framework.DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT;
 import static org.knime.database.testing.framework.DatabaseRegistry.getFirstAvailableDatabaseOf;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+
+import java.util.Optional;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -66,7 +69,6 @@ import org.knime.database.session.impl.DBSessionFactory;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.knime.database.testing.framework.AbstractTest;
 import org.knime.database.testing.framework.Database;
-import org.knime.database.testing.framework.DatabaseRegistry;
 
 /**
  * Database session creation tests.
@@ -75,12 +77,14 @@ import org.knime.database.testing.framework.DatabaseRegistry;
  */
 @SuppressWarnings("javadoc")
 public class DBSessionFactoryTest extends AbstractTest {
-    private static DBSessionInformation createSessionInformation(final Database<?> database, final DBDriverDefinition driverDefinition) {
+    private static DBSessionInformation createSessionInformation(final Database<?> database,
+        final DBDriverDefinition driverDefinition) {
         requireNonNull(database, "database");
         requireNonNull(driverDefinition, "driverDefinition");
-        final DBConnectionController connectionController =
-                new UserDBConnectionController(database.getUrl(), AuthenticationType.USER_PWD, database.getUser(), database.getPassword(), null, null);
-        return new DefaultDBSessionInformation(database.getType(), database.getDialect(), driverDefinition, connectionController, emptyMap());
+        final DBConnectionController connectionController = new UserDBConnectionController(database.getUrl(),
+            AuthenticationType.USER_PWD, database.getUser(), database.getPassword(), null, null);
+        return new DefaultDBSessionInformation(database.getType(), database.getDialect(), driverDefinition,
+            connectionController, emptyMap());
     }
 
     @Rule
@@ -89,16 +93,18 @@ public class DBSessionFactoryTest extends AbstractTest {
     @Test
     public void shouldThrowIllegalArgumentException_whenDriverCannotBeFound() throws Exception {
         // Given
-        final Database<?> database = DatabaseRegistry.getFirstAvailableDatabaseOf(H2.DB_TYPE).get();
-        final DBDriverDefinition driverDefinition =
-                new DBDriverDefinition("missing", "Missing", new Version(1, 0, 0), "no.such.ClassExists", H2.DB_TYPE, "", Origin.CONFIG);
+        final Optional<Database<?>> db = getFirstAvailableDatabaseOf(H2.DB_TYPE);
+        assumeTrue(db.isPresent());
+        final Database<?> database = db.get();
+        final DBDriverDefinition driverDefinition = new DBDriverDefinition("missing", "Missing", new Version(1, 0, 0),
+            "no.such.ClassExists", H2.DB_TYPE, "", Origin.CONFIG);
         final DBSessionInformation sessionInformation = createSessionInformation(database, driverDefinition);
         // Expect
         m_expectedException.expect(IllegalArgumentException.class);
         m_expectedException.expectMessage(is("Database driver could not be found: \"missing\""));
         // When
-        try (CloseableDBSession session = (CloseableDBSession)DBSessionFactory.create(sessionInformation,
-            EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR)) {
+        try (CloseableDBSession session =
+                DBSessionFactory.create(sessionInformation, EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR)) {
             // Nothing to do.
         }
     }
@@ -106,15 +112,21 @@ public class DBSessionFactoryTest extends AbstractTest {
     @Test
     public void shouldThrowIllegalArgumentException_whenDriverIsNotCompatible() throws Exception {
         // Given
-        final Database<?> h2Database = getFirstAvailableDatabaseOf(H2.DB_TYPE).get();
-        final Database<?> sqLiteDatabase = getFirstAvailableDatabaseOf(SQLite.DB_TYPE).get();
-        final DBSessionInformation sessionInformation = createSessionInformation(sqLiteDatabase, h2Database.getDriver().getDriverDefinition());
+        final Optional<Database<?>> h2 = getFirstAvailableDatabaseOf(H2.DB_TYPE);
+        assumeTrue(h2.isPresent());
+        final Optional<Database<?>> sqLite = getFirstAvailableDatabaseOf(SQLite.DB_TYPE);
+        assumeTrue(sqLite.isPresent());
+        final Database<?> h2Database = h2.get();
+        final Database<?> sqLiteDatabase = sqLite.get();
+        final DBSessionInformation sessionInformation =
+                createSessionInformation(sqLiteDatabase, h2Database.getDriver().getDriverDefinition());
         // Expect
         m_expectedException.expect(IllegalArgumentException.class);
-        m_expectedException.expectMessage(is("Database driver \"H2\" is not compatible with the database type \"SQLite\"."));
+        m_expectedException
+        .expectMessage(is("Database driver \"H2\" is not compatible with the database type \"SQLite\"."));
         // When
-        try (CloseableDBSession session = (CloseableDBSession)DBSessionFactory.create(sessionInformation,
-            EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR)) {
+        try (CloseableDBSession session =
+                DBSessionFactory.create(sessionInformation, EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR)) {
             // Nothing to do.
         }
     }

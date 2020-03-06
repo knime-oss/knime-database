@@ -98,13 +98,13 @@ testConfigurations = [
 parallel testConfigurations
 
 // deploy the artifacts generated earlier
-// node("maven") {
-//     stage('Deploy p2') {
-//         env.lastStage = env.STAGE_NAME
-//         unstash 'update-site'
-//         p2Tools.deploy("${WORKSPACE}/org.knime.update.database/target/repository/")
-//     }
-// }
+node("maven") {
+    stage('Deploy p2') {
+        env.lastStage = env.STAGE_NAME
+        unstash 'update-site'
+        p2Tools.deploy("${WORKSPACE}/org.knime.update.database/target/repository/")
+    }
+}
 
 def inMemoryDbTest(){
   node("maven") {

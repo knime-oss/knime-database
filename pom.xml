@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd" 
-    xmlns="http://maven.apache.org/POM/4.0.0" 
+<project
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+    xmlns="http://maven.apache.org/POM/4.0.0"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <modelVersion>4.0.0</modelVersion>
 
@@ -16,28 +17,49 @@
     <version>${revision}${changelist}</version>
     <packaging>pom</packaging>
 
-    <modules>
-        <module>org.knime.bigdata.vertica</module>
-        <module>org.knime.database</module>
-        <module>org.knime.database.connectors</module>
-        <module>org.knime.database.extensions</module>
-        <module>org.knime.database.extensions.db2</module>
-        <module>org.knime.database.extensions.oracle</module>
-        <module>org.knime.database.extensions.sqlserver.driver</module>
-        <module>org.knime.database.extensions.vertica</module>
-        <module>org.knime.database.nodes</module>
-        <module>org.knime.database.nodes.tests</module>
-        <module>org.knime.database.tests</module>
-        <module>org.knime.database.ui</module>
-        <module>org.knime.database.ui.tests</module>
-        <module>org.knime.features.database</module>
-        <module>org.knime.features.database.extensions.sqlserver.driver</module>
-        <module>org.knime.features.dbdrivers</module>
-        <module>org.knime.features.mongodb</module>
-        <module>org.knime.mongodb</module>
-        <module>org.knime.update.database</module>
-        <module>org.knime.workflow.migration</module>
-    </modules>
+    <profiles>
+        <profile>
+            <id>build</id>
+            <modules>
+                <module>org.knime.bigdata.vertica</module>
+                <module>org.knime.database</module>
+                <module>org.knime.database.connectors</module>
+                <module>org.knime.database.extensions</module>
+                <module>org.knime.database.extensions.db2</module>
+                <module>org.knime.database.extensions.oracle</module>
+                <module>org.knime.database.extensions.sqlserver.driver</module>
+                <module>org.knime.database.extensions.vertica</module>
+                <module>org.knime.database.nodes</module>
+                <module>org.knime.database.nodes.tests</module>
+                <module>org.knime.database.ui</module>
+                <module>org.knime.database.ui.tests</module>
+                <module>org.knime.features.database</module>
+                <module>org.knime.features.database.extensions.sqlserver.driver</module>
+                <module>org.knime.features.dbdrivers</module>
+                <module>org.knime.features.mongodb</module>
+                <module>org.knime.mongodb</module>
+                <module>org.knime.update.database</module>
+                <module>org.knime.workflow.migration</module>
+            </modules>
+            <activation>
+                 <activeByDefault>true</activeByDefault>
+            </activation>
+        </profile>
+        <profile>
+            <id>integration-tests</id>
+            <modules>
+                <module>org.knime.database</module>
+                <module>org.knime.database.nodes</module>
+                <module>org.knime.database.connectors</module>
+                <module>org.knime.database.extensions</module>
+                <module>org.knime.database.extensions.db2</module>
+                <module>org.knime.database.extensions.oracle</module>
+                <module>org.knime.database.extensions.sqlserver.driver</module>
+                <module>org.knime.workflow.migration</module>
+                <module>org.knime.database.tests</module>
+            </modules>
+        </profile>
+    </profiles>
 
     <repositories>
         <repository>

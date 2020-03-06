@@ -14,33 +14,33 @@ properties([
 ])
 
 
-// try {
-//   // compile the artifacts
-//   node('maven') {
-//     stage('Checkout Sources') {
-//         env.lastStage = env.STAGE_NAME
-//         checkout scm
-//         knimetools.reportJIRAIssues()
-//     }
-// 
-//     stage('Compile') {
-//       env.lastStage = env.STAGE_NAME
-//       withMavenJarsignerCredentials {
-//         withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
-//           sh '''
-//             mvn -Dknime.p2.repo=${P2_REPO} -DskipTests clean package  
-//           '''
-//           stash includes: "org.knime.update.database/target/repository/**", name: 'update-site'
-//         }
-//       }
-//     }
-//   }
-// } catch (ex) {
-//     currentBuild.result = 'FAILURE'
-//     throw ex
-// } finally {
-//     notifications.notifyBuild(currentBuild.result);
-// }
+try {
+  // compile the artifacts
+  node('maven') {
+    stage('Checkout Sources') {
+        env.lastStage = env.STAGE_NAME
+        checkout scm
+        knimetools.reportJIRAIssues()
+    }
+
+    stage('Compile & Test') {
+      env.lastStage = env.STAGE_NAME
+      withMavenJarsignerCredentials {
+        withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
+          sh '''
+            mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} clean verify -P build
+          '''
+          stash includes: "org.knime.update.database/target/repository/**", name: 'update-site'
+        }
+      }
+    }
+  }
+} catch (ex) {
+    currentBuild.result = 'FAILURE'
+    throw ex
+} finally {
+    notifications.notifyBuild(currentBuild.result);
+}
 
 // testing
 def ecrPrefix = "910065342149.dkr.ecr.eu-west-1.amazonaws.com/"
@@ -180,7 +180,7 @@ def dbTest(Map args = [:]) {
             // run tests
             withEnv(["TEST_PARAMS=${testParams}"]) {
               sh '''
-               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify
+               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P integration-tests
               '''
             }
 

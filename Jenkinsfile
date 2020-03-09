@@ -38,9 +38,7 @@ try {
 } catch (ex) {
     currentBuild.result = 'FAILURE'
     throw ex
-} finally {
-    notifications.notifyBuild(currentBuild.result);
-}
+} 
 
 // testing
 def ecrPrefix = "910065342149.dkr.ecr.eu-west-1.amazonaws.com/"
@@ -100,9 +98,16 @@ parallel testConfigurations
 // deploy the artifacts generated earlier
 node("maven") {
     stage('Deploy p2') {
-        env.lastStage = env.STAGE_NAME
-        unstash 'update-site'
-        p2Tools.deploy("${WORKSPACE}/org.knime.update.database/target/repository/")
+        try{
+            env.lastStage = env.STAGE_NAME
+            unstash 'update-site'
+            p2Tools.deploy("${WORKSPACE}/org.knime.update.database/target/repository/")
+        } catch (ex) {
+            currentBuild.result = 'FAILURE'
+            throw ex
+        } finally {
+            notifications.notifyBuild(currentBuild.result);
+        }
     }
 }
 
@@ -133,9 +138,7 @@ def inMemoryDbTest(){
     } catch (ex) {
         currentBuild.result = 'FAILURE'
         throw ex
-    } finally {
-        notifications.notifyBuild(currentBuild.result);
-    }
+    } 
   }
 }
 
@@ -195,7 +198,6 @@ def dbTest(Map args = [:]) {
     } finally {
         // Stop and remove all sidecar containers
         sidecars.close()
-        notifications.notifyBuild(currentBuild.result);
     }
   }
 }

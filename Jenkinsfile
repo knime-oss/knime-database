@@ -100,6 +100,8 @@ node("maven") {
     stage('Deploy p2') {
         try{
             env.lastStage = env.STAGE_NAME
+            checkout scm
+            
             unstash 'update-site'
             p2Tools.deploy("${WORKSPACE}/org.knime.update.database/target/repository/")
         } catch (ex) {

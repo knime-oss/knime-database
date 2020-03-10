@@ -61,13 +61,6 @@ testConfigurations = [
       envArgs: [ "ACCEPT_EULA=Y", "SA_PASSWORD=@SaPassword123", "MSSQL_DB=knime01", "MSSQL_USER=knime01", "MSSQL_PASSWORD=My@Super@Secret" ],
     )
   },
-  Db2: {
-    dbTest(
-      dbName: "db2",
-      containerImage: ecrPrefix + "knime/db2express",
-      envArgs: [ "LICENSE=accept", "DB2INST1_PASSWORD=@SaPassword123" ],
-    )
-  },
   Oracle11: {
     dbTest(
       dbName: "oracle",

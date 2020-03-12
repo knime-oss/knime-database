@@ -25,7 +25,7 @@ try {
 
     stage('Compile & Test') {
       env.lastStage = env.STAGE_NAME
-      withMavenJarsignerCredentials {
+      withMavenJarsignerCredentials(options: [artifactsPublisher(disabled: true)]) {
         withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
           sh '''
             mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} clean verify -P build
@@ -114,7 +114,7 @@ def inMemoryDbTest(){
         env.lastStage = env.STAGE_NAME
         checkout scm
 
-        withMavenJarsignerCredentials {
+        withMaven(options: [artifactsPublisher(disabled: true)]) {
           withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
 
             def testParams = "-Dknime.h2.enable=true -Dknime.sqlite.enable=true -Dknime.msaccess.enable=true"
@@ -160,7 +160,7 @@ def dbTest(Map args = [:]) {
 	      """
         def container = sidecars.createSideCar(containerImage, dbName, envArgs).start()
      
-        withMavenJarsignerCredentials {
+        withMaven(options: [artifactsPublisher(disabled: true)]) {
           withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
 
             // define maven properties to override

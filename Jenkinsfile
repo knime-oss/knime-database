@@ -149,7 +149,7 @@ def dbTest(Map args = [:]) {
         checkout scm
 
         String containerImage = args.containerImage
-        String[] envArgs = args.envArgs
+        List envArgs = args.envArgs
         String dbName = args.dbName
 
         // launch sidecar container with database

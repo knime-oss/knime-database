@@ -158,7 +158,7 @@ def dbTest(Map args = [:]) {
 		      \$(aws ecr get-login --region eu-west-1 --no-include-email)
 		      set -x
 	      """
-        def container = sidecars.createSideCar(containerImage, dbName, envArgs).start()
+        def container = sidecars.createSideCar(containerImage, dbName, envArgs, []).start()
      
         withMaven(options: [artifactsPublisher(disabled: true)]) {
           withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {

@@ -57,11 +57,14 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.event.AncestorEvent;
+import javax.swing.event.AncestorListener;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.FlowVariableModelButton;
+import org.knime.core.node.util.ViewUtils;
 import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
@@ -104,14 +107,15 @@ public class DBTableSelectorPanel extends JPanel {
      * @param dialogTitle the title for dialog window
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
-     * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the table
-     *            {@link FlowVariableModel} as second element
+     * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the
+     * table {@link FlowVariableModel} as second element
      */
     public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
         final SelectedColumnContainerFilter selectedElementFilter,
         final Pair<FlowVariableModel, FlowVariableModel> fvms) {
-        this(metadataReader, borderLabel, buttonText, dialogTitle, selectionFilter, selectedElementFilter, false, fvms);
+        this(metadataReader, borderLabel, buttonText, dialogTitle, selectionFilter, selectedElementFilter, false,
+            fvms);
     }
 
     /**
@@ -124,8 +128,8 @@ public class DBTableSelectorPanel extends JPanel {
      * @param selectionFilter the selection filter
      * @param selectedElementFilter the selected element filter
      * @param vertical <code>true</code> if input boxes should be vertically arranged
-     * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the table
-     *            {@link FlowVariableModel} as second element
+     * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the
+     * table {@link FlowVariableModel} as second element
      */
     public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
@@ -193,28 +197,55 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     /**
-     * Add listener that listen for changes in the given {@link FlowVariableModel} and adapt the value of the given
-     * {@link JTextField} accordingly and also take care of en/disabling the input field.
-     *
+     * Add listener that listen for changes in the given {@link FlowVariableModel} and adapt the value of the
+     * given {@link JTextField} accordingly and also take care of en/disabling the input field.
      * @param fvm {@link FlowVariableModel} to listen to
      * @param valueField {@link JTextField} to change
      */
     private void addFlowVariableModelListener(final FlowVariableModel fvm, final JTextField valueField) {
-        fvm.addChangeListener(event -> {
-            final FlowVariableModel wvm = (FlowVariableModel)(event.getSource());
-            final boolean variableReplacementEnabled = wvm.isVariableReplacementEnabled();
-            valueField.setEnabled(!variableReplacementEnabled);
-            if (variableReplacementEnabled) {
-                // if the value is overwritten by a variable show its value
-                wvm.getVariableValue().ifPresent(fv -> {
-                    final String newVal = fv.getStringValue();
-                    if (!valueField.getText().equals(newVal)) {
-                        valueField.setText(newVal);
-                        notifyChangeListeners();
-                    }
-                });
+        fvm.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(final ChangeEvent evt) {
+                final FlowVariableModel wvm = (FlowVariableModel)(evt.getSource());
+                final boolean variableReplacementEnabled = wvm.isVariableReplacementEnabled();
+                valueField.setEnabled(!variableReplacementEnabled);
+                if (variableReplacementEnabled) {
+                    // if the value is overwritten by a variable show its value
+                    wvm.getVariableValue().ifPresent(fv -> {
+                        final String newVal = fv.getStringValue();
+                        if (!valueField.getText().equals(newVal)) {
+                            valueField.setText(newVal);
+                            notifyChangeListeners();
+                        }
+                    });
+                }
+                updateShowButtonState();
             }
-            updateShowButtonState();
+        });
+        this.addAncestorListener(new AncestorListener() {
+
+            @Override
+            public void ancestorRemoved(final AncestorEvent event) {
+                //nothing to do
+            }
+
+            @Override
+            public void ancestorMoved(final AncestorEvent event) {
+                //nothing to do
+            }
+
+            @Override
+            public void ancestorAdded(final AncestorEvent event) {
+                if (fvm.isVariableReplacementEnabled() && fvm.getVariableValue().isPresent()) {
+                    final String newVal = fvm.getVariableValue().get().getStringValue();
+                    if (!valueField.getText().equals(newVal)) {
+                        ViewUtils.invokeLaterInEDT(() -> {
+                            valueField.setText(newVal);
+                            notifyChangeListeners();
+                        });
+                    }
+                }
+            }
         });
     }
 
@@ -317,7 +348,6 @@ public class DBTableSelectorPanel extends JPanel {
 
     /**
      * Sets the schema and table name.
-     *
      * @param schemaName the schema name
      * @param tableName the table name
      */
@@ -337,8 +367,8 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     /**
-     * Adds a listener which is notified whenever schema or table name have changed. Does nothing if the listener is
-     * already registered.
+     * Adds a listener which is notified whenever schema or table name have changed. Does nothing if the listener
+     * is already registered.
      *
      * @param l listener to add.
      */

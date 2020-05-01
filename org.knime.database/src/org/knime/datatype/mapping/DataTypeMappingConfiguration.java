@@ -911,8 +911,8 @@ public class DataTypeMappingConfiguration<X> {
         return result;
     }
 
-    private static String createMissingKnimeToExternalMappingMessage(
-        final Map<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> columns) {
+    private String createMissingKnimeToExternalMappingMessage(
+        final Map<DataColumnSpec, DataTypeMappingConfiguration<X>.Rule> columns) {
         final boolean plural = requireNonNull(columns, "columns").size() > 1;
         final StringBuilder buffer =
             new StringBuilder("Output type mapping").append(plural ? "s are" : " is").append(" missing for column");
@@ -921,7 +921,7 @@ public class DataTypeMappingConfiguration<X> {
         }
         buffer.append(':');
         boolean separate = false;
-        for (final Map.Entry<DataColumnSpec, DataTypeMappingConfiguration<?>.Rule> entry : columns.entrySet()) {
+        for (final Map.Entry<DataColumnSpec, DataTypeMappingConfiguration<X>.Rule> entry : columns.entrySet()) {
             if (separate) {
                 buffer.append(',');
             } else {

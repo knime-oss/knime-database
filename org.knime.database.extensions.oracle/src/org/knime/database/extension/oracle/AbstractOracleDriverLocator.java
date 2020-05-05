@@ -75,6 +75,8 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
 
     private final String m_driverId;
 
+    private final String m_driverName;
+
     private final Set<String> m_driverPaths;
 
     static {
@@ -95,11 +97,23 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
      * Constructs an {@link AbstractOracleDriverLocator} object.
      *
      * @param driverId the unique driver identifier.
-     * @param driverPaths the the driver file and directory path strings.
+     * @param driverPaths the driver file and directory path strings.
      */
     public AbstractOracleDriverLocator(final String driverId, final Collection<String> driverPaths) {
+        this(driverId, driverId, driverPaths);
+    }
+
+    /**
+     * Constructs an {@link AbstractOracleDriverLocator} object.
+     *
+     * @param driverId the unique driver identifier.
+     * @param driverName the driver name displayed to the user
+     * @param driverPaths the driver file and directory path strings.
+     */
+    public AbstractOracleDriverLocator(final String driverId, final String driverName, final Collection<String> driverPaths) {
         super(ATTRIBUTES);
         m_driverId = driverId;
+        m_driverName = driverName;
         m_driverPaths = driverPaths.isEmpty() ? emptySet() : unmodifiableSet(new LinkedHashSet<>(driverPaths));
     }
 
@@ -110,7 +124,7 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
 
     @Override
     public String getDriverName() {
-        return getDriverId();
+        return m_driverName;
     }
 
     @Override

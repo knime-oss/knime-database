@@ -109,6 +109,7 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
      * @param driverId the unique driver identifier.
      * @param driverName the driver name displayed to the user
      * @param driverPaths the driver file and directory path strings.
+     * @since 4.2
      */
     public AbstractOracleDriverLocator(final String driverId, final String driverName, final Collection<String> driverPaths) {
         super(ATTRIBUTES);

@@ -160,6 +160,7 @@ public class DBLoaderTest extends AbstractTest {
         final Optional<Database<?>> optionalDatabase = getFirstAvailableDatabaseOf(MySQL.DB_TYPE, MySQL5DriverLocator.DRIVER_ID);
         assumeThat(optionalDatabase.isPresent(), is(true));
         final Database<?> database = optionalDatabase.get();
+        assumeThat(database.getId(), is(MySQL5DriverLocator.DRIVER_ID)); // ensure we don't run this on mysql8
         try (CloseableDBSession session = createDBSession(database, EXECUTION_MONITOR);
                 AutoCloseable tableDropper = createTable(session)) {
             // When

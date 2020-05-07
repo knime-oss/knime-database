@@ -83,9 +83,9 @@ import org.knime.database.driver.DBDriverDefinition.Origin;
 import org.knime.database.extension.h2.H2DriverLocator;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.PostgresDriverLocator;
+import org.knime.database.extensions.oracle.driver.OracleDriverLocator;
 import org.knime.database.testing.framework.AbstractTest;
 import org.knime.database.testing.framework.DatabaseRegistry;
-import org.knime.database.testing.framework.db.OracleDatabase.OracleTestDriverLocator;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnit;
 import org.mockito.junit.MockitoRule;
@@ -198,8 +198,8 @@ public class DBDriverRegistryTest extends AbstractTest {
     public void canReturnDriverFilesFromFileSystem() {
         // Given
         // The call to DatabaseRegistry makes sure the driver is added if it is enabled.
-        assumeTrue(DatabaseRegistry.getFirstAvailableDatabaseOf(Oracle.DB_TYPE, OracleTestDriverLocator.DRIVER_ID).isPresent());
-        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(OracleTestDriverLocator.DRIVER_ID).get();
+        assumeTrue(DatabaseRegistry.getFirstAvailableDatabaseOf(Oracle.DB_TYPE, OracleDriverLocator.DRIVER_ID).isPresent());
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(OracleDriverLocator.DRIVER_ID).get();
         // When
         final Collection<Path> driverFiles = driver.getDriverFiles();
         // Then

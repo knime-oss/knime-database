@@ -52,6 +52,7 @@ testConfigurations = [
       dbName: "postgres",
       containerImage: ecrPrefix + "knime/postgres",
       envArgs: ["POSTGRES_USER=knime01", "POSTGRES_PASSWORD=password"],
+      ports: [5432],
     )
  },
   Mssql: {
@@ -59,6 +60,7 @@ testConfigurations = [
       dbName: "mssqlserver",
       containerImage: ecrPrefix + "knime/mssql-server",
       envArgs: [ "ACCEPT_EULA=Y", "SA_PASSWORD=@SaPassword123", "MSSQL_DB=knime01", "MSSQL_USER=knime01", "MSSQL_PASSWORD=My@Super@Secret" ],
+      ports: [1433],
     )
   },
   Oracle11: {
@@ -66,6 +68,7 @@ testConfigurations = [
       dbName: "oracle",
       containerImage: ecrPrefix + "knime/oracle-xe-11g",
       envArgs: [ ],
+      ports: [1521],
     )
   },
   Mysql5: {
@@ -74,6 +77,7 @@ testConfigurations = [
       genericName: "mysql",
       containerImage: ecrPrefix + "knime/mysql5",
       envArgs: ["MYSQL_ROOT_PASSWORD=root", "MYSQL_DATABASE=knime01", "MYSQL_USER=knime01", "MYSQL_PASSWORD=password" ],
+      ports: [3306],
     )
   },
   Mysql8: {
@@ -82,6 +86,7 @@ testConfigurations = [
       genericName: "mysql",
       containerImage: ecrPrefix + "knime/mysql8",
       envArgs: [ "MYSQL_ROOT_PASSWORD=root", "MYSQL_DATABASE=knime01", "MYSQL_USER=knime01", "MYSQL_PASSWORD=password" ],
+      port: [3306],
     )
   },
 ]
@@ -149,8 +154,9 @@ def dbTest(Map args = [:]) {
         checkout scm
 
         String containerImage = args.containerImage
-        List envArgs = args.envArgs
+        List envArgs = args.envArgs as List
         String dbName = args.dbName
+        List ports = args.ports as List
 
         // launch sidecar container with database
         sh """
@@ -158,7 +164,7 @@ def dbTest(Map args = [:]) {
 		      \$(aws ecr get-login --region eu-west-1 --no-include-email)
 		      set -x
 	      """
-        def container = sidecars.createSideCar(containerImage, dbName, envArgs, []).start()
+        def container = sidecars.createSideCar(containerImage, dbName, envArgs, ports).start()
      
         withMaven(options: [artifactsPublisher(disabled: true)]) {
           withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
@@ -178,7 +184,7 @@ def dbTest(Map args = [:]) {
             // run tests
             withEnv(["TEST_PARAMS=${testParams}"]) {
               sh '''
-               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P integration-tests
+               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P test
               '''
             }
 

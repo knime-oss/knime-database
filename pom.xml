@@ -27,14 +27,12 @@
                 <module>org.knime.database.extensions</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>
-                <module>org.knime.database.extensions.sqlserver.driver</module>
                 <module>org.knime.database.extensions.vertica</module>
                 <module>org.knime.database.nodes</module>
                 <module>org.knime.database.nodes.tests</module>
                 <module>org.knime.database.ui</module>
                 <module>org.knime.database.ui.tests</module>
                 <module>org.knime.features.database</module>
-                <module>org.knime.features.database.extensions.sqlserver.driver</module>
                 <module>org.knime.features.dbdrivers</module>
                 <module>org.knime.features.mongodb</module>
                 <module>org.knime.mongodb</module>
@@ -46,7 +44,7 @@
             </activation>
         </profile>
         <profile>
-            <id>integration-tests</id>
+            <id>test</id>
             <modules>
                 <module>org.knime.database</module>
                 <module>org.knime.database.nodes</module>
@@ -54,7 +52,6 @@
                 <module>org.knime.database.extensions</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>
-                <module>org.knime.database.extensions.sqlserver.driver</module>
                 <module>org.knime.workflow.migration</module>
                 <module>org.knime.database.tests</module>
             </modules>

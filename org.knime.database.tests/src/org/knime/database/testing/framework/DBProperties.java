@@ -177,12 +177,20 @@ public final class DBProperties {
                 "Cannot find value for the key '" + key + "' and the database '" + id + "'")));
     }
 
-    private static Optional<String> get(final String key, final String prefix) {
+    /**
+     * Raw access to the test properties, in most cases it is better to use
+     * {@link #get(String, org.knime.database.testing.framework.Database.ID)} or {@link #get(String, DBType)}.
+     *
+     * @param key the key to look up
+     * @param prefix the prefix of the key
+     * @return An {@link Optional} containing the resulting value or {@link Optional#empty()} if it was not found
+     */
+    public static Optional<String> get(final String key, final String prefix) {
         final String propertyKey = prefix + key;
         final String systemProperty = System.getProperty(propertyKey, System.getenv().get(propertyKey));
         if (systemProperty != null) {
-            LOGGER.info("System or environment property found for key: " 
-                    + propertyKey + " with value " + systemProperty);
+            LOGGER
+                .info("System or environment property found for key: " + propertyKey + " with value " + systemProperty);
         }
         return Optional.ofNullable(systemProperty != null ? systemProperty : DB_PROPERTIES.getProperty(propertyKey));
     }

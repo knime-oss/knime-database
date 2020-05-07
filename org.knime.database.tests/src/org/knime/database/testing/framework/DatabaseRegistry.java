@@ -86,6 +86,7 @@ import org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.extension.sqlite.SQLiteDriverLocator;
 import org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect;
+import org.knime.database.extensions.oracle.driver.OracleDriverLocator;
 import org.knime.database.extensions.sqlserver.driver.MSSQLServerOfficialDriverLocator;
 import org.knime.database.testing.framework.db.DB2Database;
 import org.knime.database.testing.framework.db.DB2Database.DB2DriverLocator;
@@ -94,7 +95,6 @@ import org.knime.database.testing.framework.db.MSAccessDatabase;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase;
 import org.knime.database.testing.framework.db.MySQLDatabase;
 import org.knime.database.testing.framework.db.OracleDatabase;
-import org.knime.database.testing.framework.db.OracleDatabase.OracleTestDriverLocator;
 import org.knime.database.testing.framework.db.PostgreSQLDatabase;
 import org.knime.database.testing.framework.db.SQLiteDatabase;
 import org.knime.database.util.ThrowingBiFunction;
@@ -153,9 +153,6 @@ public final class DatabaseRegistry {
         LOGGER.info("In memory flag:" + isInMemoryOnly());
         if (!isInMemoryOnly()) {
             final List<DBDriverLocator> driverLocators = new ArrayList<>();
-            if (isEnabled(Oracle.DB_TYPE)) {
-                driverLocators.add(registerDriver(Oracle.DB_TYPE, OracleTestDriverLocator::new));
-            }
             if (isEnabled(Db2.DB_TYPE)) {
                 driverLocators.add(registerDriver(Db2.DB_TYPE, DB2DriverLocator::new));
             }
@@ -179,13 +176,20 @@ public final class DatabaseRegistry {
         addDatabaseIfEnabled(MSAccess.DB_TYPE, MSAccessDBSQLDialect.ID, MSAccessDriverLocator.DRIVER_ID,
             (dialect, driver) -> MSAccessDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
         if (!isInMemoryOnly()) {
-            addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID,
-                (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
-            addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID,
-                (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            // The addDatabaseIfEnabled method does not differentiate between
+            // driver versions, so we need to check it ourself to prevent the
+            // running mysql tests twice
+            if (Boolean.parseBoolean(DBProperties.get("enable", "knime.database.mysql.5").orElse("false"))) {
+                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID,
+                    (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            }
+            if (Boolean.parseBoolean(DBProperties.get("enable", "knime.database.mysql.8").orElse("false"))) {
+                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID,
+                    (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            }
             addDatabaseIfEnabled(Postgres.DB_TYPE, PostgreSQLDBSQLDialect.ID, PostgresDriverLocator.DRIVER_ID,
                 (dialect, driver) -> PostgreSQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
-            addDatabaseIfEnabled(Oracle.DB_TYPE, OracleDBSQLDialect.ID, OracleTestDriverLocator.DRIVER_ID,
+            addDatabaseIfEnabled(Oracle.DB_TYPE, OracleDBSQLDialect.ID, OracleDriverLocator.DRIVER_ID,
                 (dialect, driver) -> OracleDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
             addDatabaseIfEnabled(MSSQLServer.DB_TYPE, MSSQLServerDBSQLDialect.ID, MSSQLServerDriverLocator.DRIVER_ID,
                 (dialect, driver) -> MSSQLServerDatabase.builder(dialect, driver).build(), databases,

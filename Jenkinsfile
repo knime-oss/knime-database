@@ -13,37 +13,12 @@ properties([
 
 ])
 
-
-try {
-  // compile the artifacts
-  node('maven') {
-    stage('Checkout Sources') {
-        env.lastStage = env.STAGE_NAME
-        checkout scm
-        knimetools.reportJIRAIssues()
-    }
-
-    stage('Compile & Test') {
-      env.lastStage = env.STAGE_NAME
-      withMavenJarsignerCredentials(options: [artifactsPublisher(disabled: true)]) {
-        withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
-          sh '''
-            mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} clean verify -P build
-          '''
-          stash includes: "org.knime.update.database/target/repository/**", name: 'update-site'
-        }
-      }
-    }
-  }
-} catch (ex) {
-    currentBuild.result = 'FAILURE'
-    throw ex
-} 
-
-// testing
 def ecrPrefix = "910065342149.dkr.ecr.eu-west-1.amazonaws.com/"
 
-testConfigurations = [
+buildConfigurations = [
+  Tycho: {
+    knimetools.defaultTychoBuild('org.knime.update.database')
+  },
   InMemory: {
     inMemoryDbTest()
   },
@@ -91,25 +66,23 @@ testConfigurations = [
   },
 ]
 
-parallel testConfigurations
+try { 
+    // parallel build steps
+    parallel buildConfigurations
 
-// deploy the artifacts generated earlier
-node("maven") {
-    stage('Deploy p2') {
-        try{
-            env.lastStage = env.STAGE_NAME
-            checkout scm
-            
-            unstash 'update-site'
-            p2Tools.deploy("${WORKSPACE}/org.knime.update.database/target/repository/")
-        } catch (ex) {
-            currentBuild.result = 'FAILURE'
-            throw ex
-        } finally {
-            notifications.notifyBuild(currentBuild.result);
-        }
+    // finally: run sonarqube
+    stage('Sonarqube analysis') {
+        env.lastStage = env.STAGE_NAME
+        workflowTests.runSonar()
     }
+} catch (ex) {
+    currentBuild.result = 'FAILURE'
+    throw ex
+} finally {
+    notifications.notifyBuild(currentBuild.result);
 }
+
+// build function definitions
 
 def inMemoryDbTest(){
   node("maven") {

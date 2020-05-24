@@ -148,7 +148,7 @@ public class TimeoutExecutionMonitor extends ExecutionMonitor {
     /**
      * Constructs a {@link TimeoutExecutionMonitor} object with a default timeout error message.
      *
-     * @param timeoutInterval a time interval in seconds before an execution monitor cancellation
+     * @param timeoutInterval a time interval in milliseconds before an execution monitor cancellation
      */
     public TimeoutExecutionMonitor(final int timeoutInterval) {
         this(timeoutInterval, "Timeout");

@@ -48,7 +48,9 @@ package org.knime.database.connection;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.equalTo;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.knime.database.testing.framework.DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
@@ -58,6 +60,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Collections;
 import java.util.Optional;
 
 import org.junit.Rule;
@@ -67,7 +70,9 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.attribute.AttributeValueRepository.Builder;
 import org.knime.database.connection.impl.DBConnectionManager;
+import org.knime.database.connection.impl.managing.transaction.BroadTransactionManagingConnectionWrapper;
 import org.knime.database.connection.transaction.Transaction;
 import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.connection.wrappers.AbstractConnectionWrapper;
@@ -344,4 +349,107 @@ public class DBConnectionManagerDBTest extends AbstractParametrizedDBTest {
         }
     }
 
+    @SuppressWarnings({"resource"})
+    @Test
+    public void canRecreateConnection_withReconnectionEnabled() throws Exception {
+        // given
+        final Database<?> database = getDatabase();
+        final DBConnectionController connectionController = createConnectionController(database);
+        final Builder attributeBuilder =
+                AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes());
+        //enable connection recreation
+        attributeBuilder.withMappings(
+            Collections.singletonMap(DBConnectionManagerAttributes.ATTRIBUTE_RECONNECT.getId(), Boolean.TRUE));
+        final AttributeValueRepository attributeValues = attributeBuilder.build();
+        final BroadTransactionManagingConnectionWrapper connection;
+      //try with resource will relinquish wrapped connection
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController,
+                attributeValues, database.getDriver(), EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);) {
+            try (Connection wrappedConnection = connectionManager.getConnection(EXECUTION_MONITOR);) {
+                //check that the reconnect flag is set to true
+                assertTrue(connectionManager.supportsReconnect());
+                //save the base connection
+                connection = wrappedConnection.unwrap(BroadTransactionManagingConnectionWrapper.class);
+            }
+            //close real connection
+            connection.close();
+            //try to get connection again
+            try (Connection secondConnection = connectionManager.getConnection(EXECUTION_MONITOR);
+                    Statement statement = secondConnection.createStatement();
+                    ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());) {
+                //this should not throw an exception
+            }
+        }
+    }
+
+    @SuppressWarnings({"resource"})
+    @Test
+    public void cannotRecreateConnection_withoutReconnectionEnabled() throws Exception {
+        //given
+        m_expectedException.expect(Exception.class);
+
+        final Database<?> database = getDatabase();
+        final DBConnectionController connectionController = createConnectionController(database);
+        //use default attributeValues
+        final Builder attributeBuilder =
+                AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes());
+        final AttributeValueRepository attributeValues = attributeBuilder.build();
+        final BroadTransactionManagingConnectionWrapper connection;
+      //try with resource will relinquish wrapped connection
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController,
+                attributeValues, database.getDriver(), EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);) {
+            try (Connection wrappedConnection = connectionManager.getConnection(EXECUTION_MONITOR);) {
+                //check that the reconnect flag is set to false by default
+                assertFalse(connectionManager.supportsReconnect());
+                //save the base connection
+                connection = wrappedConnection.unwrap(BroadTransactionManagingConnectionWrapper.class);
+            }
+            //close real connection
+            connection.close();
+            //try to get connection again
+            try (Connection secondConnection = connectionManager.getConnection(EXECUTION_MONITOR);
+                    Statement statement = secondConnection.createStatement();
+                    ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());) {
+                fail("Using connection after closing base connection should fail.");
+            }
+        }
+    }
+
+    @SuppressWarnings({"resource"})
+    @Test
+    public void cannotRecreateConnection_withinTransaction() throws Exception {
+        //given
+        m_expectedException.expect(SQLException.class);
+        m_expectedException.expectMessage(is("Cannot reconnect to database within an open transaction"));
+
+        final Database<?> database = getDatabase();
+        final DBConnectionController connectionController = createConnectionController(database);
+        final Builder attributeBuilder =
+                AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes());
+        //enable connection recreation
+        attributeBuilder.withMappings(
+            Collections.singletonMap(DBConnectionManagerAttributes.ATTRIBUTE_RECONNECT.getId(), Boolean.TRUE));
+        final AttributeValueRepository attributeValues = attributeBuilder.build();
+        final BroadTransactionManagingConnectionWrapper connection;
+      //try with resource will relinquish wrapped connection
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController,
+                attributeValues, database.getDriver(), EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
+                DBConnectionManager transactionConnectionManager =
+                        connectionManager.createGlobalTransactionManager(EXECUTION_MONITOR);) {
+            try (Connection wrappedConnection = transactionConnectionManager.getConnection(EXECUTION_MONITOR);) {
+                //check that the reconnect flag is set to true
+                assertTrue(connectionManager.supportsReconnect());
+                //save the base connection
+                connection = wrappedConnection.unwrap(BroadTransactionManagingConnectionWrapper.class);
+            }
+            //close real connection
+            connection.close();
+            //try to get connection again
+            try (Connection secondConnection = transactionConnectionManager.getConnection(EXECUTION_MONITOR);
+                    Statement statement = secondConnection.createStatement();
+                    ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());) {
+                fail("Using connection after closing base connection should fail within transaction block.");
+            }
+        }
+    }
 }

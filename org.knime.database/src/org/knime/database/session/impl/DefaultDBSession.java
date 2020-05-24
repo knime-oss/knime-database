@@ -47,6 +47,7 @@ package org.knime.database.session.impl;
 
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 
 import java.io.Serializable;
 import java.sql.Connection;
@@ -208,23 +209,6 @@ public class DefaultDBSession implements CloseableDBSession {
             attributeValueRepositoryBuilder.withMappings(mappings);
         });
 
-        m_connectionManager = new DBConnectionManager(sessionInfo.getConnectionController(),
-            attributeValueRepositoryBuilder.build(), driverWrapper, variableContext, monitor);
-
-        String[] sqlKeywords;
-        String[] sqlFunctions;
-        try (Connection connection = m_connectionManager.getConnection(monitor)) {
-            //fetch meta data only once since it might be expensive
-            final DatabaseMetaData metaData = connection.getMetaData();
-            sqlKeywords = fetchSQLKeywords(metaData);
-            sqlFunctions = fetchSQLFunctions(metaData);
-        } catch (CanceledExecutionException | SQLException e) {
-            sqlKeywords = EMPTY_STRING_ARRAY;
-            sqlFunctions = EMPTY_STRING_ARRAY;
-        }
-        m_sqlKeywords = sqlKeywords;
-        m_sqlFunctions = sqlFunctions;
-
         final DefaultDBSessionReference sessionReference = new DefaultDBSessionReference(this);
         // During construction the same reference can be used repeatedly.
         final DBSQLDialectFactory dialectFactory = getDialectFactory(sessionInfo.getDialectId(), dbType);
@@ -236,6 +220,25 @@ public class DefaultDBSession implements CloseableDBSession {
             factory) -> attributeValueRepositoryBuilder.withAttributeCollection(factory.getAttributes(agentType)));
 
         m_attributeValues = attributeValueRepositoryBuilder.build();
+
+
+        m_connectionManager = new DBConnectionManager(sessionInfo.getConnectionController(),
+            attributeValueRepositoryBuilder.build(), driverWrapper, variableContext, monitor);
+        String[] sqlKeywords;
+        String[] sqlFunctions;
+        try (Connection connection = m_connectionManager.getConnection(monitor)) {
+            //fetch meta data only once since it might be expensive
+            final DatabaseMetaData metaData = connection.getMetaData();
+            sqlKeywords = fetchSQLKeywords(metaData);
+            sqlFunctions = fetchSQLFunctions(metaData);
+            checkTransactionAvailability(metaData);
+        } catch (CanceledExecutionException | SQLException e) {
+            LOGGER.debug("Exception fetching database metadata", e);
+            sqlKeywords = EMPTY_STRING_ARRAY;
+            sqlFunctions = EMPTY_STRING_ARRAY;
+        }
+        m_sqlKeywords = sqlKeywords;
+        m_sqlFunctions = sqlFunctions;
 
         m_parentId = Optional.empty();
         sessionReference.enable();
@@ -350,6 +353,12 @@ public class DefaultDBSession implements CloseableDBSession {
 
     @Override
     public void validate(final ExecutionMonitor monitor) throws IllegalStateException {
+        if (m_connectionManager.supportsReconnect()) {
+            //if the DBConnectionManager supports reconnecting it always validates the connection by himself
+            //before returning it. So we do not need to validate it here again.
+            return;
+        }
+
         final String validationQuery = m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY);
         Throwable error = null;
         boolean valid = false;
@@ -401,6 +410,19 @@ public class DefaultDBSession implements CloseableDBSession {
         } catch (Exception e) {
             LOGGER.warn("Couldn't fetch SQL functions from database. ", e);
             return EMPTY_STRING_ARRAY;
+        }
+    }
+
+    private void checkTransactionAvailability(final DatabaseMetaData metaData) {
+        try {
+            if (m_attributeValues.get(ATTRIBUTE_TRANSACTION_ENABLED)
+                && !metaData.supportsTransactions()) {
+                LOGGER.warn("According to the database connection metadata, transactions are not supported. If you"
+                    + " encounter database node execution errors, please consider disabling the transaction operations"
+                    + " in the database connector's advanced settings.");
+            }
+        } catch (final Throwable throwable) {
+            LOGGER.error("An error occurred during transaction availability checking.", throwable);
         }
     }
 

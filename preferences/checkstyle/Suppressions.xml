@@ -58,4 +58,7 @@
     <!-- Workflow migration project -->
     <suppress checks="MethodLength" files="src[\\/]org[\\/]knime[\\/]workflow[\\/]migration[\\/]WorkflowMigrationManager\.java$"/>
 
+	<suppress checks="NewlineAtEndOfFile" files=".*flattened-pom.xml$"/>
+
+
 </suppressions>

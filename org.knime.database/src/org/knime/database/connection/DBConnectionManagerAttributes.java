@@ -152,15 +152,33 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<Boolean> ATTRIBUTE_TRANSACTION_ENABLED;
 
     /**
-     * Attribute that enables or disables the restoration of the database connection when an executed connector node 
+     * Attribute that enables or disables the restoration of the database connection when an executed connector node
      * is loaded.
      */
     public static final Attribute<Boolean> ATTRIBUTE_RESTORE_CONNECTION;
 
     /**
+     * Attribute that enables or disables the reconnection to the database if the connection has become invalid.
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_RECONNECT;
+
+    /**
+     * Attribute defines the timeout to use when reconnecting to the database if the connection has become invalid.
+     */
+    public static final Attribute<Integer> ATTRIBUTE_RECONNECT_TIMEOUT;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
+
+    private static final Boolean DEFAULT_CONNECTION_RESTORE = Boolean.FALSE;
+
+    private static final Boolean DEFAULT_CONNECTION_RECONNECT = Boolean.FALSE;
+
+    private static final Integer DEDAULT_CONNECTION_RECONNECT_TIMEOUT = 0;
+
+    private static final Integer MINIMUM_CONNECTION_RECONNECT_TIMEOUT = 0;
 
     private static final int DEFAULT_FETCH_SIZE = 10_000;
 
@@ -198,6 +216,25 @@ public final class DBConnectionManagerAttributes {
                 + "<br>Only errors are checked, no result is required.");
         ATTRIBUTE_TIME_ZONE = builder.add(Accessibility.HIDDEN, "knime.db.connection.time_zone", ZoneId.of("UTC"),
             "Time-zone", "Currently not used.");
+
+        ATTRIBUTE_RESTORE_CONNECTION =
+            builder.add(Accessibility.EDITABLE, "knime.db.connection.restore", DEFAULT_CONNECTION_RESTORE,
+                "Restore database connection", "Enables or disables the restoration of the database connection "
+                + "when an executed connector node is loaded.");
+
+        ATTRIBUTE_RECONNECT =
+                builder.add(Accessibility.EDITABLE, "knime.db.connection.reconnect", DEFAULT_CONNECTION_RECONNECT,
+                    "Reconnect to database", "Enables or disables the reconnection to the database if "
+                    + "the connection is invalid. "
+                    + "<br>Connection depending object will no longer exist after reconnection.");
+
+        ATTRIBUTE_RECONNECT_TIMEOUT =
+                builder.add(Accessibility.EDITABLE, "knime.db.connection.reconnect.timeout",
+                    DEDAULT_CONNECTION_RECONNECT_TIMEOUT, "Reconnect to database timeout",
+                    "Time interval in seconds to wait before canceling the reconnection to the database."
+                    + "<br>A value of <strong>0</strong> inidcates the standard connection timeout."
+                    + "<p><strong>Valid range:</strong> [" + MINIMUM_CONNECTION_RECONNECT_TIMEOUT + ",)</p>",
+                    value -> value >= MINIMUM_CONNECTION_RECONNECT_TIMEOUT);
 
         // Metadata
         ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED =
@@ -262,11 +299,6 @@ public final class DBConnectionManagerAttributes {
             builder.setGroup(new AttributeGroup("knime.db.connection.transaction", "Transaction")).add(
                 Accessibility.HIDDEN, "knime.db.connection.transaction.enabled", true, "Enable",
                 "Enables or disables JDBC transaction operations.");
-
-        ATTRIBUTE_RESTORE_CONNECTION =
-            builder.setGroup(null).add(Accessibility.EDITABLE, "knime.db.connection.restore", false,
-                "Restore database connection", "Enables or disables the restoration of the database connection "
-                + "when an executed connector node is loaded.");
 
         ATTRIBUTES = builder.build();
     }

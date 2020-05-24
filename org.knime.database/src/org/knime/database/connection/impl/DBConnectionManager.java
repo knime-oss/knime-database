@@ -47,18 +47,21 @@ package org.knime.database.connection.impl;
 
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.Executors.newCachedThreadPool;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_ENABLED;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RECONNECT_TIMEOUT;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD;
-import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
 import static org.knime.database.util.Futures.throwCanceledExecutionException;
 import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.Connection;
 import java.sql.Driver;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
@@ -80,6 +83,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.AbstractConnectionProvider;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.connection.impl.enhanced.EnhancedConnection;
 import org.knime.database.connection.impl.logged.LoggedConnection;
 import org.knime.database.connection.impl.managed.ManagedConnection;
@@ -93,6 +97,7 @@ import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.connection.transaction.impl.BroadTransaction;
 import org.knime.database.connection.transaction.impl.BroadTransactionManagingConnection;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.util.TimeoutExecutionMonitor;
 
 /**
  * Database connections coordinator to originate and provide database connections.
@@ -100,6 +105,9 @@ import org.knime.database.driver.DBDriverWrapper;
  * @author Noemi Balassa
  */
 public class DBConnectionManager extends AbstractConnectionProvider implements AutoCloseable {
+
+    /**Used to convert from seconds to milliseconds.*/
+    private static final int TO_MS = 1000;
 
     private static class ConnectionThreadFactory implements ThreadFactory {
         private final ThreadGroup m_threadGroup;
@@ -228,6 +236,14 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
 
     private final BroadTransaction m_transaction;
 
+    private final VariableContext m_variableContext;
+
+    private final String m_validationQuery;
+
+    private final boolean m_reconnect;
+
+    private final int m_reconnectTimeout;
+
     /**
      * Constructs a {@link DBConnectionManager} object.
      *
@@ -246,13 +262,17 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         m_controller = requireNonNull(controller, "controller");
         m_attributeValues = requireNonNull(attributeValues, "attributeValues");
         m_driverWrapper = requireNonNull(driverWrapper, "driverWrapper");
+        m_variableContext = requireNonNull(variableContext, "variableContext");
         requireNonNull(monitor, "monitor");
-        m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
+        m_jdbcLogger = new JDBCLogger(new JDBCLoggerConfig(m_attributeValues.get(ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS)));
         m_parent = null;
         m_transaction = null;
+        m_reconnect = m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_RECONNECT);
+        //convert the user entered seconds to milliseconds
+        m_reconnectTimeout = m_attributeValues.get(ATTRIBUTE_RECONNECT_TIMEOUT) * TO_MS;
+        m_validationQuery = m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY);
         monitor.checkCanceled();
-        initializeConnection(variableContext, monitor);
-        checkTransactionAvailability();
+        initializeConnection(m_variableContext, monitor);
     }
 
     private DBConnectionManager(final DBConnectionManager parent, final AbstractRelinquishableConnection connection,
@@ -262,8 +282,12 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         m_transaction = requireNonNull(transaction, "transaction");
         m_controller = parent.m_controller;
         m_attributeValues = parent.m_attributeValues;
+        m_variableContext = parent.m_variableContext;
         m_driverWrapper = null;
         m_jdbcLogger = parent.m_jdbcLogger;
+        m_reconnect = parent.m_reconnect;
+        m_reconnectTimeout = parent.m_reconnectTimeout;
+        m_validationQuery = parent.m_validationQuery;
     }
 
     /**
@@ -334,6 +358,18 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     }
 
     /**
+     * If reconnection is supported e.g. the method returns <code>true</code>, this class checks the database connection
+     * each time before it is returned and tries to reconnect to the database if the connection is no longer valid.
+     * If reconnection is disabled e.g. the method returns <code>false</code>, this class returns the database
+     * connection without checking it.
+     *
+     * @return <code>true</code> if database connection recreation is enabled
+     */
+    public boolean supportsReconnect() {
+        return m_reconnect;
+    }
+
+    /**
      * Relinquishes the connection, letting someone else to borrow it.
      *
      * @param connection the connection to relinquish.
@@ -399,25 +435,32 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
                     throwCanceledExecutionException(interruptedException, monitor, "Connection acquisition");
                 }
             }
+            //check if the connection is valid before returning it if reconnecting is enabled by the user
+            if (m_reconnect && !isValidConnection(m_connection)) {
+                LOGGER.infoWithFormat("Invalid connection found. Reconnecting to database: %s",
+                    m_controller.getConnectionDescription());
+                if (m_transaction != null) {
+                    throw new SQLException("Cannot reconnect to database within an open transaction");
+                }
+                try {
+                    final ExecutionMonitor reconnectionMonitor =
+                            m_reconnectTimeout > 0 ? new TimeoutExecutionMonitor(m_reconnectTimeout,
+                            "Timeout while trying to to reconnect to database") : new ExecutionMonitor();
+                    initializeConnection(m_variableContext, reconnectionMonitor);
+                } catch (CanceledExecutionException ex) {
+                    throw new SQLException("Reconnection to database was aborted after " + m_reconnectTimeout / TO_MS
+                        + " seconds. To change the timeout parameter '" + ATTRIBUTE_RECONNECT_TIMEOUT.getLabel()
+                            + "' go to the 'Advanced' tab of the database connector node.");
+                } catch (SQLException sqlex) {
+                    throw new SQLException("Reconnection to database failed.", sqlex);
+                }
+            }
             final AbstractRelinquishableConnection borrowedConnection = unmanaged
                 ? new RelinquishableConnection(m_connection, this) : new ManagedConnection(m_connection, this);
             m_lastBorrowedConnection = borrowedConnection;
             return borrowedConnection;
         } finally {
             m_connectionLock.unlock();
-        }
-    }
-
-    private void checkTransactionAvailability() {
-        try {
-            if (m_attributeValues.get(ATTRIBUTE_TRANSACTION_ENABLED)
-                && !m_connection.getMetaData().supportsTransactions()) {
-                LOGGER.warn("According to the database connection metadata, transactions are not supported. If you"
-                    + " encounter database node execution errors, please consider disabling the transaction operations"
-                    + " in the database connector's advanced settings.");
-            }
-        } catch (final Throwable throwable) {
-            LOGGER.error("An error occurred during transaction availability checking.", throwable);
         }
     }
 
@@ -487,6 +530,24 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
                 throw error;
             }
         }
+    }
+
+    private boolean isValidConnection(final Connection connection) {
+        boolean valid = false;
+        try {
+            if (isBlank(m_validationQuery)) {
+                valid = connection.isValid(0);
+            } else {
+                try (Statement statement = connection.createStatement();
+                        ResultSet rs = statement.executeQuery(m_validationQuery)) {
+                    rs.next();
+                    valid = true;
+                }
+            }
+        } catch (Throwable throwable) {
+            LOGGER.debug("Exception validating database connection", throwable);
+        }
+        return valid;
     }
 
 }

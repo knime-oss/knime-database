@@ -45,84 +45,24 @@
 
 package org.knime.database.testing.framework.db;
 
-import static org.knime.database.testing.framework.DBProperties.HOST;
-import static org.knime.database.testing.framework.DBProperties.PORT;
-
-import java.util.Objects;
-
-import org.knime.database.DBType;
-import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.testing.framework.DBProperties;
-import org.knime.database.testing.framework.DBValidator;
-import org.knime.database.testing.framework.Database;
-import org.knime.database.testing.framework.Database.DatabaseBuilder;
-import org.knime.database.testing.framework.Database.RemoteDatabaseBuilder;
+import org.knime.database.extension.mysql.driver.MySQL8DriverLocator;
+import org.knime.database.testing.framework.db.MySQLDatabase.MySQLBuilder;
 
 /**
- * Abstract database builder implementation for client-server databases.
- *
- * @param <B> the type of the {@link DatabaseBuilder}
- * @param <D> the type of the {@link Database}
- * @param <V> the type of the {@link DBValidator}
- *
- * @author Viktor Buria
+ * Creates a MySQL database builder object with the MySQL 5 JDBC driver.
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-abstract class AbstractRemoteBuilder<B extends RemoteDatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
-    extends AbstractBuilder<B, D, V> implements RemoteDatabaseBuilder<B, D> {
-
-    private String m_host;
-
-    private int m_port;
+public final class MySQL8BuilderFactory extends AbstractDatabaseBuilderFactory {
 
     /**
-     * Constructs an {@link AbstractRemoteBuilder} object.
-     *
-     * @param type the {@link DBType}
-     * @param dialect the {@link DBSQLDialect} ID
-     * @param driver the {@link DBDriverWrapper} ID
-     *
+     * Constructor used in extension point registry.
      */
-    AbstractRemoteBuilder(final DBType type, final String dialect, final String driver) {
-        super(type, dialect, driver);
-
-        withHost(DBProperties.get(HOST, getId()));
-        withPort(Integer.parseInt(DBProperties.get(PORT, getId())));
-    }
-
-    /**
-     * Gets the database host.
-     *
-     * @return the database host
-     */
-    protected String getHost() {
-        return m_host;
-    }
-
-    /**
-     * Gets the database port.
-     *
-     * @return the database port
-     */
-    protected int getPort() {
-        return m_port;
+    public MySQL8BuilderFactory() {
+        super(MySQLDatabase.DB_TYPE, MySQLDatabase.DEFAULT_DIALECT, MySQL8DriverLocator.DRIVER_ID);
     }
 
     @Override
-    public B withHost(final String host) {
-        m_host = Objects.requireNonNull(host, "host");
-        return self();
+    public MySQLBuilder get() {
+        return new MySQLBuilder(getDialect(), getDriverID());
     }
-
-    @Override
-    public B withPort(final int port) {
-        m_port = port;
-        return self();
-    }
-
-    @SuppressWarnings("unchecked")
-    private B self() {
-        return (B)this;
-    }
-
 }

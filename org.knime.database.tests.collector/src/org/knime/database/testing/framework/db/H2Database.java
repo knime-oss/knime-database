@@ -45,7 +45,6 @@
 
 package org.knime.database.testing.framework.db;
 
-import static org.knime.database.testing.framework.DBProperties.DATABASE;
 import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
 
 import java.sql.Connection;
@@ -71,46 +70,48 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
     private static final DBType DB_TYPE = H2.DB_TYPE;
 
+    private static final String DEFAULT_DIALECT = H2DBSQLDialect.ID;
+
     private static final String DEFAULT_DRIVER =
-        DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
-
-    /**
-     * Creates a H2 database builder object.
-     * 
-     * @return the {@link H2Builder} object
-     */
-    public static H2Builder builder() {
-        return builder(H2DBSQLDialect.ID, DEFAULT_DRIVER);
-    }
-
-    /**
-     * Creates a H2 database builder object with predefined dialect and driver.
-     * 
-     * @param dialect the database dialect
-     * @param driver the database driver ID
-     * @return the {@link H2Builder} object
-     */
-    public static H2Builder builder(final String dialect, final String driver) {
-        return new H2Builder(dialect, driver);
-    }
+            DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.execute(DBProperties.get(SCRIPT_RESET_DB, getId()));
+            statement.execute(getDBProperties().get(SCRIPT_RESET_DB, getId()));
         }
     }
 
-    private H2Database(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, DefaultDBValidator::new);
+    private H2Database(final DatabaseVO databaseVO, final DBProperties properties) throws SQLException {
+        super(databaseVO, DefaultDBValidator::new, properties);
+    }
+
+    /**
+     * Returns the H2Builder.
+     * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+     */
+    public static final class H2BuilderFactory extends AbstractDatabaseBuilderFactory {
+
+        /**
+         * Constructor used in extension point registry.
+         */
+        public H2BuilderFactory() {
+            super(DB_TYPE, DEFAULT_DIALECT, DEFAULT_DRIVER);
+        }
+
+        @Override
+        public H2Builder get() {
+            return new H2Builder(getDialect(), getDriverID());
+        }
     }
 
     /**
      * Builder for the H2 database object.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class H2Builder extends AbstractBuilder<H2Builder, H2Database, DefaultDBValidator> {
+
 
         @Deprecated
         private static final String PROP_INIT_SQL = "INIT";
@@ -125,9 +126,13 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
         @Deprecated
         private final Map<String, String> m_properties = new LinkedHashMap<>();
 
+        private H2Builder(final String dialect, final String driver) {
+            super(DB_TYPE, dialect, driver);
+        }
+
         /**
          * Sets a path to the initial SQL script for a database under test.
-         * 
+         *
          * @param script the initial SQL script
          * @return self
          */
@@ -139,12 +144,19 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
 
         /**
          * Sets database schema to use.
-         * 
+         *
          * @param schema the database schema name
          * @return self
          */
         public H2Builder withSchema(final String schema) {
             m_schema = Objects.requireNonNull(schema, "schema");
+            return this;
+        }
+
+        @Override
+        public H2Builder withDBProperties(final DBProperties properties) {
+            super.withDBProperties(properties);
+            withSchema(properties.get(DBProperties.DATABASE, getId()));
             return this;
         }
 
@@ -155,13 +167,7 @@ public final class H2Database extends AbstractDatabase<DefaultDBValidator> {
             final String initialUrl = createInitialUrl();
 
             return new H2Database(new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties())
-                .withInitialUrl(initialUrl));
-        }
-
-        private H2Builder(final String dialect, final String driver) {
-            super(DB_TYPE, dialect, driver);
-
-            withSchema(DBProperties.get(DATABASE, getId()));
+                .withInitialUrl(initialUrl), getDBProperties());
         }
 
         @Deprecated

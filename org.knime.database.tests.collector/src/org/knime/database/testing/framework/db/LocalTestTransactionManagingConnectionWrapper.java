@@ -59,6 +59,8 @@ import java.util.Optional;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.transaction.LocalTransaction;
 import org.knime.database.connection.transaction.LocalTransaction.CompletionAction;
+import org.knime.database.connection.transaction.Transaction;
+import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.connection.wrappers.AbstractArrayWrapper;
 import org.knime.database.connection.wrappers.AbstractCallableStatementWrapper;
 import org.knime.database.connection.wrappers.AbstractConnectionWrapper;
@@ -66,8 +68,6 @@ import org.knime.database.connection.wrappers.AbstractDatabaseMetaDataWrapper;
 import org.knime.database.connection.wrappers.AbstractPreparedStatementWrapper;
 import org.knime.database.connection.wrappers.AbstractResultSetWrapper;
 import org.knime.database.connection.wrappers.AbstractStatementWrapper;
-import org.knime.database.connection.transaction.Transaction;
-import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.util.Wrappers;
 
 /**
@@ -83,6 +83,7 @@ class LocalTestTransactionManagingConnectionWrapper extends AbstractConnectionWr
             super(array);
         }
 
+        @SuppressWarnings("resource")
         @Override
         protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
             return LocalTestTransactionManagingConnectionWrapper.this.wrap(resultSet.getStatement(), resultSet);
@@ -107,6 +108,7 @@ class LocalTestTransactionManagingConnectionWrapper extends AbstractConnectionWr
             super(LocalTestTransactionManagingConnectionWrapper.this, databaseMetaData);
         }
 
+        @SuppressWarnings("resource")
         @Override
         protected ResultSet wrap(final ResultSet resultSet) throws SQLException {
             return LocalTestTransactionManagingConnectionWrapper.this.wrap(resultSet.getStatement(), resultSet);
@@ -127,6 +129,7 @@ class LocalTestTransactionManagingConnectionWrapper extends AbstractConnectionWr
 
     private class LocalTransactionManagingResultSet extends AbstractResultSetWrapper
         implements LocalTestTransactionManagingWrapper {
+        @SuppressWarnings("resource")
         LocalTransactionManagingResultSet(final Statement statement, final ResultSet resultSet) throws SQLException {
             super(requireLocalTransactionManagingStatement(statement), resultSet);
         }
@@ -203,12 +206,14 @@ class LocalTestTransactionManagingConnectionWrapper extends AbstractConnectionWr
         return isLocalTransactionManaging(metadata) ? metadata : new LocalTransactionManagingDatabaseMetaData(metadata);
     }
 
+    @SuppressWarnings("resource")
     @Override
     protected PreparedStatement wrap(final PreparedStatement statement) throws SQLException {
         return isLocalTransactionManaging(statement) ? statement : statement instanceof CallableStatement
             ? wrap((CallableStatement)statement) : new LocalTransactionManagingPreparedStatement(statement);
     }
 
+    @SuppressWarnings("resource")
     @Override
     protected Statement wrap(final Statement statement) throws SQLException {
         return isLocalTransactionManaging(statement) ? statement : statement instanceof PreparedStatement
@@ -223,6 +228,7 @@ class LocalTestTransactionManagingConnectionWrapper extends AbstractConnectionWr
      * @return the wrapped {@link ResultSet} object.
      * @throws SQLException if a database access error occurs or this connection is closed.
      */
+    @SuppressWarnings("resource")
     private ResultSet wrap(final Statement statement, final ResultSet resultSet) throws SQLException {
         return isLocalTransactionManaging(resultSet) ? resultSet
             : new LocalTransactionManagingResultSet(statement == null ? null : wrap(statement), resultSet);

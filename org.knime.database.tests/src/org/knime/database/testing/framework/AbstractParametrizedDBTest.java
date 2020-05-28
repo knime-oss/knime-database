@@ -56,6 +56,7 @@ import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.testing.framework.validator.DBValidator;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**

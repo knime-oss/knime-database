@@ -51,10 +51,10 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assume.assumeThat;
 import static org.knime.database.testing.framework.DBSessionTestHelper.createDBSession;
-import static org.knime.database.testing.framework.DBValidator.column;
 import static org.knime.database.testing.framework.DatabaseRegistry.getFirstAvailableDatabaseOf;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
+import static org.knime.database.testing.framework.validator.DBValidator.column;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -78,8 +78,8 @@ import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractTest;
-import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.validator.DBValidator;
 
 /**
  * Database data loading tests.

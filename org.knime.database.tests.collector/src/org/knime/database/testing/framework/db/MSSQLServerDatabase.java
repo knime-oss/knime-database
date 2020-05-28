@@ -46,98 +46,105 @@
 package org.knime.database.testing.framework.db;
 
 import static org.knime.database.testing.framework.DBProperties.DATABASE;
+import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
 
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
+import java.util.function.BiFunction;
 
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.extension.sqlite.SQLite;
-import org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect;
+import org.knime.database.extension.mssql.MSSQLServer;
+import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
+import org.knime.database.testing.framework.validator.MSSQLServerDBValidator;
 
 /**
- * SQLite database wrapper class.
+ * Microsoft SQL Server database wrapper class.
  *
  * @author Viktor Buria
  */
-public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
-
-    private static final DBType DB_TYPE = SQLite.DB_TYPE;
-
-    private static final String DEFAULT_DRIVER =
-        DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
+public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     /**
-     * Creates a SQLite database builder object.
-     * 
-     * @return the {@link SQLiteBuilder} object
+     * {@link MSSQLServer} {@link DBType}.
      */
-    public static SQLiteBuilder builder() {
-        return builder(SQLiteDBSQLDialect.ID, DEFAULT_DRIVER);
-    }
+    public static final DBType DB_TYPE = MSSQLServer.DB_TYPE;
 
     /**
-     * Creates a SQLite database builder object with predefined dialect and driver.
-     * 
-     * @param dialect the database dialect
-     * @param driver the database driver ID
-     * @return the {@link SQLiteBuilder} object
+     * The default JDBC dialect id to use.
      */
-    public static SQLiteBuilder builder(final String dialect, final String driver) {
-        return new SQLiteBuilder(dialect, driver);
+    public static final String DEFAULT_DIALECT = MSSQLServerDBSQLDialect.ID;
+
+    private MSSQLServerDatabase(final DatabaseVO databaseVO, final DBProperties properties) throws SQLException {
+        super(databaseVO, MSSQLServerDBValidator::new, properties);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement();
-                ResultSet rs = statement.executeQuery(DBProperties.get(DBProperties.SCRIPT_RESET_DB, getId()));) {
-            while (rs.next()) {
-                statement.execute(rs.getString(1));
-            }
+        try (Statement statement = connection.createStatement()) {
+            statement.execute(getDBProperties().get(SCRIPT_RESET_DB, getId()));
         }
     }
 
-    private SQLiteDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, DefaultDBValidator::new);
-    }
-
     /**
-     * Builder for the SQLite database object.
-     * 
+     * Builder for the MS SQL Server database object.
+     *
      * @author Viktor Buria
      */
-    public static final class SQLiteBuilder extends AbstractBuilder<SQLiteBuilder, SQLiteDatabase, DefaultDBValidator> {
+    public static final class MSSQLServerBuilder
+        extends AbstractRemoteBuilder<MSSQLServerBuilder, MSSQLServerDatabase, DefaultDBValidator> {
 
         private String m_database;
 
+        private BiFunction<String, String, String> m_urlCreator;
+
+        /**
+         * Constructor.
+         * @param dialect the JDBC dialect id
+         * @param driver the JDBC driver id
+         * @param urlCreator {@link BiFunction} that creates the url based on the given location and database
+         */
+        public MSSQLServerBuilder(final String dialect, final String driver,
+            final BiFunction<String, String, String> urlCreator) {
+            super(MSSQLServer.DB_TYPE, dialect, driver);
+            m_urlCreator = urlCreator;
+        }
+
         @Override
-        public SQLiteDatabase build() throws SQLException {
-            final String url = "jdbc:sqlite:file:" + m_database + "?mode=memory&cache=shared";
-            return new SQLiteDatabase(new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
+        public MSSQLServerBuilder withDBProperties(final DBProperties properties) {
+            super.withDBProperties(properties);
+            withDatabase(properties.get(DATABASE, getId()));
+            return this;
         }
 
         /**
          * Sets a database name.
-         * 
+         *
          * @param database the database name
          * @return self
          */
-        public SQLiteBuilder withDatabase(final String database) {
+        public MSSQLServerBuilder withDatabase(final String database) {
             m_database = Objects.requireNonNull(database, "database");
             return this;
         }
 
-        private SQLiteBuilder(final String dialect, final String driver) {
-            super(DB_TYPE, dialect, driver);
-
-            withDatabase(DBProperties.get(DATABASE, getId()));
+        @Override
+        public MSSQLServerDatabase build() throws SQLException {
+            final String location = getHost() + ":" + getPort();
+            final String url = m_urlCreator.apply(location, m_database);
+            //TODO
+//            if (m_proprietary) {
+//                withJdbcProperties(MSSQLServerOfficialDriverLocator.ATTRIBUTE_JDBC_PROPERTIES);
+//                url = "jdbc:sqlserver://" + location + ";databaseName=" + m_database;
+//            } else {
+//                url = "jdbc:jtds:sqlserver://" + location + "/" + m_database;
+//            }
+            return new MSSQLServerDatabase(
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()), getDBProperties());
         }
 
     }
-
 }

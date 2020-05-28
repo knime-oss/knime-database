@@ -74,8 +74,8 @@ import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
-import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.validator.DBValidator;
 
 @SuppressWarnings("javadoc")
 public class CreateTableFunctionalTest extends AbstractParametrizedDBTest {

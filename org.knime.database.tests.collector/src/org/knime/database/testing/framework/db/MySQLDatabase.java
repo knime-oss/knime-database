@@ -54,74 +54,68 @@ import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.extension.mssql.MSSQLServer;
-import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
-import org.knime.database.extensions.sqlserver.driver.MSSQLServerOfficialDriverLocator;
+import org.knime.database.extension.mysql.MySQL;
+import org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
-import org.knime.database.testing.framework.db.DB2Database.DB2Builder;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
-import org.knime.database.testing.framework.validator.MSSQLServerDBValidator;
+import org.knime.database.testing.framework.validator.MySQLDBValidator;
 
 /**
- * Microsoft SQL Server database wrapper class.
+ * MySQL database wrapper class.
  *
  * @author Viktor Buria
  */
-public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidator> {
+public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
 
-    private static final DBType DB_TYPE = MSSQLServer.DB_TYPE;
+    /**The {@link DBType}.*/
+    static final DBType DB_TYPE = MySQL.DB_TYPE;
 
-    private static final String DEFAULT_DRIVER =
-        DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
+    /**The default dialect id.*/
+    static final String DEFAULT_DIALECT = MySQLDBSQLDialect.ID;
 
-    /**
-     * Creates a MS SQL Server database builder object.
-     *
-     * @return the {@link DB2Builder} object
-     */
-    public static MSSQLServerBuilder builder() {
-        return builder(MSSQLServerDBSQLDialect.ID, DEFAULT_DRIVER);
-    }
-
-    /**
-     * Creates a MS SQL Server database builder object with predefined dialect and driver.
-     *
-     * @param dialect the database dialect
-     * @param driver the database driver ID
-     * @return the {@link DB2Builder} object
-     */
-    public static MSSQLServerBuilder builder(final String dialect, final String driver) {
-        return new MSSQLServerBuilder(dialect, driver);
-    }
-
-    private MSSQLServerDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, MSSQLServerDBValidator::new);
+    private MySQLDatabase(final DatabaseVO databaseVO, final DBProperties properties) throws SQLException {
+        super(databaseVO, MySQLDBValidator::new, properties);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.execute(DBProperties.get(SCRIPT_RESET_DB, getId()));
+            statement.execute(getDBProperties().get(SCRIPT_RESET_DB, getId()));
         }
     }
 
     /**
-     * Builder for the MS SQL Server database object.
+     * Builder for the MySQL database object.
      *
      * @author Viktor Buria
      */
-    public static final class MSSQLServerBuilder
-        extends AbstractRemoteBuilder<MSSQLServerBuilder, MSSQLServerDatabase, DefaultDBValidator> {
+    public static final class MySQLBuilder
+        extends AbstractRemoteBuilder<MySQLBuilder, MySQLDatabase, DefaultDBValidator> {
+
+        private static final String DB_URL_PREFIX = "jdbc:mysql://";
 
         private String m_database;
 
-        private boolean m_proprietary;
+        /**
+         * Constructor.
+         *
+         * @param dialect SQL dialect id
+         * @param driver driver id
+         */
+        MySQLBuilder(final String dialect, final String driver) {
+            super(DB_TYPE, dialect, driver);
 
-        private MSSQLServerBuilder(final String dialect, final String driver) {
-            super(MSSQLServer.DB_TYPE, dialect, driver);
 
-            withDatabase(DBProperties.get(DATABASE, getId()));
+            withJdbcProperty("useSSL", "false");
+            withJdbcProperty("allowPublicKeyRetrieval", "true");
+            withJdbcProperty("allowMultiQueries", "true");
+        }
+
+        @Override
+        public MySQLBuilder withDBProperties(final DBProperties properties) {
+            super.withDBProperties(properties);
+            withDatabase(properties.get(DATABASE, getId()));
+            return this;
         }
 
         /**
@@ -130,34 +124,18 @@ public final class MSSQLServerDatabase extends AbstractDatabase<DefaultDBValidat
          * @param database the database name
          * @return self
          */
-        public MSSQLServerBuilder withDatabase(final String database) {
+        public MySQLBuilder withDatabase(final String database) {
             m_database = Objects.requireNonNull(database, "database");
             return this;
         }
 
-        /**
-         * Enables a database proprietary driver.
-         *
-         * @return self
-         */
-        public MSSQLServerBuilder withProprietaryDriver() {
-            m_proprietary = true;
-            return this;
-        }
-
         @Override
-        public MSSQLServerDatabase build() throws SQLException {
-            final String location = getHost() + ":" + getPort();
-            final String url;
-            if (m_proprietary) {
-                withJdbcProperties(MSSQLServerOfficialDriverLocator.ATTRIBUTE_JDBC_PROPERTIES);
-                url = "jdbc:sqlserver://" + location + ";databaseName=" + m_database;
-            } else {
-                url = "jdbc:jtds:sqlserver://" + location + "/" + m_database;
-            }
-            return new MSSQLServerDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
+        public MySQLDatabase build() throws SQLException {
+            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
+            return new MySQLDatabase(
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()), getDBProperties());
         }
 
     }
+
 }

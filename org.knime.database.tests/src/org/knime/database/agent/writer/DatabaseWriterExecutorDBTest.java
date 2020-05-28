@@ -47,6 +47,7 @@ package org.knime.database.agent.writer;
 
 import static org.knime.database.TestResources.DB_WRITER_EXECUTOR_CSV_PATH;
 import static org.knime.database.connection.transaction.LocalTransaction.CompletionAction.COMMIT;
+import static org.knime.database.testing.framework.DatabaseRegistry.getH2Builder;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
@@ -79,7 +80,6 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
-import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.mockito.AdditionalAnswers;
@@ -128,7 +128,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         // given
         final String script =
             "CREATE TABLE \"users\" (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-        setDatabase(H2Database.builder().withInitialScript(script).build());
+        setDatabase(getH2Builder().withInitialScript(script).build());
 
         m_connection = getDatabase().connect();
         final DataTableFromCSV dataTableFromCSV =
@@ -160,7 +160,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         // given
         final String script =
             "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-        setDatabase(H2Database.builder().withInitialScript(script).build());
+        setDatabase(getH2Builder().withInitialScript(script).build());
 
         m_connection = getDatabase().connect();
         final DataTableFromCSV dataTableFromCSV =
@@ -195,7 +195,7 @@ public class DatabaseWriterExecutorDBTest extends AbstractDBTest {
         // given
         final String script =
             "CREATE TABLE users (userid NUMBER(8), username VARCHAR(20) UNIQUE, CONSTRAINT users_pk PRIMARY KEY (userid))";
-        setDatabase(H2Database.builder().withInitialScript(script).build());
+        setDatabase(getH2Builder().withInitialScript(script).build());
 
         m_connection = getDatabase().connect();
         final DataTableFromCSV dataTableFromCSV =

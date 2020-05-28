@@ -46,84 +46,87 @@
 package org.knime.database.testing.framework.db;
 
 import static org.knime.database.testing.framework.DBProperties.DATABASE;
-import static org.knime.database.testing.framework.DBProperties.SCRIPT_RESET_DB;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
 
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.extension.mysql.MySQL;
-import org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect;
+import org.knime.database.extension.sqlite.SQLite;
+import org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
-import org.knime.database.testing.framework.validator.MySQLDBValidator;
 
 /**
- * MySQL database wrapper class.
+ * SQLite database wrapper class.
  *
  * @author Viktor Buria
  */
-public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
+public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
-    private static final DBType DB_TYPE = MySQL.DB_TYPE;
+    private static final DBType DB_TYPE = SQLite.DB_TYPE;
+
+    private static final String DEFAULT_DIALECT = SQLiteDBSQLDialect.ID;
 
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
-    /**
-     * Creates a MySQL database builder object.
-     *
-     * @return the {@link MySQLBuilder} object
-     */
-    public static MySQLBuilder builder() {
-        return builder(MySQLDBSQLDialect.ID, DEFAULT_DRIVER);
-    }
-
-    /**
-     * Creates a MySQL database builder object with predefined dialect and driver.
-     *
-     * @param dialect the database dialect
-     * @param driver the database driver ID
-     * @return the {@link MySQLBuilder} object
-     */
-    public static MySQLBuilder builder(final String dialect, final String driver) {
-        return new MySQLBuilder(dialect, driver);
-    }
-
-    private MySQLDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, MySQLDBValidator::new);
-    }
-
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement()) {
-            statement.execute(DBProperties.get(SCRIPT_RESET_DB, getId()));
+        try (Statement statement = connection.createStatement();
+                ResultSet rs = statement.executeQuery(getDBProperties().get(DBProperties.SCRIPT_RESET_DB, getId()));) {
+            while (rs.next()) {
+                statement.execute(rs.getString(1));
+            }
+        }
+    }
+
+    private SQLiteDatabase(final DatabaseVO databaseVO, final DBProperties properties) throws SQLException {
+        super(databaseVO, DefaultDBValidator::new, properties);
+    }
+    /**
+     * Creates a SQLite database builder object.
+     * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+     */
+    public static final class SQLiteBuilderFactory extends AbstractDatabaseBuilderFactory {
+
+        /**
+         * Constructor used in extension point registry.
+         */
+        public SQLiteBuilderFactory() {
+            super(DB_TYPE, DEFAULT_DIALECT, DEFAULT_DRIVER);
+        }
+
+        @Override
+        public SQLiteBuilder get() {
+            return new SQLiteBuilder(getDialect(), getDriverID());
         }
     }
 
     /**
-     * Builder for the MySQL database object.
+     * Builder for the SQLite database object.
      *
      * @author Viktor Buria
      */
-    public static final class MySQLBuilder
-        extends AbstractRemoteBuilder<MySQLBuilder, MySQLDatabase, DefaultDBValidator> {
-
-        private static final String DB_URL_PREFIX = "jdbc:mysql://";
+    public static final class SQLiteBuilder extends AbstractBuilder<SQLiteBuilder, SQLiteDatabase, DefaultDBValidator> {
 
         private String m_database;
 
-        private MySQLBuilder(final String dialect, final String driver) {
-            super(DB_TYPE, dialect, driver);
+        @Override
+        public SQLiteDatabase build() throws SQLException {
+            final String url = "jdbc:sqlite:file:" + m_database + "?mode=memory&cache=shared";
+            return new SQLiteDatabase(
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()), getDBProperties());
+        }
 
-            withDatabase(DBProperties.get(DATABASE, getId()));
-
-            withJdbcProperty("useSSL", "false");
-            withJdbcProperty("allowPublicKeyRetrieval", "true");
-            withJdbcProperty("allowMultiQueries", "true");
+        @Override
+        public SQLiteBuilder withDBProperties(final DBProperties properties) {
+            super.withDBProperties(properties);
+            withDatabase(properties.get(DATABASE, getId()));
+            return this;
         }
 
         /**
@@ -132,15 +135,13 @@ public final class MySQLDatabase extends AbstractDatabase<DefaultDBValidator> {
          * @param database the database name
          * @return self
          */
-        public MySQLBuilder withDatabase(final String database) {
+        public SQLiteBuilder withDatabase(final String database) {
             m_database = Objects.requireNonNull(database, "database");
             return this;
         }
 
-        @Override
-        public MySQLDatabase build() throws SQLException {
-            final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
-            return new MySQLDatabase(new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
+        private SQLiteBuilder(final String dialect, final String driver) {
+            super(DB_TYPE, dialect, driver);
         }
 
     }

@@ -51,12 +51,11 @@ import java.sql.SQLException;
 import java.util.Objects;
 
 import org.knime.database.DBType;
-import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.util.DerivableProperties;
+import org.knime.database.testing.framework.validator.DBValidator;
 
 /**
  * Database as an abstraction for the database integration testing framework.
@@ -175,86 +174,6 @@ public interface Database<V extends DBValidator> {
      * @throws SQLException if database throw an exception
      */
     void dispose() throws SQLException;
-
-    /**
-     * Builder for the file-based and/or in-memory {@link Database} objects.
-     *
-     * @param <B> the type of the {@link org.knime.database.testing.framework.Database.DatabaseBuilder}
-     * @param <D> the type of the {@link Database}
-     *
-     * @author Viktor Buria
-     */
-    @SuppressWarnings("rawtypes")
-    interface DatabaseBuilder<B extends DatabaseBuilder, D extends Database> {
-
-        /**
-         * Sets a database user name.
-         *
-         * @param user database user name.
-         * @return self
-         */
-        B withUser(String user);
-
-        /**
-         * Sets a database user password.
-         *
-         * @param password the database password
-         * @return self
-         */
-        B withPassword(String password);
-
-        /**
-         * Adds database JDBC property.
-         *
-         * @param key the property name
-         * @param value the property value
-         * @return self
-         */
-        B withJdbcProperty(String key, String value);
-
-        /**
-         * Sets all the JDBC properties.
-         *
-         * @param props the DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES
-         * @return self
-         */
-        B withJdbcProperties(Attribute<DerivableProperties> props);
-
-        /**
-         * Builds the server-based {@link Database} object.
-         *
-         * @return the {@link Database} object.
-         * @throws SQLException if database is not available
-         */
-        D build() throws SQLException;
-    }
-
-    /**
-     * Builder for the server-based {@link Database} objects.
-     *
-     * @param <B> the type of the {@link org.knime.database.testing.framework.Database.RemoteDatabaseBuilder}
-     * @param <D> the type of the {@link Database}
-     * @author Viktor Buria
-     */
-    @SuppressWarnings("rawtypes")
-    interface RemoteDatabaseBuilder<B extends RemoteDatabaseBuilder, D extends Database> extends DatabaseBuilder<B, D> {
-
-        /**
-         * Sets a database host.
-         *
-         * @param host the database host
-         * @return self
-         */
-        B withHost(String host);
-
-        /**
-         * Sets a database port.
-         *
-         * @param port the database port
-         * @return self
-         */
-        B withPort(int port);
-    }
 
     /**
      * Database ID object.

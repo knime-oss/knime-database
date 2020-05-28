@@ -47,9 +47,9 @@ package org.knime.database.dialect;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.fail;
-import static org.knime.database.testing.framework.DBValidator.column;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
+import static org.knime.database.testing.framework.validator.DBValidator.column;
 
 import java.util.Arrays;
 import java.util.List;

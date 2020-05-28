@@ -45,23 +45,29 @@
 
 package org.knime.database.testing.framework.db;
 
+import static java.util.Collections.emptyList;
+import static java.util.Collections.emptyMap;
 import static org.knime.database.testing.framework.DBProperties.PASSWORD;
 import static org.knime.database.testing.framework.DBProperties.USER;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.ICredentials;
 import org.knime.database.DBType;
+import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.testing.framework.DBProperties;
-import org.knime.database.testing.framework.DBSessionTestHelper;
-import org.knime.database.testing.framework.DBValidator;
 import org.knime.database.testing.framework.Database;
-import org.knime.database.testing.framework.Database.DatabaseBuilder;
+import org.knime.database.testing.framework.DatabaseBuilder;
+import org.knime.database.testing.framework.validator.DBValidator;
 import org.knime.database.util.DerivableProperties;
 
 /**
@@ -73,8 +79,31 @@ import org.knime.database.util.DerivableProperties;
  *
  * @author Viktor Buria
  */
-abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
+public abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Database<V>, V extends DBValidator>
     implements DatabaseBuilder<B, D> {
+
+
+    /*
+     * Copied over from org.knime.database.testing.framework.DBSessionTestHelper to avoid cyclic dependency.
+     */
+    private static final VariableContext EMPTY_VARIABLE_CONTEXT = new VariableContext() {
+
+        @Override
+        public ICredentials getCredentials(final String id) {
+            throw new IllegalArgumentException("No credentials. Requested ID: " + id);
+        }
+
+        @Override
+        public Collection<String> getCredentialsIds() {
+            return emptyList();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables() {
+            return emptyMap();
+        }
+
+    };
 
     private final Database.ID m_id;
 
@@ -86,6 +115,8 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
 
     private final Properties m_jdbcProperties = new Properties();
 
+    private DBProperties m_dbProperties;
+
     /**
      * Constructor for the {@link AbstractBuilder} class.
      *
@@ -93,15 +124,22 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
      * @param dialect the {@link DBSQLDialect} ID
      * @param driver the {@link DBDriverWrapper} ID
      */
-    AbstractBuilder(final DBType type, final String dialect, final String driver) {
+    protected AbstractBuilder(final DBType type, final String dialect, final String driver) {
         m_type = Objects.requireNonNull(type, "database type");
         m_dialect = requireExistingDialect(dialect);
         m_driver = requireExistingDriver(driver);
         m_id = Database.id(m_type, m_dialect, m_driver.getDriverDefinition().getId());
-
-        withUser(DBProperties.get(USER, getId()));
-        withPassword(DBProperties.get(PASSWORD, getId()));
     }
+
+    /**
+     * Gets the {@link DBProperties}.
+     *
+     * @return the dbProperties
+     */
+    protected DBProperties getDBProperties() {
+        return m_dbProperties;
+    }
+
 
     /**
      * Gets the database identifier.
@@ -149,6 +187,15 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
     }
 
     @Override
+    public B withDBProperties(final DBProperties properties) {
+        m_dbProperties = properties;
+        withUser(properties.get(USER, getId()));
+        withPassword(properties.get(PASSWORD, getId()));
+        return self();
+    }
+
+
+    @Override
     public B withUser(final String user) {
         withJdbcProperty(Database.JDBC_PROPERTY_USER, Objects.requireNonNull(user, "user"));
         return self();
@@ -170,7 +217,7 @@ abstract class AbstractBuilder<B extends DatabaseBuilder<B, D>, D extends Databa
 
     @Override
     public B withJdbcProperties(final Attribute<DerivableProperties> props) {
-        final Properties values = props.getValue().getDerivedProperties(DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT);
+        final Properties values = props.getValue().getDerivedProperties(EMPTY_VARIABLE_CONTEXT);
         m_jdbcProperties.putAll(values);
         return self();
     }

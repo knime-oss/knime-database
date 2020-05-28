@@ -59,15 +59,13 @@ import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UserDBConnectionController;
-import org.knime.database.connection.impl.logged.LoggedConnection;
-import org.knime.database.connection.logger.JDBCLogger;
-import org.knime.database.connection.logger.JDBCLoggerConfig;
 import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.testing.framework.DBValidator;
-import org.knime.database.testing.framework.DBValidator.DBValidatorSupplier;
+import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.validator.DBValidator;
+import org.knime.database.testing.framework.validator.DBValidator.DBValidatorSupplier;
 
 /**
  * Abstract database object implementation.
@@ -78,7 +76,7 @@ import org.knime.database.testing.framework.Database;
  */
 public abstract class AbstractDatabase<V extends DBValidator> implements Database<V> {
 
-    private static final JDBCLogger JDBC_LOGGER = new JDBCLogger(new JDBCLoggerConfig(true));
+//    private static final JDBCLogger JDBC_LOGGER = new JDBCLogger(new JDBCLoggerConfig(true));
 
     private static Properties cloneProperties(final Properties properties) {
         final Properties clonedProperties = new Properties();
@@ -117,15 +115,20 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     private final DBConnectionController m_connectionController;
 
+    private DBProperties m_properties;
+
     /**
      * Constructs a {@link AbstractDatabase} object.
      *
      * @param databaseVO the value object for database parameters
      * @param dbValidatorSupplier a supplier for the {@link DBValidator} object
+     * @param properties {@link DBProperties}
      * @throws SQLException if a database throw an exception
      */
-    protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier)
+    protected AbstractDatabase(final DatabaseVO databaseVO, final DBValidatorSupplier<V> dbValidatorSupplier,
+        final DBProperties properties)
         throws SQLException {
+        m_properties = properties;
         m_type = databaseVO.getType();
         m_dialect = databaseVO.getDialect();
         m_driver = databaseVO.getDriver();
@@ -145,6 +148,17 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
      * @throws SQLException if a database throw an exception
      */
     protected abstract void cleanDatabase(Connection connection) throws SQLException;
+
+    //    private static final JDBCLogger JDBC_LOGGER = new JDBCLogger(new JDBCLoggerConfig(true));
+
+    /**
+     * Gets the {@link DBProperties}.
+     *
+     * @return the {@link DBProperties} to use
+     */
+    public DBProperties getDBProperties() {
+        return m_properties;
+    }
 
     @Override
     public Database.ID getId() {
@@ -194,8 +208,9 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
     @Override
     public synchronized TransactionManagingConnection connect() throws SQLException {
         checkDisposed();
-        final Connection connection = new LoggedConnection(createConnection(m_driver, m_url, m_jdbcProperties),
-            m_connectionController.getConnectionDescription(), JDBC_LOGGER);
+//        final Connection connection = new LoggedConnection(createConnection(m_driver, m_url, m_jdbcProperties),
+//            m_connectionController.getConnectionDescription(), JDBC_LOGGER);
+        final Connection connection = createConnection(m_driver, m_url, m_jdbcProperties);
         m_openConnections.add(connection);
         try {
             return new LocalTestTransactionManagingConnectionWrapper(connection,

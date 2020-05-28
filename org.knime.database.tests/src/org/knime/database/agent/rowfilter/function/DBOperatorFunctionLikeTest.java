@@ -45,8 +45,8 @@
 
 package org.knime.database.agent.rowfilter.function;
 
-import static org.knime.database.testing.framework.DBValidator.column;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+import static org.knime.database.testing.framework.validator.DBValidator.column;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;

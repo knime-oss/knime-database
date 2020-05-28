@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Unit-Tests for org.knime.database
+Bundle-SymbolicName: org.knime.database.tests.collector;singleton:=true
+Bundle-Version: 4.2.0.qualifier
+Bundle-Vendor: KNIME AG, Zurich, Switzerland
+Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Require-Bundle: org.knime.core;bundle-version="4.2.0",
+ org.knime.database;bundle-version="4.2.0",
+ org.knime.database.extensions;bundle-version="4.2.0",
+ org.knime.database.extensions.oracle;bundle-version="4.2.0",
+ org.knime.database.extensions.db2;bundle-version="4.2.0"
+Export-Package: org.knime.database.testing.framework,
+ org.knime.database.testing.framework.db,
+ org.knime.database.testing.framework.validator

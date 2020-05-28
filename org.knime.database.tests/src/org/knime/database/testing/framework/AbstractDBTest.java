@@ -48,6 +48,7 @@ package org.knime.database.testing.framework;
 import java.sql.SQLException;
 
 import org.junit.After;
+import org.knime.database.testing.framework.validator.DBValidator;
 
 /**
  * An abstract test class for any database oriented integration test.

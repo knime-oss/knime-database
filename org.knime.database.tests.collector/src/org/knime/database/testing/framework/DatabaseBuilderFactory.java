@@ -43,70 +43,23 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.testing.framework.validator;
+package org.knime.database.testing.framework;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.function.Supplier;
 
-import org.knime.database.extension.msaccess.MSAccessDriverLocator;
+import org.knime.database.testing.framework.Database.ID;
 
 /**
- * Distinct validator for Microsoft Access database.
- * 
- * @author Gal Rubinstein
+ * Creates a new {@link DatabaseBuilder} whenever its {@link #get()} method is called.
  *
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class MSAccessDBValidator extends DefaultDBValidator {
-
-    private static final String SELECT_TABLE_FROM_IS =
-        "SELECT TABLE_NAME FROM UCA_METADATA.TABLES WHERE TABLE_NAME = ?";
+public interface DatabaseBuilderFactory extends Supplier<DatabaseBuilder<?, ?>> {
 
     /**
-     * Constructor {@link MSAccessDBValidator}.
-     * 
-     * @param connection connection to sue for validation.
-     * @throws SQLException on failure to initiate
+     * The {@link ID} of the {@link Database}.
+     * @return the {@link ID}
      */
-    public MSAccessDBValidator(final Connection connection) throws SQLException {
-        super(connection);
-    }
-
-    @Override
-    protected String delimit(final String identifier) {
-        return String.format("`%s`", identifier);
-    }
-
-    @Override
-    public Boolean hasTable(final String tableName) throws SQLException {
-        try (PreparedStatement prst = getConnection().prepareStatement(SELECT_TABLE_FROM_IS)) {
-            prst.setString(1, tableName);
-            try (ResultSet rs = prst.executeQuery()) {
-                final boolean res = rs.next();
-                return res;
-            }
-        }
-    }
-
-    @Override
-    public int queryRowNumbers(final String query) throws SQLException {
-        final StringBuilder sb = new StringBuilder().append("WITH tmp123");
-        sb.append(" AS (");
-        sb.append(query).append(") SELECT COUNT(*) FROM tmp123");
-        int res = 0;
-        try (Statement stmt = getConnection().createStatement(); ResultSet rs = stmt.executeQuery(sb.toString())) {
-            if (rs.next()) {
-                res = rs.getInt(1);
-            }
-        }
-        return res;
-    }
-
-    @Override
-    public String getValidationQuery() {
-        return MSAccessDriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
-    }
+    ID getID();
 
 }

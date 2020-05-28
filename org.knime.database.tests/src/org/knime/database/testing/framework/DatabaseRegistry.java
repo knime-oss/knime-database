@@ -46,58 +46,30 @@
 package org.knime.database.testing.framework;
 
 import static java.util.Collections.emptyList;
-import static java.util.Collections.singleton;
 import static java.util.Collections.unmodifiableCollection;
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.testing.framework.DBProperties.IN_MEMORY_ONLY;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
-import org.knime.database.driver.DBDriverLocator;
-import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.db2.Db2;
-import org.knime.database.extension.db2.dialect.Db2DBSQLDialect;
 import org.knime.database.extension.h2.H2;
-import org.knime.database.extension.h2.H2DriverLocator;
-import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 import org.knime.database.extension.msaccess.MSAccess;
-import org.knime.database.extension.msaccess.MSAccessDriverLocator;
-import org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect;
 import org.knime.database.extension.mssql.MSSQLServer;
-import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
-import org.knime.database.extension.mssql.dialect.MSSQLServerDBSQLDialect;
 import org.knime.database.extension.mysql.MySQL;
-import org.knime.database.extension.mysql.dialect.MySQLDBSQLDialect;
 import org.knime.database.extension.mysql.driver.MySQL5DriverLocator;
 import org.knime.database.extension.mysql.driver.MySQL8DriverLocator;
 import org.knime.database.extension.oracle.Oracle;
-import org.knime.database.extension.oracle.dialect.OracleDBSQLDialect;
 import org.knime.database.extension.postgres.Postgres;
-import org.knime.database.extension.postgres.PostgresDriverLocator;
-import org.knime.database.extension.postgres.dialect.PostgreSQLDBSQLDialect;
 import org.knime.database.extension.sqlite.SQLite;
-import org.knime.database.extension.sqlite.SQLiteDriverLocator;
-import org.knime.database.extension.sqlite.dialect.SQLiteDBSQLDialect;
-import org.knime.database.extensions.oracle.driver.OracleDriverLocator;
-import org.knime.database.extensions.sqlserver.driver.MSSQLServerOfficialDriverLocator;
-import org.knime.database.testing.framework.db.DB2Database;
-import org.knime.database.testing.framework.db.DB2Database.DB2DriverLocator;
-import org.knime.database.testing.framework.db.H2Database;
-import org.knime.database.testing.framework.db.MSAccessDatabase;
-import org.knime.database.testing.framework.db.MSSQLServerDatabase;
-import org.knime.database.testing.framework.db.MySQLDatabase;
-import org.knime.database.testing.framework.db.OracleDatabase;
-import org.knime.database.testing.framework.db.PostgreSQLDatabase;
-import org.knime.database.testing.framework.db.SQLiteDatabase;
-import org.knime.database.util.ThrowingBiFunction;
+import org.knime.database.testing.framework.db.H2Database.H2Builder;
+import org.knime.database.testing.framework.db.H2Database.H2BuilderFactory;
 
 /**
  * Helper class to handle databases for an integration testing needs.
@@ -149,61 +121,77 @@ public final class DatabaseRegistry {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseRegistry.class);
 
     // Register proprietary drivers.
-    static {
-        LOGGER.info("In memory flag:" + isInMemoryOnly());
-        if (!isInMemoryOnly()) {
-            final List<DBDriverLocator> driverLocators = new ArrayList<>();
-            if (isEnabled(Db2.DB_TYPE)) {
-                driverLocators.add(registerDriver(Db2.DB_TYPE, DB2DriverLocator::new));
-            }
-            DBDriverRegistry.getInstance().registerUserDrivers(driverLocators);
-        }
-    }
+//    static {
+//        LOGGER.info("In memory flag:" + isInMemoryOnly());
+//        if (!isInMemoryOnly()) {
+//            final List<DBDriverLocator> driverLocators = new ArrayList<>();
+//            if (isEnabled(Db2.DB_TYPE)) {
+//                driverLocators.add(registerDriver(Db2.DB_TYPE, DB2DriverLocator::new));
+//            }
+//            DBDriverRegistry.getInstance().registerUserDrivers(driverLocators);
+//        }
+//    }
 
     /**
      * An array of databases for integration testing.
      */
     static final Database<?>[] AVAILABLE_DATABASES;
 
+    /**
+     * {@link H2BuilderFactory}.
+     */
+    private static final H2BuilderFactory H2_BUILDER_FACTORY;
+
     private static Collection<ErrorDescription> initializationErrorDescriptions;
     static {
+        final DatabaseBuilderRegistry builderRegistry = DatabaseBuilderRegistry.getInstance();
+        H2_BUILDER_FACTORY = getH2Builder(builderRegistry);
         final List<Database<?>> databases = new ArrayList<>();
         final List<ErrorDescription> errorDescriptions = new ArrayList<>();
-        addDatabaseIfEnabled(H2.DB_TYPE, H2DBSQLDialect.ID, H2DriverLocator.DRIVER_ID,
-            (dialect, driver) -> H2Database.builder(dialect, driver).build(), databases, errorDescriptions);
-        addDatabaseIfEnabled(SQLite.DB_TYPE, SQLiteDBSQLDialect.ID, SQLiteDriverLocator.DRIVER_ID,
-            (dialect, driver) -> SQLiteDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
-        addDatabaseIfEnabled(MSAccess.DB_TYPE, MSAccessDBSQLDialect.ID, MSAccessDriverLocator.DRIVER_ID,
-            (dialect, driver) -> MSAccessDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+        addDatabaseIfEnabled(H2.DB_TYPE, builderRegistry, databases, errorDescriptions);
+        addDatabaseIfEnabled(SQLite.DB_TYPE, builderRegistry, databases, errorDescriptions);
+        addDatabaseIfEnabled(MSAccess.DB_TYPE, builderRegistry, databases, errorDescriptions);
         if (!isInMemoryOnly()) {
             // The addDatabaseIfEnabled method does not differentiate between
             // driver versions, so we need to check it ourself to prevent the
             // running mysql tests twice
-            if (Boolean.parseBoolean(DBProperties.get("enable", "knime.database.mysql.5").orElse("false"))) {
-                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL5DriverLocator.DRIVER_ID,
-                    (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            if (Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.5.").orElse("false"))) {
+                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQL5DriverLocator.DRIVER_ID, builderRegistry, databases, errorDescriptions);
             }
-            if (Boolean.parseBoolean(DBProperties.get("enable", "knime.database.mysql.8").orElse("false"))) {
-                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQLDBSQLDialect.ID, MySQL8DriverLocator.DRIVER_ID,
-                    (dialect, driver) -> MySQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
+            if (Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.8.").orElse("false"))) {
+                addDatabaseIfEnabled(MySQL.DB_TYPE, MySQL8DriverLocator.DRIVER_ID, builderRegistry, databases, errorDescriptions);
             }
-            addDatabaseIfEnabled(Postgres.DB_TYPE, PostgreSQLDBSQLDialect.ID, PostgresDriverLocator.DRIVER_ID,
-                (dialect, driver) -> PostgreSQLDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
-            addDatabaseIfEnabled(Oracle.DB_TYPE, OracleDBSQLDialect.ID, OracleDriverLocator.DRIVER_ID,
-                (dialect, driver) -> OracleDatabase.builder(dialect, driver).build(), databases, errorDescriptions);
-            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, MSSQLServerDBSQLDialect.ID, MSSQLServerDriverLocator.DRIVER_ID,
-                (dialect, driver) -> MSSQLServerDatabase.builder(dialect, driver).build(), databases,
-                errorDescriptions);
-            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, MSSQLServerDBSQLDialect.ID,
-                MSSQLServerOfficialDriverLocator.DRIVER_ID,
-                (dialect, driver) -> MSSQLServerDatabase.builder(dialect, driver).withProprietaryDriver().build(),
-                databases, errorDescriptions);
-            addDatabaseIfEnabled(Db2.DB_TYPE, Db2DBSQLDialect.ID, DB2DriverLocator.DRIVER_ID,
-                (dialect, driver) -> DB2Database.builder(dialect, driver).build(), databases, errorDescriptions);
+            addDatabaseIfEnabled(Postgres.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            addDatabaseIfEnabled(Oracle.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            addDatabaseIfEnabled(Db2.DB_TYPE, builderRegistry, databases, errorDescriptions);
         }
         AVAILABLE_DATABASES = databases.toArray(new Database<?>[0]);
         initializationErrorDescriptions =
             errorDescriptions.isEmpty() ? emptyList() : unmodifiableCollection(errorDescriptions);
+    }
+
+    /** Gets the configured {@link H2Builder} for standard tests.
+     *
+     * @return the {@link H2Builder}
+     */
+    public static H2Builder getH2Builder() {
+        return H2_BUILDER_FACTORY.get().withDBProperties(DBPropertyProvider.getInstance());
+    }
+
+    /**
+     * Returns the {@link H2BuilderFactory} or throws an {@link IllegalStateException}.
+     *
+     * @param builderRegistry {@link DatabaseRegistry} to search for the {@link H2BuilderFactory}
+     * @return the {@link H2BuilderFactory}
+     */
+    static H2BuilderFactory getH2Builder(final DatabaseBuilderRegistry builderRegistry) {
+        final Collection<DatabaseBuilderFactory> h2Builders = builderRegistry.getBuilder(H2.DB_TYPE);
+        if (h2Builders.size() != 1) {
+            throw new IllegalStateException("No or to many H2BuilderFactorys found");
+        }
+        return (H2BuilderFactory)h2Builders.iterator().next();
     }
 
     /**
@@ -250,42 +238,52 @@ public final class DatabaseRegistry {
         return errorDescriptions;
     }
 
-    private static void addDatabaseIfEnabled(final DBType type, final String dialect, final String driver,
-        final ThrowingBiFunction<String, String, Database<?>, SQLException> databaseFunction,
+    private static void addDatabaseIfEnabled(final DBType type, final DatabaseBuilderRegistry builderRegistry,
         final Collection<Database<?>> databases, final Collection<ErrorDescription> errorDescriptions) {
+        addDatabaseIfEnabled(type, null, builderRegistry, databases, errorDescriptions);
+    }
+
+    private static void addDatabaseIfEnabled(final DBType type, final String driverID,
+        final DatabaseBuilderRegistry builderRegistry, final Collection<Database<?>> databases,
+        final Collection<ErrorDescription> errorDescriptions) {
         if (isEnabled(type)) {
             requireNonNull(type, "type");
-            requireNonNull(dialect, "dialect");
-            requireNonNull(driver, "driver");
-            requireNonNull(databaseFunction, "databaseFunction");
+            requireNonNull(builderRegistry, "builderRegistry");
             requireNonNull(databases, "databases");
             requireNonNull(errorDescriptions, "errorDescriptions");
             LOGGER.infoWithFormat("%s is enabled.", type.getName());
-            try {
-                databases.add(databaseFunction.apply(dialect, driver));
-            } catch (final Throwable throwable) {
-                errorDescriptions.add(new ErrorDescription(Database.id(type, dialect, driver), throwable));
+            final Collection<DatabaseBuilderFactory> builders = builderRegistry.getBuilder(type);
+            if (builders.isEmpty()) {
+                errorDescriptions.add(new ErrorDescription(Database.id(type, "unknown", "unknown"),
+                    new IllegalArgumentException("DatabaseBuilderFactory not available")));
             }
+            //add only the databases that match the driver id if given
+            builders.stream().filter(b -> driverID == null || driverID.equals(b.getID().getDriver())).forEach(b -> {
+                try {
+                    databases.add(b.get().withDBProperties(DBPropertyProvider.getInstance()).build());
+                } catch (final Throwable throwable) {
+                    errorDescriptions.add(new ErrorDescription(b.getID(), throwable));
+                }
+            });
         }
     }
-
-    private static DBDriverLocator registerDriver(final DBType type,
-        final Function<Collection<String>, DBDriverLocator> driverLocatorFunction) {
-        final DBDriverLocator driverLocator = driverLocatorFunction.apply(getDriverPaths(type));
-        LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator);
-        return driverLocator;
-    }
+//    private static DBDriverLocator registerDriver(final DBType type,
+//        final Function<Collection<String>, DBDriverLocator> driverLocatorFunction) {
+//        final DBDriverLocator driverLocator = driverLocatorFunction.apply(getDriverPaths(type));
+//        LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator);
+//        return driverLocator;
+//    }
+//
+//    private static Collection<String> getDriverPaths(final DBType type) {
+//        return singleton(DBPropertyProvider.getInstance().get(DBProperties.DRIVER_PATH, type));
+//    }
 
     private static boolean isEnabled(final DBType type) {
-        return Boolean.parseBoolean(DBProperties.get(DBProperties.ENABLE, type));
+        return Boolean.parseBoolean(DBPropertyProvider.getInstance().get(DBProperties.ENABLE, type));
     }
 
     private static boolean isInMemoryOnly() {
-        return Boolean.parseBoolean(DBProperties.get(IN_MEMORY_ONLY));
-    }
-
-    private static Collection<String> getDriverPaths(final DBType type) {
-        return singleton(DBProperties.get(DBProperties.DRIVER_PATH, type));
+        return Boolean.parseBoolean(DBPropertyProvider.getInstance().get(IN_MEMORY_ONLY));
     }
 
     private DatabaseRegistry() {

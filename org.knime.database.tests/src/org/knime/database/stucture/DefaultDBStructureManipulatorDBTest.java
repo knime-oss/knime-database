@@ -49,6 +49,7 @@ import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
+import static org.knime.database.testing.framework.DatabaseRegistry.getH2Builder;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -78,8 +79,7 @@ import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 import org.knime.database.testing.framework.AbstractDBTest;
-import org.knime.database.testing.framework.DBValidator;
-import org.knime.database.testing.framework.db.H2Database;
+import org.knime.database.testing.framework.validator.DBValidator;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
@@ -135,7 +135,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Test
     public void canDropTable() throws CanceledExecutionException, SQLException {
         // given
-        setDatabase(H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
+        setDatabase(getH2Builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
         final DBStructureManipulator structureManipulator =
@@ -153,7 +153,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Test
     public void canCreateTable() throws Exception {
         // given
-        setDatabase(H2Database.builder().build());
+        setDatabase(getH2Builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
         final DefaultDBStructureManipulator structureManipulator =
@@ -185,7 +185,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Test
     public void canCreateTableWithPK() throws Exception {
         // given
-        setDatabase(H2Database.builder().build());
+        setDatabase(getH2Builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
         final DefaultDBStructureManipulator structureManipulator =
@@ -215,7 +215,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Test
     public void canCreateTemporaryTable() throws Exception {
         // given
-        setDatabase(H2Database.builder().build());
+        setDatabase(getH2Builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
         final DefaultDBStructureManipulator structureManipulator =
@@ -237,7 +237,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Test
     public void canCreateTableWithIfNotExists() throws Exception {
         // given
-        setDatabase(H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
+        setDatabase(getH2Builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
         final DefaultDBStructureManipulator structureManipulator =
@@ -259,7 +259,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Test
     public void canCreateTableWithAdditionalSQLStatement() throws Exception {
         // given
-        setDatabase(H2Database.builder().build());
+        setDatabase(getH2Builder().build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(FALSE));
 
         final DefaultDBStructureManipulator structureManipulator =
@@ -281,7 +281,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     @Test
     public void canCreateTableAsSelect() throws Exception {
         // given
-        setDatabase(H2Database.builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
+        setDatabase(getH2Builder().withInitialScript(CREATE_TABLE_SCRIPT).build());
         assertThat(getValidator().hasTable("TEST_TABLE"), is(TRUE));
 
         final DefaultDBStructureManipulator structureManipulator =

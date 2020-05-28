@@ -43,33 +43,54 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.testing.framework.validator;
+package org.knime.database.testing.framework.db;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-
-import org.knime.database.extension.oracle.AbstractOracleDriverLocator;
+import org.knime.database.DBType;
+import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.DatabaseBuilderFactory;
+import org.knime.database.testing.framework.Database.ID;
 
 /**
- * Validator for the Oracle database under test.
+ * Abstract class of the {@link DatabaseBuilderFactory}.
  *
- * @author Viktor Buria, KNIME.com
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class OracleDBValidator extends DefaultDBValidator {
+public abstract class AbstractDatabaseBuilderFactory implements DatabaseBuilderFactory {
+
+    private final ID m_id;
 
     /**
-     * Constructor for class OracleDBValidator.
+     * Constructor.
      *
-     * @param connection the {@link Connection} object
-     * @throws SQLException if database is not available
+     * @param type {@link DBType}
+     * @param dialect the dialect id
+     * @param driver the driver id
      */
-    public OracleDBValidator(final Connection connection) throws SQLException {
-        super(connection);
+    protected AbstractDatabaseBuilderFactory(final DBType type, final String dialect, final String driver) {
+        m_id = Database.id(type, dialect, driver);
     }
 
     @Override
-    public String getValidationQuery() {
-        return AbstractOracleDriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
+    public ID getID() {
+        return m_id;
+    }
+
+    /**
+     * Gets the dialect id.
+     *
+     * @return the dialect id
+     */
+    protected String getDialect() {
+        return m_id.getDialect();
+    }
+
+    /**
+     * Gets the driver id.
+     *
+     * @return the driver id.
+     */
+    protected String getDriverID() {
+        return m_id.getDriver();
     }
 
 }

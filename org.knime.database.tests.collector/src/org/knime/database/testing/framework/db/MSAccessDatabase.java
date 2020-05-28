@@ -59,6 +59,7 @@ import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.msaccess.MSAccessDriverLocator;
 import org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect;
+import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
 import org.knime.database.testing.framework.validator.MSAccessDBValidator;
 
@@ -75,6 +76,8 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
     private static final DBType DB_TYPE = MSAccess.DB_TYPE;
 
+    private static final String DEFAULT_DIALECT = MSAccessDBSQLDialect.ID;
+
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
@@ -82,26 +85,25 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
     /**
      * Creates a MS Access database builder object.
-     *
-     * @return the {@link MSAccessBuilder} object
+     * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
      */
-    public static MSAccessBuilder builder() {
-        return builder(MSAccessDBSQLDialect.ID, DEFAULT_DRIVER);
+    public static final class MSAccessBuilderFactory extends AbstractDatabaseBuilderFactory {
+
+        /**
+         * Constructor used in extension point registry.
+         */
+        public MSAccessBuilderFactory() {
+            super(DB_TYPE, DEFAULT_DIALECT, DEFAULT_DRIVER);
+        }
+
+        @Override
+        public MSAccessBuilder get() {
+            return new MSAccessBuilder(getDialect(), getDriverID());
+        }
     }
 
-    /**
-     * Creates a MS Access database builder object with predefined dialect and driver.
-     *
-     * @param dialect the database dialect
-     * @param driver the database driver ID
-     * @return the {@link MSAccessBuilder} object
-     */
-    public static MSAccessBuilder builder(final String dialect, final String driver) {
-        return new MSAccessBuilder(dialect, driver);
-    }
-
-    private MSAccessDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, MSAccessDBValidator::new);
+    private MSAccessDatabase(final DatabaseVO databaseVO, final DBProperties properties) throws SQLException {
+        super(databaseVO, MSAccessDBValidator::new, properties);
     }
 
     /**
@@ -135,9 +137,8 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
             }
 
             final String url = JDBC_URL_PREFIX + pathToDatabase;
-            final MSAccessDatabase sb =
-                new MSAccessDatabase(new DatabaseVO(DB_TYPE, getDialect(), getDriver(), url, getJdbcProperties()));
-            return sb;
+            return new MSAccessDatabase(
+                new DatabaseVO(DB_TYPE, getDialect(), getDriver(), url, getJdbcProperties()), getDBProperties());
         }
 
         @Override

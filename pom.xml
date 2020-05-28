@@ -29,8 +29,10 @@
                 <module>org.knime.database.extensions.oracle</module>
                 <module>org.knime.database.extensions.vertica</module>
                 <module>org.knime.database.nodes</module>
-                <module>org.knime.database.nodes.tests</module>
+                <!-- Leave here since the test profile runs for each db -->
+				<module>org.knime.database.nodes.tests</module>
                 <module>org.knime.database.ui</module>
+                <!-- Leave here since the test profile runs for each db -->
                 <module>org.knime.database.ui.tests</module>
                 <module>org.knime.features.database</module>
                 <module>org.knime.features.dbdrivers</module>
@@ -52,8 +54,9 @@
                 <module>org.knime.database.extensions</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>
-                <module>org.knime.workflow.migration</module>
                 <module>org.knime.database.tests</module>
+                <module>org.knime.database.tests.collector</module>
+                <module>org.knime.workflow.migration</module>
             </modules>
         </profile>
     </profiles>

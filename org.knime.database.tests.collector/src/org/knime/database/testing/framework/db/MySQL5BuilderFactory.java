@@ -43,33 +43,26 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.testing.framework.validator;
+package org.knime.database.testing.framework.db;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-
-import org.knime.database.testing.framework.db.DB2Database;
+import org.knime.database.extension.mysql.driver.MySQL5DriverLocator;
+import org.knime.database.testing.framework.db.MySQLDatabase.MySQLBuilder;
 
 /**
- * Validator for the IBM Db2 database under test.
- *
- * @author Viktor Buria, KNIME.com
+ * Creates a MySQL database builder object with the MySQL 5 JDBC driver.
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DB2Validator extends DefaultDBValidator {
+public final class MySQL5BuilderFactory extends AbstractDatabaseBuilderFactory {
 
     /**
-     * Constructor for class OracleDBValidator.
-     *
-     * @param connection the {@link Connection} object
-     * @throws SQLException if database is not available
+     * Constructor used in extension point registry.
      */
-    public DB2Validator(final Connection connection) throws SQLException {
-        super(connection);
+    public MySQL5BuilderFactory() {
+        super(MySQLDatabase.DB_TYPE, MySQLDatabase.DEFAULT_DIALECT, MySQL5DriverLocator.DRIVER_ID);
     }
 
     @Override
-    public String getValidationQuery() {
-        return DB2Database.DB2DriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
+    public MySQLBuilder get() {
+        return new MySQLBuilder(getDialect(), getDriverID());
     }
-
 }

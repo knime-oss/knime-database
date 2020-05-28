@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.testing.framework;
+package org.knime.database.testing.framework.validator;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -54,7 +54,6 @@ import java.util.Comparator;
 import java.util.Map;
 
 import org.knime.database.session.DBSession;
-import org.knime.database.testing.framework.validator.DefaultDBValidator;
 
 /**
  * Contains support methods for database integration testing.

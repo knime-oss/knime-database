@@ -69,43 +69,43 @@ public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidato
 
     private static final DBType DB_TYPE = Postgres.DB_TYPE;
 
+    private static final String DEFAULT_DIALECT = PostgreSQLDBSQLDialect.ID;
+
     private static final String DEFAULT_DRIVER =
         DBDriverRegistry.getInstance().getLatestDriver(DB_TYPE).getDriverDefinition().getId();
 
-    /**
-     * Creates a PostgreSQL database builder object.
-     * 
-     * @return the {@link PostgreSQLBuilder} object
-     */
-    public static PostgreSQLBuilder builder() {
-        return builder(PostgreSQLDBSQLDialect.ID, DEFAULT_DRIVER);
-    }
-
-    /**
-     * Creates a PostgreSQL database builder object with predefined dialect and driver.
-     * 
-     * @param dialect the database dialect
-     * @param driver the database driver ID
-     * @return the {@link PostgreSQLBuilder} object
-     */
-    public static PostgreSQLBuilder builder(final String dialect, final String driver) {
-        return new PostgreSQLBuilder(dialect, driver);
-    }
-
-    private PostgreSQLDatabase(final DatabaseVO databaseVO) throws SQLException {
-        super(databaseVO, DefaultDBValidator::new);
+    private PostgreSQLDatabase(final DatabaseVO databaseVO, final DBProperties properties) throws SQLException {
+        super(databaseVO, DefaultDBValidator::new, properties);
     }
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.execute(String.format(DBProperties.get(SCRIPT_RESET_DB, getId()), getUser()));
+            statement.execute(String.format(getDBProperties().get(SCRIPT_RESET_DB, getId()), getUser()));
+        }
+    }
+    /**
+     * Creates a PostgreSQL database builder object with predefined dialect and driver.
+     * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+     */
+    public static final class PostgreSQLBuilderFactory extends AbstractDatabaseBuilderFactory {
+
+        /**
+         * Constructor used in extension point registry.
+         */
+        public PostgreSQLBuilderFactory() {
+            super(DB_TYPE, DEFAULT_DIALECT, DEFAULT_DRIVER);
+        }
+
+        @Override
+        public PostgreSQLBuilder get() {
+            return new PostgreSQLBuilder(getDialect(), getDriverID());
         }
     }
 
     /**
      * Builder for the PostgreSQL database object.
-     * 
+     *
      * @author Viktor Buria
      */
     public static final class PostgreSQLBuilder
@@ -117,13 +117,17 @@ public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidato
 
         private PostgreSQLBuilder(final String dialect, final String driver) {
             super(DB_TYPE, dialect, driver);
-
-            withDatabase(DBProperties.get(DATABASE, getId()));
         }
 
+        @Override
+        public PostgreSQLBuilder withDBProperties(final DBProperties properties) {
+            super.withDBProperties(properties);
+            withDatabase(properties.get(DATABASE, getId()));
+            return this;
+        }
         /**
          * Sets a database name.
-         * 
+         *
          * @param database the database name
          * @return self
          */
@@ -136,7 +140,7 @@ public final class PostgreSQLDatabase extends AbstractDatabase<DefaultDBValidato
         public PostgreSQLDatabase build() throws SQLException {
             final String url = DB_URL_PREFIX + getHost() + ":" + getPort() + "/" + m_database;
             return new PostgreSQLDatabase(
-                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()));
+                new DatabaseVO(getType(), getDialect(), getDriver(), url, getJdbcProperties()), getDBProperties());
         }
 
     }

@@ -46,6 +46,7 @@
 package org.knime.database.datatype.mapping;
 
 import static org.junit.Assert.assertEquals;
+import static org.knime.database.testing.framework.DatabaseRegistry.getH2Builder;
 
 import java.io.Writer;
 import java.sql.Clob;
@@ -82,7 +83,6 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.config.Config;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractDBTest;
-import org.knime.database.testing.framework.db.H2Database;
 import org.knime.database.testing.framework.util.DBTestHelper;
 import org.mockito.Mock;
 
@@ -153,7 +153,7 @@ public class DBMappingTest extends AbstractDBTest {
 
         //prepare the table to write to
         final String initScript = "CREATE TABLE MYUSER(username VARCHAR (256), userid INTEGER);";
-        setDatabase(H2Database.builder().withInitialScript(initScript).build());
+        setDatabase(getH2Builder().withInitialScript(initScript).build());
 
         try (Connection con = getDatabase().connect();
                 PreparedStatement ps = con.prepareStatement("INSERT INTO MYUSER (username, userid) values (?,?)");) {
@@ -246,7 +246,7 @@ public class DBMappingTest extends AbstractDBTest {
             + "INSERT INTO MYUSER (username, userid) VALUES ('John', 1); "
             + "INSERT INTO MYUSER (username, userid) VALUES ('Sarah', 2);"
             + "INSERT INTO MYUSER (username, userid) VALUES (NULL, NULL)";
-        setDatabase(H2Database.builder().withInitialScript(initScript).build());
+        setDatabase(getH2Builder().withInitialScript(initScript).build());
 
         //Show user all available paths
         final List<ProductionPath> availableProductionPaths = mf.getAvailableProductionPaths(JDBCType.VARCHAR);

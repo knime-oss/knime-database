@@ -47,6 +47,7 @@ package org.knime.database.agent.reader;
 
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TIME_ZONE;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED;
+import static org.knime.database.testing.framework.DatabaseRegistry.getH2Builder;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
 
@@ -72,7 +73,6 @@ import org.knime.database.extension.h2.H2;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 import org.knime.database.testing.framework.AbstractDBTest;
-import org.knime.database.testing.framework.db.H2Database;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -99,7 +99,7 @@ public class DBReaderDBTest extends AbstractDBTest {
     @Before
     public void setUp() throws SQLException {
         MockitoAnnotations.initMocks(this);
-        setDatabase(H2Database.builder().build());
+        setDatabase(getH2Builder().build());
     }
 
     @Test
@@ -108,7 +108,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         // given
         final String initScript = "CREATE TABLE USER(username VARCHAR (256)); "
             + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
-        setDatabase(H2Database.builder().withInitialScript(initScript).build());
+        setDatabase(getH2Builder().withInitialScript(initScript).build());
 
         Mockito.when(m_dbConnectionManager.getConnection(EXECUTION_MONITOR)).thenReturn(getDatabase().connect());
 

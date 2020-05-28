@@ -85,14 +85,6 @@
         </plugins>
     </build>
 
-    <repositories>
-        <repository>
-            <id>p2-knime-database-proprietary</id>
-            <layout>p2</layout>
-            <url>${knime.database.proprietary.p2}</url>
-        </repository>
-    </repositories>
-
     <!-- To support the non-Eclipse IDEs -->
     <dependencies>
         <dependency>

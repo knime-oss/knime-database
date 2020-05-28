@@ -30,7 +30,7 @@ buildConfigurations = [
       ports: [5432],
     )
  },
-  Mssql: {
+/*  Mssql: {
     dbTest(
       dbName: "mssqlserver",
       containerImage: ecrPrefix + "knime/mssql-server",
@@ -45,7 +45,7 @@ buildConfigurations = [
       envArgs: [ ],
       ports: [1521],
     )
-  },
+  },*/
   Mysql5: {
     dbTest(
       dbName: "mysql.5",

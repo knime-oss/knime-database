@@ -100,9 +100,10 @@ public class DataColumnFragment extends AbstractEditorFragment implements AutoCo
      */
     public void updateDataColumns(final DataTableSpec dataTable) {
         m_dataColumnsModel.clear();
-
-        for (DataColumnSpec colSpec : dataTable) {
-            m_dataColumnsModel.addElement(colSpec);
+        if (dataTable != null) {
+            for (DataColumnSpec colSpec : dataTable) {
+                m_dataColumnsModel.addElement(colSpec);
+            }
         }
     }
 

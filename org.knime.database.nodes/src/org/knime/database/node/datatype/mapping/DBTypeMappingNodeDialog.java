@@ -53,6 +53,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBTableSpec;
+import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.util.DBNodeDialogHelper;
@@ -76,8 +77,9 @@ public class DBTypeMappingNodeDialog extends DefaultNodeSettingsPane {
             protected void checkConfigurabilityBeforeLoad(final PortObjectSpec[] specs)
                 throws NotConfigurableException {
                 final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+                final DBType dbType = DBNodeDialogHelper.getDBSession(dbPortSpec, true).getDBType();
                 final DBTypeMappingService<?, ?> mappingService =
-                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
+                        DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
                 m_externalToKnimeTypeMappingComponent.setMappingService(mappingService);
                 try {
                     m_externalToKnimeTypeMappingComponent

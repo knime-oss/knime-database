@@ -292,6 +292,13 @@ public class DBViewPreviewPanel extends JPanel {
         cancelEvaluation();
         m_session = session;
         m_externalToKnimeSupplier = externalToKnimeSupplier;
+        if (m_session != null && m_externalToKnimeSupplier != null) {
+            m_evalButton.setEnabled(true);
+            m_evalButton.setToolTipText(null);
+        } else {
+            m_evalButton.setEnabled(false);
+            m_evalButton.setToolTipText("Please provide a valid input connection");
+        }
     }
 
     /**

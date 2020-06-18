@@ -275,8 +275,8 @@ final class DBJoinNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec leftDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
-        final DBDataPortObjectSpec rightDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1]);
+        final DBDataPortObjectSpec leftDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], true, false);
+        final DBDataPortObjectSpec rightDbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], true, false);
         final DataTableSpec leftTableSpec = leftDbPortSpec.getData().getKNIMETableSpec();
         final DataTableSpec rightTableSpec = rightDbPortSpec.getData().getKNIMETableSpec();
         try {

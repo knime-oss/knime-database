@@ -48,7 +48,6 @@ package org.knime.database.node.manipulation.executor;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.sql.SQLException;
-import java.sql.SQLType;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -68,12 +67,12 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
@@ -137,34 +136,42 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
         loadValuesFromSettings(settings);
 
+        m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
+
         try {
-            m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
-
-            if (sessionSpec != null) {
-                final DBSession session = sessionSpec.getDBSession();
-                final DataTypeMappingConfiguration<SQLType> externalToKnime;
-                try {
-                    final DBTypeMappingService<?, ?> mappingService =
-                        DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-                    externalToKnime = sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+            if (sessionSpec != null && session != null) {
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+                final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier =
+                    () -> sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-                } catch (final InvalidSettingsException exception) {
-                    throw new NotConfigurableException(exception.getMessage(), exception);
-                }
-                updateUIToolVariablesFromSession(session, externalToKnime);
-                m_sqlEditor.initialize(session, () -> externalToKnime);
-            } else {
-                updateUIToolVariablesToNull();
-            }
-            m_completionResolver.installAutoCompletionIntoEditor();
 
+                m_sqlEditor.initialize(session, externalToKnimeSupplier);
+
+                m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
+                m_toolFrame.setSQLDialect(session.getDialect());
+                final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+                m_toolFrame.setMetadataReader(metadataReader);
+
+                m_completionResolver.setDBSession(session);
+                m_completionResolver.refreshCommonCompletions();
+            } else {
+                m_toolFrame.setDataTypeMapping(null);
+                m_toolFrame.setSQLDialect(null);
+                m_toolFrame.setMetadataReader(null);
+
+                m_completionResolver.setDBSession(null);
+                m_completionResolver.refreshToDefaultCompletions();
+            }
         } catch (SQLException e) {
             throw new NotConfigurableException(e.getMessage(), e);
         }
 
+        m_completionResolver.installAutoCompletionIntoEditor();
     }
 
     private void loadValuesFromSettings(final NodeSettingsRO settings) {
@@ -178,24 +185,6 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
             DBExecutorNodeModel.DEFAULT_VALUE_STATEMENT_SEPARATOR));
         m_sqlEditor.setText(
             settings.getString(DBExecutorNodeModel.CFG_STATEMENT, DBExecutorNodeModel.DEFAULT_VALUE_STATEMENT));
-    }
-
-    private void updateUIToolVariablesFromSession(final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime) throws SQLException {
-        m_toolFrame.setSQLDialect(session.getDialect());
-        m_toolFrame.setDataTypeMapping(() -> externalToKnime);
-        m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
-
-        m_completionResolver.setDBSession(session);
-        m_completionResolver.refreshCommonCompletions();
-    }
-
-    private void updateUIToolVariablesToNull() throws SQLException {
-        m_toolFrame.setDataTypeMapping(null);
-        m_toolFrame.setMetadataReader(null);
-
-        m_completionResolver.setDBSession(null);
-        m_completionResolver.refreshToDefaultCompletions();
     }
 
     @Override

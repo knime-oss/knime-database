@@ -278,8 +278,8 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
 
         final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         try {
-            final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(dbPortSpec.getDBSession().getAggregationFunctions());
+            final DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(
+                DBNodeDialogHelper.getDBSession(dbPortSpec, true).getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, tableSpec);

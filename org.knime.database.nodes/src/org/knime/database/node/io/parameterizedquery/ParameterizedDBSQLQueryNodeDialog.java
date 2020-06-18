@@ -45,11 +45,13 @@
 
 package org.knime.database.node.io.parameterizedquery;
 
+import static org.knime.node.datatype.mapping.DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME;
+import static org.knime.node.datatype.mapping.DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL;
+
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.sql.SQLException;
 import java.sql.SQLType;
-import java.util.Collection;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -59,16 +61,14 @@ import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 
 import org.knime.base.util.flowvariable.FlowVariableProvider;
-import org.knime.core.data.DataTable;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.DataAwareNodeDialogPane;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
-import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.database.DBTableSpec;
@@ -79,7 +79,6 @@ import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfiguratio
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -91,7 +90,12 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  *
  * @author Viktor Buria
  */
-public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane implements FlowVariableProvider {
+public class ParameterizedDBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariableProvider {
+
+    private static final String TAB_SETTINGS = "Settings";
+
+    private static final String TYPE_MAPPING_MISSING_INPUT =
+            "Type mapping information not available due to missing input connection";
 
     private final SQLTextEditor m_sqlEditor;
 
@@ -115,7 +119,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
 
     private final DialogComponentDataTypeMapping<SQLType> m_externalToKnimeComponent;
 
-    private DataTableSpec m_dataTableSpec = null; //for preview panel
+//    private DataTableSpec m_dataTableSpec = null; //for preview panel
 
     /**
      * Constructor for {@code ParameterizedDBSQLQueryNodeDialog}.
@@ -137,17 +141,17 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
         mainPanel.add(mainSplitPane, BorderLayout.CENTER);
         mainPanel.add(createOptionsPanel(), BorderLayout.SOUTH);
 
-        addTab("Settings", mainPanel, false);
+        addTab(TAB_SETTINGS, mainPanel, false);
 
         // Input type mapping
         m_externalToKnimeComponent =
             new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createExternalToKnimeMapping());
-        addTypeMappingTab(DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME, m_externalToKnimeComponent);
+        addTypeMappingTab(TAB_EXTERNAL_TO_KNIME, m_externalToKnimeComponent);
 
         // Output type mapping
         m_knimeToExternalComponent =
             new DialogComponentDataTypeMapping<>(ParameterizedDBSQLQueryNodeModel.createKnimeToExternalMapping());
-        addTypeMappingTab(DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL, m_knimeToExternalComponent);
+        addTypeMappingTab(TAB_KNIME_TO_EXTERNAL, m_knimeToExternalComponent);
     }
 
     @Override
@@ -220,111 +224,116 @@ public class ParameterizedDBSQLQueryNodeDialog extends DataAwareNodeDialogPane i
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
+        final DataTableSpec dataTableSpec = (DataTableSpec) specs[0]; //can be null
 
-        m_dataTableSpec = DBNodeDialogHelper.asDataTableSpec(specs[0]);
+        final DBDataPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
-        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1]);
+        m_sqlEditor.setText(settings.getString(ParameterizedDBSQLQueryNodeModel.CFG_SQL_STATEMENT,
+            ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT));
+
+        m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
+        m_toolFrame.updateDataColumns(dataTableSpec);
+
+        try {
+
+            if (sessionSpec != null) {
+                final DBTableSpec dbSpec = sessionSpec.getData().getDBTableSpec();
+                m_toolFrame.updateDBColumns(dbSpec);
+            } else {
+                m_toolFrame.updateDBColumns(null);
+            }
+
+            if (sessionSpec != null && session != null) {
+                setEnabled(true, TAB_EXTERNAL_TO_KNIME);
+                setToolTip(null, TAB_EXTERNAL_TO_KNIME);
+                m_externalToKnimeComponent.setDisabled(false);
+
+                setEnabled(true, TAB_KNIME_TO_EXTERNAL);
+                setToolTip(null, TAB_KNIME_TO_EXTERNAL);
+                m_knimeToExternalComponent.setDisabled(false);
+
+                final DBTypeMappingService<?, ?> mappingService =
+                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+
+                m_knimeToExternalComponent.setMappingService(mappingService);
+                final DataTypeMappingConfiguration<SQLType> knimeToExternal =
+                    sessionSpec.getKnimeToExternalTypeMapping().resolve(mappingService,
+                        DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+                m_knimeToExternalComponent.setInputDataTypeMappingConfiguration(knimeToExternal);
+
+                m_externalToKnimeComponent.setMappingService(mappingService);
+                final DataTypeMappingConfiguration<SQLType> externalToKnime =
+                    sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                        DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+                m_externalToKnimeComponent.setInputDataTypeMappingConfiguration(externalToKnime);
+                final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier =
+                    () -> externalToKnime.with(m_externalToKnimeComponent.getDataTypeMappingModel()
+                        .getDataTypeMappingConfiguration(mappingService));
+
+                final DBTableSpec dbSpec = sessionSpec.getData().getDBTableSpec();
+
+                if (m_sqlEditor.getText().equals(ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT)) {
+                    m_sqlEditor.setText(
+                        ParameterizedDBSQLQueryNodeModel.getDefaultSqlStatementWithAlias(session.getDialect()));
+                }
+
+                m_sqlEditor.initialize(session, externalToKnimeSupplier);
+
+                m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
+                m_toolFrame.setSQLDialect(session.getDialect());
+                m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
+
+                m_completionResolver.setDBSession(session);
+                m_completionResolver.refreshCommonCompletions();
+
+                m_externalToKnimeComponent
+                    .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
+            } else {
+                setSelected(TAB_SETTINGS); //select the first tab to avoid having the disabled tab selected and open
+                setEnabled(false, TAB_EXTERNAL_TO_KNIME);
+                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_EXTERNAL_TO_KNIME);
+                m_externalToKnimeComponent.setDisabled(true);
+                setEnabled(false, TAB_KNIME_TO_EXTERNAL);
+                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_KNIME_TO_EXTERNAL);
+                m_knimeToExternalComponent.setDisabled(true);
+
+                m_sqlEditor.initialize(null, null);
+
+                m_toolFrame.setDataTypeMapping(null);
+                m_toolFrame.setSQLDialect(null);
+                m_toolFrame.setMetadataReader(null);
+
+                m_completionResolver.setDBSession(null);
+                m_completionResolver.refreshToDefaultCompletions();
+
+                m_externalToKnimeComponent.setExternalSourceTableSpecification(null);
+            }
+        } catch (SQLException | InvalidSettingsException e) {
+            throw new NotConfigurableException(e.getMessage(), e);
+        }
+
+        m_knimeToExternalComponent.setKnimeSourceTableSpecification(dataTableSpec);
+        m_knimeToExternalComponent.loadSettingsFrom(settings, specs);
+
+        m_externalToKnimeComponent.loadSettingsFrom(settings, specs);
+
+        m_completionResolver.installAutoCompletionIntoEditor();
+
+        //parameterized reader does not support evaluation since we don't get the table values into the query
+        //m_sqlEditor.enableEvaluation();
+
         try {
             m_appendInputColsModel.loadSettingsFrom(settings);
             m_includeEmptyResultsModel.loadSettingsFrom(settings);
             m_retainAllColumnsModel.loadSettingsFrom(settings);
             m_failIfExceptionModel.loadSettingsFrom(settings);
-            m_knimeToExternalComponent.setKnimeSourceTableSpecification(m_dataTableSpec);
-            final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier;
-            if (dbPortSpec != null) {
-                final DBTypeMappingService<?, ?> mappingService =
-                    DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortSpec.getDBSession().getDBType());
-                m_knimeToExternalComponent.setMappingService(mappingService);
-                m_externalToKnimeComponent.setMappingService(mappingService);
-
-                final DataTypeMappingConfiguration<SQLType> knimeToExternal;
-                final DataTypeMappingConfiguration<SQLType> externalToKnime;
-                try {
-                    knimeToExternal = dbPortSpec.getKnimeToExternalTypeMapping().resolve(mappingService,
-                        DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-                    externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
-                        DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-                } catch (final InvalidSettingsException e) {
-                    throw new NotConfigurableException(e.getMessage(), e);
-                }
-                m_knimeToExternalComponent.setInputDataTypeMappingConfiguration(knimeToExternal);
-                m_externalToKnimeComponent.setInputDataTypeMappingConfiguration(externalToKnime);
-
-                externalToKnimeSupplier = () -> externalToKnime.with(m_externalToKnimeComponent
-                    .getDataTypeMappingModel().getDataTypeMappingConfiguration(mappingService));
-            } else {
-                externalToKnimeSupplier = null;
-            }
-            m_knimeToExternalComponent.loadSettingsFrom(settings, specs);
-            try {
-                m_sqlEditor.setText(settings.getString(ParameterizedDBSQLQueryNodeModel.CFG_SQL_STATEMENT,
-                    ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT));
-
-                m_toolFrame.updateDataColumns(m_dataTableSpec);
-
-                final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
-                m_toolFrame.updateFlowVariables(flowVariables);
-
-                if (dbPortSpec != null) {
-                    final DBSession session = dbPortSpec.getDBSession();
-                    final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
-
-                    if (m_sqlEditor.getText().equals(ParameterizedDBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT)) {
-                        m_sqlEditor.setText(
-                            ParameterizedDBSQLQueryNodeModel.getDefaultSqlStatementWithAlias(session.getDialect()));
-                    }
-
-                    m_sqlEditor.initialize(session, externalToKnimeSupplier);
-                    m_toolFrame.setSQLDialect(session.getDialect());
-                    m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
-                    m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
-                    m_toolFrame.updateDBColumns(dbSpec);
-
-                    m_completionResolver.setDBSession(session);
-                    m_completionResolver.refreshCommonCompletions();
-
-                    m_externalToKnimeComponent
-                        .setExternalSourceTableSpecification(dbSpec == null ? null : dbSpec.toExternalDataTableSpec());
-                } else {
-                    m_toolFrame.setDataTypeMapping(null);
-                    m_toolFrame.setMetadataReader(null);
-                    m_toolFrame.updateDBColumns(null);
-
-                    m_completionResolver.setDBSession(null);
-                    m_completionResolver.refreshToDefaultCompletions();
-
-                    m_externalToKnimeComponent.setExternalSourceTableSpecification(null);
-                }
-
-                m_completionResolver.installAutoCompletionIntoEditor();
-
-                m_externalToKnimeComponent.loadSettingsFrom(settings, specs);
-            } catch (SQLException e) {
-                throw new NotConfigurableException(e.getMessage());
-            }
         } catch (InvalidSettingsException ex) {
             m_appendInputColsModel.setBooleanValue(ParameterizedDBSQLQueryNodeModel.DEFAULT_APPEND_INPUT_COLUMNS);
             m_includeEmptyResultsModel.setBooleanValue(ParameterizedDBSQLQueryNodeModel.DEFAULT_INCLUDE_EMPTY_RESULTS);
             m_retainAllColumnsModel.setBooleanValue(ParameterizedDBSQLQueryNodeModel.DEFAULT_RETAIN_ALL_COLUMNS);
             m_failIfExceptionModel.setBooleanValue(ParameterizedDBSQLQueryNodeModel.DEFAULT_FAIL_IF_EXCEPTION);
-            // null -> default mappings.
-            m_knimeToExternalComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
-            m_externalToKnimeComponent.getDataTypeMappingModel().setDataTypeMappingConfiguration(null);
         }
-    }
-
-    @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObject[] input)
-        throws NotConfigurableException {
-        final DBDataPortObjectSpec dbPortSpec = input[1] == null ? null : ((DBDataPortObject)input[1]).getSpec();
-        final DataTableSpec tableSpec = input[0] == null ? null : ((DataTable)input[0]).getDataTableSpec();
-
-        final PortObjectSpec[] specs = new PortObjectSpec[]{tableSpec, dbPortSpec};
-
-        loadSettingsFrom(settings, specs);
-
-        m_sqlEditor.enableEvaluation();
     }
 
     private JPanel createOptionsPanel() {

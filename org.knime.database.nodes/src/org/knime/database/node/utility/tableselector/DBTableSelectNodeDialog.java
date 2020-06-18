@@ -45,6 +45,8 @@
 
 package org.knime.database.node.utility.tableselector;
 
+import static org.knime.node.datatype.mapping.DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME;
+
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.sql.SQLException;
@@ -91,6 +93,11 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  * @author Tobias Koetter, KNIME
  */
 public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVariableProvider {
+
+    private static final String TAB_SETTINGS = "Settings";
+
+    private static final String TYPE_MAPPING_MISSING_INPUT =
+            "Type mapping information not available due to missing input connection";
 
     private final SQLTextEditor m_sqlEditor;
 
@@ -162,13 +169,13 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
         final JPanel mainPanel = new JPanel(new BorderLayout());
         mainPanel.add(tableSelectorPanelExtPanel, BorderLayout.NORTH);
         mainPanel.add(m_queryInputPanel, BorderLayout.CENTER);
-        addTab("Settings", mainPanel, false);
+        addTab(TAB_SETTINGS, mainPanel, false);
 
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         typeMappingBox.add(m_externalToKnimeComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
-        addTab(DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME, typeMappingBox);
+        addTab(TAB_EXTERNAL_TO_KNIME, typeMappingBox);
     }
 
     @Override
@@ -224,50 +231,64 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0]);
+        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
-        m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
         m_sqlEditor.setText(
             settings.getString(DBTableSelectNodeModel.CFG_SQL_STATEMENT, DBTableSelectNodeModel.DEFAULT_SQL_STATEMENT));
 
+        m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
+
         try {
             m_model.loadSettingsFrom(settings);
-            m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
             m_tableSelectorPanel.setSchemaAndTable(m_model.getSchema(), m_model.getTable());
             m_tableSelectorPanel.updateUI();
-            if (sessionSpec != null) {
-                final DBSession session = sessionSpec.getDBSession();
+
+            if (sessionSpec != null && session != null) {
+                setEnabled(true, TAB_EXTERNAL_TO_KNIME);
+                setToolTip(null, TAB_EXTERNAL_TO_KNIME);
+                m_externalToKnimeComponent.setDisabled(false);
 
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-                m_externalToKnimeComponent.setMappingService(mappingService);
 
+                m_externalToKnimeComponent.setMappingService(mappingService);
                 final DataTypeMappingConfiguration<SQLType> externalToKnime =
                     sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME);
                 m_externalToKnimeComponent.setInputDataTypeMappingConfiguration(externalToKnime);
-
                 final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier =
                     () -> externalToKnime.with(m_externalToKnimeComponent.getDataTypeMappingModel()
                         .getDataTypeMappingConfiguration(mappingService));
 
                 m_sqlEditor.initialize(session, externalToKnimeSupplier);
-                m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
-                final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
+                m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
                 m_toolFrame.setSQLDialect(session.getDialect());
+                final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
                 m_toolFrame.setMetadataReader(metadataReader);
 
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
+
                 m_tableSelectorPanel.updateMetadataReader(metadataReader);
                 m_tableSelectorPanel.setDataTypeMapping(externalToKnimeSupplier);
             } else {
+                setSelected(TAB_SETTINGS); //select the first tab to avoid having the disabled tab selected and open
+                setEnabled(false, TAB_EXTERNAL_TO_KNIME);
+                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_EXTERNAL_TO_KNIME);
+                m_externalToKnimeComponent.setDisabled(true);
+
+
                 m_sqlEditor.initialize(null, null);
+
+                m_toolFrame.setDataTypeMapping(null);
                 m_toolFrame.setSQLDialect(null);
                 m_toolFrame.setMetadataReader(null);
+
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
+
                 m_tableSelectorPanel.updateMetadataReader(null);
             }
         } catch (SQLException | InvalidSettingsException e) {
@@ -275,7 +296,6 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
         }
         m_externalToKnimeComponent.loadSettingsFrom(settings, specs);
 
-        m_tableSelectorPanel.updateUI();
         m_completionResolver.installAutoCompletionIntoEditor();
 
         final boolean customQueryEnabled = settings.getBoolean(DBTableSelectNodeModel.CFG_CUSTOM_QUERY_ENABLE, false);
@@ -283,7 +303,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
         if (customQueryEnabled) {
             showCustomQuery();
         }
-        m_sqlEditor.enableEvaluation();
+
+        m_tableSelectorPanel.updateUI();
     }
 
     private void showCustomQuery() {

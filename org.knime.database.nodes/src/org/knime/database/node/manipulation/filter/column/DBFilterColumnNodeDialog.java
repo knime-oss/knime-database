@@ -78,7 +78,7 @@ final class DBFilterColumnNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] portSpecs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec dataPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(portSpecs[0]);
+        final DBDataPortObjectSpec dataPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(portSpecs[0], true, false);
 
         final DataTableSpec tableSpec = dataPortSpec.getData().getKNIMETableSpec();
 

@@ -45,6 +45,9 @@
 
 package org.knime.database.node.io;
 
+import static org.knime.database.agent.writer.impl.DefaultDBWriter.ATTRIBUTE_BATCH_PROCESSING_ENABLED;
+import static org.knime.node.datatype.mapping.DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL;
+
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -68,7 +71,6 @@ import org.knime.core.node.defaultnodesettings.DialogComponentNumber;
 import org.knime.core.node.defaultnodesettings.SettingsModelInteger;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
-import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
@@ -85,6 +87,11 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  * @author Mor Kalla
  */
 public class DBManipulationNodeDialog extends NodeDialogPane {
+
+    private static final String TAB_SETTINGS = "Settings";
+
+    private static final String TYPE_MAPPING_MISSING_INPUT =
+            "Type mapping information not available due to missing input connection";
 
     private final DBManipulationConfig m_config;
 
@@ -174,13 +181,13 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
         }
 
         final JScrollPane scroll = new JScrollPane(panel);
-        addTab("Settings", scroll);
+        addTab(TAB_SETTINGS, scroll);
 
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
         typeMappingBox.add(m_knimeToExternalComponent.getComponentPanel());
         typeMappingBox.add(Box.createHorizontalGlue());
-        addTab(DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL, typeMappingBox);
+        addTab(TAB_KNIME_TO_EXTERNAL, typeMappingBox);
     }
 
     /**
@@ -197,7 +204,6 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DataTableSpec tableSpec = DBNodeDialogHelper.asDataTableSpec(specs[0]);
-        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], true);
 
         m_tableSelector.loadSettingsFrom(settings, specs);
 
@@ -210,10 +216,44 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             m_config.getSetColumns().loadConfigurationInDialog(settings, tableSpec);
             m_setColumnsPanel.loadConfiguration(m_config.getSetColumns(), tableSpec);
         }
+
+        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
+
+        final boolean batchProcessingEnabled;
+        try {
+            if (sessionSpec != null && session != null) {
+                setEnabled(true, TAB_KNIME_TO_EXTERNAL);
+                setToolTip(null, TAB_KNIME_TO_EXTERNAL);
+                m_knimeToExternalComponent.setDisabled(false);
+
+                final DBTypeMappingService<?, ?> mappingService =
+                        DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+
+                m_knimeToExternalComponent.setMappingService(mappingService);
+                final DataTypeMappingConfiguration<SQLType> knimeToExternal =
+                        sessionSpec.getKnimeToExternalTypeMapping().resolve(mappingService,
+                            DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+                m_knimeToExternalComponent.setInputDataTypeMappingConfiguration(knimeToExternal);
+
+                batchProcessingEnabled =
+                        session.getAttributeValues().get(ATTRIBUTE_BATCH_PROCESSING_ENABLED).booleanValue();
+            } else {
+                setSelected(TAB_SETTINGS); //select the first tab to avoid having the disabled tab selected and open
+                setEnabled(false, TAB_KNIME_TO_EXTERNAL);
+                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_KNIME_TO_EXTERNAL);
+                m_knimeToExternalComponent.setDisabled(true);
+
+                batchProcessingEnabled = true;
+            }
+        } catch (final InvalidSettingsException e) {
+            throw new NotConfigurableException(e.getMessage(), e);
+        }
+
+        m_knimeToExternalComponent.setKnimeSourceTableSpecification(tableSpec);
+        m_knimeToExternalComponent.loadSettingsFrom(settings, specs);
+
         m_batchSize.loadSettingsFrom(settings, specs);
-        final DBSession session = sessionSpec.getDBSession();
-        final boolean batchProcessingEnabled =
-            session.getAttributeValues().get(DefaultDBWriter.ATTRIBUTE_BATCH_PROCESSING_ENABLED);
         final SettingsModelInteger batchSizeModel = (SettingsModelInteger)m_batchSize.getModel();
         batchSizeModel.setEnabled(batchProcessingEnabled);
         if (batchProcessingEnabled) {
@@ -222,23 +262,11 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             m_batchSize.setToolTipText("Batch processing is not supported by the database.");
             batchSizeModel.setIntValue(1);
         }
+
         m_failOnError.loadSettingsFrom(settings, specs);
         m_showStatuses.loadSettingsFrom(settings, specs);
         m_disableDbDataPort.loadSettingsFrom(settings, specs);
 
-        final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-        m_knimeToExternalComponent.setMappingService(mappingService);
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal;
-        try {
-            knimeToExternal = sessionSpec.getKnimeToExternalTypeMapping().resolve(mappingService,
-                DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        } catch (final InvalidSettingsException e) {
-            throw new NotConfigurableException(e.getMessage(), e);
-        }
-        m_knimeToExternalComponent.setInputDataTypeMappingConfiguration(knimeToExternal);
-        m_knimeToExternalComponent.setKnimeSourceTableSpecification(tableSpec);
-        m_knimeToExternalComponent.loadSettingsFrom(settings, specs);
     }
 
     @Override
@@ -254,11 +282,13 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             m_setColumnsPanel.saveConfiguration(m_config.getSetColumns());
             m_config.getSetColumns().saveConfiguration(settings);
         }
+
+        m_knimeToExternalComponent.saveSettingsTo(settings);
+
         m_batchSize.saveSettingsTo(settings);
         m_failOnError.saveSettingsTo(settings);
         m_showStatuses.saveSettingsTo(settings);
         m_disableDbDataPort.saveSettingsTo(settings);
-        m_knimeToExternalComponent.saveSettingsTo(settings);
     }
 
 }

@@ -314,7 +314,7 @@ public class DBTableCreateNodeDialog extends NodeDialogPane {
 
         final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0]);
 
-        final DBSession session = sessionSpec.getDBSession();
+        final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec, true);
         final String dbType = session.getDBType().getId();
 
         final DBTypeMappingService<?, ?> dbTypeMappingService =

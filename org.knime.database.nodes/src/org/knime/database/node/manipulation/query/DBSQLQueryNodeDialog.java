@@ -50,8 +50,6 @@ import static org.knime.core.node.port.database.DatabaseQueryConnectionSettings.
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.sql.SQLException;
-import java.sql.SQLType;
-import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 
@@ -72,12 +70,12 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.component.sqleditor.SQLTextEditor;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
@@ -173,39 +171,38 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
+        final DBDataPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
+
+        m_sqlEditor.setText(
+            settings.getString(DBSQLQueryNodeModel.CFG_SQL_STATEMENT, DBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT));
+
+        m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
+
         try {
-            m_sqlEditor.disableEvaluation("To evaluate please execute all upstream nodes");
-            m_sqlEditor.setText(
-                settings.getString(DBSQLQueryNodeModel.CFG_SQL_STATEMENT, DBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT));
+            if (sessionSpec != null) {
+                final DBTableSpec dbSpec = sessionSpec.getData().getDBTableSpec();
+                m_toolFrame.updateDBColumns(dbSpec);
+            } else {
+                m_toolFrame.updateDBColumns(null);
+            }
 
-            final Collection<FlowVariable> flowVariables = getAvailableFlowVariables().values();
-            m_toolFrame.updateFlowVariables(flowVariables);
-
-            if (dbPortSpec != null) {
-                final DBSession session = dbPortSpec.getDBSession();
-                final DBTableSpec dbSpec = dbPortSpec.getData().getDBTableSpec();
-
+            if (sessionSpec != null && session != null) {
                 if (m_sqlEditor.getText().equals(DBSQLQueryNodeModel.DEFAULT_SQL_STATEMENT)) {
                     m_sqlEditor.setText(DBSQLQueryNodeModel.getDefaultSqlStatementWithAlias(session.getDialect()));
                 }
 
                 final DBTypeMappingService<?, ?> mappingService =
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-                final DataTypeMappingConfiguration<SQLType> externalToKnime;
-                try {
-                    externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier =
+                    () -> sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-                } catch (final InvalidSettingsException exception) {
-                    throw new NotConfigurableException(exception.getMessage(), exception);
-                }
-                m_inQuery = dbPortSpec.getData().getQuery().getQuery();
-                m_sqlEditor.initialize(session, () -> externalToKnime);
+                m_inQuery = sessionSpec.getData().getQuery().getQuery();
+                m_sqlEditor.initialize(session, externalToKnimeSupplier);
 
                 m_toolFrame.setSQLDialect(session.getDialect());
-                m_toolFrame.setDataTypeMapping(() -> externalToKnime);
+                m_toolFrame.setDataTypeMapping(externalToKnimeSupplier);
                 m_toolFrame.setMetadataReader(session.getAgent(DBMetadataReader.class));
-                m_toolFrame.updateDBColumns(dbSpec);
 
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
@@ -213,16 +210,14 @@ public class DBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariable
                 m_sqlEditor.initialize(null, null);
                 m_toolFrame.setDataTypeMapping(null);
                 m_toolFrame.setMetadataReader(null);
-                m_toolFrame.updateDBColumns(null);
 
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
             }
 
             m_completionResolver.installAutoCompletionIntoEditor();
-            m_sqlEditor.enableEvaluation();
         } catch (SQLException e) {
-            throw new NotConfigurableException(e.getMessage());
+            throw new NotConfigurableException(e.getMessage(), e);
         }
     }
 

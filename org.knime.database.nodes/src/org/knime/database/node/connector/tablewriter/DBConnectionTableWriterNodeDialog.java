@@ -98,7 +98,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
 
     private final SettingsModelDBMetadata m_tableSelectModel;
 
-    private final DBTableSelectorPanel m_tableSelectPanel;
+    private final DBTableSelectorPanel m_tableSelectorPanel;
 
     /**
      * CConstructor for {@link DBConnectionTableWriterNodeDialog}.
@@ -111,10 +111,10 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
                     return createFlowVariableModel(keys, type);
                 });
 
-        m_tableSelectPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
-            "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter(), true, 
+        m_tableSelectorPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
+            "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter(), true,
             fvms);
-        m_tableSelectPanel.setBorder(ELEMENTS_BORDER);
+        m_tableSelectorPanel.setBorder(ELEMENTS_BORDER);
 
         final JPanel innerPanel = m_tableExistOptionsGroup.getComponentPanel();
         final TitledBorder titledBorder = new TitledBorder("If table exists...");
@@ -141,7 +141,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
 
         final JPanel outerPanel = new JPanel(new BorderLayout());
         outerPanel.setBorder(new EmptyBorder(10, 5, 10, 5));
-        outerPanel.add(m_tableSelectPanel, BorderLayout.NORTH);
+        outerPanel.add(m_tableSelectorPanel, BorderLayout.NORTH);
         outerPanel.add(innerPanelCnt, BorderLayout.CENTER);
         addTab("Settings", outerPanel);
     }
@@ -150,14 +150,13 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_tableExistCommand.saveSettingsTo(settings);
         m_tableExistOptionsGroup.saveSettingsTo(settings);
-        m_tableSelectModel.setValues(m_tableSelectPanel.getSchema(), m_tableSelectPanel.getTable());
+        m_tableSelectModel.setValues(m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable());
         m_tableSelectModel.saveSettingsTo(settings);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-
         try {
             m_tableSelectModel.loadSettingsFrom(settings);
             m_tableExistCommand.loadSettingsFrom(settings);
@@ -167,28 +166,28 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         }
 
         final DBDataPortObjectSpec dataSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(dataSpec).orElse(null);
+        try {
+            m_tableSelectorPanel.setSchemaAndTable(m_tableSelectModel.getSchema(), m_tableSelectModel.getTable());
 
-        if (dataSpec != null) {
-            final DBSession session = dataSpec.getDBSession();
-            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
-            m_tableSelectPanel.updateMetadataReader(metadataReader);
-
-            final DBTypeMappingService<?, ?> mappingService =
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-            final DataTypeMappingConfiguration<SQLType> externalToKnime;
-            try {
+            if (dataSpec != null && session != null) {
+                final DBTypeMappingService<?, ?> mappingService =
+                        DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+                final DataTypeMappingConfiguration<SQLType> externalToKnime;
                 externalToKnime = dataSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
                     DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-            } catch (InvalidSettingsException e) {
-                throw new NotConfigurableException(e.getMessage(), e);
-            }
-            m_tableSelectPanel.setDataTypeMapping(() -> externalToKnime);
+                m_tableSelectorPanel.setDataTypeMapping(() -> externalToKnime);
 
-        } else {
-            m_tableSelectPanel.updateMetadataReader(null);
+                final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+                m_tableSelectorPanel.updateMetadataReader(metadataReader);
+            } else {
+                m_tableSelectorPanel.updateMetadataReader(null);
+            }
+        } catch (InvalidSettingsException e) {
+            throw new NotConfigurableException(e.getMessage(), e);
         }
-        m_tableSelectPanel.setSchemaAndTable(m_tableSelectModel.getSchema(), m_tableSelectModel.getTable());
-        m_tableSelectPanel.updateUI();
+
+        m_tableSelectorPanel.updateUI();
 
     }
 

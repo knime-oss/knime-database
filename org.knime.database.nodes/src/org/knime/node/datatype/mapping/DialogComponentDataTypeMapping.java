@@ -111,11 +111,14 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     private final DataTypeToTypeMappingTable<X> m_typeToTypeMappingTable;
 
-    private final SettingsModelDataTypeMapping<X> m_settingsModel;
-
     private DataTypeMappingConfiguration<X> m_inputDataTypeMappingConfiguration;
 
     private final boolean m_disallowEmpty;
+
+    //Flag that indicates if the component is disabled due to missing settings
+    private boolean m_disabled;
+    private final JScrollPane m_nameToTypeMappingScrollPane;
+    private final JScrollPane m_typeToTypeMappingScrollPane;
 
     /**
      * Constructs a {@link DialogComponentDataTypeMapping}.
@@ -134,7 +137,6 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
     public DialogComponentDataTypeMapping(final SettingsModelDataTypeMapping<X> settingsModel,
         final boolean disallowEmpty) {
         super(settingsModel);
-        m_settingsModel = settingsModel;
         m_disallowEmpty = disallowEmpty;
         final JPanel panel = getComponentPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
@@ -147,10 +149,10 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         final NameToDataTypeMappingTable<X> nameToTypeMappingTable = new NameToDataTypeMappingTable<>(
             new NameToDataTypeMappingTableModel<>(settingsModel, this::getMappingService));
         m_nameToTypeMappingTable = nameToTypeMappingTable;
-        final JScrollPane nameToTypeMappingScrollPane = new JScrollPane(nameToTypeMappingTable);
-        nameToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        nameToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-        nameToTypeMappingPanel.add(nameToTypeMappingScrollPane, BorderLayout.CENTER);
+        m_nameToTypeMappingScrollPane = new JScrollPane(nameToTypeMappingTable);
+        m_nameToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        m_nameToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        nameToTypeMappingPanel.add(m_nameToTypeMappingScrollPane, BorderLayout.CENTER);
         panel.add(nameToTypeMappingPanel);
         // Type to type mapping table
         final JPanel typeToTypeMappingPanel =
@@ -160,10 +162,10 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         final DataTypeToTypeMappingTable<X> typeToTypeMappingTable = new DataTypeToTypeMappingTable<>(
             new DataTypeToTypeMappingTableModel<>(settingsModel, this::getMappingService));
         m_typeToTypeMappingTable = typeToTypeMappingTable;
-        final JScrollPane typeToTypeMappingScrollPane = new JScrollPane(typeToTypeMappingTable);
-        typeToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        typeToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-        typeToTypeMappingPanel.add(typeToTypeMappingScrollPane, BorderLayout.CENTER);
+        m_typeToTypeMappingScrollPane = new JScrollPane(typeToTypeMappingTable);
+        m_typeToTypeMappingScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        m_typeToTypeMappingScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        typeToTypeMappingPanel.add(m_typeToTypeMappingScrollPane, BorderLayout.CENTER);
         panel.add(typeToTypeMappingPanel);
     }
 
@@ -172,8 +174,9 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
      *
      * @return a {@link SettingsModelDataTypeMapping} object.
      */
+    @SuppressWarnings("unchecked")
     public SettingsModelDataTypeMapping<X> getDataTypeMappingModel() {
-        return m_settingsModel;
+        return (SettingsModelDataTypeMapping<X>)getModel();
     }
 
     /**
@@ -234,7 +237,9 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     @Override
     public void setToolTipText(final String text) {
-        // No tool tip.
+        getComponentPanel().setToolTipText(text);
+        m_nameToTypeMappingScrollPane.setToolTipText(text);
+        m_typeToTypeMappingScrollPane.setToolTipText(text);
     }
 
     /**
@@ -265,8 +270,12 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         // After cancel a cell may still be edited; stop with the old models in place.
         stopTableCellEditing();
         // Update table models.
-        final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
-        setEnabledComponents(settingsModel.isEnabled());
+        final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
+        setEnabledComponents(settingsModel.isEnabled() && !m_disabled);
+        if (m_disabled) {
+            //nothing to update since the component is disabled
+            return;
+        }
         final DataTypeMappingService<X, ?, ?> mappingService = m_mappingService;
         if (mappingService != null) {
             final DataTypeMappingConfiguration<X> inputConfiguration = m_inputDataTypeMappingConfiguration;
@@ -279,7 +288,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
                 final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();
                 typeToTypeDataModel.setRowsFrom(inputConfiguration, configuration);
                 typeToTypeDataModel.setSourceColumnNames(m_sourceColumnNames);
-                if (m_settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+                if (settingsModel.getDataTypeMappingDirection() == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
                     nameToTypeDataModel.setExternalSourceColumnSpecs(m_externalSourceColumns);
                     typeToTypeDataModel.setExternalSourceColumnSpecs(m_externalSourceColumns);
                 } else {
@@ -300,6 +309,18 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
         // Nothing to check.
     }
 
+    /**
+     * If set to <code>true</code> the component is disabled and will not show any mapping rules. It will also not
+     * interpret its settings but simply retain them as they are. So closing and opening the dialog with a disabled
+     * component will keep the settings as they are.
+     *
+     * @param disabled the disabled to set
+     * @see #setToolTipText(String)
+     */
+    public void setDisabled(final boolean disabled) {
+        m_disabled = disabled;
+    }
+
     @Override
     protected void setEnabledComponents(final boolean enabled) {
         m_nameToTypeMappingTable.setEnabled(enabled);
@@ -314,7 +335,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
      */
     protected <T extends Collection<ExternalDataColumnSpec<X>>> void
         setExternalSourceColumns(final T externalSourceColumns) {
-        DataTypeMappingConfiguration.ensureMappingDirection(m_settingsModel.getDataTypeMappingDirection(),
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingModel().getDataTypeMappingDirection(),
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         m_externalSourceColumns = externalSourceColumns;
     }
@@ -326,7 +347,7 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
      * @param knimeSourceColumns the collection of column types. May be {@code null}.
      */
     protected <T extends Collection<DataColumnSpec>> void setKnimeSourceColumns(final T knimeSourceColumns) {
-        DataTypeMappingConfiguration.ensureMappingDirection(m_settingsModel.getDataTypeMappingDirection(),
+        DataTypeMappingConfiguration.ensureMappingDirection(getDataTypeMappingModel().getDataTypeMappingDirection(),
             DataTypeMappingDirection.KNIME_TO_EXTERNAL);
         m_knimeSourceColumns = knimeSourceColumns;
     }
@@ -361,13 +382,19 @@ public class DialogComponentDataTypeMapping<X> extends DialogComponent {
 
     @Override
     protected void validateSettingsBeforeSave() throws InvalidSettingsException {
+
+        if (m_disabled) {
+            //Keep the old settings as they are.
+            return;
+        }
+
         stopTableCellEditing();
         final DataTypeMappingService<X, ?, ?> mappingService = m_mappingService;
         if (mappingService == null) {
             throw new InvalidSettingsException("Data type mapping service is not available.");
         }
         try {
-            final SettingsModelDataTypeMapping<X> settingsModel = m_settingsModel;
+            final SettingsModelDataTypeMapping<X> settingsModel = getDataTypeMappingModel();
             final DataTypeMappingConfiguration<X> configuration =
                 mappingService.createMappingConfiguration(settingsModel.getDataTypeMappingDirection());
             final DataTypeMappingTableModel<X> typeToTypeDataModel = m_typeToTypeMappingTable.getTableModel();

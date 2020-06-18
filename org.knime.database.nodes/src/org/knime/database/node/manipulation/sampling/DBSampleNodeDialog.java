@@ -214,7 +214,8 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], true, false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(dbPortSpec).orElse(null);
 
         final DataTableSpec[] tableSpec = new DataTableSpec[]{dbPortSpec.getData().getKNIMETableSpec()};
 
@@ -226,9 +227,16 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
         m_useSeedComp.loadSettingsFrom(settings, tableSpec);
         m_seedValueComp.loadSettingsFrom(settings, tableSpec);
 
-        final DBSession session = dbPortSpec.getDBSession();
         final SettingsModelString samplingModel = (SettingsModelString)m_samplingComp.getModel();
-        final boolean supportsRandom = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM);
+        final boolean supportsRandom;
+        final boolean supportsRandomSeed;
+        if (session != null) {
+            supportsRandom = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM);
+            supportsRandomSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED);
+        } else {
+            supportsRandom = true;
+            supportsRandomSeed = true;
+        }
         if (!supportsRandom) {
             m_samplingComp.setToolTipText("Connected database does not support random sampling");
             samplingModel.setStringValue(SamplingMethod.FIRST.getActionCommand());
@@ -237,7 +245,7 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
         }
         samplingModel.setEnabled(supportsRandom);
 
-        m_supportsRandomSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED);
+        m_supportsRandomSeed = supportsRandomSeed;
 
         final SettingsModelBoolean useSeed = (SettingsModelBoolean)m_useSeedComp.getModel();
         final SettingsModelString seedValue = (SettingsModelString)m_seedValueComp.getModel();

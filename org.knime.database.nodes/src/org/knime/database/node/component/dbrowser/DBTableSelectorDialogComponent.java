@@ -64,6 +64,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -185,9 +186,9 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
     @Override
     protected void updateComponent() {
         final PortObjectSpec spec = getLastTableSpec(m_portIdx);
-        if (spec instanceof DBSessionPortObjectSpec) {
-            final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
-            final DBSession session = dbSpec.getDBSession();
+        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
+        final DBSession session = DBNodeDialogHelper.getDBSession(dbSpec).orElse(null);
+        if (dbSpec != null && session != null) {
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
             m_panel.updateMetadataReader(metadataReader);
             final DBTypeMappingService<?, ?> mappingService =

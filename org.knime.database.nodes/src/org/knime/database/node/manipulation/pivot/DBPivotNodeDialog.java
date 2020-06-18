@@ -81,7 +81,6 @@ import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggreg
 import org.knime.database.node.manipulation.groupby.dialog.column.DBColumnAggregationFunctionRow;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
-import org.knime.database.session.DBSession;
 
 /**
  * Dialog class for database pivot node.
@@ -232,12 +231,10 @@ final class DBPivotNodeDialog extends NodeDialogPane {
         throws NotConfigurableException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
 
-        final DBSession session = dbPortSpec.getDBSession();
-
         final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         try {
-            final DBAggregationFunctionProvider functionProvider =
-                new DBAggregationFunctionProvider(session.getAggregationFunctions());
+            final DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(
+                DBNodeDialogHelper.getDBSession(dbPortSpec, true).getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, tableSpec);

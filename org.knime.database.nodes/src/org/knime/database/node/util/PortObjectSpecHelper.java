@@ -51,6 +51,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
@@ -85,25 +86,30 @@ final class PortObjectSpecHelper {
      * Validates and casts the given port object specification to the {@linkplain DBSessionPortObjectSpec}.
      *
      * @param spec the {@linkplain PortObjectSpec} object
-     * @param notNull when {@code true} DO NOT allow an empty port object specification, otherwise {@code false}.
+     * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
+     * otherwise {@code false}.
      * @return the {@linkplain DBSessionPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
     static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
         throws InvalidSettingsException {
+        return asDBSessionPortObjectSpec(spec, notNull, true);
+    }
 
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBSessionPortObjectSpec}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @param notNull when {@code true} DO NOT allow an empty port object specification, otherwise {@code false}.
+     * @param notMissing when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @return the {@linkplain DBSessionPortObjectSpec} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     */
+    static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+        final boolean notMissing) throws InvalidSettingsException {
         checkTypeOfPortSpec(spec, DBSessionPortObjectSpec.class);
-
         final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)spec;
-
-        if (notNull) {
-            if (sessionSpec == null) {
-                throw new InvalidSettingsException("Database connection is not available.");
-            } else if (!sessionSpec.isSessionExists()) {
-                throw new InvalidSettingsException("Database connection does not exist."
-                        + " Please reset the corresponding connector node.");
-            }
-        }
+        checkSpec(sessionSpec, notNull, notMissing);
         return sessionSpec;
     }
 
@@ -111,26 +117,43 @@ final class PortObjectSpecHelper {
      * Validates and casts the given port object specification to the {@linkplain DBDataPortObjectSpec}.
      *
      * @param spec the {@linkplain PortObjectSpec} object
-     * @param notNull when {@code true} DO NOT allow an empty port object specification, otherwise {@code false}.
+     * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
+     * otherwise {@code false}.
      * @return the {@linkplain DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
     static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
         throws InvalidSettingsException {
+        return asDBDataPortObjectSpec(spec, notNull, true);
+    }
 
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBDataPortObjectSpec}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @param notNull when {@code true} DO NOT allow an empty port object specification, otherwise {@code false}.
+     * @param notMissing when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @return the {@linkplain DBDataPortObjectSpec} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     */
+    static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+        final boolean notMissing) throws InvalidSettingsException {
         checkTypeOfPortSpec(spec, DBDataPortObjectSpec.class);
-
         final DBDataPortObjectSpec dbPortSpec = (DBDataPortObjectSpec)spec;
+        checkSpec(dbPortSpec, notNull, notMissing);
+        return dbPortSpec;
+    }
 
+    private static void checkSpec(final DBPortObject dbPortSpec, final boolean notNull,
+        final boolean notMissing) throws InvalidSettingsException {
         if (notNull) {
             if (dbPortSpec == null) {
                 throw new InvalidSettingsException("Database connection is not available.");
-            } else if (!dbPortSpec.isSessionExists()) {
+            } else if (notMissing && !dbPortSpec.isSessionExists()) {
                 throw new InvalidSettingsException("Database connection does not exist."
                         + " Please reset the corresponding connector node.");
             }
         }
-        return dbPortSpec;
     }
 
     private static void checkTypeOfPortSpec(final PortObjectSpec portSpec,

@@ -72,7 +72,7 @@ public class DBRenameColumnNodeDialog extends RenameNodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], true, false);
 
         super.loadSettingsFrom(settings, new DataTableSpec[]{dbPortSpec.getData().getKNIMETableSpec()});
     }

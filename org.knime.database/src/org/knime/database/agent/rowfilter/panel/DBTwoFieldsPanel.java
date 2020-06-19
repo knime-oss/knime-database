@@ -45,17 +45,21 @@
 
 package org.knime.database.agent.rowfilter.panel;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import javax.swing.JButton;
 import javax.swing.JPanel;
 
 import org.knime.base.data.filter.row.dialog.OperatorPanel;
 import org.knime.base.data.filter.row.dialog.OperatorPanelParameters;
 import org.knime.base.data.filter.row.dialog.ValidationResult;
 import org.knime.base.data.filter.row.dialog.ValidationResult.OperandError;
+import org.knime.database.agent.rowfilter.panel.fetch.DBPanelPossibleValuesReader;
 import org.knime.database.agent.rowfilter.panel.fetch.FetchPossibleValuesButton;
 
 /**
@@ -93,7 +97,8 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
         add(m_secondComboBox);
 
         m_fetchButton = new FetchPossibleValuesButton(
-            exec -> m_parameters.getPossibleValuesReader().fetchPossibleValues(exec, m_parameters.getColumnSpec()));
+            exec ->  m_parameters.getPossibleValuesReader().orElseThrow(IllegalStateException::new).fetchPossibleValues(
+                exec, m_parameters.getColumnSpec()));
         m_fetchButton.addValuesConsumer(m_firstComboBox::fillComboBox);
         m_fetchButton.addValuesConsumer(m_secondComboBox::fillComboBox);
         add(m_fetchButton.getButton());
@@ -116,14 +121,23 @@ public class DBTwoFieldsPanel extends JPanel implements OperatorPanel {
             m_firstComboBox.setValue(values == null || values.length == 0 ? "" : values[0]);
             m_secondComboBox.setValue(values == null || values.length < 2 ? "" : values[1]);
 
-            final List<String> possibleValues =
-                m_parameters.getPossibleValuesReader().getFetchedValues(m_parameters.getColumnSpec());
+            final Optional<DBPanelPossibleValuesReader> readerOptional = m_parameters.getPossibleValuesReader();
+            final JButton button = m_fetchButton.getButton();
+            final List<String> possibleValues;
+            if (readerOptional.isPresent()) {
+                possibleValues = readerOptional.get().getFetchedValues(m_parameters.getColumnSpec());
+                button.setEnabled(true);
+            } else {
+                possibleValues = Collections.<String>emptyList();
+                button.setEnabled(false);
+                button.setToolTipText("No connection available to fetch possible values");
+            }
 
             m_firstComboBox.fillComboBox(possibleValues);
             m_secondComboBox.fillComboBox(possibleValues);
         } else {
             throw new IllegalArgumentException(
-                "The panelConfig must be instace of the " + DBOperatorPanelParameters.class.getSimpleName());
+                "OperatorPanelParameters must be an instance of " + DBOperatorPanelParameters.class.getSimpleName());
         }
     }
 

@@ -77,8 +77,7 @@ public class DBSessionInformationView extends JPanel {
         if (sessionInfoHTML != null) {
             textArea.setText(sessionInfoHTML);
         } else {
-            textArea.setText("No session information available. This is most likely caused by a problem when setting "
-                + "up the connection. Please reset the corresponding connector node.");
+            textArea.setText("No session information available.");
         }
         textArea.setCaretPosition(0);
         final JScrollPane jsp = new JScrollPane(textArea);

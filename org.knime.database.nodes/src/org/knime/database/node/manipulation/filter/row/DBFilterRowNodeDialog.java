@@ -107,20 +107,23 @@ final class DBFilterRowNodeDialog extends NodeDialogPane {
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-
-        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], true, false);
+        final DBSession session = DBNodeDialogHelper.getDBSession(dbPortSpec, false);
 
         final DBDataObject dataObject = dbPortSpec.getData();
         final DataTableSpec tableSpec = dataObject.getKNIMETableSpec();
-        final DBSession session = DBNodeDialogHelper.getDBSession(dbPortSpec, true);
-        final DBTypeMappingService<?, ?> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
         final DataTypeMappingConfiguration<SQLType> externalToKnime;
-        try {
-            externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
-                DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        } catch (final InvalidSettingsException exception) {
-            throw new NotConfigurableException(exception.getMessage(), exception);
+        if (session != null) {
+            final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+            try {
+                externalToKnime = dbPortSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+            } catch (final InvalidSettingsException exception) {
+                throw new NotConfigurableException(exception.getMessage(), exception);
+            }
+        } else {
+            externalToKnime = null;
         }
         try {
             m_dbType = DBTypeRegistry.getInstance()

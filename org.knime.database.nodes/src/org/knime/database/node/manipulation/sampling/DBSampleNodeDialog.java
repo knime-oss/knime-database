@@ -243,7 +243,7 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
                 msg = "Connected database does not support random sampling";
                 samplingModel.setStringValue(SamplingMethod.FIRST.getActionCommand());
             } else {
-                msg = "No connection available to determing random sampling support";
+                msg = "No connection available to determine random sampling support";
             }
             m_samplingComp.setToolTipText(msg);
         } else {
@@ -262,7 +262,7 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
                 msg = "Connected database does not support random seed sampling";
                 useSeed.setBooleanValue(false);
             } else {
-                msg = "No connection available to determing random seed support";
+                msg = "No connection available to determine random seed support";
             }
             m_useSeedComp.setToolTipText(msg);
             m_seedValueComp.setToolTipText(msg);

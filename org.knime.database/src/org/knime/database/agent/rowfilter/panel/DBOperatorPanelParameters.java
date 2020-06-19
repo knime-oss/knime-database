@@ -46,6 +46,8 @@
 package org.knime.database.agent.rowfilter.panel;
 
 import java.sql.SQLType;
+import java.util.Objects;
+import java.util.Optional;
 
 import org.knime.base.data.filter.row.dialog.OperatorPanelParameters;
 import org.knime.database.DBDataObject;
@@ -62,11 +64,11 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
 
     private static final int MAX_FETCH_SIZE = 500;
 
-    private final DBSession m_session;
+    private final Optional<DBSession> m_session;
 
     private final DBDataObject m_dataObject;
 
-    private final DBPanelPossibleValuesReader m_possibleValuesReader;
+    private final Optional<DBPanelPossibleValuesReader> m_possibleValuesReader;
 
     /**
      * Constructs a {@link DBOperatorPanelParameters}.
@@ -77,10 +79,12 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
      */
     public DBOperatorPanelParameters(final DBSession session, final DBDataObject dataObject,
         final DataTypeMappingConfiguration<SQLType> externalToKnime) {
-        m_session = session;
-        m_dataObject = dataObject;
-        m_possibleValuesReader = new DBPanelPossibleValuesReader(m_session, dataObject.getQuery(),
-            externalToKnime, MAX_FETCH_SIZE);
+        m_session = Optional.ofNullable(session);
+        m_dataObject = Objects.requireNonNull(dataObject, "dataObject");
+        m_possibleValuesReader = session != null && externalToKnime != null
+            ? Optional
+                .of(new DBPanelPossibleValuesReader(session, dataObject.getQuery(), externalToKnime, MAX_FETCH_SIZE))
+            : Optional.empty();
     }
 
     /**
@@ -88,7 +92,7 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
      *
      * @return the {@link DBSession}
      */
-    public DBSession getSession() {
+    public Optional<DBSession> getSession() {
         return m_session;
     }
 
@@ -106,7 +110,7 @@ public class DBOperatorPanelParameters extends OperatorPanelParameters {
      *
      * @return the {@link DBPanelPossibleValuesReader}
      */
-    public DBPanelPossibleValuesReader getPossibleValuesReader() {
+    public Optional<DBPanelPossibleValuesReader> getPossibleValuesReader() {
         return m_possibleValuesReader;
     }
 

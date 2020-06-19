@@ -98,6 +98,7 @@ import org.knime.database.node.component.dbrowser.filter.search.TableSearchFilte
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
 
 /**
@@ -315,7 +316,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private void metadataNotAvailable() {
         m_refreshButton.setEnabled(false);
-        m_infoMessage.setText("Metadata is not available.\n\nPlease check the database connection configuration.");
+        m_infoMessage.setText("Metadata is not available.\n\n" + DBNodeDialogHelper.getNoSessionMsg() + ".");
         m_scrollPane.setViewportView(m_infoMessage);
     }
 

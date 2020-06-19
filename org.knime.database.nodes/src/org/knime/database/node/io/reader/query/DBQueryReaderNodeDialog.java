@@ -91,9 +91,6 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
 
     private static final String TAB_SETTINGS = "Settings";
 
-    private static final String TYPE_MAPPING_MISSING_INPUT =
-            "Type mapping information not available due to missing input connection";
-
     private final SQLTextEditor m_sqlEditor;
 
     private final DBExecutorToolFrame m_toolFrame;
@@ -224,7 +221,7 @@ public class DBQueryReaderNodeDialog extends NodeDialogPane implements FlowVaria
             } else {
                 setSelected(TAB_SETTINGS); //select the first tab to avoid having the disabled tab selected and open
                 setEnabled(false, TAB_EXTERNAL_TO_KNIME);
-                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_EXTERNAL_TO_KNIME);
+                setToolTip(DBNodeDialogHelper.getNoSessionTypeMappingMsg(), TAB_EXTERNAL_TO_KNIME);
                 m_externalToKnimeComponent.setDisabled(true);
 
                 m_sqlEditor.initialize(null, null);

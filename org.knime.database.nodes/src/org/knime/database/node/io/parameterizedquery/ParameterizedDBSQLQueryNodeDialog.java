@@ -45,6 +45,7 @@
 
 package org.knime.database.node.io.parameterizedquery;
 
+import static org.knime.database.node.util.DBNodeDialogHelper.getNoSessionTypeMappingMsg;
 import static org.knime.node.datatype.mapping.DialogComponentDataTypeMapping.TAB_EXTERNAL_TO_KNIME;
 import static org.knime.node.datatype.mapping.DialogComponentDataTypeMapping.TAB_KNIME_TO_EXTERNAL;
 
@@ -93,9 +94,6 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
 public class ParameterizedDBSQLQueryNodeDialog extends NodeDialogPane implements FlowVariableProvider {
 
     private static final String TAB_SETTINGS = "Settings";
-
-    private static final String TYPE_MAPPING_MISSING_INPUT =
-            "Type mapping information not available due to missing input connection";
 
     private final SQLTextEditor m_sqlEditor;
 
@@ -292,10 +290,10 @@ public class ParameterizedDBSQLQueryNodeDialog extends NodeDialogPane implements
             } else {
                 setSelected(TAB_SETTINGS); //select the first tab to avoid having the disabled tab selected and open
                 setEnabled(false, TAB_EXTERNAL_TO_KNIME);
-                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_EXTERNAL_TO_KNIME);
+                setToolTip(getNoSessionTypeMappingMsg(), TAB_EXTERNAL_TO_KNIME);
                 m_externalToKnimeComponent.setDisabled(true);
                 setEnabled(false, TAB_KNIME_TO_EXTERNAL);
-                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_KNIME_TO_EXTERNAL);
+                setToolTip(getNoSessionTypeMappingMsg(), TAB_KNIME_TO_EXTERNAL);
                 m_knimeToExternalComponent.setDisabled(true);
 
                 m_sqlEditor.initialize(null, null);

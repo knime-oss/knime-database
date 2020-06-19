@@ -62,6 +62,12 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 final class PortObjectSpecHelper {
 
     /**
+     * The default missing db connection message.
+     */
+    static final String MSG_MISSING_CONNECTION = "Database connection does not exist."
+            + " Please reset the corresponding connector node.";
+
+    /**
      * Validates and casts the given port object specification to the {@linkplain DataTableSpec}.
      *
      * @param spec the {@linkplain PortObjectSpec} object
@@ -107,9 +113,24 @@ final class PortObjectSpecHelper {
      */
     static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing) throws InvalidSettingsException {
+        return asDBSessionPortObjectSpec(spec, notNull, notMissing, MSG_MISSING_CONNECTION);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBSessionPortObjectSpec}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @param notNull when {@code true} DO NOT allow an empty port object specification, otherwise {@code false}.
+     * @param notMissing when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @param missingMsg message to display if the session is missing.
+     * @return the {@linkplain DBSessionPortObjectSpec} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     */
+    static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+        final boolean notMissing, final String missingMsg) throws InvalidSettingsException {
         checkTypeOfPortSpec(spec, DBSessionPortObjectSpec.class);
         final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)spec;
-        checkSpec(sessionSpec, notNull, notMissing);
+        checkSpec(sessionSpec, notNull, notMissing, missingMsg);
         return sessionSpec;
     }
 
@@ -138,20 +159,34 @@ final class PortObjectSpecHelper {
      */
     static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing) throws InvalidSettingsException {
+        return asDBDataPortObjectSpec(spec, notNull, notMissing, MSG_MISSING_CONNECTION);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBDataPortObjectSpec}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @param notNull when {@code true} DO NOT allow an empty port object specification, otherwise {@code false}.
+     * @param notMissing when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @param missingMsg message to display if the session is missing.
+     * @return the {@linkplain DBDataPortObjectSpec} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     */
+    static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+        final boolean notMissing, final String missingMsg) throws InvalidSettingsException {
         checkTypeOfPortSpec(spec, DBDataPortObjectSpec.class);
         final DBDataPortObjectSpec dbPortSpec = (DBDataPortObjectSpec)spec;
-        checkSpec(dbPortSpec, notNull, notMissing);
+        checkSpec(dbPortSpec, notNull, notMissing, missingMsg);
         return dbPortSpec;
     }
 
     private static void checkSpec(final DBPortObject dbPortSpec, final boolean notNull,
-        final boolean notMissing) throws InvalidSettingsException {
+        final boolean notMissing, final String missingMsg) throws InvalidSettingsException {
         if (notNull) {
             if (dbPortSpec == null) {
                 throw new InvalidSettingsException("Database connection is not available.");
             } else if (notMissing && !dbPortSpec.isSessionExists()) {
-                throw new InvalidSettingsException("Database connection does not exist."
-                        + " Please reset the corresponding connector node.");
+                throw new InvalidSettingsException(missingMsg);
             }
         }
     }

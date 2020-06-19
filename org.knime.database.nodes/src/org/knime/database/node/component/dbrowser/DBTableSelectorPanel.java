@@ -65,6 +65,7 @@ import javax.swing.event.ChangeListener;
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.FlowVariableModelButton;
 import org.knime.core.node.util.ViewUtils;
+import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBObject;
@@ -72,6 +73,7 @@ import org.knime.database.model.DBSchemaObject;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
+import org.knime.database.node.util.DBNodeDialogHelper;
 
 /**
  * Panel for the DB table selector.
@@ -203,6 +205,8 @@ public class DBTableSelectorPanel extends JPanel {
      * @param valueField {@link JTextField} to change
      */
     private void addFlowVariableModelListener(final FlowVariableModel fvm, final JTextField valueField) {
+        //store node context for use when updating the button state
+        final NodeContext nodeContext = NodeContext.getContext();
         fvm.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(final ChangeEvent evt) {
@@ -219,7 +223,14 @@ public class DBTableSelectorPanel extends JPanel {
                         }
                     });
                 }
-                updateShowButtonState();
+                //NodeContext required to know if the dialog is opened in RemoteJob view or not
+                NodeContext.pushContext(nodeContext);
+                try {
+                    updateShowButtonState();
+                } finally {
+                    //remove the previously set NodeContext
+                    NodeContext.removeLastContext();
+                }
             }
         });
         this.addAncestorListener(new AncestorListener() {
@@ -307,7 +318,7 @@ public class DBTableSelectorPanel extends JPanel {
             m_showButton.setEnabled(false);
             final String toolTip;
             if (m_dbMetadataReader == null) {
-                toolTip = "Please provide a valid input connection";
+                toolTip = DBNodeDialogHelper.getNoSessionMsg();
             } else {
                 toolTip = "Not available when using flow variables";
             }

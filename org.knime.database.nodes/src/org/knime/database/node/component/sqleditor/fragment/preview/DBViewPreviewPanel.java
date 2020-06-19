@@ -87,6 +87,7 @@ import org.knime.database.agent.reader.DBReader;
 import org.knime.database.agent.reader.FileStoreFactoryCreator;
 import org.knime.database.agent.reader.ReaderFunction;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
+import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -297,7 +298,7 @@ public class DBViewPreviewPanel extends JPanel {
             m_evalButton.setToolTipText(null);
         } else {
             m_evalButton.setEnabled(false);
-            m_evalButton.setToolTipText("Please provide a valid input connection");
+            m_evalButton.setToolTipText(DBNodeDialogHelper.getNoSessionMsg());
         }
     }
 

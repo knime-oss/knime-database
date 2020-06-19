@@ -90,9 +90,6 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
     private static final String TAB_SETTINGS = "Settings";
 
-    private static final String TYPE_MAPPING_MISSING_INPUT =
-            "Type mapping information not available due to missing input connection";
-
     private final DBManipulationConfig m_config;
 
     private DataColumnSpecFilterPanel m_whereColumnsPanel;
@@ -241,7 +238,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             } else {
                 setSelected(TAB_SETTINGS); //select the first tab to avoid having the disabled tab selected and open
                 setEnabled(false, TAB_KNIME_TO_EXTERNAL);
-                setToolTip(TYPE_MAPPING_MISSING_INPUT, TAB_KNIME_TO_EXTERNAL);
+                setToolTip(DBNodeDialogHelper.getNoSessionTypeMappingMsg(), TAB_KNIME_TO_EXTERNAL);
                 m_knimeToExternalComponent.setDisabled(true);
 
                 batchProcessingEnabled = true;

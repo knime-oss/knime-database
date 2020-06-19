@@ -65,6 +65,16 @@ import org.knime.database.session.DBSession;
 public final class DBNodeDialogHelper {
 
     /**
+     * Message to display in dialog components that require the DB session which is not available in remote job view.
+     */
+    public static final String MSG_NO_CONNECTION_REMOTE = "DB connection not availabe in remote job view";
+
+    /**
+     * Message to display in dialog components that require the DB session but which is not available locally.
+     */
+    public static final String MSG_NO_CONNECTION_LOCAL = "Please provide a valid input connection";
+
+    /**
      * Validates and casts the given port object specification to the {@linkplain DataTableSpec}.
      *
      * @param spec the {@linkplain PortObjectSpec} object
@@ -73,7 +83,6 @@ public final class DBNodeDialogHelper {
      */
     public static DataTableSpec asDataTableSpec(final PortObjectSpec spec) throws NotConfigurableException {
         try {
-            checkNodeContextOrThrowException();
             return PortObjectSpecHelper.asDataTableSpec(spec);
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
@@ -89,7 +98,6 @@ public final class DBNodeDialogHelper {
      */
     public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec)
         throws NotConfigurableException {
-        checkNodeContextOrThrowException();
         return asDBSessionPortObjectSpec(spec, true);
     }
 
@@ -119,8 +127,8 @@ public final class DBNodeDialogHelper {
     public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing) throws NotConfigurableException {
         try {
-            checkNodeContextOrThrowException();
-            return PortObjectSpecHelper.asDBSessionPortObjectSpec(spec, notNull, notMissing);
+            return PortObjectSpecHelper.asDBSessionPortObjectSpec(spec, notNull, notMissing,
+                getNoSessionMsg(PortObjectSpecHelper.MSG_MISSING_CONNECTION));
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }
@@ -135,7 +143,6 @@ public final class DBNodeDialogHelper {
      */
     public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec)
         throws NotConfigurableException {
-        checkNodeContextOrThrowException();
         return asDBDataPortObjectSpec(spec, true);
     }
 
@@ -165,8 +172,8 @@ public final class DBNodeDialogHelper {
     public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing) throws NotConfigurableException {
         try {
-            checkNodeContextOrThrowException();
-            return PortObjectSpecHelper.asDBDataPortObjectSpec(spec, notNull, notMissing);
+            return PortObjectSpecHelper.asDBDataPortObjectSpec(spec, notNull, notMissing,
+                getNoSessionMsg(PortObjectSpecHelper.MSG_MISSING_CONNECTION));
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }
@@ -176,21 +183,26 @@ public final class DBNodeDialogHelper {
         throw new UnsupportedOperationException();
     }
 
-    private static void checkNodeContextOrThrowException() throws NotConfigurableException {
-        if (NodeContext.getContext() != null && NodeContext.getContext().getNodeContainer() == null) {
-            throw new NotConfigurableException("Node not configurable in remote workflow editor.");
-        }
+    /**
+     * Checks whether the node is executed in the remote job view or not.
+     *
+     * @return {@code true} if the workflow is executed via the remote job view and thus the DB session is not available
+     * in the client
+     */
+    public static boolean isRemoteContext() {
+        return NodeContext.getContext() != null && NodeContext.getContext().getNodeContainer() == null;
     }
 
     /**
      * Returns the {@link DBSession} for the given {@link DBPortObject} if available otherwise it returns an empty
-     * {@link Optional}.
+     * {@link Optional}. It also checks if the workflow is executed via remote job view in which case it also returns
+     * an empty {@link Optional}.
      *
      * @param dbPortObject the {@link DBPortObject} to get the {@link DBSession}
-     * @return the {@link DBSession}
+     * @return the {@link DBSession} or an empty {@link Optional} if the session is not available or valid
      */
     public static Optional<DBSession> getDBSession(final DBPortObject dbPortObject) {
-        if (dbPortObject == null || !dbPortObject.isSessionExists()) {
+        if (dbPortObject == null || !dbPortObject.isSessionExists() || isRemoteContext()) {
             return Optional.empty();
         }
         return Optional.of(dbPortObject.getDBSession());
@@ -207,7 +219,67 @@ public final class DBNodeDialogHelper {
      */
     public static DBSession getDBSession(final DBPortObject dbPortObject, final boolean notNull)
             throws NotConfigurableException {
-        return getDBSession(dbPortObject).orElseThrow(
-            () -> new NotConfigurableException("No input connection available"));
+        final Optional<DBSession> sessionOptional = getDBSession(dbPortObject);
+        if (sessionOptional.isPresent()) {
+            return sessionOptional.get();
+        }
+        if (notNull) {
+            final String errorMessage;
+            errorMessage = getNoSessionMsg("No input connection available");
+            throw new NotConfigurableException(errorMessage);
+        }
+        return null;
+    }
+
+    /**
+     * Utility method that returns the standard missing connection message either for local or remote execution.
+     *
+     * @return the String to display when the session is not available
+     * @see #getDBSession(DBPortObject)
+     */
+    public static String getNoSessionMsg() {
+        return getNoSessionMsg(MSG_NO_CONNECTION_LOCAL);
+    }
+
+    /**
+     * Utility method that either returns the standard missing connection message if the dialog is opened in
+     * the remote job view or the given message.
+     *
+     * @param localMsg the message to show in the case the dialog is opened in local view
+     * @return the String to display when the session is not available
+     * @see #getDBSession(DBPortObject)
+     */
+    public static String getNoSessionMsg(final String localMsg) {
+        return getNoSessionMsg(localMsg, MSG_NO_CONNECTION_REMOTE);
+    }
+
+    /**
+     * Utility method checks if the dialog is opened in remote job view or locally and then returns the appropriate
+     * message.
+     *
+     * @param localMsg the message to show in the case the dialog is opened in local view
+     * @param remoteMsg the message to show in case the dialog is opened in remote job view
+     * @return the String to display when the session is not available
+     * @see #getDBSession(DBPortObject)
+     */
+    public static String getNoSessionMsg(final String localMsg, final String remoteMsg) {
+        final String errorMessage;
+        if (isRemoteContext()) {
+            errorMessage = remoteMsg;
+        } else {
+            errorMessage = localMsg;
+        }
+        return errorMessage;
+    }
+
+    /**
+     * Utility method that checks if the dialog is opened in remote job view or locally and then returns the appropriate
+     * message for the type mapping tab if the session is disabled.
+     *
+     * @return the message to show on type mapping tabs that are disabled due to a missing DB session
+     */
+    public static String getNoSessionTypeMappingMsg() {
+        return getNoSessionMsg("Type mapping information not available due to missing input connection",
+            "Type mapping information not available in remote job view");
     }
 }

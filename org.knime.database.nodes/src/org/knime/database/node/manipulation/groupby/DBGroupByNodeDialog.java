@@ -91,6 +91,7 @@ import org.knime.database.node.manipulation.groupby.dialog.pattern.DBPatternAggr
 import org.knime.database.node.manipulation.groupby.dialog.type.DBDataTypeAggregationFunctionPanel;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.session.DBSession;
 
 /**
  * Dialog class for database group by node.
@@ -275,23 +276,23 @@ final class DBGroupByNodeDialog extends NodeDialogPane {
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0]);
+        final DBSession session = DBNodeDialogHelper.getDBSession(dbPortSpec, true);
 
         final DataTableSpec tableSpec = dbPortSpec.getData().getKNIMETableSpec();
         try {
             final DBAggregationFunctionProvider functionProvider = new DBAggregationFunctionProvider(
-                DBNodeDialogHelper.getDBSession(dbPortSpec, true).getAggregationFunctions());
+                session.getAggregationFunctions());
 
             m_config.loadValidatedSettingsForDialog(settings);
             m_aggregationPanel.loadSettingsFrom(settings, functionProvider, tableSpec);
             m_patternPanel.loadSettingsFrom(settings, functionProvider, tableSpec);
             m_typePanel.loadSettingsFrom(settings, functionProvider, tableSpec);
 
-            refreshDescriptionTabContent(functionProvider);
 
             m_groupCol.loadSettingsFrom(settings, new DataTableSpec[]{tableSpec});
-
             changeColumnsInAggregation();
 
+            refreshDescriptionTabContent(functionProvider);
         } catch (final InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }

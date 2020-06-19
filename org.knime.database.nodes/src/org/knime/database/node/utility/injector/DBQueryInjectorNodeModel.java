@@ -60,6 +60,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
@@ -101,6 +102,8 @@ public class DBQueryInjectorNodeModel extends DBNodeModel {
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         // We do not know the SQL query yet, so we cannot retrieve the DataTableSpec and therefore cannot
         // produce a DatabasePortObjectSpec
+        //check that the connection is available and valid
+        DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
         return new PortObjectSpec[]{null};
     }
 

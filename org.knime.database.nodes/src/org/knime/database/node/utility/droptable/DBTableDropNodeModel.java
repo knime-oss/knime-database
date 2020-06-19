@@ -59,6 +59,7 @@ import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 
@@ -80,7 +81,8 @@ public class DBTableDropNodeModel extends DBNodeModel {
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
+        //check that the connection is available and valid
+        DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
         return inSpecs;
     }
 

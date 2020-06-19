@@ -60,6 +60,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.core.node.workflow.FlowTryCatchContext;
 import org.knime.core.node.workflow.ScopeStartNode;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
@@ -88,6 +89,8 @@ public class DBTransactionStartNodeModel extends NodeModel implements ScopeStart
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        //check that the connection is available and valid
+        DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
         return NO_OUTPUT_PORT_OBJECT_SPECIFICATION;
     }
 
@@ -113,7 +116,7 @@ public class DBTransactionStartNodeModel extends NodeModel implements ScopeStart
             }
         }
     }
-    
+
     @Override
     protected final void onDispose() {
         //destroy the session when the workflow is closed

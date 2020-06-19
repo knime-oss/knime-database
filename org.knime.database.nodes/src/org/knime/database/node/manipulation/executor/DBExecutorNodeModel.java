@@ -64,6 +64,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.SQLCommand;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObject;
 
 /**
@@ -147,7 +148,8 @@ final class DBExecutorNodeModel extends DBNodeModel implements FlowVariableProvi
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
+        //check that the connection is available and valid
+        DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
         parseStatementAndReplaceVariables();
         return inSpecs;
     }

@@ -234,12 +234,18 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
             supportsRandom = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM);
             supportsRandomSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED);
         } else {
-            supportsRandom = true;
-            supportsRandomSeed = true;
+            supportsRandom = false;
+            supportsRandomSeed = false;
         }
         if (!supportsRandom) {
-            m_samplingComp.setToolTipText("Connected database does not support random sampling");
-            samplingModel.setStringValue(SamplingMethod.FIRST.getActionCommand());
+            final String msg;
+            if (session != null) {
+                msg = "Connected database does not support random sampling";
+                samplingModel.setStringValue(SamplingMethod.FIRST.getActionCommand());
+            } else {
+                msg = "No connection available to determing random sampling support";
+            }
+            m_samplingComp.setToolTipText(msg);
         } else {
             m_samplingComp.setToolTipText(null);
         }
@@ -251,9 +257,15 @@ public final class DBSampleNodeDialog extends NodeDialogPane {
         final SettingsModelString seedValue = (SettingsModelString)m_seedValueComp.getModel();
 
         if (!m_supportsRandomSeed) {
-            m_useSeedComp.setToolTipText("Connected database does not support random seed sampling");
-            m_seedValueComp.setToolTipText("Connected database does not support random seed sampling");
-            useSeed.setBooleanValue(false);
+            final String msg;
+            if (session != null) {
+                msg = "Connected database does not support random seed sampling";
+                useSeed.setBooleanValue(false);
+            } else {
+                msg = "No connection available to determing random seed support";
+            }
+            m_useSeedComp.setToolTipText(msg);
+            m_seedValueComp.setToolTipText(msg);
         } else {
             m_useSeedComp.setToolTipText(null);
             m_seedValueComp.setToolTipText(null);

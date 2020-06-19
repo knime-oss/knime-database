@@ -138,7 +138,17 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
         final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0], false);
         final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
-        loadValuesFromSettings(settings);
+        try {
+            m_multipleStatement.loadSettingsFrom(settings);
+        } catch (InvalidSettingsException ex) {
+            m_multipleStatement.setBooleanValue(DBExecutorNodeModel.DEFAULT_VALUE_MULTIPLE_STATEMENT);
+        }
+
+        m_separator.setText(settings.getString(DBExecutorNodeModel.CFG_STATEMENT_SEPARATOR,
+            DBExecutorNodeModel.DEFAULT_VALUE_STATEMENT_SEPARATOR));
+
+        m_sqlEditor.setText(
+            settings.getString(DBExecutorNodeModel.CFG_STATEMENT, DBExecutorNodeModel.DEFAULT_VALUE_STATEMENT));
 
         m_toolFrame.updateFlowVariables(getAvailableFlowVariables().values());
 
@@ -160,6 +170,9 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
             } else {
+
+                m_sqlEditor.initialize(null, null);
+
                 m_toolFrame.setDataTypeMapping(null);
                 m_toolFrame.setSQLDialect(null);
                 m_toolFrame.setMetadataReader(null);
@@ -172,19 +185,6 @@ public class DBExecutorNodeDialog extends NodeDialogPane {
         }
 
         m_completionResolver.installAutoCompletionIntoEditor();
-    }
-
-    private void loadValuesFromSettings(final NodeSettingsRO settings) {
-        try {
-            m_multipleStatement.loadSettingsFrom(settings);
-        } catch (InvalidSettingsException ex) {
-            m_multipleStatement.setBooleanValue(DBExecutorNodeModel.DEFAULT_VALUE_MULTIPLE_STATEMENT);
-        }
-
-        m_separator.setText(settings.getString(DBExecutorNodeModel.CFG_STATEMENT_SEPARATOR,
-            DBExecutorNodeModel.DEFAULT_VALUE_STATEMENT_SEPARATOR));
-        m_sqlEditor.setText(
-            settings.getString(DBExecutorNodeModel.CFG_STATEMENT, DBExecutorNodeModel.DEFAULT_VALUE_STATEMENT));
     }
 
     @Override

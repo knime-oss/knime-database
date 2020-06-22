@@ -49,11 +49,13 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
+import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.mssql.agent.MSSQLDBLoader;
 import org.knime.database.extension.mssql.agent.MSSQLServerDBMetadataReader;
 import org.knime.database.extension.mssql.agent.MSSQLServerDBSampling;
 
@@ -82,6 +84,7 @@ public class MSSQLAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBSampling.class, parameters -> new MSSQLServerDBSampling(parameters.getSessionReference()));
         putCreator(DBStructureManipulator.class,
             parameters -> new DefaultDBStructureManipulator(parameters.getSessionReference()));
+        putCreator(DBLoader.class, parameters -> new MSSQLDBLoader(parameters.getSessionReference()));
     }
 
 }

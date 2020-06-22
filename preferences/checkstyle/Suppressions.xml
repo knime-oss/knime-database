@@ -48,6 +48,10 @@
     <suppress checks="Javadoc.*"
               files="src[\\/]org[\\/]knime[\\/]database[\\/]ui[\\/](?:DatabasePropertiesEditor|DriverEditorDialog|LayoutExample|TableMouseDownListener)\.java$"/>
 
+    <!-- database extension project -->
+	<suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]mssql[\\/]node[\\/]io[\\/]load[\\/]MSSQLLoaderDialogComponent\.java$"/>
+	<suppress checks="ParameterNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]mssql[\\/]node[\\/]io[\\/]load[\\/]SettingsModelMSSQLLoader\.java$"/>
+
     <!-- Row Filter suppression for the "core" and the "base" packages -->
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]core[\\/]node[\\/]rowfilter[\\/].+(?:Panel)\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]core[\\/]node[\\/]rowfilter[\\/].+Test\.java$"/>

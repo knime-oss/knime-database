@@ -342,8 +342,31 @@ public abstract class DBLoaderNode<D, M> {
         final DBColumn[] columns = createDBTableSpec(tableSpecification,
             portObject.getKnimeToExternalTypeMapping()
                 .resolve(DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
-                    KNIME_TO_EXTERNAL)
-                .getConsumptionPathsFor(tableSpecification));
+                    KNIME_TO_EXTERNAL).getConsumptionPathsFor(tableSpecification));
+        try {
+            final DBTableSpec databaseTableSpecification = getDBTableSpecification(executionMonitor, table, session);
+            validateColumns(ignoreCase, columns, databaseTableSpecification);
+        } catch (final CanceledExecutionException canceledException) {
+            final String message = canceledException.getMessage();
+            LOGGER.warn(message);
+            LOGGER.debug(message, canceledException);
+            return;
+        }
+    }
+
+    /**
+     * Returns the {@link DBTableSpec} of the given {@link DBTable}.
+     *
+     * @param executionMonitor the {@link ExecutionMonitor} for detecting cancellation.
+     * @param table the database table.
+     * @param session the current database session.
+     * @return {@link DBTableSpec} for the given database table
+     *
+     * @throws InvalidSettingsException if the {@code tableSpecification} is {@code null}.
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    protected static DBTableSpec getDBTableSpecification(final ExecutionMonitor executionMonitor, final DBTable table,
+        final DBSession session) throws InvalidSettingsException, CanceledExecutionException {
         final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
         final DBTableSpec databaseTableSpecification;
         try {
@@ -359,21 +382,15 @@ public abstract class DBLoaderNode<D, M> {
                 }
                 if (!existingTable) {
                     throw new InvalidSettingsException("The database table does not exist.");
-                } else {
-                    throw sqlException;
                 }
+                throw sqlException;
             }
-        } catch (final CanceledExecutionException canceledException) {
-            final String message = canceledException.getMessage();
-            LOGGER.warn(message);
-            LOGGER.debug(message, canceledException);
-            return;
         } catch (final SQLException sqlException) {
             LOGGER.error(sqlException.getMessage(), sqlException);
             throw new InvalidSettingsException("The database table specification could not be acquired for validation.",
                 sqlException);
         }
-        validateColumns(ignoreCase, columns, databaseTableSpecification);
+        return databaseTableSpecification;
     }
 
     /**

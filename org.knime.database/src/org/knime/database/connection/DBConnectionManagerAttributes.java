@@ -224,7 +224,7 @@ public final class DBConnectionManagerAttributes {
 
         ATTRIBUTE_RECONNECT =
                 builder.add(Accessibility.EDITABLE, "knime.db.connection.reconnect", DEFAULT_CONNECTION_RECONNECT,
-                    "Reconnect to database", "Enables or disables the reconnection to the database if "
+                    "Automatically reconnect to database", "Enables or disables the reconnection to the database if "
                     + "the connection is invalid. "
                     + "<br>Connection depending object will no longer exist after reconnection.");
 

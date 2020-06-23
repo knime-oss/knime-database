@@ -200,7 +200,7 @@ public class KNIME2SQLServerBulkRecord implements java.lang.reflect.InvocationHa
             final Object[] result = new Object[numCells];
             int i = 0;
             for (DataCell cell : m_nextRow) {
-                result[i] = m_consumer[i].convert(cell);
+                result[i] = cell.isMissing() ? null : m_consumer[i].convertUnsafe(cell);
                 i++;
             }
             return result;

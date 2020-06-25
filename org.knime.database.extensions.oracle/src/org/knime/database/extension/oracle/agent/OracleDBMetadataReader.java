@@ -45,6 +45,14 @@
 
 package org.knime.database.extension.oracle.agent;
 
+import static java.sql.JDBCType.BINARY;
+import static java.sql.JDBCType.BLOB;
+import static java.sql.JDBCType.BOOLEAN;
+import static java.sql.JDBCType.DOUBLE;
+import static java.sql.JDBCType.FLOAT;
+import static java.sql.JDBCType.NUMERIC;
+import static java.sql.JDBCType.OTHER;
+import static java.sql.JDBCType.TIMESTAMP;
 import static java.sql.JDBCType.TIMESTAMP_WITH_TIMEZONE;
 
 import java.sql.Connection;
@@ -107,10 +115,37 @@ public class OracleDBMetadataReader extends DefaultDBMetadataReader {
     @Override
     protected SQLType getSqlType(final ExecutionMonitor exec, final int columnType, final String columnTypeName)
         throws CanceledExecutionException, SQLException {
-        if ("TIMESTAMP WITH TIME ZONE".equals(columnTypeName)) {
-            return TIMESTAMP_WITH_TIMEZONE;
+        /*OracleType specific types as of Oracle 19c not covered by the switch below
+        CURSOR              -10
+        FIXED_CHAR          999 Use this type when binding to a CHAR column in the where clause of a Select statement
+        INTERVALDS          -104
+        INTERVALYM          -103
+        JAVA_STRUCT         2008
+        OPAQUE              2007
+        PLSQL_INDEX_TABLE   -14
+        TIMESTAMPLTZ        -102
+         */
+        switch (columnType) {
+            case -101: //TIMESTAMPTZ
+                return TIMESTAMP_WITH_TIMEZONE;
+            case -100: //TIMESTAMPNS deprecated since 9.2.0. Use OracleTypes.TIMESTAMP instead
+                return TIMESTAMP;
+            case -2: //RAW shares same value as BINARY as it is synonym
+                return BINARY;
+            case -13: //BFILE is a BLOB stored in an external file
+                return BLOB;
+            case 2: //NUMBER shares same value as NUMERIC as it is synonym
+                return NUMERIC;
+            case 100: //BINARY_FLOAT
+                return FLOAT;
+            case 101: //BINARY_DOUBLE
+                return DOUBLE;
+            case 252: //PLSQL_BOOLEAN binds BOOLEAN type for input/output parameters when executing a PLSQL procedure
+                return BOOLEAN;
+            case 2007: //OPAQUE An opaque type is one whose internal structure is not known to the database
+                return OTHER;
+            default:
+                return super.getSqlType(exec, columnType, columnTypeName);
         }
-        return super.getSqlType(exec, columnType, columnTypeName);
     }
-
 }

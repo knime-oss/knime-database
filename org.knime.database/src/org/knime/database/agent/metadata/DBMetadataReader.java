@@ -45,6 +45,7 @@
 
 package org.knime.database.agent.metadata;
 
+import java.sql.JDBCType;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -69,6 +70,9 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author Tobias Koetter, KNIME
  */
 public interface DBMetadataReader {
+
+    /**Default fallback SQLType that is returned for all non-standard JDBC SQLTypes.*/
+    SQLType FALLBACK_SQL_TYPE = JDBCType.OTHER;
 
     /**
      * Gets the underlying database name.
@@ -129,6 +133,7 @@ public interface DBMetadataReader {
      * @return a {@link DBTableSpec} object.
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws SQLException if a database error occurs.
+     * @see #FALLBACK_SQL_TYPE
      */
     DBTableSpec getDBTableSpec(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
 
@@ -141,6 +146,7 @@ public interface DBMetadataReader {
      * @return a {@link DBTableSpec} object.
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws SQLException if a database error occurs.
+     * @see #FALLBACK_SQL_TYPE
      */
     DBTableSpec getDBTableSpec(ExecutionMonitor exec, ResultSetMetaData metadata)
         throws CanceledExecutionException, SQLException;
@@ -154,6 +160,7 @@ public interface DBMetadataReader {
      * @return a {@link DBTableSpec} object.
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws SQLException if a database error occurs.
+     * @see #FALLBACK_SQL_TYPE
      */
     DBTableSpec getDBTableSpec(ExecutionMonitor exec, String schema, String table)
         throws CanceledExecutionException, SQLException;

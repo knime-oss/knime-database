@@ -52,11 +52,15 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.fail;
 import static org.junit.Assume.assumeThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.sql.Connection;
 import java.sql.JDBCType;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -336,6 +340,43 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             assertThat(secondColumn, is(notNullValue()));
             assertThat(secondColumn.getName(), is(equalToIgnoringCase("username")));
             assertThat(secondColumn.getColumnType(), is(JDBCType.VARCHAR));
+        }
+    }
+
+
+    @Test
+    public void canGetDBTableSpec_withNonStandardSQLType() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+
+            final String fakeColumnLabel = "FAKE_KNIME_COLUMN_LABEL";
+            final String fakeColumnTypeName = "FAKE_KNIME_TYPE";
+            final int fakeColumnType = -999999;
+            try {
+                JDBCType.valueOf(fakeColumnType);
+                fail(fakeColumnType + " should be an none standard JDBC type");
+            } catch (IllegalArgumentException ex) {
+                //this is expected
+            }
+            final ResultSetMetaData dbMetaData = mock(ResultSetMetaData.class);
+            when(dbMetaData.getColumnCount()).thenReturn(1);
+            when(dbMetaData.getColumnLabel(1)).thenReturn(fakeColumnLabel);
+            when(dbMetaData.getColumnTypeName(1)).thenReturn(fakeColumnTypeName);
+            when(dbMetaData.getColumnType(1)).thenReturn(fakeColumnType);
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+            // when
+            final DBTableSpec tableSpecification = metadataReader.getDBTableSpec(EXECUTION_MONITOR, dbMetaData);
+            // then
+            assertThat(tableSpecification, is(notNullValue()));
+            assertThat(tableSpecification.getColumnCount(), is(1));
+            final org.knime.database.model.DBColumn[] columns = tableSpecification.getColumns();
+            assertThat(columns, is(arrayWithSize(1)));
+            final org.knime.database.model.DBColumn specialColumn = columns[0];
+            assertThat(specialColumn, is(notNullValue()));
+            assertThat(specialColumn.getName(), is(equalToIgnoringCase(fakeColumnLabel)));
+            assertThat(specialColumn.getColumnTypeName(), is(equalTo(fakeColumnTypeName)));
+            assertThat(specialColumn.getColumnType(), is(equalTo(DBMetadataReader.FALLBACK_SQL_TYPE)));
         }
     }
 

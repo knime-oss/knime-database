@@ -45,6 +45,8 @@
 
 package org.knime.database;
 
+import static org.knime.database.agent.metadata.DBMetadataReader.FALLBACK_SQL_TYPE;
+
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -368,11 +370,47 @@ public class DatabasePlugin extends Plugin {
             final Object value = rs.getObject(parameters.getColumnIndex());
             return value == null || rs.wasNull() ? null : value.toString();
         }));
-        //OTHER
+
+
+        //OTHER -> DEFAULT mapping for non-standard JDBC types -> offer all Java types when reading from DB
+        assert FALLBACK_SQL_TYPE.equals(JDBCType.OTHER);
         reg.register(new DBCellValueProducerFactory<>(JDBCType.OTHER, String.class, (rs, parameters) -> {
             final Object value = rs.getObject(parameters.getColumnIndex());
             return value == null || rs.wasNull() ? null : value.toString();
         }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, Double.class, (rs, parameters) -> {
+            final double value = rs.getDouble(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, Long.class, (rs, parameters) -> {
+            final long value = rs.getLong(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, Integer.class, (rs, parameters) -> {
+            final int value = rs.getInt(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, Boolean.class, (rs, parameters) -> {
+            final boolean value = rs.getBoolean(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, InputStream.class, (rs, parameters) -> {
+            final byte[] bytes = rs.getBytes(parameters.getColumnIndex());
+            return bytes == null ? null : new ByteArrayInputStream(bytes);
+        }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, LocalDate.class, (rs, parameters) -> {
+            final Date value = rs.getDate(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalDate();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, LocalTime.class, (rs, parameters) -> {
+            final Time value = rs.getTime(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalTime();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(FALLBACK_SQL_TYPE, LocalDateTime.class, (rs, parameters) -> {
+            final Timestamp value = rs.getTimestamp(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalDateTime();
+        }));
+
 
         //JAVA_OBJECT
         reg.register(new DBCellValueProducerFactory<>(JDBCType.JAVA_OBJECT, String.class, (rs, parameters) -> {

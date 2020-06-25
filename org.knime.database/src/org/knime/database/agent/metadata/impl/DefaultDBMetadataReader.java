@@ -65,9 +65,11 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.util.Pair;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
+import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.connection.ConnectionProvider;
@@ -91,6 +93,8 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author Mor Kalla
  */
 public class DefaultDBMetadataReader implements DBMetadataReader {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBMetadataReader.class);
 
     private static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
 
@@ -200,7 +204,8 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         for (int i = 0; i < columnCount; ++i) {
             final int index = i + 1;
             final String columnTypeName = metadata.getColumnTypeName(index);
-            columns[i] = new DefaultDBColumn(dialect.getUnqualifiedColumnName(metadata.getColumnLabel(index)),
+            final String columnLabel = metadata.getColumnLabel(index);
+            columns[i] = new DefaultDBColumn(dialect.getUnqualifiedColumnName(columnLabel),
                 getSqlType(exec, metadata.getColumnType(index), columnTypeName), columnTypeName);
         }
         return new DefaultDBTableSpec(columns);
@@ -270,13 +275,23 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
      * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
      * @param columnType the {@linkplain Types SQL type} of the column.
      * @param columnTypeName the database-specific type name of the column.
-     * @return an {@link SQLType} object that identifies the column type.
+     * @return an {@link SQLType} object that identifies the column type or {@link DBMetadataReader#FALLBACK_SQL_TYPE}
+     * for all non-standard JDBC types.
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws SQLException if a database error occurs.
      */
     protected SQLType getSqlType(final ExecutionMonitor exec, final int columnType, final String columnTypeName)
         throws CanceledExecutionException, SQLException {
-        return JDBCType.valueOf(columnType);
+        try {
+            final JDBCType sqlType = JDBCType.valueOf(columnType);
+            return sqlType;
+        } catch (IllegalArgumentException ex) {
+            final DBType dbType = m_sessionReference.get().getDBType();
+            LOGGER.infoWithFormat(
+                "Non-standard JDBC SQL type found with id: %s and name: %s for DB type: %s. "
+                + "Returning standard JDBC type OTHER.", columnType, columnTypeName, dbType.getName());
+            return FALLBACK_SQL_TYPE;
+        }
     }
 
     /**

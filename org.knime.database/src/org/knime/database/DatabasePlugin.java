@@ -93,6 +93,7 @@ import org.knime.database.agent.rowfilter.function.DBOperatorFunctionBetween;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNotNull;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunctionIsNull;
 import org.knime.database.agent.rowfilter.function.DBOperatorUnaryFunction;
+import org.knime.database.agent.rowfilter.impl.BooleanDBOperandValidation;
 import org.knime.database.agent.rowfilter.panel.DBSingleFieldPanel;
 import org.knime.database.agent.rowfilter.panel.DBTwoFieldsPanel;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
@@ -539,6 +540,7 @@ public class DatabasePlugin extends Plugin {
         final DBOperatorRegistry operatorRegistry = DBOperatorRegistry.getDefaultInstance();
 
         final OperatorValidation oneOperandValidation = new SingleDateTimeOperandValidation();
+        final OperatorValidation boolOpValidation = new BooleanDBOperandValidation();
         final OperatorValidation twoOperandsValidation = new TwoDateTimeOperandsValidation();
 
         final Supplier<OperatorPanel> oneFieldPanel = DBSingleFieldPanel::new;
@@ -549,6 +551,8 @@ public class DatabasePlugin extends Plugin {
         final DBOperatorFunction unaryFunction = new DBOperatorUnaryFunction();
 
         // EQUAL
+        operatorRegistry.addBooleanOperator(DBOperators.EQUAL,
+            OperatorValue.builder(unaryFunction).withValidation(boolOpValidation).withPanel(oneFieldPanel).build());
         operatorRegistry.addNumericOperator(DBOperators.EQUAL,
             OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
         operatorRegistry.addStringOperator(DBOperators.EQUAL,
@@ -557,6 +561,8 @@ public class DatabasePlugin extends Plugin {
             .withValidation(oneOperandValidation).withPanel(oneDateTimeFieldPanel).build());
 
         // NOT EQUAL
+        operatorRegistry.addBooleanOperator(DBOperators.NOT_EQUAL,
+            OperatorValue.builder(unaryFunction).withValidation(boolOpValidation).withPanel(oneFieldPanel).build());
         operatorRegistry.addNumericOperator(DBOperators.NOT_EQUAL,
             OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
         operatorRegistry.addStringOperator(DBOperators.NOT_EQUAL,

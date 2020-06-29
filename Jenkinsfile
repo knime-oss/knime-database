@@ -30,22 +30,7 @@ buildConfigurations = [
       ports: [5432],
     )
  },
-/*  Mssql: {
-    dbTest(
-      dbName: "mssqlserver",
-      containerImage: ecrPrefix + "knime/mssql-server",
-      envArgs: [ "ACCEPT_EULA=Y", "SA_PASSWORD=@SaPassword123", "MSSQL_DB=knime01", "MSSQL_USER=knime01", "MSSQL_PASSWORD=My@Super@Secret" ],
-      ports: [1433],
-    )
-  },
-  Oracle11: {
-    dbTest(
-      dbName: "oracle",
-      containerImage: ecrPrefix + "knime/oracle-xe-11g",
-      envArgs: [ ],
-      ports: [1521],
-    )
-  },*/
+
   Mysql5: {
     dbTest(
       dbName: "mysql.5",

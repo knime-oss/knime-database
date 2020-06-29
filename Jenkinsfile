@@ -70,10 +70,50 @@ try {
     // parallel build steps
     parallel buildConfigurations
 
+    withEnv([ "KNIME_POSTGRES_USER=knime01", "KNIME_POSTGRES_PASSWORD=password",
+              "KNIME_MYSQL_USER=root", "KNIME_MYSQL_PASSWORD=password",
+              "KNIME_MONGODB_USER=root", "KNIME_MONGODB_PASSWORD=password"
+    ]) {
+        workflowTests.runTests(
+            dependencies: [
+                repositories: [
+                    'knime-database',
+                    'knime-kerberos',
+                    'knime-testing-internal',
+                    'knime-filehandling',
+                    'knime-jep',
+                    'knime-chemistry',
+                    'knime-stats',
+                    'knime-datageneration',
+                    'knime-pmml-translation',
+                    'knime-timeseries',
+                    'knime-distance',
+                    'knime-jfreechart',
+                    'knime-virtual',
+                    'knime-excel'
+                ]
+            ],
+            sidecarContainers: [
+                [ image: "${dockerTools.ECR}/knime/postgres", namePrefix: "POSTGRES", port: 5432, 
+                    envArgs: [
+                        "POSTGRES_USER=${env.KNIME_POSTGRES_USER}", "POSTGRES_PASSWORD=${env.KNIME_POSTGRES_PASSWORD}",
+                        "POSTGRES_DB=knime_testing"
+                    ]
+                ],
+                [ image: "${dockerTools.ECR}/knime/mysql5", namePrefix: "MYSQL", port: 3306, 
+                    envArgs: ["MYSQL_ROOT_PASSWORD=${env.KNIME_MYSQL_PASSWORD}"]
+                ],
+                [ image: "mongo:3.6-xenial", namePrefix: "MONGODB", port: 27017, 
+                    envArgs: ["MONGO_INITDB_ROOT_USERNAME=${env.KNIME_MONGODB_USER}", "MONGO_INITDB_ROOT_PASSWORD=${env.KNIME_MONGODB_PASSWORD}"]
+                ]                
+            ]
+        )
+    }
+
     // finally: run sonarqube
     stage('Sonarqube analysis') {
         env.lastStage = env.STAGE_NAME
-        workflowTests.runSonar([])
+        workflowTests.runSonar()
     }
 } catch (ex) {
     currentBuild.result = 'FAILURE'
@@ -175,3 +215,4 @@ def dbTest(Map args = [:]) {
     }
   }
 }
+/* vim: set shiftwidth=4 expandtab smarttab: */

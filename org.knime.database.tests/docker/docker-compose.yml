@@ -22,6 +22,7 @@ services:
             - MYSQL_PASSWORD=password
     postgres:
         image: "910065342149.dkr.ecr.eu-west-1.amazonaws.com/knime/postgres"
+        command: -c ssl=on -c ssl_cert_file=/var/lib/postgresql/server.crt -c ssl_key_file=/var/lib/postgresql/server.key
         container_name: postgres
         ports:
             - "5432:5432"

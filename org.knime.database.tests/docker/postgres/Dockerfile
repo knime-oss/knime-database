@@ -1,4 +1,4 @@
-FROM postgres:9.6
+FROM postgres:12
 
 # Setup self-signed SSL certificate
 COPY ./ca/server.crt /var/lib/postgresql/server.crt

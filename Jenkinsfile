@@ -25,7 +25,7 @@ buildConfigurations = [
  Postgres: {
     dbTest(
       dbName: "postgres",
-      containerImage: ecrPrefix + "knime/postgres",
+      containerImage: ecrPrefix + "knime/postgres:12",
       envArgs: ["POSTGRES_USER=knime01", "POSTGRES_PASSWORD=password"],
       ports: [5432],
     )
@@ -94,7 +94,7 @@ try {
                 ]
             ],
             sidecarContainers: [
-                [ image: "${dockerTools.ECR}/knime/postgres", namePrefix: "POSTGRES", port: 5432, 
+                [ image: "${dockerTools.ECR}/knime/postgres:12", namePrefix: "POSTGRES", port: 5432, 
                     envArgs: [
                         "POSTGRES_USER=${env.KNIME_POSTGRES_USER}", "POSTGRES_PASSWORD=${env.KNIME_POSTGRES_PASSWORD}",
                         "POSTGRES_DB=knime_testing"

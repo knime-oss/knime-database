@@ -164,7 +164,6 @@ public final class DatabaseRegistry {
             addDatabaseIfEnabled(Postgres.DB_TYPE, builderRegistry, databases, errorDescriptions);
             addDatabaseIfEnabled(Oracle.DB_TYPE, builderRegistry, databases, errorDescriptions);
             addDatabaseIfEnabled(MSSQLServer.DB_TYPE, builderRegistry, databases, errorDescriptions);
-            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, builderRegistry, databases, errorDescriptions);
             addDatabaseIfEnabled(Db2.DB_TYPE, builderRegistry, databases, errorDescriptions);
         }
         AVAILABLE_DATABASES = databases.toArray(new Database<?>[0]);

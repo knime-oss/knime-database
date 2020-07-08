@@ -75,7 +75,11 @@ try {
                     'knime-distance',
                     'knime-jfreechart',
                     'knime-virtual',
-                    'knime-excel'
+                    'knime-excel',
+                    'knime-js-base',
+                    'knime-ensembles',
+                    'knime-expressions',
+                    'knime-streaming'
                 ]
             ],
             sidecarContainers: [

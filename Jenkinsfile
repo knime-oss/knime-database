@@ -4,13 +4,13 @@ def BN = BRANCH_NAME == "master" || BRANCH_NAME.startsWith("releases/") ? BRANCH
 library "knime-pipeline@$BN"
 
 properties([
-    disableConcurrentBuilds(),
-    buildDiscarder(logRotator(numToKeepStr: '5')),
-     pipelineTriggers([
+    pipelineTriggers([
         upstream('knime-workbench/' + env.BRANCH_NAME.replaceAll('/', '%2F')),
         upstream('knime-kerberos/' + env.BRANCH_NAME.replaceAll('/', '%2F'))
     ]),
-
+	parameters(workflowTests.getConfigurationsAsParameters()),
+    buildDiscarder(logRotator(numToKeepStr: '5')),
+    disableConcurrentBuilds()
 ])
 
 def ecrPrefix = "910065342149.dkr.ecr.eu-west-1.amazonaws.com/"

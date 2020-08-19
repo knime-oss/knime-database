@@ -44,18 +44,35 @@
  */
 package org.knime.database.extension.mssql.node.io.load;
 
+import static java.time.temporal.ChronoField.HOUR_OF_DAY;
+import static java.time.temporal.ChronoField.MINUTE_OF_HOUR;
+import static java.time.temporal.ChronoField.NANO_OF_SECOND;
+import static java.time.temporal.ChronoField.SECOND_OF_MINUTE;
+
+import java.io.InputStream;
 import java.lang.reflect.Method;
+import java.sql.JDBCType;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.IntStream;
 
+import org.apache.commons.io.IOUtils;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.convert.java.DataCellToJavaConverter;
+import org.knime.core.data.convert.java.DataCellToJavaConverterFactory;
+import org.knime.core.data.convert.map.CellValueConsumerFactory;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.model.DBColumn;
@@ -69,16 +86,44 @@ import org.knime.database.model.DBColumn;
  */
 public class KNIME2SQLServerBulkRecord implements java.lang.reflect.InvocationHandler, AutoCloseable {
 
+    /** Maximum scale for a date&time data type.*/
+    private static final int MAX_DATE_TIME_SCALE = 7;
+
+    private static final DateTimeFormatter TIME_FORMATTER = new DateTimeFormatterBuilder()
+            .appendValue(HOUR_OF_DAY, 2)
+            .appendLiteral(':')
+            .appendValue(MINUTE_OF_HOUR, 2)
+            .appendLiteral(':')
+            .appendValue(SECOND_OF_MINUTE, 2)
+            .optionalStart()
+            .appendFraction(NANO_OF_SECOND, 0, MAX_DATE_TIME_SCALE, true).toFormatter();
+
     private static final int PROGRESS_STEP = 1000;
-
+    /**
+     * Interface used to convert {@link DataCell}s to the Objects consumed by the sql bulk loader.
+     * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+     */
+    public interface SQLServerConverter {
+        /**
+         * Converts the given {@link DataCell} into an object that is accepted by the MS JDBC driver.
+         *
+         * @param cell {@link DataCell} that must not be missing!
+         * @return the object for the SQL Server bulk loader
+         * @throws Exception if the {@link DataCell} can not be converted
+         */
+        Object convert(DataCell cell) throws Exception;
+    }
     private RowInput m_input;
-
-    private DBColumn[] m_columns;
 
     private DataRow m_nextRow = null;
 
-    @SuppressWarnings("rawtypes")
-    private DataCellToJavaConverter[] m_consumer;
+    private DBColumn[] m_columns;
+
+    private int[] m_precisions;
+
+    private int[] m_scales;
+
+    private SQLServerConverter[] m_converter;
 
     private ExecutionMonitor m_exec;
 
@@ -99,24 +144,109 @@ public class KNIME2SQLServerBulkRecord implements java.lang.reflect.InvocationHa
      * @param settings the {@link SettingsModelMSSQLLoader} that provides the
      *            {@code com.microsoft.sqlserver.jdbc.SQLServerBulkCopyOptions}
      * @param rowInput the {@link RowInput} that contains the rows to write to the database
+     * @throws InvalidSettingsException if one of the column types aren't supported
      */
     public KNIME2SQLServerBulkRecord(final ExecutionMonitor exec, final DBColumn[] columns,
-        final ConsumptionPath[] consumptionPaths, final SettingsModelMSSQLLoader settings, final RowInput rowInput) {
+        final ConsumptionPath[] consumptionPaths, final SettingsModelMSSQLLoader settings, final RowInput rowInput)
+        throws InvalidSettingsException {
         m_exec = Objects.requireNonNull(exec, "exec");
         m_columns = Objects.requireNonNull(columns, "columns");
         m_settings = Objects.requireNonNull(settings, "settings");
-        m_consumer = new DataCellToJavaConverter[consumptionPaths.length];
+        m_precisions = new int[consumptionPaths.length];
+        m_scales = new int[consumptionPaths.length];
+        m_converter = new SQLServerConverter[consumptionPaths.length];
         for (int i = 0, length = consumptionPaths.length; i < length; i++) {
-            m_consumer[i] = consumptionPaths[i].getConverterFactory().create();
+            final DataCellToJavaConverterFactory<?, ?> converterFactory = consumptionPaths[i].getConverterFactory();
+            final DataCellToJavaConverter<?, ?> converter = converterFactory.create();
+            final Class<?> javaType = converterFactory.getDestinationType();
+            final CellValueConsumerFactory<?, ?, ?, ?> consumerFactory = consumptionPaths[i].getConsumerFactory();
+            final JDBCType jdbcType = (JDBCType)consumerFactory.getDestinationType();
+            final SQLServerConverter sqlServerConverter;
+            final int scale;
+            final int precision;
+            if (Double.class.equals(javaType) && (JDBCType.DECIMAL == jdbcType || JDBCType.NUMERIC == jdbcType)) {
+                throw new InvalidSettingsException("Decimal and Numeric columns aren't supported in DB Loader");
+
+            } else if (ZonedDateTime.class.equals(javaType)) {
+                throw new InvalidSettingsException("Zoned Date Time columns aren't supported in DB Loader");
+
+            } else if (Double.class.equals(javaType) && (JDBCType.FLOAT == jdbcType || JDBCType.REAL == jdbcType)) {
+                //default is to use the standard converter
+                sqlServerConverter = cell -> {
+                    //Convert LocalDateTime to SQL Timestamp which returns the correct string that gets parsed
+                    //in the SQLServerBulkCopy.writeColumnToTdsWriter() method
+                    final Double v = (Double)converter.convertUnsafe(cell);
+                    return v.floatValue();
+                };
+                precision = 0;
+                //use maximum scale even though it is not used in the driver code since  Date, Time, Timestamp
+                //and Datetimeoffset columns are always send as varchar e.g. string without scale
+                scale = MAX_DATE_TIME_SCALE;
+
+            } else if (LocalTime.class.equals(javaType)) {
+                //default is to use the standard converter
+                sqlServerConverter = cell -> {
+                    //Convert LocalDateTime to SQL Timestamp which returns the correct string that gets parsed
+                    //in the SQLServerBulkCopy.writeColumnToTdsWriter() method
+                    final LocalTime v = (LocalTime)converter.convertUnsafe(cell);
+                    return v.format(TIME_FORMATTER);
+                };
+                precision = 0;
+                //use maximum scale even though it is not used in the driver code since  Date, Time, Timestamp
+                //and Datetimeoffset columns are always send as varchar e.g. string without scale
+                scale = MAX_DATE_TIME_SCALE;
+
+            } else if (LocalDateTime.class.equals(javaType)) {
+                sqlServerConverter = cell -> {
+                    //Convert LocalDateTime to SQL Timestamp which returns the correct string that gets parsed
+                    //in the SQLServerBulkCopy.writeColumnToTdsWriter() method
+                    final LocalDateTime v = (LocalDateTime)converter.convertUnsafe(cell);
+                    return Timestamp.valueOf(v);
+                };
+                precision = 0;
+                //use maximum scale even though it is not used in the driver code since  Date, Time, Timestamp
+                //and Datetimeoffset columns are always send as varchar e.g. string without scale
+                scale = MAX_DATE_TIME_SCALE;
+
+            } else if (InputStream.class.equals(javaType) && (JDBCType.LONGVARBINARY == jdbcType
+                || JDBCType.BINARY == jdbcType || JDBCType.VARBINARY == jdbcType)) {
+                sqlServerConverter = cell -> {
+                    //Convert LocalDateTime to SQL Timestamp which returns the correct string that gets parsed
+                    //in the SQLServerBulkCopy.writeColumnToTdsWriter() method
+                    try (InputStream v = (InputStream)converter.convertUnsafe(cell)) {
+                        return IOUtils.toByteArray(v);
+                    }
+                };
+                //max precision for varbinary is 2^31-1 bytes which is the same as Integer.MAX_VALUE
+                //https://docs.microsoft.com/en-us/sql/t-sql/data-types/binary-and-varbinary-transact-sql
+                //?view=sql-server-ver15#arguments
+                precision = Integer.MAX_VALUE;
+                //use maximum scale even though it is not used in the driver code since  Date, Time, Timestamp
+                //and Datetimeoffset columns are always send as varchar e.g. string without scale
+                scale = 0;
+
+            } else {
+                //standard precision and scale
+                precision = 0;
+                scale = 0;
+                //default is to use the standard converter
+                sqlServerConverter = converter::convertUnsafe;
+            }
+            m_precisions[i] = precision;
+            m_scales[i] = scale;
+            m_converter[i] = sqlServerConverter;
         }
         IntStream.range(1, m_columns.length + 1).forEach(i -> m_columnOrdinals.add(i));
         m_rowCounter = 0;
-        if (rowInput instanceof DataTableRowInput) {
-            m_rowCount = ((DataTableRowInput)rowInput).getRowCount();
-        } else {
-            m_rowCount = -1;
-        }
+        m_rowCount = getRowCount(rowInput);
         m_input = Objects.requireNonNull(rowInput, "rowInput");
+    }
+
+    private static long getRowCount(final RowInput rowInput) {
+        if (rowInput instanceof DataTableRowInput) {
+            return ((DataTableRowInput)rowInput).getRowCount();
+        }
+        return -1;
     }
 
     /**
@@ -140,11 +270,9 @@ public class KNIME2SQLServerBulkRecord implements java.lang.reflect.InvocationHa
             case "getColumnName":
                 return getColumnName((Integer)args[0]);
             case "getPrecision":
-                //we always return 0
-                return 0;
+                return getPrecision((Integer)args[0]);
             case "getScale":
-                //we always return 0
-                return 0;
+                return getScale((Integer)args[0]);
             case "getColumnType":
                 return getColumnType((Integer)args[0]);
             case "getColumnOrdinals":
@@ -167,6 +295,14 @@ public class KNIME2SQLServerBulkRecord implements java.lang.reflect.InvocationHa
         return m_columnOrdinals;
     }
 
+    private Object getPrecision(final int idx) {
+        return m_precisions[getIdx(idx)];
+    }
+
+    private Object getScale(final int idx) {
+        return m_scales[getIdx(idx)];
+    }
+
     private int getColumnType(final int idx) {
         final Integer sqlType = m_columns[getIdx(idx)].getColumnType().getVendorTypeNumber();
         return sqlType;
@@ -181,7 +317,6 @@ public class KNIME2SQLServerBulkRecord implements java.lang.reflect.InvocationHa
         return m_nextRow != null;
     }
 
-    @SuppressWarnings("unchecked")
     private Object[] getRowData() throws SQLException {
         if (m_nextRow == null) {
             return null;
@@ -200,7 +335,7 @@ public class KNIME2SQLServerBulkRecord implements java.lang.reflect.InvocationHa
             final Object[] result = new Object[numCells];
             int i = 0;
             for (DataCell cell : m_nextRow) {
-                result[i] = cell.isMissing() ? null : m_consumer[i].convertUnsafe(cell);
+                result[i] = cell.isMissing() ? null : m_converter[i].convert(cell);
                 i++;
             }
             return result;

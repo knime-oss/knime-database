@@ -12,6 +12,7 @@
 
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+        <revision>4.2.0</revision>
     </properties>
 
     <build>
@@ -29,13 +30,5 @@
             </plugin>             
         </plugins>
     </build>
-
-    <!-- To support the non-Eclipse IDEs -->
-    <dependencies>
-        <dependency>
-            <groupId>org.knime</groupId>
-            <artifactId>org.knime.database</artifactId>
-        </dependency>
-    </dependencies>
-
 </project>
+<!-- vim: set shiftwidth=4 expandtab smarttab: -->

@@ -12,6 +12,7 @@
 
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+        <revision>4.2.0</revision>
     </properties>
 
     <build>
@@ -31,3 +32,4 @@
     </build>
 
 </project>
+<!-- vim: set shiftwidth=4 expandtab smarttab: -->

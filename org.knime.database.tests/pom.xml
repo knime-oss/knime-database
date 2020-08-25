@@ -14,6 +14,7 @@
 
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+        <revision>4.2.0</revision>
         <checkstyle.config.location>${parent.project.basedir}/preferences/checkstyle/Checkstyle-testing.xml</checkstyle.config.location>
 
         <!-- Test database settings -->
@@ -157,13 +158,5 @@
             </build>
         </profile>
     </profiles>
-
-
-    <!-- To support the non-Eclipse IDEs -->
-    <dependencies>
-        <dependency>
-            <groupId>org.knime</groupId>
-            <artifactId>org.knime.database</artifactId>
-        </dependency>
-    </dependencies>
 </project>
+<!-- vim: set shiftwidth=4 expandtab smarttab: -->

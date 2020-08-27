@@ -12,6 +12,7 @@
 
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+        <revision>4.3.0</revision>
     </properties>
 
     <build>
@@ -29,17 +30,4 @@
             </plugin>             
         </plugins>
     </build>
-
-    <!-- To support the non-Eclipse IDEs -->
-    <dependencies>
-        <dependency>
-            <groupId>org.knime</groupId>
-            <artifactId>org.knime.database</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.knime</groupId>
-            <artifactId>org.knime.database.nodes</artifactId>
-        </dependency>
-    </dependencies>
-
 </project>

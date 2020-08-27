@@ -12,6 +12,7 @@
 
     <properties>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
+        <revision>4.3.0</revision>
     </properties>
 
     <build>

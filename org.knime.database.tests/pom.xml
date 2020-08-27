@@ -13,6 +13,7 @@
     <packaging>eclipse-test-plugin</packaging>
 
     <properties>
+        <revision>4.3.0</revision>
         <parent.project.basedir>${project.basedir}/..</parent.project.basedir>
         <checkstyle.config.location>${parent.project.basedir}/preferences/checkstyle/Checkstyle-testing.xml</checkstyle.config.location>
 
@@ -157,13 +158,4 @@
             </build>
         </profile>
     </profiles>
-
-
-    <!-- To support the non-Eclipse IDEs -->
-    <dependencies>
-        <dependency>
-            <groupId>org.knime</groupId>
-            <artifactId>org.knime.database</artifactId>
-        </dependency>
-    </dependencies>
 </project>

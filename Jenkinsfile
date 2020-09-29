@@ -102,7 +102,7 @@ try {
     // finally: run sonarqube
     stage('Sonarqube analysis') {
         env.lastStage = env.STAGE_NAME
-        workflowTests.runSonar()
+        workflowTests.runSonar(['mysql.5', 'mysql.8', 'postgres', 'in-memory-dbs', 'windows', 'macosx', 'ubuntu18.04', 'ubuntu20.04'])
     }
 } catch (ex) {
     currentBuild.result = 'FAILURE'
@@ -126,11 +126,24 @@ def inMemoryDbTest(){
 
             def testParams = "-Dknime.h2.enable=true -Dknime.sqlite.enable=true -Dknime.msaccess.enable=true"
 
-            withEnv(["TEST_PARAMS=${testParams}"]) {
+            withEnv(["TEST_PARAMS=${testParams}","DB_NAME=in-memory-dbs" ]) {
               sh '''
-               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify
+                mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P test
+
+                dirs_with_runs=$(find . -name jacoco.exec -exec dirname {} \\;)
+
+                if [[ -n $dirs_with_runs ]]; then
+                    reports=$(find . -name jacoco.xml | grep "${dirs_with_runs}" | cut -c3-)
+
+                    for r in $reports
+                    do
+                        cp "$r" "jacoco-junit-${DB_NAME}-${r//\\//-}"
+                    done
+                fi
               '''
             }
+            // stash coverage data
+            stash name: 'in-memory-dbs', includes: 'jacoco-*.xml'
 
              // Collect test results
              junit allowEmptyResults: true, testResults: '**/target/surefire-reports/TEST-*.xml'
@@ -181,17 +194,28 @@ def dbTest(Map args = [:]) {
                 testParams = "-Dknime.${args.dbName}.enable=true -Dknime.${args.dbName}.host=${container.getContainerIP()}"
             }
 
-            echo testParams
-
-            // run tests
-            withEnv(["TEST_PARAMS=${testParams}"]) {
+            // run tests and collect coverage results
+            withEnv(["TEST_PARAMS=${testParams}", "DB_NAME=${dbName}"]) {
               sh '''
-               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P test
+              mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P test
+              dirs_with_runs=$(find . -name jacoco.exec -exec dirname {} \\;)
+
+              if [[ -n $dirs_with_runs ]]; then
+                  reports=$(find . -name jacoco.xml | grep "${dirs_with_runs}" | cut -c3-)
+
+                  for r in $reports
+                  do
+                      cp "$r" "jacoco-junit-${DB_NAME}-${r//\\//-}"
+                  done
+              fi
               '''
             }
 
+            // stash coverage data
+            stash name: dbName, includes: 'jacoco-*.xml'
+
              // Collect test results
-             junit allowEmptyResults: true, testResults: '**/target/surefire-reports/TEST-*.xml'
+            junit allowEmptyResults: true, testResults: '**/target/surefire-reports/TEST-*.xml'
           }
         }
       }

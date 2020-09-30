@@ -102,7 +102,8 @@ try {
     // finally: run sonarqube
     stage('Sonarqube analysis') {
         env.lastStage = env.STAGE_NAME
-        workflowTests.runSonar(['mysql.5', 'mysql.8', 'postgres', 'in-memory-dbs', 'windows', 'macosx', 'ubuntu18.04', 'ubuntu20.04'])
+        configs = workflowTests.ALL_CONFIGURATIONS.collect() + ['mysql.5', 'mysql.8', 'postgres', 'in-memory-dbs']
+        workflowTests.runSonar(configs)
     }
 } catch (ex) {
     currentBuild.result = 'FAILURE'

@@ -70,7 +70,7 @@
       </node>
       <node
             category-path="/db/io"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.io.load.DBLoaderNodeFactory">
       </node>
       <node

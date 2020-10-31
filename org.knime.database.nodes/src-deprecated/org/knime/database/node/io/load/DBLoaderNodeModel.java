@@ -86,7 +86,9 @@ import org.knime.database.session.DBSession;
  * The node model for the <em>database file loader</em> node.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class DBLoaderNodeModel extends DBNodeModel {
 
     private static final InputPortRole[] INPUT_PORT_ROLES =

@@ -42,58 +42,74 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load.impl;
+package org.knime.database.node.io.load;
 
-import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
+import java.util.HashMap;
+import java.util.Map;
 
-import java.util.List;
-
-import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformationPortObjectSpec;
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.defaultnodesettings.DialogComponent;
-import org.knime.core.node.defaultnodesettings.SettingsModel;
-import org.knime.core.node.port.PortObjectSpec;
+import org.eclipse.core.runtime.IConfigurationElement;
+import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
-import org.knime.database.node.io.load.DBLoaderNode;
+import org.knime.database.DBTypes;
+import org.knime.database.util.ExtensionPoints;
 
 /**
- * Abstract loader node that uses a file connection of any type.
+ * Registry for database loader dialog and model logic implementations.
  *
- * @param <D> the type of the non-standard dialog component container object. May be {@link Void} if not used.
- * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
+ * @deprecated
  */
-public abstract class ConnectedLoaderNode<D, M> extends DBLoaderNode<D, M> {
-    @Override
-    protected void validateInputPortsForDialog(final PortObjectSpec[] specs,
-        final List<DialogComponent> dialogComponents, final D customComponents) throws NotConfigurableException {
-        try {
-            validateFileConnection(specs);
-        } catch (final InvalidSettingsException exception) {
-            throw new NotConfigurableException(exception.getMessage(), exception);
-        }
+@Deprecated
+final class DBLoaderNodeRegistry {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBLoaderNodeRegistry.class);
+
+    private static final String EXTENSION_POINT_ATTRIBUTE_CLASS = "class";
+
+    private static final String EXTENSION_POINT_ID = "org.knime.database.nodes.LoaderNode";
+
+    private static final DBLoaderNodeRegistry INSTANCE = new DBLoaderNodeRegistry();
+
+    private final Map<DBType, DBLoaderNode<?, ?>> m_implementations = new HashMap<>();
+
+    /**
+     * Gets the singleton instance of this class.
+     *
+     * @return the only {@link DBLoaderNodeRegistry} instance.
+     */
+    static DBLoaderNodeRegistry getInstance() {
+        return INSTANCE;
     }
 
-    @Override
-    protected void validateInputPortsForModel(final PortObjectSpec[] specs, final List<SettingsModel> settingsModels,
-        final M customSettings) throws InvalidSettingsException {
-        validateFileConnection(specs);
+    private DBLoaderNodeRegistry() {
+        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE_CLASS,
+            DBLoaderNode.class, this::registerImplementation);
     }
 
     /**
-     * Validates that the required file connection is available.
+     * Gets the {@linkplain DBLoaderNode implementation} of the database loader dialog and model logic for the database
+     * type.
      *
-     * @param specs the input port object specifications to validate.
-     * @throws InvalidSettingsException if the file connection is not available.
+     * @param dbType the database type to get the implementation for.
+     * @return a registered implementation, or {@code null} if there is no implementation registered for the database
+     *         type.
      */
-    protected void validateFileConnection(final PortObjectSpec[] specs) throws InvalidSettingsException {
-        final ConnectionInformationPortObjectSpec connectionInformationPortObjectSpec =
-            (ConnectionInformationPortObjectSpec)specs[2];
-        if (connectionInformationPortObjectSpec == null) {
-            final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
-            throw new InvalidSettingsException(
-                "File connection is required for loading data into the " + dbType.getName() + " database.");
+    DBLoaderNode<?, ?> getImplementation(final DBType dbType) {
+        return m_implementations.get(dbType);
+    }
+
+    private void registerImplementation(final DBLoaderNode<?, ?> implementation,
+        final IConfigurationElement configuration) {
+        final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
+        final Map<DBType, DBLoaderNode<?, ?>> implementations = m_implementations;
+        for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
+            if (implementations.putIfAbsent(dbType, implementation) != null) {
+                LOGGER.errorWithFormat(
+                    "Duplicate database loader implementation for %s."
+                        + " The implementation %s is not registered. Extension: %s",
+                    dbType, implementation.getClass(), extensionNamespace);
+            }
         }
     }
+
 }

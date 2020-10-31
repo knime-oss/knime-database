@@ -65,7 +65,9 @@ import org.knime.database.node.io.load.component.DialogComponentLoaderMode;
  * Node dialog components and corresponding settings for {@link ConnectedCsvLoaderNode}.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class ConnectableCsvLoaderNodeComponents extends ConnectedCsvLoaderNodeComponents {
 
     /**

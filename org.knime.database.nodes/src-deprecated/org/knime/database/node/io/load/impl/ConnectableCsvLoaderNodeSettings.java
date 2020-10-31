@@ -42,42 +42,53 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load;
+package org.knime.database.node.io.load.impl;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.node.defaultnodesettings.SettingsModelString;
+import org.knime.database.node.io.load.DBLoaderNode.ModelDelegate;
 
 /**
- * Factory class for the database file loader node.
+ * Node model settings for {@link ConnectedCsvLoaderNode}.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
-public class DBLoaderNodeFactory extends NodeFactory<DBLoaderNodeModel> {
+@Deprecated
+public class ConnectableCsvLoaderNodeSettings extends ConnectedCsvLoaderNodeSettings {
 
-    @Override
-    public DBLoaderNodeModel createNodeModel() {
-        return new DBLoaderNodeModel();
+    /**
+     * The key for the loader mode ID string in the node dialog and model settings.
+     */
+    protected static final String SETTINGS_KEY_LOADER_MODE = "loaderMode";
+
+    private final SettingsModelString m_loaderModeModel;
+
+    /**
+     * Constructs a {@link ConnectableCsvLoaderNodeSettings} object.
+     *
+     * @param modelDelegate the delegate of the node model to create settings for.
+     */
+    public ConnectableCsvLoaderNodeSettings(final ModelDelegate modelDelegate) {
+        super(modelDelegate);
+        m_loaderModeModel = createLoaderModeModel();
     }
 
-    @Override
-    protected int getNrNodeViews() {
-        return 0;
+    /**
+     * Gets the settings model of the loader mode for choosing the data loading method.
+     *
+     * @return a {@linkplain SettingsModelString} object that contains a loader mode ID string.
+     */
+    public SettingsModelString getLoaderModeModel() {
+        return m_loaderModeModel;
     }
 
-    @Override
-    public NodeView<DBLoaderNodeModel> createNodeView(final int viewIndex, final DBLoaderNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    protected boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    protected NodeDialogPane createNodeDialogPane() {
-        return new DBLoaderNodeDialog();
+    /**
+     * Creates the loader mode settings model.
+     *
+     * @return a {@link SettingsModelString} object.
+     */
+    protected SettingsModelString createLoaderModeModel() {
+        return new SettingsModelString(SETTINGS_KEY_LOADER_MODE, "");
     }
 
 }

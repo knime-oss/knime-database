@@ -16,7 +16,7 @@
     </properties>
 
     <build>
-        <sourceDirectory>src/</sourceDirectory>
+        <sourceDirectory>src/, src-deprecated</sourceDirectory>
         <plugins>
             <plugin>
                 <artifactId>maven-checkstyle-plugin</artifactId>

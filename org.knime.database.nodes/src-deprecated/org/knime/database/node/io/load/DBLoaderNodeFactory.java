@@ -42,55 +42,44 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load.impl;
+package org.knime.database.node.io.load;
 
-import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
-
-import java.util.List;
-
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.defaultnodesettings.DialogComponent;
-import org.knime.core.node.defaultnodesettings.SettingsModel;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.DBType;
-import org.knime.database.node.io.load.DBLoaderNode;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 
 /**
- * Abstract loader node that does not use a file connection.
+ * Factory class for the database file loader node.
  *
- * @param <D> the type of the non-standard dialog component container object. May be {@link Void} if not used.
- * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
+ * @deprecated
  */
-public abstract class UnconnectedLoaderNode<D, M> extends DBLoaderNode<D, M> {
+@Deprecated
+public class DBLoaderNodeFactory extends NodeFactory<DBLoaderNodeModel> {
+
     @Override
-    protected void validateInputPortsForDialog(final PortObjectSpec[] specs,
-        final List<DialogComponent> dialogComponents, final D customComponents) throws NotConfigurableException {
-        try {
-            validateFileConnection(specs);
-        } catch (final InvalidSettingsException exception) {
-            throw new NotConfigurableException(exception.getMessage(), exception);
-        }
+    public DBLoaderNodeModel createNodeModel() {
+        return new DBLoaderNodeModel();
     }
 
     @Override
-    protected void validateInputPortsForModel(final PortObjectSpec[] specs, final List<SettingsModel> settingsModels,
-        final M customSettings) throws InvalidSettingsException {
-        validateFileConnection(specs);
+    protected int getNrNodeViews() {
+        return 0;
     }
 
-    /**
-     * Validates that there is no unnecessary file connection.
-     *
-     * @param specs the input port object specifications to validate.
-     * @throws InvalidSettingsException if a file connection is available.
-     */
-    protected void validateFileConnection(final PortObjectSpec[] specs) throws InvalidSettingsException {
-        if (specs[2] != null) {
-            final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
-            throw new InvalidSettingsException("File connection is not required for loading data into the "
-                + dbType.getName() + " database." + " Please remove the file connection.");
-        }
+    @Override
+    public NodeView<DBLoaderNodeModel> createNodeView(final int viewIndex, final DBLoaderNodeModel nodeModel) {
+        return null;
     }
+
+    @Override
+    protected boolean hasDialog() {
+        return true;
+    }
+
+    @Override
+    protected NodeDialogPane createNodeDialogPane() {
+        return new DBLoaderNodeDialog();
+    }
+
 }

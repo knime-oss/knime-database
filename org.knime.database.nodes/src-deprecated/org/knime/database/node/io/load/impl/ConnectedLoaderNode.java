@@ -44,79 +44,58 @@
  */
 package org.knime.database.node.io.load.impl;
 
-import static java.util.Objects.requireNonNull;
+import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
 
-import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
-import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
-import org.knime.database.node.io.load.DBLoaderNode.ModelDelegate;
+import java.util.List;
+
+import org.knime.base.filehandling.remote.connectioninformation.port.ConnectionInformationPortObjectSpec;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.defaultnodesettings.DialogComponent;
+import org.knime.core.node.defaultnodesettings.SettingsModel;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.database.DBType;
+import org.knime.database.node.io.load.DBLoaderNode;
 
 /**
- * Node model settings for {@link UnconnectedCsvLoaderNode}.
+ * Abstract loader node that uses a file connection of any type.
  *
+ * @param <D> the type of the non-standard dialog component container object. May be {@link Void} if not used.
+ * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
+ * @deprecated
  */
-public class UnconnectedCsvLoaderNodeSettings {
+@Deprecated
+public abstract class ConnectedLoaderNode<D, M> extends DBLoaderNode<D, M> {
+    @Override
+    protected void validateInputPortsForDialog(final PortObjectSpec[] specs,
+        final List<DialogComponent> dialogComponents, final D customComponents) throws NotConfigurableException {
+        try {
+            validateFileConnection(specs);
+        } catch (final InvalidSettingsException exception) {
+            throw new NotConfigurableException(exception.getMessage(), exception);
+        }
+    }
 
-    private final SettingsModelCsvFileFormat m_fileFormatModel;
-
-    private final ModelDelegate m_modelDelegate;
-
-    private final SettingsModelDBMetadata m_tableNameModel;
-
-    /**
-     * Constructs an {@link UnconnectedCsvLoaderNodeSettings} object.
-     *
-     * @param modelDelegate the delegate of the node model to create settings for.
-     */
-    public UnconnectedCsvLoaderNodeSettings(final ModelDelegate modelDelegate) {
-        m_modelDelegate = requireNonNull(modelDelegate, "modelDelegate");
-        m_fileFormatModel = createFileFormatModel();
-        m_tableNameModel = createTableNameModel();
+    @Override
+    protected void validateInputPortsForModel(final PortObjectSpec[] specs, final List<SettingsModel> settingsModels,
+        final M customSettings) throws InvalidSettingsException {
+        validateFileConnection(specs);
     }
 
     /**
-     * Gets the CSV file format settings model.
+     * Validates that the required file connection is available.
      *
-     * @return a {@link SettingsModelCsvFileFormat} object.
+     * @param specs the input port object specifications to validate.
+     * @throws InvalidSettingsException if the file connection is not available.
      */
-    public SettingsModelCsvFileFormat getFileFormatModel() {
-        return m_fileFormatModel;
+    protected void validateFileConnection(final PortObjectSpec[] specs) throws InvalidSettingsException {
+        final ConnectionInformationPortObjectSpec connectionInformationPortObjectSpec =
+            (ConnectionInformationPortObjectSpec)specs[2];
+        if (connectionInformationPortObjectSpec == null) {
+            final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
+            throw new InvalidSettingsException(
+                "File connection is required for loading data into the " + dbType.getName() + " database.");
+        }
     }
-
-    /**
-     * Gets the delegate of the node model the settings have been created for.
-     *
-     * @return a {@link ModelDelegate} object.
-     */
-    public ModelDelegate getModelDelegate() {
-        return m_modelDelegate;
-    }
-
-    /**
-     * Gets the database table name settings model.
-     *
-     * @return a {@link SettingsModelDBMetadata} object.
-     */
-    public SettingsModelDBMetadata getTableNameModel() {
-        return m_tableNameModel;
-    }
-
-    /**
-     * Creates the file format settings model.
-     *
-     * @return a {@link SettingsModelCsvFileFormat} object.
-     */
-    protected SettingsModelCsvFileFormat createFileFormatModel() {
-        return new SettingsModelCsvFileFormat("fileFormat");
-    }
-
-    /**
-     * Creates the table name settings model.
-     *
-     * @return a {@link SettingsModelDBMetadata} object.
-     */
-    protected SettingsModelDBMetadata createTableNameModel() {
-        return new SettingsModelDBMetadata("tableName");
-    }
-
 }

@@ -75,7 +75,9 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * file connection.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class UnconnectedCsvLoaderNode
     extends UnconnectedLoaderNode<UnconnectedCsvLoaderNodeComponents, UnconnectedCsvLoaderNodeSettings> {
     private static Box createBox(final boolean horizontal) {

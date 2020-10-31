@@ -44,60 +44,33 @@
  */
 package org.knime.database.node.io.load.impl;
 
-import static org.knime.database.node.io.load.impl.ConnectedCsvLoaderNodeSettings.SETTINGS_KEY_TARGET_FOLDER;
-
-import java.nio.charset.Charset;
-import java.util.List;
-
-import org.knime.base.filehandling.remote.dialog.DialogComponentRemoteFileChooser;
-import org.knime.base.filehandling.remote.dialog.RemoteFileChooser;
-import org.knime.base.filehandling.remote.dialog.RemoteFileChooserPanel;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.core.node.workflow.FlowVariable;
-import org.knime.database.node.io.load.DBLoaderNode.DialogDelegate;
+import org.knime.database.node.io.load.DBLoaderNode.ModelDelegate;
 
 /**
- * Node dialog components and corresponding settings for {@link ConnectedCsvLoaderNode}.
+ * Node model settings for {@link ConnectedCsvLoaderNode}.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
-public class ConnectedCsvLoaderNodeComponents extends UnconnectedCsvLoaderNodeComponents {
+@Deprecated
+public class ConnectedCsvLoaderNodeSettings extends UnconnectedCsvLoaderNodeSettings {
 
-    private final DialogComponentRemoteFileChooser m_targetFolderComponent;
+    /**
+     * The key for the target folder path string in the node dialog and model settings.
+     */
+    protected static final String SETTINGS_KEY_TARGET_FOLDER = "targetFolder";
 
     private final SettingsModelString m_targetFolderModel;
 
     /**
-     * Constructs a {@link ConnectedCsvLoaderNodeComponents} object.
+     * Constructs a {@link ConnectedCsvLoaderNodeSettings} object.
      *
-     * @param dialogDelegate the delegate of the node dialog to create components for.
+     * @param modelDelegate the delegate of the node model to create settings for.
      */
-    public ConnectedCsvLoaderNodeComponents(final DialogDelegate dialogDelegate) {
-        super(dialogDelegate);
+    public ConnectedCsvLoaderNodeSettings(final ModelDelegate modelDelegate) {
+        super(modelDelegate);
         m_targetFolderModel = createTargetFolderModel();
-        m_targetFolderComponent = createTargetFolderComponent(m_targetFolderModel);
-    }
-
-    /**
-     * Constructs a {@link ConnectedCsvLoaderNodeComponents} object.
-     *
-     * @param dialogDelegate the delegate of the node dialog to create components for.
-     * @param charsets the allowed character set options.
-     * @throws NullPointerException if {@code charsets} or any of its elements is {@code null}.
-     */
-    public ConnectedCsvLoaderNodeComponents(final DialogDelegate dialogDelegate, final List<Charset> charsets) {
-        super(dialogDelegate, charsets);
-        m_targetFolderModel = createTargetFolderModel();
-        m_targetFolderComponent = createTargetFolderComponent(m_targetFolderModel);
-    }
-
-    /**
-     * Gets the target folder chooser dialog component.
-     *
-     * @return a {@link RemoteFileChooserPanel} object.
-     */
-    public DialogComponentRemoteFileChooser getTargetFolderComponent() {
-        return m_targetFolderComponent;
     }
 
     /**
@@ -107,19 +80,6 @@ public class ConnectedCsvLoaderNodeComponents extends UnconnectedCsvLoaderNodeCo
      */
     public SettingsModelString getTargetFolderModel() {
         return m_targetFolderModel;
-    }
-
-    /**
-     * Creates the target folder component.
-     *
-     * @param targetFolderModel the already created target folder settings model.
-     * @return a {@link DialogComponentRemoteFileChooser} object.
-     */
-    protected DialogComponentRemoteFileChooser
-        createTargetFolderComponent(final SettingsModelString targetFolderModel) {
-        return new DialogComponentRemoteFileChooser(targetFolderModel, "Target folder", false, 2, "targetHistory",
-            RemoteFileChooser.SELECT_DIR, getDialogDelegate().getDialog()
-                .createFlowVariableModel(SETTINGS_KEY_TARGET_FOLDER, FlowVariable.Type.STRING));
     }
 
     /**

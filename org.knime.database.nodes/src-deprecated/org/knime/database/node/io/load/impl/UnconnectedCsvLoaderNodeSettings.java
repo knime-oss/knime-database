@@ -44,49 +44,81 @@
  */
 package org.knime.database.node.io.load.impl;
 
-import org.knime.core.node.defaultnodesettings.SettingsModelString;
+import static java.util.Objects.requireNonNull;
+
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.DBLoaderNode.ModelDelegate;
 
 /**
- * Node model settings for {@link ConnectedCsvLoaderNode}.
+ * Node model settings for {@link UnconnectedCsvLoaderNode}.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
-public class ConnectedCsvLoaderNodeSettings extends UnconnectedCsvLoaderNodeSettings {
+@Deprecated
+public class UnconnectedCsvLoaderNodeSettings {
+
+    private final SettingsModelCsvFileFormat m_fileFormatModel;
+
+    private final ModelDelegate m_modelDelegate;
+
+    private final SettingsModelDBMetadata m_tableNameModel;
 
     /**
-     * The key for the target folder path string in the node dialog and model settings.
-     */
-    protected static final String SETTINGS_KEY_TARGET_FOLDER = "targetFolder";
-
-    private final SettingsModelString m_targetFolderModel;
-
-    /**
-     * Constructs a {@link ConnectedCsvLoaderNodeSettings} object.
+     * Constructs an {@link UnconnectedCsvLoaderNodeSettings} object.
      *
      * @param modelDelegate the delegate of the node model to create settings for.
      */
-    public ConnectedCsvLoaderNodeSettings(final ModelDelegate modelDelegate) {
-        super(modelDelegate);
-        m_targetFolderModel = createTargetFolderModel();
+    public UnconnectedCsvLoaderNodeSettings(final ModelDelegate modelDelegate) {
+        m_modelDelegate = requireNonNull(modelDelegate, "modelDelegate");
+        m_fileFormatModel = createFileFormatModel();
+        m_tableNameModel = createTableNameModel();
     }
 
     /**
-     * Gets the settings model of the target folder for copying/uploading the file.
+     * Gets the CSV file format settings model.
      *
-     * @return a {@linkplain SettingsModelString} object that contains a folder path string.
+     * @return a {@link SettingsModelCsvFileFormat} object.
      */
-    public SettingsModelString getTargetFolderModel() {
-        return m_targetFolderModel;
+    public SettingsModelCsvFileFormat getFileFormatModel() {
+        return m_fileFormatModel;
     }
 
     /**
-     * Creates the target folder settings model.
+     * Gets the delegate of the node model the settings have been created for.
      *
-     * @return a {@link SettingsModelString} object.
+     * @return a {@link ModelDelegate} object.
      */
-    protected SettingsModelString createTargetFolderModel() {
-        return new SettingsModelString(SETTINGS_KEY_TARGET_FOLDER, "");
+    public ModelDelegate getModelDelegate() {
+        return m_modelDelegate;
+    }
+
+    /**
+     * Gets the database table name settings model.
+     *
+     * @return a {@link SettingsModelDBMetadata} object.
+     */
+    public SettingsModelDBMetadata getTableNameModel() {
+        return m_tableNameModel;
+    }
+
+    /**
+     * Creates the file format settings model.
+     *
+     * @return a {@link SettingsModelCsvFileFormat} object.
+     */
+    protected SettingsModelCsvFileFormat createFileFormatModel() {
+        return new SettingsModelCsvFileFormat("fileFormat");
+    }
+
+    /**
+     * Creates the table name settings model.
+     *
+     * @return a {@link SettingsModelDBMetadata} object.
+     */
+    protected SettingsModelDBMetadata createTableNameModel() {
+        return new SettingsModelDBMetadata("tableName");
     }
 
 }

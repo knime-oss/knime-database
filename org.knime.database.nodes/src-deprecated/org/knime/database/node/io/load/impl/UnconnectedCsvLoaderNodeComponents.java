@@ -59,7 +59,9 @@ import org.knime.database.node.io.load.DBLoaderNode.DialogDelegate;
  * Node dialog components and corresponding settings for {@link UnconnectedCsvLoaderNode}.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class UnconnectedCsvLoaderNodeComponents {
 
     private final DialogDelegate m_dialogDelegate;

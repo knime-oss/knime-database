@@ -74,7 +74,9 @@ import org.knime.database.session.DBSession;
  * The node dialog for the <em>database file loader</em> node.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class DBLoaderNodeDialog extends NodeDialogPane {
 
     /**

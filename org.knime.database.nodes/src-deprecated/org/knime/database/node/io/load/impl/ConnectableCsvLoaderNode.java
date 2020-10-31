@@ -120,7 +120,9 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * a file connection of any type.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public abstract class ConnectableCsvLoaderNode
     extends ConnectedLoaderNode<ConnectableCsvLoaderNodeComponents, ConnectableCsvLoaderNodeSettings> {
     private static class StreamWriterThreadFactory implements ThreadFactory {

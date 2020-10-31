@@ -93,7 +93,9 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * connection of any type.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class ConnectedCsvLoaderNode
     extends ConnectedLoaderNode<ConnectedCsvLoaderNodeComponents, ConnectedCsvLoaderNodeSettings> {
     private static final NodeLogger LOGGER = NodeLogger.getLogger(ConnectedCsvLoaderNode.class);

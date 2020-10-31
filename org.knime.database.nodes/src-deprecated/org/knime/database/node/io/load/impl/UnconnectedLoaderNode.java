@@ -42,72 +42,57 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load;
+package org.knime.database.node.io.load.impl;
 
-import java.util.HashMap;
-import java.util.Map;
+import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
 
-import org.eclipse.core.runtime.IConfigurationElement;
-import org.knime.core.node.NodeLogger;
+import java.util.List;
+
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.defaultnodesettings.DialogComponent;
+import org.knime.core.node.defaultnodesettings.SettingsModel;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBType;
-import org.knime.database.DBTypes;
-import org.knime.database.util.ExtensionPoints;
+import org.knime.database.node.io.load.DBLoaderNode;
 
 /**
- * Registry for database loader dialog and model logic implementations.
+ * Abstract loader node that does not use a file connection.
  *
+ * @param <D> the type of the non-standard dialog component container object. May be {@link Void} if not used.
+ * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
+ * @deprecated
  */
-final class DBLoaderNodeRegistry {
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBLoaderNodeRegistry.class);
-
-    private static final String EXTENSION_POINT_ATTRIBUTE_CLASS = "class";
-
-    private static final String EXTENSION_POINT_ID = "org.knime.database.nodes.LoaderNode";
-
-    private static final DBLoaderNodeRegistry INSTANCE = new DBLoaderNodeRegistry();
-
-    private final Map<DBType, DBLoaderNode<?, ?>> m_implementations = new HashMap<>();
-
-    /**
-     * Gets the singleton instance of this class.
-     *
-     * @return the only {@link DBLoaderNodeRegistry} instance.
-     */
-    static DBLoaderNodeRegistry getInstance() {
-        return INSTANCE;
-    }
-
-    private DBLoaderNodeRegistry() {
-        ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE_CLASS,
-            DBLoaderNode.class, this::registerImplementation);
-    }
-
-    /**
-     * Gets the {@linkplain DBLoaderNode implementation} of the database loader dialog and model logic for the database
-     * type.
-     *
-     * @param dbType the database type to get the implementation for.
-     * @return a registered implementation, or {@code null} if there is no implementation registered for the database
-     *         type.
-     */
-    DBLoaderNode<?, ?> getImplementation(final DBType dbType) {
-        return m_implementations.get(dbType);
-    }
-
-    private void registerImplementation(final DBLoaderNode<?, ?> implementation,
-        final IConfigurationElement configuration) {
-        final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
-        final Map<DBType, DBLoaderNode<?, ?>> implementations = m_implementations;
-        for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
-            if (implementations.putIfAbsent(dbType, implementation) != null) {
-                LOGGER.errorWithFormat(
-                    "Duplicate database loader implementation for %s."
-                        + " The implementation %s is not registered. Extension: %s",
-                    dbType, implementation.getClass(), extensionNamespace);
-            }
+@Deprecated
+public abstract class UnconnectedLoaderNode<D, M> extends DBLoaderNode<D, M> {
+    @Override
+    protected void validateInputPortsForDialog(final PortObjectSpec[] specs,
+        final List<DialogComponent> dialogComponents, final D customComponents) throws NotConfigurableException {
+        try {
+            validateFileConnection(specs);
+        } catch (final InvalidSettingsException exception) {
+            throw new NotConfigurableException(exception.getMessage(), exception);
         }
     }
 
+    @Override
+    protected void validateInputPortsForModel(final PortObjectSpec[] specs, final List<SettingsModel> settingsModels,
+        final M customSettings) throws InvalidSettingsException {
+        validateFileConnection(specs);
+    }
+
+    /**
+     * Validates that there is no unnecessary file connection.
+     *
+     * @param specs the input port object specifications to validate.
+     * @throws InvalidSettingsException if a file connection is available.
+     */
+    protected void validateFileConnection(final PortObjectSpec[] specs) throws InvalidSettingsException {
+        if (specs[2] != null) {
+            final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
+            throw new InvalidSettingsException("File connection is not required for loading data into the "
+                + dbType.getName() + " database." + " Please remove the file connection.");
+        }
+    }
 }

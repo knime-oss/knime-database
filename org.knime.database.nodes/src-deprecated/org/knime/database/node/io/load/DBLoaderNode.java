@@ -94,7 +94,9 @@ import org.knime.database.session.DBSession;
  * @param <D> the type of the non-standard dialog component container object. May be {@link Void} if not used.
  * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public abstract class DBLoaderNode<D, M> {
     /**
      * A delegate of a database loader node dialog.

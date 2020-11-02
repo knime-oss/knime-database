@@ -106,6 +106,16 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
     /**
      * Constructs a {@link DBSessionPortObject}.
      *
+     * @param dbPortObject {@link DBPortObject} that contains all required the session info
+     */
+    public DBSessionPortObject(final DBPortObject dbPortObject) {
+        this(dbPortObject.getSessionID(), dbPortObject.getKnimeToExternalTypeMapping(),
+            dbPortObject.getExternalToKnimeTypeMapping());
+    }
+
+    /**
+     * Constructs a {@link DBSessionPortObject}.
+     *
      * @param sessionID the ID of the session.
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules

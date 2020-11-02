@@ -49,6 +49,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.database.port.DBPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 
 /**
@@ -58,6 +59,18 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * @since 4.3
  */
 public final class DBNodeModelHelper {
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec {@link PortObjectSpec} that implements the DBPortObject interface.
+     * @return the input PortObjectSpec casted to {@link DBPortObject} or throws an Exception
+     * @throws InvalidSettingsException if validation of the port object specification has failed
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec) throws InvalidSettingsException {
+
+        return PortObjectSpecHelper.asDBPortObject(spec, true);
+    }
 
     /**
      * Validates and casts the given port object specification to the {@linkplain DataTableSpec}.

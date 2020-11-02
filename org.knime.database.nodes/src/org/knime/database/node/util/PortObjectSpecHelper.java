@@ -90,6 +90,26 @@ final class PortObjectSpecHelper {
     }
 
     /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
+     * otherwise {@code false}.
+     * @return the {@linkplain DBPortObject} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec, final boolean notNull)
+            throws InvalidSettingsException {
+        if (spec instanceof DBPortObject) {
+            final DBPortObject dbSpec = (DBPortObject)spec;
+            checkSpec(dbSpec, notNull, true, MSG_MISSING_CONNECTION);
+            return dbSpec;
+        }
+        throw new InvalidSettingsException(spec.getClass().getSimpleName() + " is invalid port type, "
+                + "DBPortObject is required.");
+    }
+
+    /**
      * Validates and casts the given port object specification to the {@linkplain DBSessionPortObjectSpec}.
      *
      * @param spec the {@linkplain PortObjectSpec} object

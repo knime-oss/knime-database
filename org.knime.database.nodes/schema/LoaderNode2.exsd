@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Schema file written by PDE -->
+<schema targetNamespace="org.knime.database.nodes" xmlns="http://www.w3.org/2001/XMLSchema">
+<annotation>
+      <appinfo>
+         <meta.schema plugin="org.knime.database.nodes" id="LoaderNode2" name="LoaderNode2"/>
+      </appinfo>
+      <documentation>
+         This extension point enables plug-ins to register &lt;code&gt;LoaderNode2&lt;/code&gt; implementations.
+      </documentation>
+   </annotation>
+
+   <element name="extension">
+      <annotation>
+         <appinfo>
+            <meta.element />
+         </appinfo>
+      </annotation>
+      <complexType>
+         <sequence>
+            <element ref="LoaderNode2" minOccurs="1" maxOccurs="unbounded"/>
+         </sequence>
+         <attribute name="point" type="string" use="required">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="id" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+            </annotation>
+         </attribute>
+         <attribute name="name" type="string">
+            <annotation>
+               <documentation>
+                  
+               </documentation>
+               <appinfo>
+                  <meta.attribute translatable="true"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <element name="LoaderNode2">
+      <complexType>
+         <attribute name="class" type="string" use="required">
+            <annotation>
+               <documentation>
+                  The &lt;code&gt;DBLoaderNode2&lt;/code&gt; implementation that can handle data loading into tables of the database(s) identified by the &lt;code&gt;dbTypes&lt;/code&gt; attribute.
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="java" basedOn="org.knime.database.node.io.load.DBLoaderNode2:"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+         <attribute name="dbTypes" type="string" use="required">
+            <annotation>
+               <documentation>
+                  Comma  separated list of the supported database types&apos; identifiers, e.g. &lt;code&gt;&quot;postgres,oracle, mysql&quot;&lt;/code&gt;.
+               </documentation>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="since"/>
+      </appinfo>
+      <documentation>
+         KNME 4.3.0
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="examples"/>
+      </appinfo>
+      <documentation>
+         &lt;pre&gt;
+    &lt;extension point=&quot;org.knime.database.nodes.LoaderNode2&quot;&gt;
+        &lt;LoaderNode
+            dbTypes=&quot;mydb&quot;
+            class=&quot;org.knime.database.extension.mydb.node.io.load.MyDBLoaderNode&quot;/&gt;
+    &lt;/extension&gt;
+&lt;/pre&gt;
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="apiinfo"/>
+      </appinfo>
+      <documentation>
+         See the related APIs in the &lt;code&gt;org.knime.database.node.io.load&lt;/code&gt; package.
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="implementation"/>
+      </appinfo>
+      <documentation>
+         All database loader implementations in the KNIME database extension modules are registered via this extension point, therefore have a look at the relevant packages in e.g. the &lt;code&gt;org.knime.database.extensions&lt;/code&gt; module and the module&apos;s &lt;code&gt;plugin.xml&lt;/code&gt; file.
+      </documentation>
+   </annotation>
+
+   <annotation>
+      <appinfo>
+         <meta.section type="copyright"/>
+      </appinfo>
+      <documentation>
+         KNIME AG, Zurich, Switzerland
+      </documentation>
+   </annotation>
+
+</schema>

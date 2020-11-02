@@ -74,6 +74,11 @@
             factory-class="org.knime.database.node.io.load.DBLoaderNodeFactory">
       </node>
       <node
+            category-path="/db/io"
+            deprecated="false"
+            factory-class="org.knime.database.node.io.load.node.DBLoaderNodeFactory2">
+      </node>
+      <node
             category-path="/db/query"
             deprecated="false"
             factory-class="org.knime.database.node.manipulation.sampling.sampling.DBSampleNodeFactory">
@@ -286,4 +291,5 @@
       <Rule class="org.knime.database.node.manipulation.query.DBSQLQueryNodeMigrationRule"/>
    </extension>
    <extension-point id="LoaderNode" name="LoaderNode" schema="schema/LoaderNode.exsd"/>
+   <extension-point id="LoaderNode2" name="LoaderNode2" schema="schema/LoaderNode2.exsd"/>
 </plugin>

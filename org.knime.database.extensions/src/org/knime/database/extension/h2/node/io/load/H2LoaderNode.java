@@ -62,7 +62,9 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * Implementation of the loader node for the H2 database.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class H2LoaderNode extends UnconnectedCsvLoaderNode {
     private static SettingsModelCsvFileFormat setDefaults(final SettingsModelCsvFileFormat settingsModel) {
         settingsModel.getFileWriterSettings().setWriteColumnHeader(true);

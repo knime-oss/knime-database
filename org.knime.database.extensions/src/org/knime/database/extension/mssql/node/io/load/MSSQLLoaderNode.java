@@ -84,7 +84,9 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * Implementation of the loader node for the MySQL database.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @deprecated
  */
+@Deprecated
 public class MSSQLLoaderNode extends UnconnectedLoaderNode<MSSQLLoaderNodeComponents, MSSQLLoaderNodeSettings> {
 
     private static Box createBox(final boolean horizontal) {

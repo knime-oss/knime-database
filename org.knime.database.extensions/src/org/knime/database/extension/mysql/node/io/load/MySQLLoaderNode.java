@@ -71,7 +71,9 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * Implementation of the loader node for the MySQL database.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class MySQLLoaderNode extends ConnectableCsvLoaderNode {
     private static final Set<DBLoaderMode> MODES =
         unmodifiableSet(new LinkedHashSet<>(asList(MEMORY_STREAM, LOCAL_TEMPORARY_FILE, REMOTE_TEMPORARY_FILE)));

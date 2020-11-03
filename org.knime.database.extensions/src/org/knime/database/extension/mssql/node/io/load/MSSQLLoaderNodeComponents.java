@@ -54,7 +54,9 @@ import org.knime.database.node.io.load.DBLoaderNode.DialogDelegate;
  * Node dialog components and corresponding settings for {@link MSSQLLoaderNode}.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @deprecated
  */
+@Deprecated
 public class MSSQLLoaderNodeComponents {
 
     private final DialogDelegate m_dialogDelegate;

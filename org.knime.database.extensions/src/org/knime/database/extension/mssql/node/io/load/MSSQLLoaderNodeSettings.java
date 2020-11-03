@@ -53,7 +53,9 @@ import org.knime.database.node.io.load.DBLoaderNode.ModelDelegate;
  * Node model settings for {@link MSSQLLoaderNode}.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @deprecated
  */
+@Deprecated
 public class MSSQLLoaderNodeSettings {
 
     private final ModelDelegate m_modelDelegate;

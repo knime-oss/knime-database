@@ -69,7 +69,9 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * Implementation of the loader node for the PostgreSQL database.
  *
  * @author Noemi Balassa
+ * @deprecated
  */
+@Deprecated
 public class PostgreSQLLoaderNode extends ConnectableCsvLoaderNode {
     private static final Set<DBLoaderMode> MODES =
         unmodifiableSet(new LinkedHashSet<>(asList(MEMORY_STREAM, REMOTE_TEMPORARY_FILE)));

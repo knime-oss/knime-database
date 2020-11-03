@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load.impl;
+package org.knime.database.node.io.load.impl.fs;
 
 import static java.nio.file.Files.delete;
 import static org.knime.core.util.FileUtil.createTempFile;
@@ -58,7 +58,6 @@ import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.node.io.load.ExecutionParameters;
-import org.knime.database.node.io.load.impl.fs.ConnectedCsvLoaderNodeSettings2;
 import org.knime.filehandling.core.connections.FSFiles;
 import org.knime.filehandling.core.connections.FSPath;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.SettingsModelWriterFileChooser;
@@ -70,6 +69,7 @@ import org.knime.filehandling.core.defaultnodesettings.status.StatusMessage.Mess
  * Helper class that takes care of managing the DB loader output file.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class DBLoadFileWriter implements Closeable {
 

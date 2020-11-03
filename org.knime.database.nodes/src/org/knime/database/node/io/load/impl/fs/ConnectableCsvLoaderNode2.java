@@ -104,7 +104,6 @@ import org.knime.database.model.DBTable;
 import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.component.DialogComponentLoaderMode;
-import org.knime.database.node.io.load.impl.DBLoadFileWriter;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
@@ -122,6 +121,7 @@ import org.knime.filehandling.core.defaultnodesettings.status.StatusMessage.Mess
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public abstract class ConnectableCsvLoaderNode2
     extends ConnectedLoaderNode2<ConnectableCsvLoaderNodeComponents2, ConnectableCsvLoaderNodeSettings2> {
@@ -373,17 +373,15 @@ public abstract class ConnectableCsvLoaderNode2
     }
 
     private static void temporaryFileMode(final ExecutionParameters<ConnectableCsvLoaderNodeSettings2> parameters,
-        final DBLoaderMode mode, final DBSession session, final DBTable table)
-                throws Exception {
+        final DBLoaderMode mode, final DBSession session, final DBTable table) throws Exception {
         final ConnectableCsvLoaderNodeSettings2 customSettings = parameters.getCustomSettings();
         final ExecutionContext executionContext = parameters.getExecutionContext();
         final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
         // Create and write to the temporary file
-
         if (mode.hasNature(DBLoaderMode.Nature.REMOTE_FILE)) {
             final SettingsModelWriterFileChooser targetFolderModel = customSettings.getTargetFolderModel();
             final NodeModelStatusConsumer statusConsumer =
-                    new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.WARNING));
+                new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.WARNING));
             statusConsumer.setWarningsIfRequired(customSettings.getModelDelegate()::setWarning);
             try (WritePathAccessor writePathAccessor = targetFolderModel.createWritePathAccessor()) {
                 final Path targetFile = createTargetFile(targetFolderModel, statusConsumer, writePathAccessor);
@@ -394,27 +392,26 @@ public abstract class ConnectableCsvLoaderNode2
                     ////TK_TODO: Use URIExporter AP-14837
                     final String targetFileString = targetFile.toString();
                     session.getAgent(DBLoader.class).load(executionContext,
-                        new DBLoadTableFromFileParameters<>(mode, targetFileString, table,
-                                fileWriterSettings));
-                }
-                }
-            } else {
-                final Path temporaryFile = createTempFile(TEMP_FILE_PREFIX, TEMP_FILE_EXTENSION).toPath();
-                try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {
-                    writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
-                    if (mode.hasNature(DBLoaderMode.Nature.STREAM)) {
-                        try (InputStream inputStream = newInputStream(temporaryFile)) {
-                            // Load the data
-                            session.getAgent(DBLoader.class).load(executionContext,
-                                new DBLoadTableFromStreamParameters<>(mode, inputStream, table, fileWriterSettings));
-                        }
-                    } else {
-                        // Load the data
-                        session.getAgent(DBLoader.class).load(executionContext,
-                            new DBLoadTableFromFileParameters<>(mode, temporaryFile.toString(), table, fileWriterSettings));
-                    }
+                        new DBLoadTableFromFileParameters<>(mode, targetFileString, table, fileWriterSettings));
                 }
             }
+        } else {
+            final Path temporaryFile = createTempFile(TEMP_FILE_PREFIX, TEMP_FILE_EXTENSION).toPath();
+            try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {
+                writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
+                if (mode.hasNature(DBLoaderMode.Nature.STREAM)) {
+                    try (InputStream inputStream = newInputStream(temporaryFile)) {
+                        // Load the data
+                        session.getAgent(DBLoader.class).load(executionContext,
+                            new DBLoadTableFromStreamParameters<>(mode, inputStream, table, fileWriterSettings));
+                    }
+                } else {
+                    // Load the data
+                    session.getAgent(DBLoader.class).load(executionContext,
+                        new DBLoadTableFromFileParameters<>(mode, temporaryFile.toString(), table, fileWriterSettings));
+                }
+            }
+        }
     }
 
     private static Path createTargetFile(final SettingsModelWriterFileChooser targetFolderModel,

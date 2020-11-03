@@ -71,7 +71,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.io.load.ExecutionParameters;
-import org.knime.database.node.io.load.impl.UnconnectedLoaderNode2;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedLoaderNode2;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;

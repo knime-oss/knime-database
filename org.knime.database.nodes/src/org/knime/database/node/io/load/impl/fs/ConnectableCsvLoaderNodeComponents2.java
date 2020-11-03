@@ -60,6 +60,7 @@ import org.knime.database.node.io.load.component.DialogComponentLoaderMode;
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class ConnectableCsvLoaderNodeComponents2 extends ConnectedCsvLoaderNodeComponents2 {
 

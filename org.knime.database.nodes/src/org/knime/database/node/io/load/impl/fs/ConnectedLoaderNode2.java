@@ -64,6 +64,7 @@ import org.knime.database.node.io.load.DBLoaderNode2;
  * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public abstract class ConnectedLoaderNode2<D, M> extends DBLoaderNode2<D, M> {
 

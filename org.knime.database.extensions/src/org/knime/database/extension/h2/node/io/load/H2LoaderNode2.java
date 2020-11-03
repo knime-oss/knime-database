@@ -53,9 +53,9 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.ExecutionParameters;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNode2;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeComponents2;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeSettings2;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNode2;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeComponents2;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeSettings2;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 

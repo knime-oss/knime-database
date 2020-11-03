@@ -58,7 +58,7 @@ import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.node.io.load.DBLoaderNode2.DialogDelegate;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeComponents2;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeComponents2;
 import org.knime.filehandling.core.connections.FSCategory;
 import org.knime.filehandling.core.data.location.variable.FSLocationVariableType;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.reader.SettingsModelReaderFileChooser;
@@ -71,6 +71,7 @@ import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.Settin
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class ConnectedCsvLoaderNodeComponents2 extends UnconnectedCsvLoaderNodeComponents2 {
 

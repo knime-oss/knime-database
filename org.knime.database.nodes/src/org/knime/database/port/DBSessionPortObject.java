@@ -107,6 +107,7 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
      * Constructs a {@link DBSessionPortObject}.
      *
      * @param dbPortObject {@link DBPortObject} that contains all required the session info
+     * @since 4.3
      */
     public DBSessionPortObject(final DBPortObject dbPortObject) {
         this(dbPortObject.getSessionID(), dbPortObject.getKnimeToExternalTypeMapping(),

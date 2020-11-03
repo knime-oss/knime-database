@@ -58,6 +58,7 @@ import org.knime.database.util.ExtensionPoints;
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public final class DBLoaderNodeRegistry2 {
 

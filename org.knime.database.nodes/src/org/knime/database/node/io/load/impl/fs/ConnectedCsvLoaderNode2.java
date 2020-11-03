@@ -72,8 +72,7 @@ import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.node.io.load.ExecutionParameters;
-import org.knime.database.node.io.load.impl.DBLoadFileWriter;
-import org.knime.database.node.io.load.impl.DBLoadFileWriter.Writer;
+import org.knime.database.node.io.load.impl.fs.DBLoadFileWriter.Writer;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
@@ -85,6 +84,7 @@ import org.knime.database.util.CsvFiles;
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class ConnectedCsvLoaderNode2
     extends ConnectedLoaderNode2<ConnectedCsvLoaderNodeComponents2, ConnectedCsvLoaderNodeSettings2> {

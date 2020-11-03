@@ -58,6 +58,7 @@ import org.knime.database.port.DBPortObject;
  * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class ExecutionParameters<M> {
 

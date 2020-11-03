@@ -52,6 +52,7 @@ import org.knime.database.node.io.load.DBLoaderNode2.ModelDelegate;
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class ConnectableCsvLoaderNodeSettings2 extends ConnectedCsvLoaderNodeSettings2 {
 

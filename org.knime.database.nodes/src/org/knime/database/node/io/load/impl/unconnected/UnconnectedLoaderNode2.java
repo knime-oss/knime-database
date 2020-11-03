@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load.impl;
+package org.knime.database.node.io.load.impl.unconnected;
 
 import static org.knime.database.node.io.load.node.DBLoaderNodeModel2.FILE_SYSTEM_INPUT_LENGTH;
 import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
@@ -64,6 +64,7 @@ import org.knime.database.node.io.load.DBLoaderNode2;
  * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public abstract class UnconnectedLoaderNode2<D, M> extends DBLoaderNode2<D, M> {
     @Override

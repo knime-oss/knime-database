@@ -93,6 +93,7 @@ import org.knime.database.session.DBSession;
  * @param <M> the type of the non-standard model settings object. May be {@link Void} if not used.
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public abstract class DBLoaderNode2<D, M> {
     /**

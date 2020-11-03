@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.node.io.load.impl;
+package org.knime.database.node.io.load.impl.unconnected;
 
 import static java.util.Objects.requireNonNull;
 
@@ -60,6 +60,7 @@ import org.knime.database.node.io.load.DBLoaderNode2.DialogDelegate;
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class UnconnectedCsvLoaderNodeComponents2 {
 

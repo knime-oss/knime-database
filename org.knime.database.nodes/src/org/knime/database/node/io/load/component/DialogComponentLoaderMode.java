@@ -71,7 +71,6 @@ import javax.swing.JRadioButton;
 import javax.swing.border.Border;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
@@ -82,7 +81,8 @@ import org.knime.database.node.component.PreferredHeightPanel;
 /**
  * Dialog component to choose one of the available database loader mode options.
  *
- * @author Noemi Balassa
+ * @author Noemi Balassan
+ * @since 4.3
  */
 public class DialogComponentLoaderMode extends DialogComponent {
 
@@ -93,8 +93,6 @@ public class DialogComponentLoaderMode extends DialogComponent {
     private static final Insets INSETS_DESCRIPTION = new Insets(0, 30, 0, 0);
 
     private static final Insets INSETS_LABEL = new Insets(5, 5, 0, 0);
-
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DialogComponentLoaderMode.class);
 
     private final JRadioButton m_firstModeRadioButton;
 

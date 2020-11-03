@@ -52,7 +52,7 @@ import java.util.EnumSet;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.node.io.load.DBLoaderNode2.ModelDelegate;
-import org.knime.database.node.io.load.impl.UnconnectedCsvLoaderNodeSettings2;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeSettings2;
 import org.knime.filehandling.core.connections.FSCategory;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.reader.SettingsModelReaderFileChooser;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.FileOverwritePolicy;
@@ -63,6 +63,7 @@ import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.Settin
  *
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 4.3
  */
 public class ConnectedCsvLoaderNodeSettings2 extends UnconnectedCsvLoaderNodeSettings2 {
 

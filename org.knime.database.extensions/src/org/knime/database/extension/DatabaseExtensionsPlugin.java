@@ -116,6 +116,12 @@ public class DatabaseExtensionsPlugin extends Plugin {
                 final String value = rs.getString(parameters.getColumnIndex());
                 return value == null || rs.wasNull() ? null : OffsetDateTime.parse(value).toZonedDateTime();
             }));
+
+        //NULL -> offer ZonedDateTime when reading from DB all other are types are handled in DatabasePlugin (AP-14942)
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, ZonedDateTime.class, (rs, parameters) -> {
+            final String value = rs.getString(parameters.getColumnIndex());
+            return value == null || rs.wasNull() ? null : OffsetDateTime.parse(value).toZonedDateTime();
+        }));
     }
 
     //------------------------------ MS Access ------------------------------//

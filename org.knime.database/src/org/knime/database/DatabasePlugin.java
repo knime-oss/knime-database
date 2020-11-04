@@ -366,10 +366,43 @@ public class DatabasePlugin extends Plugin {
             //if missing it will anyway return null
             return rs.getBinaryStream(parameters.getColumnIndex());
         }));
-        //NULL
+
+        //NULL -> offer all Java types when reading from DB see problem with SQLite (AP-14942)
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, String.class, (rs, parameters) -> {
             final Object value = rs.getObject(parameters.getColumnIndex());
             return value == null || rs.wasNull() ? null : value.toString();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, Double.class, (rs, parameters) -> {
+            final double value = rs.getDouble(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, Long.class, (rs, parameters) -> {
+            final long value = rs.getLong(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, Integer.class, (rs, parameters) -> {
+            final int value = rs.getInt(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, Boolean.class, (rs, parameters) -> {
+            final boolean value = rs.getBoolean(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, InputStream.class, (rs, parameters) -> {
+            final byte[] bytes = rs.getBytes(parameters.getColumnIndex());
+            return bytes == null ? null : new ByteArrayInputStream(bytes);
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, LocalDate.class, (rs, parameters) -> {
+            final Date value = rs.getDate(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalDate();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, LocalTime.class, (rs, parameters) -> {
+            final Time value = rs.getTime(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalTime();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, LocalDateTime.class, (rs, parameters) -> {
+            final Timestamp value = rs.getTimestamp(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalDateTime();
         }));
 
 

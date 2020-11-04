@@ -45,7 +45,7 @@
 
 package org.knime.database.node.component;
 
-import static org.knime.database.node.util.SwingHelper.actionListener;
+import static org.knime.database.node.util.swing.SwingHelper.actionListener;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;

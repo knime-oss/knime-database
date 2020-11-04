@@ -50,7 +50,7 @@ import static org.apache.commons.lang3.StringUtils.trim;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_URL_IS_NOT_DEFINED;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
-import static org.knime.database.node.util.SwingHelper.actionListener;
+import static org.knime.database.node.util.swing.SwingHelper.actionListener;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;

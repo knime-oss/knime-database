@@ -62,6 +62,7 @@ import org.knime.core.data.def.StringCell;
  * Helper for adding additional status columns for {@link DataTableSpec}.
  *
  * @author Mor_Kalla
+ * @since 4.3
  */
 public final class OutputTableHelper {
 

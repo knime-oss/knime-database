@@ -99,7 +99,7 @@ import org.knime.database.node.component.dbrowser.filter.selected.SelectedElemen
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.node.util.DoubleOrSingleClickMouseAdapter;
+import org.knime.database.node.util.swing.DoubleOrSingleClickMouseAdapter;
 
 /**
  * The metadata tree browser. This panel contains the metadata tree browser and a refresh button to refresh the content

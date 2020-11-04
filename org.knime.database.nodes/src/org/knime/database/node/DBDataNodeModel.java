@@ -69,6 +69,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * {@link DBDataPortObject} should extend.
  *
  * @author Tobias Koetter, KNIME
+ * @since 4.3
  */
 public abstract class DBDataNodeModel extends DBNodeModel {
 

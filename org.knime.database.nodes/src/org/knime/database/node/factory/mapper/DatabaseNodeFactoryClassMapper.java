@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.node;
+package org.knime.database.node.factory.mapper;
 
 import java.util.HashMap;
 import java.util.Map;

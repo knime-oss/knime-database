@@ -53,6 +53,7 @@ import org.knime.core.node.util.StringHistoryPanel;
  * Contains helper methods to work with history panels.
  *
  * @author Viktor Buria
+ * @since 4.3
  */
 public final class HistoryPanelHelper {
 

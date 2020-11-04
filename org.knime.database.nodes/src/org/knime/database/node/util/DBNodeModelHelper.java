@@ -55,6 +55,7 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * Helper methods for database node models.
  *
  * @author Viktor Buria
+ * @since 4.3
  */
 public final class DBNodeModelHelper {
 

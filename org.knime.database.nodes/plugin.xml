@@ -254,7 +254,7 @@
    <extension
          point="org.knime.core.NodeFactoryClassMapper">
       <NodeFactoryClassMapper
-            classMapper="org.knime.database.node.DatabaseNodeFactoryClassMapper">
+            classMapper="org.knime.database.node.factory.mapper.DatabaseNodeFactoryClassMapper">
       </NodeFactoryClassMapper>
    </extension>
    <extension point="org.knime.workflow.migration.NodeMigrationRule">

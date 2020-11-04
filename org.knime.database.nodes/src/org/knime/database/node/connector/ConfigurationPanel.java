@@ -54,7 +54,7 @@ import static org.knime.database.node.connector.DBConnectorUIHelper.DB_TYPE_DEFA
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_FIELD;
 import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_LABEL;
 import static org.knime.database.node.connector.DBConnectorUIHelper.getDefaultDialect;
-import static org.knime.database.node.util.SwingHelper.findComboBoxModelItem;
+import static org.knime.database.node.util.swing.SwingHelper.findComboBoxModelItem;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -77,7 +77,7 @@ import org.knime.database.node.connector.domain.DBDialectUI;
 import org.knime.database.node.connector.domain.DBDriverUI;
 import org.knime.database.node.connector.domain.DBTypeUI;
 import org.knime.database.node.connector.file.DatabaseFileLocationPanel;
-import org.knime.database.node.util.SwingHelper;
+import org.knime.database.node.util.swing.SwingHelper;
 
 /**
  * A UI panel class to change the database {@linkplain DBSessionSettings session settings}.

@@ -65,6 +65,7 @@ import org.knime.database.VariableContext;
  * Abstract class that all database nodes should extend.
  *
  * @author Tobias Koetter, KNIME
+ * @since 4.3
  */
 public abstract class DBNodeModel extends NodeModel {
 

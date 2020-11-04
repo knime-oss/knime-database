@@ -313,8 +313,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
      * Gets the optional database user name.
      *
      * @return the user name string or {@code null}.
+     * @since 4.3
      */
-    private String getUser() {
+    public String getUser() {
         if (hasCredentials()) {
             final String credential = getCredential();
             return isBlank(credential) ? null : m_credentialsProvider.get(credential).getLogin();

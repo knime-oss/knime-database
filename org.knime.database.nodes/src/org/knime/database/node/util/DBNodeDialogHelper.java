@@ -61,6 +61,7 @@ import org.knime.database.session.DBSession;
  * Helper methods for database node dialogs.
  *
  * @author Viktor Buria
+ * @since 4.3
  */
 public final class DBNodeDialogHelper {
 

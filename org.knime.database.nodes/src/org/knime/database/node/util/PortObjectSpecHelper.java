@@ -58,6 +58,7 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * Helper methods for the port object specifications used in the new database framework.
  *
  * @author Viktor Buria
+ * @since 4.3
  */
 final class PortObjectSpecHelper {
 
@@ -74,7 +75,7 @@ final class PortObjectSpecHelper {
      * @return the {@linkplain DataTableSpec} object
      * @throws InvalidSettingsException if validation of the port object specification has failed
      */
-    static DataTableSpec asDataTableSpec(final PortObjectSpec spec) throws InvalidSettingsException {
+    public static DataTableSpec asDataTableSpec(final PortObjectSpec spec) throws InvalidSettingsException {
 
         checkTypeOfPortSpec(spec, DataTableSpec.class);
 
@@ -97,7 +98,7 @@ final class PortObjectSpecHelper {
      * @return the {@linkplain DBSessionPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
-    static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
+    public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
         throws InvalidSettingsException {
         return asDBSessionPortObjectSpec(spec, notNull, true);
     }
@@ -111,7 +112,7 @@ final class PortObjectSpecHelper {
      * @return the {@linkplain DBSessionPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
-    static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+    public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing) throws InvalidSettingsException {
         return asDBSessionPortObjectSpec(spec, notNull, notMissing, MSG_MISSING_CONNECTION);
     }
@@ -126,7 +127,7 @@ final class PortObjectSpecHelper {
      * @return the {@linkplain DBSessionPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
-    static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+    public static DBSessionPortObjectSpec asDBSessionPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing, final String missingMsg) throws InvalidSettingsException {
         checkTypeOfPortSpec(spec, DBSessionPortObjectSpec.class);
         final DBSessionPortObjectSpec sessionSpec = (DBSessionPortObjectSpec)spec;
@@ -143,7 +144,7 @@ final class PortObjectSpecHelper {
      * @return the {@linkplain DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
-    static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
+    public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull)
         throws InvalidSettingsException {
         return asDBDataPortObjectSpec(spec, notNull, true);
     }
@@ -157,7 +158,7 @@ final class PortObjectSpecHelper {
      * @return the {@linkplain DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
-    static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+    public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing) throws InvalidSettingsException {
         return asDBDataPortObjectSpec(spec, notNull, notMissing, MSG_MISSING_CONNECTION);
     }
@@ -172,7 +173,7 @@ final class PortObjectSpecHelper {
      * @return the {@linkplain DBDataPortObjectSpec} object
      * @throws InvalidSettingsException if validation of port object specification has failed
      */
-    static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
+    public static DBDataPortObjectSpec asDBDataPortObjectSpec(final PortObjectSpec spec, final boolean notNull,
         final boolean notMissing, final String missingMsg) throws InvalidSettingsException {
         checkTypeOfPortSpec(spec, DBDataPortObjectSpec.class);
         final DBDataPortObjectSpec dbPortSpec = (DBDataPortObjectSpec)spec;

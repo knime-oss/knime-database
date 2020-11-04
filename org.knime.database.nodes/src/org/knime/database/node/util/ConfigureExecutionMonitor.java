@@ -57,6 +57,7 @@ import org.knime.database.util.TimeoutExecutionMonitor;
  * An execution monitor with timeout to be used in the {@link NodeModel#configure} method.
  *
  * @author Viktor Buria
+ * @since 4.3
  */
 public class ConfigureExecutionMonitor extends TimeoutExecutionMonitor {
 

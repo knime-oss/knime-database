@@ -46,7 +46,7 @@
 package org.knime.database.node.connector;
 
 import static java.util.Locale.ENGLISH;
-import static org.knime.database.node.util.SwingHelper.actionListener;
+import static org.knime.database.node.util.swing.SwingHelper.actionListener;
 
 import java.awt.Dimension;
 import java.awt.GridBagLayout;

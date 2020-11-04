@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.node.util;
+package org.knime.database.node.util.swing;
 
 import java.awt.event.ActionListener;
 import java.util.Optional;

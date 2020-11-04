@@ -55,6 +55,7 @@ import org.knime.core.node.NodeSettingsWO;
  * model operations.
  *
  * @author Viktor Buria
+ * @since 4.3
  */
 public interface DBNodeConfig {
 

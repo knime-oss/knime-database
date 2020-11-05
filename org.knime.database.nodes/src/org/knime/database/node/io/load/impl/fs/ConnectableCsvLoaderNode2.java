@@ -53,7 +53,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.base.filehandling.NodeUtils.resetGBC;
 import static org.knime.core.util.FileUtil.createTempFile;
 import static org.knime.database.node.io.load.node.DBLoaderNodeModel2.FILE_SYSTEM_INPUT_LENGTH;
-import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
+import static org.knime.database.node.util.DBNodeModelHelper.asDBPortObject;
 import static org.knime.database.util.CsvFiles.writeCsv;
 import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 
@@ -87,6 +87,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import org.eclipse.core.runtime.URIUtil;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -107,8 +108,11 @@ import org.knime.database.node.io.load.component.DialogComponentLoaderMode;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
+import org.knime.filehandling.core.connections.FSConnection;
 import org.knime.filehandling.core.connections.FSFiles;
 import org.knime.filehandling.core.connections.FSPath;
+import org.knime.filehandling.core.connections.uriexport.DefaultURIExporter;
+import org.knime.filehandling.core.connections.uriexport.URIExporter;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.DialogComponentWriterFileChooser;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.SettingsModelWriterFileChooser;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.WritePathAccessor;
@@ -383,14 +387,16 @@ public abstract class ConnectableCsvLoaderNode2
             final NodeModelStatusConsumer statusConsumer =
                 new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.WARNING));
             statusConsumer.setWarningsIfRequired(customSettings.getModelDelegate()::setWarning);
-            try (WritePathAccessor writePathAccessor = targetFolderModel.createWritePathAccessor()) {
-                final Path targetFile = createTargetFile(targetFolderModel, statusConsumer, writePathAccessor);
+            try (FSConnection connection = targetFolderModel.getConnection();
+                    WritePathAccessor writePathAccessor = targetFolderModel.createWritePathAccessor();) {
+                final FSPath targetFile = createTargetFile(targetFolderModel, statusConsumer, writePathAccessor);
                 LOGGER.debugWithFormat("Target file URI: \"%s\"", targetFile.toUri());
                 try (OutputStream outputStream = createOutputStream(targetFile)) {
                     writeCsv(parameters.getRowInput(), outputStream, fileWriterSettings, executionContext);
                     LOGGER.debug("The content has been copied to the target file.");
-                    ////TK_TODO: Use URIExporter AP-14837
-                    final String targetFileString = targetFile.toString();
+                    ////TK_TODO: Use URIExporter AP-14837#
+                    final URIExporter uriExporter = connection.getURIExporters().get(DefaultURIExporter.ID);
+                    final String targetFileString = URIUtil.toUnencodedString(uriExporter.toUri(targetFile));
                     session.getAgent(DBLoader.class).load(executionContext,
                         new DBLoadTableFromFileParameters<>(mode, targetFileString, table, fileWriterSettings));
                 }
@@ -414,7 +420,7 @@ public abstract class ConnectableCsvLoaderNode2
         }
     }
 
-    private static Path createTargetFile(final SettingsModelWriterFileChooser targetFolderModel,
+    private static FSPath createTargetFile(final SettingsModelWriterFileChooser targetFolderModel,
         final NodeModelStatusConsumer statusConsumer, final WritePathAccessor writePathAccessor)
         throws InvalidSettingsException, IOException {
         final FSPath outputPath = writePathAccessor.getOutputPath(statusConsumer);
@@ -445,7 +451,7 @@ public abstract class ConnectableCsvLoaderNode2
             final boolean fsConAvailable = specs.length == FILE_SYSTEM_INPUT_LENGTH && specs[2] != null;
             final boolean fileConnectionRequired = mode.hasConnectedNature();
             if (fsConAvailable != fileConnectionRequired) {
-                final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
+                final DBType dbType = asDBPortObject(specs[1]).getDBSession().getDBType();
                 final StringBuilder messageBuffer = new StringBuilder(mode.getName()).append(" mode ")
                         .append(fileConnectionRequired ? "requies" : "does not require")
                         .append(" a file connection to load data into the ").append(dbType.getName())

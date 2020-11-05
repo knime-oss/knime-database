@@ -91,6 +91,21 @@ public final class DBNodeDialogHelper {
     }
 
     /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec {@link PortObjectSpec} that implements the DBPortObject interface.
+     * @return the input PortObjectSpec casted to {@link DBPortObject} or throws an Exception
+     * @throws NotConfigurableException if validation of the port object specification has failed
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec) throws NotConfigurableException {
+        try {
+            return PortObjectSpecHelper.asDBPortObject(spec, true);
+        } catch (InvalidSettingsException e) {
+            throw new NotConfigurableException(e.getMessage());
+        }
+    }
+
+    /**
      * Validates and casts the given port object specification to the {@linkplain DBSessionPortObjectSpec}.
      *
      * @param spec the {@linkplain PortObjectSpec} object

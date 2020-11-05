@@ -65,7 +65,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.port.DBSessionPortObjectSpec;
+import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
@@ -85,7 +85,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Constructor for the table selector dialog component.
      *
      * @param model the settingsmodel for the DB metadata
-     * @param portIdx the index of the {@link DBSessionPortObjectSpec} to use to retrieve the meta data
+     * @param portIdx the index of the {@link DBPortObject} to use to retrieve the meta data
      * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
      * @param creator {@link FlowVariableModelCreator} or {@code null}
      */
@@ -99,7 +99,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Constructor for the table selector dialog component.
      *
      * @param model the settingsmodel for the DB metadata
-     * @param portIdx the index of the {@link DBSessionPortObjectSpec} to use to retrieve the meta data
+     * @param portIdx the index of the {@link DBPortObject} to use to retrieve the meta data
      * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
      * @param borderLabel of the component
      * @param buttonText text of button that will open the dialog
@@ -116,7 +116,7 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Constructor for the table selector dialog component.
      *
      * @param model the settingsmodel for the DB metadata
-     * @param portIdx the index of the {@link DBSessionPortObjectSpec} to use to retrieve the meta data
+     * @param portIdx the index of the {@link DBPortObject} to use to retrieve the meta data
      * @param viewEnabled <code>true</code> if view selection is enabled, false otherwise
      * @param borderLabel of the component
      * @param buttonText text of button that will open the dialog
@@ -186,16 +186,16 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
     @Override
     protected void updateComponent() {
         final PortObjectSpec spec = getLastTableSpec(m_portIdx);
-        final DBSessionPortObjectSpec dbSpec = (DBSessionPortObjectSpec)spec;
-        final DBSession session = DBNodeDialogHelper.getDBSession(dbSpec).orElse(null);
-        if (dbSpec != null && session != null) {
+        final DBPortObject dbPortObject = (DBPortObject)spec;
+        final DBSession session = DBNodeDialogHelper.getDBSession(dbPortObject).orElse(null);
+        if (dbPortObject != null && session != null) {
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
             m_panel.updateMetadataReader(metadataReader);
             final DBTypeMappingService<?, ?> mappingService =
                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
             final DataTypeMappingConfiguration<SQLType> externalToKnime;
             try {
-                externalToKnime = dbSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
+                externalToKnime = dbPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
                     DataTypeMappingDirection.EXTERNAL_TO_KNIME);
             } catch (final InvalidSettingsException e) {
                 throw new IllegalStateException(e.getMessage(), e);

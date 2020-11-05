@@ -46,7 +46,7 @@ package org.knime.database.node.io.load.node;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableList;
-import static org.knime.database.node.util.DBNodeDialogHelper.asDBSessionPortObjectSpec;
+import static org.knime.database.node.util.DBNodeDialogHelper.asDBPortObject;
 
 import java.awt.Component;
 import java.util.Collection;
@@ -156,7 +156,7 @@ public class DBLoaderNodeDialog2 extends NodeDialogPane {
     @Override
     protected final void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSession session = DBNodeDialogHelper.getDBSession(asDBSessionPortObjectSpec(specs[1]), true);
+        final DBSession session = DBNodeDialogHelper.getDBSession(asDBPortObject(specs[1]), true);
         m_inputPortObjectSpecifications = unmodifiableList(asList(specs));
         final DBType dbType = session.getDBType();
         final SettingsModelDBType dbTypeModel = m_dbTypeModel;

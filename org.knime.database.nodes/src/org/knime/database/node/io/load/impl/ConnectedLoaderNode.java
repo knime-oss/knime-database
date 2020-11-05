@@ -44,7 +44,7 @@
  */
 package org.knime.database.node.io.load.impl;
 
-import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
+import static org.knime.database.node.util.DBNodeModelHelper.asDBPortObject;
 
 import java.util.List;
 
@@ -93,7 +93,7 @@ public abstract class ConnectedLoaderNode<D, M> extends DBLoaderNode<D, M> {
         final ConnectionInformationPortObjectSpec connectionInformationPortObjectSpec =
             (ConnectionInformationPortObjectSpec)specs[2];
         if (connectionInformationPortObjectSpec == null) {
-            final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
+            final DBType dbType = asDBPortObject(specs[1]).getDBSession().getDBType();
             throw new InvalidSettingsException(
                 "File connection is required for loading data into the " + dbType.getName() + " database.");
         }

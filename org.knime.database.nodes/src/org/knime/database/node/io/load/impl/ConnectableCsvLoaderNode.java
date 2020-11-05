@@ -54,7 +54,7 @@ import static org.knime.base.filehandling.NodeUtils.encodePath;
 import static org.knime.base.filehandling.NodeUtils.resetGBC;
 import static org.knime.base.filehandling.remote.files.RemoteFileFactory.createRemoteFile;
 import static org.knime.core.util.FileUtil.createTempFile;
-import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
+import static org.knime.database.node.util.DBNodeModelHelper.asDBPortObject;
 import static org.knime.database.util.CsvFiles.writeCsv;
 import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 import static org.knime.database.util.RemoteFiles.copyLocalFile;
@@ -422,7 +422,7 @@ public abstract class ConnectableCsvLoaderNode
             final ConnectionInformationPortObjectSpec connectionInformationPortObjectSpec =
                 (ConnectionInformationPortObjectSpec)specs[2];
             if (fileConnectionRequired ^ connectionInformationPortObjectSpec != null) {
-                final DBType dbType = asDBSessionPortObjectSpec(specs[1]).getDBSession().getDBType();
+                final DBType dbType = asDBPortObject(specs[1]).getDBSession().getDBType();
                 final StringBuilder messageBuffer = new StringBuilder(mode.getName()).append(" mode ")
                     .append(fileConnectionRequired ? "requies" : "does not require")
                     .append(" a file connection to load data into the ").append(dbType.getName()).append(" database.");

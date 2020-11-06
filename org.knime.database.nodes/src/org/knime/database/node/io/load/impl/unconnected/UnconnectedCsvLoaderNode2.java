@@ -57,7 +57,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
@@ -135,16 +135,16 @@ public class UnconnectedCsvLoaderNode2
         throws Exception {
         final DBPortObject sessionPortObject = parameters.getDBPortObject();
         final DBSession session = sessionPortObject.getDBSession();
-        final ExecutionContext executionContext = parameters.getExecutionContext();
+        final ExecutionMonitor exec = parameters.getExecutionMonitor();
         final UnconnectedCsvLoaderNodeSettings2 customSettings = parameters.getCustomSettings();
         final DBTable table = customSettings.getTableNameModel().toDBTable();
         // Create and write to the temporary file
         final Path temporaryFile = createTempFile("knime2db", ".csv").toPath();
         try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {
             final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
-            writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
+            writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, exec);
             // Load the data
-            session.getAgent(DBLoader.class).load(executionContext,
+            session.getAgent(DBLoader.class).load(exec,
                 new DBLoadTableFromFileParameters<>(null, temporaryFile.toString(), table, fileWriterSettings));
         }
         // Output

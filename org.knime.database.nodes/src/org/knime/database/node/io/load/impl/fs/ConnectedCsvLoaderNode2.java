@@ -61,7 +61,6 @@ import javax.swing.JPanel;
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
@@ -196,15 +195,15 @@ public class ConnectedCsvLoaderNode2
     public DBTable load(final ExecutionParameters<ConnectedCsvLoaderNodeSettings2> parameters) throws Exception {
         final DBPortObject sessionPortObject = parameters.getDBPortObject();
         final DBSession session = sessionPortObject.getDBSession();
-        final ExecutionContext executionContext = parameters.getExecutionContext();
+        final ExecutionMonitor exec = parameters.getExecutionMonitor();
         final ConnectedCsvLoaderNodeSettings2 customSettings = parameters.getCustomSettings();
         final DBTable table = customSettings.getTableNameModel().toDBTable();
         // Create and write to the temporary file
         try (DBLoadFileWriter writer = new DBLoadFileWriter(parameters)) {
-            final Path targetFile = writer.createFile(executionContext, new CsvWriter(), ".csv");
+            final Path targetFile = writer.createFile(exec, new CsvWriter(), ".csv");
             final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
             //Load the data
-            session.getAgent(DBLoader.class).load(executionContext,
+            session.getAgent(DBLoader.class).load(exec,
                 new DBLoadTableFromFileParameters<>(null, targetFile.toString(), table, fileWriterSettings));
             // Output
             return table;

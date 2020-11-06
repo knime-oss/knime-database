@@ -123,7 +123,7 @@ public class MySQLLoaderNode2 extends ConnectableCsvLoaderNode2 {
     @Override
     public DBTable load(final ExecutionParameters<ConnectableCsvLoaderNodeSettings2> parameters)
         throws Exception {
-        validateColumns(false, parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
+        validateColumns(false, parameters.getExecutionMonitor(), parameters.getRowInput().getDataTableSpec(),
             parameters.getDBPortObject(), parameters.getCustomSettings().getTableNameModel().toDBTable());
         return super.load(parameters);
     }

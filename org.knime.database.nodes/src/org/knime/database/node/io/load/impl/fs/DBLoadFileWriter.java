@@ -54,7 +54,6 @@ import java.nio.file.Path;
 import java.util.EnumSet;
 
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.node.io.load.ExecutionParameters;
@@ -114,7 +113,7 @@ public class DBLoadFileWriter implements Closeable {
      * @throws Exception if an exception occurs during writing or the execution has been canceled
      */
     public Path createFile(
-        final ExecutionContext exec, final Writer writer, final String fileExtension) throws Exception {
+        final ExecutionMonitor exec, final Writer writer, final String fileExtension) throws Exception {
         // Create and write to the temporary file
         final Path temporaryFile = createTempFile("knime2db", fileExtension).toPath();
         try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {

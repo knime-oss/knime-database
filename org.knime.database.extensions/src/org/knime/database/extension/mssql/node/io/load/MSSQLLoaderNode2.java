@@ -57,7 +57,7 @@ import javax.swing.JPanel;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.ConsumptionPath;
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
@@ -157,7 +157,7 @@ public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComp
         final DataTableSpec tableSpecification = parameters.getRowInput().getDataTableSpec();
         final DBPortObject sessionPortObject = parameters.getDBPortObject();
         final DBSession session = sessionPortObject.getDBSession();
-        final ExecutionContext exec = parameters.getExecutionContext();
+        final ExecutionMonitor exec = parameters.getExecutionMonitor();
         exec.setMessage("Validating input columns");
         exec.checkCanceled();
         final MSSQLLoaderNodeSettings2 loaderSettings = parameters.getCustomSettings();

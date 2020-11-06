@@ -46,7 +46,7 @@ package org.knime.database.node.io.load;
 
 import java.util.List;
 
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.streamable.RowInput;
@@ -64,7 +64,7 @@ public class ExecutionParameters<M> {
 
     private final M m_customSettings;
 
-    private final ExecutionContext m_executionContext;
+    private final ExecutionMonitor m_exec;
 
     private final RowInput m_rowInput;
 
@@ -81,16 +81,16 @@ public class ExecutionParameters<M> {
      * @param settingsModels the standard {@link SettingsModel} objects storing the model settings of the node being
      *            executed.
      * @param customSettings the non-standard object storing the model settings of the node being executed.
-     * @param executionContext the {@link ExecutionContext} for propagating progress information, detecting
+     * @param exec the {@link ExecutionMonitor} for propagating progress information, detecting
      *            cancellation, and accessing context information.
      */
     public ExecutionParameters(final RowInput rowInput, final DBPortObject dbPortObject,
-        final List<SettingsModel> settingsModels, final M customSettings, final ExecutionContext executionContext) {
+        final List<SettingsModel> settingsModels, final M customSettings, final ExecutionMonitor exec) {
         m_rowInput = rowInput;
         m_dbPortObject = dbPortObject;
         m_settingsModels = settingsModels;
         m_customSettings = customSettings;
-        m_executionContext = executionContext;
+        m_exec = exec;
     }
 
     /**
@@ -103,13 +103,13 @@ public class ExecutionParameters<M> {
     }
 
     /**
-     * Gets the {@link ExecutionContext} for propagating progress information, detecting cancellation, and accessing
+     * Gets the {@link ExecutionMonitor} for propagating progress information, detecting cancellation, and accessing
      * context information.
      *
-     * @return an {@link ExecutionContext} object.
+     * @return an {@link ExecutionMonitor} object.
      */
-    public ExecutionContext getExecutionContext() {
-        return m_executionContext;
+    public ExecutionMonitor getExecutionMonitor() {
+        return m_exec;
     }
 
     /**

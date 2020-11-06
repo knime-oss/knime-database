@@ -104,7 +104,7 @@ public class H2LoaderNode2 extends UnconnectedCsvLoaderNode2 {
     @Override
     public DBTable load(final ExecutionParameters<UnconnectedCsvLoaderNodeSettings2> parameters)
         throws Exception {
-        validateColumns(false, parameters.getExecutionContext(), parameters.getRowInput().getDataTableSpec(),
+        validateColumns(false, parameters.getExecutionMonitor(), parameters.getRowInput().getDataTableSpec(),
             parameters.getDBPortObject(), parameters.getCustomSettings().getTableNameModel().toDBTable());
         return super.load(parameters);
     }

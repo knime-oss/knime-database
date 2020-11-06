@@ -59,16 +59,13 @@ import static org.knime.database.util.Futures.throwDatabaseExecutionException;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.sql.SQLException;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,9 +84,9 @@ import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-import org.eclipse.core.runtime.URIUtil;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
-import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.CanceledExecutionException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NotConfigurableException;
@@ -105,19 +102,11 @@ import org.knime.database.model.DBTable;
 import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.component.DialogComponentLoaderMode;
+import org.knime.database.node.io.load.impl.fs.DBFileLoadUtil.DBFileLoader;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
-import org.knime.filehandling.core.connections.FSConnection;
-import org.knime.filehandling.core.connections.FSFiles;
-import org.knime.filehandling.core.connections.FSPath;
-import org.knime.filehandling.core.connections.uriexport.DefaultURIExporter;
-import org.knime.filehandling.core.connections.uriexport.URIExporter;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.DialogComponentWriterFileChooser;
-import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.SettingsModelWriterFileChooser;
-import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.WritePathAccessor;
-import org.knime.filehandling.core.defaultnodesettings.status.NodeModelStatusConsumer;
-import org.knime.filehandling.core.defaultnodesettings.status.StatusMessage.MessageType;
 
 /**
  * Abstract implementation of the loader node that loads data into a single table through a CSV file and optionally uses
@@ -130,9 +119,36 @@ import org.knime.filehandling.core.defaultnodesettings.status.StatusMessage.Mess
 public abstract class ConnectableCsvLoaderNode2
     extends ConnectedLoaderNode2<ConnectableCsvLoaderNodeComponents2, ConnectableCsvLoaderNodeSettings2> {
 
-    private static final String TEMP_FILE_EXTENSION = ".csv";
+    /**
+     * {@link DBFileLoader} implementation that writes out a csv file.
+     *
+     * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+     */
+    private static final class DBLoaderCsvWriter
+        implements DBFileLoader<ConnectableCsvLoaderNodeSettings2, FileWriterSettings> {
 
-    private static final String TEMP_FILE_PREFIX = "knime2db";
+        /** Csv file extension. */
+        private static final String FILE_EXTENSION = ".csv";
+
+        @Override
+        public void writerMethod(final ExecutionParameters<ConnectableCsvLoaderNodeSettings2> parameters,
+            final ExecutionMonitor exec, final OutputStream outputStream)
+            throws CanceledExecutionException, IOException {
+            final ConnectedCsvLoaderNodeSettings2 customSettings = parameters.getCustomSettings();
+            final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
+            writeCsv(parameters.getRowInput(), outputStream, fileWriterSettings, exec);
+        }
+
+        @Override
+        public String getFileExtension() {
+            return FILE_EXTENSION;
+        }
+
+        @Override
+        public FileWriterSettings getLoadParameter(final ConnectableCsvLoaderNodeSettings2 customSettings) {
+            return customSettings.getFileFormatModel().getFileWriterSettings();
+        }
+    }
 
     private static class StreamWriterThreadFactory implements ThreadFactory {
         private static final ThreadGroup THREAD_GROUP = new ThreadGroup("KNIME Database Stream Writing");
@@ -326,7 +342,7 @@ public abstract class ConnectableCsvLoaderNode2
     public DBTable load(final ExecutionParameters<ConnectableCsvLoaderNodeSettings2> parameters)
         throws Exception {
         final ConnectableCsvLoaderNodeSettings2 customSettings = parameters.getCustomSettings();
-        final ExecutionContext executionContext = parameters.getExecutionContext();
+        final ExecutionMonitor exec = parameters.getExecutionMonitor();
         final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
         final String modeId = customSettings.getLoaderModeModel().getStringValue();
         final DBLoaderMode mode = getMode(modeId);
@@ -337,7 +353,7 @@ public abstract class ConnectableCsvLoaderNode2
             temporaryFileMode(parameters, mode, session, table);
         } else if (mode.hasNature(DBLoaderMode.Nature.STREAM)) {
             // Create the streams and thread for writing and reading the data
-            streamingMode(parameters, executionContext, fileWriterSettings, mode, session, table);
+            streamingMode(parameters, exec, fileWriterSettings, mode, session, table);
         } else {
             throw new IllegalStateException("Supports only temporary file and streaming mode");
         }
@@ -346,18 +362,18 @@ public abstract class ConnectableCsvLoaderNode2
     }
 
     private void streamingMode(final ExecutionParameters<ConnectableCsvLoaderNodeSettings2> parameters,
-        final ExecutionContext executionContext, final FileWriterSettings fileWriterSettings, final DBLoaderMode mode,
+        final ExecutionMonitor exec, final FileWriterSettings fileWriterSettings, final DBLoaderMode mode,
         final DBSession session, final DBTable table)
         throws Exception {
         try (PipedOutputStream outputStream = new PipedOutputStream();
                 PipedInputStream inputStream = new PipedInputStream(outputStream)) {
             final Future<Void> streamWriterFuture = submitStreamWriter(() -> {
-                writeCsv(parameters.getRowInput(), outputStream, fileWriterSettings, executionContext);
+                writeCsv(parameters.getRowInput(), outputStream, fileWriterSettings, exec);
                 return null;
             });
             try {
                 // Load the data
-                session.getAgent(DBLoader.class).load(executionContext,
+                session.getAgent(DBLoader.class).load(exec,
                     new DBLoadTableFromStreamParameters<>(mode, inputStream, table, fileWriterSettings));
                 try {
                     streamWriterFuture.get();
@@ -378,62 +394,32 @@ public abstract class ConnectableCsvLoaderNode2
 
     private static void temporaryFileMode(final ExecutionParameters<ConnectableCsvLoaderNodeSettings2> parameters,
         final DBLoaderMode mode, final DBSession session, final DBTable table) throws Exception {
-        final ConnectableCsvLoaderNodeSettings2 customSettings = parameters.getCustomSettings();
-        final ExecutionContext executionContext = parameters.getExecutionContext();
-        final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
+        final ExecutionMonitor exec = parameters.getExecutionMonitor();
         // Create and write to the temporary file
         if (mode.hasNature(DBLoaderMode.Nature.REMOTE_FILE)) {
-            final SettingsModelWriterFileChooser targetFolderModel = customSettings.getTargetFolderModel();
-            final NodeModelStatusConsumer statusConsumer =
-                new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.WARNING));
-            statusConsumer.setWarningsIfRequired(customSettings.getModelDelegate()::setWarning);
-            try (FSConnection connection = targetFolderModel.getConnection();
-                    WritePathAccessor writePathAccessor = targetFolderModel.createWritePathAccessor();) {
-                final FSPath targetFile = createTargetFile(targetFolderModel, statusConsumer, writePathAccessor);
-                LOGGER.debugWithFormat("Target file URI: \"%s\"", targetFile.toUri());
-                try (OutputStream outputStream = createOutputStream(targetFile)) {
-                    writeCsv(parameters.getRowInput(), outputStream, fileWriterSettings, executionContext);
-                    LOGGER.debug("The content has been copied to the target file.");
-                    ////TK_TODO: Use URIExporter AP-14837#
-                    final URIExporter uriExporter = connection.getURIExporters().get(DefaultURIExporter.ID);
-                    final String targetFileString = URIUtil.toUnencodedString(uriExporter.toUri(targetFile));
-                    session.getAgent(DBLoader.class).load(executionContext,
-                        new DBLoadTableFromFileParameters<>(mode, targetFileString, table, fileWriterSettings));
-                }
-            }
+            DBFileLoadUtil.<ConnectableCsvLoaderNodeSettings2, FileWriterSettings>writeAndLoadFile(exec,
+                parameters, mode, session, table, new DBLoaderCsvWriter());
+
         } else {
-            final Path temporaryFile = createTempFile(TEMP_FILE_PREFIX, TEMP_FILE_EXTENSION).toPath();
+            final ConnectableCsvLoaderNodeSettings2 customSettings = parameters.getCustomSettings();
+            final FileWriterSettings fileWriterSettings = customSettings.getFileFormatModel().getFileWriterSettings();
+            final Path temporaryFile = createTempFile(DBFileLoadUtil.TARGET_FILE_PREFIX,
+                DBLoaderCsvWriter.FILE_EXTENSION).toPath();
             try (AutoCloseable temporaryFileDeleter = () -> delete(temporaryFile)) {
-                writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, executionContext);
+                writeCsv(parameters.getRowInput(), temporaryFile, fileWriterSettings, exec);
                 if (mode.hasNature(DBLoaderMode.Nature.STREAM)) {
                     try (InputStream inputStream = newInputStream(temporaryFile)) {
                         // Load the data
-                        session.getAgent(DBLoader.class).load(executionContext,
+                        session.getAgent(DBLoader.class).load(exec,
                             new DBLoadTableFromStreamParameters<>(mode, inputStream, table, fileWriterSettings));
                     }
                 } else {
                     // Load the data
-                    session.getAgent(DBLoader.class).load(executionContext,
+                    session.getAgent(DBLoader.class).load(exec,
                         new DBLoadTableFromFileParameters<>(mode, temporaryFile.toString(), table, fileWriterSettings));
                 }
             }
         }
-    }
-
-    private static FSPath createTargetFile(final SettingsModelWriterFileChooser targetFolderModel,
-        final NodeModelStatusConsumer statusConsumer, final WritePathAccessor writePathAccessor)
-        throws InvalidSettingsException, IOException {
-        final FSPath outputPath = writePathAccessor.getOutputPath(statusConsumer);
-        DBLoadFileWriter.createDirIfRequired(outputPath, targetFolderModel);
-        //this file is automatically deleted when file system is closed
-        return FSFiles.createTempFile(outputPath, TEMP_FILE_PREFIX, TEMP_FILE_EXTENSION);
-    }
-
-
-    private static OutputStream createOutputStream(final Path outputPath) throws IOException {
-        final OutputStream outStream =
-                FSFiles.newOutputStream(outputPath, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-        return new BufferedOutputStream(outStream);
     }
 
     @Override

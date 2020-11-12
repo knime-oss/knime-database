@@ -70,7 +70,7 @@ public final class DBLoaderNodeRegistry2 {
 
     private static final DBLoaderNodeRegistry2 INSTANCE = new DBLoaderNodeRegistry2();
 
-    private final Map<DBType, DBLoaderNode2<?, ?>> m_implementations = new HashMap<>();
+    private final Map<DBType, DBLoaderNode2Factory<?, ?>> m_implementations = new HashMap<>();
 
     /**
      * Gets the singleton instance of this class.
@@ -83,7 +83,7 @@ public final class DBLoaderNodeRegistry2 {
 
     private DBLoaderNodeRegistry2() {
         ExtensionPoints.loadExecutableExtensions(EXTENSION_POINT_ID, EXTENSION_POINT_ATTRIBUTE_CLASS,
-            DBLoaderNode2.class, this::registerImplementation);
+            DBLoaderNode2Factory.class, this::registerImplementation);
     }
 
     /**
@@ -95,13 +95,13 @@ public final class DBLoaderNodeRegistry2 {
      *         type.
      */
     public DBLoaderNode2<?, ?> getImplementation(final DBType dbType) {
-        return m_implementations.get(dbType);
+        return m_implementations.get(dbType).get();
     }
 
-    private void registerImplementation(final DBLoaderNode2<?, ?> implementation,
+    private void registerImplementation(final DBLoaderNode2Factory<?, ?> implementation,
         final IConfigurationElement configuration) {
         final String extensionNamespace = configuration.getDeclaringExtension().getNamespaceIdentifier();
-        final Map<DBType, DBLoaderNode2<?, ?>> implementations = m_implementations;
+        final Map<DBType, DBLoaderNode2Factory<?, ?>> implementations = m_implementations;
         for (final DBType dbType : DBTypes.parseDBTypesAttribute(configuration)) {
             if (implementations.putIfAbsent(dbType, implementation) != null) {
                 LOGGER.errorWithFormat(

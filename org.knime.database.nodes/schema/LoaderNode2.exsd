@@ -6,7 +6,7 @@
          <meta.schema plugin="org.knime.database.nodes" id="LoaderNode2" name="LoaderNode2"/>
       </appinfo>
       <documentation>
-         This extension point enables plug-ins to register &lt;code&gt;LoaderNode2&lt;/code&gt; implementations.
+         This extension point enables plug-ins to register &lt;code&gt;DBLoaderNode2Factory&lt;/code&gt; implementations.
       </documentation>
    </annotation>
 
@@ -52,10 +52,10 @@
          <attribute name="class" type="string" use="required">
             <annotation>
                <documentation>
-                  The &lt;code&gt;DBLoaderNode2&lt;/code&gt; implementation that can handle data loading into tables of the database(s) identified by the &lt;code&gt;dbTypes&lt;/code&gt; attribute.
+                  The &lt;code&gt;DBLoaderNode2Factory&lt;/code&gt; implementation that can handle data loading into tables of the database(s) identified by the &lt;code&gt;dbTypes&lt;/code&gt; attribute.
                </documentation>
                <appinfo>
-                  <meta.attribute kind="java" basedOn="org.knime.database.node.io.load.DBLoaderNode2:"/>
+                  <meta.attribute kind="java" basedOn=":org.knime.database.node.io.load.DBLoaderNode2Factory"/>
                </appinfo>
             </annotation>
          </attribute>
@@ -85,7 +85,7 @@
       <documentation>
          &lt;pre&gt;
     &lt;extension point=&quot;org.knime.database.nodes.LoaderNode2&quot;&gt;
-        &lt;LoaderNode
+        &lt;LoaderNode2
             dbTypes=&quot;mydb&quot;
             class=&quot;org.knime.database.extension.mydb.node.io.load.MyDBLoaderNode&quot;/&gt;
     &lt;/extension&gt;

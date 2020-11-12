@@ -52,6 +52,8 @@ import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
+import org.knime.database.node.io.load.DBLoaderNode2;
+import org.knime.database.node.io.load.DBLoaderNode2Factory;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNode2;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeComponents2;
@@ -65,7 +67,14 @@ import org.knime.database.port.DBPortObject;
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class H2LoaderNode2 extends UnconnectedCsvLoaderNode2 {
+public class H2LoaderNode2 extends UnconnectedCsvLoaderNode2
+    implements DBLoaderNode2Factory<UnconnectedCsvLoaderNodeComponents2, UnconnectedCsvLoaderNodeSettings2> {
+
+    @Override
+    public DBLoaderNode2<UnconnectedCsvLoaderNodeComponents2, UnconnectedCsvLoaderNodeSettings2> get() {
+        return new H2LoaderNode2();
+    }
+
     private static SettingsModelCsvFileFormat setDefaults(final SettingsModelCsvFileFormat settingsModel) {
         settingsModel.getFileWriterSettings().setWriteColumnHeader(true);
         return settingsModel;

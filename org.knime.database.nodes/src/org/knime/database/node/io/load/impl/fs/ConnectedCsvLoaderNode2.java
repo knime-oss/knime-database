@@ -85,7 +85,7 @@ import org.knime.database.util.CsvFiles;
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  * @since 4.3
  */
-public class ConnectedCsvLoaderNode2
+public abstract class ConnectedCsvLoaderNode2
     extends ConnectedLoaderNode2<ConnectedCsvLoaderNodeComponents2, ConnectedCsvLoaderNodeSettings2> {
 
     /**

@@ -60,8 +60,11 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.io.load.DBLoaderNode2;
+import org.knime.database.node.io.load.DBLoaderNode2Factory;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.fs.ConnectableCsvLoaderNode2;
+import org.knime.database.node.io.load.impl.fs.ConnectableCsvLoaderNodeComponents2;
 import org.knime.database.node.io.load.impl.fs.ConnectableCsvLoaderNodeSettings2;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
@@ -72,9 +75,15 @@ import org.knime.database.port.DBPortObject;
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class PostgreSQLLoaderNode2 extends ConnectableCsvLoaderNode2 {
+public class PostgreSQLLoaderNode2 extends ConnectableCsvLoaderNode2
+     implements DBLoaderNode2Factory<ConnectableCsvLoaderNodeComponents2, ConnectableCsvLoaderNodeSettings2> {
     private static final Set<DBLoaderMode> MODES =
         unmodifiableSet(new LinkedHashSet<>(asList(MEMORY_STREAM, REMOTE_TEMPORARY_FILE)));
+
+    @Override
+    public DBLoaderNode2<ConnectableCsvLoaderNodeComponents2, ConnectableCsvLoaderNodeSettings2> get() {
+        return new PostgreSQLLoaderNode2();
+    }
 
     /**
      * Constructs a {@link PostgreSQLLoaderNode2} object.

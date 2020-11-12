@@ -70,6 +70,8 @@ import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
 import org.knime.database.model.DBTable;
+import org.knime.database.node.io.load.DBLoaderNode2;
+import org.knime.database.node.io.load.DBLoaderNode2Factory;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedLoaderNode2;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -82,7 +84,8 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComponents2, MSSQLLoaderNodeSettings2> {
+public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComponents2, MSSQLLoaderNodeSettings2>
+    implements DBLoaderNode2Factory<MSSQLLoaderNodeComponents2, MSSQLLoaderNodeSettings2> {
 
     private static Box createBox(final boolean horizontal) {
         final Box box;
@@ -100,6 +103,11 @@ public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComp
         final JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         return panel;
+    }
+
+    @Override
+    public DBLoaderNode2<MSSQLLoaderNodeComponents2, MSSQLLoaderNodeSettings2> get() {
+        return new MSSQLLoaderNode2();
     }
 
     @Override

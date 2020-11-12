@@ -75,8 +75,9 @@ import org.knime.database.session.DBSession;
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  * @since 4.3
  */
-public class UnconnectedCsvLoaderNode2
+public abstract class UnconnectedCsvLoaderNode2
     extends UnconnectedLoaderNode2<UnconnectedCsvLoaderNodeComponents2, UnconnectedCsvLoaderNodeSettings2> {
+
     private static Box createBox(final boolean horizontal) {
         final Box box;
         if (horizontal) {

@@ -61,6 +61,8 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.loader.DBLoaderMode;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
+import org.knime.database.node.io.load.DBLoaderNode2;
+import org.knime.database.node.io.load.DBLoaderNode2Factory;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.fs.ConnectableCsvLoaderNode2;
 import org.knime.database.node.io.load.impl.fs.ConnectableCsvLoaderNodeComponents2;
@@ -74,13 +76,19 @@ import org.knime.database.port.DBPortObject;
  * @author Noemi Balassa
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class MySQLLoaderNode2 extends ConnectableCsvLoaderNode2 {
+public class MySQLLoaderNode2 extends ConnectableCsvLoaderNode2
+    implements DBLoaderNode2Factory<ConnectableCsvLoaderNodeComponents2, ConnectableCsvLoaderNodeSettings2> {
     private static final Set<DBLoaderMode> MODES =
         unmodifiableSet(new LinkedHashSet<>(asList(MEMORY_STREAM, LOCAL_TEMPORARY_FILE, REMOTE_TEMPORARY_FILE)));
 
     private static SettingsModelCsvFileFormat setDefaults(final SettingsModelCsvFileFormat settingsModel) {
         settingsModel.getFileWriterSettings().setMissValuePattern("\\N");
         return settingsModel;
+    }
+
+    @Override
+    public DBLoaderNode2<ConnectableCsvLoaderNodeComponents2, ConnectableCsvLoaderNodeSettings2> get() {
+        return new MySQLLoaderNode2();
     }
 
     /**

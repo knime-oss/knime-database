@@ -156,7 +156,8 @@ public class DBLoaderNodeDialog2 extends NodeDialogPane {
     @Override
     protected final void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSession session = DBNodeDialogHelper.getDBSession(asDBPortObject(specs[1]), true);
+        final DBSession session = DBNodeDialogHelper.getDBSession(
+            asDBPortObject(specs[DBLoaderNodeModel2.getDBIdx(specs.length)]), true);
         m_inputPortObjectSpecifications = unmodifiableList(asList(specs));
         final DBType dbType = session.getDBType();
         final SettingsModelDBType dbTypeModel = m_dbTypeModel;

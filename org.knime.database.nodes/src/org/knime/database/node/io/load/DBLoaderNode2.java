@@ -47,6 +47,7 @@ package org.knime.database.node.io.load;
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.agent.metadata.DBMetaDataHelper.createDBTableSpec;
+import static org.knime.database.node.util.DBNodeModelHelper.asDBPortObject;
 import static org.knime.datatype.mapping.DataTypeMappingDirection.KNIME_TO_EXTERNAL;
 
 import java.awt.Component;
@@ -651,5 +652,24 @@ public abstract class DBLoaderNode2<D, M> {
             }
             m_configuringModel = false;
         }
+    }
+
+    /**
+     * Retrieves the {@link DBPortObject} form the input {@link PortObjectSpec}.
+     * @param inSpecs {@link PortObjectSpec} to get the {@link DBPortObject} from
+     * @return the {@link DBPortObject}
+     * @throws InvalidSettingsException if validation of the port object specification has failed
+     */
+    public static DBPortObject getDBSpec(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        return asDBPortObject(inSpecs[DBLoaderNodeModel2.getDBIdx(inSpecs.length)]);
+    }
+
+    /**
+     * Retrieves the {@link DataTableSpec} from the input {@link PortObjectSpec}.
+     * @param inSpecs {@link PortObjectSpec} to get the {@link DBPortObject} from
+     * @return the {@link DataTableSpec}
+     */
+    public static DataTableSpec getDataSpec(final PortObjectSpec[] inSpecs) {
+        return (DataTableSpec) inSpecs[DBLoaderNodeModel2.getDataIdx(inSpecs.length)];
     }
 }

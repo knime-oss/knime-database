@@ -54,7 +54,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
@@ -102,9 +101,9 @@ public class MySQLLoaderNode2 extends ConnectableCsvLoaderNode2
     public DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
         final List<SettingsModel> settingsModels, final ConnectableCsvLoaderNodeSettings2 customSettings)
         throws InvalidSettingsException {
-        final DBPortObject dbPortObject = (DBPortObject) inSpecs[1];
+        final DBPortObject dbPortObject = getDBSpec(inSpecs);
         validateColumns(false, createModelConfigurationExecutionMonitor(dbPortObject.getDBSession()),
-            (DataTableSpec)inSpecs[0], dbPortObject, customSettings.getTableNameModel().toDBTable());
+            getDataSpec(inSpecs), dbPortObject, customSettings.getTableNameModel().toDBTable());
         return super.configureModel(inSpecs, settingsModels, customSettings);
     }
 

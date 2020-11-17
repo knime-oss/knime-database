@@ -45,7 +45,6 @@
 package org.knime.database.node.io.load.impl.unconnected;
 
 import static org.knime.database.node.io.load.node.DBLoaderNodeModel2.FILE_SYSTEM_INPUT_LENGTH;
-import static org.knime.database.node.util.DBNodeModelHelper.asDBPortObject;
 
 import java.util.List;
 
@@ -91,7 +90,7 @@ public abstract class UnconnectedLoaderNode2<D, M> extends DBLoaderNode2<D, M> {
      */
     protected void validateFileConnection(final PortObjectSpec[] specs) throws InvalidSettingsException {
         if (specs.length == FILE_SYSTEM_INPUT_LENGTH) {
-            final DBType dbType = asDBPortObject(specs[1]).getDBSession().getDBType();
+            final DBType dbType = DBLoaderNode2.getDBSpec(specs).getDBSession().getDBType();
             throw new InvalidSettingsException("File connection is not required for loading data into the "
                 + dbType.getName() + " database." + " Please remove the file connection.");
         }

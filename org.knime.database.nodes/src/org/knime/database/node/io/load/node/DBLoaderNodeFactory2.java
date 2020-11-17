@@ -93,10 +93,10 @@ public class DBLoaderNodeFactory2 extends ConfigurableNodeFactory<DBLoaderNodeMo
     @Override
     protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
         final PortsConfigurationBuilder builder = new PortsConfigurationBuilder();
+        builder.addOptionalInputPortGroup(FILE_SYSTEM_PORT_ID, FileSystemPortObject.TYPE);
         builder.addFixedInputPortGroup("Data Input", BufferedDataTable.TYPE);
         builder.addExchangeableInputPortGroup("DB Input", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
             DBDataPortObject.TYPE);
-        builder.addOptionalInputPortGroup(FILE_SYSTEM_PORT_ID, FileSystemPortObject.TYPE);
         builder.addExchangeableOutputPortGroup("DB Output", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
             DBDataPortObject.TYPE);
         return Optional.of(builder);

@@ -150,13 +150,13 @@ public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComp
     public DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
         final List<SettingsModel> settingsModels, final MSSQLLoaderNodeSettings2 customSettings)
         throws InvalidSettingsException {
-        final DBPortObject dbPortObject = (DBPortObject) inSpecs[1];
+        final DBPortObject dbPortObject = getDBSpec(inSpecs);
         final DBSession dbSession = dbPortObject.getDBSession();
         if (MSSQLServerDriverLocator.DRIVER_ID.equals(dbSession.getDriver().getDriverDefinition().getId())) {
             throw new InvalidSettingsException("Official Microsoft JDBC driver required for bulk loading");
         }
         validateColumns(false, createModelConfigurationExecutionMonitor(dbSession),
-            (DataTableSpec)inSpecs[0], dbPortObject, customSettings.getTableNameModel().toDBTable());
+            getDataSpec(inSpecs), dbPortObject, customSettings.getTableNameModel().toDBTable());
         return super.configureModel(inSpecs, settingsModels, customSettings);
     }
 

@@ -46,7 +46,6 @@ package org.knime.database.extension.h2.node.io.load;
 
 import java.util.List;
 
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
@@ -84,9 +83,9 @@ public class H2LoaderNode2 extends UnconnectedCsvLoaderNode2
     public DBDataPortObjectSpec configureModel(final PortObjectSpec[] inSpecs,
         final List<SettingsModel> settingsModels, final UnconnectedCsvLoaderNodeSettings2 customSettings)
         throws InvalidSettingsException {
-        final DBPortObject dbPortObject = (DBPortObject) inSpecs[1];
+        final DBPortObject dbPortObject = getDBSpec(inSpecs);
         validateColumns(false, createModelConfigurationExecutionMonitor(dbPortObject.getDBSession()),
-            (DataTableSpec)inSpecs[0], dbPortObject, customSettings.getTableNameModel().toDBTable());
+            getDataSpec(inSpecs), dbPortObject, customSettings.getTableNameModel().toDBTable());
         return super.configureModel(inSpecs, settingsModels, customSettings);
     }
 

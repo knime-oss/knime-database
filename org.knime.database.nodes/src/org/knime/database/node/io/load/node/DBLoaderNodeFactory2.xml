@@ -49,7 +49,7 @@
             A KNIME data table containing the data rows to load into the database.
         </inPort>
         <inPort index="1" name="DB Connection">DB Connection to the database.</inPort>
-        <dynInPort insert-before="2" name="File system connection" group-identifier="File System Connection"> 
+        <dynInPort insert-before="0" name="File system connection" group-identifier="File System Connection"> 
             The file system connection.
         </dynInPort>
         <outPort index="0" name="DB Connection">

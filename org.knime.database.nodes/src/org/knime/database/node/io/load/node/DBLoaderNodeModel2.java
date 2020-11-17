@@ -47,7 +47,6 @@ package org.knime.database.node.io.load.node;
 import static java.util.Collections.unmodifiableList;
 import static org.knime.core.node.streamable.InputPortRole.NONDISTRIBUTED_NONSTREAMABLE;
 import static org.knime.core.node.streamable.InputPortRole.NONDISTRIBUTED_STREAMABLE;
-import static org.knime.database.node.util.DBNodeModelHelper.asDBPortObject;
 
 import java.util.EnumSet;
 import java.util.LinkedList;
@@ -107,8 +106,7 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
     public static final int FILE_SYSTEM_INPUT_LENGTH = 3;
 
 
-    private static final InputPortRole[] INPUT_PORT_ROLES =
-        {NONDISTRIBUTED_STREAMABLE, NONDISTRIBUTED_NONSTREAMABLE, NONDISTRIBUTED_NONSTREAMABLE};
+    private final InputPortRole[] m_inputPortRoles;
 
 
     private DBLoaderNode2<?, ?> m_implementation;
@@ -136,14 +134,22 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
             creationConfig.getPortConfig().orElseThrow(IllegalStateException::new).getOutputPorts());
         m_creationConfig = creationConfig;
         final PortType[] outputPortTypes =
-                creationConfig.getPortConfig().orElseThrow(IllegalStateException::new).getOutputPorts();
+            creationConfig.getPortConfig().orElseThrow(IllegalStateException::new).getOutputPorts();
         m_returnData = (DBDataPortObject.TYPE.equals(outputPortTypes[0]));
         m_statusConsumer = new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.INFO));
+        final PortType[] inputPorts =
+            creationConfig.getPortConfig().orElseThrow(IllegalStateException::new).getInputPorts();
+        if (inputPorts.length == FILE_SYSTEM_INPUT_LENGTH) {
+            m_inputPortRoles = new InputPortRole[]{NONDISTRIBUTED_NONSTREAMABLE, NONDISTRIBUTED_STREAMABLE,
+                NONDISTRIBUTED_NONSTREAMABLE};
+        } else {
+            m_inputPortRoles = new InputPortRole[]{NONDISTRIBUTED_STREAMABLE, NONDISTRIBUTED_NONSTREAMABLE};
+        }
     }
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        final DBSession session = asDBPortObject(inSpecs[1]).getDBSession();
+        final DBSession session = DBLoaderNode2.getDBSpec(inSpecs).getDBSession();
         final DBType dbType = session.getDBType();
         if (!dbType.equals(m_dbTypeModel.getDbType())) {
             final DBLoaderNode2<?, ?> implementation = DBLoaderNodeRegistry2.getInstance().getImplementation(dbType);
@@ -168,7 +174,7 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
         }
         if (m_customSettings instanceof ConnectedCsvLoaderNodeSettings2) {
             final SettingsModelWriterFileChooser targetFolderModel =
-                    ((ConnectedCsvLoaderNodeSettings2)m_customSettings).getTargetFolderModel();
+                ((ConnectedCsvLoaderNodeSettings2)m_customSettings).getTargetFolderModel();
             if (targetFolderModel.isEnabled()) {
                 targetFolderModel.configureInModel(inSpecs, m_statusConsumer);
                 m_statusConsumer.setWarningsIfRequired(this::setWarningMessage);
@@ -178,6 +184,42 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
         return new PortObjectSpec[]{callConfigureModel(inSpecs)};
     }
 
+    private static DBPortObject getDBInput(final PortInput[] inputs) {
+        return (DBPortObject)((PortObjectInput)inputs[getDBIdx(inputs.length)]).getPortObject();
+    }
+
+    private static DBPortObject getDBObject(final PortObject[] inObjects) {
+        return (DBPortObject)inObjects[getDBIdx(inObjects.length)];
+    }
+
+    /**
+     * Returns the database port index for the given input port length.
+     *
+     * @param length the number of input ports
+     * @return the DB port index
+     */
+    public static int getDBIdx(final int length) {
+        return length == 2 ? 1 : 2;
+    }
+
+    private static RowInput getRowInput(final PortInput[] inputs) {
+        return (RowInput)inputs[getDataIdx(inputs.length)];
+    }
+
+    private static BufferedDataTable getDataObject(final PortObject[] inObjects) {
+        return (BufferedDataTable)inObjects[getDataIdx(inObjects.length)];
+    }
+
+    /**
+     * Returns the data table port index for the given input port length.
+     *
+     * @param length the number of input ports
+     * @return the data port index
+     */
+    public static int getDataIdx(final int length) {
+        return length == 2 ? 0 : 1;
+    }
+
     @Override
     public StreamableOperator createStreamableOperator(final PartitionInfo partitionInfo,
         final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
@@ -185,23 +227,22 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
             @Override
             public void runFinal(final PortInput[] inputs, final PortOutput[] outputs, final ExecutionContext exec)
                 throws Exception {
-                ((PortObjectOutput)outputs[0]).setPortObject(load((RowInput)inputs[0], // Forced line break.
-                    (DBPortObject)((PortObjectInput)inputs[1]).getPortObject(), exec));
+                ((PortObjectOutput)outputs[0]).setPortObject(load(getRowInput(inputs), // Forced line break.
+                    getDBInput(inputs), exec));
             }
+
         };
     }
 
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         return new PortObject[]{load(// Forced line break.
-            new DataTableRowInput((BufferedDataTable)inObjects[0]), // Forced line break.
-            (DBPortObject)inObjects[1], // Forced line break.
-            exec)};
+            new DataTableRowInput(getDataObject(inObjects)), getDBObject(inObjects), exec)};
     }
 
     @Override
     public InputPortRole[] getInputPortRoles() {
-        return INPUT_PORT_ROLES;
+        return m_inputPortRoles;
     }
 
     @Override

@@ -48,12 +48,15 @@ import static java.util.Objects.requireNonNull;
 
 import java.nio.charset.Charset;
 import java.util.List;
+import java.util.Optional;
 
+import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.format.file.DialogComponentCsvFileFormat;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.DBLoaderNode2.DialogDelegate;
+import org.knime.database.node.io.load.node.DBLoaderNodeModel2;
 
 /**
  * Node dialog components and corresponding settings for {@link UnconnectedCsvLoaderNode2}.
@@ -187,7 +190,14 @@ public class UnconnectedCsvLoaderNodeComponents2 {
      */
     protected DBTableSelectorDialogComponent createTableNameComponent(final SettingsModelDBMetadata tableNameModel,
         final DialogDelegate delegate) {
-        return new DBTableSelectorDialogComponent(m_tableNameModel, 1, false, null, "Select a table",
+        final Optional<? extends PortsConfiguration> configuration = delegate.getPortsConfiguration();
+        final int idx;
+        if (configuration.isPresent()) {
+            idx = DBLoaderNodeModel2.getDBIdx(configuration.get().getInputPorts().length);
+        } else {
+            idx = 1;
+        }
+        return new DBTableSelectorDialogComponent(m_tableNameModel, idx, false, null, "Select a table",
             "Database Metadata Browser", true, (keys, type) -> {
             return delegate.getDialog().createFlowVariableModel(keys, type);
         });

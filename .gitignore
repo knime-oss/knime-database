@@ -2,5 +2,6 @@
 **/target/
 */build/
 .checkstyle
-.flattened-pom.xml
+**/.flattened-pom.xml
 */*.jar
+**/CHANGELOG.md

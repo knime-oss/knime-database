@@ -54,6 +54,7 @@ import java.util.List;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
+import javax.swing.border.TitledBorder;
 
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.ConsumptionPath;
@@ -105,6 +106,15 @@ public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComp
         return panel;
     }
 
+    private static JPanel createTablePanel(final MSSQLLoaderNodeComponents2 customComponents) {
+        final JPanel optionsPanel = createPanel();
+        final Box optionsBox = createBox(false);
+        optionsBox.setBorder(new TitledBorder("Target table"));
+        optionsPanel.add(optionsBox);
+        optionsBox.add(customComponents.getTableNameComponent().getComponentPanel());
+        return optionsPanel;
+    }
+
     @Override
     public DBLoaderNode2<MSSQLLoaderNodeComponents2, MSSQLLoaderNodeSettings2> get() {
         return new MSSQLLoaderNode2();
@@ -113,10 +123,7 @@ public class MSSQLLoaderNode2 extends UnconnectedLoaderNode2<MSSQLLoaderNodeComp
     @Override
     public void buildDialog(final DialogBuilder builder, final List<DialogComponent> dialogComponents,
         final MSSQLLoaderNodeComponents2 customComponents) {
-        final JPanel optionsPanel = createPanel();
-        final Box optionsBox = createBox(false);
-        optionsPanel.add(optionsBox);
-        optionsBox.add(customComponents.getTableNameComponent().getComponentPanel());
+        final JPanel optionsPanel = createTablePanel(customComponents);
         builder.addTab(Integer.MAX_VALUE, "Options", optionsPanel, true);
         final JPanel advancedPanel = createPanel();
         final Box advancedBox = createBox(false);

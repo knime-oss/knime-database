@@ -105,8 +105,14 @@ final class PortObjectSpecHelper {
             checkSpec(dbSpec, notNull, true, MSG_MISSING_CONNECTION);
             return dbSpec;
         }
-        throw new InvalidSettingsException(spec.getClass().getSimpleName() + " is invalid port type, "
-                + "DBPortObject is required.");
+        final String msg;
+        if (spec == null) {
+            msg = "No input DB connection available";
+        } else {
+            msg = spec.getClass().getSimpleName() + " is invalid port type, "
+                    + "DBPortObject is required.";
+        }
+        throw new InvalidSettingsException(msg);
     }
 
     /**

@@ -45,17 +45,13 @@
 package org.knime.database.node.io.load.impl.fs;
 
 import static java.util.Arrays.asList;
-import static org.knime.base.filehandling.NodeUtils.resetGBC;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import org.apache.commons.lang3.StringUtils;
@@ -69,7 +65,6 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.model.DBTable;
-import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.fs.DBLoadFileWriter.Writer;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -124,32 +119,7 @@ public abstract class ConnectedCsvLoaderNode2
     @Override
     public void buildDialog(final DialogBuilder builder, final List<DialogComponent> dialogComponents,
         final ConnectedCsvLoaderNodeComponents2 customComponents) {
-        final JPanel optionsPanel = createPanel();
-        final Box optionsBox = createBox(false);
-        optionsPanel.add(optionsBox);
-        // Table name
-        final JPanel tableNamePanel = new PreferredHeightPanel();
-        tableNamePanel.setLayout(new BoxLayout(tableNamePanel, BoxLayout.Y_AXIS));
-        tableNamePanel.add(customComponents.getTableNameComponent().getComponentPanel());
-        final Box tableNameBox = createBox(false);
-        tableNameBox.add(tableNamePanel);
-        optionsBox.add(tableNameBox);
-        // Target folder
-        final JPanel fileChooserPanel = new PreferredHeightPanel(new GridBagLayout());
-        final GridBagConstraints constraints = new GridBagConstraints();
-        resetGBC(constraints);
-        constraints.anchor = GridBagConstraints.WEST;
-        constraints.fill = GridBagConstraints.NONE;
-        constraints.gridwidth = 1;
-        constraints.gridx = 0;
-        constraints.gridy = 0;
-        constraints.weightx = 0;
-        fileChooserPanel.add(new JLabel("Target folder: "), constraints);
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        constraints.gridx = 1;
-        constraints.weightx = 1;
-        fileChooserPanel.add(customComponents.getTargetFolderComponent().getComponentPanel(), constraints);
-        optionsBox.add(fileChooserPanel);
+        final JPanel optionsPanel = createTargetTableFolderPanel(customComponents);
         builder.addTab(Integer.MAX_VALUE, "Options", optionsPanel, true);
         // Advanced
         final JPanel advancedPanel = createPanel();

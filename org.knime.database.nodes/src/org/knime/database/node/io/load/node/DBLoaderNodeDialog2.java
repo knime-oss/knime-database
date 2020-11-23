@@ -55,6 +55,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
@@ -158,6 +159,9 @@ public class DBLoaderNodeDialog2 extends NodeDialogPane {
         throws NotConfigurableException {
         final DBSession session = DBNodeDialogHelper.getDBSession(
             asDBPortObject(specs[DBLoaderNodeModel2.getDBIdx(specs.length)]), true);
+        if (ArrayUtils.contains(specs, null)) {
+            throw new NotConfigurableException("Please connect all input ports");
+        }
         m_inputPortObjectSpecifications = unmodifiableList(asList(specs));
         final DBType dbType = session.getDBType();
         final SettingsModelDBType dbTypeModel = m_dbTypeModel;

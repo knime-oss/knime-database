@@ -55,6 +55,7 @@ import java.util.List;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
+import javax.swing.border.TitledBorder;
 
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
 import org.knime.core.node.ExecutionMonitor;
@@ -99,16 +100,28 @@ public abstract class UnconnectedCsvLoaderNode2
     @Override
     public void buildDialog(final DialogBuilder builder, final List<DialogComponent> dialogComponents,
         final UnconnectedCsvLoaderNodeComponents2 customComponents) {
-        final JPanel optionsPanel = createPanel();
-        final Box optionsBox = createBox(false);
-        optionsPanel.add(optionsBox);
-        optionsBox.add(customComponents.getTableNameComponent().getComponentPanel());
+        final JPanel optionsPanel = createTargetTablePanel(customComponents);
         builder.addTab(Integer.MAX_VALUE, "Options", optionsPanel, true);
         final JPanel advancedPanel = createPanel();
         final Box advancedBox = createBox(false);
         advancedPanel.add(advancedBox);
         advancedBox.add(customComponents.getFileFormatComponent().getComponentPanel());
         builder.addTab(Integer.MAX_VALUE, "Advanced", advancedPanel, true);
+    }
+
+    /**
+     * Creates a {@link JPanel} with the target table component.
+     *
+     * @param customComponents {@link UnconnectedCsvLoaderNodeComponents2} that provide the table component
+     * @return {@link JPanel} with the target table component
+     */
+    protected JPanel createTargetTablePanel(final UnconnectedCsvLoaderNodeComponents2 customComponents) {
+        final JPanel optionsPanel = createPanel();
+        final Box optionsBox = createBox(false);
+        optionsBox.setBorder(new TitledBorder("Target table"));
+        optionsPanel.add(optionsBox);
+        optionsBox.add(customComponents.getTableNameComponent().getComponentPanel());
+        return optionsPanel;
     }
 
     @Override

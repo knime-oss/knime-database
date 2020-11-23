@@ -120,6 +120,7 @@ public final class DBFileLoadUtil {
             try (FSConnection connection = targetFolderModel.getConnection()) {
                 final URIExporter uriExporter = connection.getDefaultURIExporter();
                 final String targetFileString = URIUtil.toUnencodedString(uriExporter.toUri(targetFile));
+                LOGGER.debugWithFormat("Target file: \"%s\"", targetFileString);
                 exec.setProgress("Loading data file into DB table...");
                 exec.checkCanceled();
                 session.getAgent(DBLoader.class).load(exec, new DBLoadTableFromFileParameters<>(mode, targetFileString,
@@ -180,7 +181,6 @@ public final class DBFileLoadUtil {
         try (WritePathAccessor writePathAccessor = targetFolderModel.createWritePathAccessor()) {
             final FSPath targetFile =
                     createTargetFile(targetFolderModel, statusConsumer, writePathAccessor, loader.getFileExtension());
-            LOGGER.debugWithFormat("Target file URI: \"%s\"", targetFile.toUri());
             exec.setProgress("Writing data file...");
             exec.checkCanceled();
             loader.writerAndLoad(parameters, exec, targetFile, mode, session, table);

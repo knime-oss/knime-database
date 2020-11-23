@@ -50,7 +50,6 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableMap;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.knime.base.filehandling.NodeUtils.resetGBC;
 import static org.knime.core.util.FileUtil.createTempFile;
 import static org.knime.database.node.io.load.node.DBLoaderNodeModel2.FILE_SYSTEM_INPUT_LENGTH;
 import static org.knime.database.node.util.DBNodeModelHelper.asDBPortObject;
@@ -81,7 +80,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
@@ -106,7 +104,6 @@ import org.knime.database.node.io.load.impl.fs.DBFileLoadUtil.DBFileLoader;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSession;
-import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.DialogComponentWriterFileChooser;
 
 /**
  * Abstract implementation of the loader node that loads data into a single table through a CSV file and optionally uses
@@ -223,42 +220,16 @@ public abstract class ConnectableCsvLoaderNode2
     @Override
     public void buildDialog(final DialogBuilder builder, final List<DialogComponent> dialogComponents,
         final ConnectableCsvLoaderNodeComponents2 customComponents) {
-        final JPanel optionsPanel = createPanel();
-        final Box optionsBox = createBox(false);
-        optionsPanel.add(optionsBox);
-        // Table name
-        final JPanel tableNamePanel = new PreferredHeightPanel();
-        tableNamePanel.setLayout(new BoxLayout(tableNamePanel, BoxLayout.Y_AXIS));
-        tableNamePanel.add(customComponents.getTableNameComponent().getComponentPanel());
-        final Box tableNameBox = createBox(false);
-        tableNameBox.add(tableNamePanel);
-        optionsBox.add(tableNameBox);
-        // Targer folder
-        final JPanel fileChooserPanel = new PreferredHeightPanel(new GridBagLayout());
-        final GridBagConstraints constraints = new GridBagConstraints();
-        resetGBC(constraints);
-        constraints.anchor = GridBagConstraints.WEST;
-        constraints.fill = GridBagConstraints.NONE;
-        constraints.gridwidth = 1;
-        constraints.gridx = 0;
-        constraints.gridy = 0;
-        constraints.weightx = 0;
-        fileChooserPanel.add(new JLabel("Target folder: "), constraints);
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        constraints.gridx = 1;
-        constraints.weightx = 1;
-        final DialogComponentWriterFileChooser targetFolderComponent = customComponents.getTargetFolderComponent();
-        fileChooserPanel.add(targetFolderComponent.getComponentPanel(), constraints);
-        optionsBox.add(fileChooserPanel);
+        final JPanel optionsPanel = createTargetTableFolderPanel(customComponents);
         // Loader modes
         final JPanel loaderModesPanel = new PreferredHeightPanel(new GridBagLayout());
-        resetGBC(constraints);
+        final GridBagConstraints constraints = new GridBagConstraints();
         constraints.anchor = GridBagConstraints.WEST;
         constraints.fill = GridBagConstraints.HORIZONTAL;
         constraints.weightx = 1;
         final DialogComponentLoaderMode loaderModeComponent = customComponents.getLoaderModeComponent();
         loaderModesPanel.add(loaderModeComponent.getComponentPanel(), constraints);
-        optionsBox.add(loaderModesPanel);
+        optionsPanel.add(loaderModesPanel);
         builder.addTab(Integer.MAX_VALUE, "Options", optionsPanel, true);
         // Advanced
         final JPanel advancedPanel = createPanel();

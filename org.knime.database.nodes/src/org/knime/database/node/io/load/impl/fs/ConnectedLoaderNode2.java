@@ -44,9 +44,17 @@
  */
 package org.knime.database.node.io.load.impl.fs;
 
+import static org.knime.base.filehandling.NodeUtils.resetGBC;
 import static org.knime.database.node.io.load.node.DBLoaderNodeModel2.FILE_SYSTEM_INPUT_LENGTH;
 
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.util.List;
+
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JPanel;
+import javax.swing.border.TitledBorder;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
@@ -54,6 +62,7 @@ import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBType;
+import org.knime.database.node.component.PreferredHeightPanel;
 import org.knime.database.node.io.load.DBLoaderNode2;
 
 /**
@@ -66,6 +75,55 @@ import org.knime.database.node.io.load.DBLoaderNode2;
  * @since 4.3
  */
 public abstract class ConnectedLoaderNode2<D, M> extends DBLoaderNode2<D, M> {
+
+    private static Box createBox(final boolean horizontal) {
+        final Box box;
+        if (horizontal) {
+            box = new Box(BoxLayout.X_AXIS);
+            box.add(Box.createVerticalGlue());
+        } else {
+            box = new Box(BoxLayout.Y_AXIS);
+            box.add(Box.createHorizontalGlue());
+        }
+        return box;
+    }
+
+    private static JPanel createPanel() {
+        final JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        return panel;
+    }
+
+    /**
+     * Creates a {@link JPanel} with the target table and target folder component.
+     *
+     * @param customComponents ConnectedCsvLoaderNodeComponents2 to add
+     * @return the {@link JPanel} with the target table and target folder component
+     */
+    protected static JPanel createTargetTableFolderPanel(final ConnectedCsvLoaderNodeComponents2 customComponents) {
+        final JPanel optionsPanel = createPanel();
+        final Box optionsBox = createBox(false);
+        optionsPanel.add(optionsBox);
+        // Table name
+        final JPanel tableNamePanel = new PreferredHeightPanel();
+        tableNamePanel.setBorder(new TitledBorder("Target table"));
+        tableNamePanel.setLayout(new BoxLayout(tableNamePanel, BoxLayout.Y_AXIS));
+        tableNamePanel.add(customComponents.getTableNameComponent().getComponentPanel());
+        final Box tableNameBox = createBox(false);
+        tableNameBox.add(tableNamePanel);
+        optionsBox.add(tableNameBox);
+        // Target folder
+        final JPanel fileChooserPanel = new PreferredHeightPanel(new GridBagLayout());
+        fileChooserPanel.setBorder(new TitledBorder("Target folder"));
+        final GridBagConstraints constraints = new GridBagConstraints();
+        resetGBC(constraints);
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.gridx = 0;
+        constraints.weightx = 1;
+        fileChooserPanel.add(customComponents.getTargetFolderComponent().getComponentPanel(), constraints);
+        optionsBox.add(fileChooserPanel);
+        return optionsPanel;
+    }
 
     @Override
     public void validateInputPortsForDialog(final PortObjectSpec[] specs,

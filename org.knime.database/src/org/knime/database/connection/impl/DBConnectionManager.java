@@ -198,12 +198,12 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
                     connection.close();
                     LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);
                 } catch (final Throwable throwable) {
-                    LOGGER.error("An error occurred while closing the database connection [" + description + "]: "
+                    LOGGER.warn("An error occurred while closing the database connection [" + description + "]: "
                         + throwable.getMessage(), throwable);
                 }
             });
         } catch (final RejectedExecutionException rejectedException) {
-            LOGGER.errorWithFormat("The parallel execution of the database connection closure has been rejected."
+            LOGGER.warnWithFormat("The parallel execution of the database connection closure has been rejected."
                 + " Attempting on the main thread: %s", description);
             connection.close();
             LOGGER.debugWithFormat("The database connection has been closed successfully: %s", description);

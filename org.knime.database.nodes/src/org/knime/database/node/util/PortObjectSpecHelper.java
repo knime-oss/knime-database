@@ -60,7 +60,7 @@ import org.knime.database.port.DBSessionPortObjectSpec;
  * @author Viktor Buria
  * @since 4.3
  */
-final class PortObjectSpecHelper {
+public final class PortObjectSpecHelper {
 
     /**
      * The default missing db connection message.

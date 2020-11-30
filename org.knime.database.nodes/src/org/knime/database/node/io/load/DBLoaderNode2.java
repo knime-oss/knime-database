@@ -672,4 +672,14 @@ public abstract class DBLoaderNode2<D, M> {
     public static DataTableSpec getDataSpec(final PortObjectSpec[] inSpecs) {
         return (DataTableSpec) inSpecs[DBLoaderNodeModel2.getDataIdx(inSpecs.length)];
     }
+
+    /**
+     * Override this method in order to react on events if the surrounding
+     * dialog is supposed to be closed. The method is called in the Event Dispatch Thread.
+     * @param customComponents the object for storing non-standard node dialog components, created by
+     *            {@link #createCustomDialogComponents(DialogDelegate)}. It may be {@code null}.
+     */
+    public void onCloseInDialog(final D customComponents) {
+        //overwrite if you need to free up resources when the node dialog is closed
+    }
 }

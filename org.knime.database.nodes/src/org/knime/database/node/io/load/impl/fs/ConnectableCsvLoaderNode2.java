@@ -274,6 +274,12 @@ public abstract class ConnectableCsvLoaderNode2
     }
 
     @Override
+    public void onCloseInDialog(final ConnectableCsvLoaderNodeComponents2 customComponents) {
+        super.onCloseInDialog(customComponents);
+        customComponents.getTargetFolderComponent().onClose();
+    }
+
+    @Override
     public List<SettingsModel> createSettingsModels(final ConnectableCsvLoaderNodeSettings2 customSettings) {
         return asList(customSettings.getTargetFolderModel(), customSettings.getTableNameModel(),
             customSettings.getLoaderModeModel(), customSettings.getFileFormatModel());

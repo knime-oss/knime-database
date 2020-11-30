@@ -221,6 +221,18 @@ public class DBLoaderNodeDialog2 extends NodeDialogPane {
         return m_inputPortObjectSpecifications;
     }
 
+    @Override
+    public void onClose() {
+        super.onClose();
+        onCloseInDialog();
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> void onCloseInDialog() {
+        final DBLoaderNode2<T, ?> implementation = (DBLoaderNode2<T, ?>)m_implementation;
+        implementation.onCloseInDialog((T)m_customComponents);
+    }
+
     @SuppressWarnings("unchecked")
     private <T> void callBuildDialog(final DialogBuilder builder) {
         final DBLoaderNode2<T, ?> implementation = (DBLoaderNode2<T, ?>)m_implementation;

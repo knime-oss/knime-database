@@ -634,6 +634,6 @@ public class NodeSettingsMigrationManager {
      * @return a {@link NodeSettingsRO} object.
      */
     public NodeSettingsRO getSourceVariableSettings() {
-        return m_destinationVariableSettings;
+        return m_sourceVariableSettings;
     }
 }

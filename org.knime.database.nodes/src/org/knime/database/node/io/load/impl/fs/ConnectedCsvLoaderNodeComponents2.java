@@ -135,8 +135,8 @@ public class ConnectedCsvLoaderNodeComponents2 extends UnconnectedCsvLoaderNodeC
     private static DialogComponentWriterFileChooser
         createTargetFolderComponent(final SettingsModelWriterFileChooser targetFolderModel,
             final DialogDelegate dialogDelegate) {
-        final FlowVariableModel fvm = dialogDelegate.getDialog()
-                    .createFlowVariableModel(SETTINGS_KEY_TARGET_FOLDER, FSLocationVariableType.INSTANCE);
+        final FlowVariableModel fvm = dialogDelegate.getDialog().createFlowVariableModel(
+            targetFolderModel.getKeysForFSLocation(), FSLocationVariableType.INSTANCE);
         return new DialogComponentWriterFileChooser(targetFolderModel, "targetHistory", fvm, FOLDER);
     }
 

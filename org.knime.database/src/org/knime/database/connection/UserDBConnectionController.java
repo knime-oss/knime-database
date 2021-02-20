@@ -286,6 +286,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     private void addCredentials(final Properties properties) {
+        if (AuthenticationType.NONE == getAuthenticationType()) {
+            return;
+        }
         final String user = getUser();
         if (user != null) {
             properties.setProperty(PROP_KEY_USER, user);

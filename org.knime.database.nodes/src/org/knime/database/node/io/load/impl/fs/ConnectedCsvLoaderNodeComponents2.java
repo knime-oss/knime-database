@@ -46,7 +46,6 @@ package org.knime.database.node.io.load.impl.fs;
 
 import static org.knime.database.node.io.load.impl.fs.ConnectedCsvLoaderNodeSettings2.SETTINGS_KEY_TARGET_FOLDER;
 import static org.knime.database.node.io.load.node.DBLoaderNodeFactory2.FILE_SYSTEM_PORT_ID;
-import static org.knime.filehandling.core.defaultnodesettings.filtermode.SettingsModelFilterMode.FilterMode.FOLDER;
 
 import java.nio.charset.Charset;
 import java.util.EnumSet;
@@ -61,10 +60,12 @@ import org.knime.database.node.io.load.DBLoaderNode2.DialogDelegate;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeComponents2;
 import org.knime.filehandling.core.connections.FSCategory;
 import org.knime.filehandling.core.data.location.variable.FSLocationVariableType;
+import org.knime.filehandling.core.defaultnodesettings.EnumConfig;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.reader.SettingsModelReaderFileChooser;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.DialogComponentWriterFileChooser;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.FileOverwritePolicy;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.SettingsModelWriterFileChooser;
+import org.knime.filehandling.core.defaultnodesettings.filtermode.SettingsModelFilterMode.FilterMode;
 
 /**
  * Node dialog components and corresponding settings for {@link ConnectedCsvLoaderNode2}.
@@ -87,7 +88,7 @@ public class ConnectedCsvLoaderNodeComponents2 extends UnconnectedCsvLoaderNodeC
     public ConnectedCsvLoaderNodeComponents2(final DialogDelegate dialogDelegate) {
         super(dialogDelegate);
         final PortsConfiguration portsConfig =
-                dialogDelegate.getPortsConfiguration().orElseThrow(IllegalStateException::new);
+            dialogDelegate.getPortsConfiguration().orElseThrow(IllegalStateException::new);
         m_targetFolderModel = createTargetFolderModel(portsConfig);
         m_targetFolderComponent = createTargetFolderComponent(m_targetFolderModel, dialogDelegate);
     }
@@ -102,7 +103,7 @@ public class ConnectedCsvLoaderNodeComponents2 extends UnconnectedCsvLoaderNodeC
     public ConnectedCsvLoaderNodeComponents2(final DialogDelegate dialogDelegate, final List<Charset> charsets) {
         super(dialogDelegate, charsets);
         final PortsConfiguration portsConfig =
-                dialogDelegate.getPortsConfiguration().orElseThrow(IllegalStateException::new);
+            dialogDelegate.getPortsConfiguration().orElseThrow(IllegalStateException::new);
         m_targetFolderModel = createTargetFolderModel(portsConfig);
         m_targetFolderComponent = createTargetFolderComponent(m_targetFolderModel, dialogDelegate);
     }
@@ -132,12 +133,11 @@ public class ConnectedCsvLoaderNodeComponents2 extends UnconnectedCsvLoaderNodeC
      * @param dialogDelegate the DialogDelegate
      * @return a {@link DialogComponentRemoteFileChooser} object.
      */
-    private static DialogComponentWriterFileChooser
-        createTargetFolderComponent(final SettingsModelWriterFileChooser targetFolderModel,
-            final DialogDelegate dialogDelegate) {
-        final FlowVariableModel fvm = dialogDelegate.getDialog().createFlowVariableModel(
-            targetFolderModel.getKeysForFSLocation(), FSLocationVariableType.INSTANCE);
-        return new DialogComponentWriterFileChooser(targetFolderModel, "targetHistory", fvm, FOLDER);
+    private static DialogComponentWriterFileChooser createTargetFolderComponent(
+        final SettingsModelWriterFileChooser targetFolderModel, final DialogDelegate dialogDelegate) {
+        final FlowVariableModel fvm = dialogDelegate.getDialog()
+            .createFlowVariableModel(targetFolderModel.getKeysForFSLocation(), FSLocationVariableType.INSTANCE);
+        return new DialogComponentWriterFileChooser(targetFolderModel, "targetHistory", fvm);
     }
 
     /**
@@ -147,7 +147,7 @@ public class ConnectedCsvLoaderNodeComponents2 extends UnconnectedCsvLoaderNodeC
      */
     private static SettingsModelWriterFileChooser createTargetFolderModel(final PortsConfiguration portsConfig) {
         return new SettingsModelWriterFileChooser(SETTINGS_KEY_TARGET_FOLDER, portsConfig, FILE_SYSTEM_PORT_ID,
-            FOLDER, FileOverwritePolicy.IGNORE, EnumSet.of(FileOverwritePolicy.IGNORE),
+            EnumConfig.create(FilterMode.FOLDER), EnumConfig.create(FileOverwritePolicy.IGNORE),
             EnumSet.of(FSCategory.LOCAL));
     }
 

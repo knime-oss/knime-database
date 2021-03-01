@@ -4,7 +4,7 @@ Bundle-Name: Unit-Tests for org.knime.database
 Bundle-SymbolicName: org.knime.database.tests.collector;singleton:=true
 Bundle-Version: 4.4.0.qualifier
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-11
 Require-Bundle: org.knime.core;bundle-version="4.2.0",
  org.knime.database;bundle-version="4.2.0",
  org.knime.database.extensions;bundle-version="4.2.0",
@@ -13,3 +13,4 @@ Require-Bundle: org.knime.core;bundle-version="4.2.0",
 Export-Package: org.knime.database.testing.framework,
  org.knime.database.testing.framework.db,
  org.knime.database.testing.framework.validator
+Automatic-Module-Name: org.knime.database.tests.collector

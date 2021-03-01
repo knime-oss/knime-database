@@ -74,6 +74,7 @@ import javax.swing.ToolTipManager;
 import javax.swing.border.EmptyBorder;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
@@ -612,13 +613,12 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
     }
 
-    @SuppressWarnings("unchecked")
     private DefaultMutableTreeNode searchSelectedNode() {
         DefaultMutableTreeNode selectedNode = null;
 
-        final Enumeration<DefaultMutableTreeNode> e = m_root.depthFirstEnumeration();
+        final Enumeration<TreeNode> e = m_root.depthFirstEnumeration();
         while (e.hasMoreElements() && selectedNode == null) {
-            final DefaultMutableTreeNode node = e.nextElement();
+            final DefaultMutableTreeNode node = (DefaultMutableTreeNode)e.nextElement();
             if (node.getUserObject() instanceof DBObject) {
                 if (m_selectedElementFilter.filter((DBObject)node.getUserObject())) {
                     selectedNode = node;

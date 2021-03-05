@@ -45,11 +45,13 @@
 
 package org.knime.database.extension.h2;
 
+import java.io.InputStream;
 import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.def.BooleanCell;
@@ -79,13 +81,14 @@ public final class H2TypeMappingService extends AbstractDBDataTypeMappingService
         super(DBSource.class, DBDestination.class);
 
         // Default consumption paths
-        final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>(getDefaultConsumptionMap());
-        defaultConsumptionMap.put(BooleanCell.TYPE, JDBCType.BOOLEAN);
-        defaultConsumptionMap.put(BinaryObjectDataCell.TYPE, JDBCType.BINARY);
-        setDefaultConsumptionPathsFrom(defaultConsumptionMap);
+        final Map<DataType, Triple<DataType, Class<?>, SQLType>> defaultConsumptionMap =
+                new LinkedHashMap<>(getDefaultConsumptionTriples());
+        addTriple(defaultConsumptionMap, BooleanCell.TYPE, Boolean.class, JDBCType.BOOLEAN);
+        addTriple(defaultConsumptionMap, BinaryObjectDataCell.TYPE, InputStream.class, JDBCType.BINARY);
+        setDefaultConsumptionTriples(defaultConsumptionMap);
 
         // Default production paths
-        setDefaultProductionPathsFrom(getDefaultProductionMap());
+        setDefaultProductionTriples(getDefaultProductionTriples());
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.TIMESTAMP_WITH_TIMEZONE, "timestamp with time zone");

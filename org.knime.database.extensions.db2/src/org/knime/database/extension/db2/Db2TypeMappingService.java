@@ -50,6 +50,7 @@ import java.sql.SQLType;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.BooleanCell;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
@@ -78,15 +79,16 @@ public final class Db2TypeMappingService extends AbstractDBDataTypeMappingServic
         super(Db2Source.class, DBDestination.class);
 
         // Default consumption paths
-        final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>(getDefaultConsumptionMap());
-        defaultConsumptionMap.put(BooleanCell.TYPE, JDBCType.SMALLINT);
-        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);
-        setDefaultConsumptionPathsFrom(defaultConsumptionMap);
+        final Map<DataType, Triple<DataType, Class<?>, SQLType>> defaultConsumptionMap =
+                new LinkedHashMap<>(getDefaultConsumptionTriples());
+        addTriple(defaultConsumptionMap, BooleanCell.TYPE, Integer.class, JDBCType.SMALLINT);
+        addTriple(defaultConsumptionMap, ZonedDateTimeCellFactory.TYPE, String.class, JDBCType.VARCHAR);
+        setDefaultConsumptionTriples(defaultConsumptionMap);
 
         // Default production paths
-        final Map<SQLType, DataType> defaultProductionMap = getDefaultProductionMap();
-        defaultProductionMap.put(JDBCType.SMALLINT, BooleanCell.TYPE);
-        setDefaultProductionPathsFrom(defaultProductionMap);
+        final Map<SQLType, Triple<SQLType, Class<?>, DataType>> defaultProductionMap = getDefaultProductionTriples();
+        addTriple(defaultProductionMap, JDBCType.SMALLINT, Boolean.class, BooleanCell.TYPE);
+        setDefaultProductionTriples(defaultProductionMap);
     }
 
 }

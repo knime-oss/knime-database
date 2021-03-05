@@ -304,15 +304,36 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
      * @param knimeType the KNIME data type the found path is to consume.
      * @param externalType the external type the found is to write.
      * @return the found consumption path or {@linkplain Optional#empty() empty}.
+     * @deprecated use {@link #findPath(ConsumerRegistry, DataType, Class, Object)} instead to have full control of the
+     * consumption path
      */
+    @Deprecated
     protected Optional<ConsumptionPath> findPath(final ConsumerRegistry<X, ?> consumerRegistry,
         final DataType knimeType, final X externalType) {
+        return findPath(consumerRegistry, knimeType, null, externalType);
+    }
+
+    /**
+     * Finds a consumption path in a registry from a KNIME type to an external type.
+     *
+     * @param consumerRegistry the registry to find the consumption path in.
+     * @param knimeType the KNIME data type the found path is to consume.
+     * @param intermediateType the optional intermediate type of the path which can be <code>null</code> in which case
+     * the first matching path for the external and KNIME type is used
+     * @param externalType the external type the found is to write.
+     * @return the found consumption path or {@linkplain Optional#empty() empty}.
+     * @since 4.4
+     */
+    protected Optional<ConsumptionPath> findPath(final ConsumerRegistry<X, ?> consumerRegistry,
+        final DataType knimeType, final Class<?> intermediateType, final X externalType) {
         final Collection<ConsumptionPath> consumptionPaths = consumerRegistry.getAvailableConsumptionPaths(knimeType);
         if (consumptionPaths.isEmpty()) {
             return Optional.empty();
         }
         for (final ConsumptionPath consumptionPath : consumptionPaths) {
-            if (consumptionPath.m_consumerFactory.getDestinationType().equals(externalType)) {
+            if (consumptionPath.m_consumerFactory.getDestinationType().equals(externalType)
+                    && (intermediateType == null
+                    || consumptionPath.m_consumerFactory.getSourceType().equals(intermediateType))) {
                 return Optional.of(consumptionPath);
             }
         }
@@ -326,15 +347,38 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
      * @param externalType the external type the found is to read.
      * @param knimeType the KNIME data type the found path is to produce.
      * @return the found production path or {@linkplain Optional#empty() empty}.
+     * @deprecated use {@link #findPath(ProducerRegistry, Object, Class, DataType)} instead to have control of the full
+     * production path
      */
+    @Deprecated
     protected Optional<ProductionPath> findPath(final ProducerRegistry<X, ?> producerRegistry, final X externalType,
         final DataType knimeType) {
-        final Collection<ProductionPath> productionPaths = producerRegistry.getAvailableProductionPaths(externalType);
+        return findPath(producerRegistry, externalType, null, knimeType);
+    }
+
+    /**
+     * Tries to find a production path for the KNIME type and the external type and adds the path to the given map.
+     *
+     * @param producerRegistry the producerRegistry
+     * @param externalType the external type of the path
+     * @param intermediateType the optional intermediate type of the path which can be <code>null</code> in which case
+     * the first matching path for the external and KNIME type is used
+     * @param knimeType the KNIME type of the path
+     * @return optional {@link ProductionPath} from the external type via the optional intermediate type to the
+     * KNIME type
+     * @since 4.4
+     */
+    protected Optional<ProductionPath> findPath(final ProducerRegistry<X, ?> producerRegistry,
+        final X externalType, final Class<?> intermediateType, final DataType knimeType) {
+        final Collection<ProductionPath> productionPaths =
+                producerRegistry.getAvailableProductionPaths(externalType);
         if (productionPaths.isEmpty()) {
             return Optional.empty();
         }
         for (final ProductionPath productionPath : productionPaths) {
-            if (productionPath.m_converterFactory.getDestinationType().equals(knimeType)) {
+            if (productionPath.m_converterFactory.getDestinationType().equals(knimeType)
+                    && (intermediateType == null
+                    || productionPath.m_converterFactory.getSourceType().equals(intermediateType))) {
                 return Optional.of(productionPath);
             }
         }
@@ -348,11 +392,31 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
      * @param defaultConsumptionPaths the map to add the path to
      * @param knimeType the KNIME type to search for
      * @param externalType the external type to search for
+     * @deprecated use {@link #addConsumptionPath(ConsumerRegistry, Map, DataType, Class, Object)} instead to have full
+     * control of the consumption path
      */
+    @Deprecated
     protected void addConsumptionPath(final ConsumerRegistry<X, D> consumerRegistry,
         final Map<Pair<DataType, X>, ConsumptionPath> defaultConsumptionPaths, final DataType knimeType,
         final X externalType) {
-        final Optional<ConsumptionPath> path = findPath(consumerRegistry, knimeType, externalType);
+        addConsumptionPath(consumerRegistry, defaultConsumptionPaths, knimeType, null, externalType);
+    }
+
+    /**
+     * Tries to find a consumption path for the KNIME type and the external type and adds the path to the given map.
+     *
+     * @param consumerRegistry the consumerRegistry
+     * @param defaultConsumptionPaths the map to add the path to
+     * @param knimeType the KNIME type to search for
+     * @param intermediateType the optional intermediate type of the path which can be <code>null</code> in which case
+     * the first matching path for the KNIME and external type is used
+     * @param externalType the external type to search for
+     * @since 4.4
+     */
+    protected void addConsumptionPath(final ConsumerRegistry<X, D> consumerRegistry,
+        final Map<Pair<DataType, X>, ConsumptionPath> defaultConsumptionPaths, final DataType knimeType,
+        final Class<?> intermediateType,  final X externalType) {
+        final Optional<ConsumptionPath> path = findPath(consumerRegistry, knimeType, intermediateType, externalType);
         if (path.isPresent()) {
             defaultConsumptionPaths.put(new Pair<>(knimeType, externalType), path.get());
         } else {
@@ -367,16 +431,36 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
      * @param defaultProductionPaths the map to add the path to
      * @param knimeType the KNIME type to search for
      * @param externalType the external type to search for
+     * @deprecated use {@link #addProductionPath(ProducerRegistry, Map, Object, Class, DataType)} instead to have full
+     * control of the production path
      */
+    @Deprecated
     protected void addProductionPath(final ProducerRegistry<X, S> producerRegistry,
         final Map<Pair<X, DataType>, ProductionPath> defaultProductionPaths, final X externalType,
         final DataType knimeType) {
-        final Optional<ProductionPath> path = findPath(producerRegistry, externalType, knimeType);
+        addProductionPath(producerRegistry, defaultProductionPaths, externalType, null, knimeType);
+    }
+
+    /**
+     * Tries to find a production path for the KNIME type and the external type and adds the path to the given map.
+     *
+     * @param producerRegistry the producerRegistry
+     * @param defaultProductionPaths the map to add the path to
+     * @param externalType the external type of the path
+     * @param intermediateType the optional intermediate type of the path which can be <code>null</code> in which case
+     * the first matching path for the external and KNIME type is used
+     * @param knimeType the KNIME type of the path
+     * @since 4.4
+     */
+    protected void addProductionPath(final ProducerRegistry<X, S> producerRegistry,
+        final Map<Pair<X, DataType>, ProductionPath> defaultProductionPaths,
+        final X externalType, final Class<?> intermediateType, final DataType knimeType) {
+        final Optional<ProductionPath> path = findPath(producerRegistry, externalType, intermediateType, knimeType);
         if (path.isPresent()) {
             defaultProductionPaths.put(new Pair<>(externalType, knimeType), path.get());
         } else {
             LOGGER.error("Default production path is not available: " + externalType + " -> " + knimeType);
         }
     }
-
+    
 }

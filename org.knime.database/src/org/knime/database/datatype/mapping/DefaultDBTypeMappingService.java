@@ -67,10 +67,10 @@ public final class DefaultDBTypeMappingService extends AbstractDBDataTypeMapping
         super(DBSource.class, DBDestination.class);
 
         // Default consumption paths
-        setDefaultConsumptionPathsFrom(getDefaultConsumptionMap());
+        setDefaultConsumptionTriples(getDefaultConsumptionTriples());
 
         // Default production paths
-        setDefaultProductionPathsFrom(getDefaultProductionMap());
+        setDefaultProductionTriples(getDefaultProductionTriples());
     }
 
 }

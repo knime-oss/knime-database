@@ -45,10 +45,13 @@
 
 package org.knime.database.extension.mssql;
 
+import java.io.InputStream;
 import java.sql.JDBCType;
 import java.sql.SQLType;
+import java.time.ZonedDateTime;
 import java.util.Map;
 
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory;
@@ -77,13 +80,14 @@ public final class MSSQLServerTypeMappingService
         super(MSSQLServerSource.class, MSSQLServerDestination.class);
 
         // Default consumption paths
-        final Map<DataType, SQLType> defaultConsumptionMap = getDefaultConsumptionMap();
-        defaultConsumptionMap.put(BinaryObjectDataCell.TYPE, JDBCType.LONGVARBINARY);
-        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.TIMESTAMP_WITH_TIMEZONE);
-        setDefaultConsumptionPathsFrom(defaultConsumptionMap);
+        final Map<DataType, Triple<DataType, Class<?>, SQLType>> defaultConsumptionMap = getDefaultConsumptionTriples();
+        addTriple(defaultConsumptionMap, BinaryObjectDataCell.TYPE, InputStream.class, JDBCType.LONGVARBINARY);
+        addTriple(defaultConsumptionMap, ZonedDateTimeCellFactory.TYPE, ZonedDateTime.class,
+            JDBCType.TIMESTAMP_WITH_TIMEZONE);
+        setDefaultConsumptionTriples(defaultConsumptionMap);
 
         // Default production paths
-        setDefaultProductionPathsFrom(getDefaultProductionMap());
+        setDefaultProductionTriples(getDefaultProductionTriples());
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.DOUBLE, "double precision");

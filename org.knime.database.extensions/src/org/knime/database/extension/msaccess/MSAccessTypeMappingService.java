@@ -45,11 +45,15 @@
 
 package org.knime.database.extension.msaccess;
 
+import java.io.InputStream;
 import java.sql.JDBCType;
 import java.sql.SQLType;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.def.BooleanCell;
@@ -81,16 +85,17 @@ public final class MSAccessTypeMappingService
         super(MSAccessSource.class, MSAccessDestination.class);
 
         // Default consumption paths
-        final Map<DataType, SQLType> defaultConsumptionMap = new LinkedHashMap<>(getDefaultConsumptionMap());
-        defaultConsumptionMap.put(BooleanCell.TYPE, JDBCType.BOOLEAN);
-        defaultConsumptionMap.put(BinaryObjectDataCell.TYPE, JDBCType.BINARY);
-        defaultConsumptionMap.put(LocalDateCellFactory.TYPE, JDBCType.TIMESTAMP);
-        defaultConsumptionMap.put(LocalTimeCellFactory.TYPE, JDBCType.TIMESTAMP);
-        defaultConsumptionMap.put(ZonedDateTimeCellFactory.TYPE, JDBCType.VARCHAR);
-        setDefaultConsumptionPathsFrom(defaultConsumptionMap);
+        final Map<DataType, Triple<DataType, Class<?>, SQLType>> defaultConsumptionMap =
+                new LinkedHashMap<>(getDefaultConsumptionTriples());
+        addTriple(defaultConsumptionMap, BooleanCell.TYPE, Boolean.class, JDBCType.BOOLEAN);
+        addTriple(defaultConsumptionMap, BinaryObjectDataCell.TYPE, InputStream.class, JDBCType.BINARY);
+        addTriple(defaultConsumptionMap, LocalDateCellFactory.TYPE, LocalDate.class, JDBCType.TIMESTAMP);
+        addTriple(defaultConsumptionMap, LocalTimeCellFactory.TYPE, LocalTime.class, JDBCType.TIMESTAMP);
+        addTriple(defaultConsumptionMap, ZonedDateTimeCellFactory.TYPE, String.class, JDBCType.VARCHAR);
+        setDefaultConsumptionTriples(defaultConsumptionMap);
 
         // Default production paths
-        setDefaultProductionPathsFrom(getDefaultProductionMap());
+        setDefaultProductionTriples(getDefaultProductionTriples());
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.INTEGER, "long");

@@ -118,7 +118,7 @@ public final class DBFileLoadUtil {
                 LOGGER.debug("The content has been copied to the target file.");
             }
             try (FSConnection connection = targetFolderModel.getConnection()) {
-                final URIExporter uriExporter = connection.getDefaultURIExporter();
+                final URIExporter uriExporter = connection.getDefaultURIExporterFactory().getExporter();
                 final String targetFileString = URIUtil.toUnencodedString(uriExporter.toUri(targetFile));
                 LOGGER.debugWithFormat("Target file: \"%s\"", targetFileString);
                 exec.setProgress("Loading data file into DB table...");

@@ -72,4 +72,17 @@ public class DefaultDBView extends DefaultDBColumnContainer implements DBView {
         super(viewName, schemaName);
     }
 
+
+    /**
+     * Constructor for class DefaultDBTable.
+     *
+     * @param viewName name of the view
+     * @param schemaName name of the schema the view belongs to
+     * @param catalogName a database catalog name
+     * @since 4.4
+     */
+    public DefaultDBView(final String viewName, final String schemaName, final String catalogName) {
+        super(viewName, schemaName, catalogName);
+    }
+
 }

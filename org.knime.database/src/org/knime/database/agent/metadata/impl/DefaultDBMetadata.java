@@ -47,11 +47,14 @@ package org.knime.database.agent.metadata.impl;
 
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.Collection;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 
@@ -66,7 +69,7 @@ public class DefaultDBMetadata implements DBMetadata {
 
     private final ExecutionMonitor m_executionMonitor;
 
-    private final Iterable<DBSchema> m_schemas;
+    private final Collection<DBCatalog> m_catalogues;
 
     private final String m_databaseName;
 
@@ -87,7 +90,7 @@ public class DefaultDBMetadata implements DBMetadata {
 
         m_databaseName = m_metadataReader.getDatabaseName(executionMonitor);
 
-        m_schemas = fetchSchemas();
+        m_catalogues = fetchCatalogues();
     }
 
     @Override
@@ -96,29 +99,46 @@ public class DefaultDBMetadata implements DBMetadata {
     }
 
     /**
-     * Get the schemas data with table and views includes.
+     * Get the catalogues and schema data with table and views includes.
      *
-     * @return list of {@link DBSchema}
+     * @return list of {@link DBCatalog}
      * @throws SQLException if a database throw an exception
      * @throws CanceledExecutionException if the user has canceled the operation
      */
-    private List<DBSchema> fetchSchemas() throws SQLException, CanceledExecutionException {
+    private List<DBCatalog> fetchCatalogues() throws SQLException, CanceledExecutionException {
         try {
-            return m_metadataReader.getDBSchemas(m_executionMonitor);
+            return m_metadataReader.getDBCatalogs(m_executionMonitor);
         } catch (SQLException ex) {
-            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage());
+            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage(), ex);
         }
     }
 
     @Override
     public String getDatabaseName() {
         return m_databaseName;
-
     }
 
     @Override
+    public boolean supportsCatalogs() {
+        return m_metadataReader.supportsCatalogs();
+    }
+
+    @Override
+    public Iterable<DBCatalog> getCatalogues() {
+        return m_catalogues;
+    }
+
+    @Deprecated
+    @Override
     public Iterable<DBSchema> getSchemas() {
-        return m_schemas;
+        final Collection<DBSchema> schemaCollection = new LinkedList<>();
+        for (DBCatalog dbCatalog : m_catalogues) {
+            final Iterable<DBSchema> dbSchema = dbCatalog.getSchemas();
+            for (DBSchema s : dbSchema) {
+                schemaCollection.add(s);
+            }
+        }
+        return schemaCollection;
     }
 
     /**

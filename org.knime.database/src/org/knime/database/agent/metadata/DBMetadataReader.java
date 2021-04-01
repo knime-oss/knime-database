@@ -50,6 +50,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,9 +60,11 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
+import org.knime.database.model.impl.DefaultDBCatalog;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -116,14 +119,46 @@ public interface DBMetadataReader {
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
-     * Gets a list of schema from the underlying database.
+     * Gets a list of schema from the underlying database. Should only be used if {@link #supportsCatalogs()}
+     * returns <code>false</code>.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
      * @return a list of schema from the underlying database
      * @throws CanceledExecutionException on client cancellation
      * @throws SQLException on database error
+     * @see #getDBCatalogs(ExecutionMonitor)
+     * @see #supportsCatalogs()
      */
     List<DBSchema> getDBSchemas(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
+
+    /**
+     * @return <code>true</code> if the database supports multiple database catalogues otherwise <code>false</code>
+     * @since 4.4
+     * @see #getDBCatalogs(ExecutionMonitor)
+     * @see #getDBSchemas(ExecutionMonitor)
+     */
+    default boolean supportsCatalogs() {
+        return false;
+    }
+
+    /**
+     * Gets a list of catalogues from the underlying database. Should only be used if {@link #supportsCatalogs()}
+     * returns <code>true</code>.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param catalog the name of the catalog to get all schemas for
+     * @return a list of schema from the underlying database
+     * @throws CanceledExecutionException on client cancellation
+     * @throws SQLException on database error
+     * @see #getDBSchemas(ExecutionMonitor)
+     * @see #supportsCatalogs()
+     * @since 4.4
+     */
+    default List<DBCatalog> getDBCatalogs(final ExecutionMonitor exec)
+            throws CanceledExecutionException, SQLException {
+        final List<DBSchema> dbSchemas = getDBSchemas(exec);
+        return Collections.singletonList(new DefaultDBCatalog(dbSchemas));
+    }
 
     /**
      * Gets the specification of a database table.

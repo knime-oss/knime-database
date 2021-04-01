@@ -53,9 +53,9 @@ package org.knime.database.model;
 public interface DBSchemaObject extends DBObject {
 
     /**
-     * Get the name of the schema.
+     * Get the name of the schema. Could be <code>null</code>.
      *
-     * @return the schema name
+     * @return the schema name or <code>null</code>
      */
     String getSchemaName();
 

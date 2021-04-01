@@ -46,6 +46,9 @@
 package org.knime.database.model;
 
 import java.sql.Timestamp;
+import java.util.Collections;
+
+import org.knime.database.model.impl.DefaultDBCatalog;
 
 /**
  * Interface to provide database metadata information.
@@ -62,9 +65,31 @@ public interface DBMetadata {
     String getDatabaseName();
 
     /**
-     * Get the schemas.
+     * @return <code>true</code> if the database supports multiple database catalogues otherwise <code>false</code>
+     * @since 4.4
+     */
+    default boolean supportsCatalogs() {
+        return false;
+    }
+
+    /**
+     * Get the catalogues. Should only be used if {@link #supportsCatalogs()} returns <code>false</code>.
+     *
+     * @return an Iterable of DBCatalog
+     * @see #getSchemas()
+     * @see #supportsCatalogs()
+     * @since 4.4
+     */
+    default Iterable<DBCatalog> getCatalogues() {
+        return Collections.singletonList(new DefaultDBCatalog(getSchemas()));
+    }
+
+    /**
+     * Get the schemas. Should only be used if {@link #supportsCatalogs()} returns <code>false</code>.
      *
      * @return an Iterable of DBSchema
+     * @see #getCatalogues()
+     * @see #supportsCatalogs()
      */
     Iterable<DBSchema> getSchemas();
 

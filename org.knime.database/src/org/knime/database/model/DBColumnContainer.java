@@ -60,7 +60,16 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Andisa Dewi, KNIME.com, Berlin, Germany
  */
-public interface DBColumnContainer extends DBSchemaObject {
+public interface DBColumnContainer extends DBCatalogObject {
+
+
+    /**
+     * @since 4.4
+     */
+    @Override
+    default String getCatalogName() {
+        return null;
+    }
 
     /**
      * Get the columns that have already fetched before, or {@code null}.

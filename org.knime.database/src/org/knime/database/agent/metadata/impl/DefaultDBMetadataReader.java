@@ -96,9 +96,15 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBMetadataReader.class);
 
-    private static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
+    static final String TABLE_CAT = "TABLE_CAT";
 
-    private static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
+    static final String TABLE_SCHEM = "TABLE_SCHEM";
+
+    static final String TABLE_NAME_COLUMN = "TABLE_NAME";
+
+    static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
+
+    static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
 
     private DBMetadata m_metadata;
 
@@ -141,7 +147,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             final List<DBSchema> schemas = new ArrayList<>();
             try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
                 while (rsSchemas.next()) {
-                    final String schema = rsSchemas.getString("TABLE_SCHEM");
+                    final String schema = rsSchemas.getString(TABLE_SCHEM);
                     final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, null, schema);
                     schemas.add(new DefaultDBSchema(schema, columnContainers));
                 }
@@ -149,7 +155,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             if (schemas.isEmpty()) {
                 try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                     while (rsCatalogs.next()) {
-                        final String catalog = rsCatalogs.getString("TABLE_CAT");
+                        final String catalog = rsCatalogs.getString(TABLE_CAT);
                         final List<DBColumnContainer> columnContainers =
                             getTablesAndViews(exec, connection, catalog, null);
                         schemas.add(new DefaultDBSchema(catalog, columnContainers));
@@ -310,11 +316,13 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         final List<DBColumnContainer> columnContainers = new ArrayList<>();
         final DatabaseMetaData dbMetaData = connection.getMetaData();
         final String schemaName = schema != null ? schema : catalog;
+        //use the catalog name only if the schema name is also available if not the catalog is used as schema e.g. MySQL
+        final String catalogName = catalog != null && schema != null ? catalog : null;
         try (ResultSet rsTables = dbMetaData.getTables(catalog, schema, "%", DATABASE_TABLE_TYPE)) {
             while (rsTables.next()) {
                 exec.checkCanceled();
-                final String tableName = rsTables.getString("TABLE_NAME");
-                final DefaultDBTable table = new DefaultDBTable(tableName, schemaName);
+                final String tableName = rsTables.getString(TABLE_NAME_COLUMN);
+                final DefaultDBTable table = new DefaultDBTable(tableName, schemaName, catalogName);
                 table.setMetadataReader(this);
                 columnContainers.add(table);
             }
@@ -323,8 +331,8 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         try (ResultSet rsViews = dbMetaData.getTables(catalog, schema, "%", DATABASE_VIEW_TYPE)) {
             while (rsViews.next()) {
                 exec.checkCanceled();
-                final String viewName = rsViews.getString("TABLE_NAME");
-                final DefaultDBView view = new DefaultDBView(viewName, schemaName);
+                final String viewName = rsViews.getString(TABLE_NAME_COLUMN);
+                final DefaultDBView view = new DefaultDBView(viewName, schemaName, catalogName);
                 view.setMetadataReader(this);
                 columnContainers.add(view);
             }

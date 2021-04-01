@@ -77,6 +77,8 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     private final String m_schemaName;
 
+    private String m_catalogName;
+
     /**
      * Constructs a {@link DefaultDBColumnContainer} object.
      *
@@ -93,8 +95,21 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      * @param schemaName a database schema name
      */
     public DefaultDBColumnContainer(final String tableName, final String schemaName) {
+        this(tableName, schemaName, null);
+    }
+
+    /**
+     * Constructs a {@link DefaultDBColumnContainer} object with database schema.
+     *
+     * @param tableName a name of database table
+     * @param schemaName a database schema name
+     * @param catalogName a database catalog name
+     * @since 4.4
+     */
+    public DefaultDBColumnContainer(final String tableName, final String schemaName, final String catalogName) {
         m_tableName = tableName;
         m_schemaName = schemaName;
+        m_catalogName = catalogName;
     }
 
     /**
@@ -112,6 +127,14 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     @Override
     public String getSchemaName() {
         return m_schemaName;
+    }
+
+    /**
+     * @since 4.4
+     */
+    @Override
+    public String getCatalogName() {
+        return m_catalogName;
     }
 
     @Override

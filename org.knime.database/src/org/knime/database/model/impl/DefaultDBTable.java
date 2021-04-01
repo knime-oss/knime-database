@@ -72,4 +72,15 @@ public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable 
         super(tableName, schemaName);
     }
 
+    /**
+     * Constructor for class DefaultDBTable.
+     *
+     * @param tableName name of the table
+     * @param schemaName name of the schema the table belongs to
+     * @param catalogName a database catalog name
+     * @since 4.4
+     */
+    public DefaultDBTable(final String tableName, final String schemaName, final String catalogName) {
+        super(tableName, schemaName, catalogName);
+    }
 }

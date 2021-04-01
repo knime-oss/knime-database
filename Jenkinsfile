@@ -159,7 +159,7 @@ def inMemoryDbTest(){
 }
 
 def dbTest(Map args = [:]) {
-  node("maven") {
+  node("maven && java8") {
     def sidecars = dockerTools.createSideCarFactory()
     
     try {

@@ -61,6 +61,7 @@ import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
 import org.knime.database.model.DBCatalog;
+import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
@@ -103,6 +104,27 @@ public interface DBMetadataReader {
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
 
     /**
+     * Generates a {@link DBDataObject} based on a {@link DBColumnContainer}.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress
+     * @param container the {@link DBColumnContainer} to get the specification for
+     * @param externalToKnime the configuration that contains the data type mapping rules
+     * @return the {@link DBDataObject} for the given {@link SQLQuery}
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
+     * @throws SQLException on database metadata analysis failure
+     * @since 4.4
+     */
+    default DBDataObject getDBDataObject(final ExecutionMonitor exec, final DBColumnContainer container,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
+        if (supportsCatalogs()) {
+            throw new IllegalStateException("Method needs to be overwritten if catalogs are supported");
+        }
+        return getDBDataObject(exec, container, externalToKnime);
+    }
+
+    /**
      * Generates a {@link DBDataObject} based on a schema and table name.
      *
      * @param exec {@link ExecutionMonitor} to provide progress
@@ -113,7 +135,9 @@ public interface DBMetadataReader {
      * @throws CanceledExecutionException if the user has canceled the operation
      * @throws InvalidSettingsException if there is no data type mapping for any of the result columns
      * @throws SQLException on database metadata analysis failure
+     * @see #getDBDataObject(ExecutionMonitor, DBColumnContainer, DataTypeMappingConfiguration)
      */
+    @Deprecated
     DBDataObject getDBDataObject(ExecutionMonitor exec, String schema, String table,
         DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException;
@@ -196,7 +220,9 @@ public interface DBMetadataReader {
      * @throws CanceledExecutionException if the execution of the operation has been canceled.
      * @throws SQLException if a database error occurs.
      * @see #FALLBACK_SQL_TYPE
+     * @deprecated use {@link #getDBTableSpec(ExecutionMonitor, DBTable)} instead
      */
+    @Deprecated
     DBTableSpec getDBTableSpec(ExecutionMonitor exec, String schema, String table)
         throws CanceledExecutionException, SQLException;
 

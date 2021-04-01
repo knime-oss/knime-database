@@ -60,6 +60,7 @@ import javax.swing.JSplitPane;
 import javax.swing.border.EmptyBorder;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.base.util.flowvariable.FlowVariableProvider;
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
@@ -69,7 +70,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
-import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -120,9 +120,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
         getPanel().setPreferredSize(new Dimension(600, 370));
 
-        final Pair<FlowVariableModel, FlowVariableModel> fvms = m_model.registerFlowVariableModels((keys, type) -> {
-            return createFlowVariableModel(keys, type);
-        });
+        final Triple<FlowVariableModel, FlowVariableModel, FlowVariableModel> fvms =
+                m_model.registerVariableModels(this::createFlowVariableModel);
 
         m_tableSelectorPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
             "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter(), fvms);
@@ -137,8 +136,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
         m_sqlEditor = new SQLTextEditor((editedQuery, session) -> {
             return DBTableSelectNodeModel.createSelectFromTableStatement(m_customQueryEnabled.isSelected(),
-                m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable(), editedQuery, session,
-                DBTableSelectNodeDialog.this);
+                m_tableSelectorPanel.toDBColumnContainer(), editedQuery, session, DBTableSelectNodeDialog.this);
         });
         m_customQueryEnabled.addChangeListener(ev -> {
             if (m_customQueryEnabled.isSelected()) {
@@ -216,7 +214,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_model.setValues(m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable());
+        m_model.setValues(m_tableSelectorPanel.getCatalog(), m_tableSelectorPanel.getSchema(),
+            m_tableSelectorPanel.getTable());
         m_model.saveSettingsTo(settings);
 
         m_externalToKnimeComponent.saveSettingsTo(settings);
@@ -238,7 +237,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
         try {
             m_model.loadSettingsFrom(settings);
-            m_tableSelectorPanel.setSchemaAndTable(m_model.getSchema(), m_model.getTable());
+            m_tableSelectorPanel.setValues(m_model.getCatalog(), m_model.getSchema(), m_model.getTable());
             m_tableSelectorPanel.updateUI();
 
             if (sessionSpec != null && session != null) {

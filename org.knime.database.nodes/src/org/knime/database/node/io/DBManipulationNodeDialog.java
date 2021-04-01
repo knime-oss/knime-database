@@ -74,6 +74,7 @@ import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
+import org.knime.database.node.component.dbrowser.VariableModelCreator;
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -124,9 +125,7 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
 
         m_tableSelector = new DBTableSelectorDialogComponent(m_config.getTableSelector(), 1, false,
             "Table to " + typeName.toLowerCase(), "Select a table", "Database Metadata Browser", // Forced line break.
-            (keys, type) -> {
-                return createFlowVariableModel(keys, type);
-            });
+            (VariableModelCreator<String>)(keys, type) -> createFlowVariableModel(keys, type));
         m_batchSize = new DialogComponentNumber(m_config.getBatchSize(), "Batch Size:", 1);
         m_failOnError = new DialogComponentBoolean(m_config.getFailOnError(), "Fail on error");
         m_showStatuses = new DialogComponentBoolean(m_config.getShowStatus(),

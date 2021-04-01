@@ -134,8 +134,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
             }
         }
 
-        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, table.getSchemaName(), table.getName(),
-            externalToKnime);
+        return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, table, externalToKnime);
     }
 
     @Override

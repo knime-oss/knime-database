@@ -80,6 +80,7 @@ import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBColumn;
+import org.knime.database.model.impl.DefaultDBColumnContainer;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.model.impl.DefaultDBView;
@@ -171,7 +172,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         exec.checkCanceled();
-        final DBSession session = m_sessionReference.get();
+        final DBSession session = getSession();
         final SQLQuery forMetadataOnly = session.getDialect().dataManipulation().forMetadataOnly(query);
         exec.checkCanceled();
         try (Connection connection = session.getConnectionProvider().getConnection(exec);
@@ -184,20 +185,50 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         }
     }
 
+    /**
+     * @return the {@link DBSession}
+     * @since 4.4
+     */
+    protected DBSession getSession() {
+        return m_sessionReference.get();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final DBColumnContainer container,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
+        final SQLQuery query =
+                getSession().getDialect().dataManipulation().createSelectStatement(container);
+            return getDBDataObject(exec, query, externalToKnime);
+    }
+
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schema, final String table,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final SQLQuery query =
-            m_sessionReference.get().getDialect().dataManipulation().createSelectStatement(schema, table);
+        final SQLQuery query = getSession().getDialect().dataManipulation().createSelectStatement(
+            new DefaultDBColumnContainer(table, schema));
         return getDBDataObject(exec, query, externalToKnime);
     }
 
     @Override
     public DBTableSpec getDBTableSpec(final ExecutionMonitor exec, final DBTable table)
         throws CanceledExecutionException, SQLException {
-        return getDBTableSpec(requireNonNull(exec, "exec"), requireNonNull(table, "table").getSchemaName(),
-            table.getName());
+        requireNonNull(exec, "exec");
+        final DBSession session = getSession();
+        final DBSQLDialect dialect = session.getDialect();
+        final DBSQLDialect.DataManipulationLanguage dml = dialect.dataManipulation();
+        exec.checkCanceled();
+        try (Connection connection = session.getConnectionProvider().getConnection(exec);
+            Statement statement = connection.createStatement();
+            ResultSet resultSet =
+                    statement.executeQuery(dml.forMetadataOnly(dml.createSelectStatement(table)).getQuery())) {
+            exec.checkCanceled();
+            return getDBTableSpec(exec, resultSet.getMetaData());
+        }
     }
 
     @Override
@@ -206,7 +237,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         requireNonNull(exec, "exec");
         final int columnCount = requireNonNull(metadata, "metadata").getColumnCount();
         final DBColumn[] columns = new DBColumn[columnCount];
-        final DBSQLDialect dialect = m_sessionReference.get().getDialect();
+        final DBSQLDialect dialect = getSession().getDialect();
         for (int i = 0; i < columnCount; ++i) {
             final int index = i + 1;
             final String columnTypeName = metadata.getColumnTypeName(index);
@@ -217,21 +248,11 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         return new DefaultDBTableSpec(columns);
     }
 
+    @Deprecated
     @Override
     public DBTableSpec getDBTableSpec(final ExecutionMonitor exec, final String schema, final String table)
         throws CanceledExecutionException, SQLException {
-        requireNonNull(exec, "exec");
-        final DBSession session = m_sessionReference.get();
-        final DBSQLDialect dialect = session.getDialect();
-        final DBSQLDialect.DataManipulationLanguage dml = dialect.dataManipulation();
-        exec.checkCanceled();
-        try (Connection connection = session.getConnectionProvider().getConnection(exec);
-                Statement statement = connection.createStatement();
-                ResultSet resultSet =
-                    statement.executeQuery(dml.forMetadataOnly(dml.createSelectStatement(schema, table)).getQuery())) {
-            exec.checkCanceled();
-            return getDBTableSpec(exec, resultSet.getMetaData());
-        }
+        return getDBTableSpec(exec, new DefaultDBTable(table, schema));
     }
 
     @Override
@@ -242,7 +263,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     @Override
     public boolean isExistingTable(final ExecutionMonitor exec, final DBTable table)
         throws CanceledExecutionException, SQLException {
-        final DBSession session = m_sessionReference.get();
+        final DBSession session = getSession();
         final SQLQuery ifExistsQuery = session.getDialect().dataManipulation().getTableExistsStatement(table);
         try (Connection con = session.getConnectionProvider().getConnection(exec);
                 Statement statement = con.createStatement();
@@ -266,7 +287,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
      * @return the {@link ConnectionProvider}
      */
     protected ConnectionProvider getConnectionProvider() {
-        return m_sessionReference.get().getConnectionProvider();
+        return getSession().getConnectionProvider();
     }
 
     /**
@@ -292,7 +313,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             final JDBCType sqlType = JDBCType.valueOf(columnType);
             return sqlType;
         } catch (IllegalArgumentException ex) {
-            final DBType dbType = m_sessionReference.get().getDBType();
+            final DBType dbType = getSession().getDBType();
             LOGGER.infoWithFormat(
                 "Non-standard JDBC SQL type found with id: %s and name: %s for DB type: %s. "
                 + "Returning standard JDBC type OTHER.", columnType, columnTypeName, dbType.getName());

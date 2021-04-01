@@ -67,6 +67,7 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.model.DBColumnContainer;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
@@ -118,8 +119,7 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
      * Creates a {@code SELECT [...] FROM }<em>{@code table}</em> SQL query.
      *
      * @param custom the indicator of custom query input from the user.
-     * @param schema the schema {@code table} is in.
-     * @param table the table to select from.
+     * @param container the {@link DBColumnContainer} to select
      * @param query the custom query to be used if {@code custom} is {@code true}. (Ignored if {@code custom} is
      *            {@code false}.)
      * @param session the current database session.
@@ -127,22 +127,22 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
      * @return an {@link SQLQuery} object.
      * @throws InvalidSettingsException if {@code table} is blank.
      */
-    protected static SQLQuery createSelectFromTableStatement(final boolean custom, final String schema,
-        final String table, final String query, final DBSession session,
+    protected static SQLQuery createSelectFromTableStatement(final boolean custom, final DBColumnContainer container,
+        final String query, final DBSession session,
         final FlowVariableProvider flowVariableProvider) throws InvalidSettingsException {
-        return custom ? generateCustomQuery(schema, table, query, session, flowVariableProvider)
-            : session.getDialect().dataManipulation().createSelectStatement(schema, table);
+        return custom ? generateCustomQuery(container, query, session, flowVariableProvider)
+            : session.getDialect().dataManipulation().createSelectStatement(container);
     }
 
-    private static SQLQuery generateCustomQuery(final String schema, final String table, final String query,
+    private static SQLQuery generateCustomQuery(final DBColumnContainer container, final String query,
         final DBSession session, final FlowVariableProvider flowVariableProvider) throws InvalidSettingsException {
         String customQuery = query;
         if (query.contains(TABLE_PLACEHOLDER)) {
-            if (StringUtils.isBlank(table)) {
+            if (StringUtils.isBlank(container.getName())) {
                 throw new InvalidSettingsException(MESSAGE_CANNOT_REPLACE_TABLE_PLACEHOLDER);
             }
             customQuery =
-                customQuery.trim().replaceAll(TABLE_PLACEHOLDER, session.getDialect().createFullName(schema, table));
+                customQuery.trim().replaceAll(TABLE_PLACEHOLDER, session.getDialect().createFullName(container));
         }
         customQuery = FlowVariableResolver.parse(customQuery, flowVariableProvider);
         return new SQLQuery(
@@ -272,8 +272,8 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
-        final SQLQuery selectTableStatement = createSelectFromTableStatement(m_enableCustomQuery, m_model.getSchema(),
-            m_model.getTable(), m_query, session, this);
+        final SQLQuery selectTableStatement = createSelectFromTableStatement(m_enableCustomQuery, m_model.toDBTable(),
+            m_query, session, this);
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement, externalToKnime);
     }

@@ -183,8 +183,8 @@ public class MSSQLLoaderNode extends UnconnectedLoaderNode<MSSQLLoaderNodeCompon
             session.getAgent(DBLoader.class).load(exec, new DBLoadTableParameters<>(null, dbTable, record));
             // Output
             return new DBDataPortObject(sessionPortObject,
-                session.getAgent(DBMetadataReader.class).getDBDataObject(exec, dbTable.getSchemaName(),
-                    dbTable.getName(), sessionPortObject.getExternalToKnimeTypeMapping().resolve(
+                session.getAgent(DBMetadataReader.class).getDBDataObject(exec, dbTable,
+                    sessionPortObject.getExternalToKnimeTypeMapping().resolve(
                         DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME)));
         }

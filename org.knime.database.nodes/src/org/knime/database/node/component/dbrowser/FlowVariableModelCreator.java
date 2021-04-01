@@ -50,7 +50,9 @@ import org.knime.core.node.workflow.FlowVariable;
 /**
  * Interface that provides a function to create new {@link FlowVariableModel}s.
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @deprecated use {@link VariableModelCreator} instead
  */
+@Deprecated
 public interface FlowVariableModelCreator {
 
     /**

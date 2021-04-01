@@ -231,8 +231,7 @@ public class ConnectedCsvLoaderNode
         }
         // Output
         return new DBDataPortObject(sessionPortObject,
-            session.getAgent(DBMetadataReader.class).getDBDataObject(executionContext, table.getSchemaName(),
-                table.getName(),
+            session.getAgent(DBMetadataReader.class).getDBDataObject(executionContext, table,
                 sessionPortObject.getExternalToKnimeTypeMapping().resolve(
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
                     DataTypeMappingDirection.EXTERNAL_TO_KNIME)));

@@ -45,6 +45,8 @@
 
 package org.knime.database.model;
 
+import org.apache.commons.lang3.StringUtils;
+
 /**
  * Interface for DBCatalogObject. It describes an object, e.g. table, view, that's within a catalog.
  *
@@ -60,6 +62,17 @@ public interface DBCatalogObject extends DBSchemaObject {
      */
     default String getCatalogName() {
         return null;
+    }
+
+    /**
+     * Method that checks if a catalog name is set.
+     *
+     * @return <code>true</code> if a catalog name is available otherwise <code>false</code>
+     * @since 4.4
+     * @see #getCatalogName()
+     */
+    default boolean hasCatalogName() {
+        return StringUtils.isNotEmpty(getCatalogName());
     }
 
 }

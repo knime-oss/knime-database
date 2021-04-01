@@ -61,6 +61,7 @@ import org.knime.database.DBDataObject;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBSchemaObject;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -86,6 +87,16 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      */
     public DefaultDBColumnContainer(final String tableName) {
         this(tableName, null);
+    }
+
+    /**
+     * Constructs a {@link DefaultDBColumnContainer} object.
+     *
+     * @param schemaObject {@link DBSchemaObject} to wrap into a {@link DBColumnContainer}
+     * @since 4.4
+     */
+    public DefaultDBColumnContainer(final DBSchemaObject schemaObject) {
+        this(schemaObject.getName(), schemaObject.getSchemaName());
     }
 
     /**
@@ -157,7 +168,7 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final DBDataObject dbDataObject =
-            m_metadataReader.getDBDataObject(executionMonitor, m_schemaName, m_tableName, externalToKnime);
+            m_metadataReader.getDBDataObject(executionMonitor, this, externalToKnime);
 
         final List<DBColumn> dbColumns = Arrays.asList(dbDataObject.getDBTableSpec().getColumns());
         m_columns = dbColumns;

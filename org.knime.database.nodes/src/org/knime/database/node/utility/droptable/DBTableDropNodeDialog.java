@@ -59,6 +59,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
+import org.knime.database.node.component.dbrowser.VariableModelCreator;
 
 /**
  * Drop table dialog.
@@ -71,9 +72,7 @@ public class DBTableDropNodeDialog extends NodeDialogPane {
 
     private final DBTableSelectorDialogComponent m_tableNameComp = new DBTableSelectorDialogComponent(
         m_config.getTableName(), 0, false, "DB Table Selector", "Select a table", "Database Metadata Browser",
-        (keys, type) -> {
-            return createFlowVariableModel(keys, type);
-        });
+        (VariableModelCreator<String>)(keys, type) -> createFlowVariableModel(keys, type));
 
     private final DialogComponentBoolean m_cascadeComp = new DialogComponentBoolean(m_config.getCascade(),
         "<html>Cascade <b>(WARNING: This will remove dependent objects if supported by the database)</b></html>");

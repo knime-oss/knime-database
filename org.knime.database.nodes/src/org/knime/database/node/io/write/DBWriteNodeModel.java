@@ -70,6 +70,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.io.DBManipulationConfig;
 import org.knime.database.node.io.insert.DBInsertNodeModel;
@@ -115,14 +116,13 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
 
     @Override
     protected DBDataObject createDbDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime, final String schemaName, final String tableName)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBTable table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec,
-            new DefaultDBTable(tableName, schemaName));
+        final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
         if (!tableExist || (m_dropExisting.getBooleanValue() && m_inConfigure)) {
             return null;
         }
-        return super.createDbDataObject(exec, session, externalToKnime, schemaName, tableName);
+        return super.createDbDataObject(exec, session, externalToKnime, table);
     }
 
     @Override

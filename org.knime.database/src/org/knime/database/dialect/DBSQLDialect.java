@@ -45,11 +45,14 @@
 
 package org.knime.database.dialect;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.SQLCommand;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.pivot.PivotParameters;
+import org.knime.database.model.DBCatalogObject;
+import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.DBTable;
 
@@ -89,8 +92,25 @@ public interface DBSQLDialect {
          * @param schemaObject the {@link DBSchemaObject} that describes the table that should be deleted.
          * @param cascade <code>true</code> if the cascade option should be used
          * @return the {@link SQLQuery} statement to drop the given table
+         * @deprecated use {@link #getDropTableStatement(DBCatalogObject, boolean)} instead
          */
+        @Deprecated
         SQLCommand getDropTableStatement(DBSchemaObject schemaObject, boolean cascade);
+
+        /**
+         * Creates a DROP TABLE statement.
+         *
+         * @param catalogObject the {@link DBCatalogObject} that describes the table or view that should be deleted.
+         * @param cascade <code>true</code> if the cascade option should be used
+         * @return the {@link SQLQuery} statement to drop the given table
+         * @since 4.4
+         */
+        default SQLCommand getDropTableStatement(final DBCatalogObject catalogObject, final boolean cascade) {
+            if (catalogObject.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return getDropTableStatement((DBSchemaObject) catalogObject, cascade);
+        }
 
         /**
          * Creates one or more statements that achieve the result of a [CREATE OR ]REPLACE TABLE AS SELECT statement,
@@ -104,8 +124,31 @@ public interface DBSQLDialect {
          * @param sql the SQL query whose result to create the replacement table with.
          * @return the SQL statement or statements replacing the exiting table with one that contains the result of the
          *         query argument.
+         * @deprecated use {@link #getReplaceTableAsSelectStatement(DBCatalogObject, SQLQuery)} instead
          */
+        @Deprecated
         SQLCommand[] getReplaceTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
+
+        /**
+         * Creates one or more statements that achieve the result of a [CREATE OR ]REPLACE TABLE AS SELECT statement,
+         * with the precondition of the table already existing.
+         * <p>
+         * The precondition ensures that if a DROP statement is part of the produced statement sequence, it will not
+         * fail.
+         * </p>
+         *
+         * @param catalogObject the catalog object for which to create the statement.
+         * @param sql the SQL query whose result to create the replacement table with.
+         * @return the SQL statement or statements replacing the exiting table with one that contains the result of the
+         *         query argument.
+         * @since 4.4
+         */
+        default SQLCommand[] getReplaceTableAsSelectStatement(final DBCatalogObject catalogObject, final SQLQuery sql) {
+            if (catalogObject.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return getReplaceTableAsSelectStatement((DBSchemaObject) catalogObject, sql);
+        }
     }
 
     /**
@@ -120,8 +163,25 @@ public interface DBSQLDialect {
          * @param schemaObject the schema object for which to create the statement.
          * @param whereColumns where columns in delete statement
          * @return the delete statement
+         * @deprecated use {@link #createDeleteStatement(DBCatalogObject, String...)} instead
          */
+        @Deprecated
         SQLCommand createDeleteStatement(DBSchemaObject schemaObject, String... whereColumns);
+
+        /**
+         * Creates a DELETE statement.
+         *
+         * @param catalogObject the catalog object for which to create the statement.
+         * @param whereColumns where columns in delete statement
+         * @return the delete statement
+         * @since 4.4
+         */
+        default SQLCommand createDeleteStatement(final DBCatalogObject catalogObject, final String... whereColumns) {
+            if (catalogObject.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return createDeleteStatement((DBSchemaObject) catalogObject, whereColumns);
+        }
 
         /**
          * Creates a SELECT DISTINCT statement.
@@ -198,8 +258,25 @@ public interface DBSQLDialect {
          * @param table the schema object for which to create the statement.
          * @param columnNames column names where to insert
          * @return the insert statement
+         * @deprecated use {@link #createInsertStatement(DBTable, String...)} instead
          */
+        @Deprecated
         SQLCommand createInsertStatement(DBSchemaObject table, String... columnNames);
+
+        /**
+         * Creates an INSERT statement.
+         *
+         * @param table the schema object for which to create the statement.
+         * @param columnNames column names where to insert
+         * @return the insert statement
+         * @since 4.4
+         */
+        default SQLCommand createInsertStatement(final DBTable table, final String... columnNames) {
+            if (table.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return createInsertStatement((DBSchemaObject) table, columnNames);
+        }
 
         /**
          * Creates an INSERT INTO TABLE AS SELECT statement.
@@ -208,8 +285,27 @@ public interface DBSQLDialect {
          * @param query {@link SQLQuery} that returns the data to insert
          * @param columnNames the name of the columns in the order they are returned by the query
          * @return the insert into table as select ... statement
+         * @deprecated use {@link #createInsertAsSelectStatement(DBTable, SQLQuery, String...)} instead
          */
+        @Deprecated
         SQLCommand createInsertAsSelectStatement(DBSchemaObject schemaObject, SQLQuery query, String... columnNames);
+
+        /**
+         * Creates an INSERT INTO TABLE AS SELECT statement.
+         *
+         * @param table the table for which to create the statement.
+         * @param query {@link SQLQuery} that returns the data to insert
+         * @param columnNames the name of the columns in the order they are returned by the query
+         * @return the insert into table as select ... statement
+         * @since 4.4
+         */
+        default SQLCommand createInsertAsSelectStatement(final DBTable table, final SQLQuery query,
+            final String... columnNames) {
+            if (table.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return createInsertAsSelectStatement((DBSchemaObject) table, query, columnNames);
+        }
 
         /**
          * Creates a SQL statement for pivoting.
@@ -222,10 +318,26 @@ public interface DBSQLDialect {
         /**
          * Creates a SELECT statement.
          *
+         * @param container {@link DBCatalogObject} representing a view or table
+         * @return the {@link SQLQuery} containing the select statement.
+         * @since 4.4
+         */
+        default SQLQuery createSelectStatement(final DBColumnContainer container) {
+            if (container.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return createSelectStatement(container.getSchemaName(), container.getName());
+        }
+
+        /**
+         * Creates a SELECT statement.
+         *
          * @param schema the optional schema of the object.
          * @param name the name of the object.
          * @return the {@link SQLQuery} containing the select statement.
+         * @deprecated use {@link #createSelectStatement(DBColumnContainer)} instead
          */
+        @Deprecated
         SQLQuery createSelectStatement(String schema, String name);
 
         /**
@@ -267,8 +379,27 @@ public interface DBSQLDialect {
          * @param setColumns columns to set in update statement
          * @param whereColumns where columns in update statement
          * @return the update statement
+         * @deprecated use {@link #createUpdateStatement(DBTable, String[], String[])} instead
          */
+        @Deprecated
         SQLCommand createUpdateStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
+
+        /**
+         * Creates an UPDATE statement.
+         *
+         * @param table the table for which to create the statement.
+         * @param setColumns columns to set in update statement
+         * @param whereColumns where columns in update statement
+         * @return the update statement
+         * @since 4.4
+         */
+        default SQLCommand createUpdateStatement(final DBTable table, final String[] setColumns,
+            final String[] whereColumns) {
+            if (table.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return createUpdateStatement((DBSchemaObject) table, setColumns, whereColumns);
+        }
 
         /**
          * Creates a MERGE statement.
@@ -278,8 +409,27 @@ public interface DBSQLDialect {
          * @param whereColumns where columns in merge statement
          * @return array of {@link SQLQuery}, where if only one element inside the array it's a valid merge statement,
          *         if it's a second element there, it's an update and insert pair for default sql92
+         * @deprecated use {@link #createMergeStatement(DBTabel, String[], String[])} instead
          */
+        @Deprecated
         SQLCommand[] createMergeStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
+
+        /**
+         * Creates a MERGE statement.
+         *
+         * @param table the table for which to create the statement.
+         * @param setColumns columns to set in merge statement
+         * @param whereColumns where columns in merge statement
+         * @return array of {@link SQLQuery}, where if only one element inside the array it's a valid merge statement,
+         *         if it's a second element there, it's an update and insert pair for default sql92
+         * @since 4.4
+         */
+        default SQLCommand[] createMergeStatement(final DBTable table, final String[] setColumns, final String[] whereColumns) {
+            if (table.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return createMergeStatement((DBSchemaObject) table, setColumns, whereColumns);
+        }
 
         /**
          * Modifies the query so that it does not return any rows. This is usually used for just getting the result's
@@ -296,8 +446,25 @@ public interface DBSQLDialect {
          *
          * @param schemaObject the schema object for which to create the statement.
          * @return the {@link SQLQuery} to check if a table exists
+         * @deprecated use {@link #getTableExistsStatement(DBTable)} instead
          */
+        @Deprecated
         SQLQuery getTableExistsStatement(DBSchemaObject schemaObject);
+
+        /**
+         * Returns the {@link SQLQuery} to check if a table exists if no query is returned the DB provides means to deal
+         * with existing tables in the create table statement e.g. CREAT TABLE IF NOT EXISTS.
+         *
+         * @param table the table for which to create the statement.
+         * @return the {@link SQLQuery} to check if a table exists
+         * @since 4.4
+         */
+        default SQLQuery getTableExistsStatement(final DBTable table) {
+            if (table.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return getTableExistsStatement((DBSchemaObject) table);
+        }
     }
 
     /**
@@ -339,8 +506,21 @@ public interface DBSQLDialect {
      *
      * @param schemaObject the {@link DBSchemaObject} whose full name to get.
      * @return the full name of the table that can be used in SQL statements
+     * @deprecated use {@link #createFullName(DBCatalogObject)} instead
      */
+    @Deprecated
     String createFullName(DBSchemaObject schemaObject);
+
+    /**
+     * Gets the full name of a {@link DBCatalogObject}.
+     *
+     * @param catalogObject the {@link DBCatalogObject} whose full name to get.
+     * @return the full name of the table that can be used in SQL statements
+     * @since 4.4
+     */
+    default String createFullName(final DBCatalogObject catalogObject) {
+        return createFullName(catalogObject.getCatalogName(), catalogObject.getSchemaName(), catalogObject.getName());
+    }
 
     /**
      * Creates a full name for a schema object.
@@ -351,8 +531,29 @@ public interface DBSQLDialect {
      *         local name.
      * @throws NullPointerException if {@code name} is {@code null}.
      * @throws IllegalArgumentException if {@code name} is empty or contains only whitespace.
+     * @deprecated use {@link #createFullName(String, String, String)} instead
      */
+    @Deprecated
     String createFullName(String schema, String name);
+
+    /**
+     * Creates a full name for a schema object.
+     *
+     * @param catalog the optional catalog of the object.
+     * @param schema the optional schema of the object.
+     * @param name the name of the object whose qualified or local name to produce.
+     * @return the qualified name of object with {@code name} if the {@code schema} is specified, otherwise the object's
+     *         local name.
+     * @throws NullPointerException if {@code name} is {@code null}.
+     * @throws IllegalArgumentException if {@code name} is empty or contains only whitespace.
+     * @since 4.4
+     */
+    default String createFullName(final String catalog, final String schema, final String name) {
+        if (StringUtils.isNotEmpty(catalog)) {
+            throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+        }
+        return createFullName(schema, name);
+    }
 
     /**
      * Gets a dialect-specific DDL (Data Definition Language) statement creator object.

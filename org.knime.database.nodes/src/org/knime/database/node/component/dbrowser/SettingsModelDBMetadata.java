@@ -48,6 +48,8 @@ package org.knime.database.node.component.dbrowser;
 import javax.swing.event.ChangeListener;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.ImmutableTriple;
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -57,6 +59,7 @@ import org.knime.core.node.config.Config;
 import org.knime.core.node.defaultnodesettings.SettingsModel;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.VariableType.StringType;
 import org.knime.core.util.Pair;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -73,9 +76,15 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     public static final String MSG_NO_TABLE_NAME = "Please provide the table name";
 
+    private static final String CATALOG = "catalog";
+
     private static final String SCHEMA = "schema";
 
     private static final String TABLE = "table";
+
+    private static final String CATALOG_DEFAULT = "";
+
+    private String m_catalog = "";
 
     private String m_schema = "";
 
@@ -106,6 +115,16 @@ public class SettingsModelDBMetadata extends SettingsModel {
     }
 
     /**
+     * Get the catalog name.
+     *
+     * @return the catalog name
+     * @since 4.4
+     */
+    public String getCatalog() {
+        return m_catalog;
+    }
+
+    /**
      * Get the schema name.
      *
      * @return schema the schema name
@@ -128,9 +147,23 @@ public class SettingsModelDBMetadata extends SettingsModel {
      *
      * @param schema the schema name
      * @param table the table name
+     * @deprecated use {@link #setValues(String, String, String)} instead
      */
+    @Deprecated
     public void setValues(final String schema, final String table) {
+        setValues(CATALOG_DEFAULT, schema, table);
+    }
+    /**
+     * Set the schema and table values.
+     *
+     * @param catalog the catalog name
+     * @param schema the schema name
+     * @param table the table name
+     * @since 4.4
+     */
+    public void setValues(final String catalog, final String schema, final String table) {
         boolean changed = false;
+        changed = setCatalog(catalog) || changed;
         changed = setSchema(schema) || changed;
         changed = setTable(table) || changed;
         if (changed) {
@@ -144,7 +177,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
      * @return a {@link DBTable} that contains the same schema and table names.
      */
     public DBTable toDBTable() {
-        return new DefaultDBTable(m_table, m_schema);
+        return new DefaultDBTable(m_table, m_schema, m_catalog);
     }
 
     @SuppressWarnings("unchecked")
@@ -179,7 +212,9 @@ public class SettingsModelDBMetadata extends SettingsModel {
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         final NodeSettingsRO metadataSettings = settings.getNodeSettings(m_configName);
-        setValues(metadataSettings.getString(SCHEMA, m_schema), metadataSettings.getString(TABLE, m_table));
+        setValues(metadataSettings.getString(CATALOG, CATALOG_DEFAULT),
+            metadataSettings.getString(SCHEMA, m_schema),
+            metadataSettings.getString(TABLE, m_table));
     }
 
     @Override
@@ -195,6 +230,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
         final Config config = settings.addConfig(m_configName);
+        config.addString(CATALOG, m_catalog);
         config.addString(SCHEMA, m_schema);
         config.addString(TABLE, m_table);
     }
@@ -208,33 +244,41 @@ public class SettingsModelDBMetadata extends SettingsModel {
         }
     }
 
+    private boolean setCatalog(final String newValue) {
+        final boolean sameValue = sameValue(newValue, m_catalog);
+        m_catalog = newValue;
+        return !sameValue;
+    }
+
     private boolean setSchema(final String newValue) {
-        final boolean sameValue;
-        if (newValue == null) {
-            sameValue = (m_schema == null);
-        } else {
-            sameValue = newValue.equals(m_schema);
-        }
+        final boolean sameValue = sameValue(newValue, m_schema);
         m_schema = newValue;
         return !sameValue;
     }
 
     private boolean setTable(final String newValue) {
-        final boolean sameValue;
-        if (newValue == null) {
-            sameValue = (m_table == null);
-        } else {
-            sameValue = newValue.equals(m_table);
-        }
+        final boolean sameValue = sameValue(newValue, m_table);
         m_table = newValue;
         return !sameValue;
+    }
+
+    private static boolean sameValue(final String newValue, final String oldValue) {
+        final boolean sameValue;
+        if (newValue == null) {
+            sameValue = (oldValue == null);
+        } else {
+            sameValue = newValue.equals(oldValue);
+        }
+        return sameValue;
     }
 
     /**
      * @param creator {@link FlowVariableModelCreator}
      * @return {@link Pair} with the schema {@link FlowVariableModel} as first element and the
      * table {@link FlowVariableModel} as second element
+     * @deprecated use {@link #registerVariableModels(VariableModelCreator)} instead
      */
+    @Deprecated
     public Pair<FlowVariableModel, FlowVariableModel> registerFlowVariableModels(
         final FlowVariableModelCreator creator) {
         final FlowVariableModel schemaModel = creator.create(new String[] {m_configName, SCHEMA},
@@ -242,6 +286,24 @@ public class SettingsModelDBMetadata extends SettingsModel {
         final FlowVariableModel tableModel = creator.create(new String[] {m_configName, TABLE},
             FlowVariable.Type.STRING);
         return new Pair<>(schemaModel, tableModel);
+    }
+
+
+    /**
+     * @param creator {@link FlowVariableModelCreator}
+     * @return {@link Triple} with the catalog {@link FlowVariableModel} as left, the schema {@link FlowVariableModel}
+     * as middle and the table {@link FlowVariableModel} as right element
+     * @since 4.4
+     */
+    public Triple<FlowVariableModel, FlowVariableModel, FlowVariableModel> registerVariableModels(
+        final VariableModelCreator<String> creator) {
+        final FlowVariableModel catalogModel = creator.create(new String[] {m_configName, CATALOG},
+            StringType.INSTANCE);
+        final FlowVariableModel schemaModel = creator.create(new String[] {m_configName, SCHEMA},
+            StringType.INSTANCE);
+        final FlowVariableModel tableModel = creator.create(new String[] {m_configName, TABLE},
+            StringType.INSTANCE);
+        return new ImmutableTriple<>(catalogModel, schemaModel, tableModel);
     }
 
     @Override

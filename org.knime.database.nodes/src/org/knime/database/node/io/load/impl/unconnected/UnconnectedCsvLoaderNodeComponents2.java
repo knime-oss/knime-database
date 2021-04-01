@@ -53,6 +53,7 @@ import java.util.Optional;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.component.dbrowser.VariableModelCreator;
 import org.knime.database.node.component.format.file.DialogComponentCsvFileFormat;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.DBLoaderNode2.DialogDelegate;
@@ -198,9 +199,8 @@ public class UnconnectedCsvLoaderNodeComponents2 {
             idx = 1;
         }
         return new DBTableSelectorDialogComponent(m_tableNameModel, idx, false, null, "Select a table",
-            "Database Metadata Browser", true, (keys, type) -> {
-            return delegate.getDialog().createFlowVariableModel(keys, type);
-        });
+            "Database Metadata Browser", true,
+            (VariableModelCreator<String>)(keys, type) -> delegate.getDialog().createFlowVariableModel(keys, type));
     }
 
     /**

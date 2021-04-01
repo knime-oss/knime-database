@@ -56,6 +56,7 @@ import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeDialogPane;
@@ -65,7 +66,6 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -106,10 +106,8 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
     DBConnectionTableWriterNodeDialog() {
         m_tableSelectModel = DBConnectionTableWriterNodeModel.createSettingsModelDBMetadata();
 
-        final Pair<FlowVariableModel, FlowVariableModel> fvms =
-                m_tableSelectModel.registerFlowVariableModels((keys, type) -> {
-                    return createFlowVariableModel(keys, type);
-                });
+        final Triple<FlowVariableModel, FlowVariableModel, FlowVariableModel> fvms =
+                m_tableSelectModel.registerVariableModels(this::createFlowVariableModel);
 
         m_tableSelectorPanel = new DBTableSelectorPanel(null, "DB Table Selector", "Select a table",
             "Database Metadata Browser", new SelectionTableFilter(true), new SelectedColumnContainerFilter(), true,
@@ -150,7 +148,8 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_tableExistCommand.saveSettingsTo(settings);
         m_tableExistOptionsGroup.saveSettingsTo(settings);
-        m_tableSelectModel.setValues(m_tableSelectorPanel.getSchema(), m_tableSelectorPanel.getTable());
+        m_tableSelectModel.setValues(m_tableSelectorPanel.getCatalog(), m_tableSelectorPanel.getSchema(),
+            m_tableSelectorPanel.getTable());
         m_tableSelectModel.saveSettingsTo(settings);
     }
 
@@ -168,7 +167,8 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         final DBDataPortObjectSpec dataSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
         final DBSession session = DBNodeDialogHelper.getDBSession(dataSpec).orElse(null);
         try {
-            m_tableSelectorPanel.setSchemaAndTable(m_tableSelectModel.getSchema(), m_tableSelectModel.getTable());
+            m_tableSelectorPanel.setValues(m_tableSelectModel.getCatalog(), m_tableSelectModel.getSchema(),
+                m_tableSelectModel.getTable());
 
             if (dataSpec != null && session != null) {
                 final DBTypeMappingService<?, ?> mappingService =

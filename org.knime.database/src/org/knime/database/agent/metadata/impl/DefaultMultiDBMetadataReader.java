@@ -49,6 +49,7 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedList;
@@ -56,7 +57,10 @@ import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.DBDataObject;
+import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumnContainer;
@@ -64,6 +68,7 @@ import org.knime.database.model.DBSchema;
 import org.knime.database.model.impl.DefaultDBCatalog;
 import org.knime.database.model.impl.DefaultDBSchema;
 import org.knime.database.session.DBSessionReference;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
  * Default {@link DBMetadataReader} implementation that supports multiple databases.
@@ -91,12 +96,17 @@ public class DefaultMultiDBMetadataReader extends DefaultDBMetadataReader {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean supportsCatalogs() {
         return true;
+    }
+
+    @Override
+    public DBDataObject getDBDataObject(final ExecutionMonitor exec, final DBColumnContainer container,
+        final DataTypeMappingConfiguration<SQLType> externalToKnime)
+        throws CanceledExecutionException, InvalidSettingsException, SQLException {
+        final SQLQuery query = getSession().getDialect().dataManipulation().createSelectStatement(container);
+            return getDBDataObject(exec, query, externalToKnime);
     }
 
     @Override
@@ -135,45 +145,4 @@ public class DefaultMultiDBMetadataReader extends DefaultDBMetadataReader {
         }
         return schemas;
     }
-//
-//    /**
-//     * Gets the tables and views from the underlying database's catalog and schema.
-//     *
-//     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-//     * @param connection the database connection
-//     * @param catalog the database catalog name
-//     * @param schema the database schema name
-//     * @return the tables and views from the underlying database's catalog
-//     * @throws SQLException on database error
-//     * @throws CanceledExecutionException on client cancellation
-//     */
-//    @Override
-//    protected List<DBColumnContainer> getTablesAndViews(final ExecutionMonitor exec, final Connection connection,
-//        final String catalog, final String schema) throws SQLException, CanceledExecutionException {
-//        final List<DBColumnContainer> columnContainers = new ArrayList<>();
-//        final DatabaseMetaData dbMetaData = connection.getMetaData();
-//        final String schemaName = schema != null ? schema : catalog;
-//        try (ResultSet rsTables = dbMetaData.getTables(catalog, schema, "%", DATABASE_TABLE_TYPE)) {
-//            while (rsTables.next()) {
-//                exec.checkCanceled();
-//                final String tableName = rsTables.getString(TABLE_NAME_COLUMN);
-//                final DefaultDBTable table = new DefaultDBTable(tableName, schemaName, catalog);
-//                table.setMetadataReader(this);
-//                columnContainers.add(table);
-//            }
-//        }
-//
-//        try (ResultSet rsViews = dbMetaData.getTables(catalog, schema, "%", DATABASE_VIEW_TYPE)) {
-//            while (rsViews.next()) {
-//                exec.checkCanceled();
-//                final String viewName = rsViews.getString(TABLE_NAME_COLUMN);
-//                final DefaultDBView view = new DefaultDBView(viewName, schemaName, catalog);
-//                view.setMetadataReader(this);
-//                columnContainers.add(view);
-//            }
-//        }
-//
-//        return columnContainers;
-//    }
-
 }

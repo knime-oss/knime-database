@@ -343,8 +343,7 @@ public class DBLoaderNodeModel2 extends DBNodeModel {
         //Output
         final DBSession session = dbPortObject.getDBSession();
         return m_returnData ? new DBDataPortObject(dbPortObject,
-            session.getAgent(DBMetadataReader.class).getDBDataObject(exec, table.getSchemaName(),
-                table.getName(),
+            session.getAgent(DBMetadataReader.class).getDBDataObject(exec, table,
                 dbPortObject.getExternalToKnimeTypeMapping().resolve(
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
                     DataTypeMappingDirection.EXTERNAL_TO_KNIME)))

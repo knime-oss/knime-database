@@ -51,7 +51,7 @@ import java.sql.SQLType;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
+import org.knime.database.agent.metadata.impl.DefaultMultiDBMetadataReader;
 import org.knime.database.session.DBSessionReference;
 
 /**
@@ -59,7 +59,7 @@ import org.knime.database.session.DBSessionReference;
  *
  * @author Noemi Balassa
  */
-public class MSSQLServerDBMetadataReader extends DefaultDBMetadataReader {
+public class MSSQLServerDBMetadataReader extends DefaultMultiDBMetadataReader {
 
     /**
      * Numeric constant of microsoft.sql.Types.DATETIMEOFFSET (-155).

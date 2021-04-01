@@ -96,6 +96,7 @@ import org.knime.database.agent.writer.dml.DMLStatusListener;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect.DataManipulationLanguage;
+import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
@@ -213,8 +214,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                     DBDataPortObjectSpec.create(exec, session.getID(),
                         DataTypeMappingConfigurationData.from(knimeToExternal),
                         DataTypeMappingConfigurationData.from(externalToKnime), () -> createDbDataObject(exec, session,
-                            externalToKnime, m_config.getTableSelector().getSchema(),
-                            m_config.getTableSelector().getTable()));
+                            externalToKnime, m_config.getTableSelector().toDBTable()));
             dbDataOutputSpec = m_dataPortOutputSpec;
         }
 
@@ -231,20 +231,19 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      * @param exec {@link ExecutionMonitor} to provide progress or cancellation
      * @param session {@link DBSession}
      * @param externalToKnime database type to KNIME type mapping
-     * @param schemaName optional schema name
-     * @param tableName table name
+     * @param table table to manipulate
      * @return {@link DBDataObject} that represents the database table
      * @throws CanceledExecutionException if the operation has been canceled
      * @throws InvalidSettingsException if a setting is not valid e.g. the table does not exist
      * @throws SQLException if an DB exception occurs
      */
     protected DBDataObject createDbDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime, final String schemaName, final String tableName)
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBTable table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
         final DataManipulationLanguage dialect = session.getDialect().dataManipulation();
 
-        final SQLQuery query = dialect.createSelectStatement(schemaName, tableName);
+        final SQLQuery query = dialect.createSelectStatement(table);
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query, externalToKnime);
     }
@@ -434,7 +433,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
                 : createDbDataObject(exec, session,
                     sessionPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME),
-                    m_config.getTableSelector().getSchema(), m_config.getTableSelector().getTable());
+                    m_config.getTableSelector().toDBTable());
 
             dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));
         }

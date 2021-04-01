@@ -51,6 +51,7 @@ import java.util.List;
 
 import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.component.dbrowser.VariableModelCreator;
 import org.knime.database.node.component.format.file.DialogComponentCsvFileFormat;
 import org.knime.database.node.component.format.file.SettingsModelCsvFileFormat;
 import org.knime.database.node.io.load.DBLoaderNode.DialogDelegate;
@@ -188,9 +189,8 @@ public class UnconnectedCsvLoaderNodeComponents {
     protected DBTableSelectorDialogComponent createTableNameComponent(final SettingsModelDBMetadata tableNameModel,
         final DialogDelegate delegate) {
         return new DBTableSelectorDialogComponent(m_tableNameModel, 1, false, null, "Select a table",
-            "Database Metadata Browser", true, (keys, type) -> {
-            return delegate.getDialog().createFlowVariableModel(keys, type);
-        });
+            "Database Metadata Browser", true,
+            (VariableModelCreator<String>)(keys, type) -> delegate.getDialog().createFlowVariableModel(keys, type));
     }
 
     /**

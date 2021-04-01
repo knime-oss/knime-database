@@ -62,14 +62,18 @@ import javax.swing.event.AncestorListener;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import org.apache.commons.lang3.tuple.ImmutableTriple;
+import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.FlowVariableModelButton;
 import org.knime.core.node.util.ViewUtils;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.model.DBCatalogObject;
+import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBObject;
-import org.knime.database.model.DBSchemaObject;
+import org.knime.database.model.impl.DefaultDBColumnContainer;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
@@ -83,6 +87,8 @@ import org.knime.database.node.util.DBNodeDialogHelper;
 public class DBTableSelectorPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
+
+    private final JTextField m_catalogField;
 
     private final JTextField m_schemaField;
 
@@ -112,6 +118,7 @@ public class DBTableSelectorPanel extends JPanel {
      * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the
      * table {@link FlowVariableModel} as second element
      */
+    @Deprecated
     public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
         final SelectedColumnContainerFilter selectedElementFilter,
@@ -133,16 +140,61 @@ public class DBTableSelectorPanel extends JPanel {
      * @param fvms {@link Pair} with the schema {@link FlowVariableModel} as first element and the
      * table {@link FlowVariableModel} as second element
      */
+    @Deprecated
     public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
         final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
         final SelectedColumnContainerFilter selectedElementFilter, final boolean vertical,
         final Pair<FlowVariableModel, FlowVariableModel> fvms) {
+        this(metadataReader, borderLabel, buttonText, dialogTitle, selectionFilter, selectedElementFilter, vertical,
+            new ImmutableTriple<>(null, fvms.getFirst(), fvms.getSecond()));
+    }
+
+    /**
+     * Constructor for the table selector panel
+     *
+     * @param metadataReader the metadata reader
+     * @param borderLabel the label for this panel
+     * @param buttonText text for dialog opening button
+     * @param dialogTitle the title for dialog window
+     * @param selectionFilter the selection filter
+     * @param selectedElementFilter the selected element filter
+     * @param fvms {@link Triple} with the catalog {@link FlowVariableModel} as left, the schema
+     * {@link FlowVariableModel} as middle and the table {@link FlowVariableModel} as right element
+     * @since 4.4
+     */
+    public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
+        final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
+        final SelectedColumnContainerFilter selectedElementFilter,
+        final Triple<FlowVariableModel, FlowVariableModel, FlowVariableModel> fvms) {
+        this(metadataReader, borderLabel, buttonText, dialogTitle, selectionFilter, selectedElementFilter, false,
+            fvms);
+    }
+
+    /**
+     * Constructor for the table selector panel
+     *
+     * @param metadataReader the metadata reader
+     * @param borderLabel the label for this panel
+     * @param buttonText text for dialog opening button
+     * @param dialogTitle the title for dialog window
+     * @param selectionFilter the selection filter
+     * @param selectedElementFilter the selected element filter
+     * @param vertical <code>true</code> if input boxes should be vertically arranged
+     * @param fvms {@link Triple} with the catalog {@link FlowVariableModel} as left, the schema
+     * {@link FlowVariableModel} as middle and the table {@link FlowVariableModel} as right element
+     * @since 4.4
+     */
+    public DBTableSelectorPanel(final DBMetadataReader metadataReader, final String borderLabel,
+        final String buttonText, final String dialogTitle, final SelectionFilter selectionFilter,
+        final SelectedColumnContainerFilter selectedElementFilter, final boolean vertical,
+        final Triple<FlowVariableModel, FlowVariableModel, FlowVariableModel> fvms) {
 
         if (borderLabel != null && !borderLabel.isEmpty()) {
             setBorder(BorderFactory.createTitledBorder(borderLabel));
         }
 
         m_dbMetadataReader = metadataReader;
+        m_catalogField = new JTextField(25);
         m_schemaField = new JTextField(25);
         m_tableField = new JTextField(25);
         m_showButton = new JButton(buttonText);
@@ -156,6 +208,25 @@ public class DBTableSelectorPanel extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
+        add(new JLabel("Catalog:"), gbc);
+        gbc.gridx++;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        add(m_catalogField, gbc);
+        if (fvms != null && fvms.getLeft() != null) {
+            gbc.gridx++;
+            gbc.fill = GridBagConstraints.NONE;
+            gbc.weightx = 0;
+            add(new FlowVariableModelButton(fvms.getLeft()), gbc);
+        }
+        if (vertical) {
+            gbc.gridx = 0;
+            gbc.gridy++;
+        } else {
+            gbc.gridx++;
+        }
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
         add(new JLabel("Schema:"), gbc);
         gbc.gridx++;
         gbc.weightx = 1;
@@ -165,7 +236,7 @@ public class DBTableSelectorPanel extends JPanel {
             gbc.gridx++;
             gbc.fill = GridBagConstraints.NONE;
             gbc.weightx = 0;
-            add(new FlowVariableModelButton(fvms.getFirst()), gbc);
+            add(new FlowVariableModelButton(fvms.getMiddle()), gbc);
         }
         if (vertical) {
             gbc.gridx = 0;
@@ -184,7 +255,7 @@ public class DBTableSelectorPanel extends JPanel {
             gbc.gridx++;
             gbc.fill = GridBagConstraints.NONE;
             gbc.weightx = 0;
-            add(new FlowVariableModelButton(fvms.getSecond()), gbc);
+            add(new FlowVariableModelButton(fvms.getRight()), gbc);
         }
         gbc.gridx++;
         gbc.weightx = 0;
@@ -193,8 +264,11 @@ public class DBTableSelectorPanel extends JPanel {
 
         //add the flow variable listener that shows the variable value if it is selected
         if (fvms != null) {
-            addFlowVariableModelListener(fvms.getFirst(), m_schemaField);
-            addFlowVariableModelListener(fvms.getSecond(), m_tableField);
+            if (fvms.getLeft() != null) {
+                addFlowVariableModelListener(fvms.getLeft(), m_catalogField);
+            }
+            addFlowVariableModelListener(fvms.getMiddle(), m_schemaField);
+            addFlowVariableModelListener(fvms.getRight(), m_tableField);
         }
     }
 
@@ -264,6 +338,7 @@ public class DBTableSelectorPanel extends JPanel {
         final SelectedColumnContainerFilter selectedElementFilter) {
         final Container container = getParentFrame();
 
+        selectedElementFilter.setCatalog(m_catalogField.getText());
         selectedElementFilter.setSchema(m_schemaField.getText());
         selectedElementFilter.setTable(m_tableField.getText());
 
@@ -281,8 +356,8 @@ public class DBTableSelectorPanel extends JPanel {
 
         final DBObject selectedObject = m_dialog.getSelectedObject();
         if (selectedObject != null && selectionFilter.filter(selectedObject)) {
-            final DBSchemaObject selObject = (DBSchemaObject)selectedObject;
-            setSchemaAndTable(selObject.getSchemaName(), selObject.getName());
+            final DBCatalogObject selObject = (DBCatalogObject)selectedObject;
+            setValues(selObject.getCatalogName(), selObject.getSchemaName(), selObject.getName());
         }
     }
 
@@ -310,7 +385,8 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     private void updateShowButtonState() {
-        final boolean enable = m_dbMetadataReader != null && m_schemaField.isEnabled() && m_tableField.isEnabled();
+        final boolean enable = m_dbMetadataReader != null && m_catalogField.isEnabled()
+                && m_schemaField.isEnabled() && m_tableField.isEnabled();
         if (enable) {
             m_showButton.setEnabled(true);
             m_showButton.setToolTipText("Open database metadata browser");
@@ -340,6 +416,26 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     /**
+     * Gets the {@link DBColumnContainer} representation of this metadata.
+     *
+     * @return a {@link DBColumnContainer} that represents the selected table or view.
+     * @since 4.4
+     */
+    public DBColumnContainer toDBColumnContainer() {
+        return new DefaultDBColumnContainer(getTable(), getSchema(), getCatalog());
+    }
+
+    /**
+     * Get the catalog name from the text field.
+     *
+     * @return the catalog name
+     * @since 4.4
+     */
+    public String getCatalog() {
+        return m_catalogField.getText();
+    }
+
+    /**
      * Get the schema name from the text field.
      *
      * @return the schema name
@@ -359,9 +455,37 @@ public class DBTableSelectorPanel extends JPanel {
 
     /**
      * Sets the schema and table name.
+     * @param catalogName the catalog name
      * @param schemaName the schema name
      * @param tableName the table name
+     * @since 4.4
      */
+    public void setValues(final String catalogName, final String schemaName, final String tableName) {
+        boolean changed = false;
+        if (!m_catalogField.getText().equals(catalogName)) {
+            changed = true;
+            m_catalogField.setText(catalogName);
+        }
+        if (!m_schemaField.getText().equals(schemaName)) {
+            changed = true;
+            m_schemaField.setText(schemaName);
+        }
+        if (!m_tableField.getText().equals(tableName)) {
+            changed = true;
+            m_tableField.setText(tableName);
+        }
+        if (changed) {
+            notifyChangeListeners();
+        }
+    }
+
+    /**
+     * Sets the schema and table name.
+     * @param schemaName the schema name
+     * @param tableName the table name
+     * @deprecated use {@link #setValues(String, String, String)} instead
+     */
+    @Deprecated
     public void setSchemaAndTable(final String schemaName, final String tableName) {
         boolean changed = false;
         if (!m_schemaField.getText().equals(schemaName)) {

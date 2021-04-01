@@ -85,8 +85,12 @@ import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.dialect.impl.pivot.PivotColumnData;
 import org.knime.database.dialect.pivot.PivotParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
+import org.knime.database.model.DBCatalogObject;
+import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.DBTable;
+import org.knime.database.model.impl.DefaultDBColumnContainer;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.util.TriFunction;
 
 /**
@@ -336,19 +340,43 @@ public class SQL92DBSQLDialect
         m_parameters = Objects.requireNonNull(dialectParameters, "dialectParameters");
     }
 
+    @Deprecated
     @Override
     public String createFullName(final DBSchemaObject schemaObject) {
-        return createFullName(Objects.requireNonNull(schemaObject, "schemaObject").getSchemaName(),
-            schemaObject.getName());
+        return createFullName(schemaObject.getSchemaName(), schemaObject.getName());
     }
 
     @Override
+    public String createFullName(final DBCatalogObject catalogObject) {
+        return createFullName(Objects.requireNonNull(catalogObject, "catalogObject").getCatalogName(),
+            catalogObject.getSchemaName(), catalogObject.getName());
+    }
+
+    @Deprecated
+    @Override
     public String createFullName(final String schema, final String name) {
+        return createFullName(null, schema, name);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String createFullName(final String catalog, final String schema, final String name) {
         if (StringUtils.isBlank(Objects.requireNonNull(name, "name"))) {
             throw new IllegalArgumentException("name must not be " + (name.isEmpty() ? "empty." : "whitespace only."));
         }
-        final String delimitedTableName = delimit(name);
-        return StringUtils.isBlank(schema) ? delimitedTableName : delimit(schema) + '.' + delimitedTableName;
+        final StringBuilder buf = new StringBuilder();
+        if (StringUtils.isNotBlank(catalog)) {
+            buf.append(delimit(catalog));
+            buf.append('.');
+        }
+        if (StringUtils.isNotBlank(schema)) {
+            buf.append(delimit(schema));
+            buf.append('.');
+        }
+        buf.append(delimit(name));
+        return buf.toString();
     }
 
     @Override
@@ -497,6 +525,12 @@ public class SQL92DBSQLDialect
         return new SQLCommand(builder.toString());
     }
 
+    @Deprecated
+    @Override
+    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+        return getDropTableStatement(new DefaultDBColumnContainer(schemaObject), cascade);
+    }
+
     /**
      * {@inheritDoc}
      * <p>
@@ -507,16 +541,22 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
+    public SQLCommand getDropTableStatement(final DBCatalogObject catalogObject, final boolean cascade) {
         // Not supported at entry level.
         if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_DROP_TABLE)) {
             throw new UnsupportedOperationException("DROP TABLE is not part of the language.");
         }
-        final StringBuilder statement = new StringBuilder("DROP TABLE ").append(createFullName(schemaObject));
+        final StringBuilder statement = new StringBuilder("DROP TABLE ").append(createFullName(catalogObject));
         if (cascade) {
             statement.append(" CASCADE");
         }
         return new SQLCommand(statement.toString());
+    }
+
+    @Deprecated
+    @Override
+    public SQLCommand[] getReplaceTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+        return getReplaceTableAsSelectStatement(new DefaultDBColumnContainer(schemaObject), sql);
     }
 
     /**
@@ -529,7 +569,7 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLCommand[] getReplaceTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+    public SQLCommand[] getReplaceTableAsSelectStatement(final DBCatalogObject schemaObject, final SQLQuery sql) {
         final SQLCommand[] createTableAsSelectStatements = getCreateTableAsSelectStatement(schemaObject, sql);
         final int createTableAsSelectStatementCount = createTableAsSelectStatements.length;
         final SQLCommand[] result = new SQLCommand[createTableAsSelectStatementCount + 1];
@@ -638,6 +678,12 @@ public class SQL92DBSQLDialect
 
     // DML
 
+    @Deprecated
+    @Override
+    public SQLCommand createDeleteStatement(final DBSchemaObject schemaObject, final String... whereColumns) {
+        return createDeleteStatement(new DefaultDBColumnContainer(schemaObject), whereColumns);
+    }
+
     /**
      * {@inheritDoc}
      *
@@ -646,14 +692,14 @@ public class SQL92DBSQLDialect
      * </p>
      */
     @Override
-    public SQLCommand createDeleteStatement(final DBSchemaObject schemaObject, final String... whereColumns) {
-        Objects.requireNonNull(schemaObject, "schemaObject");
+    public SQLCommand createDeleteStatement(final DBCatalogObject catalogObject, final String... whereColumns) {
+        Objects.requireNonNull(catalogObject, "schemaObject");
         Objects.requireNonNull(whereColumns, "whereColumns");
         // Intermediate (and entry) level SQL says the table in the from clause must not
         // be a table that is identified in a from clause of any search condition subquery.
         // No such constructs are used, so this method applies to all levels.
         final StringBuilder query =
-            new StringBuilder("DELETE FROM ").append(createFullName(schemaObject)).append(" WHERE ");
+            new StringBuilder("DELETE FROM ").append(createFullName(catalogObject)).append(" WHERE ");
         final String whereColumnString = Arrays.stream(whereColumns)
             .map(columnName -> delimit(columnName).concat(" = ?")).collect(Collectors.joining(" AND "));
         query.append(whereColumnString);
@@ -820,6 +866,12 @@ public class SQL92DBSQLDialect
         return joinPart.toString();
     }
 
+    @Deprecated
+    @Override
+    public SQLCommand createInsertStatement(final DBSchemaObject table, final String... columnNames) {
+        return createInsertStatement(new DefaultDBTable(table.getName(), table.getSchemaName()), columnNames);
+    }
+
     /**
      * {@inheritDoc}
      *
@@ -831,25 +883,33 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLCommand createInsertStatement(final DBSchemaObject schemaObject, final String... columnNames) {
+    public SQLCommand createInsertStatement(final DBTable table, final String... columnNames) {
         // Intermediate level limitations: A.1 55)
         // Entry level limitations: A.2 63)
         // If the data types match, then this implementation requires only entry level support.
         final String wildcards = Arrays.stream(columnNames).map(v -> "?").collect(Collectors.joining(",", "(", ")"));
         final String columnNameString = Arrays.stream(columnNames).map(this::delimit).collect(Collectors.joining(", "));
         return new SQLCommand(
-            "INSERT INTO " + createFullName(schemaObject) + " (" + columnNameString + ") VALUES " + wildcards);
+            "INSERT INTO " + createFullName(table) + " (" + columnNameString + ") VALUES " + wildcards);
+    }
+
+    @Deprecated
+    @Override
+    public SQLCommand createInsertAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery query,
+        final String... columnNames) {
+        return createInsertAsSelectStatement(new DefaultDBTable(schemaObject.getName(), schemaObject.getSchemaName()),
+            query, columnNames);
     }
 
     @Override
-    public SQLCommand createInsertAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery query,
+    public SQLCommand createInsertAsSelectStatement(final DBTable table, final SQLQuery query,
         final String... columnNames) {
         if (!getDialectParameters().getAttributeValues().get(ATTRIBUTE_CAPABILITY_INSERT_AS_SELECT)) {
             throw new UnsupportedOperationException("Insert into table from a query is not supported.");
         }
         final String columnsList = Arrays.stream(columnNames).map(c -> delimit(c)).collect(Collectors.joining(", "));
         final String insert =
-            String.format("INSERT INTO %s(%s) (%s)", createFullName(schemaObject), columnsList, query.getQuery());
+            String.format("INSERT INTO %s(%s) (%s)", createFullName(table), columnsList, query.getQuery());
         return new SQLCommand(insert);
     }
 
@@ -889,10 +949,16 @@ public class SQL92DBSQLDialect
      * <li>6.3 &lt;table reference&gt;</li>
      * <li>7.9 &lt;query specification&gt;</li>
      * </ul>
+     * @deprecated
      */
+    @Deprecated
     @Override
     public SQLQuery createSelectStatement(final String schema, final String name) {
         return new SQLQuery("SELECT * FROM " + createFullName(schema, name));
+    }
+    @Override
+    public SQLQuery createSelectStatement(final DBColumnContainer container) {
+        return new SQLQuery("SELECT * FROM " + createFullName(container));
     }
 
     @Override
@@ -910,6 +976,14 @@ public class SQL92DBSQLDialect
         throw new UnsupportedOperationException("OFFSET is not part of the SQL-92 syntax.");
     }
 
+    @Deprecated
+    @Override
+    public SQLCommand createUpdateStatement(final DBSchemaObject schemaObject, final String[] setColumns,
+        final String[] whereColumns) {
+        return createUpdateStatement(new DefaultDBTable(schemaObject.getName(), schemaObject.getSchemaName()),
+            setColumns, whereColumns);
+    }
+
     /**
      * {@inheritDoc}
      *
@@ -921,14 +995,14 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLCommand createUpdateStatement(final DBSchemaObject schemaObject, final String[] setColumns,
+    public SQLCommand createUpdateStatement(final DBTable table, final String[] setColumns,
         final String[] whereColumns) {
         // Intermediate level limitations: A.1 57)
         // Entry level limitations: A.2 65)
         // Because none of the values is a query from the updated table
         // then this implementation requires intermediate level support.
         // If the data types also match, then this implementation requires only entry level support.
-        final StringBuilder query = new StringBuilder("UPDATE ").append(createFullName(schemaObject)).append(" SET ")
+        final StringBuilder query = new StringBuilder("UPDATE ").append(createFullName(table)).append(" SET ")
             .append(Arrays.stream(setColumns).map(columnName -> delimit(columnName) + " = ?")
                 .collect(Collectors.joining(",")))
             .append(" WHERE ").append(Arrays.stream(whereColumns).map(column -> delimit(column) + " = ?")
@@ -936,12 +1010,20 @@ public class SQL92DBSQLDialect
         return new SQLCommand(query.toString());
     }
 
+    @Deprecated
     @Override
     public SQLCommand[] createMergeStatement(final DBSchemaObject schemaObject, final String[] setColumns,
         final String[] whereColumns) {
+        return createMergeStatement(new DefaultDBTable(schemaObject.getName(), schemaObject.getSchemaName()),
+            setColumns, whereColumns);
+    }
+
+    @Override
+    public SQLCommand[] createMergeStatement(final DBTable table, final String[] setColumns,
+        final String[] whereColumns) {
         final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
-        return new SQLCommand[]{createUpdateStatement(schemaObject, setColumns, whereColumns),
-            createInsertStatement(schemaObject, columns)};
+        return new SQLCommand[]{createUpdateStatement(table, setColumns, whereColumns),
+            createInsertStatement(table, columns)};
     }
 
     /**
@@ -969,6 +1051,12 @@ public class SQL92DBSQLDialect
         return new SQLQuery(asTable("SELECT * FROM (" + sql.getQuery() + "\n)", getTempTableName()) + " WHERE 1 = 0");
     }
 
+    @Deprecated
+    @Override
+    public SQLQuery getTableExistsStatement(final DBSchemaObject schemaObject) {
+        return getTableExistsStatement(new DefaultDBTable(schemaObject.getName(), schemaObject.getSchemaName()));
+    }
+
     /**
      * {@inheritDoc}
      *
@@ -984,8 +1072,8 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLQuery getTableExistsStatement(final DBSchemaObject schemaObject) {
-        return new SQLQuery("SELECT 0 FROM " + createFullName(schemaObject) + " WHERE 1 = 0");
+    public SQLQuery getTableExistsStatement(final DBTable table) {
+        return new SQLQuery("SELECT 0 FROM " + createFullName(table) + " WHERE 1 = 0");
     }
 
     @Override

@@ -87,15 +87,14 @@ import org.knime.core.node.util.ViewUtils;
 import org.knime.core.util.Pair;
 import org.knime.core.util.SwingWorkerWithContext;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
-import org.knime.database.node.component.dbrowser.filter.search.EmptyNodeFilter;
 import org.knime.database.node.component.dbrowser.filter.search.FilteredDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.search.SearchFilter;
-import org.knime.database.node.component.dbrowser.filter.search.TableSearchFilter;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedElementFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
@@ -118,7 +117,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private static final long serialVersionUID = 1;
 
-    private static final DBObject LABEL_SCHEMA = createDBObject("SCHEMA");
+    private static final DBObject NO_ELEMENTS =
+            createDBObject("No elements visible.\nMaybe you need to refresh the metadata");
 
     private static final DBObject LABEL_TABLE = createDBObject("TABLE");
 
@@ -141,6 +141,22 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
         return parentNode;
     }
+
+
+    private static DefaultMutableTreeNode createCatalogNodeWithChildren(final DBCatalog catalog) {
+        final DefaultMutableTreeNode catalogNode =
+            new DefaultMutableTreeNode(catalog.getName().isEmpty() ? LABEL_UNKNOWN : catalog);
+        catalogNode.setAllowsChildren(true);
+        final Iterable<DBSchema> schemas = catalog.getSchemas();
+        for (DBSchema schema : schemas) {
+            final DefaultMutableTreeNode schemaNode = createSchemaNodeWithChildren(schema);
+            if (schemaNode.getChildCount() > 0) {
+                catalogNode.add(schemaNode);
+            }
+        }
+        return catalogNode;
+    }
+
 
     private static DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
         final DefaultMutableTreeNode schemaName =
@@ -444,19 +460,15 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         if (dbmetadata.isPresent()) {
             DBMetadata metadata = dbmetadata.get();
             if (filter != null) {
-                metadata = changeToFilteredMetadata(metadata, filter);
+                metadata = new FilteredDBMetadata(metadata, filter);
             }
 
-            final Iterable<DBSchema> schemas = metadata.getSchemas();
-            final DefaultMutableTreeNode schemaNodes = new DefaultMutableTreeNode(LABEL_SCHEMA);
-            schemaNodes.setAllowsChildren(true);
+            //sets the root node of the tree with all its children if any
+            addNodesToRoot(metadata, m_root);
 
-            for (final DBSchema schema : schemas) {
-                final DefaultMutableTreeNode schemaNode = createSchemaNodeWithChildren(schema);
-                schemaNodes.add(schemaNode);
+            if (m_root.getChildCount() < 1) {
+                m_root.add(new DefaultMutableTreeNode(NO_ELEMENTS));
             }
-
-            m_root.add(schemaNodes);
 
             if (filter != null) {
                 expandAllNodes();
@@ -474,12 +486,25 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
     }
 
-    private static DBMetadata changeToFilteredMetadata(final DBMetadata metadata, final SearchFilter filter) {
-        final DBMetadata filteredMetadata = new FilteredDBMetadata(metadata, filter);
-        if (filter instanceof TableSearchFilter) {
-            return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(true));
+
+    private static void addNodesToRoot(final DBMetadata metadata, final DefaultMutableTreeNode root) {
+        if (metadata.supportsCatalogs()) {
+            final Iterable<DBCatalog> catalogues = metadata.getCatalogues();
+            for (DBCatalog catalog : catalogues) {
+                final DefaultMutableTreeNode catalogNode = createCatalogNodeWithChildren(catalog);
+                if (catalogNode.getChildCount() > 0) {
+                    root.add(catalogNode);
+                }
+            }
+        } else {
+        	final Iterable<DBSchema> schemas = metadata.getSchemas();
+            for (final DBSchema schema : schemas) {
+                final DefaultMutableTreeNode schemaNode = createSchemaNodeWithChildren(schema);
+                if (schemaNode.getChildCount() > 0) {
+                    root.add(schemaNode);
+                }
+            }
         }
-        return new FilteredDBMetadata(filteredMetadata, new EmptyNodeFilter(false));
     }
 
     private static void addColumnsToNode(final DefaultMutableTreeNode node, final Iterable<DBColumn> columns) {

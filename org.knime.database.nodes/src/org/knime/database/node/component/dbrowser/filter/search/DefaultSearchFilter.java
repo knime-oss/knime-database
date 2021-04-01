@@ -74,26 +74,35 @@ public class DefaultSearchFilter implements SearchFilter {
     @Override
     public boolean filter(final DBObject object) {
         if (object instanceof DBColumnContainer) {
-            final DBColumnContainer container = (DBColumnContainer)object;
-            if (!m_regex.matcher(container.getName()).matches()
-                && !m_regex.matcher(container.getSchemaName()).matches()) {
-                return false;
-            }
+            return filterDBColumnContainer((DBColumnContainer)object);
         }
         if (object instanceof DBSchema) {
-            final Iterator<DBColumnContainer> iterator = ((DBSchema)object).getColumnContainers().iterator();
-            if (!m_regex.matcher(object.getName()).matches()) {
-                if (!iterator.hasNext()) {
-                    return false;
-                }
-                boolean nothingMatches = true;
-                while (iterator.hasNext()) {
-                    if (m_regex.matcher(iterator.next().getName()).matches()) {
-                        nothingMatches &= false;
-                    }
-                }
-                return !nothingMatches;
+            return filterDBSchema((DBSchema) object);
+        }
+        return true;
+    }
+
+    private boolean filterDBColumnContainer(final DBColumnContainer container) {
+        if (!m_regex.matcher(container.getName()).matches()
+            && !m_regex.matcher(container.getSchemaName()).matches()) {
+            return false;
+        }
+        return true;
+    }
+
+    private boolean filterDBSchema(final DBSchema schema) {
+        final Iterator<DBColumnContainer> iterator = schema.getColumnContainers().iterator();
+        if (!m_regex.matcher(schema.getName()).matches()) {
+            if (!iterator.hasNext()) {
+                return false;
             }
+            boolean nothingMatches = true;
+            while (iterator.hasNext()) {
+                if (m_regex.matcher(iterator.next().getName()).matches()) {
+                    nothingMatches &= false;
+                }
+            }
+            return !nothingMatches;
         }
         return true;
     }

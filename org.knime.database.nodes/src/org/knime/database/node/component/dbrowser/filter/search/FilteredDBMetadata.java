@@ -48,6 +48,7 @@ package org.knime.database.node.component.dbrowser.filter.search;
 import java.sql.Timestamp;
 import java.util.Objects;
 
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
@@ -65,6 +66,8 @@ public class FilteredDBMetadata implements DBMetadata {
 
     private final Iterable<DBSchema> m_schemas;
 
+    private final Iterable<DBCatalog> m_catalogues;
+
     private final Timestamp m_timestamp = new Timestamp(System.currentTimeMillis());
 
     /**
@@ -76,12 +79,29 @@ public class FilteredDBMetadata implements DBMetadata {
     public FilteredDBMetadata(final DBMetadata metadata, final SearchFilter searchFilter) {
         m_metadata = Objects.requireNonNull(metadata, "metadata");
         m_searchFilter = Objects.requireNonNull(searchFilter, "searchFilter");
+        m_catalogues = fetchCatalogues();
         m_schemas = fetchSchemas();
     }
 
     @Override
     public String getDatabaseName() {
         return m_metadata.getDatabaseName();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean supportsCatalogs() {
+        return m_metadata.supportsCatalogs();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Iterable<DBCatalog> getCatalogues() {
+        return m_catalogues;
     }
 
     @Override
@@ -92,6 +112,48 @@ public class FilteredDBMetadata implements DBMetadata {
     @Override
     public Timestamp getTimestamp() {
         return m_timestamp;
+    }
+
+    /**
+     * @return
+     */
+    private Iterable<DBCatalog> fetchCatalogues() {
+        final Iterable<DBCatalog> catalogues = m_metadata.getCatalogues();
+        return new DBObjectFilterIterator<>(catalogues, m_searchFilter, new ElementWrapper<DBCatalog, DBCatalog>() {
+
+            @Override
+            public DBCatalog wrapElement(final DBCatalog catalogObject) {
+                return new DBCatalog() {
+                    @Override
+                    public String toString() {
+                        return getName();
+                    }
+                    @Override
+                    public String getName() {
+                        return catalogObject.getName();
+                    }
+                    @Override
+                    public Iterable<DBSchema> getSchemas() {
+                        final Iterable<DBSchema> schemas = catalogObject.getSchemas();
+                        return new DBObjectFilterIterator<>(schemas, m_searchFilter, schemaObject -> new DBSchema() {
+                            @Override
+                            public String toString() {
+                                return getName();
+                            }
+                            @Override
+                            public String getName() {
+                                return schemaObject.getName();
+                            }
+                            @Override
+                            public Iterable<DBColumnContainer> getColumnContainers() {
+                                return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), m_searchFilter,
+                                    colContainerObject -> colContainerObject);
+                            }
+                        });
+                    }
+                };
+            }
+        });
     }
 
     private Iterable<DBSchema> fetchSchemas() {
@@ -115,13 +177,7 @@ public class FilteredDBMetadata implements DBMetadata {
                     @Override
                     public Iterable<DBColumnContainer> getColumnContainers() {
                         return new DBObjectFilterIterator<>(schemaObject.getColumnContainers(), m_searchFilter,
-                            new ElementWrapper<DBColumnContainer, DBColumnContainer>() {
-
-                                @Override
-                                public DBColumnContainer wrapElement(final DBColumnContainer colContainerObject) {
-                                    return colContainerObject;
-                                }
-                            });
+                            colContainerObject -> colContainerObject);
                     }
 
                 };

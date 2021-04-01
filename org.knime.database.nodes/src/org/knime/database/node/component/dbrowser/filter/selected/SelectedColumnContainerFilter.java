@@ -45,6 +45,7 @@
 
 package org.knime.database.node.component.dbrowser.filter.selected;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBObject;
 
@@ -56,6 +57,8 @@ import org.knime.database.model.DBObject;
  */
 public class SelectedColumnContainerFilter implements SelectedElementFilter {
 
+    private String m_catalogName;
+
     private String m_schemaName;
 
     private String m_tableName;
@@ -65,8 +68,27 @@ public class SelectedColumnContainerFilter implements SelectedElementFilter {
      *
      */
     public SelectedColumnContainerFilter() {
+        m_catalogName = "";
         m_schemaName = "";
         m_tableName = "";
+    }
+
+    /**
+     * Set the catalog name.
+     *
+     * @param catalog the catalog name
+     */
+    public void setCatalog(final String catalog) {
+        m_catalogName = catalog;
+    }
+
+    /**
+     * Get the catalog name.
+     *
+     * @return the schema name
+     */
+    public String getCatalog() {
+        return m_catalogName;
     }
 
     /**
@@ -112,10 +134,19 @@ public class SelectedColumnContainerFilter implements SelectedElementFilter {
         }
         if (object instanceof DBColumnContainer) {
             final DBColumnContainer columnContainer = (DBColumnContainer)object;
-            return m_schemaName.equals(columnContainer.getSchemaName())
-                && m_tableName.equals(columnContainer.getName());
+            return matches(m_catalogName, columnContainer.getCatalogName())
+                    && matches(m_schemaName, columnContainer.getSchemaName())
+                    && matches(m_tableName, columnContainer.getName());
         }
         return false;
+    }
+
+    private static boolean matches(final String s1, final String s2) {
+        //Empty string and null are treated the same
+        if (StringUtils.isEmpty(s1)) {
+            return StringUtils.isEmpty(s2);
+        }
+        return s1.equals(s2);
     }
 
 }

@@ -121,7 +121,7 @@ public interface DBMetadataReader {
         if (supportsCatalogs()) {
             throw new IllegalStateException("Method needs to be overwritten if catalogs are supported");
         }
-        return getDBDataObject(exec, container, externalToKnime);
+        return getDBDataObject(exec, container.getSchemaName(), container.getName(), externalToKnime);
     }
 
     /**
@@ -156,6 +156,8 @@ public interface DBMetadataReader {
     List<DBSchema> getDBSchemas(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
 
     /**
+     * Returns <code>true</code> if the database supports multiple catalogues.
+     *
      * @return <code>true</code> if the database supports multiple database catalogues otherwise <code>false</code>
      * @since 4.4
      * @see #getDBCatalogs(ExecutionMonitor)
@@ -170,8 +172,7 @@ public interface DBMetadataReader {
      * returns <code>true</code>.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation
-     * @param catalog the name of the catalog to get all schemas for
-     * @return a list of schema from the underlying database
+     * @return a list of {@link DBCatalog}s of the underlying database
      * @throws CanceledExecutionException on client cancellation
      * @throws SQLException on database error
      * @see #getDBSchemas(ExecutionMonitor)

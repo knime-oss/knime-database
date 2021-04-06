@@ -48,6 +48,7 @@ package org.knime.database.agent.metadata.impl;
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.agent.metadata.DBMetaDataHelper.createKNIMETableSpec;
 
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.JDBCType;
@@ -104,7 +105,9 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  */
 public class DefaultDBMetadataReader implements DBMetadataReader {
 
-    private static final class ColumnContainerComparator implements Comparator<DBColumnContainer> {
+    private static final class ColumnContainerComparator implements Comparator<DBColumnContainer>, Serializable {
+
+        private static final long serialVersionUID = 1L;
 
         @Override
         public int compare(final DBColumnContainer o1, final DBColumnContainer o2) {
@@ -114,7 +117,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             if (o1 == null) {
                 return -1;
             }
-            if (o2 == null ) {
+            if (o2 == null) {
                 return 1;
             }
             int result = StringUtils.compare(o1.getCatalogName(), o2.getCatalogName());
@@ -226,6 +229,8 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     /**
+     * Returns the {@link DBSchema}s for the provided catalog name.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress
      * @param dbMetaData {@link DatabaseMetaData} to use
      * @param catalog the catalog name
@@ -254,6 +259,8 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     /**
+     * Returns the {@link DBSchema}s for the database.
+     *
      * @param exec {@link ExecutionMonitor} to provide progress
      * @param connection {@link Connection} to use
      * @return the {@link List} of {@link DBSchema}s
@@ -305,6 +312,8 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     /**
+     * Returns the {@link DBSession}.
+     *
      * @return the {@link DBSession}
      * @since 4.4
      */
@@ -312,13 +321,12 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         return m_sessionReference.get();
     }
 
-
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final DBColumnContainer container,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
         final SQLQuery query = getSession().getDialect().dataManipulation().createSelectStatement(container);
-            return getDBDataObject(exec, query, externalToKnime);
+        return getDBDataObject(exec, query, externalToKnime);
     }
 
     @Deprecated

@@ -125,7 +125,8 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * @param dialogTitle title of the dialog
      * @param verticalLayout <code>true</code> if input boxes should be vertically arranged
      * @param creator {@link FlowVariableModelCreator} or {@code null}
-     * @deprecated use {@link #DBTableSelectorDialogComponent(SettingsModelDBMetadata, int, boolean, String, String, String, boolean, VariableModelCreator)}
+     * @deprecated use {@link #DBTableSelectorDialogComponent(SettingsModelDBMetadata, int, boolean, String, String,
+     * String, boolean, VariableModelCreator)}
      * instead
      */
     @SuppressWarnings("deprecation")

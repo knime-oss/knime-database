@@ -409,7 +409,7 @@ public interface DBSQLDialect {
          * @param whereColumns where columns in merge statement
          * @return array of {@link SQLQuery}, where if only one element inside the array it's a valid merge statement,
          *         if it's a second element there, it's an update and insert pair for default sql92
-         * @deprecated use {@link #createMergeStatement(DBTabel, String[], String[])} instead
+         * @deprecated use {@link #createMergeStatement(DBTable, String[], String[])} instead
          */
         @Deprecated
         SQLCommand[] createMergeStatement(DBSchemaObject schemaObject, String[] setColumns, String[] whereColumns);
@@ -424,7 +424,8 @@ public interface DBSQLDialect {
          *         if it's a second element there, it's an update and insert pair for default sql92
          * @since 4.4
          */
-        default SQLCommand[] createMergeStatement(final DBTable table, final String[] setColumns, final String[] whereColumns) {
+        default SQLCommand[] createMergeStatement(final DBTable table, final String[] setColumns,
+            final String[] whereColumns) {
             if (table.hasCatalogName()) {
                 throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
             }

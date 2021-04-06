@@ -88,17 +88,11 @@ public class FilteredDBMetadata implements DBMetadata {
         return m_metadata.getDatabaseName();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean supportsCatalogs() {
         return m_metadata.supportsCatalogs();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Iterable<DBCatalog> getCatalogues() {
         return m_catalogues;

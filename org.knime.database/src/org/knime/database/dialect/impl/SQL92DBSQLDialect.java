@@ -367,9 +367,6 @@ public class SQL92DBSQLDialect
         return createFullName(null, schema, name);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String createFullName(final String catalog, final String schema, final String name) {
         if (StringUtils.isBlank(Objects.requireNonNull(name, "name"))) {

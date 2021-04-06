@@ -487,7 +487,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
     }
 
-
     private static void addNodesToRoot(final DBMetadata metadata, final DefaultMutableTreeNode root) {
         if (metadata.supportsCatalogs()) {
             final Iterable<DBCatalog> catalogues = metadata.getCatalogues();
@@ -498,7 +497,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
                 }
             }
         } else {
-        	final Iterable<DBSchema> schemas = metadata.getSchemas();
+            final Iterable<DBSchema> schemas = metadata.getSchemas();
             for (final DBSchema schema : schemas) {
                 final DefaultMutableTreeNode schemaNode = createSchemaNodeWithChildren(schema);
                 if (schemaNode.getChildCount() > 0) {

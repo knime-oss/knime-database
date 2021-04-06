@@ -61,6 +61,7 @@ import org.knime.core.data.DataType;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
@@ -90,6 +91,9 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
 
     private static final ImageIcon ICON_SCHEMA =
         new ImageIcon(DBMetadataTreeBrowserCellRenderer.class.getResource("icons/schema.png"));
+
+    private static final ImageIcon ICON_CATALOG =
+        new ImageIcon(DBMetadataTreeBrowserCellRenderer.class.getResource("icons/catalog.png"));
 
     private SelectedElementFilter m_selectedElementFilter;
 
@@ -149,7 +153,9 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
 
         if (obj instanceof DBObject) {
             final DBObject nodeObject = (DBObject)obj;
-            if (nodeObject instanceof DBSchema) {
+            if (nodeObject instanceof DBCatalog) {
+                nodeIcon = ICON_CATALOG;
+            } else if (nodeObject instanceof DBSchema) {
                 nodeIcon = ICON_SCHEMA;
             } else if (nodeObject instanceof DBTable) {
                 nodeIcon = ICON_TABLE;

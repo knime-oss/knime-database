@@ -58,9 +58,15 @@ import java.sql.SQLType;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -74,11 +80,14 @@ import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
+import org.knime.database.model.impl.DefaultDBCatalog;
 import org.knime.database.model.impl.DefaultDBColumn;
 import org.knime.database.model.impl.DefaultDBColumnContainer;
 import org.knime.database.model.impl.DefaultDBSchema;
@@ -95,17 +104,44 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  */
 public class DefaultDBMetadataReader implements DBMetadataReader {
 
+    private static final class ColumnContainerComparator implements Comparator<DBColumnContainer> {
+
+        @Override
+        public int compare(final DBColumnContainer o1, final DBColumnContainer o2) {
+            if (o1 == o2) {
+                return 0;
+            }
+            if (o1 == null) {
+                return -1;
+            }
+            if (o2 == null ) {
+                return 1;
+            }
+            int result = StringUtils.compare(o1.getCatalogName(), o2.getCatalogName());
+            if (result == 0) {
+                result = StringUtils.compare(o1.getSchemaName(), o2.getSchemaName());
+                if (result == 0) {
+                    //catalog and schema are equal only the name is left
+                    result = StringUtils.compare(o1.getName(), o2.getName());
+                }
+            }
+            return result;
+        }
+    }
+
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBMetadataReader.class);
 
-    static final String TABLE_CAT = "TABLE_CAT";
+    private static final String TABLE_CAT = "TABLE_CAT";
 
-    static final String TABLE_SCHEM = "TABLE_SCHEM";
+    private static final String TABLE_SCHEM = "TABLE_SCHEM";
 
-    static final String TABLE_NAME_COLUMN = "TABLE_NAME";
+    private static final String TABLE_NAME_COLUMN = "TABLE_NAME";
 
-    static final String[] DATABASE_TABLE_TYPE = {"TABLE"};
+    private static final String TABLE_TYPE_COLUMN = "TABLE_TYPE";
 
-    static final String[] DATABASE_VIEW_TYPE = {"VIEW"};
+    private static final String DATABASE_TABLE_TYPE = "TABLE";
+
+    private static final String DATABASE_VIEW_TYPE = "VIEW";
 
     private DBMetadata m_metadata;
 
@@ -132,6 +168,13 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     @Override
+    public boolean supportsCatalogs() {
+        final Boolean supports =
+                getSession().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MULTI_DBS);
+        return supports.booleanValue();
+    }
+
+    @Override
     public String getDatabaseName(final ExecutionMonitor exec) throws SQLException, CanceledExecutionException {
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
             final DatabaseMetaData dbMetaData = connection.getMetaData();
@@ -142,29 +185,105 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     }
 
     @Override
-    public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
+    public List<DBCatalog> getDBCatalogs(final ExecutionMonitor exec)
+            throws CanceledExecutionException, SQLException {
+        if (!supportsCatalogs()) {
+            throw new IllegalStateException("DB does not support catalogs");
+        }
+        final List<DBCatalog> catalogues = new ArrayList<>();
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
             final DatabaseMetaData dbMetaData = connection.getMetaData();
-            final List<DBSchema> schemas = new ArrayList<>();
-            try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
-                while (rsSchemas.next()) {
-                    final String schema = rsSchemas.getString(TABLE_SCHEM);
-                    final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, null, schema);
-                    schemas.add(new DefaultDBSchema(schema, columnContainers));
+            final List<String> catalogNames = new LinkedList<>();
+            try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
+                while (rsCatalogs.next()) {
+                    catalogNames.add(rsCatalogs.getString(TABLE_CAT));
                 }
             }
-            if (schemas.isEmpty()) {
-                try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
-                    while (rsCatalogs.next()) {
-                        final String catalog = rsCatalogs.getString(TABLE_CAT);
-                        final List<DBColumnContainer> columnContainers =
-                            getTablesAndViews(exec, connection, catalog, null);
-                        schemas.add(new DefaultDBSchema(catalog, columnContainers));
-                    }
+            //sort alphabetically
+            Collections.sort(catalogNames);
+
+            for (String catalogName : catalogNames) {
+                try {
+                    catalogues.add(
+                        new DefaultDBCatalog(catalogName, getDBSchemasForCatalog(exec, dbMetaData, catalogName)));
+                } catch (Exception ex) {
+                    LOGGER.debug("Could not fetch schema information for catalog:" + catalogName, ex);
                 }
             }
-            return schemas;
+            return catalogues;
         }
+    }
+
+    @Override
+    public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
+        if (supportsCatalogs()) {
+            throw new IllegalStateException("DB does support multiple catalogs");
+        }
+        try (Connection connection = getConnectionProvider().getConnection(exec)) {
+            //single database support
+            return getDBSchemas(exec, connection);
+        }
+    }
+
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress
+     * @param dbMetaData {@link DatabaseMetaData} to use
+     * @param catalog the catalog name
+     * @return the {@link List} of {@link DBSchema}s
+     * @throws SQLException if an exception occurs
+     * @throws CanceledExecutionException if the operation has been canceled by the user
+     * @since 4.4
+     */
+    protected List<DBSchema> getDBSchemasForCatalog(final ExecutionMonitor exec, final DatabaseMetaData dbMetaData,
+        final String catalog) throws CanceledExecutionException, SQLException {
+        final List<String> schemaNames = new ArrayList<>();
+        try (ResultSet rsSchemas = dbMetaData.getSchemas(catalog, null)) {
+            while (rsSchemas.next()) {
+                schemaNames.add(rsSchemas.getString(TABLE_SCHEM));
+            }
+        }
+        //sort alphabetically
+        Collections.sort(schemaNames);
+
+        final List<DBSchema> schemas = new ArrayList<>(schemaNames.size());
+        for (String schemaName : schemaNames) {
+            final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, dbMetaData, catalog, schemaName);
+            schemas.add(new DefaultDBSchema(schemaName, columnContainers));
+        }
+        return schemas;
+    }
+
+    /**
+     * @param exec {@link ExecutionMonitor} to provide progress
+     * @param connection {@link Connection} to use
+     * @return the {@link List} of {@link DBSchema}s
+     * @throws SQLException if an exception occurs
+     * @throws CanceledExecutionException if the operation has been canceled by the user
+     * @since 4.4
+     */
+    protected List<DBSchema> getDBSchemas(final ExecutionMonitor exec, final Connection connection)
+        throws SQLException, CanceledExecutionException {
+        final DatabaseMetaData dbMetaData = connection.getMetaData();
+        final List<DBSchema> schemas = new ArrayList<>();
+        try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
+            while (rsSchemas.next()) {
+                final String schema = rsSchemas.getString(TABLE_SCHEM);
+                final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, dbMetaData, null, schema);
+                schemas.add(new DefaultDBSchema(schema, columnContainers));
+            }
+        }
+        if (schemas.isEmpty()) {
+            //db might use catalogues instead of schemas
+            try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
+                while (rsCatalogs.next()) {
+                    final String catalog = rsCatalogs.getString(TABLE_CAT);
+                    final List<DBColumnContainer> columnContainers =
+                        getTablesAndViews(exec, dbMetaData, catalog, null);
+                    schemas.add(new DefaultDBSchema(catalog, columnContainers));
+                }
+            }
+        }
+        return schemas;
     }
 
     @Override
@@ -193,18 +312,16 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         return m_sessionReference.get();
     }
 
-    /**
-     * {@inheritDoc}
-     */
+
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final DBColumnContainer container,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final SQLQuery query =
-                getSession().getDialect().dataManipulation().createSelectStatement(container);
+        final SQLQuery query = getSession().getDialect().dataManipulation().createSelectStatement(container);
             return getDBDataObject(exec, query, externalToKnime);
     }
 
+    @Deprecated
     @Override
     public DBDataObject getDBDataObject(final ExecutionMonitor exec, final String schema, final String table,
         final DataTypeMappingConfiguration<SQLType> externalToKnime)
@@ -331,35 +448,59 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
      * @return the tables and views from the underlying database's catalog
      * @throws SQLException on database error
      * @throws CanceledExecutionException on client cancellation
+     * @deprecated use {@link #getTablesAndViews(ExecutionMonitor, DatabaseMetaData, String, String)} instead
      */
+    @Deprecated
     protected List<DBColumnContainer> getTablesAndViews(final ExecutionMonitor exec, final Connection connection,
         final String catalog, final String schema) throws SQLException, CanceledExecutionException {
-        final List<DBColumnContainer> columnContainers = new ArrayList<>();
         final DatabaseMetaData dbMetaData = connection.getMetaData();
+        return getTablesAndViews(exec, dbMetaData, catalog, schema);
+    }
+
+    /**
+     * Gets the tables and views from the underlying database's catalog and schema.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param dbMetaData the {@link DatabaseMetaData}
+     * @param catalog the database catalog name
+     * @param schema the database schema name
+     * @return the tables and views from the underlying database's catalog
+     * @throws SQLException on database error
+     * @throws CanceledExecutionException on client cancellation
+     * @since 4.4
+     */
+    protected List<DBColumnContainer> getTablesAndViews(final ExecutionMonitor exec, final DatabaseMetaData dbMetaData,
+        final String catalog, final String schema) throws SQLException, CanceledExecutionException {
+        final List<DBColumnContainer> columnContainers = new ArrayList<>();
         final String schemaName = schema != null ? schema : catalog;
         //use the catalog name only if the schema name is also available if not the catalog is used as schema e.g. MySQL
         final String catalogName = catalog != null && schema != null ? catalog : null;
-        try (ResultSet rsTables = dbMetaData.getTables(catalog, schema, "%", DATABASE_TABLE_TYPE)) {
+
+        final Set<String> tableTypes = new HashSet<>();
+        if (tableTypes.isEmpty()) {
+            tableTypes.add(DATABASE_TABLE_TYPE);
+            tableTypes.add(DATABASE_VIEW_TYPE);
+        }
+
+        final String[] tableTypeArray = tableTypes.toArray(new String[0]);
+        try (ResultSet rsTables = dbMetaData.getTables(catalog, schema, "%", tableTypeArray)) {
             while (rsTables.next()) {
                 exec.checkCanceled();
                 final String tableName = rsTables.getString(TABLE_NAME_COLUMN);
-                final DefaultDBTable table = new DefaultDBTable(tableName, schemaName, catalogName);
-                table.setMetadataReader(this);
-                columnContainers.add(table);
+                final String tableType = rsTables.getString(TABLE_TYPE_COLUMN);
+                final DefaultDBColumnContainer container;
+                if (DATABASE_VIEW_TYPE.equals(tableType)) {
+                    container = new DefaultDBView(tableName, schemaName, catalogName);
+                } else {
+                    container = new DefaultDBTable(tableName, schemaName, catalogName);
+                }
+                container.setMetadataReader(this);
+                columnContainers.add(container);
             }
         }
 
-        try (ResultSet rsViews = dbMetaData.getTables(catalog, schema, "%", DATABASE_VIEW_TYPE)) {
-            while (rsViews.next()) {
-                exec.checkCanceled();
-                final String viewName = rsViews.getString(TABLE_NAME_COLUMN);
-                final DefaultDBView view = new DefaultDBView(viewName, schemaName, catalogName);
-                view.setMetadataReader(this);
-                columnContainers.add(view);
-            }
-        }
-
+        //sort alphabetically
+        columnContainers.sort(new ColumnContainerComparator());
         return columnContainers;
     }
-
 }

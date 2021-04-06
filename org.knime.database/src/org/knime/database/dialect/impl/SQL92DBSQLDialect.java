@@ -169,6 +169,12 @@ public class SQL92DBSQLDialect
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MINUS_OPERATION;
 
     /**
+     * Attribute that indicates the capability to support multiple catalogues e.g. databases within the same statement.
+     * @since 4.4
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MULTI_DBS;
+
+    /**
      * The {@linkplain AttributeGroup attribute group} {@linkplain AttributeGroup#getTitle() titled}
      * <i>Capabilities</i>.
      */
@@ -251,6 +257,9 @@ public class SQL92DBSQLDialect
         ATTRIBUTE_CAPABILITY_MINUS_OPERATION =
             builder.add(Accessibility.HIDDEN, "knime.db.dialect.sql.capability.operation.minus", false,
                 "Minus operation", "Whether MINUS set operations are supported or not.");
+        ATTRIBUTE_CAPABILITY_MULTI_DBS =
+                builder.add(Accessibility.EDITABLE, "knime.db.dialect.sql.capability.multi.dbs", false,
+                    "Support multiple databases", "Whether multiple databases are supported in a single statement.");
 
         // Syntax
         builder.setGroup("knime.db.dialect.syntax", "Dialect syntax");

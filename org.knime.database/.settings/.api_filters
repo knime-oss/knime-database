@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database" version="2">
+    <resource path="src/org/knime/database/dialect/impl/SQL92DBSQLDialect.java" type="org.knime.database.dialect.impl.SQL92DBSQLDialect">
+        <filter id="336658481">
+            <message_arguments>
+                <message_argument value="org.knime.database.dialect.impl.SQL92DBSQLDialect"/>
+                <message_argument value="ATTRIBUTE_CAPABILITY_MULTI_DBS"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

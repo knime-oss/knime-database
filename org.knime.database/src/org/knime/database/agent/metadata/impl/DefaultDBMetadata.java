@@ -71,6 +71,8 @@ public class DefaultDBMetadata implements DBMetadata {
 
     private final Collection<DBCatalog> m_catalogues;
 
+    private final Iterable<DBSchema> m_schemas;
+
     private final String m_databaseName;
 
     private final Timestamp m_timestamp = new Timestamp(System.currentTimeMillis());
@@ -89,8 +91,13 @@ public class DefaultDBMetadata implements DBMetadata {
         m_executionMonitor = executionMonitor;
 
         m_databaseName = m_metadataReader.getDatabaseName(executionMonitor);
-
-        m_catalogues = fetchCatalogues();
+        if (m_metadataReader.supportsCatalogs()) {
+            m_catalogues = fetchCatalogues();
+            m_schemas = null;
+        } else {
+            m_catalogues = null;
+            m_schemas = fetchSchemas();
+        }
     }
 
     @Override
@@ -113,6 +120,21 @@ public class DefaultDBMetadata implements DBMetadata {
         }
     }
 
+    /**
+     * Get the schemas data with table and views includes.
+     *
+     * @return list of {@link DBSchema}
+     * @throws SQLException if a database throw an exception
+     * @throws CanceledExecutionException if the user has canceled the operation
+     */
+    private List<DBSchema> fetchSchemas() throws SQLException, CanceledExecutionException {
+        try {
+            return m_metadataReader.getDBSchemas(m_executionMonitor);
+        } catch (SQLException ex) {
+            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage(), ex);
+        }
+    }
+
     @Override
     public String getDatabaseName() {
         return m_databaseName;
@@ -125,12 +147,17 @@ public class DefaultDBMetadata implements DBMetadata {
 
     @Override
     public Iterable<DBCatalog> getCatalogues() {
+        if (m_catalogues == null) {
+            throw new IllegalStateException("Catalogues not supported");
+        }
         return m_catalogues;
     }
 
-    @Deprecated
     @Override
     public Iterable<DBSchema> getSchemas() {
+        if (m_schemas != null) {
+            return m_schemas;
+        }
         final Collection<DBSchema> schemaCollection = new LinkedList<>();
         for (DBCatalog dbCatalog : m_catalogues) {
             final Iterable<DBSchema> dbSchema = dbCatalog.getSchemas();

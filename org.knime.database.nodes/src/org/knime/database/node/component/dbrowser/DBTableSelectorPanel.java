@@ -88,11 +88,11 @@ public class DBTableSelectorPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
 
-    private final JLabel m_catalogLabel = new JLabel("Catalog:");
+    private final JLabel m_databaseLabel = new JLabel("Database:");
 
-    private final JTextField m_catalogField;
-
-    private final FlowVariableModelButton m_catalogButton;
+    //user facing it is database internal it is called catalog
+    private final JTextField m_databaseField;
+    private final FlowVariableModelButton m_databaseButton;
 
     private final JTextField m_schemaField;
 
@@ -199,10 +199,12 @@ public class DBTableSelectorPanel extends JPanel {
 
         m_dbMetadataReader = metadataReader;
         final boolean showCatalog = m_dbMetadataReader == null || m_dbMetadataReader.supportsCatalogs();
-        m_catalogField = new JTextField(25);
-        m_catalogLabel.setVisible(showCatalog);
-        m_catalogField.setVisible(showCatalog);
+        m_databaseField = new JTextField(25);
+        m_databaseField.setToolTipText("Optional. Leave empty to use default database.");
+        m_databaseLabel.setVisible(showCatalog);
+        m_databaseField.setVisible(showCatalog);
         m_schemaField = new JTextField(25);
+        m_schemaField.setToolTipText("Optional. Leave empty to use default schema.");
         m_tableField = new JTextField(25);
         m_showButton = new JButton(buttonText);
         m_showButton.addActionListener(e -> showButtonAction(dialogTitle, selectionFilter, selectedElementFilter));
@@ -215,20 +217,20 @@ public class DBTableSelectorPanel extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        add(m_catalogLabel, gbc);
+        add(m_databaseLabel, gbc);
         gbc.gridx++;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        add(m_catalogField, gbc);
+        add(m_databaseField, gbc);
         if (fvms != null && fvms.getLeft() != null) {
             gbc.gridx++;
             gbc.fill = GridBagConstraints.NONE;
             gbc.weightx = 0;
-            m_catalogButton = new FlowVariableModelButton(fvms.getLeft());
-            m_catalogButton.setVisible(showCatalog);
-            add(m_catalogButton, gbc);
+            m_databaseButton = new FlowVariableModelButton(fvms.getLeft());
+            m_databaseButton.setVisible(showCatalog);
+            add(m_databaseButton, gbc);
         } else {
-            m_catalogButton = null;
+            m_databaseButton = null;
         }
         if (vertical) {
             gbc.gridx = 0;
@@ -276,7 +278,7 @@ public class DBTableSelectorPanel extends JPanel {
         //add the flow variable listener that shows the variable value if it is selected
         if (fvms != null) {
             if (fvms.getLeft() != null) {
-                addFlowVariableModelListener(fvms.getLeft(), m_catalogField);
+                addFlowVariableModelListener(fvms.getLeft(), m_databaseField);
             }
             addFlowVariableModelListener(fvms.getMiddle(), m_schemaField);
             addFlowVariableModelListener(fvms.getRight(), m_tableField);
@@ -349,7 +351,7 @@ public class DBTableSelectorPanel extends JPanel {
         final SelectedColumnContainerFilter selectedElementFilter) {
         final Container container = getParentFrame();
 
-        selectedElementFilter.setCatalog(m_catalogField.getText());
+        selectedElementFilter.setCatalog(m_databaseField.getText());
         selectedElementFilter.setSchema(m_schemaField.getText());
         selectedElementFilter.setTable(m_tableField.getText());
 
@@ -396,7 +398,7 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     private void updateShowButtonState() {
-        final boolean enable = m_dbMetadataReader != null && m_catalogField.isEnabled()
+        final boolean enable = m_dbMetadataReader != null && m_databaseField.isEnabled()
                 && m_schemaField.isEnabled() && m_tableField.isEnabled();
         if (enable) {
             m_showButton.setEnabled(true);
@@ -413,11 +415,11 @@ public class DBTableSelectorPanel extends JPanel {
         }
     }
 
-    private void updateCatalogState() {
-        final boolean showCatalog = m_dbMetadataReader == null || m_dbMetadataReader.supportsCatalogs();
-        m_catalogLabel.setVisible(showCatalog);
-        m_catalogField.setVisible(showCatalog);
-        m_catalogButton.setVisible(showCatalog);
+    private void updateDatabaseState() {
+        final boolean showDatabase = m_dbMetadataReader == null || m_dbMetadataReader.supportsCatalogs();
+        m_databaseLabel.setVisible(showDatabase);
+        m_databaseField.setVisible(showDatabase);
+        m_databaseButton.setVisible(showDatabase);
     }
 
     /**
@@ -431,7 +433,7 @@ public class DBTableSelectorPanel extends JPanel {
             m_metadataProviderUpdated = true;
         }
         updateShowButtonState();
-        updateCatalogState();
+        updateDatabaseState();
     }
 
     /**
@@ -441,17 +443,17 @@ public class DBTableSelectorPanel extends JPanel {
      * @since 4.4
      */
     public DBColumnContainer toDBColumnContainer() {
-        return new DefaultDBColumnContainer(getTable(), getSchema(), getCatalog());
+        return new DefaultDBColumnContainer(getTable(), getSchema(), getDatabase());
     }
 
     /**
-     * Get the catalog name from the text field.
+     * Get the database (internal catalog) name from the text field.
      *
-     * @return the catalog name
+     * @return the database name
      * @since 4.4
      */
-    public String getCatalog() {
-        return m_catalogField.getText();
+    public String getDatabase() {
+        return m_databaseField.getText();
     }
 
     /**
@@ -474,16 +476,16 @@ public class DBTableSelectorPanel extends JPanel {
 
     /**
      * Sets the schema and table name.
-     * @param catalogName the catalog name
+     * @param databaseName the database name
      * @param schemaName the schema name
      * @param tableName the table name
      * @since 4.4
      */
-    public void setValues(final String catalogName, final String schemaName, final String tableName) {
+    public void setValues(final String databaseName, final String schemaName, final String tableName) {
         boolean changed = false;
-        if (!m_catalogField.getText().equals(catalogName)) {
+        if (!m_databaseField.getText().equals(databaseName)) {
             changed = true;
-            m_catalogField.setText(catalogName);
+            m_databaseField.setText(databaseName);
         }
         if (!m_schemaField.getText().equals(schemaName)) {
             changed = true;

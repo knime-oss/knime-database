@@ -76,15 +76,16 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     public static final String MSG_NO_TABLE_NAME = "Please provide the table name";
 
-    private static final String CATALOG = "catalog";
+    private static final String DATABASE = "database";
 
     private static final String SCHEMA = "schema";
 
     private static final String TABLE = "table";
 
-    private static final String CATALOG_DEFAULT = "";
+    private static final String DATABASE_DEFAULT = "";
 
-    private String m_catalog = "";
+    //user facing it is database internal it is called catalog
+    private String m_database = "";
 
     private String m_schema = "";
 
@@ -115,13 +116,13 @@ public class SettingsModelDBMetadata extends SettingsModel {
     }
 
     /**
-     * Get the catalog name.
+     * Get the database (internal catalog) name.
      *
-     * @return the catalog name
+     * @return the database name
      * @since 4.4
      */
-    public String getCatalog() {
-        return m_catalog;
+    public String getDatabase() {
+        return m_database;
     }
 
     /**
@@ -151,19 +152,19 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     @Deprecated
     public void setValues(final String schema, final String table) {
-        setValues(CATALOG_DEFAULT, schema, table);
+        setValues(DATABASE_DEFAULT, schema, table);
     }
     /**
-     * Set the schema and table values.
+     * Set the database, schema and table values.
      *
-     * @param catalog the catalog name
+     * @param database the database name
      * @param schema the schema name
      * @param table the table name
      * @since 4.4
      */
-    public void setValues(final String catalog, final String schema, final String table) {
+    public void setValues(final String database, final String schema, final String table) {
         boolean changed = false;
-        changed = setCatalog(catalog) || changed;
+        changed = setDatabase(database) || changed;
         changed = setSchema(schema) || changed;
         changed = setTable(table) || changed;
         if (changed) {
@@ -177,7 +178,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
      * @return a {@link DBTable} that contains the same schema and table names.
      */
     public DBTable toDBTable() {
-        return new DefaultDBTable(m_table, m_schema, m_catalog);
+        return new DefaultDBTable(m_table, m_schema, m_database);
     }
 
     @SuppressWarnings("unchecked")
@@ -212,7 +213,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     @Override
     protected void loadSettingsForModel(final NodeSettingsRO settings) throws InvalidSettingsException {
         final NodeSettingsRO metadataSettings = settings.getNodeSettings(m_configName);
-        setValues(metadataSettings.getString(CATALOG, CATALOG_DEFAULT),
+        setValues(metadataSettings.getString(DATABASE, DATABASE_DEFAULT),
             metadataSettings.getString(SCHEMA, m_schema),
             metadataSettings.getString(TABLE, m_table));
     }
@@ -230,7 +231,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
     @Override
     protected void saveSettingsForModel(final NodeSettingsWO settings) {
         final Config config = settings.addConfig(m_configName);
-        config.addString(CATALOG, m_catalog);
+        config.addString(DATABASE, m_database);
         config.addString(SCHEMA, m_schema);
         config.addString(TABLE, m_table);
     }
@@ -244,9 +245,9 @@ public class SettingsModelDBMetadata extends SettingsModel {
         }
     }
 
-    private boolean setCatalog(final String newValue) {
-        final boolean sameValue = sameValue(newValue, m_catalog);
-        m_catalog = newValue;
+    private boolean setDatabase(final String newValue) {
+        final boolean sameValue = sameValue(newValue, m_database);
+        m_database = newValue;
         return !sameValue;
     }
 
@@ -297,7 +298,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
      */
     public Triple<FlowVariableModel, FlowVariableModel, FlowVariableModel> registerVariableModels(
         final VariableModelCreator<String> creator) {
-        final FlowVariableModel catalogModel = creator.create(new String[] {m_configName, CATALOG},
+        final FlowVariableModel catalogModel = creator.create(new String[] {m_configName, DATABASE},
             StringType.INSTANCE);
         final FlowVariableModel schemaModel = creator.create(new String[] {m_configName, SCHEMA},
             StringType.INSTANCE);
@@ -309,7 +310,9 @@ public class SettingsModelDBMetadata extends SettingsModel {
     @Override
     public String toString() {
         final StringBuilder builder = new StringBuilder();
-        builder.append("SettingsModelDBMetadata [m_schema=");
+        builder.append("SettingsModelDBMetadata [m_database=");
+        builder.append(m_database);
+        builder.append(", m_schema=");
         builder.append(m_schema);
         builder.append(", m_table=");
         builder.append(m_table);

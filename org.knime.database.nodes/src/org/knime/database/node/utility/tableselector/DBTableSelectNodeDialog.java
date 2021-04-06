@@ -214,7 +214,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
     @Override
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
-        m_model.setValues(m_tableSelectorPanel.getCatalog(), m_tableSelectorPanel.getSchema(),
+        m_model.setValues(m_tableSelectorPanel.getDatabase(), m_tableSelectorPanel.getSchema(),
             m_tableSelectorPanel.getTable());
         m_model.saveSettingsTo(settings);
 
@@ -237,7 +237,7 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
 
         try {
             m_model.loadSettingsFrom(settings);
-            m_tableSelectorPanel.setValues(m_model.getCatalog(), m_model.getSchema(), m_model.getTable());
+            m_tableSelectorPanel.setValues(m_model.getDatabase(), m_model.getSchema(), m_model.getTable());
             m_tableSelectorPanel.updateUI();
 
             if (sessionSpec != null && session != null) {

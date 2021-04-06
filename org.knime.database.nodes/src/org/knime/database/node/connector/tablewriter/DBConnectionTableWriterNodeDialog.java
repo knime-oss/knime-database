@@ -148,7 +148,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_tableExistCommand.saveSettingsTo(settings);
         m_tableExistOptionsGroup.saveSettingsTo(settings);
-        m_tableSelectModel.setValues(m_tableSelectorPanel.getCatalog(), m_tableSelectorPanel.getSchema(),
+        m_tableSelectModel.setValues(m_tableSelectorPanel.getDatabase(), m_tableSelectorPanel.getSchema(),
             m_tableSelectorPanel.getTable());
         m_tableSelectModel.saveSettingsTo(settings);
     }
@@ -167,7 +167,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         final DBDataPortObjectSpec dataSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
         final DBSession session = DBNodeDialogHelper.getDBSession(dataSpec).orElse(null);
         try {
-            m_tableSelectorPanel.setValues(m_tableSelectModel.getCatalog(), m_tableSelectModel.getSchema(),
+            m_tableSelectorPanel.setValues(m_tableSelectModel.getDatabase(), m_tableSelectModel.getSchema(),
                 m_tableSelectModel.getTable());
 
             if (dataSpec != null && session != null) {

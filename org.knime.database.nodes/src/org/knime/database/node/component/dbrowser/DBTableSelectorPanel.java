@@ -88,7 +88,11 @@ public class DBTableSelectorPanel extends JPanel {
 
     private static final long serialVersionUID = 1;
 
+    private final JLabel m_catalogLabel = new JLabel("Catalog:");
+
     private final JTextField m_catalogField;
+
+    private final FlowVariableModelButton m_catalogButton;
 
     private final JTextField m_schemaField;
 
@@ -194,7 +198,10 @@ public class DBTableSelectorPanel extends JPanel {
         }
 
         m_dbMetadataReader = metadataReader;
+        final boolean showCatalog = m_dbMetadataReader == null || m_dbMetadataReader.supportsCatalogs();
         m_catalogField = new JTextField(25);
+        m_catalogLabel.setVisible(showCatalog);
+        m_catalogField.setVisible(showCatalog);
         m_schemaField = new JTextField(25);
         m_tableField = new JTextField(25);
         m_showButton = new JButton(buttonText);
@@ -208,7 +215,7 @@ public class DBTableSelectorPanel extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        add(new JLabel("Catalog:"), gbc);
+        add(m_catalogLabel, gbc);
         gbc.gridx++;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -217,7 +224,11 @@ public class DBTableSelectorPanel extends JPanel {
             gbc.gridx++;
             gbc.fill = GridBagConstraints.NONE;
             gbc.weightx = 0;
-            add(new FlowVariableModelButton(fvms.getLeft()), gbc);
+            m_catalogButton = new FlowVariableModelButton(fvms.getLeft());
+            m_catalogButton.setVisible(showCatalog);
+            add(m_catalogButton, gbc);
+        } else {
+            m_catalogButton = null;
         }
         if (vertical) {
             gbc.gridx = 0;
@@ -402,6 +413,13 @@ public class DBTableSelectorPanel extends JPanel {
         }
     }
 
+    private void updateCatalogState() {
+        final boolean showCatalog = m_dbMetadataReader == null || m_dbMetadataReader.supportsCatalogs();
+        m_catalogLabel.setVisible(showCatalog);
+        m_catalogField.setVisible(showCatalog);
+        m_catalogButton.setVisible(showCatalog);
+    }
+
     /**
      * Update the metadata reader
      *
@@ -413,6 +431,7 @@ public class DBTableSelectorPanel extends JPanel {
             m_metadataProviderUpdated = true;
         }
         updateShowButtonState();
+        updateCatalogState();
     }
 
     /**

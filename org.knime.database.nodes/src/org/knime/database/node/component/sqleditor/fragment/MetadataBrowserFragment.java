@@ -47,9 +47,10 @@ package org.knime.database.node.component.sqleditor.fragment;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -61,6 +62,7 @@ import org.fife.ui.autocomplete.CompletionProvider;
 import org.fife.ui.autocomplete.ShorthandCompletion;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBSQLDialect;
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
@@ -192,32 +194,50 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
     @Override
     public Map<CompletionType, Set<Completion>> createAutoCompletions(final CompletionProvider completionProvider) {
-        final Map<CompletionType, Set<Completion>> completionsMap = new HashMap<>();
+        final Map<CompletionType, Set<Completion>> completionsMap = new EnumMap<>(CompletionType.class);
 
         final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.SCHEMA, k -> new HashSet<>());
 
         final DBMetadataReader metadataReader = m_metadataBrowser.getMetadataReader();
 
-        if (metadataReader.getMetadata().isPresent()) {
-            final DBMetadata metadata = metadataReader.getMetadata().get();
+        final Optional<DBMetadata> metadataOptional = metadataReader.getMetadata();
+        if (metadataOptional.isPresent()) {
+            final DBMetadata metadata = metadataOptional.get();
+            if (metadata.supportsCatalogs()) {
+                for (DBCatalog catalog :  metadata.getCatalogues()) {
+                    final String catalogName = catalog.getName();
 
-            for (DBSchema schema : metadata.getSchemas()) {
-
-                final String schemaName = schema.getName();
-
-                final String replacement = m_dialect.delimit(schemaName);
-                final ShorthandCompletion completion =
-                    new ShorthandCompletion(completionProvider, schemaName, replacement, null);
-                completion.setIcon(CompletionType.SCHEMA.getIcon());
-                completions.add(completion);
-
-                addTables(completionsMap, completionProvider, schemaName, schema.getTables());
-                addViews(completionsMap, completionProvider, schemaName, schema.getViews());
+                    final String replacement = m_dialect.delimit(catalogName);
+                    final ShorthandCompletion completion =
+                        new ShorthandCompletion(completionProvider, catalogName, replacement, null);
+                    completion.setIcon(CompletionType.CATALOG.getIcon());
+                    completions.add(completion);
+                    addSchema(completionProvider, completionsMap, completions, catalog.getSchemas());
+                }
+            } else {
+                addSchema(completionProvider, completionsMap, completions, metadata.getSchemas());
             }
         }
 
         return completionsMap;
 
+    }
+
+    private void addSchema(final CompletionProvider completionProvider,
+        final Map<CompletionType, Set<Completion>> completionsMap, final Set<Completion> completions,
+        final Iterable<DBSchema> schemas) {
+        for (DBSchema schema : schemas) {
+            final String schemaName = schema.getName();
+
+            final String replacement = m_dialect.delimit(schemaName);
+            final ShorthandCompletion completion =
+                new ShorthandCompletion(completionProvider, schemaName, replacement, null);
+            completion.setIcon(CompletionType.SCHEMA.getIcon());
+            completions.add(completion);
+
+            addTables(completionsMap, completionProvider, schemaName, schema.getTables());
+            addViews(completionsMap, completionProvider, schemaName, schema.getViews());
+        }
     }
 
     private void addTables(final Map<CompletionType, Set<Completion>> completionsMap,

@@ -55,6 +55,11 @@ import javax.swing.ImageIcon;
 public enum CompletionType {
 
         /**
+         * Completion type for database catalog.
+         */
+        CATALOG("icons/catalog.png"),
+
+        /**
          * Completion type for database schemas.
          */
         SCHEMA("icons/schema.png"),

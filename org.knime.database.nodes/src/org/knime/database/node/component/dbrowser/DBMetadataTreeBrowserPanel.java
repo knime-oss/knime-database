@@ -78,6 +78,7 @@ import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataType;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
@@ -160,7 +161,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private static DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
         final DefaultMutableTreeNode schemaName =
-            new DefaultMutableTreeNode(schema.getName().isEmpty() ? LABEL_UNKNOWN : schema);
+            new DefaultMutableTreeNode(StringUtils.isBlank(schema.getName()) ? LABEL_UNKNOWN : schema);
 
         schemaName.setAllowsChildren(true);
 

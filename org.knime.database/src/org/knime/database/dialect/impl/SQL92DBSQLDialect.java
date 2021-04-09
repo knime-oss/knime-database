@@ -562,7 +562,7 @@ public class SQL92DBSQLDialect
     @Deprecated
     @Override
     public SQLCommand[] getReplaceTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
-        return getReplaceTableAsSelectStatement(new DefaultDBColumnContainer(schemaObject), sql);
+        return getReplaceTableAsSelectStatement(new DefaultDBTable(schemaObject), sql);
     }
 
     /**
@@ -575,11 +575,11 @@ public class SQL92DBSQLDialect
      * </ul>
      */
     @Override
-    public SQLCommand[] getReplaceTableAsSelectStatement(final DBCatalogObject schemaObject, final SQLQuery sql) {
-        final SQLCommand[] createTableAsSelectStatements = getCreateTableAsSelectStatement(schemaObject, sql);
+    public SQLCommand[] getReplaceTableAsSelectStatement(final DBTable table, final SQLQuery sql) {
+        final SQLCommand[] createTableAsSelectStatements = getCreateTableAsSelectStatement(table, sql);
         final int createTableAsSelectStatementCount = createTableAsSelectStatements.length;
         final SQLCommand[] result = new SQLCommand[createTableAsSelectStatementCount + 1];
-        result[0] = getDropTableStatement(schemaObject, true);
+        result[0] = getDropTableStatement(table, true);
         System.arraycopy(createTableAsSelectStatements, 0, result, 1, createTableAsSelectStatementCount);
         return result;
     }
@@ -598,7 +598,7 @@ public class SQL92DBSQLDialect
      */
     protected void appendTableDefinitionStart(final StringBuilder statement, final CreateTableParameters parameters) {
         statement.append("CREATE ");
-        final DBSchemaObject schemaObject = parameters.getTableName();
+        final DBTable schemaObject = parameters.getTableName();
         final String tableName;
         if (parameters.isTemporary()) {
             // Temporary table not supported below full level.
@@ -619,7 +619,7 @@ public class SQL92DBSQLDialect
                 statement.append(ifNotExists).append(' ');
             }
         }
-        statement.append(createFullName(schemaObject.getSchemaName(), tableName));
+        statement.append(createFullName(schemaObject.getCatalogName(), schemaObject.getSchemaName(), tableName));
     }
 
     /**

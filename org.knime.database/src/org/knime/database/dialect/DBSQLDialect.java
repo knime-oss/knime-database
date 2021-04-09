@@ -76,7 +76,24 @@ public interface DBSQLDialect {
          * @return the array of {@link SQLCommand} statements that create a table with the given name from the given SQL
          *         query
          */
+        @Deprecated
         SQLCommand[] getCreateTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
+
+        /**
+         * Creates a CREATE TABLE AS SELECT statement.
+         *
+         * @param table the {@link DBTable} with the name of the table to create.
+         * @param sql the {@link SQLQuery} that should be used to create the table
+         * @return the array of {@link SQLCommand} statements that create a table with the given name from the given SQL
+         *         query
+         * @since 4.4
+         */
+        default SQLCommand[] getCreateTableAsSelectStatement(final DBTable table, final SQLQuery sql) {
+            if (table.hasCatalogName()) {
+                throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
+            }
+            return getCreateTableAsSelectStatement((DBSchemaObject) table, sql);
+        }
 
         /**
          * Creates a CREATE TABLE statement.
@@ -124,7 +141,7 @@ public interface DBSQLDialect {
          * @param sql the SQL query whose result to create the replacement table with.
          * @return the SQL statement or statements replacing the exiting table with one that contains the result of the
          *         query argument.
-         * @deprecated use {@link #getReplaceTableAsSelectStatement(DBCatalogObject, SQLQuery)} instead
+         * @deprecated use {@link #getReplaceTableAsSelectStatement(DBTable, SQLQuery)} instead
          */
         @Deprecated
         SQLCommand[] getReplaceTableAsSelectStatement(DBSchemaObject schemaObject, SQLQuery sql);
@@ -137,17 +154,17 @@ public interface DBSQLDialect {
          * fail.
          * </p>
          *
-         * @param catalogObject the catalog object for which to create the statement.
+         * @param table the table for which to create the statement.
          * @param sql the SQL query whose result to create the replacement table with.
          * @return the SQL statement or statements replacing the exiting table with one that contains the result of the
          *         query argument.
          * @since 4.4
          */
-        default SQLCommand[] getReplaceTableAsSelectStatement(final DBCatalogObject catalogObject, final SQLQuery sql) {
-            if (catalogObject.hasCatalogName()) {
+        default SQLCommand[] getReplaceTableAsSelectStatement(final DBTable table, final SQLQuery sql) {
+            if (table.hasCatalogName()) {
                 throw new IllegalStateException("Overwrite this method for dbs that support catalogs");
             }
-            return getReplaceTableAsSelectStatement((DBSchemaObject) catalogObject, sql);
+            return getReplaceTableAsSelectStatement((DBSchemaObject) table, sql);
         }
     }
 

@@ -45,6 +45,7 @@
 
 package org.knime.database.model.impl;
 
+import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.DBTable;
 
 /**
@@ -60,6 +61,16 @@ public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable 
      */
     public DefaultDBTable(final String tableName) {
         super(tableName);
+    }
+
+    /**
+     * Constructor for class DefaultDBTable.
+     *
+     * @param schemaObject {@link DBSchemaObject} to get all required information from
+     * @since 4.4
+     */
+    public DefaultDBTable(final DBSchemaObject schemaObject) {
+        this(schemaObject.getName(), schemaObject.getSchemaName());
     }
 
     /**

@@ -57,7 +57,9 @@ import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.model.DBCatalogObject;
 import org.knime.database.model.DBSchemaObject;
+import org.knime.database.model.DBTable;
 
 /**
  * {@link DBSQLDialect} for SQLite databases.
@@ -270,22 +272,22 @@ public class SQLiteDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     @Override
-    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery sql) {
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBTable table, final SQLQuery sql) {
         return new SQLCommand[]{
-            new SQLCommand("CREATE TABLE " + createFullName(schemaObject) + " AS " + sql.getQuery())};
+            new SQLCommand("CREATE TABLE " + createFullName(table) + " AS " + sql.getQuery())};
     }
 
     @Override
-    public SQLCommand createInsertAsSelectStatement(final DBSchemaObject schemaObject, final SQLQuery query,
+    public SQLCommand createInsertAsSelectStatement(final DBTable schemaObject, final SQLQuery query,
         final String... columnNames) {
         final String insert = String.format("INSERT INTO %s %s", createFullName(schemaObject), query.getQuery());
         return new SQLCommand(insert);
     }
 
     @Override
-    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
-        // SQLite does not support the cascade option.
-        return super.getDropTableStatement(schemaObject, false);
+    public SQLCommand getDropTableStatement(final DBCatalogObject catalogObject, final boolean cascade) {
+     // SQLite does not support the cascade option.
+        return super.getDropTableStatement(catalogObject, false);
     }
 
     @Override

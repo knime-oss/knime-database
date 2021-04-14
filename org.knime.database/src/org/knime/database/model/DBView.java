@@ -52,12 +52,4 @@ package org.knime.database.model;
  */
 public interface DBView extends DBColumnContainer {
 
-    /**
-     * @since 4.4
-     */
-    @Override
-    default String getCatalogName() {
-        return null;
-    }
-
 }

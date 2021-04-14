@@ -57,9 +57,7 @@ import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectFactoryParameters;
 import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
-import org.knime.database.model.DBCatalogObject;
 import org.knime.database.model.DBSchemaObject;
-import org.knime.database.model.DBTable;
 
 /**
  * The dialect for Microsoft Access database based on the UCanAcces driver.
@@ -306,13 +304,13 @@ public class MSAccessDBSQLDialect extends SQL92DBSQLDialect {
     }
 
     @Override
-    public SQLCommand getDropTableStatement(final DBCatalogObject catalogObject, final boolean cascade) {
+    public SQLCommand getDropTableStatement(final DBSchemaObject schemaObject, final boolean cascade) {
      // Microsoft Access does not support the cascade option.
-        return super.getDropTableStatement(catalogObject, false);
+        return super.getDropTableStatement(schemaObject, false);
     }
 
     @Override
-    public SQLCommand[] getCreateTableAsSelectStatement(final DBTable table, final SQLQuery sql) {
+    public SQLCommand[] getCreateTableAsSelectStatement(final DBSchemaObject table, final SQLQuery sql) {
         throw new UnsupportedOperationException("CREATE TABLE AS SELECT is not supported by the UCanAccess driver");
         //https://sourceforge.net/p/ucanaccess/discussion/help/thread/fa57f6e5/
         // the following statement creates the table but does not copy the data

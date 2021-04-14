@@ -49,8 +49,10 @@ import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.node.CanceledExecutionException;
@@ -76,9 +78,9 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     private final String m_tableName;
 
-    private final String m_schemaName;
+    private final Optional<String> m_schemaName;
 
-    private String m_catalogName;
+    private Optional<String> m_catalogName;
 
     /**
      * Constructs a {@link DefaultDBColumnContainer} object.
@@ -119,8 +121,8 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      */
     public DefaultDBColumnContainer(final String tableName, final String schemaName, final String catalogName) {
         m_tableName = tableName;
-        m_schemaName = schemaName;
-        m_catalogName = catalogName;
+        m_schemaName = StringUtils.isEmpty(schemaName) ? Optional.empty() : Optional.of(schemaName);
+        m_catalogName = StringUtils.isEmpty(catalogName) ? Optional.empty() : Optional.of(catalogName);
     }
 
     /**
@@ -137,14 +139,16 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     @Override
     public String getSchemaName() {
+        return m_schemaName.orElse(null);
+    }
+
+    @Override
+    public Optional<String> getSchema() {
         return m_schemaName;
     }
 
-    /**
-     * @since 4.4
-     */
     @Override
-    public String getCatalogName() {
+    public Optional<String> getCatalog() {
         return m_catalogName;
     }
 

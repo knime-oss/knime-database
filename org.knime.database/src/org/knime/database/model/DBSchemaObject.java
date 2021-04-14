@@ -45,6 +45,10 @@
 
 package org.knime.database.model;
 
+import java.util.Optional;
+
+import org.apache.commons.lang3.StringUtils;
+
 /**
  * Interface for DBSchemaObject. It describes an object, e.g. table, view, that's within a schema.
  *
@@ -53,9 +57,46 @@ package org.knime.database.model;
 public interface DBSchemaObject extends DBObject {
 
     /**
+     * Get the name of the catalog.
+     *
+     * @return the catalog name
+     * @since 4.4
+     */
+    default Optional<String> getCatalog() {
+        return Optional.empty();
+    }
+
+    /**
+     * Get the name of the catalog. Could be <code>null</code>.
+     *
+     * @return the catalog name or <code>null</code>
+     * @since 4.4
+     * @see #getCatalog()
+     */
+    default String getCatalogName() {
+        return getCatalog().orElse(null);
+    }
+
+
+    /**
+     * Get the name of the schema.
+     *
+     * @return the schema name
+     * @since 4.4
+     */
+    default Optional<String> getSchema()  {
+        String schemaName = getSchemaName();
+        if (StringUtils.isEmpty(schemaName)) {
+            return  Optional.empty();
+        }
+        return Optional.of(schemaName);
+    }
+
+    /**
      * Get the name of the schema. Could be <code>null</code>.
      *
      * @return the schema name or <code>null</code>
+     * @see #getSchema()
      */
     String getSchemaName();
 

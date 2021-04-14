@@ -70,9 +70,9 @@ import org.knime.core.node.util.ViewUtils;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.model.DBCatalogObject;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBObject;
+import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.impl.DefaultDBColumnContainer;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
@@ -369,7 +369,7 @@ public class DBTableSelectorPanel extends JPanel {
 
         final DBObject selectedObject = m_dialog.getSelectedObject();
         if (selectedObject != null && selectionFilter.filter(selectedObject)) {
-            final DBCatalogObject selObject = (DBCatalogObject)selectedObject;
+            final DBSchemaObject selObject = (DBSchemaObject)selectedObject;
             setValues(selObject.getCatalogName(), selObject.getSchemaName(), selObject.getName());
         }
     }

@@ -49,6 +49,7 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.binning.DBBinner;
 import org.knime.database.agent.binning.impl.DefaultDBBinner;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
@@ -64,8 +65,14 @@ import org.knime.database.extension.msaccess.agent.MSAccessDBSampling;
  */
 public class MSAccessAgentFactory extends AbstractDBAgentFactory {
 
-    private static final AttributeCollection SAMPLING_ATTRIBUTES;
+    private static final AttributeCollection METADATA_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBMetadataReader.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, false);
+        METADATA_ATTRIBUTES = builder.build();
+    }
 
+    private static final AttributeCollection SAMPLING_ATTRIBUTES;
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBSampling.ATTRIBUTES);
         builder.add(Accessibility.READ_ONLY, DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM, true);
@@ -79,6 +86,7 @@ public class MSAccessAgentFactory extends AbstractDBAgentFactory {
     public MSAccessAgentFactory() {
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBBinner.class, parameters -> new DefaultDBBinner(parameters.getSessionReference(), true));
+        putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
         putCreator(DBMetadataReader.class,
             parameters -> new MSAccessDBMetadataReader(parameters.getSessionReference()));
         putCreator(DBSampling.class, parameters -> new MSAccessDBSampling(parameters.getSessionReference()));

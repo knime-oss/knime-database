@@ -17,6 +17,10 @@
       <Agent
             dbTypes="db2"
             factory="org.knime.database.extension.db2.Db2AgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="db2"
+            factory="org.knime.database.extension.db2.Db2AgentFactory"
             interface="org.knime.database.agent.sampling.DBSampling"/>
       <Agent
             dbTypes="db2"

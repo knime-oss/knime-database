@@ -49,6 +49,7 @@ import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.writer.DBWriter;
@@ -65,18 +66,26 @@ import org.knime.database.extension.postgres.agent.PostgresDBSampling;
  * @author Noemi Balassa
  */
 public class PostgresAgentFactory extends AbstractDBAgentFactory {
-    private static final AttributeCollection WRITER_ATTRIBUTES;
+
+    private static final AttributeCollection METADATA_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBMetadataReader.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, false);
+        METADATA_ATTRIBUTES = builder.build();
+    }
 
     private static final AttributeCollection SAMPLING_ATTRIBUTES;
-
     static {
-        AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBWriter.ATTRIBUTES);
-        builder.add(Accessibility.HIDDEN, DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR, true);
-        WRITER_ATTRIBUTES = builder.build();
-
-        builder = AttributeCollection.builder(DefaultDBSampling.ATTRIBUTES);
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBSampling.ATTRIBUTES);
         builder.add(Accessibility.READ_ONLY, DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM, true);
         SAMPLING_ATTRIBUTES = builder.build();
+    }
+
+    private static final AttributeCollection WRITER_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBWriter.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBWriter.ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR, true);
+        WRITER_ATTRIBUTES = builder.build();
     }
 
     /**
@@ -84,6 +93,7 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
      */
     public PostgresAgentFactory() {
         putCreator(DBLoader.class, parameters -> new PostgreSQLDBLoader(parameters.getSessionReference()));
+        putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
         putCreator(DBMetadataReader.class,
             parameters -> new PostgreSQLDBMetadataReader(parameters.getSessionReference()));
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);

@@ -48,11 +48,15 @@
       <Agent
             dbTypes="h2"
             factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
+            interface="org.knime.database.agent.loader.DBLoader"/>
       <Agent
             dbTypes="h2"
             factory="org.knime.database.extension.h2.H2AgentFactory"
-            interface="org.knime.database.agent.loader.DBLoader"/>
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="h2"
+            factory="org.knime.database.extension.h2.H2AgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <!-- MS Access -->
       <Agent
             dbTypes="msaccess"
@@ -70,6 +74,10 @@
       <Agent
             dbTypes="mssqlserver"
             factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
+            interface="org.knime.database.agent.loader.DBLoader"/>
+      <Agent
+            dbTypes="mssqlserver"
+            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
             interface="org.knime.database.agent.metadata.DBMetadataReader"/>
       <Agent
             dbTypes="mssqlserver"
@@ -79,16 +87,7 @@
             dbTypes="mssqlserver"
             factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
             interface="org.knime.database.agent.ddl.DBStructureManipulator"/>
-      <Agent
-            dbTypes="mssqlserver"
-            factory="org.knime.database.extension.mssql.MSSQLAgentFactory"
-            interface="org.knime.database.agent.loader.DBLoader"/>
       <!-- MySQL -->
-      <Agent
-            dbTypes="mysql"
-            factory="org.knime.database.extension.mysql.MySQLAgentFactory"
-            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
-      <!-- A factory can support multiple agents interfaces -->
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
@@ -96,11 +95,15 @@
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
-            interface="org.knime.database.agent.sampling.DBSampling"/>
+            interface="org.knime.database.agent.loader.DBLoader"/>
       <Agent
             dbTypes="mysql"
             factory="org.knime.database.extension.mysql.MySQLAgentFactory"
-            interface="org.knime.database.agent.loader.DBLoader"/>
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="mysql"
+            factory="org.knime.database.extension.mysql.MySQLAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
       <!-- Postgres -->
       <Agent
             dbTypes="postgres"

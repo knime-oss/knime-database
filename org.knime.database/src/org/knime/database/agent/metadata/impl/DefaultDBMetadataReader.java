@@ -79,9 +79,11 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBColumnContainer;
@@ -104,6 +106,27 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  * @author Mor Kalla
  */
 public class DefaultDBMetadataReader implements DBMetadataReader {
+    /**
+     * Attribute that indicates the capability to support multiple databases within the same statement.
+     * @since 4.4
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MULTI_DBS;
+
+    /**
+     * The {@link AttributeCollection} of this {@link DBMetadataReader}.
+     *
+     * @since 4.4
+     */
+    public static final AttributeCollection ATTRIBUTES;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder();
+        ATTRIBUTE_CAPABILITY_MULTI_DBS =
+                builder.add(Accessibility.EDITABLE, "knime.db.capability.multi.dbs", false,
+                    "Support multiple databases",
+                    "Enables or disables support for multiple databases in a single statement.");
+        ATTRIBUTES = builder.build();
+    }
 
     private static final class ColumnContainerComparator implements Comparator<DBColumnContainer>, Serializable {
 
@@ -173,7 +196,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     @Override
     public boolean supportsCatalogs() {
         final Boolean supports =
-                getSession().getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MULTI_DBS);
+                getSession().getAttributeValues().get(ATTRIBUTE_CAPABILITY_MULTI_DBS);
         return supports.booleanValue();
     }
 

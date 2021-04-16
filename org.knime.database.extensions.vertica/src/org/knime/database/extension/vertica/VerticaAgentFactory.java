@@ -48,6 +48,7 @@ package org.knime.database.extension.vertica;
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.sampling.DBSampling;
 import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
@@ -62,8 +63,14 @@ import org.knime.database.extension.vertica.agent.VerticaDBSampling;
  */
 public class VerticaAgentFactory extends AbstractDBAgentFactory {
 
-    private static final AttributeCollection SAMPLING_ATTRIBUTES;
+    private static final AttributeCollection METADATA_ATTRIBUTES;
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBMetadataReader.ATTRIBUTES);
+        builder.add(Accessibility.HIDDEN, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, false);
+        METADATA_ATTRIBUTES = builder.build();
+    }
 
+    private static final AttributeCollection SAMPLING_ATTRIBUTES;
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBSampling.ATTRIBUTES);
         builder.add(Accessibility.READ_ONLY, DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM, true);
@@ -74,6 +81,7 @@ public class VerticaAgentFactory extends AbstractDBAgentFactory {
      * Constructs a {@link VerticaAgentFactory}.
      */
     public VerticaAgentFactory() {
+        putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
         putCreator(DBMetadataReader.class, parameters -> new VerticaDBMetadataReader(parameters.getSessionReference()));
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new VerticaDBSampling(parameters.getSessionReference()));

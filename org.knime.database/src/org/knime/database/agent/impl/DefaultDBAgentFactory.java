@@ -84,6 +84,7 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
      */
     public DefaultDBAgentFactory() {
         putCreator(DBJoiner.class, parameters -> new DefaultDBJoiner(parameters.getSessionReference()));
+        putAttributes(DBMetadataReader.class, DefaultDBMetadataReader.ATTRIBUTES);
         putCreator(DBMetadataReader.class, parameters -> new DefaultDBMetadataReader(parameters.getSessionReference()));
         putCreator(DBReader.class, parameters -> new DefaultDBReader(parameters.getSessionReference()));
         putCreator(DBSorter.class, parameters -> new DefaultDBSorter(parameters.getSessionReference()));

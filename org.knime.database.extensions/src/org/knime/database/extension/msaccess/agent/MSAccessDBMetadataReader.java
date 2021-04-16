@@ -92,6 +92,7 @@ public class MSAccessDBMetadataReader extends DefaultDBMetadataReader {
         return Collections.singletonList(sc);
     }
 
+    @Deprecated
     @Override
     protected List<DBColumnContainer> getTablesAndViews(final ExecutionMonitor exec, final Connection connection,
         final String catalog, final String schema) throws SQLException, CanceledExecutionException {

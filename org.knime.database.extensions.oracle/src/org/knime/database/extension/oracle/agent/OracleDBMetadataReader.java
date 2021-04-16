@@ -103,7 +103,7 @@ public class OracleDBMetadataReader extends DefaultDBMetadataReader {
                     final String schema = rsSchemas.getString("TABLE_SCHEM");
                     if (!IGNORED_ORACLE_SCHEMAS.contains(schema)) {
                         final List<DBColumnContainer> columnContainers =
-                            getTablesAndViews(exec, connection, null, schema);
+                                getTablesAndViews(exec, dbMetaData, null, schema);
                         schemas.add(new DefaultDBSchema(schema, columnContainers));
                     }
                 }

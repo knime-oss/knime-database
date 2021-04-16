@@ -81,6 +81,7 @@ public class SQLiteDBMetadataReader extends DefaultDBMetadataReader {
     @Override
     public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
+            @SuppressWarnings("deprecation")
             final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, null, null);
             return Arrays.asList(new DefaultDBSchema("default", columnContainers));
         }

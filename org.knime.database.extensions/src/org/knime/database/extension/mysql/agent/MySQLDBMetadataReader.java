@@ -84,7 +84,7 @@ public class MySQLDBMetadataReader extends DefaultDBMetadataReader {
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                 while (rsCatalogs.next()) {
                     final String catalog = rsCatalogs.getString("TABLE_CAT");
-                    final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, connection, catalog, null);
+                    final List<DBColumnContainer> columnContainers = getTablesAndViews(exec, dbMetaData, catalog, null);
                     schemas.add(new DefaultDBSchema(catalog, columnContainers));
                 }
             }

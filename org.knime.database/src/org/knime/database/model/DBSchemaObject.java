@@ -85,7 +85,7 @@ public interface DBSchemaObject extends DBObject {
      * @since 4.4
      */
     default Optional<String> getSchema()  {
-        String schemaName = getSchemaName();
+        final String schemaName = getSchemaName();
         if (StringUtils.isEmpty(schemaName)) {
             return  Optional.empty();
         }

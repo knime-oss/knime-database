@@ -60,6 +60,7 @@ import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.DBSortItem;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.model.DBSchemaObject;
+import org.knime.database.model.DBTable;
 
 /**
  * {@link DBSQLDialect} for Microsoft SQL Server databases.
@@ -305,6 +306,13 @@ public class MSSQLServerDBSQLDialect extends SQL92DBSQLDialect {
         return new SQLPart(super.orderBy(sortItems).getPart() + " OFFSET 0 ROWS");
     }
 
+    @Override
+    public SQLCommand createRenameCommand(final DBTable sourceTable, final DBTable targetTable) {
+        return new SQLCommand("exec sp_rename " + createFullName(sourceTable) + ",  "
+            + createFullName(null, null, targetTable.getName()));
+    }
+
+    @Deprecated
     @Override
     public SQLCommand createRenameCommand(final String schema, final String sourceTableName,
         final String targetTableName) {

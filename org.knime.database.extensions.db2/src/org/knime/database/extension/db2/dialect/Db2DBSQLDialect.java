@@ -64,6 +64,7 @@ import org.knime.database.dialect.DBSQLDialectParameters;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.extension.db2.agent.Db2DBSampling;
 import org.knime.database.model.DBSchemaObject;
+import org.knime.database.model.DBTable;
 
 /**
  * {@link DBSQLDialect} for DB2 databases.
@@ -274,7 +275,7 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
             tableName = schemaObject.getName();
         }
         statement.append("TABLE ");
-        statement.append(createFullName(schemaObject.getSchemaName(), tableName));
+        statement.append(createFullName(schemaObject.getCatalogName(), schemaObject.getSchemaName(), tableName));
     }
 
     @Override
@@ -313,6 +314,13 @@ public class Db2DBSQLDialect extends SQL92DBSQLDialect {
         return super.getDropTableStatement(schemaObject, false);
     }
 
+    @Override
+    public SQLCommand createRenameCommand(final DBTable sourceTable, final DBTable targetTable) {
+        return new SQLCommand("RENAME TABLE " + createFullName(sourceTable) + " TO "
+                + createFullName(targetTable));
+    }
+
+    @Deprecated
     @Override
     public SQLCommand createRenameCommand(final String schema, final String sourceTableName,
         final String targetTableName) {

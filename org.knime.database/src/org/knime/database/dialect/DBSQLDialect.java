@@ -275,7 +275,7 @@ public interface DBSQLDialect {
          * @param sourceTableName source table name
          * @param targetTableName target table name
          * @return the {@link SQLCommand} containing the rename (ALTER) statement.
-         * @deprecated see {@link #createRenameCommand(String, String, String, String)}
+         * @deprecated see {@link #createRenameCommand(DBTable, DBTable)}
          */
         @Deprecated
         SQLCommand createRenameCommand(String schema, String sourceTableName, String targetTableName);
@@ -283,20 +283,16 @@ public interface DBSQLDialect {
 
         /**
          * Create a rename statement.
-         *
-         * @param catalog the optional catalog of the object
-         * @param schema the optional schema of the object
-         * @param sourceTableName source table name
-         * @param targetTableName target table name
+         * @param sourceTable source table name
+         * @param targetTable target table name
          * @return the {@link SQLCommand} containing the rename (ALTER) statement.
          * @since 4.4
          */
-        default SQLCommand createRenameCommand(final String catalog, final String schema, final String sourceTableName,
-            final String targetTableName) {
-            if (StringUtils.isNotEmpty(catalog)) {
+        default SQLCommand createRenameCommand(final DBTable sourceTable, final DBTable targetTable) {
+            if (sourceTable.getCatalog().isPresent() || targetTable.getCatalog().isPresent()) {
                 throw new IllegalStateException("Method not implemented for multi database support");
             }
-            return createRenameCommand(schema, sourceTableName, targetTableName);
+            return createRenameCommand(sourceTable.getSchemaName(), sourceTable.getName(), targetTable.getName());
         }
 
         /**

@@ -1021,10 +1021,9 @@ public class SQL92DBSQLDialect
 
 
     @Override
-    public SQLCommand createRenameCommand(final String catalog, final String schema, final String sourceTableName,
-        final String targetTableName) {
-        return new SQLCommand("ALTER TABLE " + createFullName(catalog, schema, sourceTableName) + " RENAME TO "
-            + createFullName(catalog, schema, targetTableName));
+    public SQLCommand createRenameCommand(final DBTable sourceTable, final DBTable targetTable) {
+        return new SQLCommand("ALTER TABLE " + createFullName(sourceTable) + " RENAME TO "
+            + createFullName(targetTable));
     }
 
     /**

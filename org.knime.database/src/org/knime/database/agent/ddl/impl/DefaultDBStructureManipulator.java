@@ -178,7 +178,7 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
         final DBSession session = m_sessionReference.get();
         try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor)) {
             final SQLCommand command = session.getDialect().dataManipulation()
-                .createRenameCommand(sourceTable.getSchemaName(), sourceTable.getName(), targetTable.getName());
+                .createRenameCommand(sourceTable, targetTable);
             try (Statement statement = connection.createStatement()) {
                 LOGGER.debug("Executing SQL statement \"" + command.getSQL() + "\"");
                 statement.execute(command.getSQL());

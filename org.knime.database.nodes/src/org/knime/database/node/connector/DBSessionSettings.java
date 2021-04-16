@@ -46,6 +46,7 @@
 package org.knime.database.node.connector;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.agent.metadata.impl.DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RESTORE_CONNECTION;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_COMPATIBLE;
@@ -84,7 +85,7 @@ public abstract class DBSessionSettings {
 
     private static final String CFG_VERSION = "version";
 
-    private static final int CURRENT_VERSION = 1;
+    private static final int CURRENT_VERSION = 2;
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -329,6 +330,11 @@ public abstract class DBSessionSettings {
         if (version < 1) {
             //these settings are older then KNIME 4.1.where 0 the db session of executed nodes was restored by default
             m_attributeValues.put(ATTRIBUTE_RESTORE_CONNECTION.getId(), Boolean.TRUE);
+        }
+        if (version < 2) {
+            //these settings are older then KNIME 4.3.where 1 multi database support wasn't supported so we
+            //should set it to false again for all nodes even though they now support multiple databases
+            m_attributeValues.put(ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.FALSE);
         }
         getSessionInfoSettings(sessionInfoSettings);
     }

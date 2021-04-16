@@ -53,7 +53,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.AbstractDistinctDBAggregationFunction;
 
 /**
- * This class adds support for the <tt>VARP</tt> aggregation function.
+ * This class adds support for the <CODE>VARP</CODE> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com, Konstanz, Germany
  */

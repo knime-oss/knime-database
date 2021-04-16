@@ -52,7 +52,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
- * This class adds support for the <tt>CHECKSUM</tt> aggregation function.
+ * This class adds support for the <CODE>CHECKSUM</CODE> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  */

@@ -53,7 +53,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.functions.column.AbstractColumnDBAggregationFunction;
 
 /**
- * This class adds support for the <tt>MIN_BY</tt> aggregation function.
+ * This class adds support for the <CODE>MIN_BY</CODE> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  */

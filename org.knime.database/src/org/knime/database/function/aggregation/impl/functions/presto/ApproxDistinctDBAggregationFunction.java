@@ -52,7 +52,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
- * This class adds support for the <tt>APPROX_DISTINCT</tt> aggregation function.
+ * This class adds support for the <CODE>APPROX_DISTINCT</CODE> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  */

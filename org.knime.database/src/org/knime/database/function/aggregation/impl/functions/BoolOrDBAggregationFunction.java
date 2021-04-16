@@ -51,7 +51,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
- * The <tt>BOOL_OR</tt> aggregation function.
+ * The <CODE>BOOL_OR</CODE> aggregation function.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */

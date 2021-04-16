@@ -51,7 +51,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
- * This class adds support for the <tt>ARBITRARY</tt> aggregation function.
+ * This class adds support for the <CODE>ARBITRARY</CODE> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  */

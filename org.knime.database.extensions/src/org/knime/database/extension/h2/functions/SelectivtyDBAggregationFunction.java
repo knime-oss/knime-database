@@ -51,7 +51,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
- * The <tt>SELECTIVITY</tt> aggregation function. It's defined as <tt>100 * distinctCount / rowCount</tt>.
+ * The <CODE>SELECTIVITY</CODE> aggregation function. It's defined as <CODE>100 * distinctCount / rowCount</CODE>.
  *
  * @author Thorsten Meinl, KNIME AG, Zurich, Switzerland
  */

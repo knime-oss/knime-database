@@ -52,7 +52,7 @@ import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
 import org.knime.database.function.aggregation.impl.SimpleDBAggregationFunction;
 
 /**
- * This class adds support for the <tt>COUNT_IF</tt> aggregation function.
+ * This class adds support for the <CODE>COUNT_IF</CODE> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com
  */

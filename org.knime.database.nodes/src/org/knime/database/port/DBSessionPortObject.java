@@ -59,6 +59,7 @@ import org.knime.core.node.port.PortType;
 import org.knime.core.node.port.PortTypeRegistry;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.DBSessionSummary;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
@@ -94,11 +95,7 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
         @Override
         public DBSessionPortObject loadPortObject(final PortObjectZipInputStream in, final PortObjectSpec spec,
             final ExecutionMonitor exec) throws IOException, CanceledExecutionException {
-
-            final DBSessionPortObjectSpec portSpec = (DBSessionPortObjectSpec)spec;
-
-            return new DBSessionPortObject(portSpec.getSessionID(), portSpec.getKnimeToExternalTypeMapping(),
-                portSpec.getExternalToKnimeTypeMapping());
+            return new DBSessionPortObject((DBSessionPortObjectSpec)spec);
         }
 
     }
@@ -110,8 +107,20 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
      * @since 4.3
      */
     public DBSessionPortObject(final DBPortObject dbPortObject) {
-        this(dbPortObject.getSessionID(), dbPortObject.getKnimeToExternalTypeMapping(),
-            dbPortObject.getExternalToKnimeTypeMapping());
+        super(dbPortObject);
+    }
+
+    /**
+     * Constructs a {@link DBSessionPortObject}.
+     *
+     * @param session the session summary.
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
+     * @since 4.4
+     */
+    public DBSessionPortObject(final DBSessionSummary session, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime) {
+        super(session, knimeToExternal, externalToKnime);
     }
 
     /**
@@ -120,7 +129,10 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
      * @param sessionID the ID of the session.
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
+     * @deprecated use {@link #DBSessionPortObject(DBSessionSummary, DataTypeMappingConfigurationData,
+     * DataTypeMappingConfigurationData)} instead if possible
      */
+    @Deprecated
     public DBSessionPortObject(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
         final DataTypeMappingConfigurationData externalToKnime) {
         super(sessionID, knimeToExternal, externalToKnime);
@@ -128,8 +140,7 @@ public class DBSessionPortObject extends AbstractDBPortObject implements PortObj
 
     @Override
     public DBSessionPortObjectSpec getSpec() {
-        return new DBSessionPortObjectSpec(getSessionID(), getKnimeToExternalTypeMapping(),
-            getExternalToKnimeTypeMapping());
+        return new DBSessionPortObjectSpec(this);
     }
 
     @Override

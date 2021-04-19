@@ -49,7 +49,6 @@ import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.sql.SQLType;
 
 import javax.swing.JPanel;
 import javax.swing.border.Border;
@@ -66,18 +65,11 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.DBTableSelectorPanel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.port.DBDataPortObjectSpec;
-import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Dialog pane of the database connection writer.
@@ -164,31 +156,16 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
             throw new NotConfigurableException("Unable to load table selection.", e);
         }
 
-        final DBDataPortObjectSpec dataSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false);
-        final DBSession session = DBNodeDialogHelper.getDBSession(dataSpec).orElse(null);
         try {
-            m_tableSelectorPanel.setValues(m_tableSelectModel.getDatabase(), m_tableSelectModel.getSchema(),
-                m_tableSelectModel.getTable());
-
-            if (dataSpec != null && session != null) {
-                final DBTypeMappingService<?, ?> mappingService =
-                        DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-                final DataTypeMappingConfiguration<SQLType> externalToKnime;
-                externalToKnime = dataSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
-                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-                m_tableSelectorPanel.setDataTypeMapping(() -> externalToKnime);
-
-                final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
-                m_tableSelectorPanel.updateMetadataReader(metadataReader);
-            } else {
-                m_tableSelectorPanel.updateMetadataReader(null);
-            }
+            m_tableSelectorPanel.update(DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false));
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage(), e);
         }
 
-        m_tableSelectorPanel.updateUI();
+        m_tableSelectorPanel.setValues(m_tableSelectModel.getDatabase(), m_tableSelectModel.getSchema(),
+            m_tableSelectModel.getTable());
 
+        m_tableSelectorPanel.updateUI();
     }
 
     @Override

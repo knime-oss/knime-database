@@ -55,6 +55,8 @@ import org.knime.core.node.port.PortObjectSpecZipInputStream;
 import org.knime.core.node.port.PortObjectSpecZipOutputStream;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.DBSessionSummary;
+import org.knime.database.session.impl.DefaultDBSessionSummary;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
@@ -76,9 +78,16 @@ public class DBSessionPortObjectSpec extends AbstractDBPortObject implements Por
         public DBSessionPortObjectSpec loadPortObjectSpec(final PortObjectSpecZipInputStream in) throws IOException {
             return DBPortSerializer.loadPortObject(in, (model, inputMapping, outputMapping) -> {
                 try {
-                    final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
-
-                    return new DBSessionPortObjectSpec(sessionID, inputMapping, outputMapping);
+                    final DBSessionPortObjectSpec result;
+                    if (model.containsKey(DBSessionSummarySerializer.CONFIG_SESSION_INFO)) {
+                        final DefaultDBSessionSummary sessionSummary =
+                                DBSessionSummarySerializer.loadFromConfigRO(model);
+                        result = new DBSessionPortObjectSpec(sessionSummary, inputMapping, outputMapping);
+                    } else {
+                        final DBSessionID sessionID = DBSessionID.fromConfigRO(model);
+                        result = new DBSessionPortObjectSpec(sessionID, inputMapping, outputMapping);
+                    }
+                    return result;
                 } catch (InvalidSettingsException e) {
                     throw new IOException(e);
                 }
@@ -90,7 +99,9 @@ public class DBSessionPortObjectSpec extends AbstractDBPortObject implements Por
             final PortObjectSpecZipOutputStream out) throws IOException {
 
             DBPortSerializer.savePortObject(portObjectSpec, out,
-                model -> portObjectSpec.getSessionID().saveToConfigWO(model));
+                model -> {
+                    DBSessionSummarySerializer.saveToConfigWO(model, portObjectSpec);
+                });
         }
     }
 
@@ -100,10 +111,38 @@ public class DBSessionPortObjectSpec extends AbstractDBPortObject implements Por
      * @param sessionID the unique {@linkplain DBSessionID database session ID}
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
+     * @deprecated use {@link #DBSessionPortObjectSpec(DBSessionSummary, DataTypeMappingConfigurationData,
+        DataTypeMappingConfigurationData)} instead
      */
+    @Deprecated
     public DBSessionPortObjectSpec(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
         final DataTypeMappingConfigurationData externalToKnime) {
         super(sessionID, knimeToExternal, externalToKnime);
+    }
+
+    /**
+     *
+     * Constructs an new {@link AbstractDBPortObject} object by copying data from another.
+     *
+     * @param portObject the {@link DBPortObject} object to copy data
+     * @since 4.4
+     */
+    public DBSessionPortObjectSpec(final DBPortObject portObject) {
+        super(portObject);
+    }
+
+    /**
+     * Constructs a {@link DBSessionPortObjectSpec}.
+     *
+     * @param sessionInfo the {@link DBSessionSummary}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
+     * @since 4.4
+     */
+    public DBSessionPortObjectSpec(final DBSessionSummary sessionInfo,
+        final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime) {
+        super(sessionInfo, knimeToExternal, externalToKnime);
     }
 
     @Override

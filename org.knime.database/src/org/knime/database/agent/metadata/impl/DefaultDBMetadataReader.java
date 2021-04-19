@@ -195,8 +195,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
     @Override
     public boolean supportsCatalogs() {
-        final Boolean supports =
-                getSession().getAttributeValues().get(ATTRIBUTE_CAPABILITY_MULTI_DBS);
+        final Boolean supports = getSession().getAttributeValues().get(ATTRIBUTE_CAPABILITY_MULTI_DBS);
         return supports.booleanValue();
     }
 

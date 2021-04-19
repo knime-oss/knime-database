@@ -51,6 +51,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.Optional;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -83,6 +84,7 @@ import org.knime.database.node.component.sqleditor.completion.AutoCompletionReso
 import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionSummary;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
@@ -240,7 +242,11 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
             m_tableSelectorPanel.setValues(m_model.getDatabase(), m_model.getSchema(), m_model.getTable());
             m_tableSelectorPanel.updateUI();
 
-            if (sessionSpec != null && session != null) {
+            final Optional<DBSessionSummary> sessionSummaryOpt =
+                sessionSpec != null ? sessionSpec.getSessionSummary() : Optional.empty();
+            final Optional<DBMetadataReader> metadataReaderOpt;
+            final Optional<DBDataTypeMappingConfigurationSupplier> externalToKnimeSupplierOpt;
+            if (session != null) {
                 setEnabled(true, TAB_EXTERNAL_TO_KNIME);
                 setToolTip(null, TAB_EXTERNAL_TO_KNIME);
                 m_externalToKnimeComponent.setDisabled(false);
@@ -249,6 +255,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
                 m_externalToKnimeComponent.setMappingService(mappingService);
+
+                @SuppressWarnings("null") //sessionSpec cannot be null as long as the session is not null
                 final DataTypeMappingConfiguration<SQLType> externalToKnime =
                     sessionSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
                         DataTypeMappingDirection.EXTERNAL_TO_KNIME);
@@ -267,8 +275,8 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
                 m_completionResolver.setDBSession(session);
                 m_completionResolver.refreshCommonCompletions();
 
-                m_tableSelectorPanel.updateMetadataReader(metadataReader);
-                m_tableSelectorPanel.setDataTypeMapping(externalToKnimeSupplier);
+                metadataReaderOpt = Optional.of(metadataReader);
+                externalToKnimeSupplierOpt = Optional.of(externalToKnimeSupplier);
             } else {
                 setSelected(TAB_SETTINGS); //select the first tab to avoid having the disabled tab selected and open
                 setEnabled(false, TAB_EXTERNAL_TO_KNIME);
@@ -285,8 +293,10 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
                 m_completionResolver.setDBSession(null);
                 m_completionResolver.refreshToDefaultCompletions();
 
-                m_tableSelectorPanel.updateMetadataReader(null);
+                metadataReaderOpt = Optional.empty();
+                externalToKnimeSupplierOpt = Optional.empty();
             }
+            m_tableSelectorPanel.update(sessionSummaryOpt, metadataReaderOpt, externalToKnimeSupplierOpt);
         } catch (SQLException | InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }

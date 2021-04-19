@@ -226,7 +226,8 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
             m_externalToKnimeMappingConfig.getDataTypeMappingConfiguration(mappingService);
 
         return new PortObject[]{
-            new DBSessionPortObject(session.getID(), DataTypeMappingConfigurationData.from(knimeToExternal),
+            new DBSessionPortObject(session.getSessionInformation(),
+                DataTypeMappingConfigurationData.from(knimeToExternal),
                 DataTypeMappingConfigurationData.from(externalToKnime))};
     }
 

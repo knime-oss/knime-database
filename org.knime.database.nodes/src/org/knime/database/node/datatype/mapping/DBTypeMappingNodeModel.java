@@ -66,6 +66,7 @@ import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionInformation;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
@@ -116,8 +117,9 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBDataPortObject dbPortObject = (DBDataPortObject)inObjects[0];
 
+        final DBSessionInformation dbSessionInfo = dbPortObject.getDBSession().getSessionInformation();
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbPortObject.getDBSession().getDBType());
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSessionInfo.getDBType());
         final DataTypeMappingConfiguration<SQLType> outputConfiguration = dbPortObject.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
             .with(m_config.getDataTypeMappingConfiguration(mappingService));
@@ -125,7 +127,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
         final DBDataObject newDBDataObject = applyMappingToInputData(dbPortObject.getSpec(), outputConfiguration);
 
         return new PortObject[]{
-            new DBDataPortObject(dbPortObject.getDBSession().getID(), dbPortObject.getKnimeToExternalTypeMapping(),
+            new DBDataPortObject(dbSessionInfo, dbPortObject.getKnimeToExternalTypeMapping(),
                 DataTypeMappingConfigurationData.from(outputConfiguration), newDBDataObject)};
     }
 

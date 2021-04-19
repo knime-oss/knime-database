@@ -46,6 +46,7 @@ package org.knime.database.node.transaction.start;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Optional;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -64,6 +65,8 @@ import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
+import org.knime.database.session.DBSessionSummary;
+import org.knime.database.session.impl.DefaultDBSessionSummary;
 
 /**
  * Node model for the <em>DB Transaction Start</em> node.
@@ -78,7 +81,7 @@ public class DBTransactionStartNodeModel extends NodeModel implements ScopeStart
 
     private static final PortType[] PORT_TYPES = {DBSessionPortObject.TYPE};
 
-    private DBSessionID m_sessionId;
+    private DBSessionID m_transactionSessionId;
 
     /**
      * Constructs a {@link DBTransactionStartNodeModel} object.
@@ -94,25 +97,39 @@ public class DBTransactionStartNodeModel extends NodeModel implements ScopeStart
         return NO_OUTPUT_PORT_OBJECT_SPECIFICATION;
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
         final DBSessionPortObject sessionPortObject = (DBSessionPortObject)inObjects[0];
-        final DBSessionID newSessionId =
+        m_transactionSessionId =
             DBSessionCache.getInstance().addTransactionTo(sessionPortObject.getSessionID(), exec);
-        m_sessionId = newSessionId;
-        return new PortObject[]{new DBSessionPortObject(newSessionId, sessionPortObject.getKnimeToExternalTypeMapping(),
-            sessionPortObject.getExternalToKnimeTypeMapping())};
+        //create a result port object with the same information except for the new session id!
+        final Optional<DBSessionSummary> sessionOpt = sessionPortObject.getSessionSummary();
+        final DBSessionPortObject resultObject;
+        if (sessionOpt.isPresent()) {
+            final DBSessionSummary sessionSummary = sessionOpt.get();
+            final DBSessionSummary resultSessionSummary = new DefaultDBSessionSummary(m_transactionSessionId,
+                sessionSummary.getDBType(), sessionSummary.getDialectId(), sessionSummary.getDriverDefinition(),
+                sessionSummary.getAttributeValues());
+            resultObject = new DBSessionPortObject(resultSessionSummary,
+                sessionPortObject.getKnimeToExternalTypeMapping(), sessionPortObject.getExternalToKnimeTypeMapping());
+        } else {
+            resultObject = new DBSessionPortObject(m_transactionSessionId,
+                sessionPortObject.getKnimeToExternalTypeMapping(),
+                sessionPortObject.getExternalToKnimeTypeMapping());
+        }
+        return new PortObject[]{resultObject};
     }
 
     @Override
     protected void reset() {
-        if (m_sessionId != null) {
+        if (m_transactionSessionId != null) {
             try {
-                DBSessionCache.getInstance().destroy(m_sessionId);
+                DBSessionCache.getInstance().destroy(m_transactionSessionId);
             } catch (final Throwable throwable) {
                 LOGGER.error("The session associated with the transaction could not be destroyed.", throwable);
             } finally {
-                m_sessionId = null;
+                m_transactionSessionId = null;
             }
         }
     }

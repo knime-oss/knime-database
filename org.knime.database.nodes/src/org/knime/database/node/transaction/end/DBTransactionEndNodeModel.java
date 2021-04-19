@@ -69,8 +69,11 @@ import org.knime.core.node.workflow.ScopeEndNode;
 import org.knime.database.connection.transaction.TransactionManagingConnection;
 import org.knime.database.port.AbstractDBPortObject;
 import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
+import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.impl.DefaultDBSessionSummary;
 
 /**
  * Node model for the <em>DB Transaction End</em> node.
@@ -125,12 +128,17 @@ public class DBTransactionEndNodeModel extends NodeModel
                     .commit();
             }
         }
-        final Optional<DBSessionID> parentSessionId = secondPortObject.getDBSession().getParentId();
+        final DBSession session = secondPortObject.getDBSession();
+        final Optional<DBSessionID> parentSessionId = session.getParentId();
         if (!parentSessionId.isPresent()) {
             throw new InvalidSettingsException("There is no transaction associated with the connection.");
         }
         DBSessionCache.getInstance().destroy(secondPortObject.getSessionID());
-        final DBSessionPortObject resultPO = new DBSessionPortObject(parentSessionId.get(),
+        final DBSessionInformation sessionInfo = session.getSessionInformation();
+        final DefaultDBSessionSummary parentSessionSummary = new DefaultDBSessionSummary(parentSessionId.get(),
+            session.getDBType(), sessionInfo.getDialectId(), sessionInfo.getDriverDefinition(),
+            sessionInfo.getAttributeValues());
+        final DBSessionPortObject resultPO = new DBSessionPortObject(parentSessionSummary,
             secondPortObject.getKnimeToExternalTypeMapping(), secondPortObject.getExternalToKnimeTypeMapping());
         // push error reasons on stack (they come from the ScopeObject
         // which will we removed after this node, closing the scope).

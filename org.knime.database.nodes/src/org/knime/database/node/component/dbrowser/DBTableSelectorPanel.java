@@ -50,6 +50,8 @@ import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.sql.SQLType;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.swing.BorderFactory;
@@ -66,10 +68,15 @@ import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.node.FlowVariableModel;
 import org.knime.core.node.FlowVariableModelButton;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.ViewUtils;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.Pair;
 import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
+import org.knime.database.attribute.AttributeValueRepository;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchemaObject;
@@ -78,6 +85,11 @@ import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumn
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionFilter;
 import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
 import org.knime.database.node.util.DBNodeDialogHelper;
+import org.knime.database.port.DBPortObject;
+import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionSummary;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Panel for the DB table selector.
@@ -109,6 +121,8 @@ public class DBTableSelectorPanel extends JPanel {
     private DBDataTypeMappingConfigurationSupplier m_externalToKnimeSupplier;
 
     private final CopyOnWriteArrayList<ChangeListener> m_listeners = new CopyOnWriteArrayList<>();
+
+    private DBSessionSummary m_sessionSummary;
 
     /**
      * Constructor for the table selector panel
@@ -374,18 +388,6 @@ public class DBTableSelectorPanel extends JPanel {
         }
     }
 
-    /**
-     * Sets the external to KNIME mapping configuration supplier.
-     *
-     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
-     */
-    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
-        m_externalToKnimeSupplier = externalToKnimeSupplier;
-        if (m_dialog != null) {
-            m_dialog.setDataTypeMapping(externalToKnimeSupplier);
-        }
-    }
-
     private Container getParentFrame() {
         Container container = getParent();
         while (container != null) {
@@ -416,24 +418,107 @@ public class DBTableSelectorPanel extends JPanel {
     }
 
     private void updateDatabaseState() {
-        final boolean showDatabase = m_dbMetadataReader == null || m_dbMetadataReader.supportsCatalogs();
+        final boolean showDatabase;
+        if (m_sessionSummary != null) {
+            final AttributeValueRepository attributes =
+                    AttributeValueRepository.builder().withAttributeCollection(DefaultDBMetadataReader.ATTRIBUTES)
+                    .withMappings(m_sessionSummary.getAttributeValues()).build();
+            showDatabase = attributes.get(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS).booleanValue();
+        } else {
+            //since only few databases support this feature we disable the field by default
+            showDatabase = false;
+        }
         m_databaseLabel.setVisible(showDatabase);
         m_databaseField.setVisible(showDatabase);
         m_databaseButton.setVisible(showDatabase);
     }
 
     /**
+     * Updates the component state with the information from the provided {@link DBPortObject}.
+     * @param po connected {@link DBPortObject}
+     * @throws InvalidSettingsException
+     * @since 4.4
+     */
+    public void update(final DBPortObject po) throws InvalidSettingsException {
+        final Optional<DBSessionSummary> sessionSummary = po != null ? po.getSessionSummary() : Optional.empty();
+        final DBSession session = DBNodeDialogHelper.getDBSession(po).orElse(null);
+        final Optional<DBMetadataReader> dbMetadataReader;
+        final Optional<DBDataTypeMappingConfigurationSupplier> externalToKnimeSupplier;
+        if (session != null) {
+            dbMetadataReader = Optional.of(session.getAgent(DBMetadataReader.class));
+
+            final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+            @SuppressWarnings("null") //po cannot be null as long as the session is not null
+            final DataTypeMappingConfiguration<SQLType> externalToKnime =
+                    po.getExternalToKnimeTypeMapping().resolve(mappingService,
+                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+            externalToKnimeSupplier = Optional.of(() -> externalToKnime);
+        } else {
+            dbMetadataReader = Optional.empty();
+            externalToKnimeSupplier = Optional.empty();
+        }
+        update(sessionSummary, dbMetadataReader, externalToKnimeSupplier);
+    }
+    /**
+     * Updates the panel with the provided information.
+     *
+     * @param sessionSummary {@link DBSessionSummary} with information about the connected session which are available
+     * even if the session is not valid or available e.g. remote job view
+     * @param dbMetadataReader {@link DBMetadataReader} to use from now on
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     * available
+     * @since 4.4
+     */
+    public void update(final Optional<DBSessionSummary> sessionSummary,
+        final Optional<DBMetadataReader> dbMetadataReader,
+        final Optional<DBDataTypeMappingConfigurationSupplier> externalToKnimeSupplier) {
+        m_sessionSummary = sessionSummary.orElse(null);
+        dbMetadataReader.ifPresent(this::setMetadataReader);
+        externalToKnimeSupplier.ifPresent(this::setTypeMapping);
+
+        updateDatabaseState();
+        //call this only once the database field has been updated
+        updateShowButtonState();
+    }
+
+    /**
+     * Sets the external to KNIME mapping configuration supplier.
+     *
+     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
+     * @deprecated use {@link #update(Optional, Optional, Optional)} or {@link #update(DBPortObject)} instead
+     */
+    @Deprecated
+    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        setTypeMapping(externalToKnimeSupplier);
+    }
+
+    private void setTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
+        m_externalToKnimeSupplier = externalToKnimeSupplier;
+        if (m_dialog != null) {
+            m_dialog.setDataTypeMapping(externalToKnimeSupplier);
+        }
+    }
+
+    /**
      * Update the metadata reader
      *
      * @param dbMetadataReader {@link DBMetadataReader} to use from now on
+     * @deprecated use {@link #update(Optional, Optional, Optional)} or {@link #update(DBPortObject)} instead
      */
+    @Deprecated
     public void updateMetadataReader(final DBMetadataReader dbMetadataReader) {
+        setMetadataReader(dbMetadataReader);
+        updateDatabaseState();
+        //call this only once the database field has been updated
+        updateShowButtonState();
+    }
+
+    private void setMetadataReader(final DBMetadataReader dbMetadataReader) {
         m_dbMetadataReader = dbMetadataReader;
         if (m_dbMetadataReader != null) {
             m_metadataProviderUpdated = true;
         }
-        updateShowButtonState();
-        updateDatabaseState();
     }
 
     /**
@@ -453,7 +538,8 @@ public class DBTableSelectorPanel extends JPanel {
      * @since 4.4
      */
     public String getDatabase() {
-        return m_databaseField.getText();
+        //return database field only if the field is visible
+        return m_databaseField.isVisible() ? m_databaseField.getText() : "";
     }
 
     /**

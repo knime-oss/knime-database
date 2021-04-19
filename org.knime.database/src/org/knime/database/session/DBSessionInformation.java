@@ -45,21 +45,14 @@
 
 package org.knime.database.session;
 
-import java.io.Serializable;
-import java.util.Map;
-
-import org.knime.database.DBTypeProvider;
-import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionController;
-import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.driver.DBDriverDefinition;
 
 /**
- * Container for database session related information, e.g.&nbsp;UUID, JDBC URL, user name, password.
+ * Container for database session related information, e.g.JDBC URL, user name, password.
  *
- * @author Tobias Koetter
+ * @author Tobias Koetter, KNIME
  */
-public interface DBSessionInformation extends DBTypeProvider {
+public interface DBSessionInformation extends DBSessionSummary {
 
     /**
      * Message for when no information is available.
@@ -77,39 +70,11 @@ public interface DBSessionInformation extends DBTypeProvider {
     }
 
     /**
-     * Gets the unique ID of the {@link DBSession}.
-     *
-     * @return the unique ID of the {@link DBSession}.
-     */
-    DBSessionID getID();
-
-    /**
-     * Gets the name of the chosen {@link DBSQLDialect}.
-     *
-     * @return the name of the chosen {@link DBSQLDialect}.
-     */
-    String getDialectId();
-
-    /**
-     * Gets the {@link DBDriverDefinition}.
-     *
-     * @return a {@link DBDriverDefinition} object.
-     */
-    DBDriverDefinition getDriverDefinition();
-
-    /**
      * Gets the {@link DBConnectionController}.
      *
      * @return a {@link DBConnectionController} object.
      */
     DBConnectionController getConnectionController();
-
-    /**
-     * Gets raw mapping of attribute IDs to values received from the user settings.
-     *
-     * @return the unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
-     */
-    Map<String, ? extends Serializable> getAttributeValues();
 
     /**
      * Gets a HTML containing the data of this session information.

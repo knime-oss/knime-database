@@ -14,4 +14,13 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/session/DBSessionInformation.java" type="org.knime.database.session.DBSessionInformation">
+        <filter comment="Methods moved to parent interface so shouldn't cause any problems" id="403984517">
+            <message_arguments>
+                <message_argument value="org.knime.database.session.DBSessionInformation"/>
+                <message_argument value="org.knime.database.session.DBSessionSummary"/>
+                <message_argument value="getID()"/>
+            </message_arguments>
+        </filter>
+    </resource>
 </component>

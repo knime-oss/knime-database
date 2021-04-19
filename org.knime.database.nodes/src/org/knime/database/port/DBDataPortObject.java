@@ -101,6 +101,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.DBSessionSummary;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
@@ -422,8 +423,25 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
      * @param data the {@link DBDataObject} object
      */
     public DBDataPortObject(final DBPortObject portObject, final DBDataObject data) {
-        this(Objects.requireNonNull(portObject, "portObject").getSessionID(),
-            portObject.getKnimeToExternalTypeMapping(), portObject.getExternalToKnimeTypeMapping(), data);
+        super(portObject);
+
+        m_data = Objects.requireNonNull(data, "data");
+    }
+
+    /**
+     * Constructs a {@link DBDataPortObject}.
+     *
+     * @param session {@link DBSessionSummary}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
+     * @param data {@link DBDataObject}
+     * @since 4.4
+     */
+    public DBDataPortObject(final DBSessionSummary session, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime, final DBDataObject data) {
+        super(session, knimeToExternal, externalToKnime);
+
+        m_data = Objects.requireNonNull(data, "data");
     }
 
     /**
@@ -433,7 +451,10 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
      * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
      * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
      * @param data {@link DBDataObject}
+     * @deprecated use {@link #DBDataPortObject(DBSessionSummary, DataTypeMappingConfigurationData,
+     * DataTypeMappingConfigurationData, DBDataObject)} instead
      */
+    @Deprecated
     public DBDataPortObject(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
         final DataTypeMappingConfigurationData externalToKnime, final DBDataObject data) {
         super(sessionID, knimeToExternal, externalToKnime);
@@ -467,8 +488,7 @@ public class DBDataPortObject extends AbstractDBPortObject implements PortObject
      * @return a {@link DBSessionPortObject}.
      */
     public DBSessionPortObject toSessionPortObject() {
-        return new DBSessionPortObject(getSessionID(), getKnimeToExternalTypeMapping(),
-            getExternalToKnimeTypeMapping());
+        return new DBSessionPortObject(this);
     }
 
     private DataTypeMappingConfiguration<SQLType> resolveDataTypeMappingConfiguration()

@@ -215,8 +215,8 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
         final DBDataObject data = m_dataSpec == null ? createDBDataObject(exec, session, externalToKnime)
             : m_dataSpec.getData();
 
-        return new PortObject[]{new DBDataPortObject(session.getID(), portObject.getKnimeToExternalTypeMapping(),
-            DataTypeMappingConfigurationData.from(externalToKnime), data)};
+        return new PortObject[]{new DBDataPortObject(session.getSessionInformation(),
+            portObject.getKnimeToExternalTypeMapping(), DataTypeMappingConfigurationData.from(externalToKnime), data)};
     }
 
     @Override

@@ -45,9 +45,12 @@
 
 package org.knime.database.port;
 
+import java.util.Optional;
+
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.DBSessionSummary;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
@@ -66,9 +69,28 @@ public interface DBPortObject {
     DBSessionID getSessionID();
 
     /**
-     * Gets a database session information object.
+     * Returns the {@link DBSessionSummary} if available. The {@link DBSessionSummary} is a subset of the
+     * {@link DBSessionInformation} which is also available if the session does not exist.
+     * However due to backward compatibility it sill might not always be available since the information hasn't been
+     * stored in the port object prior KNIME 4.4.
+     *
+     * @return the {@link DBSessionSummary} if available
+     * @since 4.4
+     * @see #getSessionInformation()
+     */
+    default Optional<DBSessionSummary> getSessionSummary() {
+        return Optional.empty();
+    }
+
+    /**
+     * Gets a database session information object if the session exists otherwise it throws an exception.
+     * If you don't need the db session to exists or only require a subset of the {@link DBSessionInformation} use
+     * the {@link #getSessionSummary()} method instead which won't thorw an exception if the session does not exist.
      *
      * @return the {@link DBSessionInformation}
+     * @throws IllegalStateException if database session couldn't be found by session ID.
+     * @see #isSessionExists()
+     * @see #getSessionSummary()
      */
     DBSessionInformation getSessionInformation();
 
@@ -84,6 +106,7 @@ public interface DBPortObject {
      *
      * @return the {@link DBSession}
      * @throws IllegalStateException if database session couldn't be found by session ID.
+     * @see #isSessionExists()
      */
     DBSession getDBSession();
 

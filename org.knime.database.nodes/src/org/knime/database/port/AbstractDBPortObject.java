@@ -46,12 +46,14 @@
 package org.knime.database.port;
 
 import java.util.Objects;
+import java.util.Optional;
 
 import org.knime.core.node.port.PortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
+import org.knime.database.session.DBSessionSummary;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
@@ -63,6 +65,8 @@ public abstract class AbstractDBPortObject implements DBPortObject {
 
     private final DBSessionID m_sessionID;
 
+    private Optional<DBSessionSummary> m_sessionSummary;
+
     private final DataTypeMappingConfigurationData m_knimeToExternalTypeMapping;
 
     private final DataTypeMappingConfigurationData m_externalToKnimeTypeMapping;
@@ -73,7 +77,7 @@ public abstract class AbstractDBPortObject implements DBPortObject {
      * @param portObject the {@link DBPortObject} object to copy data
      */
     public AbstractDBPortObject(final DBPortObject portObject) {
-        this(portObject.getSessionID(), portObject.getKnimeToExternalTypeMapping(),
+        this(portObject.getSessionID(), portObject.getSessionSummary(), portObject.getKnimeToExternalTypeMapping(),
             portObject.getExternalToKnimeTypeMapping());
     }
 
@@ -86,8 +90,45 @@ public abstract class AbstractDBPortObject implements DBPortObject {
      */
     public AbstractDBPortObject(final DBSessionID sessionID, final DataTypeMappingConfigurationData knimeToExternal,
         final DataTypeMappingConfigurationData externalToKnime) {
+        this(sessionID, Optional.empty(), knimeToExternal, externalToKnime);
+    }
 
+    /**
+     * Constructs an {@link AbstractDBPortObject}.
+     *
+     * @param session {@link DBSessionSummary}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
+     * @since 4.4
+     */
+    public AbstractDBPortObject(final DBSessionSummary session, final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime) {
+        this(session.getID(), Optional.of(session), knimeToExternal, externalToKnime);
+    }
+
+    /**
+     * Constructs an {@link AbstractDBPortObject}.
+     *
+     * @param sessionID the unique {@linkplain DBSessionID database session ID}
+     * @param sessionSummary {@link DBSessionSummary}
+     * @param knimeToExternal configuration that contains the KNIME to external data type mapping rules
+     * @param externalToKnime configuration that contains the external to KNIME data type mapping rules
+     * @since 4.4
+     */
+    private AbstractDBPortObject(final DBSessionID sessionID, final Optional<DBSessionSummary> sessionSummary,
+        final DataTypeMappingConfigurationData knimeToExternal,
+        final DataTypeMappingConfigurationData externalToKnime) {
         m_sessionID = Objects.requireNonNull(sessionID, "sessionID");
+        if (Objects.requireNonNull(sessionSummary, "sessionSummary").isPresent()) {
+            m_sessionSummary = sessionSummary;
+        } else {
+            final Optional<DBSession> sessionOpt = DBSessionCache.getInstance().get(sessionID);
+            if (sessionOpt.isPresent()) {
+                m_sessionSummary = Optional.of(sessionOpt.get().getSessionInformation());
+            } else {
+                m_sessionSummary = Optional.empty();
+            }
+        }
         m_knimeToExternalTypeMapping = Objects.requireNonNull(knimeToExternal, "knimeToExternal");
         m_externalToKnimeTypeMapping = Objects.requireNonNull(externalToKnime, "externalToKnime");
     }
@@ -95,6 +136,17 @@ public abstract class AbstractDBPortObject implements DBPortObject {
     @Override
     public DBSessionID getSessionID() {
         return m_sessionID;
+    }
+
+    @Override
+    public Optional<DBSessionSummary> getSessionSummary() {
+        if (m_sessionSummary.isEmpty()) {
+            final Optional<DBSession> dbSession = DBSessionCache.getInstance().get(m_sessionID);
+            if (dbSession.isPresent()) {
+                m_sessionSummary = Optional.of(dbSession.get().getSessionInformation());
+            }
+        }
+        return m_sessionSummary;
     }
 
     @Override

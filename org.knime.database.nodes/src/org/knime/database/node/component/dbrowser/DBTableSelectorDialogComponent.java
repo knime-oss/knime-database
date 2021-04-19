@@ -46,7 +46,6 @@
 package org.knime.database.node.component.dbrowser;
 
 import java.awt.BorderLayout;
-import java.sql.SQLType;
 
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
@@ -59,16 +58,9 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.defaultnodesettings.DialogComponent;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
-import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.component.dbrowser.filter.selected.SelectedColumnContainerFilter;
 import org.knime.database.node.component.dbrowser.filter.selection.SelectionTableFilter;
-import org.knime.database.node.util.DBNodeDialogHelper;
 import org.knime.database.port.DBPortObject;
-import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
  * Dialog component for database table selector.
@@ -214,36 +206,22 @@ public class DBTableSelectorDialogComponent extends DialogComponent {
      * Update the schema and table name in the settingsmodel.
      */
     protected void updateModel() {
-        final String catalog = m_panel.getDatabase();
+        final String database = m_panel.getDatabase();
         final String newSchema = m_panel.getSchema();
         final String newTable = m_panel.getTable();
 
         final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();
-        model.setValues(catalog, newSchema, newTable);
+        model.setValues(database, newSchema, newTable);
 
     }
 
     @Override
     protected void updateComponent() {
         final PortObjectSpec spec = getLastTableSpec(m_portIdx);
-        final DBPortObject dbPortObject = (DBPortObject)spec;
-        final DBSession session = DBNodeDialogHelper.getDBSession(dbPortObject).orElse(null);
-        if (dbPortObject != null && session != null) {
-            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
-            m_panel.updateMetadataReader(metadataReader);
-            final DBTypeMappingService<?, ?> mappingService =
-                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-            final DataTypeMappingConfiguration<SQLType> externalToKnime;
-            try {
-                externalToKnime = dbPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
-                    DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-            } catch (final InvalidSettingsException e) {
-                throw new IllegalStateException(e.getMessage(), e);
-            }
-            m_panel.setDataTypeMapping(() -> externalToKnime);
-
-        } else {
-            m_panel.updateMetadataReader(null);
+        try {
+            m_panel.update((DBPortObject)spec);
+        } catch (final InvalidSettingsException e) {
+            throw new IllegalStateException(e.getMessage(), e);
         }
 
         final SettingsModelDBMetadata model = (SettingsModelDBMetadata)getModel();

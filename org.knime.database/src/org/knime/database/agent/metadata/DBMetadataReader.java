@@ -156,9 +156,9 @@ public interface DBMetadataReader {
     List<DBSchema> getDBSchemas(ExecutionMonitor exec) throws CanceledExecutionException, SQLException;
 
     /**
-     * Returns <code>true</code> if the database supports multiple catalogues.
+     * Returns <code>true</code> if the database supports multiple catalogs.
      *
-     * @return <code>true</code> if the database supports multiple database catalogues otherwise <code>false</code>
+     * @return <code>true</code> if the database supports multiple database catalogs otherwise <code>false</code>
      * @since 4.4
      * @see #getDBCatalogs(ExecutionMonitor)
      * @see #getDBSchemas(ExecutionMonitor)
@@ -168,7 +168,7 @@ public interface DBMetadataReader {
     }
 
     /**
-     * Gets a list of catalogues from the underlying database. Should only be used if {@link #supportsCatalogs()}
+     * Gets a list of catalogs from the underlying database. Should only be used if {@link #supportsCatalogs()}
      * returns <code>true</code>.
      *
      * @param exec {@link ExecutionMonitor} to provide progress and cancellation

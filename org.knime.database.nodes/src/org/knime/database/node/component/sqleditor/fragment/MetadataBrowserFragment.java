@@ -204,7 +204,7 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
         if (metadataOptional.isPresent()) {
             final DBMetadata metadata = metadataOptional.get();
             if (metadata.supportsCatalogs()) {
-                for (DBCatalog catalog :  metadata.getCatalogues()) {
+                for (DBCatalog catalog :  metadata.getCatalogs()) {
                     final String catalogName = catalog.getName();
 
                     final String replacement = m_dialect.delimit(catalogName);

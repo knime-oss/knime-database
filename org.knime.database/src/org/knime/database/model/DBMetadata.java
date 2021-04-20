@@ -65,7 +65,7 @@ public interface DBMetadata {
     String getDatabaseName();
 
     /**
-     * @return <code>true</code> if the database supports multiple database catalogues otherwise <code>false</code>
+     * @return <code>true</code> if the database supports multiple database catalogs otherwise <code>false</code>
      * @since 4.4
      */
     default boolean supportsCatalogs() {
@@ -73,14 +73,14 @@ public interface DBMetadata {
     }
 
     /**
-     * Get the catalogues. Should only be used if {@link #supportsCatalogs()} returns <code>false</code>.
+     * Get the catalogs. Should only be used if {@link #supportsCatalogs()} returns <code>false</code>.
      *
      * @return an Iterable of DBCatalog
      * @see #getSchemas()
      * @see #supportsCatalogs()
      * @since 4.4
      */
-    default Iterable<DBCatalog> getCatalogues() {
+    default Iterable<DBCatalog> getCatalogs() {
         return Collections.singletonList(new DefaultDBCatalog(getSchemas()));
     }
 
@@ -88,7 +88,7 @@ public interface DBMetadata {
      * Get the schemas. Should only be used if {@link #supportsCatalogs()} returns <code>false</code>.
      *
      * @return an Iterable of DBSchema
-     * @see #getCatalogues()
+     * @see #getCatalogs()
      * @see #supportsCatalogs()
      */
     Iterable<DBSchema> getSchemas();

@@ -66,7 +66,7 @@ public class FilteredDBMetadata implements DBMetadata {
 
     private final Iterable<DBSchema> m_schemas;
 
-    private final Iterable<DBCatalog> m_catalogues;
+    private final Iterable<DBCatalog> m_catalogs;
 
     private final Timestamp m_timestamp = new Timestamp(System.currentTimeMillis());
 
@@ -79,7 +79,7 @@ public class FilteredDBMetadata implements DBMetadata {
     public FilteredDBMetadata(final DBMetadata metadata, final SearchFilter searchFilter) {
         m_metadata = Objects.requireNonNull(metadata, "metadata");
         m_searchFilter = Objects.requireNonNull(searchFilter, "searchFilter");
-        m_catalogues = fetchCatalogues();
+        m_catalogs = fetchCatalogs();
         m_schemas = fetchSchemas();
     }
 
@@ -94,8 +94,8 @@ public class FilteredDBMetadata implements DBMetadata {
     }
 
     @Override
-    public Iterable<DBCatalog> getCatalogues() {
-        return m_catalogues;
+    public Iterable<DBCatalog> getCatalogs() {
+        return m_catalogs;
     }
 
     @Override
@@ -111,9 +111,9 @@ public class FilteredDBMetadata implements DBMetadata {
     /**
      * @return
      */
-    private Iterable<DBCatalog> fetchCatalogues() {
-        final Iterable<DBCatalog> catalogues = m_metadata.getCatalogues();
-        return new DBObjectFilterIterator<>(catalogues, m_searchFilter, new ElementWrapper<DBCatalog, DBCatalog>() {
+    private Iterable<DBCatalog> fetchCatalogs() {
+        final Iterable<DBCatalog> catalogs = m_metadata.getCatalogs();
+        return new DBObjectFilterIterator<>(catalogs, m_searchFilter, new ElementWrapper<DBCatalog, DBCatalog>() {
 
             @Override
             public DBCatalog wrapElement(final DBCatalog catalogObject) {

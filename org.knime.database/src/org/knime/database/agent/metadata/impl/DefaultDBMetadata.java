@@ -69,7 +69,7 @@ public class DefaultDBMetadata implements DBMetadata {
 
     private final ExecutionMonitor m_executionMonitor;
 
-    private final Collection<DBCatalog> m_catalogues;
+    private final Collection<DBCatalog> m_catalogs;
 
     private final Iterable<DBSchema> m_schemas;
 
@@ -92,10 +92,10 @@ public class DefaultDBMetadata implements DBMetadata {
 
         m_databaseName = m_metadataReader.getDatabaseName(executionMonitor);
         if (m_metadataReader.supportsCatalogs()) {
-            m_catalogues = fetchCatalogues();
+            m_catalogs = fetchCatalogs();
             m_schemas = null;
         } else {
-            m_catalogues = null;
+            m_catalogs = null;
             m_schemas = fetchSchemas();
         }
     }
@@ -106,13 +106,13 @@ public class DefaultDBMetadata implements DBMetadata {
     }
 
     /**
-     * Get the catalogues and schema data with table and views includes.
+     * Get the catalogs and schema data with table and views includes.
      *
      * @return list of {@link DBCatalog}
      * @throws SQLException if a database throw an exception
      * @throws CanceledExecutionException if the user has canceled the operation
      */
-    private List<DBCatalog> fetchCatalogues() throws SQLException, CanceledExecutionException {
+    private List<DBCatalog> fetchCatalogs() throws SQLException, CanceledExecutionException {
         try {
             return m_metadataReader.getDBCatalogs(m_executionMonitor);
         } catch (SQLException ex) {
@@ -146,11 +146,11 @@ public class DefaultDBMetadata implements DBMetadata {
     }
 
     @Override
-    public Iterable<DBCatalog> getCatalogues() {
-        if (m_catalogues == null) {
-            throw new IllegalStateException("Catalogues not supported");
+    public Iterable<DBCatalog> getCatalogs() {
+        if (m_catalogs == null) {
+            throw new IllegalStateException("Catalogs not supported");
         }
-        return m_catalogues;
+        return m_catalogs;
     }
 
     @Override
@@ -159,7 +159,7 @@ public class DefaultDBMetadata implements DBMetadata {
             return m_schemas;
         }
         final Collection<DBSchema> schemaCollection = new LinkedList<>();
-        for (DBCatalog dbCatalog : m_catalogues) {
+        for (DBCatalog dbCatalog : m_catalogs) {
             final Iterable<DBSchema> dbSchema = dbCatalog.getSchemas();
             for (DBSchema s : dbSchema) {
                 schemaCollection.add(s);

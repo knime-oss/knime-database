@@ -215,7 +215,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         if (!supportsCatalogs()) {
             throw new IllegalStateException("DB does not support catalogs");
         }
-        final List<DBCatalog> catalogues = new ArrayList<>();
+        final List<DBCatalog> catalogs = new ArrayList<>();
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
             final DatabaseMetaData dbMetaData = connection.getMetaData();
             final List<String> catalogNames = new LinkedList<>();
@@ -229,13 +229,13 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
 
             for (String catalogName : catalogNames) {
                 try {
-                    catalogues.add(
+                    catalogs.add(
                         new DefaultDBCatalog(catalogName, getDBSchemasForCatalog(exec, dbMetaData, catalogName)));
                 } catch (Exception ex) {
                     LOGGER.debug("Could not fetch schema information for catalog:" + catalogName, ex);
                 }
             }
-            return catalogues;
+            return catalogs;
         }
     }
 
@@ -302,7 +302,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             }
         }
         if (schemas.isEmpty()) {
-            //db might use catalogues instead of schemas
+            //db might use catalogs instead of schemas
             try (ResultSet rsCatalogs = dbMetaData.getCatalogs()) {
                 while (rsCatalogs.next()) {
                     final String catalog = rsCatalogs.getString(TABLE_CAT);

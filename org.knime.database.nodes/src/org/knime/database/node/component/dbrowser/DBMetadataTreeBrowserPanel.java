@@ -489,8 +489,8 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private static void addNodesToRoot(final DBMetadata metadata, final DefaultMutableTreeNode root) {
         if (metadata.supportsCatalogs()) {
-            final Iterable<DBCatalog> catalogues = metadata.getCatalogues();
-            for (DBCatalog catalog : catalogues) {
+            final Iterable<DBCatalog> catalogs = metadata.getCatalogs();
+            for (DBCatalog catalog : catalogs) {
                 final DefaultMutableTreeNode catalogNode = createCatalogNodeWithChildren(catalog);
                 if (catalogNode.getChildCount() > 0) {
                     root.add(catalogNode);

@@ -46,12 +46,21 @@ package org.knime.database.extension.mssql.agent;
 
 import static java.sql.JDBCType.TIMESTAMP_WITH_TIMEZONE;
 
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
+import org.knime.database.model.DBColumnContainer;
+import org.knime.database.model.DBSchema;
+import org.knime.database.model.impl.DefaultDBSchema;
+import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 
 /**
@@ -60,6 +69,10 @@ import org.knime.database.session.DBSessionReference;
  * @author Noemi Balassa
  */
 public class MSSQLServerDBMetadataReader extends DefaultDBMetadataReader {
+
+    private static final String TABLE_CATALOG = "TABLE_CATALOG";
+
+    private static final String TABLE_SCHEM = "TABLE_SCHEM";
 
     /**
      * Numeric constant of microsoft.sql.Types.DATETIMEOFFSET (-155).
@@ -77,6 +90,42 @@ public class MSSQLServerDBMetadataReader extends DefaultDBMetadataReader {
      */
     public MSSQLServerDBMetadataReader(final DBSessionReference sessionReference) {
         super(sessionReference);
+    }
+
+    @Override
+    protected List<DBSchema> getDBSchemasForCatalog(final ExecutionMonitor exec, final DatabaseMetaData dbMetaData,
+        final String catalog) throws CanceledExecutionException, SQLException {
+        if (isJTDSDriver(getSession())) {
+            //jTDS does not support the geSchemas() method with arguments so we fetch all schemas and attach them to
+            //each catalog empty schemas are anyway filtered in the UI so only the relevant once are shown
+            //https://sourceforge.net/p/jtds/discussion/104389/thread/fba2b1f6/
+            final List<String> schemaNames = new ArrayList<>();
+            try (ResultSet rsSchemas = dbMetaData.getSchemas()) {
+                while (rsSchemas.next()) {
+                    final String catalogName = rsSchemas.getString(TABLE_CATALOG);
+                    if (!rsSchemas.wasNull() && !catalogName.equalsIgnoreCase(catalog)) {
+                        continue;
+                    }
+                    schemaNames.add(rsSchemas.getString(TABLE_SCHEM));
+                }
+            }
+            //sort alphabetically
+            Collections.sort(schemaNames);
+
+            final List<DBSchema> schemas = new ArrayList<>(schemaNames.size());
+            for (String schemaName : schemaNames) {
+                final List<DBColumnContainer> columnContainers =
+                        getTablesAndViews(exec, dbMetaData, catalog, schemaName);
+                schemas.add(new DefaultDBSchema(schemaName, columnContainers));
+            }
+            return schemas;
+        }
+        return super.getDBSchemasForCatalog(exec, dbMetaData, catalog);
+    }
+
+    private static boolean isJTDSDriver(final DBSession session) {
+        return session.getSessionInformation().getDriverDefinition().getDriverClass()
+            .startsWith("net.sourceforge.jtds.jdbc.");
     }
 
     @Override

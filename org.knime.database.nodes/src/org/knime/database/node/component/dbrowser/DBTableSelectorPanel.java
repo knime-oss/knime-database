@@ -72,6 +72,8 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.ViewUtils;
 import org.knime.core.node.workflow.NodeContext;
 import org.knime.core.util.Pair;
+import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -420,10 +422,7 @@ public class DBTableSelectorPanel extends JPanel {
     private void updateDatabaseState() {
         final boolean showDatabase;
         if (m_sessionSummary != null) {
-            final AttributeValueRepository attributes =
-                    AttributeValueRepository.builder().withAttributeCollection(DefaultDBMetadataReader.ATTRIBUTES)
-                    .withMappings(m_sessionSummary.getAttributeValues()).build();
-            showDatabase = attributes.get(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS).booleanValue();
+            showDatabase = getSupportMultiDBsAttribute(m_sessionSummary);
         } else {
             //since only few databases support this feature we disable the field by default
             showDatabase = false;
@@ -431,6 +430,20 @@ public class DBTableSelectorPanel extends JPanel {
         m_databaseLabel.setVisible(showDatabase);
         m_databaseField.setVisible(showDatabase);
         m_databaseButton.setVisible(showDatabase);
+    }
+
+    private static boolean getSupportMultiDBsAttribute(final DBSessionSummary sessionSummary) {
+        final boolean showDatabase;
+        final AttributeValueRepository.Builder attributeValueRepositoryBuilder =
+                AttributeValueRepository.builder().withAttributeCollection(DefaultDBMetadataReader.ATTRIBUTES)
+                .withMappings(sessionSummary.getAttributeValues());
+        final DBAgentFactory agentFactory = DBAgentRegistry.getInstance().getFactory(sessionSummary.getDBType(),
+            DBMetadataReader.class);
+        attributeValueRepositoryBuilder.withAttributeCollection(
+            agentFactory.getAttributes(DBMetadataReader.class));
+        showDatabase = attributeValueRepositoryBuilder.build().get(
+            DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS).booleanValue();
+        return showDatabase;
     }
 
     /**

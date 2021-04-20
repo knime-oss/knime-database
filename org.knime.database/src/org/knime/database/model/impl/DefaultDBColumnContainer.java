@@ -78,9 +78,9 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     private final String m_tableName;
 
-    private final Optional<String> m_schemaName;
+    private final Optional<String> m_schema;
 
-    private Optional<String> m_catalogName;
+    private final Optional<String> m_catalog;
 
     /**
      * Constructs a {@link DefaultDBColumnContainer} object.
@@ -89,16 +89,6 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      */
     public DefaultDBColumnContainer(final String tableName) {
         this(tableName, null);
-    }
-
-    /**
-     * Constructs a {@link DefaultDBColumnContainer} object.
-     *
-     * @param schemaObject {@link DBSchemaObject} to wrap into a {@link DBColumnContainer}
-     * @since 4.4
-     */
-    public DefaultDBColumnContainer(final DBSchemaObject schemaObject) {
-        this(schemaObject.getName(), schemaObject.getSchemaName());
     }
 
     /**
@@ -112,6 +102,18 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
     }
 
     /**
+     * Constructs a {@link DefaultDBColumnContainer} object.
+     *
+     * @param schemaObject {@link DBSchemaObject} to wrap into a {@link DBColumnContainer}
+     * @since 4.4
+     */
+    public DefaultDBColumnContainer(final DBSchemaObject schemaObject) {
+        m_tableName = schemaObject.getName();
+        m_schema = schemaObject.getSchema();
+        m_catalog = schemaObject.getCatalog();
+    }
+
+    /**
      * Constructs a {@link DefaultDBColumnContainer} object with database schema.
      *
      * @param tableName a name of database table
@@ -121,8 +123,8 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
      */
     public DefaultDBColumnContainer(final String tableName, final String schemaName, final String catalogName) {
         m_tableName = tableName;
-        m_schemaName = StringUtils.isEmpty(schemaName) ? Optional.empty() : Optional.of(schemaName);
-        m_catalogName = StringUtils.isEmpty(catalogName) ? Optional.empty() : Optional.of(catalogName);
+        m_schema = StringUtils.isBlank(schemaName) ? Optional.empty() : Optional.of(schemaName);
+        m_catalog = StringUtils.isBlank(catalogName) ? Optional.empty() : Optional.of(catalogName);
     }
 
     /**
@@ -139,17 +141,17 @@ public class DefaultDBColumnContainer implements DBColumnContainer {
 
     @Override
     public String getSchemaName() {
-        return m_schemaName.orElse(null);
+        return m_schema.orElse("");
     }
 
     @Override
     public Optional<String> getSchema() {
-        return m_schemaName;
+        return m_schema;
     }
 
     @Override
     public Optional<String> getCatalog() {
-        return m_catalogName;
+        return m_catalog;
     }
 
     @Override

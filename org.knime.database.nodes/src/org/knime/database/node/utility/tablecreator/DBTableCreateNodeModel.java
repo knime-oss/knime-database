@@ -139,7 +139,7 @@ public class DBTableCreateNodeModel extends DBNodeModel {
 
         final DefaultDBTable tableName = new DefaultDBTable(m_config.getTableName(), m_config.getSchema());
 
-        pushFlowVariables(tableName.getSchemaName(), tableName.getName());
+        pushFlowVariables(tableName.getSchema(), tableName.getName());
         return new PortObjectSpec[]{inSpecs[0]};
     }
 
@@ -163,7 +163,7 @@ public class DBTableCreateNodeModel extends DBNodeModel {
             .withAdditionalSQLStatement(m_config.getAdditionalOptions()).withTemporary(m_config.isTempTable()).build();
 
         structureManipulator.createTable(exec, tableParameters);
-        pushFlowVariables(tableName.getSchemaName(), tableName.getName());
+        pushFlowVariables(tableName.getSchema(), tableName.getName());
         return new PortObject[]{dbSpec};
     }
 
@@ -182,8 +182,8 @@ public class DBTableCreateNodeModel extends DBNodeModel {
         m_config.validateSettings(settings);
     }
 
-    private void pushFlowVariables(final String schema, final String tableName) {
-        pushFlowVariableString(FLOW_VARIABLE_SCHEMA, schema);
+    private void pushFlowVariables(final Optional<String> schema, final String tableName) {
+        pushFlowVariableString(FLOW_VARIABLE_SCHEMA, schema.orElse(""));
         pushFlowVariableString(FLOW_VARIABLE_TABLE_NAME, tableName);
     }
 

@@ -67,14 +67,14 @@ public interface DBSchemaObject extends DBObject {
     }
 
     /**
-     * Get the name of the catalog. Could be <code>null</code>.
+     * Get the name of the catalog. If not available an empty string is returned.
      *
-     * @return the catalog name or <code>null</code>
+     * @return the catalog name or an empty string
      * @since 4.4
      * @see #getCatalog()
      */
     default String getCatalogName() {
-        return getCatalog().orElse(null);
+        return getCatalog().orElse("");
     }
 
 
@@ -86,16 +86,16 @@ public interface DBSchemaObject extends DBObject {
      */
     default Optional<String> getSchema()  {
         final String schemaName = getSchemaName();
-        if (StringUtils.isEmpty(schemaName)) {
+        if (StringUtils.isBlank(schemaName)) {
             return  Optional.empty();
         }
         return Optional.of(schemaName);
     }
 
     /**
-     * Get the name of the schema. Could be <code>null</code>.
+     * Get the name of the schema. If not available an empty string is returned.
      *
-     * @return the schema name or <code>null</code>
+     * @return the schema name or an empty string
      * @see #getSchema()
      */
     String getSchemaName();

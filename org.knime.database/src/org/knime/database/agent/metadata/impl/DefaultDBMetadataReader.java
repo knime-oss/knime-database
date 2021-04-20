@@ -242,7 +242,7 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     @Override
     public List<DBSchema> getDBSchemas(final ExecutionMonitor exec) throws CanceledExecutionException, SQLException {
         if (supportsCatalogs()) {
-            throw new IllegalStateException("DB does support multiple catalogs");
+            LOGGER.debug("Using getSchema for multi database db");
         }
         try (Connection connection = getConnectionProvider().getConnection(exec)) {
             //single database support

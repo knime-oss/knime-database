@@ -45,7 +45,7 @@
 
 package org.knime.database.dialect;
 
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import java.util.Collections;
@@ -147,6 +147,25 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
     }
 
     @Test
+    public void canDelimitTableName_withEmptySchemaAndCatalog() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+
+            final DBSQLDialect dialect = session.getDialect();
+
+            //when
+            final String delimitedTable = dialect.createFullName(new DefaultDBTable("tabLe", "", ""));
+
+            //then
+            if (MySQL.DB_TYPE == session.getDBType()  || MSAccess.DB_TYPE == session.getDBType()) {
+                assertThat(delimitedTable, CoreMatchers.is("`tabLe`"));
+            } else {
+                assertThat(delimitedTable, CoreMatchers.is("\"tabLe\""));
+            }
+        }
+    }
+
+    @Test
     public void canDelimitTableName_withSchema() throws Exception {
         // given
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
@@ -163,6 +182,27 @@ public class DelimitDialectDBTest extends AbstractParametrizedDBTest {
                 assertThat(delimitedTable, CoreMatchers.is("`tabLe`"));
             } else {
                 assertThat(delimitedTable, CoreMatchers.is("\"puBlic\".\"tabLe\""));
+            }
+        }
+    }
+
+    @Test
+    public void canDelimitTableName_withSchemaAndCatalog() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+
+            final DBSQLDialect dialect = session.getDialect();
+
+            //when
+            final String delimitedTable = dialect.createFullName(new DefaultDBTable("tabLe", "puBlic", "dataBase"));
+
+            //then
+            if (MySQL.DB_TYPE == session.getDBType()) {
+                assertThat(delimitedTable, CoreMatchers.is("`dataBase`.`puBlic`.`tabLe`"));
+            } else if (MSAccess.DB_TYPE == session.getDBType()) {
+                assertThat(delimitedTable, CoreMatchers.is("`tabLe`"));
+            } else {
+                assertThat(delimitedTable, CoreMatchers.is("\"dataBase\".\"puBlic\".\"tabLe\""));
             }
         }
     }

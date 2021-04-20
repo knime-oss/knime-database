@@ -45,19 +45,21 @@
 
 package org.knime.database.agent.metadata;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.equalToIgnoringCase;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
-import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.junit.Assume.assumeThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.JDBCType;
 import java.sql.ResultSetMetaData;
@@ -67,7 +69,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
@@ -80,6 +85,7 @@ import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
@@ -89,6 +95,7 @@ import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
+import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
@@ -128,8 +135,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final String[] keywords = session.getSQLKeywords();
 
             // then
-            Assert.assertThat(keywords, Matchers.notNullValue());
-            Assert.assertThat(keywords, Matchers.arrayWithSize(Matchers.greaterThan(0)));
+            assertThat(keywords, Matchers.notNullValue());
+            assertThat(keywords, Matchers.arrayWithSize(Matchers.greaterThan(0)));
         }
     }
 
@@ -142,8 +149,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final String[] functions = session.getSQLFunctions();
 
             // then
-            Assert.assertThat(functions, Matchers.notNullValue());
-            Assert.assertThat(functions, Matchers.arrayWithSize(Matchers.greaterThan(0)));
+            assertThat(functions, Matchers.notNullValue());
+            assertThat(functions, Matchers.arrayWithSize(Matchers.greaterThan(0)));
         }
     }
 
@@ -163,7 +170,50 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final String dbName = metadataReader.getDatabaseName(EXECUTION_MONITOR);
 
             // then
-            Assert.assertThat(dbName, Matchers.equalTo(expectedDbName));
+            assertThat(dbName, Matchers.equalTo(expectedDbName));
+        }
+    }
+
+    @Test
+    public void canReadDatabaseCatalogs_withMultiDbDisabled() throws Exception {
+        // given
+        final Map<String, Serializable> attributeValues = DBSessionTestHelper.createAttributeValues();
+        attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.FALSE);
+        try (CloseableDBSession session =
+                DBSessionTestHelper.createDBSession(getDatabase(), attributeValues, EXECUTION_MONITOR)) {
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // then
+            assertThat(metadataReader.supportsCatalogs(), Matchers.is(false));
+
+            Assert.assertThrows(IllegalStateException.class, () -> metadataReader.getDBCatalogs(EXECUTION_MONITOR));
+        }
+    }
+
+    @Test
+    public void canReadDatabaseCatalogs_withMultiDbEnabled() throws Exception {
+        //As of version 4.0.4, MS SQL Server only support multi dbs
+        assumeThat(getType(), equalTo(MSSQLServer.DB_TYPE));
+        // given
+        final Map<String, Serializable> attributeValues = DBSessionTestHelper.createAttributeValues();
+        attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.TRUE);
+        try (CloseableDBSession session =
+                DBSessionTestHelper.createDBSession(getDatabase(), attributeValues, EXECUTION_MONITOR)) {
+
+            final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+
+            // then
+            assertThat(metadataReader.supportsCatalogs(), Matchers.is(true));
+
+            final List<DBCatalog> catalogs = metadataReader.getDBCatalogs(EXECUTION_MONITOR);
+            assertThat(catalogs.size(), Matchers.greaterThan(1));
+            //check if master and tempdb are part of the catalogs
+            final Set<String> catalogsNames =
+                    catalogs.stream().map(catalog -> catalog.getName()).collect(Collectors.toSet());
+
+            assertTrue(catalogsNames.contains("master"));
+            assertTrue(catalogsNames.contains("tempdb"));
         }
     }
 
@@ -178,7 +228,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final List<DBSchema> dbSchemas = metadataReader.getDBSchemas(EXECUTION_MONITOR);
 
             // then
-            Assert.assertThat(dbSchemas.size(), Matchers.greaterThan(0));
+            assertThat(dbSchemas.size(), Matchers.greaterThan(0));
 
             final String schemaName = expectedSchemaName();
 
@@ -205,7 +255,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final DBSchema dbSchema = dbSchemas.stream()
                 .filter(schema -> schemaName.equals(schema.getName().toUpperCase())).findAny().orElse(null);
 
-            Assert.assertThat(dbSchema, Matchers.notNullValue());
+            assertThat(dbSchema, Matchers.notNullValue());
 
             // has table "USER"
             final List<DBTable> tables = new ArrayList<>();
@@ -214,7 +264,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
                     tables.add(t);
                 }
             });
-            Assert.assertThat(tables, Matchers.hasSize(1));
+            assertThat(tables, Matchers.hasSize(1));
         }
     }
 
@@ -239,7 +289,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final DBSchema dbSchema = dbSchemas.stream()
                 .filter(schema -> schemaName.equals(schema.getName().toUpperCase())).findAny().orElse(null);
 
-            Assert.assertThat(dbSchema, Matchers.notNullValue());
+            assertThat(dbSchema, Matchers.notNullValue());
 
             // has view "USER_VIEW"
             final List<DBView> views = new ArrayList<>();
@@ -248,7 +298,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
                     views.add(v);
                 }
             });
-            Assert.assertThat(views, Matchers.hasSize(1));
+            assertThat(views, Matchers.hasSize(1));
         }
     }
 
@@ -262,13 +312,13 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
             // when
-            final DBDataObject actual = metadataReader.getDBDataObject(EXECUTION_MONITOR, table.getSchemaName(),
-                table.getName(), createExternalToKnimeMapping());
+            final DBDataObject actual =
+                    metadataReader.getDBDataObject(EXECUTION_MONITOR, table, createExternalToKnimeMapping());
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
-            Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
-            Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
+            assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+            assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
         }
     }
 
@@ -281,8 +331,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
-            final SQLQuery query =
-                session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
+            final SQLQuery query = session.getDialect().dataManipulation().createSelectStatement(table);
 
             // when
             final DBDataObject actual =
@@ -290,8 +339,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
-            Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
-            Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
+            assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+            assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
         }
     }
 
@@ -304,8 +353,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
 
-            final SQLQuery query =
-                session.getDialect().dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
+            final SQLQuery query = session.getDialect().dataManipulation().createSelectStatement(table);
 
             // when
             final DBDataObject actual =
@@ -313,8 +361,8 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             // then
             final DBTableSpec dbTableSpec = actual.getDBTableSpec();
-            Assert.assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
-            Assert.assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
+            assertThat(dbTableSpec.getColumnCount(), Matchers.is(2));
+            assertThat(dbTableSpec.getColumns()[1].getName(), Matchers.equalToIgnoringCase("USERNAME"));
         }
     }
 
@@ -325,8 +373,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final DBTable table = createTable(session, "user5");
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
             // when
-            final DBTableSpec tableSpecification =
-                metadataReader.getDBTableSpec(EXECUTION_MONITOR, table.getSchemaName(), table.getName());
+            final DBTableSpec tableSpecification = metadataReader.getDBTableSpec(EXECUTION_MONITOR, table);
             // then
             assertThat(tableSpecification, is(notNullValue()));
             assertThat(tableSpecification.getColumnCount(), is(2));
@@ -417,8 +464,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
         try (Connection conn = session.getConnectionProvider().getConnection(EXECUTION_MONITOR);
                 Statement stmt = conn.createStatement()) {
 
-            final SQLQuery query = session.getDialect().dataManipulation()
-                .createSelectStatement(tableToClone.getSchemaName(), tableToClone.getName());
+            final SQLQuery query = session.getDialect().dataManipulation().createSelectStatement(tableToClone);
 
             stmt.execute(
                 String.format("create view %s as %s", session.getDialect().createFullName(view), query.getQuery()));
@@ -455,7 +501,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
             // then
             Assert.assertNotNull(metadata);
-            Assert.assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
+            assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
         }
 
     }

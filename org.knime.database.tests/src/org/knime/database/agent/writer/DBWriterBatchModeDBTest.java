@@ -60,6 +60,9 @@ import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.agent.ddl.DBStructureManipulator;
+import org.knime.database.agent.ddl.DropTableParameters;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -338,6 +341,13 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
             final DefaultDBTable table = new DefaultDBTable("users", "");
+
+            //cleanup for SQLite
+            if (SQLite.DB_TYPE.equals(session.getDBType())) {
+                final DBStructureManipulator agent = session.getAgent(DBStructureManipulator.class);
+                agent.dropTable(executionMonitor, new DropTableParameters(table, true));
+            }
+
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,

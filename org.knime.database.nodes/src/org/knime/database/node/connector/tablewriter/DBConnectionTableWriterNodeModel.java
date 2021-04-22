@@ -57,7 +57,7 @@ import org.knime.database.DBDataObject;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 import org.knime.database.node.DBDataNodeModel;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -112,7 +112,7 @@ public class DBConnectionTableWriterNodeModel extends DBDataNodeModel {
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
 
-        final DefaultDBTable table = new DefaultDBTable(m_tableSelectModel.getTable(), m_tableSelectModel.getSchema());
+        final DBTable table = m_tableSelectModel.toDBTable();
 
         final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
         if (!tableExist) {

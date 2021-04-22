@@ -71,7 +71,6 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.DBTable;
-import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.io.DBManipulationConfig;
 import org.knime.database.node.io.insert.DBInsertNodeModel;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
@@ -133,7 +132,7 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
 
     @Override
     protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
-        final InsertParameters params, final DefaultDBTable table) throws Exception {
+        final InsertParameters params, final DBTable table) throws Exception {
         final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
         final boolean dropExistingTable = m_dropExisting.getBooleanValue();
         if (tableExist && dropExistingTable) {

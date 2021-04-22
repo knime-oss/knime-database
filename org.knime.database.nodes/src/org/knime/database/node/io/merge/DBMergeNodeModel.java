@@ -54,7 +54,7 @@ import org.knime.database.agent.writer.MergeParameters;
 import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 import org.knime.database.node.io.DBManipulationConfig;
 import org.knime.database.node.io.DBManipulationNodeModel;
 import org.knime.database.session.DBSession;
@@ -89,7 +89,7 @@ public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
 
     @Override
     protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
-        final MergeParameters params, final DefaultDBTable table) throws Exception {
+        final MergeParameters params, final DBTable table) throws Exception {
         return writer.merge(exec, table, params);
     }
 

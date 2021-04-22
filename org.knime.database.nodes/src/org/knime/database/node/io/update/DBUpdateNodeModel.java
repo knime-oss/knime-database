@@ -54,7 +54,7 @@ import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
 import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.model.DBTable;
 import org.knime.database.node.io.DBManipulationConfig;
 import org.knime.database.node.io.DBManipulationNodeModel;
 import org.knime.database.session.DBSession;
@@ -89,7 +89,7 @@ public class DBUpdateNodeModel extends DBManipulationNodeModel<UpdateParameters>
 
     @Override
     protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
-        final UpdateParameters params, final DefaultDBTable table) throws Exception {
+        final UpdateParameters params, final DBTable table) throws Exception {
         return writer.update(exec, table, params);
     }
 

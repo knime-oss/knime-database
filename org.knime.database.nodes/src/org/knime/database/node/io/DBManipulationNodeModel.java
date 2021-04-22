@@ -154,7 +154,7 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
      * @throws Exception if {@link SQLException}, {@link CanceledExecutionException} or any unexpected issue happens
      */
     protected abstract DMLResult executeWriter(ExecutionMonitor exec, DBSession session, DBWriter writer, P params,
-        DefaultDBTable table) throws Exception;
+        DBTable table) throws Exception;
 
     /**
      * Constructs a {@link DBManipulationNodeModel} object.
@@ -392,8 +392,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final PortObjectOutput dbDataOutput, final ExecutionMonitor exec) throws Exception {
         final DBSession session = sessionPortObject.getDBSession();
 
-        final DefaultDBTable table =
-            new DefaultDBTable(m_config.getTableSelector().getTable(), m_config.getTableSelector().getSchema());
         final DataTableSpec inSpec = rowInput.getDataTableSpec();
         final InputData inputData = new InputData(rowInput, size);
         final int batchSize = m_config.getBatchSize().getIntValue();
@@ -422,7 +420,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final P params = createParameters(uiParameters, inputData, includedSetColumns, includedWhereColumns,
             knimeToExternal, statusListener);
 
-        final DMLResult result = executeWriter(exec, session, session.getAgent(DBWriter.class), params, table);
+        final DMLResult result = executeWriter(exec, session, session.getAgent(DBWriter.class), params,
+            m_config.getTableSelector().toDBTable());
 
         addExistingWarningsToNode(result);
 

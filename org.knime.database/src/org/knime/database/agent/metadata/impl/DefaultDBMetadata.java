@@ -116,7 +116,7 @@ public class DefaultDBMetadata implements DBMetadata {
         try {
             return m_metadataReader.getDBCatalogs(m_executionMonitor);
         } catch (SQLException ex) {
-            throw new SQLException("Cannot get schemas from database. Reason: " + ex.getMessage(), ex);
+            throw new SQLException("Cannot get catalogs from database. Reason: " + ex.getMessage(), ex);
         }
     }
 

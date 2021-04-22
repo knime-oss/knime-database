@@ -45,6 +45,7 @@
 
 package org.knime.database.model.impl;
 
+import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.DBView;
 
 /**
@@ -83,6 +84,16 @@ public class DefaultDBView extends DefaultDBColumnContainer implements DBView {
      */
     public DefaultDBView(final String viewName, final String schemaName, final String catalogName) {
         super(viewName, schemaName, catalogName);
+    }
+
+    /**
+     * Constructor for class DefaultDBView.
+     *
+     * @param schemaObject {@link DBSchemaObject} to get all required information from
+     * @since 4.4
+     */
+    public DefaultDBView(final DBSchemaObject schemaObject) {
+        super(schemaObject);
     }
 
 }

@@ -66,16 +66,6 @@ public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable 
     /**
      * Constructor for class DefaultDBTable.
      *
-     * @param schemaObject {@link DBSchemaObject} to get all required information from
-     * @since 4.4
-     */
-    public DefaultDBTable(final DBSchemaObject schemaObject) {
-        this(schemaObject.getName(), schemaObject.getSchemaName());
-    }
-
-    /**
-     * Constructor for class DefaultDBTable.
-     *
      * @param tableName name of the table
      * @param schemaName name of the schema the table belongs to
      */
@@ -93,5 +83,15 @@ public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable 
      */
     public DefaultDBTable(final String tableName, final String schemaName, final String catalogName) {
         super(tableName, schemaName, catalogName);
+    }
+
+    /**
+     * Constructor for class DefaultDBTable.
+     *
+     * @param schemaObject {@link DBSchemaObject} to get all required information from
+     * @since 4.4
+     */
+    public DefaultDBTable(final DBSchemaObject schemaObject) {
+        super(schemaObject);
     }
 }

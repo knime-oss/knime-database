@@ -61,7 +61,9 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.VariableType.StringType;
 import org.knime.core.util.Pair;
+import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBTable;
+import org.knime.database.model.impl.DefaultDBColumnContainer;
 import org.knime.database.model.impl.DefaultDBTable;
 
 /**
@@ -148,12 +150,23 @@ public class SettingsModelDBMetadata extends SettingsModel {
      *
      * @param schema the schema name
      * @param table the table name
-     * @deprecated use {@link #setValues(String, String, String)} instead
+     * @deprecated use {@link #setValues(DBColumnContainer)} instead
      */
     @Deprecated
     public void setValues(final String schema, final String table) {
         setValues(DATABASE_DEFAULT, schema, table);
     }
+
+    /**
+     * Set the {@link DBColumnContainer} values.
+     *
+     * @param container with all necessary information
+     * @since 4.4
+     */
+    public void setValues(final DBColumnContainer container) {
+        setValues(container.getCatalogName(), container.getSchemaName(), container.getName());
+    }
+
     /**
      * Set the database, schema and table values.
      *
@@ -162,7 +175,7 @@ public class SettingsModelDBMetadata extends SettingsModel {
      * @param table the table name
      * @since 4.4
      */
-    public void setValues(final String database, final String schema, final String table) {
+    private void setValues(final String database, final String schema, final String table) {
         boolean changed = false;
         changed = setDatabase(database) || changed;
         changed = setSchema(schema) || changed;
@@ -170,6 +183,16 @@ public class SettingsModelDBMetadata extends SettingsModel {
         if (changed) {
             notifyChangeListeners();
         }
+    }
+
+    /**
+     * Gets the {@link DBColumnContainer} representation of this metadata.
+     *
+     * @return a {@link DBColumnContainer} that contains the same schema and table names.
+     * @since 4.4
+     */
+    public DBColumnContainer toDBColumnContainer() {
+        return new DefaultDBColumnContainer(m_table, m_schema, m_database);
     }
 
     /**

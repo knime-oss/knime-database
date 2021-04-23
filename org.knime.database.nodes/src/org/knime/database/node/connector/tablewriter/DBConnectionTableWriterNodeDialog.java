@@ -140,8 +140,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
     protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
         m_tableExistCommand.saveSettingsTo(settings);
         m_tableExistOptionsGroup.saveSettingsTo(settings);
-        m_tableSelectModel.setValues(m_tableSelectorPanel.getDatabase(), m_tableSelectorPanel.getSchema(),
-            m_tableSelectorPanel.getTable());
+        m_tableSelectModel.setValues(m_tableSelectorPanel.toDBColumnContainer());
         m_tableSelectModel.saveSettingsTo(settings);
     }
 
@@ -162,8 +161,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
             throw new NotConfigurableException(e.getMessage(), e);
         }
 
-        m_tableSelectorPanel.setValues(m_tableSelectModel.getDatabase(), m_tableSelectModel.getSchema(),
-            m_tableSelectModel.getTable());
+        m_tableSelectorPanel.setValues(m_tableSelectModel.toDBColumnContainer());
 
         m_tableSelectorPanel.updateUI();
     }

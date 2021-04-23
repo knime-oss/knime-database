@@ -45,7 +45,6 @@
 
 package org.knime.database.node.io;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -235,12 +234,7 @@ public class DBManipulationConfig implements DBNodeConfig {
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
         m_tableSelectorModel.validateSettings(settings);
         m_knimeToExternal.validateSettings(settings);
-
-        final SettingsModelDBMetadata tableSelectorClone = m_tableSelectorModel.createCloneWithValidatedValue(settings);
-        final String table = tableSelectorClone.getTable();
-        if (StringUtils.isBlank(table)) {
-            throw new InvalidSettingsException("Configure node and enter a valid table name.");
-        }
+        m_tableSelectorModel.validateSettings(settings);
 
         final int batchSize = m_batchSizeModel.getIntValue();
         if (batchSize <= 0) {

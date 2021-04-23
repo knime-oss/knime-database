@@ -549,6 +549,7 @@ public class DBTableSelectorPanel extends JPanel {
      *
      * @return the database name
      * @since 4.4
+     * @see #toDBColumnContainer()
      */
     public String getDatabase() {
         //return database field only if the field is visible
@@ -559,6 +560,7 @@ public class DBTableSelectorPanel extends JPanel {
      * Get the schema name from the text field.
      *
      * @return the schema name
+     * @see #toDBColumnContainer()
      */
     public String getSchema() {
         return m_schemaField.getText();
@@ -568,9 +570,19 @@ public class DBTableSelectorPanel extends JPanel {
      * Get the table name from the text field.
      *
      * @return the table name
+     * @see #toDBColumnContainer()
      */
     public String getTable() {
         return m_tableField.getText();
+    }
+
+    /**
+     * Sets the database, schema and table name.
+     * @param container {@link DBColumnContainer} with all information
+     * @since 4.4
+     */
+    public void setValues(final DBColumnContainer container) {
+        setValues(container.getCatalogName(), container.getSchemaName(), container.getName());
     }
 
     /**
@@ -578,9 +590,8 @@ public class DBTableSelectorPanel extends JPanel {
      * @param databaseName the database name
      * @param schemaName the schema name
      * @param tableName the table name
-     * @since 4.4
      */
-    public void setValues(final String databaseName, final String schemaName, final String tableName) {
+    private void setValues(final String databaseName, final String schemaName, final String tableName) {
         boolean changed = false;
         if (!m_databaseField.getText().equals(databaseName)) {
             changed = true;
@@ -603,7 +614,7 @@ public class DBTableSelectorPanel extends JPanel {
      * Sets the schema and table name.
      * @param schemaName the schema name
      * @param tableName the table name
-     * @deprecated use {@link #setValues(String, String, String)} instead
+     * @deprecated use {@link #setValues(DBColumnContainer)} instead
      */
     @Deprecated
     public void setSchemaAndTable(final String schemaName, final String tableName) {

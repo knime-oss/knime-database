@@ -1,0 +1,10 @@
+col1:string,col2:string,col3:string,username:string,userid:int
+a,a,a,John,2
+a,a,a,Sarah,2
+a,a,a,Sarah,3
+a,a,a,Steven,4
+a,a,a,Sarah,5
+a,a,a,Sarah,6
+a,a,a,Sarah,7
+a,a,a,Sarah,8
+a,a,a,Hans,9

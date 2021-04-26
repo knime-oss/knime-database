@@ -368,10 +368,11 @@ public class DefaultDatabaseWriterExecutor {
     private static DataCellGroup getDataCellGroupFromWhereAndSetColumns(final FillProperties fillProperties,
         final List<DataRow> cachedDataRows, final int currentRowIdx) {
 
-        final int dataLenght = fillProperties.getCellIndices().length;
+        final int[] cellIndices = fillProperties.getCellIndices();
+        final int dataLenght = cellIndices.length;
         final DataCell[] dataCells = new DataCell[dataLenght];
         for (int j = 0; j < dataLenght; j++) {
-            dataCells[j] = cachedDataRows.get(currentRowIdx).getCell(j);
+            dataCells[j] = cachedDataRows.get(currentRowIdx).getCell(cellIndices[j]);
         }
         return new DataCellGroup(dataCells);
     }

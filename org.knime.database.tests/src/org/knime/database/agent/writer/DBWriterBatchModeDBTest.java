@@ -45,6 +45,7 @@
 
 package org.knime.database.agent.writer;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.knime.database.TestResources.DB_WRITER_BATCH_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
@@ -52,7 +53,6 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -121,11 +121,11 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(5));
+            assertThat(actualRowNumbers, Matchers.is(5));
 
             actualRowNumbers = getValidator().queryRowNumbers("users",
                 String.format("WHERE %s='Steve'", createUsernameColumn(session)));
-            Assert.assertThat(actualRowNumbers, Matchers.is(1));
+            assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
 
@@ -152,11 +152,11 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(3));
+            assertThat(actualRowNumbers, Matchers.is(3));
             final String usernameColumn = createUsernameColumn(session);
             actualRowNumbers = getValidator().queryRowNumbers("users",
                 String.format("WHERE %s='John' or %s='Tiffany'", usernameColumn, usernameColumn));
-            Assert.assertThat(actualRowNumbers, Matchers.is(0));
+            assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
 
@@ -183,11 +183,11 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(4));
+            assertThat(actualRowNumbers, Matchers.is(4));
 
             actualRowNumbers =
                 getValidator().queryRowNumbers("users", String.format(createUsernameWhere(session, "John")));
-            Assert.assertThat(actualRowNumbers, Matchers.is(0));
+            assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
 
@@ -224,7 +224,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             } catch (final ExecutionException e) {
                 // then
                 final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+                assertThat(actualRowNumbers, Matchers.is(5));
                 throw e;
             }
         }
@@ -254,16 +254,16 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(5));
+            assertThat(actualRowNumbers, Matchers.is(5));
 
             actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
-            Assert.assertThat(actualRowNumbers, Matchers.is(2));
+            assertThat(actualRowNumbers, Matchers.is(2));
 
             actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "William"));
-            Assert.assertThat(actualRowNumbers, Matchers.is(1));
+            assertThat(actualRowNumbers, Matchers.is(1));
 
             actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Emma"));
-            Assert.assertThat(actualRowNumbers, Matchers.is(0));
+            assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
 
@@ -291,13 +291,13 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(5));
+            assertThat(actualRowNumbers, Matchers.is(5));
 
             actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
-            Assert.assertThat(actualRowNumbers, Matchers.is(2));
+            assertThat(actualRowNumbers, Matchers.is(2));
 
             actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Tiffany"));
-            Assert.assertThat(actualRowNumbers, Matchers.is(1));
+            assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
 
@@ -325,10 +325,42 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(6));
+            assertThat(actualRowNumbers, Matchers.is(6));
 
             actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
-            Assert.assertThat(actualRowNumbers, Matchers.is(3));
+            assertThat(actualRowNumbers, Matchers.is(3));
+        }
+    }
+
+    @Test
+    public void canMergeDatabase_withAdditionalColumns() throws Exception {
+        //AP-16598
+        // given
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
+            final DefaultDBTable table = new DefaultDBTable("users", "");
+            DBWriterTestHelper.createTable(session, executionMonitor, table);
+            final DBWriter dbWriter = session.getAgent(DBWriter.class);
+            DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
+                DB_WRITER_BATCH_CSV_PATH + "insert.csv", BATCH_SIZE, FAIL_ON_ERROR);
+
+            final DataTableFromCSV dataTableFromCSV =
+                createDataTableMockFromCSV(DB_WRITER_BATCH_CSV_PATH + "mergeAdditionalColumns.csv");
+            final InputData inputData = dataTableFromCSV.getInputDataForWriter();
+            final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
+
+            final MergeParameters mergeParameters = new MergeParameters(uiParameters, inputData,
+                new String[]{"username"}, new String[]{"userid"}, createKnimeToExternalMapping());
+
+            // when
+            dbWriter.merge(executionMonitor, table, mergeParameters);
+
+            // then
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            assertThat(actualRowNumbers, Matchers.is(9));
+
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
+            assertThat(actualRowNumbers, Matchers.is(7));
         }
     }
 
@@ -356,10 +388,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(6));
+            assertThat(actualRowNumbers, Matchers.is(6));
 
             actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
-            Assert.assertThat(actualRowNumbers, Matchers.is(2));
+            assertThat(actualRowNumbers, Matchers.is(2));
         }
     }
 

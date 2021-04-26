@@ -14,6 +14,14 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/model/impl/DefaultDBSchema.java" type="org.knime.database.model.impl.DefaultDBSchema">
+        <filter id="336658481">
+            <message_arguments>
+                <message_argument value="org.knime.database.model.impl.DefaultDBSchema"/>
+                <message_argument value="DEFAULT_SCHEMA"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="src/org/knime/database/session/DBSessionInformation.java" type="org.knime.database.session.DBSessionInformation">
         <filter comment="Methods moved to parent interface so shouldn't cause any problems" id="403984517">
             <message_arguments>

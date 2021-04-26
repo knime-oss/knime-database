@@ -56,9 +56,25 @@ import org.knime.database.model.DBSchema;
  */
 public class DefaultDBSchema implements DBSchema {
 
+    /**
+     * Unknown schema name used in {@link #DefaultDBSchema(Collection)} constructor.
+     * @since 4.4
+     */
+    public static final String DEFAULT_SCHEMA = "DEFAULT";
+
     private final String m_name;
 
     private final Collection<DBColumnContainer> m_columnContainers;
+
+    /**
+     * Constructor for class DefaultDBSchema.
+     *
+     * @param columnContainers e.g. tables or views
+     * @since 4.4
+     */
+    public DefaultDBSchema(final Collection<DBColumnContainer> columnContainers) {
+        this(DEFAULT_SCHEMA, columnContainers);
+    }
 
     /**
      * Constructor for class DefaultDBSchema.

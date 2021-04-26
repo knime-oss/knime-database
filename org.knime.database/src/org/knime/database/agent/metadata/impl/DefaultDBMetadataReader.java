@@ -312,6 +312,12 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
                 }
             }
         }
+        if (schemas.isEmpty()) {
+            //db has no schemas and catalogs e.g. Firebird
+            final List<DBColumnContainer> columnContainers =
+                    getTablesAndViews(exec, dbMetaData, null, null);
+            schemas.add(new DefaultDBSchema(columnContainers));
+        }
         return schemas;
     }
 

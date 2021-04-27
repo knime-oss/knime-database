@@ -82,6 +82,8 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
     private static final boolean FAIL_ON_ERROR = false;
 
+    private static int counter = 0;
+
     @Rule
     public MockitoRule m_mockitoRule = MockitoJUnit.rule();
 
@@ -103,7 +105,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
 
             final DataTableFromCSV dataTableFromCSV =
@@ -120,10 +122,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.insert(executionMonitor, table, insertParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users",
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(),
                 String.format("WHERE %s='Steve'", createUsernameColumn(session)));
             assertThat(actualRowNumbers, Matchers.is(1));
         }
@@ -134,7 +136,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -151,10 +153,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.delete(executionMonitor, table, deleteParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(3));
             final String usernameColumn = createUsernameColumn(session);
-            actualRowNumbers = getValidator().queryRowNumbers("users",
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(),
                 String.format("WHERE %s='John' or %s='Tiffany'", usernameColumn, usernameColumn));
             assertThat(actualRowNumbers, Matchers.is(0));
         }
@@ -165,7 +167,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -182,11 +184,11 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.delete(executionMonitor, table, deleteParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(4));
 
             actualRowNumbers =
-                getValidator().queryRowNumbers("users", String.format(createUsernameWhere(session, "John")));
+                getValidator().queryRowNumbers(table.getName(), String.format(createUsernameWhere(session, "John")));
             assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -196,7 +198,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -223,7 +225,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
                 dbWriter.delete(executionMonitor, table, deleteParameters);
             } catch (final ExecutionException e) {
                 // then
-                final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+                final int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
                 assertThat(actualRowNumbers, Matchers.is(5));
                 throw e;
             }
@@ -235,7 +237,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -253,16 +255,16 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.update(executionMonitor, table, updateParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "Sarah"));
             assertThat(actualRowNumbers, Matchers.is(2));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "William"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "William"));
             assertThat(actualRowNumbers, Matchers.is(1));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Emma"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "Emma"));
             assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
@@ -272,7 +274,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -290,13 +292,13 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.update(executionMonitor, table, updateParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(5));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "Sarah"));
             assertThat(actualRowNumbers, Matchers.is(2));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Tiffany"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "Tiffany"));
             assertThat(actualRowNumbers, Matchers.is(1));
         }
     }
@@ -306,7 +308,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -324,10 +326,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(6));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "Sarah"));
             assertThat(actualRowNumbers, Matchers.is(3));
         }
     }
@@ -338,7 +340,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-            final DefaultDBTable table = new DefaultDBTable("users", "");
+            final DefaultDBTable table = createNewTable();
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -356,10 +358,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(9));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "Sarah"));
             assertThat(actualRowNumbers, Matchers.is(7));
         }
     }
@@ -369,7 +371,11 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
+<<<<<<< releases/2020-12
             final DefaultDBTable table = new DefaultDBTable("users", "");
+=======
+            final DefaultDBTable table = createNewTable();
+>>>>>>> 3f323a2 Fix race condition in SQLite db tests by using a new table for each test
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,
@@ -387,10 +393,10 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
             dbWriter.merge(executionMonitor, table, mergeParameters);
 
             // then
-            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            int actualRowNumbers = getValidator().queryRowNumbers(table.getName(), "");
             assertThat(actualRowNumbers, Matchers.is(6));
 
-            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Sarah"));
+            actualRowNumbers = getValidator().queryRowNumbers(table.getName(), createUsernameWhere(session, "Sarah"));
             assertThat(actualRowNumbers, Matchers.is(2));
         }
     }
@@ -401,6 +407,12 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
 
     private static String createUsernameWhere(final CloseableDBSession session, final String username) {
         return String.format("WHERE %s = '%s'", createUsernameColumn(session), username);
+    }
+
+    private static DefaultDBTable createNewTable() {
+        //SQLIte has a problem with cleaning-up so we create a new table name every time this method is
+        //called just in case
+        return new DefaultDBTable("users_" + counter++, "");
     }
 
 }

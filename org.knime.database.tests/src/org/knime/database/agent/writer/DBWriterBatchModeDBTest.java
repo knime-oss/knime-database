@@ -371,11 +371,7 @@ public class DBWriterBatchModeDBTest extends AbstractParametrizedDBTest {
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
-<<<<<<< releases/2020-12
-            final DefaultDBTable table = new DefaultDBTable("users", "");
-=======
             final DefaultDBTable table = createNewTable();
->>>>>>> 3f323a2 Fix race condition in SQLite db tests by using a new table for each test
             DBWriterTestHelper.createTable(session, executionMonitor, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
             DBWriterTestHelper.insertData(executionMonitor, dbWriter, createKnimeToExternalMapping(), table,

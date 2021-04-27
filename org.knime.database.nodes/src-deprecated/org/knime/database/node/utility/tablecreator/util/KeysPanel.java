@@ -1,0 +1,404 @@
+/*
+ * ------------------------------------------------------------------------
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ------------------------------------------------------------------------
+ */
+
+package org.knime.database.node.utility.tablecreator.util;
+
+import java.awt.BorderLayout;
+import java.awt.Dialog;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Window;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+import java.util.TreeMap;
+
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JList;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.TableColumnModel;
+
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.database.dialect.DBColumn;
+
+/**
+ * Panel used to define key settings for table creator.
+ *
+ * @author Mor Kalla
+ */
+@Deprecated
+public class KeysPanel extends AbstractTablePanel {
+
+    private static final long serialVersionUID = 1L;
+
+    /** Default title of this panel. **/
+    private static final String DEFAULT_TITLE = "Keys";
+
+    /** Width of the Primary Key column in the table. **/
+    private static final int PRIMARY_KEY_SIZE = 80;
+
+    /**
+     * Creates a new instance of KeysPanel.
+     *
+     * @param key key used to store settings to NodeSettingsWO
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     */
+    public KeysPanel(final String key, final DBTableCreatorConfiguration config) {
+        this(key, config, null, null, null);
+    }
+
+    /**
+     * Creates a new instance of KeysPanel.
+     *
+     * @param key key used to store settings to {@link NodeSettingsWO}
+     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param addButtonText text of the add button
+     * @param removeButtonText text of the remove button
+     * @param removeAllButtonText text of the removeAll button
+     */
+    public KeysPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
+        final String removeButtonText, final String removeAllButtonText) {
+        super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
+            removeAllButtonText);
+    }
+
+    private static KeysPanelTableModel2 createTableModel(final String key, final DBTableCreatorConfiguration config) {
+        return new KeysPanelTableModel2(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES, config.getRowElements(key),
+            config);
+    }
+
+    @Override
+    protected void adaptTableColumnModel(final TableColumnModel columnModel) {
+        // Adapts column "Key Name"
+        columnModel.getColumn(KeyElement.COLUMN_IDX_KEY_NAME).setCellEditor(new NameCellEditor());
+
+        // Adapts column "Primary Key"
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setMinWidth(PRIMARY_KEY_SIZE);
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setMaxWidth(PRIMARY_KEY_SIZE);
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setCellEditor(new RadioButtonCellEditor());
+        columnModel.getColumn(KeyElement.COLUMN_IDX_PRIMARY_KEY).setCellRenderer(new RadioButtonCellRenderer());
+    }
+
+    @Override
+    protected void onAddAction() {
+        openDialog(-1);
+    }
+
+    /**
+     * Opens a dialog to choose columns for the new key.
+     *
+     * @param rowIdx the index of the row
+     */
+    private void openDialog(final int rowIdx) {
+        if (isThereAnyColumns()) {
+            final ColumnsDialog dialog = new ColumnsDialog(SwingUtilities.getWindowAncestor(this), rowIdx);
+            dialog.initialize();
+        }
+    }
+
+    /**
+     * Returns true if columns are defined in Columns Tab, otherwise false. Show a message dialog if no column is
+     * defined.
+     *
+     * @return {@code true} if columns are defined in Columns Tab, otherwise {@code false}
+     */
+    private boolean isThereAnyColumns() {
+        final List<RowElement> columnElements =
+            getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
+        if (columnElements.isEmpty()) {
+            JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(getTable()),
+                String.format("No column is defined in '%s' tab.", ColumnsPanel.DEFAULT_TITLE), "Information",
+                JOptionPane.INFORMATION_MESSAGE);
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    protected RowElement createRowElement() {
+        return null;
+    }
+
+    @Override
+    public void onLoad() {
+        if (getConfig().useDynamicSettings()) {
+            setEnabledAddButton(false);
+            setEnabledRemoveButton(false);
+        } else {
+            super.onLoad();
+        }
+    }
+
+    @Override
+    protected void onClick(final MouseEvent ev) {
+        if (getConfig().useDynamicSettings()) {
+            return;
+        }
+
+        /* Only open dialog if dynamic settings is not selected */
+        final int colIdx = getTable().columnAtPoint(ev.getPoint());
+        final int rowIdx = getTable().rowAtPoint(ev.getPoint());
+        final int rowCount = getTableModel().getRowCount();
+
+        // Make sure that the dialog is only opened when the user double clicks on
+        // the right column and within the table
+        if (ev.getButton() == MouseEvent.BUTTON1 && ev.getClickCount() == 2
+            && colIdx == KeyElement.COLUMN_IDX_KEY_COLUMNS && rowIdx > -1 && rowIdx < rowCount) {
+            openDialog(rowIdx);
+        }
+    }
+
+    @Override
+    protected void createTablePopupMenu(final JPopupMenu menu) {
+        createNoRowSelectedMenu(menu);
+        if (getTable().getSelectedRowCount() == 1) {
+            menu.addSeparator();
+            createSetAsPrimaryKeyMenu(menu);
+            menu.addSeparator();
+            createChangeKeyColumnsMenu(menu);
+        }
+    }
+
+    /**
+     * Creates table popup menu item to set the selected key as a primary key.
+     *
+     * @param menu the parent table popup menu to attach the menu item
+     */
+    private void createSetAsPrimaryKeyMenu(final JPopupMenu menu) {
+        final JMenuItem item = new JMenuItem("Toggle primary key option");
+        item.addActionListener((final ActionEvent e) -> togglePrimaryKey(getTable().getSelectedRow()));
+        menu.add(item);
+    }
+
+    /**
+     * Creates table popup menu item to change key columns of the selected key.
+     *
+     * @param menu the parent table popup menu to attach the menu item
+     */
+    private void createChangeKeyColumnsMenu(final JPopupMenu menu) {
+        final JMenuItem item = new JMenuItem("Change key columns");
+        item.addActionListener((final ActionEvent e) -> openDialog(getTable().getSelectedRow()));
+        menu.add(item);
+    }
+
+    @Override
+    protected void createNoRowSelectedMenu(final JPopupMenu menu) {
+        createSelectKeysContain(menu);
+    }
+
+    /**
+     * Creates table pop up menu item to select keys that contain the specified column.
+     *
+     * @param menu the parent pop up menu to attach the menu items
+     */
+    private void createSelectKeysContain(final JPopupMenu menu) {
+        final JMenu subMenu = new JMenu("Select keys contain column");
+        menu.add(subMenu);
+
+        final Map<String, List<Integer>> columnKeyIdxMapping = new TreeMap<>();
+        for (int i = 0; i < getTableModel().getRowCount(); i++) {
+            final KeyElement key = (KeyElement)getTableModel().getElement(i);
+            for (DBColumn col : key.getColumns()) {
+                final String colName = col.getName();
+                List<Integer> indices = columnKeyIdxMapping.get(colName);
+                if (indices == null) {
+                    indices = new ArrayList<>();
+                    indices.add(i);
+                    columnKeyIdxMapping.put(colName, indices);
+                } else {
+                    indices.add(i);
+                }
+            }
+        }
+
+        for (Entry<String, List<Integer>> entry : columnKeyIdxMapping.entrySet()) {
+            final JMenuItem item = new JMenuItem(entry.getKey());
+            item.addActionListener((final ActionEvent e) -> {
+                getTable().clearSelection();
+                for (int idx : entry.getValue()) {
+                    getTable().addRowSelectionInterval(idx, idx);
+                }
+            });
+            subMenu.add(item);
+        }
+    }
+
+    /**
+     * Dialog to show all available columns to be associated with a key.
+     *
+     * @author Budi Yanto, KNIME.com
+     */
+    private final class ColumnsDialog extends JDialog {
+        private static final long serialVersionUID = 1L;
+
+        private static final String BORDER_TITLE = "Available Columns";
+
+        private static final int DIALOG_DEFAULT_WIDTH = 300;
+
+        private final JList<ColumnElement> m_list;
+
+        private final DefaultListModel<ColumnElement> m_listModel;
+
+        private final int m_rowIdx;
+
+        /**
+         * Constructor to create the dialog.
+         *
+         * @param parent the parent component
+         * @param rowIdx the row index of the selected key in the table
+         */
+        private ColumnsDialog(final Window parent, final int rowIdx) {
+            super(parent, "Select columns as Key", Dialog.ModalityType.APPLICATION_MODAL);
+            final JPanel contentPanel = new JPanel(new BorderLayout());
+            m_rowIdx = rowIdx;
+            m_listModel = new DefaultListModel<>();
+            final List<RowElement> columnElements =
+                new ArrayList<>(getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS));
+            columnElements.sort((o1, o2) -> {
+                final ColumnElement col1 = (ColumnElement)o1;
+                final ColumnElement col2 = (ColumnElement)o2;
+                return col1.getColumnName().compareTo(col2.getColumnName());
+            });
+            for (RowElement elem : columnElements) {
+                m_listModel.addElement(((ColumnElement)elem));
+            }
+
+            m_list = new JList<>(m_listModel);
+            m_list.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+            final int visibleRowCount = Math.max(1, Math.min(m_list.getVisibleRowCount(), m_listModel.size()));
+            m_list.setVisibleRowCount(visibleRowCount);
+            m_list.setPreferredSize(new Dimension(DIALOG_DEFAULT_WIDTH, m_list.getPreferredSize().height));
+
+            final int[] selectedIndices;
+
+            // rowIdx is bigger than -1 which means that the dialog opens because
+            // an existing key is selected, so select all columns that are
+            // associated with that key
+            if (rowIdx > -1) {
+                final KeyElement selKey = (KeyElement)getTableModel().getElement(rowIdx);
+                selectedIndices = new int[selKey.getColumns().size()];
+                int idx = 0;
+                for (DBColumn col : selKey.getColumns()) {
+                    selectedIndices[idx++] = m_listModel.indexOf(ColumnElement.createColumnElement(col));
+                }
+            } else {
+                // rowIdx is smaller than 0 which means that the dialog opens
+                // because a new key is added, so only select the first column
+                selectedIndices = new int[]{0};
+            }
+
+            m_list.setSelectedIndices(selectedIndices);
+
+            final JScrollPane scrollPane = new JScrollPane(m_list);
+            scrollPane.setBorder(BorderFactory.createTitledBorder(null, BORDER_TITLE, TitledBorder.CENTER,
+                TitledBorder.DEFAULT_POSITION));
+            contentPanel.add(scrollPane, BorderLayout.CENTER);
+
+            final JPanel buttonsPanel = new JPanel(new FlowLayout());
+
+            final JButton okButton = new JButton("OK");
+            okButton.addActionListener((final ActionEvent e) -> onOK());
+
+            final JButton cancelButton = new JButton("Cancel");
+            cancelButton.addActionListener((final ActionEvent e) -> {
+                setVisible(false);
+                dispose();
+            });
+
+            buttonsPanel.add(okButton);
+            buttonsPanel.add(cancelButton);
+
+            contentPanel.add(buttonsPanel, BorderLayout.SOUTH);
+            getContentPane().add(contentPanel);
+
+        }
+
+        /**
+         * Initializes the dialog.
+         */
+        private void initialize() {
+            pack();
+            setLocationRelativeTo(getParent());
+            setVisible(true);
+        }
+
+        private void onOK() {
+            final Set<ColumnElement> selectedColumns = new HashSet<>(m_list.getSelectedValuesList());
+
+            // No column is selected, show error popup
+            if (selectedColumns.isEmpty()) {
+                JOptionPane.showMessageDialog(ColumnsDialog.this, "At least one column must be selected as key.",
+                    "No Column Selected Error", JOptionPane.ERROR_MESSAGE);
+            } else { // At least one column is selected
+                if (m_rowIdx < 0) { // New key
+                    addRowElement(
+                        new KeyElement(getNewIdentifierForColumn(KeyElement.COLUMN_IDX_KEY_NAME), selectedColumns));
+                } else { // Existing key, update the columns associated with that key
+                    getTableModel().setValueAt(selectedColumns, m_rowIdx, KeyElement.COLUMN_IDX_KEY_COLUMNS);
+                }
+
+                setVisible(false);
+                dispose();
+            }
+        }
+    }
+}

@@ -232,7 +232,7 @@ public class DefaultDBBinner implements DBBinner {
                 final Interval interval = discBin.getInterval();
                 boundaries.add(getBoundaries(interval));
                 names.add(discBin.getBinValue());
-                Closure.Enum closure = interval.getClosure();
+                final Closure.Enum closure = interval.getClosure();
                 boundariesOpen.add(getBoundariesOpenValues(closure));
             }
 

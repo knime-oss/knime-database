@@ -66,6 +66,8 @@ import java.util.stream.Collectors;
 import org.dmg.pmml.DerivedFieldDocument.DerivedField;
 import org.dmg.pmml.DiscretizeBinDocument.DiscretizeBin;
 import org.dmg.pmml.IntervalDocument.Interval;
+import org.dmg.pmml.IntervalDocument.Interval.Closure;
+import org.dmg.pmml.IntervalDocument.Interval.Closure.Enum;
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
@@ -106,14 +108,6 @@ public class DefaultDBBinner implements DBBinner {
     static {
         FULL_PRECISION.setMaximumFractionDigits(DOUBLE_FRACTION_DIGIT);
     }
-
-    private static final int BOUNDARY_OPEN_CLOSED = 1;
-
-    private static final int BOUNDARY_OPEN_OPEN = 2;
-
-    private static final int BOUNDARY_CLOSED_OPEN = 3;
-
-    private static final int BOUNDARY_CLOSED_CLOSED = 4;
 
     private final DBSessionReference m_sessionReference;
 
@@ -235,9 +229,10 @@ public class DefaultDBBinner implements DBBinner {
             final List<DiscretizeBin> discretizeBinList = derivedFields[i].getDiscretize().getDiscretizeBinList();
 
             for (DiscretizeBin discBin : discretizeBinList) {
-                boundaries.add(getBoundaries(discBin.getInterval()));
+                final Interval interval = discBin.getInterval();
+                boundaries.add(getBoundaries(interval));
                 names.add(discBin.getBinValue());
-                final int closure = discBin.getInterval().xgetClosure().enumValue().intValue();
+                Closure.Enum closure = interval.getClosure();
                 boundariesOpen.add(getBoundariesOpenValues(closure));
             }
 
@@ -266,14 +261,14 @@ public class DefaultDBBinner implements DBBinner {
         return new Pair<>(left, right);
     }
 
-    private static Pair<Boolean, Boolean> getBoundariesOpenValues(final int closure) {
-        if (closure == BOUNDARY_OPEN_CLOSED) {
+    private static Pair<Boolean, Boolean> getBoundariesOpenValues(final Enum closure) {
+        if (closure == Closure.OPEN_CLOSED) {
             return new Pair<>(true, false);
-        } else if (closure == BOUNDARY_OPEN_OPEN) {
+        } else if (closure == Closure.OPEN_OPEN) {
             return new Pair<>(true, true);
-        } else if (closure == BOUNDARY_CLOSED_OPEN) {
+        } else if (closure == Closure.CLOSED_OPEN) {
             return new Pair<>(false, true);
-        } else if (closure == BOUNDARY_CLOSED_CLOSED) {
+        } else if (closure == Closure.CLOSED_CLOSED) {
             return new Pair<>(false, false);
         } else {
             return new Pair<>(true, false);

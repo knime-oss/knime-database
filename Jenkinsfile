@@ -115,7 +115,7 @@ try {
 // build function definitions
 
 def inMemoryDbTest(){
-  node("maven") {
+  node("maven && java8") {
     try {
       // Run verification
       stage("Testing in memory databases"){
@@ -159,7 +159,7 @@ def inMemoryDbTest(){
 }
 
 def dbTest(Map args = [:]) {
-  node("maven") {
+  node("maven && java8") {
     def sidecars = dockerTools.createSideCarFactory()
     
     try {

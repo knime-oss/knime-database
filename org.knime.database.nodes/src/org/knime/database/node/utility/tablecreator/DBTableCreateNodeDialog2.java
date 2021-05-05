@@ -46,12 +46,17 @@
 package org.knime.database.node.utility.tablecreator;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.sql.SQLType;
 
+import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.event.ChangeEvent;
@@ -64,23 +69,28 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.context.NodeCreationConfiguration;
 import org.knime.core.node.defaultnodesettings.DialogComponentBoolean;
-import org.knime.core.node.defaultnodesettings.DialogComponentString;
+import org.knime.core.node.defaultnodesettings.DialogComponentButtonGroup;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
 import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.node.port.PortType;
+import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.component.dbrowser.DBTableSelectorDialogComponent;
+import org.knime.database.node.component.dbrowser.VariableModelCreator;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel;
-import org.knime.database.node.utility.tablecreator.util.ColumnsPanel;
-import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
-import org.knime.database.node.utility.tablecreator.util.KNIMEBasedMappingPanel;
-import org.knime.database.node.utility.tablecreator.util.KeysPanel;
-import org.knime.database.node.utility.tablecreator.util.NameBasedKeysPanel;
-import org.knime.database.node.utility.tablecreator.util.NameBasedMappingPanel;
+import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel2;
+import org.knime.database.node.utility.tablecreator.util.ColumnsPanel2;
+import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration2;
+import org.knime.database.node.utility.tablecreator.util.DBTableCreatorExistingTableOption;
+import org.knime.database.node.utility.tablecreator.util.KNIMEBasedMappingPanel2;
+import org.knime.database.node.utility.tablecreator.util.KeysPanel2;
+import org.knime.database.node.utility.tablecreator.util.NameBasedKeysPanel2;
+import org.knime.database.node.utility.tablecreator.util.NameBasedMappingPanel2;
 import org.knime.database.node.utility.tablecreator.util.SQLTypeEditorContainer;
-import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.session.DBSession;
+import org.knime.database.port.DBPortObject;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
@@ -89,52 +99,66 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Mor Kalla
  */
-public class DBTableCreateNodeDialog extends NodeDialogPane {
+class DBTableCreateNodeDialog2 extends NodeDialogPane {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTableCreateNodeDialog.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTableCreateNodeDialog2.class);
 
-    private static final int PANEL_DEFAULT_WIDTH = 720;
+    private static final int PANEL_DEFAULT_WIDTH = 500;
 
-    private static final int PANEL_DEFAULT_HEIGHT = 380;
+    private static final int PANEL_DEFAULT_HEIGHT = 350;
 
-    private final DBTableCreatorConfiguration m_config = new DBTableCreatorConfiguration();
+    private final DBTableCreatorConfiguration2 m_config = new DBTableCreatorConfiguration2();
 
-    private final ColumnsPanel m_columnsPanel;
+    private final ColumnsPanel2 m_columnsPanel;
 
-    private final KeysPanel m_keysPanel;
+    private final KeysPanel2 m_keysPanel;
 
-    private final AdditionalSQLStatementPanel m_additionalSQLStatementPanel;
+    private final AdditionalSQLStatementPanel2 m_additionalSQLStatementPanel;
 
-    private final NameBasedMappingPanel m_nameBasedMappingPanel;
+    private final NameBasedMappingPanel2 m_nameBasedMappingPanel;
 
-    private final KNIMEBasedMappingPanel m_knimeTypeBasedMappingPanel;
+    private final KNIMEBasedMappingPanel2 m_knimeTypeBasedMappingPanel;
 
-    private final NameBasedKeysPanel m_nameBasedKeysPanel;
+    private final NameBasedKeysPanel2 m_nameBasedKeysPanel;
 
     private final JPanel m_dynamicTypePanel;
 
     private final JPanel m_panel;
 
+    private DialogComponentBoolean m_useDynamicSettingsComp;
+
+    private final DBTableSelectorDialogComponent m_tableComp;
+
     /**
      * Constructor for DBTableCreateNodeDialog.
+     * @param creationConfig the {@link NodeCreationConfiguration}
      */
-    public DBTableCreateNodeDialog() {
+    DBTableCreateNodeDialog2(final NodeCreationConfiguration creationConfig) {
+        final PortType[] inputPortTypes =
+                creationConfig.getPortConfig().orElseThrow(IllegalStateException::new).getInputPorts();
+        final int dbPortIdx = inputPortTypes.length == 2 ? 1 : 0;
+
+        m_tableComp = new DBTableSelectorDialogComponent(
+            m_config.getTableSelectorModel(), dbPortIdx, false,
+            null, "Select a table", "Database Metadata Browser", true, // Forced line break.
+            (VariableModelCreator<String>)(keys, type) -> createFlowVariableModel(keys, type));
+
         m_panel = new JPanel();
-        m_panel.setLayout(new BorderLayout());
         m_panel.setPreferredSize(new Dimension(PANEL_DEFAULT_WIDTH, PANEL_DEFAULT_HEIGHT));
+        m_panel.setLayout(new BorderLayout());
 
         final SQLTypeEditorContainer sqlTypeEditorContainer = new SQLTypeEditorContainer();
         m_config.updateSQLTypeEditorContainer(sqlTypeEditorContainer);
 
-        m_columnsPanel = new ColumnsPanel(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS, m_config);
-        m_keysPanel = new KeysPanel(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS, m_config);
-        m_additionalSQLStatementPanel = new AdditionalSQLStatementPanel(m_config);
+        m_columnsPanel = new ColumnsPanel2(DBTableCreatorConfiguration2.CFG_COLUMNS_SETTINGS, m_config);
+        m_keysPanel = new KeysPanel2(DBTableCreatorConfiguration2.CFG_KEYS_SETTINGS, m_config);
+        m_additionalSQLStatementPanel = new AdditionalSQLStatementPanel2(m_config);
         m_nameBasedMappingPanel =
-            new NameBasedMappingPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_TYPE_MAPPING, m_config);
+            new NameBasedMappingPanel2(DBTableCreatorConfiguration2.CFG_NAME_BASED_TYPE_MAPPING, m_config);
         m_knimeTypeBasedMappingPanel =
-            new KNIMEBasedMappingPanel(DBTableCreatorConfiguration.CFG_KNIME_BASED_TYPE_MAPPING, m_config);
+            new KNIMEBasedMappingPanel2(DBTableCreatorConfiguration2.CFG_KNIME_BASED_TYPE_MAPPING, m_config);
         m_dynamicTypePanel = createDynamicPanel();
-        m_nameBasedKeysPanel = new NameBasedKeysPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_KEYS, m_config);
+        m_nameBasedKeysPanel = new NameBasedKeysPanel2(DBTableCreatorConfiguration2.CFG_NAME_BASED_KEYS, m_config);
 
         final JTabbedPane tabs = createTabbedPane();
         m_panel.add(tabs);
@@ -232,43 +256,94 @@ public class DBTableCreateNodeDialog extends NodeDialogPane {
     }
 
     private JPanel createTableSettingsPanel() {
-        final JPanel panel = new JPanel(new BorderLayout());
+        final JPanel panel = new JPanel(new GridBagLayout());
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        panel.add(createTableComponent(), gbc);
+        gbc.gridy++;
 
-        final JPanel tablePanel = new JPanel();
-        tablePanel.setLayout(new BoxLayout(tablePanel, BoxLayout.Y_AXIS));
-        tablePanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), "Table Settings"));
-        final Box box = new Box(BoxLayout.Y_AXIS);
-        final DialogComponentString schemaComp =
-            new DialogComponentString(m_config.getSchemaSettingsModel(), "Schema: ");
-        box.add(schemaComp.getComponentPanel());
-        box.add(Box.createVerticalGlue());
+        final JComponent ifExistsComponent = createIfExistsPanel();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        panel.add(ifExistsComponent, gbc);
+        gbc.gridy++;
 
-        final DialogComponentString tableNameComp =
-            new DialogComponentString(m_config.getTableNameSettingsModel(), "Table name: ");
-        box.add(tableNameComp.getComponentPanel());
-        box.add(Box.createVerticalGlue());
+        panel.add(createDynamicSettingsPanel(), gbc);
 
+        gbc.gridy++;
+        gbc.fill = GridBagConstraints.VERTICAL;
+        gbc.weighty = 1;
+        //add empty panel to push the rest to the top of the panel
+        panel.add(new JLabel(), gbc);
+
+        return panel;
+    }
+
+    private Component createDynamicSettingsPanel() {
+        m_useDynamicSettingsComp =
+                new DialogComponentBoolean(m_config.getUseDynamicSettingsModel(),
+                    "Use dynamic settings to create the database table based on the input table structure");
+        final JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createEtchedBorder(), "Dynamic Settings"));
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.gridy = 0;
+        panel.add(m_useDynamicSettingsComp.getComponentPanel(), gbc);
+
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        gbc.gridx++;
+        panel.add(new JLabel(), gbc);
+
+        return panel;
+    }
+
+    private JComponent createTableComponent() {
+        final JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createEtchedBorder(), "Table Settings"));
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        panel.add(m_tableComp.getComponentPanel(), gbc);
+
+        gbc.gridy++;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.weightx = 0;
         final DialogComponentBoolean tempTableComp =
-            new DialogComponentBoolean(m_config.getTempTableSettingsModel(), "Create temporary table");
-        box.add(tempTableComp.getComponentPanel());
-        box.add(Box.createVerticalGlue());
+                new DialogComponentBoolean(m_config.getTempTableSettingsModel(), "Create temporary table");
+        panel.add(tempTableComp.getComponentPanel(), gbc);
+        return panel;
+    }
 
-        final DialogComponentBoolean failIfNotExistsComp =
-            new DialogComponentBoolean(m_config.getFailIfTableExistsSettingsModel(), "Fail if table exists");
-        box.add(failIfNotExistsComp.getComponentPanel());
-        box.add(Box.createVerticalGlue());
-        tablePanel.add(box);
-
-        final JPanel dynamicPanel = new JPanel(new BorderLayout());
-        dynamicPanel
-            .setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), "Dynamic Settings"));
-        final DialogComponentBoolean useDynamicSettingsComp =
-            new DialogComponentBoolean(m_config.getUseDynamicSettingsModel(), "Use dynamic settings");
-        dynamicPanel.add(useDynamicSettingsComp.getComponentPanel());
-
-        panel.add(tablePanel, BorderLayout.CENTER);
-        panel.add(dynamicPanel, BorderLayout.SOUTH);
-
+    private JPanel createIfExistsPanel() {
+        final DBTableCreatorExistingTableOption[] optionValues = DBTableCreatorExistingTableOption.values();
+        final DialogComponentButtonGroup existsComponent = new DialogComponentButtonGroup(
+            m_config.getFailIfTableExistsSettingsModel(), null, false,
+            optionValues);
+        final JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createEtchedBorder(), "Existing Table Handling"));
+        final GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.gridy = 0;
+        gbc.insets = new Insets(0, 5, 0, 0);
+        for (DBTableCreatorExistingTableOption optionValue : optionValues) {
+            gbc.gridx = 0;
+            final AbstractButton button = existsComponent.getButton(optionValue.getActionCommand());
+            panel.add(button, gbc);
+            gbc.gridx++;
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+            gbc.weightx = 1;
+            panel.add(new JLabel(), gbc);
+            gbc.gridy++;
+        }
         return panel;
     }
 
@@ -305,38 +380,45 @@ public class DBTableCreateNodeDialog extends NodeDialogPane {
         m_nameBasedMappingPanel.onSave();
         m_knimeTypeBasedMappingPanel.onSave();
         m_nameBasedKeysPanel.onSave();
+        m_tableComp.saveSettingsTo(settings);
         m_config.saveSettingsForDialog(settings);
     }
 
     @Override
     protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-
-        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[0]);
-
-        final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec, true);
-        final String dbType = session.getDBType().getId();
+        final boolean hasInputTable = specs.length == 2;
+        final int dbPortIdx = hasInputTable ? 1 : 0;
+        final DBPortObject sessionSpec = DBNodeDialogHelper.asDBPortObject(specs[dbPortIdx], true, false);
+        final DBType dbType = DBNodeDialogHelper.getDBSessionSummary(sessionSpec, true).getDBType();
 
         final DBTypeMappingService<?, ?> dbTypeMappingService =
-            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
 
         try {
             final DataTypeMappingConfiguration<SQLType> knimeToExternal =
                     sessionSpec.getKnimeToExternalTypeMapping().resolve(dbTypeMappingService,
                 DataTypeMappingDirection.KNIME_TO_EXTERNAL);
             m_config.setDBTypeMappingInfo(dbTypeMappingService, knimeToExternal);
+            m_useDynamicSettingsComp.loadSettingsFrom(settings, specs);
             m_config.loadSettingsForDialog(settings, specs);
             m_config.updateSQLTypes();
         } catch (final InvalidSettingsException e) {
             throw new NotConfigurableException(
                 "Type mapping exception while updating column specification for input table.", e);
         }
+        if (!hasInputTable) {
+            m_useDynamicSettingsComp.setToolTipText(
+                "To use dynamic settings connect an input table via the dynamic port menu.");
+        }
+        //load the component to also get the session information for the metadata browsing
+        m_tableComp.loadSettingsFrom(settings, specs);
 
         m_additionalSQLStatementPanel.onLoad();
-        m_columnsPanel.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType);
+        m_columnsPanel.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType.getId());
         m_keysPanel.onLoad();
-        m_nameBasedMappingPanel.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType);
-        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType);
+        m_nameBasedMappingPanel.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType.getId());
+        m_knimeTypeBasedMappingPanel.onLoadAndSetDBTypeMappingService(dbTypeMappingService, dbType.getId());
         m_nameBasedKeysPanel.onLoad();
     }
 

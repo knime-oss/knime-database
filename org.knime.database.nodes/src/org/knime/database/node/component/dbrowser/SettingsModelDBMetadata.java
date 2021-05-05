@@ -74,6 +74,12 @@ import org.knime.database.model.impl.DefaultDBTable;
 public class SettingsModelDBMetadata extends SettingsModel {
 
     /**
+     * Default configuration name.
+     * @since 4.4
+     */
+    public static final String DEFAULT_CONFIG_NAME = "dbTable";
+
+    /**
      * No table name error message.
      */
     public static final String MSG_NO_TABLE_NAME = "Please provide the table name";
@@ -96,6 +102,15 @@ public class SettingsModelDBMetadata extends SettingsModel {
     private final String m_configName;
 
     private boolean m_optional;
+
+    /**
+     * Constructs a {@link SettingsModelDBMetadata} object with the default configuration name.
+     * @see #DEFAULT_CONFIG_NAME
+     * @since 4.4
+     */
+    public SettingsModelDBMetadata() {
+        this(DEFAULT_CONFIG_NAME);
+    }
 
     /**
      * Constructs a {@link SettingsModelDBMetadata} object.

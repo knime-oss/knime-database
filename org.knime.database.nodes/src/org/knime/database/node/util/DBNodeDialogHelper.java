@@ -52,10 +52,12 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.NodeContext;
+import org.knime.database.DBType;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionSummary;
 
 /**
  * Helper methods for database node dialogs.
@@ -98,8 +100,41 @@ public final class DBNodeDialogHelper {
      * @throws NotConfigurableException if validation of the port object specification has failed
      */
     public static DBPortObject asDBPortObject(final PortObjectSpec spec) throws NotConfigurableException {
+        return asDBPortObject(spec, true);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec {@link PortObjectSpec} that implements the DBPortObject interface.
+     * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
+     * otherwise {@code false}.
+     * @return the input PortObjectSpec casted to {@link DBPortObject} or throws an Exception
+     * @throws NotConfigurableException if validation of the port object specification has failed
+     * @since 4.4
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec, final boolean notNull)
+            throws NotConfigurableException {
+        return asDBPortObject(spec, notNull, true);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec {@link PortObjectSpec} that implements the DBPortObject interface.
+     * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
+     * otherwise {@code false}.
+     * @param notMissing when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @return the input PortObjectSpec casted to {@link DBPortObject} or throws an Exception
+     * @throws NotConfigurableException if validation of the port object specification has failed
+     * @since 4.4
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec, final boolean notNull,
+        final boolean notMissing)
+            throws NotConfigurableException {
         try {
-            return PortObjectSpecHelper.asDBPortObject(spec, true);
+            return PortObjectSpecHelper.asDBPortObject(spec, notNull, notMissing,
+                getNoSessionMsg(PortObjectSpecHelper.MSG_MISSING_CONNECTION));
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage());
         }
@@ -215,7 +250,9 @@ public final class DBNodeDialogHelper {
      * an empty {@link Optional}.
      *
      * @param dbPortObject the {@link DBPortObject} to get the {@link DBSession}
-     * @return the {@link DBSession} or an empty {@link Optional} if the session is not available or valid
+     * @return the {@link DBSession} or an empty {@link Optional} if the object is null, or the session is not
+     * available or invalid
+     * @see #getDBSessionSummary(DBPortObject)
      */
     public static Optional<DBSession> getDBSession(final DBPortObject dbPortObject) {
         if (dbPortObject == null || !dbPortObject.isSessionExists() || isRemoteContext()) {
@@ -225,19 +262,66 @@ public final class DBNodeDialogHelper {
     }
 
     /**
-     * Returns the {@link DBSession} for the given {@link DBPortObject} if available otherwise it returns an empty
-     * {@link Optional}.
+     * Returns the {@link DBSession} for the given {@link DBPortObject} if available otherwise it throws a
+     * {@link NotConfigurableException}.
      *
      * @param dbPortObject the {@link DBPortObject} to get the {@link DBSession}
      * @param notNull when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
      * @return the {@link DBSession}
      * @throws NotConfigurableException if validation of port object specification has failed
+     * @see #getDBSessionSummary(DBPortObject, boolean)
      */
     public static DBSession getDBSession(final DBPortObject dbPortObject, final boolean notNull)
             throws NotConfigurableException {
         final Optional<DBSession> sessionOptional = getDBSession(dbPortObject);
         if (sessionOptional.isPresent()) {
             return sessionOptional.get();
+        }
+        if (notNull) {
+            final String errorMessage;
+            errorMessage = getNoSessionMsg("No input connection available");
+            throw new NotConfigurableException(errorMessage);
+        }
+        return null;
+    }
+
+    /**
+     *  Returns the {@link DBSessionSummary} for the given {@link DBPortObject} if available otherwise it returns
+     *  an empty {@link Optional}.
+     *
+     * @param dbPortObject the {@link DBPortObject} to get the {@link DBType}
+     * @return {@link DBSessionSummary} of the given {@link DBPortObject}
+     * @since 4.4
+     */
+    public static Optional<DBSessionSummary> getDBSessionSummary(final DBPortObject dbPortObject) {
+        if (dbPortObject != null) {
+            final Optional<DBSessionSummary> sessionSummary = dbPortObject.getSessionSummary();
+            if (sessionSummary.isPresent()) {
+                return sessionSummary;
+            }
+            final Optional<DBSession> dbSession = getDBSession(dbPortObject);
+            if (dbSession.isPresent()) {
+                return Optional.of(dbSession.get().getSessionInformation());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     *  Returns the {@link DBSessionSummary} for the given {@link DBPortObject} if available otherwise it throws a
+     * {@link NotConfigurableException}.
+     *
+     * @param dbPortObject the {@link DBPortObject} to get the {@link DBType}
+     * @param notNull when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @return {@link DBSessionSummary} of the given {@link DBPortObject}
+     * @throws NotConfigurableException if validation of port object specification has failed
+     * @since 4.4
+     */
+    public static DBSessionSummary getDBSessionSummary(final DBPortObject dbPortObject, final boolean notNull)
+            throws NotConfigurableException {
+        final Optional<DBSessionSummary> typeOptional = getDBSessionSummary(dbPortObject);
+        if (typeOptional.isPresent()) {
+            return typeOptional.get();
         }
         if (notNull) {
             final String errorMessage;

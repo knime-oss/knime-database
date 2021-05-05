@@ -43,44 +43,84 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.node.utility.tablecreator;
+package org.knime.database.node.utility.tablecreator.util;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+
+import org.fife.ui.rtextarea.RTextScrollPane;
+import org.knime.database.node.component.sqleditor.SQLTextEditor;
+import org.knime.rsyntaxtextarea.KnimeSyntaxTextArea;
 
 /**
- * Factory class for the database table creator node.
- *
+ * Panel used to define additional SQL statement.
  *
  * @author Mor Kalla
  */
-public class DBTableCreateNodeFactory extends NodeFactory<DBTableCreateNodeModel> {
+public class AdditionalSQLStatementPanel2 extends JPanel {
 
-    @Override
-    public DBTableCreateNodeModel createNodeModel() {
-        return new DBTableCreateNodeModel();
+    private static final long serialVersionUID = 1L;
+
+    private final KnimeSyntaxTextArea m_editor = SQLTextEditor.createEditor();
+
+    private final JButton m_clear = new JButton("Clear");
+
+    private final DBTableCreatorConfiguration2 m_config;
+
+    /**
+     * Creates a new instance of AdditionalSQLStatementPanel.
+     *
+     * @param config the {@link DBTableCreatorConfiguration2} from the node to store all of the settings
+     */
+    public AdditionalSQLStatementPanel2(final DBTableCreatorConfiguration2 config) {
+        m_config = config;
+        setLayout(new BorderLayout());
+        final JLabel editorLabel = new JLabel("SQL Statement");
+        editorLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
+
+        final RTextScrollPane editorScrollPane = new RTextScrollPane(m_editor);
+        editorScrollPane.setFoldIndicatorEnabled(true);
+
+        final JPanel buttonPanel = new JPanel();
+        buttonPanel.add(m_clear);
+        m_clear.addActionListener(new ClearButtonListener());
+
+        add(editorLabel, BorderLayout.NORTH);
+        add(editorScrollPane, BorderLayout.CENTER);
+        add(buttonPanel, BorderLayout.SOUTH);
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
+    /**
+     * Actions invoked during save.
+     */
+    public void onSave() {
+        m_config.setAdditionalOptions(m_editor.getText());
     }
 
-    @Override
-    public NodeView<DBTableCreateNodeModel> createNodeView(final int viewIndex,
-        final DBTableCreateNodeModel nodeModel) {
-        return null;
+    /**
+     * Actions invoked during load.
+     */
+    public void onLoad() {
+        m_editor.setText(m_config.getAdditionalOptions());
     }
 
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
+    /**
+     * Clears button listener.
+     */
+    private class ClearButtonListener implements ActionListener {
 
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBTableCreateNodeDialog();
+        @Override
+        public void actionPerformed(final ActionEvent e) {
+            m_editor.setText("");
+            m_editor.requestFocus();
+        }
+
     }
 
 }

@@ -73,7 +73,7 @@ import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.model.DBTable;
 import org.knime.database.node.io.DBManipulationConfig;
 import org.knime.database.node.io.insert.DBInsertNodeModel;
-import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
+import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration2;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -154,7 +154,7 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
             exec.setMessage("Start to create database table based on input table...");
             final DBStructureManipulator structureManipulator = session.getAgent(DBStructureManipulator.class);
 
-            final DBTableCreatorConfiguration tableCreatorConfig = new DBTableCreatorConfiguration();
+            final DBTableCreatorConfiguration2 tableCreatorConfig = new DBTableCreatorConfiguration2();
             tableCreatorConfig.setDBTypeMappingInfo(
                 DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
                 params.getDataTypeMappingConfiguration());

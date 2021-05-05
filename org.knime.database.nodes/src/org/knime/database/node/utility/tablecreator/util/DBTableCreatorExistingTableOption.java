@@ -45,82 +45,70 @@
 
 package org.knime.database.node.utility.tablecreator.util;
 
-import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
-
-import org.fife.ui.rtextarea.RTextScrollPane;
-import org.knime.database.node.component.sqleditor.SQLTextEditor;
-import org.knime.rsyntaxtextarea.KnimeSyntaxTextArea;
+import org.knime.core.node.util.ButtonGroupEnumInterface;
 
 /**
- * Panel used to define additional SQL statement.
+ * Enum to store what to do if the configured table already exist in DB.
  *
- * @author Mor Kalla
+ * @author Tobias Koetter, KNIME
  */
-public class AdditionalSQLStatementPanel extends JPanel {
+public enum DBTableCreatorExistingTableOption implements ButtonGroupEnumInterface {
 
-    private static final long serialVersionUID = 1L;
+        /**
+         * Replace.
+         */
+        REPLACE("Replace existing table", "Removes the existing database table including all data"),
+        /**
+         * Ignore.
+         */
+        IGNORE("Execute without changing existing table", "Node executes without changing the existing database table"),
+        /**
+         * Fail.
+         */
+        FAIL("Fail during execution if table already exists", "Fail during execution if table exists");
 
-    private final KnimeSyntaxTextArea m_editor = SQLTextEditor.createEditor();
+    private final String m_label;
 
-    private final JButton m_clear = new JButton("Clear");
-
-    private final DBTableCreatorConfiguration m_config;
+    private final String m_toolTip;
 
     /**
-     * Creates a new instance of AdditionalSQLStatementPanel.
+     * Constructor for {@link DBTableCreatorExistingTableOption}.
      *
-     * @param config the {@link DBTableCreatorConfiguration} from the node to store all of the settings
+     * @param label label of option.
+     * @param toolTip tool tip for option.
      */
-    public AdditionalSQLStatementPanel(final DBTableCreatorConfiguration config) {
-        m_config = config;
-        setLayout(new BorderLayout());
-        final JLabel editorLabel = new JLabel("SQL Statement");
-        editorLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
+    DBTableCreatorExistingTableOption(final String label, final String toolTip) {
+        m_label = label;
+        m_toolTip = toolTip;
+    }
 
-        final RTextScrollPane editorScrollPane = new RTextScrollPane(m_editor);
-        editorScrollPane.setFoldIndicatorEnabled(true);
+    @Override
+    public String getText() {
+        return m_label;
+    }
 
-        final JPanel buttonPanel = new JPanel();
-        buttonPanel.add(m_clear);
-        m_clear.addActionListener(new ClearButtonListener());
+    @Override
+    public String getActionCommand() {
+        return name();
+    }
 
-        add(editorLabel, BorderLayout.NORTH);
-        add(editorScrollPane, BorderLayout.CENTER);
-        add(buttonPanel, BorderLayout.SOUTH);
+    @Override
+    public String getToolTip() {
+        return m_toolTip;
+    }
+
+    @Override
+    public boolean isDefault() {
+        return IGNORE.equals(this);
     }
 
     /**
-     * Actions invoked during save.
+     * Static access to retrieve an enum. member.
+     *
+     * @param name name of enum. member.
+     * @return enum member if found <code>null</code> otherwise.
      */
-    public void onSave() {
-        m_config.setAdditionalOptions(m_editor.getText());
+    public static DBTableCreatorExistingTableOption getByName(final String name) {
+        return valueOf(name);
     }
-
-    /**
-     * Actions invoked during load.
-     */
-    public void onLoad() {
-        m_editor.setText(m_config.getAdditionalOptions());
-    }
-
-    /**
-     * Clears button listener.
-     */
-    private class ClearButtonListener implements ActionListener {
-
-        @Override
-        public void actionPerformed(final ActionEvent e) {
-            m_editor.setText("");
-            m_editor.requestFocus();
-        }
-
-    }
-
 }

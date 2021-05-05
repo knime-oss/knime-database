@@ -55,11 +55,11 @@ import org.knime.core.data.DataType;
  *
  * @author Mor Kalla
  */
-public class ColumnsPanelTableModel extends TableCreatorTableModel {
+public class ColumnsPanelTableModel2 extends TableCreatorTableModel {
 
     private static final long serialVersionUID = 1L;
 
-    private final DBTableCreatorConfiguration m_config;
+    private final DBTableCreatorConfiguration2 m_config;
 
     /**
      * Creates new instances for ColumnsPanelTableModel.
@@ -67,10 +67,10 @@ public class ColumnsPanelTableModel extends TableCreatorTableModel {
      * @param colNames column names of the table model
      * @param colClasses column classes of the table model
      * @param elements underlying data structure to hold the table model data
-     * @param config the {@link DBTableCreatorConfiguration} object to store settings
+     * @param config the {@link DBTableCreatorConfiguration2} object to store settings
      */
-    ColumnsPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements,
-        final DBTableCreatorConfiguration config) {
+    ColumnsPanelTableModel2(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements,
+        final DBTableCreatorConfiguration2 config) {
         super(colNames, colClasses, elements);
         m_config = config;
     }

@@ -67,7 +67,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
  *
  * @author Mor Kalla
  */
-public class NameBasedMappingPanel extends AbstractTablePanel {
+public class NameBasedMappingPanel2 extends AbstractTablePanel2 {
 
     private static final long serialVersionUID = 1L;
 
@@ -85,9 +85,9 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      * Creates a new instance of NameBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      */
-    public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config) {
+    public NameBasedMappingPanel2(final String key, final DBTableCreatorConfiguration2 config) {
         this(key, config, null, null, null);
     }
 
@@ -95,19 +95,19 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
      * Creates a new instance of NameBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
      */
-    public NameBasedMappingPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
-        final String removeButtonText, final String removeAllButtonText) {
+    public NameBasedMappingPanel2(final String key, final DBTableCreatorConfiguration2 config,
+        final String addButtonText, final String removeButtonText, final String removeAllButtonText) {
         super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
             removeAllButtonText);
     }
 
     private static NamedBasedPanelTableModel createTableModel(final String key,
-        final DBTableCreatorConfiguration config) {
+        final DBTableCreatorConfiguration2 config) {
         return new NamedBasedPanelTableModel(NameBasedMappingElement.COLUMN_NAMES,
             NameBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key));
     }
@@ -116,7 +116,7 @@ public class NameBasedMappingPanel extends AbstractTablePanel {
     protected void adaptTableColumnModel(final TableColumnModel columnModel) {
 
         final SQLTypeEditorContainer sqlTypeEditorContainer = getConfig().getSQLTypeEditorContainer();
-        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS,
+        m_sqlTypeEditor = sqlTypeEditorContainer.getSqlTypeCellEditor(DBTableCreatorConfiguration2.CFG_COLUMNS_SETTINGS,
             SQLTypeCellEditor.NO_RELATED_COLUMN);
 
         // Adapts column "SQL Type"

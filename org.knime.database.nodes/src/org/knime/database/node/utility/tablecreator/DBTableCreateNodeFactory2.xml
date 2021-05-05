@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode icon="./db_table_creator.png" type="Source"
-xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+    xmlns="http://knime.org/node/v4.1"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
     <name>DB Table Creator</name>
 
     <shortDescription>
@@ -13,40 +14,61 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
         <intro>
             <p>
             This node allows a user to create a new database table either manually or based on the specification of a
-            KNIME input data table (see "Use dynamic settings" below). The node supports advanced options such as 
+            KNIME input data table (see "Dynamic settings" below). The node supports advanced options such as 
             null or not null, primary key or unique keys, default SQL type mapping based on column name or KNIME data 
             type, and default key definitions based on column names.
             </p>
             <p>
-            Tick the <b>"Use dynamic settings"</b> option to enable the dynamic settings behavior. Once enable it 
+            To change the input or output ports from a DB Connection to a DB Data port, click on 
+            <b>...</b> in the bottom left corner of the node icon. In the menu go to <b>Exchange ports</b> and
+            select the port to change.
+            </p>
+            <p>
+            Tick the <b>"Use dynamic settings..."</b> option to enable the dynamic settings behavior. Once enable it 
             allows to dynamically define the SQL type of the columns as well as the assignment of columns to primary 
             or unique keys. All dynamic settings which are made via the "Dynamic Type Settings" and 
-            "Dynamic Column Settings" tab are applied to the data table specification of the input data table.
+            "Dynamic Keys Settings" tab are applied to the data table specification of the input data table.
             <br/>
-            The mappings defined in the <b>Name-Based SQL Type Mapping</b> have a <b>higher priority</b> than the
-            mappings defined in the KNIME-Based SQL Type Mapping.
-            If no mapping is defined in both Name-Based SQL Type mapping and KNIME-Based SQL Type Mapping, then
-            the default mapping is used.
+            The mappings defined in the <b>"Name-Based SQL Type Mapping"</b> have a <b>higher priority</b> than the
+            mappings defined in the "KNIME-Based SQL Type Mapping".
+            If no mapping is defined in both, then the default mapping is used.
             <br/>
-            <b>While in dynamic settings mode the "Columns" and "Keys" tab become read-only to allow you a preview
+            <b>While in dynamic settings mode the "Columns" and "Keys" tabs become read-only to allow you a preview
             of the dynamic settings.</b>
             </p>
         </intro>
         <tab name="Settings">
-            <option name="Schema">The optional schema of the table.</option>
-            <option name="Table name">The name of the table.</option>
-            <option name="Create temporary table">If checked, a temporary table is created.
-            The scope of the created table and time it exists depends on the database specific handling of temporary
-            tables.</option>
-            <option name="Fail if table exists">If checked and the table already exists the node will fail with a 
-            database specific error message. Otherwise the node will either execute a <i>CREATE TABLE IF NOT EXISTS</i> 
-            statement if supported by the database or issue a query prior creation of the table to check if it already 
-            exists.
+            <option name="Table Settings">
+                The name of the table that should be created. The database (only visible if multiple database 
+                support is enabled) and schema name are optional. 
+                <br/>
+                Enable the "Create temporary table" option to create a temporary table.
+                The naming schema e.g. if database and schema name are required as well as the scope of the temporary 
+                table and the time it exists depends on the database specific handling of temporary tables.
             </option>
-            <option name="Use dynamic settings">If checked, the dynamic settings are enabled and the dynamic settings
-            tabs are visible.
-            <br/> 
-            <b>The "Columns" and "Keys" tab become read-only to allow you a preview of the dynamic settings.</b>
+            <option name="Existing Table Handling">
+                Provides the following options to choose from:
+                <ul>
+                    <li><b>Replace existing table</b>: 
+                    Removes the database table if it already exists. All previous data will be deleted.</li>
+                    <li><b>Execute without changing existing table</b>: 
+                    Node executes without changing the existing database table. This is done by either executing a 
+                    <i>CREATE TABLE IF NOT EXISTS</i> statement, if supported by the database, or issuing a query prior 
+                    creation of the table to check if it already exists. All previous data will be preserved.</li>
+                    <li><b>Fail during execution if table already exists</b>: 
+                    The node will fail with a database specific error message if a table with the same name already 
+                    exists in the database.</li>
+                </ul>
+            </option>
+            <option name="Dynamic Settings">
+                If checked, the dynamic settings are enabled and the dynamic settings tabs are visible. The database 
+                table will be created based on the structure e.g. column names and types of the input table.
+                <br/>
+                To enable this option, click on <b>...</b> in the bottom left corner of the node icon followed by
+                <i>Add Data Input port</i>. Afterwards, connect the desired table input to the newly 
+                added data input port.
+                <br/> 
+                <b>The "Columns" and "Keys" tab become read-only to allow you a preview of the dynamic settings.</b>
             </option>
         </tab>
 
@@ -65,15 +87,15 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 <b>While in dynamic settings mode the "Keys" tab becomes read-only to allow you a preview
                 of the dynamic settings.</b>
             </description>
-            <option name="Key Name">The name of the key</option>
-            <option name="Key Columns">The columns used to define the key</option>
+            <option name="Key Name">The name of the key.</option>
+            <option name="Key Columns">The columns used to define the key.</option>
             <option name="Primary Key">If checked, the key is a primary key. Otherwise, it is a unique key.</option>
         </tab>
 
         <tab name="Additional Options">
             <option name="SQL Statment">The SQL statement to append after the regular create table statement e.g.
-            db specific storage information. The statement gets simply appended to the automatically generated
-            create table statement and executed as a single statement.
+            DB specific storage information. The statement gets simply appended at the end of the automatically 
+            generated create table statement and executed as a single statement.
             </option>
         </tab>
 
@@ -121,18 +143,19 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 with wildcards ('*' and '?').
             </option>
             <option name="Key Name">The name of the key.</option>
-            <option name="Primary Key">If checked, the key is a primary key. Otherwise, it is a unique key </option>
+            <option name="Primary Key">If checked, the key is a primary key. Otherwise, it is a unique key. </option>
         </tab>
     </fullDescription>
-
+    
     <ports>
-        <inPort index="0" name="DB Connection">DB Connection to connect to the database.</inPort>
-        <inPort index="1" name="Data table (optional)">
+        <inPort index="0" name="DB Input">
+            DB Connection to connect to the database.
+           </inPort>
+           <dynInPort insert-before="0" name="Data Table" group-identifier="Data Input">
             An optional KNIME data table whose data table specification should be used to create the new database table.
-        </inPort>
-        <outPort index="0" name="DB Connection">
-            The input DB Connection including flow variables with the schema and table name of the new 
-            created database table.
+        </dynInPort>
+        <outPort index="0" name="DB Output">
+            Input DB Connection that can be changed to DB Data referencing the selected database table.
         </outPort>
     </ports>
 </knimeNode>

@@ -71,13 +71,13 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel2;
-import org.knime.database.node.utility.tablecreator.util.ColumnsPanel2;
+import org.knime.database.node.utility.tablecreator.util.AdditionalSQLStatementPanel;
+import org.knime.database.node.utility.tablecreator.util.ColumnsPanel;
 import org.knime.database.node.utility.tablecreator.util.DBTableCreatorConfiguration;
-import org.knime.database.node.utility.tablecreator.util.KNIMEBasedMappingPanel2;
-import org.knime.database.node.utility.tablecreator.util.KeysPanel2;
-import org.knime.database.node.utility.tablecreator.util.NameBasedKeysPanel2;
-import org.knime.database.node.utility.tablecreator.util.NameBasedMappingPanel2;
+import org.knime.database.node.utility.tablecreator.util.KNIMEBasedMappingPanel;
+import org.knime.database.node.utility.tablecreator.util.KeysPanel;
+import org.knime.database.node.utility.tablecreator.util.NameBasedKeysPanel;
+import org.knime.database.node.utility.tablecreator.util.NameBasedMappingPanel;
 import org.knime.database.node.utility.tablecreator.util.SQLTypeEditorContainer;
 import org.knime.database.port.DBSessionPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -100,17 +100,17 @@ public class DBTableCreateNodeDialog extends NodeDialogPane {
 
     private final DBTableCreatorConfiguration m_config = new DBTableCreatorConfiguration();
 
-    private final ColumnsPanel2 m_columnsPanel;
+    private final ColumnsPanel m_columnsPanel;
 
-    private final KeysPanel2 m_keysPanel;
+    private final KeysPanel m_keysPanel;
 
-    private final AdditionalSQLStatementPanel2 m_additionalSQLStatementPanel;
+    private final AdditionalSQLStatementPanel m_additionalSQLStatementPanel;
 
-    private final NameBasedMappingPanel2 m_nameBasedMappingPanel;
+    private final NameBasedMappingPanel m_nameBasedMappingPanel;
 
-    private final KNIMEBasedMappingPanel2 m_knimeTypeBasedMappingPanel;
+    private final KNIMEBasedMappingPanel m_knimeTypeBasedMappingPanel;
 
-    private final NameBasedKeysPanel2 m_nameBasedKeysPanel;
+    private final NameBasedKeysPanel m_nameBasedKeysPanel;
 
     private final JPanel m_dynamicTypePanel;
 
@@ -127,15 +127,15 @@ public class DBTableCreateNodeDialog extends NodeDialogPane {
         final SQLTypeEditorContainer sqlTypeEditorContainer = new SQLTypeEditorContainer();
         m_config.updateSQLTypeEditorContainer(sqlTypeEditorContainer);
 
-        m_columnsPanel = new ColumnsPanel2(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS, m_config);
-        m_keysPanel = new KeysPanel2(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS, m_config);
-        m_additionalSQLStatementPanel = new AdditionalSQLStatementPanel2(m_config);
+        m_columnsPanel = new ColumnsPanel(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS, m_config);
+        m_keysPanel = new KeysPanel(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS, m_config);
+        m_additionalSQLStatementPanel = new AdditionalSQLStatementPanel(m_config);
         m_nameBasedMappingPanel =
-            new NameBasedMappingPanel2(DBTableCreatorConfiguration.CFG_NAME_BASED_TYPE_MAPPING, m_config);
+            new NameBasedMappingPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_TYPE_MAPPING, m_config);
         m_knimeTypeBasedMappingPanel =
-            new KNIMEBasedMappingPanel2(DBTableCreatorConfiguration.CFG_KNIME_BASED_TYPE_MAPPING, m_config);
+            new KNIMEBasedMappingPanel(DBTableCreatorConfiguration.CFG_KNIME_BASED_TYPE_MAPPING, m_config);
         m_dynamicTypePanel = createDynamicPanel();
-        m_nameBasedKeysPanel = new NameBasedKeysPanel2(DBTableCreatorConfiguration.CFG_NAME_BASED_KEYS, m_config);
+        m_nameBasedKeysPanel = new NameBasedKeysPanel(DBTableCreatorConfiguration.CFG_NAME_BASED_KEYS, m_config);
 
         final JTabbedPane tabs = createTabbedPane();
         m_panel.add(tabs);

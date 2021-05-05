@@ -73,7 +73,7 @@ import org.knime.database.dialect.DBColumn;
  *
  * @author Mor Kalla
  */
-public class ColumnsPanel extends AbstractTablePanel {
+public class ColumnsPanel2 extends AbstractTablePanel2 {
 
     private static final long serialVersionUID = 1L;
 
@@ -92,9 +92,9 @@ public class ColumnsPanel extends AbstractTablePanel {
      * Creates a new instance of ColumnsPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      */
-    public ColumnsPanel(final String key, final DBTableCreatorConfiguration config) {
+    public ColumnsPanel2(final String key, final DBTableCreatorConfiguration2 config) {
         this(key, config, null, null, null);
     }
 
@@ -102,19 +102,20 @@ public class ColumnsPanel extends AbstractTablePanel {
      * Creates a new instance of ColumnsPanel.
      *
      * @param key the key used to store settings to {@link NodeSettingsWO}
-     * @param config the {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config the {@link DBTableCreatorConfiguration2} to store all of the settings
      * @param addButtonText the text of the add button
      * @param removeButtonText the text of the remove button
      * @param removeAllButtonText the text of the removeAll button
      */
-    public ColumnsPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
+    public ColumnsPanel2(final String key, final DBTableCreatorConfiguration2 config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
         super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
             removeAllButtonText);
     }
 
-    private static ColumnsPanelTableModel createTableModel(final String key, final DBTableCreatorConfiguration config) {
-        return new ColumnsPanelTableModel(ColumnElement.COLUMN_NAMES, ColumnElement.COLUMN_CLASSES,
+    private static ColumnsPanelTableModel2 createTableModel(final String key,
+        final DBTableCreatorConfiguration2 config) {
+        return new ColumnsPanelTableModel2(ColumnElement.COLUMN_NAMES, ColumnElement.COLUMN_CLASSES,
             config.getRowElements(key), config);
     }
 
@@ -172,7 +173,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      * @return true if the column is used as key, otherwise false
      */
     private boolean columnInKeys(final DBColumn column) {
-        final List<RowElement> keyElems = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
+        final List<RowElement> keyElems = getConfig().getRowElements(DBTableCreatorConfiguration2.CFG_KEYS_SETTINGS);
         for (RowElement elem : keyElems) {
             if (((KeyElement)elem).getColumns().contains(column)) {
                 return true;
@@ -203,7 +204,7 @@ public class ColumnsPanel extends AbstractTablePanel {
      */
     void removeKeysWithColumns(final Collection<DBColumn> columns) {
         final List<RowElement> keysToRemove = new LinkedList<>();
-        final List<RowElement> keyElems = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
+        final List<RowElement> keyElems = getConfig().getRowElements(DBTableCreatorConfiguration2.CFG_KEYS_SETTINGS);
         for (RowElement elem : keyElems) {
             for (DBColumn col : ((KeyElement)elem).getColumns()) {
                 if (columns.contains(col)) {
@@ -216,7 +217,7 @@ public class ColumnsPanel extends AbstractTablePanel {
 
     @Override
     protected void onRemoveAllAction() {
-        final List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration.CFG_KEYS_SETTINGS);
+        final List<RowElement> keysElement = getConfig().getRowElements(DBTableCreatorConfiguration2.CFG_KEYS_SETTINGS);
         if (keysElement.isEmpty()) {
             super.onRemoveAllAction();
         } else if (isUserConfirmedAllKeysDeleting()) {

@@ -114,8 +114,8 @@ public class ColumnsPanel extends AbstractTablePanel {
             removeAllButtonText);
     }
 
-    private static ColumnsPanelTableModel2 createTableModel(final String key, final DBTableCreatorConfiguration config) {
-        return new ColumnsPanelTableModel2(ColumnElement.COLUMN_NAMES, ColumnElement.COLUMN_CLASSES,
+    private static ColumnsPanelTableModel createTableModel(final String key, final DBTableCreatorConfiguration config) {
+        return new ColumnsPanelTableModel(ColumnElement.COLUMN_NAMES, ColumnElement.COLUMN_CLASSES,
             config.getRowElements(key), config);
     }
 

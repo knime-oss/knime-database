@@ -120,8 +120,8 @@ public class KeysPanel extends AbstractTablePanel {
             removeAllButtonText);
     }
 
-    private static KeysPanelTableModel2 createTableModel(final String key, final DBTableCreatorConfiguration config) {
-        return new KeysPanelTableModel2(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES, config.getRowElements(key),
+    private static KeysPanelTableModel createTableModel(final String key, final DBTableCreatorConfiguration config) {
+        return new KeysPanelTableModel(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES, config.getRowElements(key),
             config);
     }
 

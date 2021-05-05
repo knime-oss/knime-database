@@ -78,7 +78,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
  *
  * @author Mor Kalla
  */
-public class KNIMEBasedMappingPanel extends AbstractTablePanel {
+public class KNIMEBasedMappingPanel2 extends AbstractTablePanel2 {
 
     private static final long serialVersionUID = 1L;
 
@@ -96,9 +96,9 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
      * Creates a new instance of KnimeBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      */
-    public KNIMEBasedMappingPanel(final String key, final DBTableCreatorConfiguration config) {
+    public KNIMEBasedMappingPanel2(final String key, final DBTableCreatorConfiguration2 config) {
         this(key, config, null, null, null);
     }
 
@@ -106,19 +106,19 @@ public class KNIMEBasedMappingPanel extends AbstractTablePanel {
      * Creates a new instance of KnimeBasedMappingPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
      */
-    public KNIMEBasedMappingPanel(final String key, final DBTableCreatorConfiguration config,
+    public KNIMEBasedMappingPanel2(final String key, final DBTableCreatorConfiguration2 config,
         final String addButtonText, final String removeButtonText, final String removeAllButtonText) {
         super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
             removeAllButtonText);
     }
 
     private static KNIMEBasedMappingPanelTableModel createTableModel(final String key,
-        final DBTableCreatorConfiguration config) {
+        final DBTableCreatorConfiguration2 config) {
         return new KNIMEBasedMappingPanelTableModel(KNIMEBasedMappingElement.COLUMN_NAMES,
             KNIMEBasedMappingElement.COLUMN_CLASSES, config.getRowElements(key));
     }

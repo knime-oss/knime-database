@@ -43,80 +43,60 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.node.utility.tablecreator.util;
+package org.knime.database.node.utility.tablecreator;
 
-import java.util.List;
-import java.util.Set;
+import java.util.Optional;
+
+import org.knime.core.node.BufferedDataTable;
+import org.knime.core.node.ConfigurableNodeFactory;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeView;
+import org.knime.core.node.context.NodeCreationConfiguration;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBSessionPortObject;
 
 /**
- * Table model for keys panel.
+ * Factory class for the database table creator node.
+ *
  *
  * @author Mor Kalla
  */
-public class KeysPanelTableModel extends TableCreatorTableModel {
+public class DBTableCreateNodeFactory2 extends ConfigurableNodeFactory<DBTableCreateNodeModel2> {
 
-    private final DBTableCreatorConfiguration m_config;
-
-    private static final long serialVersionUID = -7732321107684604998L;
-
-    /**
-     * Creates new instances for KeysPanelTableModel.
-     *
-     * @param colNames column names of the table model
-     * @param colClasses column classes of the table model
-     * @param elements underlying data structure to hold the table model data
-     * @param config the {@link DBTableCreatorConfiguration} object to store settings
-     */
-    KeysPanelTableModel(final String[] colNames, final Class<?>[] colClasses, final List<RowElement> elements,
-        final DBTableCreatorConfiguration config) {
-        super(colNames, colClasses, elements);
-        m_config = config;
-    }
-
-    @SuppressWarnings("unchecked")
     @Override
-    protected void setValue(final Object value, final int rowIndex, final int columnIndex) {
-        if (value == null) {
-            return;
-        }
-
-        final KeyElement elem = (KeyElement)getElement(rowIndex);
-        switch (columnIndex) {
-            case KeyElement.COLUMN_IDX_KEY_NAME:
-                elem.setName(value.toString());
-                break;
-            case KeyElement.COLUMN_IDX_KEY_COLUMNS:
-                elem.setColumnElements((Set<ColumnElement>)value);
-                break;
-            case KeyElement.COLUMN_IDX_PRIMARY_KEY:
-                elem.setPrimaryKey((Boolean)value);
-                break;
-            default:
-                break;
-        }
-
+    public DBTableCreateNodeModel2 createNodeModel(final NodeCreationConfiguration creationConfig) {
+        return new DBTableCreateNodeModel2(creationConfig);
     }
 
     @Override
-    protected boolean isEditable(final int rowIndex, final int columnIndex) {
-        return !m_config.useDynamicSettings()
-            && (columnIndex == KeyElement.COLUMN_IDX_KEY_NAME || columnIndex == KeyElement.COLUMN_IDX_PRIMARY_KEY);
+    public int getNrNodeViews() {
+        return 0;
     }
 
     @Override
-    protected Object getValueAtRow(final int rowIndex, final int columnIndex) {
-        final KeyElement elem = (KeyElement)getElement(rowIndex);
-        switch (columnIndex) {
-            case KeyElement.COLUMN_IDX_KEY_NAME:
-                return elem.getName();
-            case KeyElement.COLUMN_IDX_KEY_COLUMNS:
-                return elem.getColumnsString();
-            case KeyElement.COLUMN_IDX_PRIMARY_KEY:
-                return elem.isPrimaryKey();
-            default:
-                break;
-        }
+    public NodeView<DBTableCreateNodeModel2> createNodeView(final int viewIndex,
+        final DBTableCreateNodeModel2 nodeModel) {
         return null;
     }
 
+    @Override
+    public boolean hasDialog() {
+        return true;
+    }
+
+    @Override
+    public NodeDialogPane createNodeDialogPane(final NodeCreationConfiguration creationConfig) {
+        return new DBTableCreateNodeDialog2(creationConfig);
+    }
+
+    @Override
+    protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
+        final PortsConfigurationBuilder builder = new PortsConfigurationBuilder();
+        builder.addOptionalInputPortGroup("Data Input", BufferedDataTable.TYPE);
+        builder.addExchangeableInputPortGroup("DB Input", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
+            DBDataPortObject.TYPE);
+        builder.addExchangeableOutputPortGroup("DB Output", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
+            DBDataPortObject.TYPE);
+        return Optional.of(builder);
+    }
 }

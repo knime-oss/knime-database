@@ -63,6 +63,11 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 public final class PortObjectSpecHelper {
 
     /**
+     * The default message if the input object is null.
+     */
+    static final String NULL_MESSAGE = "Database connection is not available.";
+
+    /**
      * The default missing db connection message.
      */
     static final String MSG_MISSING_CONNECTION = "Database connection does not exist."
@@ -93,6 +98,19 @@ public final class PortObjectSpecHelper {
      * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
      *
      * @param spec the {@linkplain PortObjectSpec} object
+     * @return the {@linkplain DBPortObject} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     * @since 4.4
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec)
+            throws InvalidSettingsException {
+        return asDBPortObject(spec, true);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
      * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
      * otherwise {@code false}.
      * @return the {@linkplain DBPortObject} object
@@ -100,14 +118,52 @@ public final class PortObjectSpecHelper {
      */
     public static DBPortObject asDBPortObject(final PortObjectSpec spec, final boolean notNull)
             throws InvalidSettingsException {
+        return asDBPortObject(spec, notNull, true);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
+     * otherwise {@code false}.
+     * @param notMissing when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @return the {@linkplain DBPortObject} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     * @since 4.4
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec, final boolean notNull,
+        final boolean notMissing)
+            throws InvalidSettingsException {
+        return asDBPortObject(spec, notNull, notMissing, MSG_MISSING_CONNECTION);
+    }
+
+    /**
+     * Validates and casts the given port object specification to the {@linkplain DBPortObject}.
+     *
+     * @param spec the {@linkplain PortObjectSpec} object
+     * @param notNull when {@code true} DO NOT allow an empty port object specification AND missing db session,
+     * otherwise {@code false}.
+     * @param notMissing when {@code true} DO NOT allow a missing db session, otherwise {@code false}.
+     * @param missingMsg message to display if the session is missing.
+     * @return the {@linkplain DBPortObject} object
+     * @throws InvalidSettingsException if validation of port object specification has failed
+     * @since 4.4
+     */
+    public static DBPortObject asDBPortObject(final PortObjectSpec spec, final boolean notNull,
+        final boolean notMissing, final String missingMsg)
+            throws InvalidSettingsException {
         if (spec instanceof DBPortObject) {
             final DBPortObject dbSpec = (DBPortObject)spec;
-            checkSpec(dbSpec, notNull, true, MSG_MISSING_CONNECTION);
+            checkSpec(dbSpec, notNull, notMissing, MSG_MISSING_CONNECTION);
             return dbSpec;
         }
         final String msg;
         if (spec == null) {
-            msg = "No input DB connection available";
+            if (!notNull) {
+                return null;
+            }
+            msg = NULL_MESSAGE;
         } else {
             msg = spec.getClass().getSimpleName() + " is invalid port type, "
                     + "DBPortObject is required.";
@@ -209,12 +265,12 @@ public final class PortObjectSpecHelper {
 
     private static void checkSpec(final DBPortObject dbPortSpec, final boolean notNull,
         final boolean notMissing, final String missingMsg) throws InvalidSettingsException {
-        if (notNull) {
-            if (dbPortSpec == null) {
-                throw new InvalidSettingsException("Database connection is not available.");
-            } else if (notMissing && !dbPortSpec.isSessionExists()) {
-                throw new InvalidSettingsException(missingMsg);
+        if (dbPortSpec == null) {
+            if (notNull) {
+                throw new InvalidSettingsException(NULL_MESSAGE);
             }
+        } else if (notMissing && !dbPortSpec.isSessionExists()) {
+            throw new InvalidSettingsException(missingMsg);
         }
     }
 

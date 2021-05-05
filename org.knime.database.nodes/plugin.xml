@@ -25,8 +25,13 @@
       </node>
       <node
             category-path="/db/utility"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.utility.tablecreator.DBTableCreateNodeFactory">
+      </node>
+      <node
+            category-path="/db/utility"
+            deprecated="false"
+            factory-class="org.knime.database.node.utility.tablecreator.DBTableCreateNodeFactory2">
       </node>
       <node
             category-path="/db/utility"

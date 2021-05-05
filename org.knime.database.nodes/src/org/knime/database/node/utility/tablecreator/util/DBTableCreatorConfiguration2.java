@@ -72,7 +72,9 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
-import org.knime.database.node.utility.tablecreator.DBTableCreateNodeModel;
+import org.knime.database.model.DBTable;
+import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
+import org.knime.database.node.utility.tablecreator.DBTableCreateNodeModel2;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -80,34 +82,22 @@ import org.knime.datatype.mapping.DataTypeMappingConfiguration;
  *
  * @author Mor Kalla
  */
-public class DBTableCreatorConfiguration {
-
-    /** Default schema. **/
-    public static final String DEFAULT_SCHEMA = "";
-
-    /** Default table name. **/
-    public static final String DEFAULT_TABLE_NAME = "";
+public class DBTableCreatorConfiguration2 {
 
     /** Default temporary table value. **/
     public static final boolean DEFAULT_IS_TEMP_TABLE = false;
 
     /** Default fail if not exists value. **/
-    public static final boolean DEFAULT_FAIL_IF_TABLE_EXISTS = false;
+    public static final String DEFAULT_FAIL_IF_TABLE_EXISTS = DBTableCreatorExistingTableOption.IGNORE.name();
 
     /** Default use dynamic settings value. **/
     public static final boolean DEFAULT_USE_DYNAMIC_SETTINGS = false;
-
-    /** Configuration key for the schema. **/
-    public static final String CFG_SCHEMA = "Schema";
-
-    /** Configuration key for the table name. **/
-    public static final String CFG_TABLE_NAME = "TableName";
 
     /** Configuration key for the temporary table. **/
     public static final String CFG_TEMP_TABLE = "TempTable";
 
     /** Configuration key for fail if table exists. **/
-    public static final String CFG_FAIL_IF_TABLE_EXISTS = "FailIfTableExists";
+    public static final String CFG_FAIL_IF_TABLE_EXISTS = "IfTableExists";
 
     /** Configuration key for use dynamic settings. **/
     public static final String CFG_USE_DYNAMIC_SETTINGS = "UseDynamicSettings";
@@ -124,21 +114,19 @@ public class DBTableCreatorConfiguration {
     /** Configuration key for the column name based type mapping. **/
     public static final String CFG_NAME_BASED_TYPE_MAPPING = "NameBasedTypeMapping";
 
-    /** Configuration key for the knime type based mapping. **/
+    /** Configuration key for the KNIME type based mapping. **/
     public static final String CFG_KNIME_BASED_TYPE_MAPPING = "KnimeBasedTypeMapping";
 
     /** Configuration key for the column name based keys mapping. **/
     public static final String CFG_NAME_BASED_KEYS = "NameBasedKeys";
 
-    private final SettingsModelString m_schemaSettingsModel = new SettingsModelString(CFG_SCHEMA, DEFAULT_SCHEMA);
-
-    private final SettingsModelString m_tableNameSettingsModel = new SettingsModelString(CFG_TABLE_NAME, "");
+    private final SettingsModelDBMetadata m_tableSelectorModel = new SettingsModelDBMetadata();
 
     private final SettingsModelBoolean m_tempTableSettingsModel =
         new SettingsModelBoolean(CFG_TEMP_TABLE, DEFAULT_IS_TEMP_TABLE);
 
-    private final SettingsModelBoolean m_failIfTableExistsSettingsModel =
-        new SettingsModelBoolean(CFG_FAIL_IF_TABLE_EXISTS, DEFAULT_FAIL_IF_TABLE_EXISTS);
+    private final SettingsModelString m_failIfTableExistsSettingsModel =
+        new SettingsModelString(CFG_FAIL_IF_TABLE_EXISTS, DEFAULT_FAIL_IF_TABLE_EXISTS);
 
     private final SettingsModelBoolean m_useDynamicSettingsModel =
         new SettingsModelBoolean(CFG_USE_DYNAMIC_SETTINGS, DEFAULT_USE_DYNAMIC_SETTINGS);
@@ -156,16 +144,14 @@ public class DBTableCreatorConfiguration {
     private DataTypeMappingConfiguration<SQLType> m_dbTypeMappingConfiguration;
 
     /**
-     * Creates a new instance of DBTableCreatorConfiguration.
+     * Creates a new instance of DBTableCreatorConfiguration2.
      */
-    public DBTableCreatorConfiguration() {
+    public DBTableCreatorConfiguration2() {
         m_tableMap.put(CFG_COLUMNS_SETTINGS, new ArrayList<RowElement>());
         m_tableMap.put(CFG_KEYS_SETTINGS, new ArrayList<RowElement>());
         m_tableMap.put(CFG_NAME_BASED_TYPE_MAPPING, new ArrayList<RowElement>());
         m_tableMap.put(CFG_KNIME_BASED_TYPE_MAPPING, new ArrayList<RowElement>());
         m_tableMap.put(CFG_NAME_BASED_KEYS, new ArrayList<RowElement>());
-
-        m_schemaSettingsModel.setEnabled(!m_tempTableSettingsModel.getBooleanValue());
     }
 
     /**
@@ -187,21 +173,12 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
-     * Gets the settings model for schema.
+     * Gets the provided {@link SettingsModelDBMetadata} object.
      *
-     * @return {@link SettingsModelString} for table schema
+     * @return {@link SettingsModelDBMetadata} object
      */
-    public SettingsModelString getSchemaSettingsModel() {
-        return m_schemaSettingsModel;
-    }
-
-    /**
-     * Gets the settings model for table name.
-     *
-     * @return {@link SettingsModelString} for table name
-     */
-    public SettingsModelString getTableNameSettingsModel() {
-        return m_tableNameSettingsModel;
+    public SettingsModelDBMetadata getTableSelectorModel() {
+        return m_tableSelectorModel;
     }
 
     /**
@@ -218,7 +195,7 @@ public class DBTableCreatorConfiguration {
      *
      * @return {@link SettingsModelBoolean} for fail if table exists
      */
-    public SettingsModelBoolean getFailIfTableExistsSettingsModel() {
+    public SettingsModelString getFailIfTableExistsSettingsModel() {
         return m_failIfTableExistsSettingsModel;
     }
 
@@ -231,40 +208,14 @@ public class DBTableCreatorConfiguration {
         return m_useDynamicSettingsModel;
     }
 
-    /**
-     * Returns the schema.
-     *
-     * @return the schema
-     */
-    public String getSchema() {
-        return m_schemaSettingsModel.getStringValue();
-    }
 
     /**
-     * Sets the schema.
+     * Returns the {@link DBTable} with the selected or entered information from the user.
      *
-     * @param schema the schema to set
+     * @return the entered or selected {@link DBTable}
      */
-    public void setSchema(final String schema) {
-        m_schemaSettingsModel.setStringValue(schema);
-    }
-
-    /**
-     * Returns the table name.
-     *
-     * @return the table name
-     */
-    public String getTableName() {
-        return m_tableNameSettingsModel.getStringValue();
-    }
-
-    /**
-     * Sets the table name.
-     *
-     * @param tableName the table name to set
-     */
-    public void setTableName(final String tableName) {
-        m_tableNameSettingsModel.setStringValue(tableName);
+    public DBTable getSelectedTable() {
+        return m_tableSelectorModel.toDBTable();
     }
 
     /**
@@ -286,12 +237,12 @@ public class DBTableCreatorConfiguration {
     }
 
     /**
-     * Gets if the node should fail if table exists or not.
+     * Gets the "if table exists" option.
      *
-     * @return true if the node should fail if the table exists, otherwise false
+     * @return the "if table exists" option
      */
-    public boolean failIfTableExists() {
-        return m_failIfTableExistsSettingsModel.getBooleanValue();
+    public DBTableCreatorExistingTableOption getIfTableExistsOption() {
+        return DBTableCreatorExistingTableOption.getByName(m_failIfTableExistsSettingsModel.getStringValue());
     }
 
     /**
@@ -300,7 +251,7 @@ public class DBTableCreatorConfiguration {
      * @return true if the the dynamic settings should be used, otherwise false
      */
     public boolean useDynamicSettings() {
-        return m_useDynamicSettingsModel.getBooleanValue();
+        return m_useDynamicSettingsModel.getBooleanValue() && m_useDynamicSettingsModel.isEnabled();
     }
 
     /**
@@ -430,7 +381,15 @@ public class DBTableCreatorConfiguration {
         throws NotConfigurableException {
         try {
             loadSettingsForModel(settings);
-            m_tableSpec = (DataTableSpec)specs[1];
+            //table spec could be missing due to dynamic input port
+            m_tableSpec = specs.length == 2 ? (DataTableSpec)specs[0] : null;
+
+            if (m_tableSpec == null) {
+                m_useDynamicSettingsModel.setBooleanValue(false);
+                m_useDynamicSettingsModel.setEnabled(false);
+            } else {
+                m_useDynamicSettingsModel.setEnabled(true);
+            }
 
             if (m_tableSpec != null && (useDynamicSettings() || getColumns().isEmpty())) {
                 m_useDynamicSettingsModel.setBooleanValue(true);
@@ -454,16 +413,11 @@ public class DBTableCreatorConfiguration {
      * @throws InvalidSettingsException if the settings are invalid
      */
     private void loadSettingsForSettingsModel(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_tableNameSettingsModel.loadSettingsFrom(settings);
+        m_tableSelectorModel.loadSettingsFrom(settings);
         m_tempTableSettingsModel.loadSettingsFrom(settings);
-        m_schemaSettingsModel.setEnabled(!m_tempTableSettingsModel.getBooleanValue());
-        m_schemaSettingsModel.loadSettingsFrom(settings);
         m_failIfTableExistsSettingsModel.loadSettingsFrom(settings);
         m_useDynamicSettingsModel.loadSettingsFrom(settings);
         m_additionalOptionsModel.loadSettingsFrom(settings);
-        if (StringUtils.isBlank(getTableName())) {
-            setTableName(DEFAULT_TABLE_NAME);
-        }
     }
 
     /**
@@ -535,8 +489,7 @@ public class DBTableCreatorConfiguration {
      * @throws InvalidSettingsException if settings are invalid
      */
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_schemaSettingsModel.validateSettings(settings);
-        m_tableNameSettingsModel.validateSettings(settings);
+        m_tableSelectorModel.validateSettings(settings);
         m_tempTableSettingsModel.validateSettings(settings);
         m_failIfTableExistsSettingsModel.validateSettings(settings);
         m_useDynamicSettingsModel.validateSettings(settings);
@@ -551,8 +504,7 @@ public class DBTableCreatorConfiguration {
      * @param settings NodeSettingsWO instance to save settings to
      */
     public void saveSettingsForModel(final NodeSettingsWO settings) {
-        m_schemaSettingsModel.saveSettingsTo(settings);
-        m_tableNameSettingsModel.saveSettingsTo(settings);
+        m_tableSelectorModel.saveSettingsTo(settings);
         m_tempTableSettingsModel.saveSettingsTo(settings);
         m_failIfTableExistsSettingsModel.saveSettingsTo(settings);
         m_useDynamicSettingsModel.saveSettingsTo(settings);
@@ -574,8 +526,8 @@ public class DBTableCreatorConfiguration {
      * @throws InvalidSettingsException if settings are invalid
      */
     public void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
-        if (StringUtils.isEmpty(getTableName())) {
-            throw new InvalidSettingsException(DBTableCreateNodeModel.MSG_EMPTY_TABLE);
+        if (StringUtils.isEmpty(m_tableSelectorModel.getTable())) {
+            throw new InvalidSettingsException(DBTableCreateNodeModel2.MSG_EMPTY_TABLE);
         }
         saveSettingsForModel(settings);
     }

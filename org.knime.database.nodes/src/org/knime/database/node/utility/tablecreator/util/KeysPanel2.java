@@ -84,7 +84,7 @@ import org.knime.database.dialect.DBColumn;
  *
  * @author Mor Kalla
  */
-public class KeysPanel extends AbstractTablePanel {
+public class KeysPanel2 extends AbstractTablePanel2 {
 
     private static final long serialVersionUID = 1L;
 
@@ -98,9 +98,9 @@ public class KeysPanel extends AbstractTablePanel {
      * Creates a new instance of KeysPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      */
-    public KeysPanel(final String key, final DBTableCreatorConfiguration config) {
+    public KeysPanel2(final String key, final DBTableCreatorConfiguration2 config) {
         this(key, config, null, null, null);
     }
 
@@ -108,19 +108,19 @@ public class KeysPanel extends AbstractTablePanel {
      * Creates a new instance of KeysPanel.
      *
      * @param key key used to store settings to {@link NodeSettingsWO}
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
      */
-    public KeysPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
+    public KeysPanel2(final String key, final DBTableCreatorConfiguration2 config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
         super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
             removeAllButtonText);
     }
 
-    private static KeysPanelTableModel createTableModel(final String key, final DBTableCreatorConfiguration config) {
-        return new KeysPanelTableModel(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES, config.getRowElements(key),
+    private static KeysPanelTableModel2 createTableModel(final String key, final DBTableCreatorConfiguration2 config) {
+        return new KeysPanelTableModel2(KeyElement.COLUMN_NAMES, KeyElement.COLUMN_CLASSES, config.getRowElements(key),
             config);
     }
 
@@ -161,10 +161,10 @@ public class KeysPanel extends AbstractTablePanel {
      */
     private boolean isThereAnyColumns() {
         final List<RowElement> columnElements =
-            getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
+            getConfig().getRowElements(DBTableCreatorConfiguration2.CFG_COLUMNS_SETTINGS);
         if (columnElements.isEmpty()) {
             JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(getTable()),
-                String.format("No column is defined in '%s' tab.", ColumnsPanel.DEFAULT_TITLE), "Information",
+                String.format("No column is defined in '%s' tab.", ColumnsPanel2.DEFAULT_TITLE), "Information",
                 JOptionPane.INFORMATION_MESSAGE);
             return false;
         }
@@ -311,7 +311,7 @@ public class KeysPanel extends AbstractTablePanel {
             m_rowIdx = rowIdx;
             m_listModel = new DefaultListModel<>();
             final List<RowElement> columnElements =
-                new ArrayList<>(getConfig().getRowElements(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS));
+                new ArrayList<>(getConfig().getRowElements(DBTableCreatorConfiguration2.CFG_COLUMNS_SETTINGS));
             columnElements.sort((o1, o2) -> {
                 final ColumnElement col1 = (ColumnElement)o1;
                 final ColumnElement col2 = (ColumnElement)o2;

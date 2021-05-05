@@ -75,11 +75,11 @@ import org.knime.database.session.DBSession;
  *
  * @author Mor Kalla
  */
-abstract class AbstractTablePanel extends JPanel {
+abstract class AbstractTablePanel2 extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractTablePanel.class);
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractTablePanel2.class);
 
     private static final String TEXT_ADD_BUTTON = "Add";
 
@@ -101,20 +101,20 @@ abstract class AbstractTablePanel extends JPanel {
 
     private final TableCreatorTableModel m_tableModel;
 
-    private final DBTableCreatorConfiguration m_config;
+    private final DBTableCreatorConfiguration2 m_config;
 
     /**
-     * Constructs a {@link AbstractTablePanel} object.
+     * Constructs a {@link AbstractTablePanel2} object.
      *
      * @param key the key of the table panel
      * @param title the title of the table panel
-     * @param config the {@link DBTableCreatorConfiguration} for the table creator node
+     * @param config the {@link DBTableCreatorConfiguration2} for the table creator node
      * @param tableModel the {@link TableModel} for the table
      * @param addButtonText the text of the add button
      * @param removeButtonText the text of the remove button
      * @param removeAllButtonText the text of the remove all button
      */
-    AbstractTablePanel(final String key, final String title, final DBTableCreatorConfiguration config,
+    AbstractTablePanel2(final String key, final String title, final DBTableCreatorConfiguration2 config,
         final TableCreatorTableModel tableModel, final String addButtonText, final String removeButtonText,
         final String removeAllButtonText) {
         if (key == null || key.isEmpty()) {
@@ -188,7 +188,7 @@ abstract class AbstractTablePanel extends JPanel {
      *
      * @return the configuration
      */
-    protected DBTableCreatorConfiguration getConfig() {
+    protected DBTableCreatorConfiguration2 getConfig() {
         return m_config;
     }
 
@@ -225,7 +225,7 @@ abstract class AbstractTablePanel extends JPanel {
         }
 
         int idx = 1;
-        final String prefix = DBTableCreatorConfiguration.getPrefix(m_key);
+        final String prefix = DBTableCreatorConfiguration2.getPrefix(m_key);
         String newIdentifier = prefix + idx;
         while (!nameHash.add(newIdentifier)) {
             newIdentifier = prefix + (++idx);

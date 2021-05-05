@@ -58,7 +58,7 @@ import org.knime.base.data.aggregation.dialogutil.BooleanCellRenderer;
  *
  * @author Mor Kalla
  */
-public class NameBasedKeysPanel extends AbstractTablePanel {
+public class NameBasedKeysPanel2 extends AbstractTablePanel2 {
 
     private static final long serialVersionUID = 1L;
 
@@ -72,9 +72,9 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      * Creates a new instance of NameBasedKeysPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      */
-    public NameBasedKeysPanel(final String key, final DBTableCreatorConfiguration config) {
+    public NameBasedKeysPanel2(final String key, final DBTableCreatorConfiguration2 config) {
         this(key, config, null, null, null);
     }
 
@@ -82,19 +82,19 @@ public class NameBasedKeysPanel extends AbstractTablePanel {
      * Creates a new instance of NameBasedKeysPanel.
      *
      * @param key key used to store settings to NodeSettingsWO
-     * @param config {@link DBTableCreatorConfiguration} to store all of the settings
+     * @param config {@link DBTableCreatorConfiguration2} to store all of the settings
      * @param addButtonText text of the add button
      * @param removeButtonText text of the remove button
      * @param removeAllButtonText text of the removeAll button
      */
-    public NameBasedKeysPanel(final String key, final DBTableCreatorConfiguration config, final String addButtonText,
+    public NameBasedKeysPanel2(final String key, final DBTableCreatorConfiguration2 config, final String addButtonText,
         final String removeButtonText, final String removeAllButtonText) {
         super(key, DEFAULT_TITLE, config, createTableModel(key, config), addButtonText, removeButtonText,
             removeAllButtonText);
     }
 
     private static NameBasedKeysPanelTableModel createTableModel(final String key,
-        final DBTableCreatorConfiguration config) {
+        final DBTableCreatorConfiguration2 config) {
         return new NameBasedKeysPanelTableModel(NameBasedKeysElement.COLUMN_NAMES, NameBasedKeysElement.COLUMN_CLASSES,
             config.getRowElements(key));
     }

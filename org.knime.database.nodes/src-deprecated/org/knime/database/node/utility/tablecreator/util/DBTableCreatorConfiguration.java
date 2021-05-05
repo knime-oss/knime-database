@@ -72,7 +72,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBUniqueConstraint;
-import org.knime.database.node.utility.tablecreator.DBTableCreateNodeModel2;
+import org.knime.database.node.utility.tablecreator.DBTableCreateNodeModel;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -576,7 +576,7 @@ public class DBTableCreatorConfiguration {
      */
     public void saveSettingsForDialog(final NodeSettingsWO settings) throws InvalidSettingsException {
         if (StringUtils.isEmpty(getTableName())) {
-            throw new InvalidSettingsException(DBTableCreateNodeModel2.MSG_EMPTY_TABLE);
+            throw new InvalidSettingsException(DBTableCreateNodeModel.MSG_EMPTY_TABLE);
         }
         saveSettingsForModel(settings);
     }

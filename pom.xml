@@ -32,8 +32,6 @@
                 <module>org.knime.database.ui.tests</module>
                 <module>org.knime.features.database</module>
                 <module>org.knime.features.dbdrivers</module>
-                <module>org.knime.features.mongodb</module>
-                <module>org.knime.mongodb</module>
                 <module>org.knime.update.database</module>
                 <module>org.knime.workflow.migration</module>
             </modules>

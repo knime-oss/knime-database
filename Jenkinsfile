@@ -56,8 +56,7 @@ try {
     parallel buildConfigurations
 
     withEnv([ "KNIME_POSTGRES_USER=knime01", "KNIME_POSTGRES_PASSWORD=password",
-              "KNIME_MYSQL_USER=root", "KNIME_MYSQL_PASSWORD=password",
-              "KNIME_MONGODB_USER=root", "KNIME_MONGODB_PASSWORD=password"
+              "KNIME_MYSQL_USER=root", "KNIME_MYSQL_PASSWORD=password"
     ]) {
         workflowTests.runTests(
             dependencies: [
@@ -91,10 +90,7 @@ try {
                 ],
                 [ image: "${dockerTools.ECR}/knime/mysql5", namePrefix: "MYSQL", port: 3306, 
                     envArgs: ["MYSQL_ROOT_PASSWORD=${env.KNIME_MYSQL_PASSWORD}"]
-                ],
-                [ image: "mongo:3.6-xenial", namePrefix: "MONGODB", port: 27017, 
-                    envArgs: ["MONGO_INITDB_ROOT_USERNAME=${env.KNIME_MONGODB_USER}", "MONGO_INITDB_ROOT_PASSWORD=${env.KNIME_MONGODB_PASSWORD}"]
-                ]                
+                ]             
             ]
         )
     }

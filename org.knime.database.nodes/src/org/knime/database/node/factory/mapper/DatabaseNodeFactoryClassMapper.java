@@ -71,7 +71,7 @@ import org.knime.database.node.manipulation.query.DBSQLQueryNodeFactory;
 import org.knime.database.node.manipulation.sampling.sampling.DBSampleNodeFactory;
 import org.knime.database.node.manipulation.sorter.DBSortNodeFactory;
 import org.knime.database.node.utility.droptable.DBTableDropNodeFactory;
-import org.knime.database.node.utility.tablecreator.DBTableCreateNodeFactory2;
+import org.knime.database.node.utility.tablecreator.DBTableCreateNodeFactory;
 import org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory;
 
 /**
@@ -112,7 +112,7 @@ public class DatabaseNodeFactoryClassMapper extends MapNodeFactoryClassMapper {
             ParameterizedDBSQLQueryNodeFactory.class);
         map.put(NODE_PACKAGE_UTILITY + "tableselector.DBTableSelectorNodeFactory", DBTableSelectNodeFactory.class);
         map.put(NODE_PACKAGE_UTILITY + "droptable.DBDropTableNodeFactory", DBTableDropNodeFactory.class);
-        map.put(NODE_PACKAGE_UTILITY + "tablecreator.DBTableCreatorNodeFactory", DBTableCreateNodeFactory2.class);
+        map.put(NODE_PACKAGE_UTILITY + "tablecreator.DBTableCreatorNodeFactory", DBTableCreateNodeFactory.class);
         return map;
     }
 }

@@ -65,7 +65,7 @@
                 table will be created based on the structure e.g. column names and types of the input table.
                 <br/>
                 To enable this option, click on <b>...</b> in the bottom left corner of the node icon followed by
-                <i>Add Data Input port</i>. Afterwards, connect the desired table input to the newly 
+                <i>Add KNIME Data Table port</i>. Afterwards, connect the desired table input to the newly 
                 added data input port.
                 <br/> 
                 <b>The "Columns" and "Keys" tab become read-only to allow you a preview of the dynamic settings.</b>
@@ -151,11 +151,14 @@
         <inPort index="0" name="DB Input">
             DB Connection to connect to the database.
            </inPort>
-           <dynInPort insert-before="0" name="Data Table" group-identifier="Data Input">
-            An optional KNIME data table whose data table specification should be used to create the new database table.
-        </dynInPort>
+           <dynInPort insert-before="0" name="KNIME Data Table" group-identifier="KNIME Data Table">
+            An optional KNIME data table whose data table specification could be used to create the new database table.
+           </dynInPort>
         <outPort index="0" name="DB Output">
             Input DB Connection that can be changed to DB Data referencing the selected database table.
         </outPort>
+        <dynOutPort insert-before="0" name="KNIME Data Table" group-identifier="KNIME Data Table">
+            The optional input KNIME data table to be used in subsequent nodes.
+        </dynOutPort>
     </ports>
 </knimeNode>

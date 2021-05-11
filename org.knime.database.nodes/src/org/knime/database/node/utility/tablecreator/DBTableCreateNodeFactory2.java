@@ -92,7 +92,7 @@ public class DBTableCreateNodeFactory2 extends ConfigurableNodeFactory<DBTableCr
     @Override
     protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
         final PortsConfigurationBuilder builder = new PortsConfigurationBuilder();
-        builder.addOptionalInputPortGroup("Data Input", BufferedDataTable.TYPE);
+        builder.addOptionalPortGroup("KNIME Data Table", BufferedDataTable.TYPE);
         builder.addExchangeableInputPortGroup("DB Input", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,
             DBDataPortObject.TYPE);
         builder.addExchangeableOutputPortGroup("DB Output", DBSessionPortObject.TYPE, DBSessionPortObject.TYPE,

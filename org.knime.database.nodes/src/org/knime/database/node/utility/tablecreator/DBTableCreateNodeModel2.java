@@ -108,7 +108,14 @@ public class DBTableCreateNodeModel2 extends DBNodeModel {
             creationConfig.getPortConfig().orElseThrow(IllegalStateException::new).getOutputPorts());
         final PortType[] outputPortTypes =
             creationConfig.getPortConfig().orElseThrow(IllegalStateException::new).getOutputPorts();
-        m_returnData = (DBDataPortObject.TYPE.equals(outputPortTypes[0]));
+
+        final PortType dbOutputType;
+        if (outputPortTypes.length == 1) {
+            dbOutputType = outputPortTypes[0];
+        } else {
+            dbOutputType = outputPortTypes[1];
+        }
+        m_returnData = (DBDataPortObject.TYPE.equals(dbOutputType));
     }
 
     @Override
@@ -116,12 +123,12 @@ public class DBTableCreateNodeModel2 extends DBNodeModel {
         //table spec could be missing due to dynamic input port
         final DataTableSpec tableSpec;
         final int dbPortIdx;
-        if (inSpecs.length == 2) {
-            tableSpec = (DataTableSpec)inSpecs[0];
-            dbPortIdx = 1;
-        } else {
+        if (inSpecs.length == 1) {
             tableSpec = null;
             dbPortIdx = 0;
+        } else {
+            tableSpec = (DataTableSpec)inSpecs[0];
+            dbPortIdx = 1;
         }
         final DBPortObject dbPortObject = DBNodeModelHelper.asDBPortObject(inSpecs[dbPortIdx]);
         final DBTypeMappingService<?, ?> mappingService =
@@ -154,15 +161,18 @@ public class DBTableCreateNodeModel2 extends DBNodeModel {
             throw new InvalidSettingsException(MSG_NO_COLUMN);
         }
 
-      //Output
+        //Output
         final PortObjectSpec result = m_returnData ? null : new DBSessionPortObjectSpec(dbPortObject);
+        if (tableSpec != null) {
+            return new PortObjectSpec[]{tableSpec, result};
+        }
         return new PortObjectSpec[]{result};
     }
 
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
 
-        final int dbPortIdx = inData.length == 2 ? 1 : 0;
+        final int dbPortIdx = inData.length == 1 ? 0 : 1;
 
         exec.setMessage("Creating table");
         final DBPortObject dbPortObject = (DBPortObject)inData[dbPortIdx];
@@ -195,6 +205,10 @@ public class DBTableCreateNodeModel2 extends DBNodeModel {
                     DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType()),
                     DataTypeMappingDirection.EXTERNAL_TO_KNIME)))
             : new DBSessionPortObject(dbPortObject);
+
+        if (inData.length == 2) {
+            return new PortObject[]{inData[0], result};
+        }
         return new PortObject[]{result};
     }
 

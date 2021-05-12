@@ -24,7 +24,7 @@
             select the port to change.
             </p>
             <p>
-            Tick the <b>"Use dynamic settings..."</b> option to enable the dynamic settings behavior. Once enable it 
+            Tick the <b>"Use dynamic settings..."</b> option to enable the dynamic settings behaviour. Once enabled it 
             allows to dynamically define the SQL type of the columns as well as the assignment of columns to primary 
             or unique keys. All dynamic settings which are made via the "Dynamic Type Settings" and 
             "Dynamic Keys Settings" tab are applied to the data table specification of the input data table.
@@ -43,29 +43,29 @@
                 support is enabled) and schema name are optional. 
                 <br/>
                 Enable the "Create temporary table" option to create a temporary table.
-                The naming schema e.g. if database and schema name are required as well as the scope of the temporary 
+                The naming schema e.g., if database and schema name are required as well as the scope of the temporary 
                 table and the time it exists depends on the database specific handling of temporary tables.
             </option>
             <option name="Existing Table Handling">
                 Provides the following options to choose from:
                 <ul>
-                    <li><b>Replace existing table</b>: 
+                    <li><b>Replace existing table:</b> 
                     Removes the database table if it already exists. All previous data will be deleted.</li>
-                    <li><b>Execute without changing existing table</b>: 
+                    <li><b>Execute without changing existing table:</b> 
                     Node executes without changing the existing database table. This is done by either executing a 
                     <i>CREATE TABLE IF NOT EXISTS</i> statement, if supported by the database, or issuing a query prior 
                     creation of the table to check if it already exists. All previous data will be preserved.</li>
-                    <li><b>Fail during execution if table already exists</b>: 
+                    <li><b>Fail during execution if table already exists:</b> 
                     The node will fail with a database specific error message if a table with the same name already 
                     exists in the database.</li>
                 </ul>
             </option>
             <option name="Dynamic Settings">
-                If checked, the dynamic settings are enabled and the dynamic settings tabs are visible. The database 
-                table will be created based on the structure e.g. column names and types of the input table.
+                If checked, the dynamic settings are enabled, and the dynamic settings tabs are visible. The database 
+                table will be created based on the structure e.g., column names and types of the input table.
                 <br/>
                 To enable this option, click on <b>...</b> in the bottom left corner of the node icon followed by
-                <i>Add KNIME Data Table port</i>. Afterwards, connect the desired table input to the newly 
+                <i>Add KNIME Data Table port.</i> Afterwards, connect the desired table input to the newly 
                 added data input port.
                 <br/> 
                 <b>The "Columns" and "Keys" tab become read-only to allow you a preview of the dynamic settings.</b>
@@ -93,7 +93,7 @@
         </tab>
 
         <tab name="Additional Options">
-            <option name="SQL Statment">The SQL statement to append after the regular create table statement e.g.
+            <option name="SQL Statement">The SQL statement to append after the regular create table statement e.g.,
             DB specific storage information. The statement gets simply appended at the end of the automatically 
             generated create table statement and executed as a single statement.
             </option>
@@ -109,7 +109,7 @@
             <b>higher priority</b> than the mappings defined in the KNIME-Based SQL Type Mapping.
             </p>
             <p>
-            Supported wildcards are * (matches any number of characters) and ? (matches one character) e.g. KNI* would
+            Supported wildcards are * (matches any number of characters) and ? (matches one character) e.g., KNI* would
             match all strings that start with KNI such as KNIME whereas KNI? would match only strings that start 
             with KNI followed by a fourth character. Double click the "Name Pattern" cell to edit the pattern.
             </p>
@@ -157,8 +157,8 @@
         <outPort index="0" name="DB Output">
             Input DB Connection that can be changed to DB Data referencing the selected database table.
         </outPort>
-        <dynOutPort insert-before="0" name="KNIME Data Table" group-identifier="KNIME Data Table">
-            The optional input KNIME data table to be used in subsequent nodes.
+        <dynOutPort insert-before="0" name="Unaltered Input Table" group-identifier="KNIME Data Table">
+            The unaltered input KNIME data table to be used in subsequent nodes.
         </dynOutPort>
     </ports>
 </knimeNode>

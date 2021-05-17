@@ -57,6 +57,6 @@ class MySQLDriverFactory extends DefaultDBDriverFactory {
 
     /**Constructor.*/
     MySQLDriverFactory() {
-        super(DRIVER, "lib/mysql-connector-java-5.1.39-bin.jar");
+        super(DRIVER, "lib/mysql-connector-java-5.1.49.jar");
     }
 }

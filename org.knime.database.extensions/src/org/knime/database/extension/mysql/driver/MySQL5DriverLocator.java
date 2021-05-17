@@ -114,7 +114,7 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
 
     @Override
     public Collection<String> getDriverPaths() {
-        return singleton("lib/mysql5/mysql-connector-java-5.1.46.jar");
+        return singleton("lib/mysql5/mysql-connector-java-5.1.49.jar");
     }
 
 }

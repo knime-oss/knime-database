@@ -70,7 +70,7 @@ public class MSSQLAgentFactory extends AbstractDBAgentFactory {
     private static final AttributeCollection METADATA_ATTRIBUTES;
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBMetadataReader.ATTRIBUTES);
-        builder.add(Accessibility.EDITABLE, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, true);
+        builder.add(Accessibility.EDITABLE, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, false);
         METADATA_ATTRIBUTES = builder.build();
     }
 

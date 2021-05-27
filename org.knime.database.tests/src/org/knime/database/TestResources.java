@@ -84,6 +84,8 @@ public final class TestResources {
 
     public static final DBType DATABASE_TYPE_UNKNOWN = DBTypeRegistry.getInstance().getUnregisteredDBType("UNKNOWN");
 
+    public static final String SNOWFLAKE_DB_TYPE = "snowflake";
+
     private TestResources() {
         throw new UnsupportedOperationException();
     }

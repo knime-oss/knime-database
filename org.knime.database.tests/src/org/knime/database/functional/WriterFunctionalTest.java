@@ -45,6 +45,9 @@
 
 package org.knime.database.functional;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.knime.database.TestResources.DB_WRITER_NO_CAT_CSV_PATH;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
@@ -62,8 +65,6 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
-import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.knime.core.data.DataRow;
@@ -74,6 +75,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
+import org.knime.database.TestResources;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.reader.DBReader;
@@ -156,20 +158,27 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())
                 || MSAccess.DB_TYPE.equals(getType())) {
 
-                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
-                Assert.assertThat(userNameColumnData,
-                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
+                assertThat(userIdColumnData, contains(1, 2, 3, 4, 5, 7, 8));
+                assertThat(userNameColumnData,
+                    contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Monica", "Sarah"));
 
             } else if (Postgres.DB_TYPE.equals(getType())) {
 
-                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
-                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Monica", "Sarah"));
+                assertThat(userIdColumnData, contains(1, 2, 3, 7, 8));
+                assertThat(userNameColumnData, contains("John", "Sarah", "Monica", "Monica", "Sarah"));
+
+            } else if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
+                //Snowflake supports but does not enforce constraints:
+                //https://docs.snowflake.com/en/sql-reference/constraints-overview.html
+                assertThat(userIdColumnData, containsInAnyOrder(1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 5, 6, 7, 8));
+                assertThat(userNameColumnData, containsInAnyOrder("John", "John", "Monica", "Monica", "Sarah", "Sarah",
+                    "Steve", "Steve", "Steve", "Steve", "Steve", "Steve", "Steve", "Tiffany"));
 
             } else {
 
-                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-                Assert.assertThat(userNameColumnData,
-                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
+                assertThat(userIdColumnData, contains(1, 2, 3, 4, 5, 6, 7, 8));
+                assertThat(userNameColumnData,
+                    contains("John", "Sarah", "Monica", "Steve", "Tiffany", "John", "Monica", "Sarah"));
 
             }
 
@@ -207,20 +216,27 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
             if (SQLite.DB_TYPE.equals(getType()) || Oracle.DB_TYPE.equals(getType())
                 || MSAccess.DB_TYPE.equals(getType())) {
 
-                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 7, 8));
-                Assert.assertThat(userNameColumnData,
-                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
+                assertThat(userIdColumnData, contains(1, 2, 3, 4, 5, 7, 8));
+                assertThat(userNameColumnData,
+                    contains("John", "Sarah", "Monica", "Steve", "Tiffany", "Emma", "Mia"));
 
             } else if (Postgres.DB_TYPE.equals(getType())) {
 
-                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 7, 8));
-                Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Emma", "Mia"));
+                assertThat(userIdColumnData, contains(1, 2, 3, 7, 8));
+                assertThat(userNameColumnData, contains("John", "Sarah", "Monica", "Emma", "Mia"));
+
+            } else if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
+                //Snowflake supports but does not enforce constraints:
+                //https://docs.snowflake.com/en/sql-reference/constraints-overview.html
+                assertThat(userIdColumnData, containsInAnyOrder(1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 5, 6, 7, 8));
+                assertThat(userNameColumnData, containsInAnyOrder("Emma", "John", "Mia", "Monica", "Sarah", "Steve",
+                    "Steve", "Steve", "Steve", "Steve", "Steve", "Steve", "Tiffany", "William"));
 
             } else {
 
-                Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8));
-                Assert.assertThat(userNameColumnData,
-                    Matchers.contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
+                assertThat(userIdColumnData, contains(1, 2, 3, 4, 5, 6, 7, 8));
+                assertThat(userNameColumnData,
+                    contains("John", "Sarah", "Monica", "Steve", "Tiffany", "William", "Emma", "Mia"));
 
             }
 
@@ -282,8 +298,8 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                 readedData.get(0).stream().map(Double::parseDouble).map(Double::intValue).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 8));
-            Assert.assertThat(userNameColumnData, Matchers.contains("John", "Sarah", "Monica", "Sarah"));
+            assertThat(userIdColumnData, containsInAnyOrder(1, 2, 3, 8));
+            assertThat(userNameColumnData, containsInAnyOrder("John", "Sarah", "Monica", "Sarah"));
 
         }
     }
@@ -316,9 +332,9 @@ public class WriterFunctionalTest extends AbstractParametrizedDBTest {
                 readedData.get(0).stream().map(Integer::parseInt).collect(Collectors.toList());
             final List<String> userNameColumnData = readedData.get(1);
 
-            Assert.assertThat(userIdColumnData, Matchers.contains(1, 2, 3, 4, 5, 6, 7, 8, 11));
-            Assert.assertThat(userNameColumnData,
-                Matchers.contains("John", "Sarah", "Monica", "Emma", "Tiffany", "Gabriel", "Mia", "Sarah", "Chris"));
+            assertThat(userIdColumnData, contains(1, 2, 3, 4, 5, 6, 7, 8, 11));
+            assertThat(userNameColumnData,
+                contains("John", "Sarah", "Monica", "Emma", "Tiffany", "Gabriel", "Mia", "Sarah", "Chris"));
 
         }
     }

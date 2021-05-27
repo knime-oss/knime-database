@@ -45,13 +45,12 @@
 
 package org.knime.database.agent;
 
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Collection;
@@ -83,7 +82,6 @@ public class DBAgentRegistryTest extends AbstractTest {
     public void canRegisterExtensions() {
         // given
         final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
-        assertThat(dbTypes, hasSize(9)); // Also checked in DBTypeRegistryTest
 
         // when
         final DBAgentRegistry registry = DBAgentRegistry.getInstance();

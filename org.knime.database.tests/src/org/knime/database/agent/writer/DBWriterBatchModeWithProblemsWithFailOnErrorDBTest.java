@@ -45,6 +45,7 @@
 
 package org.knime.database.agent.writer;
 
+import static org.junit.Assume.assumeFalse;
 import static org.knime.database.TestResources.DB_WRITER_BATCH_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
@@ -62,6 +63,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.TestResources;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -105,6 +107,9 @@ public class DBWriterBatchModeWithProblemsWithFailOnErrorDBTest extends Abstract
 
     @Test(expected = SQLException.class)
     public void failInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
+        //Snowflake supports but does not enforce constraints:
+        //https://docs.snowflake.com/en/sql-reference/constraints-overview.html
+        assumeFalse(TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId()));
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {

@@ -2,28 +2,13 @@
 <?eclipse version="3.4"?>
 <plugin>
    <extension-point id="Database" name="Database" schema="schema/Database.exsd"/>
-   <extension
-         point="org.knime.database.tests.collector.Database">
-      <Database
-            builder="org.knime.database.testing.framework.db.H2Database$H2BuilderFactory">
-      </Database>
-      <Database
-            builder="org.knime.database.testing.framework.db.MSAccessDatabase$MSAccessBuilderFactory">
-      </Database>
-      <Database
-            builder="org.knime.database.testing.framework.db.MSSQLServerjTDSBuilderFactory">
-      </Database>
-      <Database
-            builder="org.knime.database.testing.framework.db.MySQL5BuilderFactory">
-      </Database>
-      <Database
-            builder="org.knime.database.testing.framework.db.MySQL8BuilderFactory">
-      </Database>
-      <Database
-            builder="org.knime.database.testing.framework.db.PostgreSQLDatabase$PostgreSQLBuilderFactory">
-      </Database>
-      <Database
-            builder="org.knime.database.testing.framework.db.SQLiteDatabase$SQLiteBuilderFactory">
-      </Database>
+   <extension point="org.knime.database.tests.collector.Database">
+      <Database builder="org.knime.database.testing.framework.db.H2Database$H2BuilderFactory" />
+      <Database builder="org.knime.database.testing.framework.db.MSAccessDatabase$MSAccessBuilderFactory" />
+      <Database builder="org.knime.database.testing.framework.db.MSSQLServerjTDSBuilderFactory" />
+      <Database builder="org.knime.database.testing.framework.db.MySQL5BuilderFactory" />
+      <Database builder="org.knime.database.testing.framework.db.MySQL8BuilderFactory" />
+      <Database builder="org.knime.database.testing.framework.db.PostgreSQLDatabase$PostgreSQLBuilderFactory" />
+      <Database builder="org.knime.database.testing.framework.db.SQLiteDatabase$SQLiteBuilderFactory" />
    </extension>>
 </plugin>

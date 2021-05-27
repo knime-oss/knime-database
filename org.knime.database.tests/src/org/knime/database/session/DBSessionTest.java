@@ -47,10 +47,10 @@ package org.knime.database.session;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
-import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeThat;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR;
@@ -70,11 +70,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.database.DBComponentNotFoundException;
 import org.knime.database.DBType;
+import org.knime.database.TestResources;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.reader.DBReader;
@@ -154,6 +156,12 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
             entrySeparator = ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR.getDefaultValue();
             initialSeparator = entrySeparator;
             attributeValues.put(ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR.getId(), initialSeparator);
+            lastEntrySuffix = ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX.getDefaultValue();
+        } else if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
+            //is set to & in the SnowflakeDriverLocator class since it already appends parameters
+            //e.g. the warehouse to use
+            initialSeparator = "&";
+            entrySeparator = ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR.getDefaultValue();
             lastEntrySuffix = ATTRIBUTE_APPEND_JDBC_LAST_PARAMETER_SUFFIX.getDefaultValue();
         } else {
             initialSeparator = ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR.getDefaultValue();
@@ -258,8 +266,13 @@ public class DBSessionTest extends AbstractParametrizedDBTest {
         try (Connection connection = session.getConnectionProvider().getConnection(EXECUTION_MONITOR)) {
             assertThat(connection, notNullValue());
             assertThat(connection.getMetaData().getDatabaseProductName(), is(getValidator().getDatabaseProductName()));
-            try (Statement statement = connection.createStatement()) {
-                assertThat(statement.execute(attributeValues.get(ATTRIBUTE_VALIDATION_QUERY)), is(Boolean.TRUE));
+            final String validationQuery = attributeValues.get(ATTRIBUTE_VALIDATION_QUERY);
+            if (!StringUtils.isBlank(validationQuery)) {
+                try (Statement statement = connection.createStatement()) {
+                    assertTrue(statement.execute(validationQuery));
+                }
+            } else {
+                assertTrue(connection.isValid(0));
             }
         }
 

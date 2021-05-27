@@ -45,6 +45,8 @@
 
 package org.knime.database.agent.writer;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.Assume.assumeFalse;
 import static org.knime.database.TestResources.DB_WRITER_SINGLE_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 import static org.knime.database.testing.framework.util.ExecutionMonitors.calledOnCurrentThread;
@@ -54,7 +56,6 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -63,6 +64,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.TestResources;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -105,6 +107,9 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
     @Test
     public void canInsertRowsToDatabase_whenTherePrimaryKeyDuplication() throws Exception {
+        //Snowflake supports but does not enforce constraints:
+        //https://docs.snowflake.com/en/sql-reference/constraints-overview.html
+        assumeFalse(TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId()));
         // given
         final ExecutionMonitor executionMonitor = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
@@ -127,9 +132,9 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
 
             if (SQLite.DB_TYPE.equals(getType())) {
-                Assert.assertThat(actualRowNumbers, Matchers.is(1));
+                assertThat(actualRowNumbers, Matchers.is(1));
             } else {
-                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+                assertThat(actualRowNumbers, Matchers.is(5));
             }
 
         }
@@ -158,7 +163,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
 
             // then
             final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-            Assert.assertThat(actualRowNumbers, Matchers.is(0));
+            assertThat(actualRowNumbers, Matchers.is(0));
         }
     }
 
@@ -195,7 +200,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             } catch (final ExecutionException e) {
                 // then
                 final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(4));
+                assertThat(actualRowNumbers, Matchers.is(4));
                 throw e;
             }
         }
@@ -229,11 +234,11 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             } catch (final CanceledExecutionException e) {
                 // then
                 int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+                assertThat(actualRowNumbers, Matchers.is(5));
 
                 actualRowNumbers = getValidator().queryRowNumbers("users",
                     "WHERE " + session.getDialect().delimit("username") + " = 'Sarah'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(2));
+                assertThat(actualRowNumbers, Matchers.is(2));
                 throw e;
             }
         }
@@ -265,18 +270,18 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             // TODO check merge problems with SQLLite
             if (SQLite.DB_TYPE.equals(getType())) {
                 int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(5));
+                assertThat(actualRowNumbers, Matchers.is(5));
 
                 actualRowNumbers = getValidator().queryRowNumbers("users",
                     "WHERE " + session.getDialect().delimit("username") + " = 'Joe'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(0));
+                assertThat(actualRowNumbers, Matchers.is(0));
             } else {
                 int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                Assert.assertThat(actualRowNumbers, Matchers.is(6));
+                assertThat(actualRowNumbers, Matchers.is(6));
 
                 actualRowNumbers = getValidator().queryRowNumbers("users",
                     "WHERE " + session.getDialect().delimit("username") + " = 'Joe'");
-                Assert.assertThat(actualRowNumbers, Matchers.is(1));
+                assertThat(actualRowNumbers, Matchers.is(1));
             }
 
         }

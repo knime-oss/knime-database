@@ -45,10 +45,10 @@
 
 package org.knime.database.agent.rowfilter.function;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
 import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Test;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.rowfilter.DBOperators;
@@ -83,7 +83,7 @@ public class DBOperatorFunctionIsNotNullTest extends AbstractDBOperatorFunctionT
 
             // then
             final int result = getValidator().queryRowNumbers(query.toString());
-            Assert.assertThat(result, Matchers.is(3));
+            assertThat(result, Matchers.is(3));
         }
     }
 

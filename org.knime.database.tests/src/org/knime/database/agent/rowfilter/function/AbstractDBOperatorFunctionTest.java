@@ -45,11 +45,15 @@
 
 package org.knime.database.agent.rowfilter.function;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.knime.database.TestResources.DB_ROW_FILTER_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -131,6 +135,14 @@ public abstract class AbstractDBOperatorFunctionTest extends AbstractParametrize
         condition.setColumnSpec(new ColumnSpec(name, type));
         condition.setOperation(new Operation(operator, values));
         return new Node(condition);
+    }
+
+    protected static void compareValues(final Object[][] result, final Object... expectedValues) {
+        final Collection<Object> dbValues = new ArrayList<>(expectedValues.length);
+        for (int i = 0; i < expectedValues.length; i++) {
+            dbValues.add(result[i][0]);
+        }
+        assertThat(dbValues, containsInAnyOrder(expectedValues));
     }
 
     private final String m_tableName;

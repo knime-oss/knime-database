@@ -45,14 +45,13 @@
 
 package org.knime.database;
 
-import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Collection;
@@ -77,10 +76,10 @@ public class DBTypeRegistryTest extends AbstractTest {
         // when
         final Collection<DBType> dbTypes = DBTypeRegistry.getInstance().getRegisteredDBTypes();
         // then
-        assertThat(dbTypes, hasSize(9));
         final Set<String> dbTypeIds = dbTypes.stream().map(DBType::getId).collect(Collectors.toSet());
-        assertThat(dbTypeIds, containsInAnyOrder("default", "h2", "mssqlserver", "mysql", "postgres", "sqlite", "db2",
-            "oracle", "msaccess"));
+        final Set<String> minDBTypes = Set.of("default", "h2", "mssqlserver", "mysql", "postgres", "sqlite", "db2",
+            "oracle", "msaccess");
+        assertTrue(dbTypeIds.containsAll(minDBTypes));
     }
 
     @Test

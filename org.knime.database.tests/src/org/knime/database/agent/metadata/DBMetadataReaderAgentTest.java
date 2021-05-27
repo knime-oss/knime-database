@@ -55,6 +55,7 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.junit.Assume.assumeThat;
+import static org.junit.Assume.assumeTrue;
 import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -64,6 +65,7 @@ import java.sql.Connection;
 import java.sql.JDBCType;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -84,6 +86,7 @@ import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
 import org.knime.database.SQLQuery;
+import org.knime.database.TestResources;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.dialect.CreateTableParameters;
@@ -193,27 +196,30 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
     @Test
     public void canReadDatabaseCatalogs_withMultiDbEnabled() throws Exception {
-        //As of version 4.0.4, MS SQL Server only support multi dbs
-        assumeThat(getType(), equalTo(MSSQLServer.DB_TYPE));
         // given
         final Map<String, Serializable> attributeValues = DBSessionTestHelper.createAttributeValues();
-        attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.TRUE);
         try (CloseableDBSession session =
                 DBSessionTestHelper.createDBSession(getDatabase(), attributeValues, EXECUTION_MONITOR)) {
-
             final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+            //As of version 4.4, only MS SQL Server and Snowflake support multi dbs
+            assumeTrue(metadataReader.supportsCatalogs());
 
             // then
-            assertThat(metadataReader.supportsCatalogs(), Matchers.is(true));
 
             final List<DBCatalog> catalogs = metadataReader.getDBCatalogs(EXECUTION_MONITOR);
             assertThat(catalogs.size(), Matchers.greaterThan(1));
-            //check if master and tempdb are part of the catalogs
             final Set<String> catalogsNames =
                     catalogs.stream().map(catalog -> catalog.getName()).collect(Collectors.toSet());
-
-            assertTrue(catalogsNames.contains("master"));
-            assertTrue(catalogsNames.contains("tempdb"));
+            final Set<String> expectedNames;
+            if (MSSQLServer.DB_TYPE.equals(getType())) {
+                //check if master and tempdb are part of the catalogs
+                expectedNames = Set.of("master", "tempdb");
+            } else if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
+                expectedNames = Set.of("KNIME_JENKINS", "UTIL_DB", "SNOWFLAKE_SAMPLE_DATA");
+            } else {
+                throw new IllegalStateException("No default databases defined for " + getType());
+            }
+            assertTrue(catalogsNames.containsAll(expectedNames));
         }
     }
 
@@ -382,7 +388,15 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             final org.knime.database.model.DBColumn firstColumn = columns[0];
             assertThat(firstColumn, is(notNullValue()));
             assertThat(firstColumn.getName(), is(equalToIgnoringCase("userid")));
-            assertThat(firstColumn.getColumnType(), is(Oracle.DB_TYPE.equals(getType()) ? JDBCType.NUMERIC : JDBCType.INTEGER));
+            final SQLType intTypeFromDB;
+            if (Oracle.DB_TYPE.equals(getType())) {
+                intTypeFromDB = JDBCType.NUMERIC;
+            } else if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
+                intTypeFromDB = JDBCType.BIGINT;
+            } else {
+                intTypeFromDB = JDBCType.INTEGER;
+            }
+            assertThat(firstColumn.getColumnType(), is(intTypeFromDB));
             final org.knime.database.model.DBColumn secondColumn = columns[1];
             assertThat(secondColumn, is(notNullValue()));
             assertThat(secondColumn.getName(), is(equalToIgnoringCase("username")));
@@ -438,6 +452,10 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
 
         } else if (MSSQLServer.DB_TYPE.equals(type)) {
             schemaName = "DBO";
+
+        } else if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
+            //the schema that is provided via the database-default.properties file
+            return "KNIME_JENKINS";
         } else {
             schemaName = "KNIME01";
         }

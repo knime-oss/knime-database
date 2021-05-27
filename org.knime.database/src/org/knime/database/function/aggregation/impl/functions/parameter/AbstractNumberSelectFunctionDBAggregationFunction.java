@@ -55,20 +55,13 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.function.aggregation.DBAggregationFunction;
 
 /**
  * Abstract class that allows the user to enter a number parameter and select a function
  *
  * @author Ole Ostergaard, KNIME.com
  */
-public abstract class AbstractNumberSelectFunctionDBAggregationFunction implements DBAggregationFunction {
-
-    private NumberParameterSettingsPanel m_numberParameterPanel;
-
-    private NumberParameterSettings m_numberParameterSettings;
-
-    private String m_numberParameterLabel;
+public abstract class AbstractNumberSelectFunctionDBAggregationFunction extends AbstractNumberDBAggregationFunction {
 
     private SelectFunctionSettingsPanel m_selectFunctionPanel;
 
@@ -90,11 +83,7 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
     protected AbstractNumberSelectFunctionDBAggregationFunction(final String numberParameterLabel,
         final double numberParameterMin, final double numberParameterMax, final double numberParameterDefault,
         final String selectFuntionLabel, final String selectFunctionDefault, final List<String> parameters) {
-
-        m_numberParameterLabel = numberParameterLabel;
-        m_numberParameterSettings =
-            new NumberParameterSettings(numberParameterMin, numberParameterMax, numberParameterDefault);
-
+        super(numberParameterLabel, numberParameterMin, numberParameterMax, numberParameterDefault);
         m_selectFunctionLabel = selectFuntionLabel;
         m_selectFunctionSettings = new SelectFunctionSettings(selectFunctionDefault);
         m_parameters = parameters;
@@ -103,12 +92,12 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
     @Override
     public String getSQLFragment(final String tableName, final String columnName, final DBSQLDialect dialect) {
         return getLabel() + "(" + dialect.delimit(tableName) + "." + dialect.delimit(columnName) + ", "
-            + m_numberParameterSettings.getParameter() + ", '" + m_selectFunctionSettings.getParameter() + "')";
+            + getNumberParameter() + ", '" + m_selectFunctionSettings.getParameter() + "')";
     }
 
     @Override
     public String getSQLFragment4SubQuery(final String tableName, final String subQuery, final DBSQLDialect dialect) {
-        return getLabel() + "((" + subQuery + "), " + +m_numberParameterSettings.getParameter() + ", '"
+        return getLabel() + "((" + subQuery + "), " + getNumberParameter() + ", '"
             + m_selectFunctionSettings.getParameter() + "')";
     }
 
@@ -119,63 +108,38 @@ public abstract class AbstractNumberSelectFunctionDBAggregationFunction implemen
 
     @Override
     public JPanel getSettingsPanel() {
-        final JPanel panel = new JPanel();
-        if (m_numberParameterPanel == null) {
-            m_numberParameterPanel =
-                new NumberParameterSettingsPanel(m_numberParameterSettings, m_numberParameterLabel);
-        }
+        final JPanel panel = super.getSettingsPanel();
         if (m_selectFunctionPanel == null) {
             m_selectFunctionPanel =
-                new SelectFunctionSettingsPanel(m_selectFunctionSettings, m_selectFunctionLabel, m_parameters);
+                    new SelectFunctionSettingsPanel(m_selectFunctionSettings, m_selectFunctionLabel, m_parameters);
         }
-        panel.add(m_numberParameterPanel);
         panel.add(m_selectFunctionPanel);
         return panel;
     }
 
     @Override
     public void loadValidatedSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_numberParameterSettings.loadSettingsFrom(settings);
+        super.loadValidatedSettings(settings);
         m_selectFunctionSettings.loadSettingsFrom(settings);
     }
 
     @Override
     public void loadSettingsFrom(final NodeSettingsRO settings, final DataTableSpec spec)
         throws NotConfigurableException {
-        getSettingsPanel();
-        m_numberParameterPanel.loadSettingsFrom(settings, spec);
+        super.loadSettingsFrom(settings, spec);
         m_selectFunctionPanel.loadSettingsFrom(settings, spec);
     }
 
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
-        m_numberParameterSettings.saveSettingsTo(settings);
+        super.saveSettingsTo(settings);
         m_selectFunctionSettings.saveSettingsTo(settings);
     }
 
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_numberParameterSettings.validateSettings(settings);
+        super.validateSettings(settings);
         m_selectFunctionSettings.validateSettings(settings);
-    }
-
-    @Override
-    public void validate() throws InvalidSettingsException {
-        //nothing to do
-    }
-
-    @Override
-    public void configure(final DataTableSpec spec) throws InvalidSettingsException {
-        //nothing to do
-    }
-
-    /**
-     * Returns the number parameter from the numberParameterSettings
-     *
-     * @return the number parameter from the numberParameterSettings
-     */
-    public Double getNumberParameter() {
-        return m_numberParameterSettings.getParameter();
     }
 
     /**

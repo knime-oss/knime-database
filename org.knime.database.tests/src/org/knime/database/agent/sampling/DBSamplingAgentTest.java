@@ -45,24 +45,23 @@
 
 package org.knime.database.agent.sampling;
 
+import static org.junit.Assume.assumeFalse;
+import static org.junit.Assume.assumeTrue;
 import static org.knime.database.TestResources.GENERAL_PATH;
 
 import java.util.Comparator;
 
 import org.hamcrest.Matchers;
 import org.junit.Assert;
-import org.junit.Assume;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.DBWriterTestHelper;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.extension.db2.Db2;
-import org.knime.database.extension.msaccess.MSAccess;
-import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -220,11 +219,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
     @Test
     public void canSampling_withAbsoluteCount_andRandomSeed() throws Exception {
-        Assume.assumeTrue(supportRandomSeeed());
 
         // given
         final ExecutionMonitor exec = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
+            //only test dbs that support a seed parameter
+            assumeTrue(session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED));
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -254,11 +254,12 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
 
     @Test
     public void failSampling_withAbsoluteCount_andRandomSeed() throws Exception {
-        Assume.assumeFalse(supportRandomSeeed());
 
         // given
         final ExecutionMonitor exec = new ExecutionMonitor();
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), exec)) {
+            //only test dbs that support a seed parameter
+            assumeFalse(session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED));
             final DefaultDBTable table = new DefaultDBTable("users", "");
             DBWriterTestHelper.createTable(session, exec, table);
             final DBWriter dbWriter = session.getAgent(DBWriter.class);
@@ -484,10 +485,6 @@ public class DBSamplingAgentTest extends AbstractParametrizedDBTest {
             Assert.assertThat(results[3][1], Matchers.is(6));
 
         }
-    }
-
-    private boolean supportRandomSeeed() {
-        return getType() == MSAccess.DB_TYPE || getType() == MySQL.DB_TYPE || getType() == Db2.DB_TYPE;
     }
 
     private static Comparator<Object[]> getComparator() {

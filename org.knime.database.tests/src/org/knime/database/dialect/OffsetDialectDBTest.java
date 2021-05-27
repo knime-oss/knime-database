@@ -53,11 +53,13 @@ import static org.knime.database.testing.framework.validator.DBValidator.column;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.database.SQLQuery;
+import org.knime.database.TestResources;
 import org.knime.database.extension.oracle.dialect.OracleDBSQLDialect;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -121,15 +123,20 @@ public class OffsetDialectDBTest extends AbstractParametrizedDBTest {
                 new String[]{"name", "age"});
 
             // actual test
-            final SQLQuery selectQuery =
-                dialect.dataManipulation().createSelectStatement(table.getSchemaName(), table.getName());
+            final SQLQuery selectQuery = dialect.dataManipulation().createSelectStatement(table);
 
             final SQLQuery limitWithOffsetQuery =
                 dialect.dataManipulation().createLimitQueryWithOffset(selectQuery, 1, 1);
             final Object[][] result = getValidator().executeQuery(limitWithOffsetQuery.getQuery(), null,
                 column("name", String.class), column("age", Integer.class));
             assertThat("Unexpected number of row", 1, is(result.length));
-            assertThat("Unexpected row", "John", is(result[0][0]));
+            if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
+                //SNowflake does not maintain the insert order
+                final Set<String> values = Set.of("Steve", "John", "Mark");
+                assertThat("Unexpected row", values.contains(result[0][0]));
+            } else {
+                assertThat("Unexpected row", "John", is(result[0][0]));
+            }
         }
 
     }

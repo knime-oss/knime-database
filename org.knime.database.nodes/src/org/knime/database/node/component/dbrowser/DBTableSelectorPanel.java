@@ -449,7 +449,7 @@ public class DBTableSelectorPanel extends JPanel {
     /**
      * Updates the component state with the information from the provided {@link DBPortObject}.
      * @param po connected {@link DBPortObject}
-     * @throws InvalidSettingsException
+     * @throws InvalidSettingsException if the resolving of the type mapping fails
      * @since 4.4
      */
     public void update(final DBPortObject po) throws InvalidSettingsException {

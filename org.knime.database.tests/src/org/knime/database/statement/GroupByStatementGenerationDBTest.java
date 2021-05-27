@@ -45,8 +45,8 @@
 
 package org.knime.database.statement;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThat;
 import static org.knime.database.TestResources.DB_STATEMENT_GENERATION_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
@@ -82,9 +82,8 @@ import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.dialect.groupby.GroupByParameters;
 import org.knime.database.function.aggregation.DBAggregationFunction;
-import org.knime.database.function.aggregation.DBAggregationFunctionFactory;
-import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction;
+import org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -99,6 +98,9 @@ import org.knime.database.testing.framework.util.DefaultRowInput;
  */
 @SuppressWarnings("javadoc")
 public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest {
+
+    private static final DBAggregationFunction MAX_FUNCTION = new MaxDBAggregationFunction.Factory().createInstance();
+    private static final DBAggregationFunction MIN_FUNCTION = new MinDBAggregationFunction.Factory().createInstance();
 
     private static String createAggregationMethodColumnName(final String columnName,
         final DBAggregationFunction function) {
@@ -150,7 +152,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
             aggregationValues
-                .add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+                .add(new Pair<String, DBAggregationFunction>("incomeamount", MAX_FUNCTION));
 
             final GroupByParameters groupByParameters =
                 new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues,
@@ -195,7 +197,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
             aggregationValues
-                .add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+                .add(new Pair<String, DBAggregationFunction>("incomeamount", MAX_FUNCTION));
 
             final GroupByParameters groupByParameters =
                 new GroupByParameters(query, table, groupByColumns, false, "notImportantValue", aggregationValues,
@@ -240,11 +242,9 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
-
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
-            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            aggregationValues.add(new Pair<>("incomeamount", MAX_FUNCTION));
+            aggregationValues.add(new Pair<>("incomeamount", MIN_FUNCTION));
 
             final GroupByParameters groupByParameters =
                 new GroupByParameters(query, table, groupByColumns, true, "countStarColumnName", aggregationValues,
@@ -272,7 +272,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                 assertThat(values[1][0], CoreMatchers.is("SPIKE"));
                 assertThat(values[0][1], CoreMatchers.is(7));
                 assertThat(values[2][2], CoreMatchers.is(900));
-                assertThat(values[1][3], CoreMatchers.is(315));
+                assertThat(values[1][3], CoreMatchers.is(100));
 
             }
         }
@@ -299,11 +299,10 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final List<String> groupByColumns = Collections.emptyList();
 
-            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
 
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
-            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            aggregationValues.add(new Pair<>("incomeamount", MAX_FUNCTION));
+            aggregationValues.add(new Pair<>("incomeamount", MIN_FUNCTION));
 
             final GroupByParameters groupByParameters =
                 new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues,
@@ -352,11 +351,9 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
-
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
-            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            aggregationValues.add(new Pair<>("incomeamount", MAX_FUNCTION));
+            aggregationValues.add(new Pair<>("incomeamount", MIN_FUNCTION));
 
             final GroupByParameters groupByParameters =
                 new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues,
@@ -383,7 +380,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
                 assertThat(values[1][0], CoreMatchers.is("SPIKE"));
                 assertThat(values[2][1], CoreMatchers.is(900));
-                assertThat(values[1][2], CoreMatchers.is(315));
+                assertThat(values[1][2], CoreMatchers.is(100));
 
             }
         }
@@ -410,11 +407,9 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
 
             final List<String> groupByColumns = Arrays.asList("vendorid");
 
-            final DBAggregationFunctionFactory maxFunction = new MaxDBAggregationFunction.Factory();
-
             final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
-            aggregationValues.add(new Pair<>("incomeamount", maxFunction.createInstance()));
-            aggregationValues.add(new Pair<>("incomeamount", new AvgDistinctDBAggregationFunction()));
+            aggregationValues.add(new Pair<>("incomeamount", MAX_FUNCTION));
+            aggregationValues.add(new Pair<>("incomeamount", MIN_FUNCTION));
 
             final GroupByParameters groupByParameters =
                 new GroupByParameters(query, table, groupByColumns, false, "countStarColumnName", aggregationValues,
@@ -440,7 +435,7 @@ public class GroupByStatementGenerationDBTest extends AbstractParametrizedDBTest
                     readDataWithNameReordering(rs, columnCount, Arrays.asList(null, "JOHNS", "SPIKE", "FREDS"));
 
                 assertThat(values[2][0], CoreMatchers.is("SPIKE"));
-                assertThat(values[1][2], CoreMatchers.is(640));
+                assertThat(values[1][2], CoreMatchers.is(300));
                 assertThat(values[3][1], CoreMatchers.is(900));
 
             }

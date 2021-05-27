@@ -52,8 +52,6 @@ import java.sql.Date;
 import java.sql.Time;
 import java.sql.Timestamp;
 
-import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Test;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.rowfilter.DBOperators;
@@ -88,32 +86,28 @@ public class DBOperatorFunctionLessTest extends AbstractDBOperatorFunctionTest {
 
             // then
             Object[][] result = getValidator().executeQuery(query.toString(), null, column("integer", Integer.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is(1));
+            compareValues(result, 1);
 
             // when <long>
             query = rowFilter.createFilteredQuery(initQuery, newLongNode(DBOperators.LESS, "2"), registry);
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("long", Long.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is(1L));
+            compareValues(result, 1L);
 
             // when <double>
             query = rowFilter.createFilteredQuery(initQuery, newDoubleNode(DBOperators.LESS, "2.5"), registry);
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("double", Double.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is(1.5));
+            compareValues(result, 1.5);
 
             // when <date>
             query = rowFilter.createFilteredQuery(initQuery, newDateNode(DBOperators.LESS, "2017-02-02"), registry);
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("date", Date.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is(Date.valueOf("2016-01-01")));
+            compareValues(result, Date.valueOf("2016-01-01"));
 
             // when <date_time>
             query = rowFilter.createFilteredQuery(initQuery, newDateTimeNode(DBOperators.LESS, "2017-02-02T10:20:40"),
@@ -121,16 +115,14 @@ public class DBOperatorFunctionLessTest extends AbstractDBOperatorFunctionTest {
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("date_time", Timestamp.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is(Timestamp.valueOf("2016-01-01 09:15:30.0")));
+            compareValues(result, Timestamp.valueOf("2016-01-01 09:15:30.0"));
 
             // when <time>
             query = rowFilter.createFilteredQuery(initQuery, newTimeNode(DBOperators.LESS, "06:20:35"), registry);
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("time", Time.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is(Time.valueOf("05:15:30")));
+            compareValues(result, Time.valueOf("05:15:30"));
 
         }
     }

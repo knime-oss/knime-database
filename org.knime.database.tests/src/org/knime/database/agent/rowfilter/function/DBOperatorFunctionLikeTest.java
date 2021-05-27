@@ -48,8 +48,6 @@ package org.knime.database.agent.rowfilter.function;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.validator.DBValidator.column;
 
-import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Test;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.rowfilter.DBOperators;
@@ -84,9 +82,9 @@ public class DBOperatorFunctionLikeTest extends AbstractDBOperatorFunctionTest {
                 rowFilter.createFilteredQuery(initQuery, newStringNode(DBOperators.LIKE, "John"), registry);
 
             // then
-            final Object[][] result = getValidator().executeQuery(query.toString(), null, column("string", String.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is("John"));
+            final Object[][] result = getValidator().executeQuery(query.toString(), null,
+                column("string", String.class));
+            compareValues(result, "John");
 
         }
     }
@@ -110,16 +108,14 @@ public class DBOperatorFunctionLikeTest extends AbstractDBOperatorFunctionTest {
 
             // then
             Object[][] result = getValidator().executeQuery(query.toString(), null, column("string", String.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is("John"));
+            compareValues(result, "John");
 
             // when "_"
             query = rowFilter.createFilteredQuery(initQuery, newStringNode(DBOperators.LIKE, "J_hn"), registry);
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("string", String.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(1));
-            Assert.assertThat(result[0][0], Matchers.is("John"));
+            compareValues(result, "John");
 
         }
     }

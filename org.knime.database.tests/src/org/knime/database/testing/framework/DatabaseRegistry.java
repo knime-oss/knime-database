@@ -58,6 +58,8 @@ import java.util.stream.Stream;
 
 import org.knime.core.node.NodeLogger;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
+import org.knime.database.TestResources;
 import org.knime.database.extension.db2.Db2;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.msaccess.MSAccess;
@@ -149,9 +151,11 @@ public final class DatabaseRegistry {
         final List<Database<?>> databases = new ArrayList<>();
         final List<ErrorDescription> errorDescriptions = new ArrayList<>();
         addDatabaseIfEnabled(H2.DB_TYPE, builderRegistry, databases, errorDescriptions);
-        addDatabaseIfEnabled(SQLite.DB_TYPE, builderRegistry, databases, errorDescriptions);
         addDatabaseIfEnabled(MSAccess.DB_TYPE, builderRegistry, databases, errorDescriptions);
+        addDatabaseIfEnabled(SQLite.DB_TYPE, builderRegistry, databases, errorDescriptions);
         if (!isInMemoryOnly()) {
+            addDatabaseIfEnabled(Db2.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, builderRegistry, databases, errorDescriptions);
             // The addDatabaseIfEnabled method does not differentiate between
             // driver versions, so we need to check it ourself to prevent the
             // running mysql tests twice
@@ -161,10 +165,13 @@ public final class DatabaseRegistry {
             if (Boolean.parseBoolean(DBPropertyProvider.getInstance().get("enable", "knime.database.mysql.8.").orElse("false"))) {
                 addDatabaseIfEnabled(MySQL.DB_TYPE, MySQL8DriverLocator.DRIVER_ID, builderRegistry, databases, errorDescriptions);
             }
-            addDatabaseIfEnabled(Postgres.DB_TYPE, builderRegistry, databases, errorDescriptions);
             addDatabaseIfEnabled(Oracle.DB_TYPE, builderRegistry, databases, errorDescriptions);
-            addDatabaseIfEnabled(MSSQLServer.DB_TYPE, builderRegistry, databases, errorDescriptions);
-            addDatabaseIfEnabled(Db2.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            addDatabaseIfEnabled(Postgres.DB_TYPE, builderRegistry, databases, errorDescriptions);
+            final Optional<DBType> optinalSnowflake =
+                    DBTypeRegistry.getInstance().getRegisteredDBType(TestResources.SNOWFLAKE_DB_TYPE);
+            if (optinalSnowflake.isPresent()) {
+                addDatabaseIfEnabled(optinalSnowflake.get(), builderRegistry, databases, errorDescriptions);
+            }
         }
         AVAILABLE_DATABASES = databases.toArray(new Database<?>[0]);
         initializationErrorDescriptions =

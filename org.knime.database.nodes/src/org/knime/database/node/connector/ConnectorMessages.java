@@ -109,6 +109,12 @@ public final class ConnectorMessages {
     public static final String DATABASE_NAME_IS_NOT_DEFINED = "Database name is not defined.";
 
     /**
+     * Message when database schema was not defined.
+     * @since 4.4
+     */
+    public static final String DATABASE_SCHEMA_IS_NOT_DEFINED = "Database schema is not defined.";
+
+    /**
      * Message when database URL host was not defined.
      */
     public static final String DATABASE_URL_IS_NOT_DEFINED = "Database URL is not defined.";

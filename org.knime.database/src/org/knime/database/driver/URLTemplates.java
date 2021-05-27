@@ -72,6 +72,12 @@ public final class URLTemplates {
     public static final String VARIABLE_NAME_DATABASE = "database";
 
     /**
+     * Name of the <em>schema</em> URL template variable.
+     * @since 4.4
+     */
+    public static final String VARIABLE_NAME_SCHEMA = "schema";
+
+    /**
      * The name of the <em>file</em> URL template variable.
      */
     public static final String VARIABLE_NAME_FILE = "file";

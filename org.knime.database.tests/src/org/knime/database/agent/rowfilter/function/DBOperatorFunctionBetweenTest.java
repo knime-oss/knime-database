@@ -52,8 +52,6 @@ import java.sql.Date;
 import java.sql.Time;
 import java.sql.Timestamp;
 
-import org.hamcrest.Matchers;
-import org.junit.Assert;
 import org.junit.Test;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.rowfilter.DBOperators;
@@ -89,18 +87,14 @@ public class DBOperatorFunctionBetweenTest extends AbstractDBOperatorFunctionTes
 
             // then
             Object[][] result = getValidator().executeQuery(query.toString(), null, column("integer", Integer.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(2));
-            Assert.assertThat(result[0][0], Matchers.is(1));
-            Assert.assertThat(result[1][0], Matchers.is(2));
+            compareValues(result, 1, 2);
 
             // when <long>
             query = rowFilter.createFilteredQuery(initQuery, newLongNode(DBOperators.BETWEEN, "1", "2"), registry);
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("long", Long.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(2));
-            Assert.assertThat(result[0][0], Matchers.is(1L));
-            Assert.assertThat(result[1][0], Matchers.is(2L));
+            compareValues(result, 1L, 2L);
 
             // when <double>
             query =
@@ -108,9 +102,7 @@ public class DBOperatorFunctionBetweenTest extends AbstractDBOperatorFunctionTes
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("double", Double.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(2));
-            Assert.assertThat(result[0][0], Matchers.is(1.5));
-            Assert.assertThat(result[1][0], Matchers.is(2.5));
+            compareValues(result, 1.5, 2.5);
 
             // when <date>
             query = rowFilter.createFilteredQuery(initQuery,
@@ -118,9 +110,7 @@ public class DBOperatorFunctionBetweenTest extends AbstractDBOperatorFunctionTes
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("date", Date.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(2));
-            Assert.assertThat(result[0][0], Matchers.is(Date.valueOf("2016-01-01")));
-            Assert.assertThat(result[1][0], Matchers.is(Date.valueOf("2017-02-02")));
+            compareValues(result, Date.valueOf("2016-01-01"), Date.valueOf("2017-02-02"));
 
             // when <date_time>
             query = rowFilter.createFilteredQuery(initQuery,
@@ -128,9 +118,8 @@ public class DBOperatorFunctionBetweenTest extends AbstractDBOperatorFunctionTes
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("date_time", Timestamp.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(2));
-            Assert.assertThat(result[0][0], Matchers.is(Timestamp.valueOf("2016-01-01 09:15:30.0")));
-            Assert.assertThat(result[1][0], Matchers.is(Timestamp.valueOf("2017-02-02 10:20:40.0")));
+            compareValues(result, Timestamp.valueOf("2016-01-01 09:15:30.0"),
+                Timestamp.valueOf("2017-02-02 10:20:40.0"));
 
             // when <time>
             query = rowFilter.createFilteredQuery(initQuery, newTimeNode(DBOperators.BETWEEN, "05:15:30", "06:20:35"),
@@ -138,9 +127,7 @@ public class DBOperatorFunctionBetweenTest extends AbstractDBOperatorFunctionTes
 
             // then
             result = getValidator().executeQuery(query.toString(), null, column("time", Time.class));
-            Assert.assertThat(result, Matchers.arrayWithSize(2));
-            Assert.assertThat(result[0][0], Matchers.is(Time.valueOf("05:15:30")));
-            Assert.assertThat(result[1][0], Matchers.is(Time.valueOf("06:20:35")));
+            compareValues(result, Time.valueOf("05:15:30"), Time.valueOf("06:20:35"));
 
         }
     }

@@ -47,11 +47,13 @@ package org.knime.database.util;
 import static java.nio.file.Files.newOutputStream;
 import static java.util.Objects.requireNonNull;
 
+import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.Charset;
 import java.nio.file.Path;
+import java.util.zip.GZIPOutputStream;
 
 import org.knime.base.node.io.csvwriter.CSVWriter;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
@@ -136,8 +138,33 @@ public final class CsvFiles {
      */
     public static void writeCsv(final RowInput rowInput, final Path file, final FileWriterSettings settings,
         final ExecutionMonitor executionMonitor) throws CanceledExecutionException, IOException {
+        writeCsv(rowInput, file, settings, executionMonitor, false);
+    }
+
+    /**
+     * Writes the rows from the input to a CSV file.
+     *
+     * @param rowInput the streamable data to write to the file.
+     * @param file the path to the local file to write to. If the file already exists, it is overwritten, otherwise it
+     *            is created. The parent directory must already exist.
+     * @param settings the settings specifying the format of the CSV content to write.
+     * @param executionMonitor the {@link ExecutionMonitor} for propagating progress information and detecting
+     *            cancellation.
+     * @param compressGZIP <code>true</code> if the file should be gzip compressed
+     * @throws CanceledExecutionException if the execution gets canceled or interrupted.
+     * @throws IOException if an I/O error occurs.
+     * @throws NullPointerException if {@code rowInput}, {@code file}, {@code settings}, or {@code executionMonitor} is
+     *             {@code null}.
+     * @since 4.4
+     */
+    public static void writeCsv(final RowInput rowInput, final Path file, final FileWriterSettings settings,
+        final ExecutionMonitor executionMonitor, final boolean compressGZIP)
+        throws CanceledExecutionException, IOException {
         requireNonNull(rowInput, "rowInput");
-        try (OutputStream stream = newOutputStream(requireNonNull(file, "file"))) {
+        try (@SuppressWarnings("resource")
+        OutputStream stream =
+            new BufferedOutputStream((compressGZIP ? new GZIPOutputStream(newOutputStream(requireNonNull(file, "file")))
+                : newOutputStream(requireNonNull(file, "file"))))) {
             writeCsv(rowInput, stream, settings, executionMonitor);
         }
     }

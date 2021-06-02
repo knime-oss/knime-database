@@ -97,14 +97,14 @@ public final class DatabaseRegistry {
          * @param throwable the {@link Throwable} that describes the error.
          */
         ErrorDescription(final Database.ID id, final Throwable throwable) {
-            m_id = requireNonNull(id, "id");
+            m_id = id;
             m_throwable = requireNonNull(throwable, "throwable");
         }
 
         /**
          * Gets the identifier of the database the registry was unable to initialize.
          *
-         * @return a {@link Database.ID} object.
+         * @return a {@link Database.ID} object or <code>null</code> if its a general exception
          */
         public Database.ID getDatabaseId() {
             return m_id;
@@ -121,18 +121,6 @@ public final class DatabaseRegistry {
     }
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DatabaseRegistry.class);
-
-    // Register proprietary drivers.
-//    static {
-//        LOGGER.info("In memory flag:" + isInMemoryOnly());
-//        if (!isInMemoryOnly()) {
-//            final List<DBDriverLocator> driverLocators = new ArrayList<>();
-//            if (isEnabled(Db2.DB_TYPE)) {
-//                driverLocators.add(registerDriver(Db2.DB_TYPE, DB2DriverLocator::new));
-//            }
-//            DBDriverRegistry.getInstance().registerUserDrivers(driverLocators);
-//        }
-//    }
 
     /**
      * An array of databases for integration testing.
@@ -172,6 +160,10 @@ public final class DatabaseRegistry {
             if (optinalSnowflake.isPresent()) {
                 addDatabaseIfEnabled(optinalSnowflake.get(), builderRegistry, databases, errorDescriptions);
             }
+        }
+        if (databases.isEmpty()) {
+            errorDescriptions.add(new ErrorDescription(null,
+                new IllegalStateException("No database available for testing")));
         }
         AVAILABLE_DATABASES = databases.toArray(new Database<?>[0]);
         initializationErrorDescriptions =
@@ -273,16 +265,6 @@ public final class DatabaseRegistry {
             });
         }
     }
-//    private static DBDriverLocator registerDriver(final DBType type,
-//        final Function<Collection<String>, DBDriverLocator> driverLocatorFunction) {
-//        final DBDriverLocator driverLocator = driverLocatorFunction.apply(getDriverPaths(type));
-//        LOGGER.info("Registering " + driverLocator.getDriverId() + ": " + driverLocator);
-//        return driverLocator;
-//    }
-//
-//    private static Collection<String> getDriverPaths(final DBType type) {
-//        return singleton(DBPropertyProvider.getInstance().get(DBProperties.DRIVER_PATH, type));
-//    }
 
     private static boolean isEnabled(final DBType type) {
         return Boolean.parseBoolean(DBPropertyProvider.getInstance().get(DBProperties.ENABLE, type));

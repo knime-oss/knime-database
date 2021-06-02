@@ -53,6 +53,7 @@ import java.io.StringWriter;
 import java.util.Collection;
 
 import org.junit.Test;
+import org.knime.database.testing.framework.Database.ID;
 import org.knime.database.testing.framework.DatabaseRegistry.ErrorDescription;
 
 /**
@@ -80,9 +81,16 @@ public class DatabaseAvailabilityTest {
                     } else {
                         separate = true;
                     }
-                    printWriter.print("The database could not be initialized: ");
-                    printWriter.println(errorDescription.getDatabaseId());
-                    errorDescription.getThrowable().printStackTrace(printWriter);
+                    final ID databaseId = errorDescription.getDatabaseId();
+                    if (databaseId != null) {
+                        printWriter.print("The database could not be initialized: ");
+                        printWriter.println(databaseId);
+                        errorDescription.getThrowable().printStackTrace(printWriter);
+                    } else {
+                        //this is a general initialization error
+                        printWriter.print("General problem while initializing test databases: ");
+                        errorDescription.getThrowable().printStackTrace(printWriter);
+                    }
                 }
                 message = stringWriter.toString();
             }

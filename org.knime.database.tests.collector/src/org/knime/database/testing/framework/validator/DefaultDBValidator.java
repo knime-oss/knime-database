@@ -199,7 +199,7 @@ public class DefaultDBValidator implements DBValidator {
     }
 
     @Override
-    public final Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter,
+    public Object[][] executeQuery(final String query, final Comparator<Object[]> rowSorter,
         final Column... columns) throws SQLException {
 
         if (columns.length == 0) {
@@ -284,7 +284,14 @@ public class DefaultDBValidator implements DBValidator {
         });
     }
 
-    private static List<String> getResultSetColumns(final ResultSet rs) throws SQLException {
+    /**
+     * Returns the name of all result columns.
+     *
+     * @param rs {@link ResultSet}
+     * @return the list of column names in this {@link ResultSet}
+     * @throws SQLException if an exception occurs
+     */
+    protected static List<String> getResultSetColumns(final ResultSet rs) throws SQLException {
         final ResultSetMetaData metaData = rs.getMetaData();
         final List<String> dbColumns = new ArrayList<>();
         for (int i = 1; i <= metaData.getColumnCount(); i++) {
@@ -306,7 +313,15 @@ public class DefaultDBValidator implements DBValidator {
         return result;
     }
 
-    private static String findColumn(final List<String> dbColumns, final String column) {
+    /**
+     * Searches for the given name or throws an exception.
+     *
+     * @param dbColumns db column names
+     * @param column name to find
+     * @return the searched name or {@link IllegalArgumentException}
+     * @throws IllegalArgumentException if the name is not found
+     */
+    protected static String findColumn(final List<String> dbColumns, final String column) {
         return dbColumns.stream().filter(dbColumn -> dbColumn.equalsIgnoreCase(column)).findFirst()
             .orElseThrow(() -> new IllegalArgumentException(column));
     }

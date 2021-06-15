@@ -42,6 +42,10 @@
         <knime.db2.enable>false</knime.db2.enable>
         <knime.db2.host>localhost</knime.db2.host>
         <knime.db2.port>50000</knime.db2.port>
+        
+        <knime.snowflake.enable>false</knime.snowflake.enable>
+        <knime.snowflake.account>REPLACED_BY_JENKINS</knime.snowflake.account>
+        <knime.snowflake.password>REPLACED_BY_JENKINS</knime.snowflake.password>
     </properties>
 
     <profiles>
@@ -190,6 +194,17 @@
                                     </requirement>
                                 </extraRequirements>
                             </dependency-resolution>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.eclipse.tycho</groupId>
+                        <artifactId>tycho-surefire-plugin</artifactId>
+                        <configuration>
+                            <systemProperties>
+                                <knime.database.snowflake.enable>${knime.snowflake.enable}</knime.database.snowflake.enable>
+                                <knime.database.snowflake.account>${knime.snowflake.account}</knime.database.snowflake.account>
+                                <knime.database.snowflake.password>${knime.snowflake.password}</knime.database.snowflake.password>
+                            </systemProperties>
                         </configuration>
                     </plugin>
                 </plugins>

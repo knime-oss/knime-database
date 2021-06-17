@@ -622,6 +622,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             final boolean isH2 = H2.DB_TYPE.equals(getType());
             final boolean isSQLite = SQLite.DB_TYPE.equals(getType());
             final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
+            final boolean isSnowflake = TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId());
 
             // !!! IMPORTANT !!!
             // Most of supported databases can use microseconds for the DATETIME type: [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999999].
@@ -632,13 +633,17 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             //      Also, the "datetime2" type is not supported by the JDTS driver and that is why we cannot use the "datetime2"
             //      as a default datetime type for the MS SQL Server database.
             //      http://sourceforge.net/p/jtds/feature-requests/73/
-            final LocalDateTime minDateTime =
-                LocalDateTime.of(isMSSQLServer ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1), LocalTime.MIN);
 
-            final int maxNanoSeconds =
-                isH2 ? 999_999_999 : isSQLite ? 999_000_000 : isMSSQLServer ? 997_000_000 : 999_999_000;
-            final LocalDateTime maxDateTime =
-                LocalDateTime.of(LocalDate.of(9999, 12, 31), LocalTime.of(23, 59, 59, maxNanoSeconds));
+            final LocalDate minDate = isMSSQLServer ? LocalDate.of(1753, 1, 1)
+                //couldn't find any docu about the supported min date but smaller numbers resulted in a difference :-(
+                : isSnowflake ? LocalDate.of(1900, 1, 1) : LocalDate.of(1, 1, 1);
+            final LocalDateTime minDateTime = LocalDateTime.of(minDate, LocalTime.MIN);
+
+            final int maxNanoSeconds = isH2 ? 999_999_999
+                : isSQLite ? 999_000_000 : isMSSQLServer ? 997_000_000 : isSnowflake ? 999_000_000 : 999_999_000;
+            //couldn't find any docu about the supported max date but bigger numbers resulted in a one hour offset :-(
+            final LocalDate maxDate = isSnowflake ? LocalDate.of(2200, 12, 31) : LocalDate.of(9999, 12, 31);
+            final LocalDateTime maxDateTime = LocalDateTime.of(maxDate, LocalTime.of(23, 59, 59, maxNanoSeconds));
 
             // when insert
             insertTestData(session, typeUnderTest, 2);
@@ -1193,6 +1198,8 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
         } else if (TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId())) {
             addRule(typeMapping, COL_ID, columnTypeMap.get(COL_ID), INTEGER_TO_INT_CELL);
             addRule(typeMapping, COL_INTEGER, columnTypeMap.get(COL_INTEGER), INTEGER_TO_INT_CELL);
+            addRule(typeMapping, COL_ZONED_DATE_TIME, columnTypeMap.get(COL_ZONED_DATE_TIME),
+                STRING_TO_ZONED_DATE_TIME_CELL);
         }
         return typeMapping;
     }

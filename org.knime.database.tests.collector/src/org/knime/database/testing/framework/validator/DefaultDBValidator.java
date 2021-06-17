@@ -217,40 +217,7 @@ public class DefaultDBValidator implements DBValidator {
 
                     final String columnName = findColumn(dbColumns, columns[i].getName());
                     final Class<?> type = columns[i].getJavaType();
-
-                    if (type == String.class) {
-                        row[i] = rs.getString(columnName);
-
-                    } else if (type == Long.class || type == long.class) {
-                        row[i] = rs.getLong(columnName);
-
-                    } else if (type == Integer.class || type == int.class) {
-                        row[i] = rs.getInt(columnName);
-
-                    } else if (type == Short.class || type == short.class) {
-                        row[i] = rs.getShort(columnName);
-
-                    } else if (type == Byte.class || type == byte.class) {
-                        row[i] = rs.getByte(columnName);
-
-                    } else if (type == Double.class || type == double.class) {
-                        row[i] = rs.getDouble(columnName);
-
-                    } else if (type == Float.class || type == float.class) {
-                        row[i] = rs.getFloat(columnName);
-
-                    } else if (type == Date.class) {
-                        row[i] = rs.getDate(columnName, CALENDAR);
-
-                    } else if (type == Timestamp.class) {
-                        row[i] = rs.getTimestamp(columnName, CALENDAR);
-
-                    } else if (type == Time.class) {
-                        row[i] = rs.getTime(columnName, CALENDAR);
-
-                    } else {
-                        row[i] = rs.getObject(columnName);
-                    }
+                    row[i] = getValue(rs, columnName, type);
                 }
                 rows.add(row);
             }
@@ -261,6 +228,53 @@ public class DefaultDBValidator implements DBValidator {
             result.sort(rowSorter);
         }
         return result.toArray(new Object[result.size()][]);
+    }
+
+    /**
+     * Returns the value for the given column.
+     *
+     * @param rs {@link ResultSet} to read the value from
+     * @param columnName the database column name to read from
+     * @param type Java class of the column to read from
+     * @return the value or <code>null</code>
+     * @throws SQLException if an exception occurs
+     */
+    protected Object getValue(final ResultSet rs, final String columnName, final Class<?> type) throws SQLException {
+        final Object val;
+        if (type == String.class) {
+            val = rs.getString(columnName);
+
+        } else if (type == Long.class || type == long.class) {
+            val = rs.getLong(columnName);
+
+        } else if (type == Integer.class || type == int.class) {
+            val = rs.getInt(columnName);
+
+        } else if (type == Short.class || type == short.class) {
+            val = rs.getShort(columnName);
+
+        } else if (type == Byte.class || type == byte.class) {
+            val = rs.getByte(columnName);
+
+        } else if (type == Double.class || type == double.class) {
+            val = rs.getDouble(columnName);
+
+        } else if (type == Float.class || type == float.class) {
+            val = rs.getFloat(columnName);
+
+        } else if (type == Date.class) {
+            val = rs.getDate(columnName, CALENDAR);
+
+        } else if (type == Timestamp.class) {
+            val = rs.getTimestamp(columnName, CALENDAR);
+
+        } else if (type == Time.class) {
+            val = rs.getTime(columnName, CALENDAR);
+
+        } else {
+            val = rs.getObject(columnName);
+        }
+        return val;
     }
 
     @Override

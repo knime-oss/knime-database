@@ -60,21 +60,31 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles.Lookup;
 import java.nio.charset.Charset;
 import java.sql.Connection;
+import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.base.node.io.csvwriter.FileWriterSettings;
+import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.NodeLogger;
+import org.knime.database.DBTableSpec;
 import org.knime.database.agent.loader.DBLoadTableFromFileParameters;
 import org.knime.database.agent.loader.DBLoadTableFromStreamParameters;
 import org.knime.database.agent.loader.DBLoadTableParameters;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.loader.DBLoaderMode;
+import org.knime.database.agent.metadata.DBMetadataReader;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriver;
+import org.knime.database.model.DBColumn;
+import org.knime.database.model.DBTable;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
 
@@ -85,6 +95,8 @@ import org.knime.database.session.DBSessionReference;
  */
 public class MySQLDBLoader implements DBLoader {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(MySQLDBLoader.class);
+
     private static final Map<Charset, String> CHARACTER_SET_NAME_MAPPING;
     static {
         final Map<Charset, String> map = new HashMap<>();
@@ -94,7 +106,7 @@ public class MySQLDBLoader implements DBLoader {
         CHARACTER_SET_NAME_MAPPING = unmodifiableMap(map);
     }
 
-    private static String createSql(final DBLoadTableParameters<FileWriterSettings> loadParameters,
+    private String createSql(final DBLoadTableParameters<FileWriterSettings> loadParameters,
         final DBSession session, final boolean remote, final boolean stream) {
         final FileWriterSettings fileWriterSettings = loadParameters.getAdditionalSettings().get();
         final String databaseCharsetName = getDatabaseCharsetName(getCharsetFrom(fileWriterSettings));
@@ -109,15 +121,73 @@ public class MySQLDBLoader implements DBLoader {
             sqlBuffer.append(loadFromFileParameters.getFilePath().replace("\\", "\\\\"));
         }
         sqlBuffer.append("' INTO TABLE ").append(session.getDialect().createFullName(loadParameters.getTable()))
-            .append(" CHARACTER SET ").append(databaseCharsetName) // Forced line break.
-            .append(" FIELDS TERMINATED BY '").append(escapeString(fileWriterSettings.getColSeparator())).append('\'');
+            .append("\nCHARACTER SET ").append(databaseCharsetName) // Forced line break.
+            .append("\nFIELDS TERMINATED BY '").append(escapeString(fileWriterSettings.getColSeparator())).append('\'');
         final String quote = fileWriterSettings.getQuoteBegin();
         if (!StringUtils.isBlank(quote)) {
-            sqlBuffer.append(" OPTIONALLY ENCLOSED BY '").append(quote).append('\'');
+            sqlBuffer.append("\nOPTIONALLY ENCLOSED BY '").append(quote).append('\'');
         }
-        sqlBuffer.append(" LINES TERMINATED BY '")
+        sqlBuffer.append("\nLINES TERMINATED BY '")
             .append(getLineSeparatorFrom(fileWriterSettings).replace("\n", "\\n").replace("\r", "\\r")).append('\'');
+        sqlBuffer.append(getColumnNamesForBooleanColumns(loadParameters.getTable()));
         return sqlBuffer.toString();
+    }
+
+    /**
+     * Returns either the column and variable names to properly load boolean columns as described here
+     * https://dba.stackexchange.com/questions/80727/
+     * converting-falsestring-to-falseboolean-during-load-data-local-infile
+     * or an empty string if the table does not contain any boolean columns.
+     *
+     * @param table the {@link DBTable} with the columns to check
+     * @return either the column and variable names to properly load boolean columns or an empty string if the table
+     *         does not contain any boolean columns
+     */
+    private String getColumnNamesForBooleanColumns(final DBTable table) {
+        final DBSession session = m_sessionReference.get();
+        final DBSQLDialect dialect = session.getDialect();
+        final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+        try {
+            final DBTableSpec spec = metadataReader.getDBTableSpec(new ExecutionMonitor(), table);
+            final StringBuilder sb = new StringBuilder();
+            sb.append("\n(");
+            boolean first = true;
+            final List<DBColumn> booleanCols = new ArrayList<>(spec.getColumnCount());
+            for (final DBColumn col : spec.getColumns()) {
+                if (first) {
+                    first = false;
+                } else {
+                    sb.append(", ");
+                }
+                if (JDBCType.BIT.equals(col.getColumnType())) {
+                    sb.append("@var" + booleanCols.size());
+                    booleanCols.add(col);
+                } else {
+                    sb.append(dialect.delimit(col.getName()));
+                }
+            }
+            sb.append(")\n");
+            if (booleanCols.isEmpty()) {
+                //return empty string if input table does not contain any boolean columns
+                return "";
+            }
+            sb.append("SET ");
+            first = true;
+            for (int i = 0; i < booleanCols.size(); i++) {
+                if (first) {
+                    first = false;
+                } else {
+                    sb.append(",\n");
+                }
+                final DBColumn booleanCol = booleanCols.get(i);
+                sb.append(dialect.delimit(booleanCol.getName()));
+                sb.append(" = (@var" + i + " = '" + Boolean.toString(true) + "')");
+            }
+            return sb.toString();
+        } catch (CanceledExecutionException | SQLException ex) {
+            LOGGER.warn("Unable to get table specification to check for boolean columns.", ex);
+            return "";
+        }
     }
 
     private static String getDatabaseCharsetName(final Charset charset) {

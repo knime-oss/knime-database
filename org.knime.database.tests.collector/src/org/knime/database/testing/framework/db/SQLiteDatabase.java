@@ -48,7 +48,6 @@ package org.knime.database.testing.framework.db;
 import static org.knime.database.testing.framework.DBProperties.DATABASE;
 
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Objects;
@@ -76,10 +75,11 @@ public final class SQLiteDatabase extends AbstractDatabase<DefaultDBValidator> {
 
     @Override
     protected void cleanDatabase(final Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement();
-                ResultSet rs = statement.executeQuery(getDBProperties().get(DBProperties.SCRIPT_RESET_DB, getId()));) {
-            while (rs.next()) {
-                statement.execute(rs.getString(1));
+        try (Statement statement = connection.createStatement()) {
+            final String stmtString = getDBProperties().get(DBProperties.SCRIPT_RESET_DB, getId());
+            final String[] stmts = stmtString.split(";");
+            for (String stmt : stmts) {
+                statement.execute(stmt);
             }
         }
     }

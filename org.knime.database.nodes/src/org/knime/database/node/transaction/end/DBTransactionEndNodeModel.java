@@ -103,7 +103,10 @@ public class DBTransactionEndNodeModel extends NodeModel
         final PortObjectSpec firstPortObjectSpec = inSpecs[0];
         final PortObjectSpec secondPortObjectSpec = inSpecs[1];
         if (firstPortObjectSpec instanceof InactiveBranchPortObjectSpec) {
-            asDBSessionPortObjectSpec(secondPortObjectSpec);
+            if (!(secondPortObjectSpec instanceof InactiveBranchPortObjectSpec)) {
+                asDBSessionPortObjectSpec(secondPortObjectSpec);
+            }
+            //otherwise both branches are inactive see AP-16395
         } else {
             validateSessionIds(// Forced line break.
                 asDBSessionPortObjectSpec(firstPortObjectSpec), // Forced line break.

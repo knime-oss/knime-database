@@ -79,8 +79,13 @@ public class FilteredDBMetadata implements DBMetadata {
     public FilteredDBMetadata(final DBMetadata metadata, final SearchFilter searchFilter) {
         m_metadata = Objects.requireNonNull(metadata, "metadata");
         m_searchFilter = Objects.requireNonNull(searchFilter, "searchFilter");
-        m_catalogs = fetchCatalogs();
-        m_schemas = fetchSchemas();
+        if (metadata.supportsCatalogs()) {
+            m_catalogs = fetchCatalogs();
+            m_schemas = null;
+        } else {
+            m_catalogs = null;
+            m_schemas = fetchSchemas();
+        }
     }
 
     @Override

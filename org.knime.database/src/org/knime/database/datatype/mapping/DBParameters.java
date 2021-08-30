@@ -47,8 +47,10 @@ package org.knime.database.datatype.mapping;
 
 import static java.util.Objects.requireNonNull;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.knime.core.data.convert.map.Destination;
 import org.knime.core.data.convert.map.Source;
+import org.knime.database.agent.writer.impl.FillProperties;
 import org.knime.database.session.DBSession;
 
 /**
@@ -83,9 +85,41 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
         return dbParameter;
     }
 
+    /**
+     * Creates an array of {@link DBParameters} objects with column indices starting from 1.
+     *
+     * @param fillProperties the {@link FillProperties}
+     * @param session the current session.
+     * @return array with default parameters from 1 to {@code parameterCount}
+     * @throws NullPointerException if {@code timeZoneId} is {@code null}.
+     * @since 4.5
+     */
+    public static DBParameters<DBDestination, DBSource>[] createDefault(final FillProperties fillProperties,
+        final DBSession session) {
+        final Pair<String, Boolean>[] pairs = fillProperties.getColumnMapping();
+        final int parameterCount = pairs.length;
+
+        if (parameterCount < 0) {
+            throw new IllegalArgumentException("parameterCount must not be less than 0");
+        }
+        @SuppressWarnings("unchecked")
+        final DBParameters<DBDestination, DBSource>[] dbParameter = new DBParameters[parameterCount];
+
+        for (int i = 1; i <= parameterCount; i++) {
+            final Pair<String, Boolean> pair = pairs[i - 1];
+            dbParameter[i - 1] = new DBParameters<>(i, pair.getLeft(), pair.getRight(), session);
+        }
+
+        return dbParameter;
+    }
+
     private final int m_columnIndex;
 
     private final DBSession m_session;
+
+    private String m_columnName;
+
+    private boolean m_isWhereColumn;
 
     /**
      * Constructs a {@link DBParameters}.
@@ -100,6 +134,27 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
         }
         m_columnIndex = columnIndex;
         m_session = requireNonNull(session, "session");
+    }
+
+    /**
+     * Constructs a {@link DBParameters}.
+     *
+     * @param columnIndex the index of the column to read from or write to
+     * @param columnName the column name
+     * @param isWhereCol flag whether this column is a where column or not
+     * @param session the current session.
+     * @throws NullPointerException if {@code timeZoneId} is {@code null}.
+     * @since 4.5
+     */
+    public DBParameters(final int columnIndex, final String columnName, final boolean isWhereCol,
+        final DBSession session) {
+        if (columnIndex <= 0) {
+            throw new IllegalArgumentException("Column index must be greater then zero");
+        }
+        m_columnIndex = columnIndex;
+        m_session = requireNonNull(session, "session");
+        m_columnName = columnName;
+        m_isWhereColumn = isWhereCol;
     }
 
     /**
@@ -123,6 +178,26 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
     @Override
     public String toString() {
         return "DBParameters(" + m_columnIndex + ")";
+    }
+
+    /**
+     * Gets the name of the column.
+     *
+     * @return the column name
+     * @since 4.5
+     */
+    public String getColumnName() {
+        return m_columnName;
+    }
+
+    /**
+     * Returns true or false whether the column is a where column or not.
+     *
+     * @return true if the column is a where column
+     * @since 4.5
+     */
+    public boolean isWhereColumn() {
+        return m_isWhereColumn;
     }
 
 }

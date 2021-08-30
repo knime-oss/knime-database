@@ -422,7 +422,7 @@ public class DefaultDatabaseWriterExecutor {
     protected void fillValuesToDBDestinationWithMapping(final DBDestination dest, final DataRow row,
         final ExecutionData executionData, final FillProperties fillProperties) throws Exception {
         fillProperties.getKnimeToExternalMapper().map(DataRows.transform(row, fillProperties.getCellIndices()), dest,
-            DBParameters.createDefault(fillProperties.getConsumptionPaths().length, executionData.getSession()));
+            DBParameters.createDefault(fillProperties, executionData.getSession()));
     }
 
     /**

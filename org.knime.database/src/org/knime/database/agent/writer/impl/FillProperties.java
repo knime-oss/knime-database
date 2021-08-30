@@ -49,6 +49,9 @@ import static org.knime.core.data.convert.map.MappingFramework.createMapper;
 
 import java.sql.SQLType;
 
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.convert.map.KnimeToExternalMapper;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.streamable.RowInput;
@@ -72,6 +75,12 @@ public class FillProperties extends DataRowMappingConfiguration {
     private final long m_rowCount;
 
     /**
+     * {@link Pair} for column mapping consisting of the column name and a flag which indicates whether the column is a
+     * where column or not.
+     */
+    private final Pair<String, Boolean>[] m_columnMapping;
+
+    /**
      * Constructs a {@link FillProperties} object.
      *
      * @param rowInput {@link RowInput} object
@@ -80,13 +89,76 @@ public class FillProperties extends DataRowMappingConfiguration {
      * @param knimeToExternal the configuration that contains the data type mapping rules
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      */
-    @SuppressWarnings("unchecked")
     public FillProperties(final RowInput rowInput, final long rowCount, final String[] columns,
         final DataTypeMappingConfiguration<SQLType> knimeToExternal) throws InvalidSettingsException {
         super(rowInput.getDataTableSpec(), columns, knimeToExternal);
         m_rowInput = rowInput;
         m_rowCount = rowCount;
         m_knimeToExternalMapper = createMapper(getConsumptionPaths());
+        m_columnMapping =
+            columns == null ? getColumnMapping(rowInput.getDataTableSpec()) : getColumnMapping(columns, false);
+    }
+
+    /**
+     * Constructs a {@link FillProperties} object.
+     *
+     * @param rowInput {@link RowInput} object
+     * @param rowCount the size of the rows
+     * @param setColumns the columns to set
+     * @param whereColumns the where columns
+     * @param knimeToExternal the configuration that contains the data type mapping rules
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
+     * @since 4.5
+     */
+    public FillProperties(final RowInput rowInput, final long rowCount, final String[] setColumns,
+        final String[] whereColumns, final DataTypeMappingConfiguration<SQLType> knimeToExternal)
+        throws InvalidSettingsException {
+        super(rowInput.getDataTableSpec(), ArrayUtils.addAll(setColumns, whereColumns), knimeToExternal);
+        m_rowInput = rowInput;
+        m_rowCount = rowCount;
+        m_knimeToExternalMapper = createMapper(getConsumptionPaths());
+        final Pair<String, Boolean>[] setPairs = getColumnMapping(setColumns, false);
+        final Pair<String, Boolean>[] wherePairs = getColumnMapping(whereColumns, true);
+        m_columnMapping = ArrayUtils.addAll(setPairs, wherePairs);
+    }
+
+    /**
+     * Maps the column names to a {@link Pair} array consisting of of column name and a flag indicating whether this
+     * column is a where column or not as values.
+     *
+     * @param columns the column names
+     * @param isWhereColumn flag indicating whether this column is a where column or not
+     * @return the column mapping
+     */
+    @SuppressWarnings("unchecked")
+    private static Pair<String, Boolean>[] getColumnMapping(final String[] columns, final boolean isWhereColumn) {
+        if (columns != null) {
+            final Pair<String, Boolean>[] pairs = new Pair[columns.length];
+            for (int i = 0; i < columns.length; i++) {
+                final String columnName = columns[i];
+                pairs[i] = Pair.of(columnName, isWhereColumn);
+            }
+            return pairs;
+        } else {
+            return new Pair[0];
+        }
+    }
+
+    /**
+     * Returns the column mapping as it is in the input table.
+     *
+     * @param dataTableSpec the {@link DataTableSpec}
+     * @return the column mapping
+     */
+    private static Pair<String, Boolean>[] getColumnMapping(final DataTableSpec dataTableSpec) {
+        final int numColumns = dataTableSpec.getNumColumns();
+        @SuppressWarnings("unchecked")
+        final Pair<String, Boolean>[] pairs = new Pair[dataTableSpec.getNumColumns()];
+        for (int i = 0; i < numColumns; i++) {
+            pairs[i] = Pair.of(dataTableSpec.getColumnSpec(i).getName(), false);
+
+        }
+        return pairs;
     }
 
     /**
@@ -114,6 +186,18 @@ public class FillProperties extends DataRowMappingConfiguration {
      */
     public long getRowCount() {
         return m_rowCount;
+    }
+
+    /**
+     * Returns a {@link Pair} array consisting of column name and a flag which indicates whether it is a where column or
+     * not.
+     *
+     * @return Returns a {@link Pair} array consisting of column name and a flag which indicates whether it is a where
+     *         column or not
+     * @since 4.5
+     */
+    public Pair<String, Boolean>[] getColumnMapping() {
+        return m_columnMapping;
     }
 
 }

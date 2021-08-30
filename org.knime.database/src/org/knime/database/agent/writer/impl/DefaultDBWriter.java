@@ -56,7 +56,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
-import org.apache.commons.lang3.ArrayUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -174,6 +173,24 @@ public class DefaultDBWriter implements DBWriter {
         return new FillProperties(rowInput, rowCount, columns, knimeToExternal);
     }
 
+    /**
+     * Gets the fill properties.
+     *
+     * @param rowInput the {@link RowInput} object
+     * @param rowCount the row count
+     * @param setCols the set columns
+     * @param whereCols the where columns
+     * @param knimeToExternal the configuration that contains the data type mapping rules
+     * @return a new {@link FillProperties} object
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
+     * @since 4.5
+     */
+    protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount, final String[] setCols,
+        final String[] whereCols, final DataTypeMappingConfiguration<SQLType> knimeToExternal)
+        throws InvalidSettingsException {
+        return new FillProperties(rowInput, rowCount, setCols, whereCols, knimeToExternal);
+    }
+
     @Override
     public DMLResult insert(final ExecutionMonitor exec, final DBTable table, final InsertParameters params)
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
@@ -212,9 +229,8 @@ public class DefaultDBWriter implements DBWriter {
 
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
-            final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
-                columns, params.getDataTypeMappingConfiguration());
+                setColumns, whereColumns, params.getDataTypeMappingConfiguration());
 
             final SQLCommand stmtUpdate =
                 session.getDialect().dataManipulation().createUpdateStatement(table, setColumns, whereColumns);
@@ -240,9 +256,8 @@ public class DefaultDBWriter implements DBWriter {
 
             final String[] setColumns = params.setColumns();
             final String[] whereColumns = params.whereColumns();
-            final String[] columns = ArrayUtils.addAll(setColumns, whereColumns);
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
-                columns, params.getDataTypeMappingConfiguration());
+                setColumns, whereColumns, params.getDataTypeMappingConfiguration());
 
             final DBSQLDialect.DataManipulationLanguage dmlDialect = session.getDialect().dataManipulation();
 
@@ -273,7 +288,7 @@ public class DefaultDBWriter implements DBWriter {
 
             final String[] whereColumns = params.whereColumns();
             final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
-                whereColumns, params.getDataTypeMappingConfiguration());
+                null, whereColumns, params.getDataTypeMappingConfiguration());
 
             final SQLCommand deleteStmt =
                 session.getDialect().dataManipulation().createDeleteStatement(table, whereColumns);

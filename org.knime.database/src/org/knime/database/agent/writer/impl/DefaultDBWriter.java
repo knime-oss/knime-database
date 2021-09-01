@@ -102,6 +102,12 @@ public class DefaultDBWriter implements DBWriter {
     public static final Attribute<Boolean> ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR;
 
     /**
+     * Attribute that indicates whether to check for null values in the where clause of a statement.
+     * @since 4.5
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE;
+
+    /**
      * The {@link AttributeCollection} of this {@link DBWriter}.
      *
      * @see DBAgentFactory#getAttributes(Class)
@@ -115,6 +121,10 @@ public class DefaultDBWriter implements DBWriter {
         ATTRIBUTE_COMMIT_EACH_IF_NOT_TO_FAIL_ON_ERROR = builder.add(Accessibility.HIDDEN,
             "knime.db.agent.writer.autocommit_if_failing_on_error", false, "Emulate autocommit if not to fail on error",
             "Commit after each statement if failing on error behavior is disabled, to avoid full rollback.");
+        ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE =
+            builder.add(Accessibility.EDITABLE, "knime.db.agent.writer.fail_on_missing_in_where_clause", true,
+                "Fail if WHERE clause contains any missing value",
+                "Check every value of a WHERE clause (e.g., update, delete or merge) and fail if one is missing.");
         ATTRIBUTES = builder.build();
     }
 
@@ -188,7 +198,9 @@ public class DefaultDBWriter implements DBWriter {
     protected FillProperties getFillProperties(final RowInput rowInput, final long rowCount, final String[] setCols,
         final String[] whereCols, final DataTypeMappingConfiguration<SQLType> knimeToExternal)
         throws InvalidSettingsException {
-        return new FillProperties(rowInput, rowCount, setCols, whereCols, knimeToExternal);
+        final DBSession session = m_sessionReference.get();
+        final boolean checkMissing = session.getAttributeValues().get(ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE);
+        return new FillProperties(rowInput, rowCount, setCols, whereCols, checkMissing, knimeToExternal);
     }
 
     @Override

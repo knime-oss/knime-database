@@ -80,6 +80,8 @@ public class FillProperties extends DataRowMappingConfiguration {
      */
     private final Pair<String, Boolean>[] m_columnMapping;
 
+    private final boolean m_checkMissing;
+
     /**
      * Constructs a {@link FillProperties} object.
      *
@@ -97,6 +99,7 @@ public class FillProperties extends DataRowMappingConfiguration {
         m_knimeToExternalMapper = createMapper(getConsumptionPaths());
         m_columnMapping =
             columns == null ? getColumnMapping(rowInput.getDataTableSpec()) : getColumnMapping(columns, false);
+        m_checkMissing = false;
     }
 
     /**
@@ -106,12 +109,14 @@ public class FillProperties extends DataRowMappingConfiguration {
      * @param rowCount the size of the rows
      * @param setColumns the columns to set
      * @param whereColumns the where columns
+     * @param checkMissing flag whether missing values should be checked for where columns
      * @param knimeToExternal the configuration that contains the data type mapping rules
      * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
      * @since 4.5
      */
     public FillProperties(final RowInput rowInput, final long rowCount, final String[] setColumns,
-        final String[] whereColumns, final DataTypeMappingConfiguration<SQLType> knimeToExternal)
+        final String[] whereColumns, final boolean checkMissing,
+        final DataTypeMappingConfiguration<SQLType> knimeToExternal)
         throws InvalidSettingsException {
         super(rowInput.getDataTableSpec(), ArrayUtils.addAll(setColumns, whereColumns), knimeToExternal);
         m_rowInput = rowInput;
@@ -120,6 +125,7 @@ public class FillProperties extends DataRowMappingConfiguration {
         final Pair<String, Boolean>[] setPairs = getColumnMapping(setColumns, false);
         final Pair<String, Boolean>[] wherePairs = getColumnMapping(whereColumns, true);
         m_columnMapping = ArrayUtils.addAll(setPairs, wherePairs);
+        m_checkMissing = checkMissing;
     }
 
     /**
@@ -195,9 +201,21 @@ public class FillProperties extends DataRowMappingConfiguration {
      * @return Returns a {@link Pair} array consisting of column name and a flag which indicates whether it is a where
      *         column or not
      * @since 4.5
+     * @see #checkMissing()
      */
     public Pair<String, Boolean>[] getColumnMapping() {
         return m_columnMapping;
+    }
+
+    /**
+     * Returns <code>true</code> if a missing check should be performed for where columns otherwise <code>false</code>.
+     *
+     * @return <code>true</code> if a missing check should be performed for where columns
+     * @since 4.5
+     * @see #getColumnMapping()
+     */
+    public boolean checkMissing() {
+        return m_checkMissing;
     }
 
 }

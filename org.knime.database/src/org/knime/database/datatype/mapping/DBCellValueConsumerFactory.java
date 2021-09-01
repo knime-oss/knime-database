@@ -76,7 +76,7 @@ public class DBCellValueConsumerFactory<T, D extends DBDestination, S extends DB
             final PreparedStatement ps = destination.getPreparedStatment();
             try {
                 if (value == null) {
-                    if (parameters.isWhereColumn()) {
+                    if (parameters.checkMissing() && parameters.isWhereColumn()) {
                         throw new IllegalArgumentException(
                             String.format("Missing value found in column %s. Missing values are not "
                                 + "supported in identification (WHERE) columns", parameters.getColumnName()));

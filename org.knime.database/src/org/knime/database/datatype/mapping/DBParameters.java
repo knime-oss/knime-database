@@ -70,7 +70,6 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
      * @param parameterCount the number of parameters to create
      * @param session the current session.
      * @return array with default parameters from 1 to {@code parameterCount}
-     * @throws NullPointerException if {@code timeZoneId} is {@code null}.
      */
     public static DBParameters<DBDestination, DBSource>[] createDefault(final int parameterCount,
         final DBSession session) {
@@ -91,23 +90,19 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
      * @param fillProperties the {@link FillProperties}
      * @param session the current session.
      * @return array with default parameters from 1 to {@code parameterCount}
-     * @throws NullPointerException if {@code timeZoneId} is {@code null}.
      * @since 4.5
      */
     public static DBParameters<DBDestination, DBSource>[] createDefault(final FillProperties fillProperties,
         final DBSession session) {
+        final boolean checkMissing = fillProperties.checkMissing();
         final Pair<String, Boolean>[] pairs = fillProperties.getColumnMapping();
         final int parameterCount = pairs.length;
-
-        if (parameterCount < 0) {
-            throw new IllegalArgumentException("parameterCount must not be less than 0");
-        }
         @SuppressWarnings("unchecked")
         final DBParameters<DBDestination, DBSource>[] dbParameter = new DBParameters[parameterCount];
 
         for (int i = 1; i <= parameterCount; i++) {
             final Pair<String, Boolean> pair = pairs[i - 1];
-            dbParameter[i - 1] = new DBParameters<>(i, pair.getLeft(), pair.getRight(), session);
+            dbParameter[i - 1] = new DBParameters<>(i, pair.getLeft(), pair.getRight(), checkMissing, session);
         }
 
         return dbParameter;
@@ -117,16 +112,17 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
 
     private final DBSession m_session;
 
-    private String m_columnName;
+    private final String m_columnName;
 
-    private boolean m_isWhereColumn;
+    private final boolean m_isWhereColumn;
+
+    private final boolean m_checkMissing;
 
     /**
      * Constructs a {@link DBParameters}.
      *
      * @param columnIndex the index of the column to read from or write to
      * @param session the current session.
-     * @throws NullPointerException if {@code timeZoneId} is {@code null}.
      */
     public DBParameters(final int columnIndex, final DBSession session) {
         if (columnIndex <= 0) {
@@ -134,6 +130,9 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
         }
         m_columnIndex = columnIndex;
         m_session = requireNonNull(session, "session");
+        m_columnName = null;
+        m_isWhereColumn = false;
+        m_checkMissing = false;
     }
 
     /**
@@ -142,12 +141,12 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
      * @param columnIndex the index of the column to read from or write to
      * @param columnName the column name
      * @param isWhereCol flag whether this column is a where column or not
+     * @param checkMissing flag whether missing values should be checked for where columns
      * @param session the current session.
-     * @throws NullPointerException if {@code timeZoneId} is {@code null}.
      * @since 4.5
      */
     public DBParameters(final int columnIndex, final String columnName, final boolean isWhereCol,
-        final DBSession session) {
+        final boolean checkMissing, final DBSession session) {
         if (columnIndex <= 0) {
             throw new IllegalArgumentException("Column index must be greater then zero");
         }
@@ -155,6 +154,7 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
         m_session = requireNonNull(session, "session");
         m_columnName = columnName;
         m_isWhereColumn = isWhereCol;
+        m_checkMissing = checkMissing;
     }
 
     /**
@@ -181,9 +181,9 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
     }
 
     /**
-     * Gets the name of the column.
+     * Gets the name of the column or <code>null</code> if unknown.
      *
-     * @return the column name
+     * @return the column name or <code>null</code> if unknown
      * @since 4.5
      */
     public String getColumnName() {
@@ -195,9 +195,20 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
      *
      * @return true if the column is a where column
      * @since 4.5
+     * @see #checkMissing()
      */
     public boolean isWhereColumn() {
         return m_isWhereColumn;
+    }
+
+    /**
+     * Returns <code>true</code> if a missing value check should be done for WHERE columns.
+     * @return <code>true</code> if a check for missing value columns should be done
+     * @see #isWhereColumn()
+     * @since 4.5
+     */
+    public boolean checkMissing() {
+        return m_checkMissing;
     }
 
 }

@@ -68,6 +68,7 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
+import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -85,7 +86,7 @@ public abstract class DBSessionSettings {
 
     private static final String CFG_VERSION = "version";
 
-    private static final int CURRENT_VERSION = 2;
+    private static final int CURRENT_VERSION = 3;
 
     private static final String CONFIG_SESSION_INFO = "session_info";
 
@@ -328,13 +329,17 @@ public abstract class DBSessionSettings {
             Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getNodeSettings(CONFIG_ATTRIBUTES));
         }
         if (version < 1) {
-            //these settings are older then KNIME 4.1.where 0 the db session of executed nodes was restored by default
+            //these settings are older then KNIME 4.1 where the db session of executed nodes was restored by default
             m_attributeValues.put(ATTRIBUTE_RESTORE_CONNECTION.getId(), Boolean.TRUE);
         }
         if (version < 2) {
-            //these settings are older then KNIME 4.3.where 1 multi database support wasn't supported so we
+            //these settings are older then KNIME 4.3 where multi database support wasn't supported so we
             //should set it to false again for all nodes even though they now support multiple databases
             m_attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.FALSE);
+        }
+        if (version < 3) {
+            //these settings are older then KNIME 4.5 where the missing value check in the WHERE clause wasn't supported
+            m_attributeValues.put(DefaultDBWriter.ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE.getId(), Boolean.FALSE);
         }
         getSessionInfoSettings(sessionInfoSettings);
     }

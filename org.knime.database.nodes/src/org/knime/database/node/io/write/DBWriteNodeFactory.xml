@@ -48,7 +48,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
 
             <option name="Fail on error">
-                Disable this option if you want to continue after an error.
+                Disable this option if you want to continue after a database error.
             </option>
 
             <option name="Append write status columns">

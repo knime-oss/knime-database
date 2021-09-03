@@ -305,6 +305,23 @@ public class UrlDBConnectionController extends DBConnectionController {
         if (!driver.acceptsURL(jdbcURL)) {
             throw new SQLException("Selected JDBC driver does not support given JDBC url.");
         }
+        return connect(driver, jdbcURL, jdbcProperties, monitor);
+    }
+
+    /**
+     * Uses the provided information to create the database connection.
+     *
+     * @param driver {@link Driver} to use
+     * @param jdbcURL JDBC connection URL
+     * @param jdbcProperties JDBC {@link Properties}
+     * @param monitor {@link ExecutionMonitor} for progress and cancellation
+     * @return the created {@link Connection}
+     * @throws SQLException if the {@link Connection} can not be created
+     * @throws CanceledExecutionException if the operation has been cancelled
+     * @since 4.5
+     */
+    protected Connection connect(final Driver driver, final String jdbcURL, final Properties jdbcProperties,
+        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
         return driver.connect(jdbcURL, jdbcProperties);
     }
 

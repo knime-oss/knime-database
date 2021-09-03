@@ -49,7 +49,7 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.unmodifiableSet;
 import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
-import static org.knime.database.util.PropertiesObjects.flatCopy;
+import static org.knime.database.util.DerivableProperties.ValueType.DELEGATED_GSS_CREDENTIAL;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -60,6 +60,7 @@ import java.io.Serializable;
 import java.io.Writer;
 import java.net.URL;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
@@ -192,7 +193,14 @@ public class DerivableProperties implements Serializable {
              * Represents a 'knime' URL or local path. If the KNIME URL is not local, the corresponding file is
              * downloaded and the path of the local temporary file is returned as "file:" URL.
              */
-            LOCAL_URL_AS_URL(false);
+            LOCAL_URL_AS_URL(false),
+
+            /**
+             * Represents the delegated GSS credential which is available for Kerberos authentication when executing
+             * on the KNIME Server.
+             * @since 4.5
+             */
+            DELEGATED_GSS_CREDENTIAL(false);
 
         private final boolean m_restricted;
 
@@ -351,9 +359,9 @@ public class DerivableProperties implements Serializable {
      * @throws NullPointerException if {@code variableContext} is {@code null}.
      */
     public Properties getDerivedProperties(final VariableContext variableContext) {
-        // Be sure to use the flattened properties since the default property mechanism does not work when someone
-        // calls the map methods, e.g. keys() or keySet(), like some JDBC drivers do!
-        return flatCopy(getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES, !VALIDATE_ONLY));
+        final Properties properties = new Properties();
+        properties.putAll(getDerivedProperties(variableContext, INCLUDING_EXTERNAL_RESOURCES, !VALIDATE_ONLY));
+        return properties;
     }
 
     /**
@@ -520,20 +528,19 @@ public class DerivableProperties implements Serializable {
         derivableProperties.m_map.putAll(m_map);
     }
 
-    private Properties getDerivedProperties(final VariableContext variableContext,
+    private Map<String, Object> getDerivedProperties(final VariableContext variableContext,
         final boolean includingExternalResources, final boolean validateOnly) {
         if (includingExternalResources) {
             requireNonNull(variableContext, "variableContext");
         }
         final DerivableProperties defaults = m_defaults;
-        //copy defaults only if it is not validation only
-        final Properties properties = new Properties(
-            validateOnly || defaults == null ? null
-                : defaults.getDerivedProperties(variableContext, includingExternalResources, validateOnly));
+        //copy defaults only if it is not validation only and if they are available
+        final Map<String, Object> properties = new HashMap<>(validateOnly || defaults == null ? Collections.emptyMap()
+            : defaults.getDerivedProperties(variableContext, includingExternalResources, validateOnly));
         for (final Map.Entry<String, Value> entry : m_map.entrySet()) {
             final Value propertyValue = entry.getValue();
             final String rawValue = propertyValue.getValue();
-            final String value;
+            final Object value;
             try {
                 final ValueType valueType = propertyValue.getType();
                 switch (valueType) {
@@ -615,6 +622,11 @@ public class DerivableProperties implements Serializable {
                             value = file.toURI().toURL().toString();
                         }
                         break;
+                    case DELEGATED_GSS_CREDENTIAL:
+                        //set the type as value which will be replaced in the UserDBConnectionController class if
+                        //Kerberos authentication is enabled
+                        value = DELEGATED_GSS_CREDENTIAL;
+                        break;
                     default:
                         throw new IllegalStateException("Unhandled property value type: " + propertyValue.getType());
                 }
@@ -623,7 +635,7 @@ public class DerivableProperties implements Serializable {
             }
             if (!validateOnly) {
                 //set property only if it is not validation only
-                properties.setProperty(entry.getKey(), value);
+                properties.put(entry.getKey(), value);
             }
         }
         return properties;

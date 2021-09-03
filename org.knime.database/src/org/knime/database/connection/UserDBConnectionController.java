@@ -46,10 +46,17 @@ package org.knime.database.connection;
 
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.CREDENTIALS;
+import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.KERBEROS;
+import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.NONE;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL;
+import static org.knime.database.util.DerivableProperties.ValueType.DELEGATED_GSS_CREDENTIAL;
 
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.util.Map.Entry;
 import java.util.Properties;
 
 import org.knime.core.node.CanceledExecutionException;
@@ -62,7 +69,7 @@ import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.Authe
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.AttributeValueRepository;
-import org.knime.kerberos.api.KerberosProvider;
+import org.knime.kerberos.api.KerberosDelegationProvider;
 
 /**
  * Database connection management controller, based on user authentication information defined by the authentication
@@ -233,26 +240,40 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     @Override
-    protected Connection createConnection(final AttributeValueRepository attributeValues, final Driver driver,
-        final VariableContext variableContext, final ExecutionMonitor monitor)
-        throws CanceledExecutionException, SQLException {
-        if (AuthenticationType.KERBEROS == getAuthenticationType()) {
+    protected Connection connect(final Driver driver, final String jdbcURL, final Properties jdbcProperties,
+        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+        if (KERBEROS == getAuthenticationType()) {
             try {
-                return KerberosProvider.doWithKerberosAuthBlocking(
-                    () -> super.createConnection(attributeValues, driver, variableContext, monitor), monitor);
+                return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(
+                    (credential) -> {
+                        //check if the properties contain the DELEGATED_GSS_CREDENTIAL placeholder...
+                        for (Entry<Object, Object> entry : jdbcProperties.entrySet()) {
+                            //... and replace it with the real credential if available (e.g. running in server mode)...
+                            if (DELEGATED_GSS_CREDENTIAL == entry.getValue()) {
+                                if (credential != null) {
+                                    entry.setValue(credential);
+                                } else {
+                                    //.. or throw an exception if running in client mode.
+                                    throw new IllegalStateException(
+                                        "Delegated GSS credential only available when executing on KNIME Server");
+                                }
+                            }
+                        }
+                        return super.connect(driver, jdbcURL, jdbcProperties, monitor);
+                    }, monitor);
             } catch (CanceledExecutionException | SQLException e) {
                 throw e;
             } catch (Exception e) {
                 throw new SQLException(e.getMessage(), e);
             }
         }
-        return super.createConnection(attributeValues, driver, variableContext, monitor);
+        return super.connect(driver, jdbcURL, jdbcProperties, monitor);
     }
 
     @Override
     protected Properties getNonURLProperties(final AttributeValueRepository attributeValues) {
         final Properties noneURLProperties = super.getNonURLProperties(attributeValues);
-        if (!attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
+        if (!attributeValues.get(ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
             //pass in the user name and password via the properties instead of appending them to the URL
             LOGGER.debug("Pass in user name and password via properties");
             addCredentials(noneURLProperties);
@@ -275,8 +296,8 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         throws CanceledExecutionException, SQLException {
         final Properties jdbcProperties =
             getDerivableJdbcProperties(attributeValues).getDerivedProperties(variableContext);
-        if (!attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL)
-            || attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
+        if (!attributeValues.get(ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL)
+            || attributeValues.get(ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL)) {
             //add the user name and password only to the properties file if we either do not append the parameters
             //at all to the JDBC url or the user name and password should be explicitly appended to it
             addCredentials(jdbcProperties);
@@ -286,7 +307,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     private void addCredentials(final Properties properties) {
-        if (AuthenticationType.NONE == getAuthenticationType()) {
+        if (NONE == getAuthenticationType() || KERBEROS == getAuthenticationType()) {
             return;
         }
         final String user = getUser();
@@ -327,7 +348,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     private boolean hasCredentials() {
-        return m_authenticationType == AuthenticationType.CREDENTIALS && m_credentialsProvider != null;
+        return m_authenticationType == CREDENTIALS && m_credentialsProvider != null;
     }
 
 }

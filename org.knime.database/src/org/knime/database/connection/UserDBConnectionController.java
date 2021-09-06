@@ -251,6 +251,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
                             //... and replace it with the real credential if available (e.g. running in server mode)...
                             if (DELEGATED_GSS_CREDENTIAL == entry.getValue()) {
                                 if (credential != null) {
+                                    LOGGER.debug("Setting DELEGATED_GSS_CREDENTIAL for parameter: " + entry.getKey());
                                     entry.setValue(credential);
                                 } else {
                                     //.. or throw an exception if running in client mode.

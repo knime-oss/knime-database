@@ -176,7 +176,8 @@ public final class Attributes {
             });
 
     private static final List<TypeDecoder<?>> TYPE_DECODERS =
-        asList(new TypeDecoder<>(DerivableProperties.class, Attributes::getDerivableProperties));
+        asList(new TypeDecoder<>(DerivableProperties.class, Attributes::getDerivableProperties),
+            new TypeDecoder<>(String.class, Attributes::getStringProperties));
 
     /**
      * Gets a mapping of attribute IDs from the first argument associated with entry keys that case-insensitively match
@@ -310,6 +311,13 @@ public final class Attributes {
             LOGGER.warnWithFormat("No type decoder found for loading attribute value type from preferences: %s", key);
         }
         return attributeValues;
+    }
+
+
+    private static String getStringProperties(final Preferences preferences, final String key)
+        throws BackingStoreException {
+        final Preferences propertiesPreferences = preferences.node(key);
+        return propertiesPreferences.get("value", "");
     }
 
     private static DerivableProperties getDerivableProperties(final Preferences preferences, final String key)

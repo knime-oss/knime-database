@@ -168,6 +168,12 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<Integer> ATTRIBUTE_RECONNECT_TIMEOUT;
 
     /**
+     * Attribute that defines the connection initialization statement.
+     * @since 4.5
+     */
+    public static final Attribute<String> ATTRIBUTE_INIT_STATEMENT;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
@@ -235,6 +241,10 @@ public final class DBConnectionManagerAttributes {
                     + "<br>A value of <strong>0</strong> inidcates the standard connection timeout."
                     + "<p><strong>Valid range:</strong> [" + MINIMUM_CONNECTION_RECONNECT_TIMEOUT + ",)</p>",
                     value -> value >= MINIMUM_CONNECTION_RECONNECT_TIMEOUT);
+
+        ATTRIBUTE_INIT_STATEMENT = builder.add(Accessibility.HIDDEN, "knime.db.connection.init_statement", "",
+            "Connection initialization statement", "This statement is executed by the framework right after the "
+                + "connection to the database was established.");
 
         // Metadata
         ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED =

@@ -49,9 +49,14 @@ import static java.util.Objects.requireNonNull;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.NodeLogger;
+import org.knime.core.util.ContextProperties;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -63,6 +68,11 @@ import org.knime.database.attribute.AttributeValueRepository;
  * @author Noemi Balassa
  */
 public abstract class AbstractConnectionProvider implements ConnectionProvider {
+
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractConnectionProvider.class);
+
+    private static final Pattern CONTEXT_MATCHER = Pattern.compile("\\{(context\\.workflow\\.[^}]+)\\}");
+
     /**
      * Creates a database connection.
      *
@@ -86,7 +96,48 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
         requireNonNull(driver, "driver");
         requireNonNull(variableContext, "variableContext");
         requireNonNull(monitor, "monitor");
-        return controller.createConnection(attributeValues,
+        //get the init statement prior opening the connection to be sure that it does not throw any exception
+        final String initStatement = getInitStatement(attributeValues);
+        @SuppressWarnings("resource")
+        final Connection connection = controller.createConnection(attributeValues,
             requireNonNull(controller.prepareDriver(driver, monitor), "prepared driver"), variableContext, monitor);
+        if (initStatement != null) {
+            try(Statement stmt = connection.createStatement()) {
+                LOGGER.debug("Executing initlialization statement");
+                stmt.execute(initStatement);
+            } catch (Exception ex) {
+                final String msg =
+                    "Error executing database connection initialization statement. Closing database connection.";
+                LOGGER.error(msg, ex);
+                if (connection != null) {
+                    connection.close();
+                }
+                throw new SQLException(msg, ex);
+            }
+        }
+        return connection;
+    }
+
+    private static String getInitStatement(final AttributeValueRepository attributeValues) {
+        final String stmt = attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_INIT_STATEMENT);
+        if (stmt == null ||stmt.isBlank()) {
+            return null;
+        }
+        try {
+            final Matcher m = CONTEXT_MATCHER.matcher(stmt);
+            final StringBuilder sb = new StringBuilder();
+            while (m.find()) {
+                final String contextVar = m.group(1);
+                final String contextVal = ContextProperties.extractContextProperty(contextVar);
+                if (contextVal != null) {
+                    m.appendReplacement(sb, contextVal);
+                }
+            }
+            m.appendTail(sb);
+            return sb.toString();
+        } catch (Exception ex) {
+            throw new IllegalStateException(
+                "Error parsing database connection initialization statement: " + ex.getMessage(), ex);
+        }
     }
 }

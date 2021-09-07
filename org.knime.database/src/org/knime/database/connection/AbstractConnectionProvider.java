@@ -102,7 +102,7 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
         final Connection connection = controller.createConnection(attributeValues,
             requireNonNull(controller.prepareDriver(driver, monitor), "prepared driver"), variableContext, monitor);
         if (initStatement != null) {
-            try(Statement stmt = connection.createStatement()) {
+            try (Statement stmt = connection.createStatement()) {
                 LOGGER.debug("Executing initlialization statement");
                 stmt.execute(initStatement);
             } catch (Exception ex) {
@@ -120,7 +120,7 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
 
     private static String getInitStatement(final AttributeValueRepository attributeValues) {
         final String stmt = attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_INIT_STATEMENT);
-        if (stmt == null ||stmt.isBlank()) {
+        if (stmt == null || stmt.isBlank()) {
             return null;
         }
         try {

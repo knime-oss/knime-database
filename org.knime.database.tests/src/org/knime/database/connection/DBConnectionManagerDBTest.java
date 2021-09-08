@@ -48,13 +48,19 @@ package org.knime.database.connection;
 import static java.lang.Boolean.TRUE;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.equalTo;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.knime.core.util.ContextProperties.CONTEXT_PROPERTY_SERVER_USER;
+import static org.knime.core.util.ContextProperties.CONTEXT_PROPERTY_TEMP_LOCATION;
+import static org.knime.core.util.ContextProperties.CONTEXT_PROPERTY_WORKFLOW_NAME;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_INIT_STATEMENT;
 import static org.knime.database.testing.framework.DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 
+import java.io.File;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -69,6 +75,11 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.core.node.workflow.NodeContext;
+import org.knime.core.node.workflow.WorkflowContext;
+import org.knime.core.node.workflow.WorkflowCreationHelper;
+import org.knime.core.node.workflow.WorkflowManager;
+import org.knime.core.util.ContextProperties;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.attribute.AttributeValueRepository.Builder;
 import org.knime.database.connection.impl.DBConnectionManager;
@@ -450,6 +461,103 @@ public class DBConnectionManagerDBTest extends AbstractParametrizedDBTest {
                     ResultSet resultSet = statement.executeQuery(getValidator().getValidationQuery());) {
                 fail("Using connection after closing base connection should fail within transaction block.");
             }
+        }
+    }
+
+    @Test
+    public void canCreateConnection_withInitStatementAndContextVariable() throws Exception {
+        final Database<?> database = getDatabase();
+        final DBConnectionController connectionController = createConnectionController(database);
+        //create initialization statement with ContextProperties
+        final String sqlCreateTable = "CREATE TABLE ${" + CONTEXT_PROPERTY_WORKFLOW_NAME
+                + "}(id VARCHAR(5) NOT NULL PRIMARY KEY)";
+        //add initialization statement
+        final Builder attributeBuilder =
+                AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes());
+        attributeBuilder.withMappings(Collections.singletonMap(ATTRIBUTE_INIT_STATEMENT.getId(), sqlCreateTable));
+        final AttributeValueRepository attributeValues = attributeBuilder.build();
+        final String wfName = "myworkflowname";
+        final WorkflowManager wfm = WorkflowManager.ROOT.createAndAddProject(wfName, new WorkflowCreationHelper());
+        NodeContext.pushContext(wfm);
+        final String sqlSelectTable = "SELECT * FROM " + wfName;
+        //try with resource will relinquish wrapped connection
+        try (DBConnectionManager connectionManager = new DBConnectionManager(connectionController,
+                attributeValues, database.getDriver(), EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR);
+                DBConnectionManager transactionConnectionManager =
+                        connectionManager.createGlobalTransactionManager(EXECUTION_MONITOR);) {
+            try (Connection connection = transactionConnectionManager.getConnection(EXECUTION_MONITOR);) {
+                try (Statement statement = connection.createStatement()) {
+                    // shouldn't fail since table was created in the init statement
+                    statement.execute(sqlSelectTable);
+                }
+            }
+        } finally {
+            //remove the previously set NodeContext
+            NodeContext.removeLastContext();
+        }
+    }
+
+    @SuppressWarnings({"resource", "unused"})
+    @Test
+    public void cannotCreateConnection_withWrongInitStatement() throws Exception {
+        //given
+        m_expectedException.expect(SQLException.class);
+        m_expectedException.expectMessage(
+            is("Error executing database connection initialization statement. Closing database connection."));
+
+        final Database<?> database = getDatabase();
+        final DBConnectionController connectionController = createConnectionController(database);
+        final Builder attributeBuilder =
+            AttributeValueRepository.builder().withAttributeCollection(database.getDriver().getAttributes());
+        //add wrong initialization statement
+        attributeBuilder.withMappings(Collections.singletonMap(ATTRIBUTE_INIT_STATEMENT.getId(), "BLABLABLABLA"));
+
+        final AttributeValueRepository attributeValues = attributeBuilder.build();
+        new DBConnectionManager(connectionController, attributeValues, database.getDriver(), EMPTY_VARIABLE_CONTEXT,
+            EXECUTION_MONITOR);
+        fail("Connection creation should fail with wrong init statement");
+    }
+
+    @Test
+    public void canResolveInitializationStatement() throws Exception {
+        final WorkflowCreationHelper helper = new WorkflowCreationHelper();
+        final WorkflowContext ctx = new WorkflowContext.Factory(new File("tmp")).createContext();
+        helper.setWorkflowContext(ctx);
+        final WorkflowManager wfm = WorkflowManager.ROOT.createAndAddProject("blub", helper);
+        NodeContext.pushContext(wfm);
+        try {
+            //single property
+            final String sqlSingleProp = "SET ROLE ${" + CONTEXT_PROPERTY_WORKFLOW_NAME + "}";
+            String resolveInitStatement = AbstractConnectionProvider.resolveInitStatement(sqlSingleProp);
+            assertEquals("SET ROLE " + ContextProperties.extractContextProperty(CONTEXT_PROPERTY_WORKFLOW_NAME),
+                resolveInitStatement);
+
+            //multi properties
+            final String sqlMultiProp = "SET ROLE ${" + CONTEXT_PROPERTY_WORKFLOW_NAME + "}; CHANGE USER ${"
+                + CONTEXT_PROPERTY_TEMP_LOCATION + "};";
+            resolveInitStatement = AbstractConnectionProvider.resolveInitStatement(sqlMultiProp);
+            assertEquals(
+                "SET ROLE " + ContextProperties.extractContextProperty(CONTEXT_PROPERTY_WORKFLOW_NAME) + "; "
+                    + "CHANGE USER " + ContextProperties.extractContextProperty(CONTEXT_PROPERTY_TEMP_LOCATION) + ";",
+                resolveInitStatement);
+
+            //no property
+            final String sqlNoProp = "SET ROLE ${" + CONTEXT_PROPERTY_SERVER_USER;
+            resolveInitStatement = AbstractConnectionProvider.resolveInitStatement(sqlNoProp);
+            assertEquals(sqlNoProp, resolveInitStatement);
+
+            //wrong property
+            final String sqlWrongProp = "SET ROLE ${context.BLABLABL}";
+            try {
+                resolveInitStatement = AbstractConnectionProvider.resolveInitStatement(sqlWrongProp);
+                fail("Wrong property should fail");
+            } catch (IllegalStateException ex) {
+                assertTrue(ex.getMessage().startsWith("Error parsing database connection initialization statement:"));
+                // this is expected
+            }
+        } finally {
+            //remove the previously set NodeContext
+            NodeContext.removeLastContext();
         }
     }
 }

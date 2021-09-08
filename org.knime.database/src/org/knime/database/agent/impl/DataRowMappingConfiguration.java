@@ -99,6 +99,8 @@ public class DataRowMappingConfiguration {
 
     private final int[] m_uniqueCellIndices;
 
+    private final String[] m_columns;
+
     /**
      * Constructs a {@link DataRowMappingConfiguration}.
      *
@@ -112,6 +114,7 @@ public class DataRowMappingConfiguration {
         // Map the columns i.e. cells in rows
         final int[] cellIndices = columns != null ? getColumnsDataSpecMapping(columns, dataTableSpec)
             : IntStream.range(0, dataTableSpec.getNumColumns()).toArray();
+        m_columns = columns;
         m_cellIndices = cellIndices;
         // Get only the required consumption paths; avoids errors due to missing mappings for columns that are not used.
         m_knimeToExternal = knimeToExternal;
@@ -166,6 +169,16 @@ public class DataRowMappingConfiguration {
      */
     public ConsumptionPath[] getConsumptionPaths() {
         return m_consumptionPaths;
+    }
+
+    /**
+     * Gets the names of the used columns in the same order as the returned {@link ConsumptionPath}s.
+     *
+     * @return the column names
+     * @see #getConsumptionPaths()
+     */
+    public String[] getColumns() {
+        return m_columns;
     }
 
     /**

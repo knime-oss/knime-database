@@ -85,6 +85,28 @@ public class DBParameters<D extends DBDestination, S extends DBSource>
     }
 
     /**
+     * Creates an array of {@link DBParameters} objects for the given column names.
+     *
+     * @param columnNames the name of the columns in the order they are used
+     * @param session the current session.
+     * @param checkMissing <code>true</code> if missing values should be checked and rejected
+     * @return array with parameters for the given column names
+     * @since 4.5
+     */
+    public static DBParameters<DBDestination, DBSource>[] createDefault(final String[] columnNames,
+        final DBSession session, final boolean checkMissing) {
+        if (columnNames == null) {
+            throw new IllegalArgumentException("column names must not be null");
+        }
+        @SuppressWarnings("unchecked")
+        final DBParameters<DBDestination, DBSource>[] dbParameter = new DBParameters[columnNames.length];
+        for (int i = 0; i < columnNames.length; i++) {
+            dbParameter[i] = new DBParameters<>(i + 1, columnNames[i], checkMissing, checkMissing, session);
+        }
+        return dbParameter;
+    }
+
+    /**
      * Creates an array of {@link DBParameters} objects with column indices starting from 1.
      *
      * @param fillProperties the {@link FillProperties}

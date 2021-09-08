@@ -46,6 +46,7 @@
 package org.knime.database.agent.reader.impl;
 
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.agent.writer.impl.DefaultDBWriter.ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE;
 import static org.knime.database.connection.transaction.LocalTransaction.CompletionAction.ROLLBACK;
 
 import java.io.IOException;
@@ -304,8 +305,9 @@ public class DefaultDBReader implements DBReader {
         final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
         final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
         final DBSession session = m_sessionReference.get();
+        final boolean checkMissing = session.getAttributeValues().get(ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE);
         final DBParameters<DBDestination, DBSource>[] inputDataTypeMappingParameters =
-            DBParameters.createDefault(consumptionPaths.length, session);
+            DBParameters.createDefault(inputDataRowMappingConfiguration.getColumns(), session, checkMissing);
         // Production (output) paths
         final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
         final DBParameters<DBDestination, DBSource>[] outputDataTypeMappingParameters =
@@ -341,7 +343,7 @@ public class DefaultDBReader implements DBReader {
                         }
                     }
                     dataCounter++;
-                } catch (final Exception exception) {
+                } catch (final SQLException exception) {
                     LOGGER.debug("Exception: " + exception.getMessage());
                     if (!inputConfig.isFailIfException()) {
                         final AppendedColumnRow appendedRow =

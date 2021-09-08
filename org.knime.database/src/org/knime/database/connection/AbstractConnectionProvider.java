@@ -45,6 +45,7 @@
 package org.knime.database.connection;
 
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_INIT_STATEMENT;
 
 import java.sql.Connection;
 import java.sql.Driver;
@@ -71,7 +72,7 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(AbstractConnectionProvider.class);
 
-    private static final Pattern CONTEXT_MATCHER = Pattern.compile("\\{(context\\.workflow\\.[^}]+)\\}");
+    private static final Pattern CONTEXT_MATCHER = Pattern.compile("\\$\\{(context\\.[^}]+)\\}");
 
     /**
      * Creates a database connection.
@@ -97,7 +98,7 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
         requireNonNull(variableContext, "variableContext");
         requireNonNull(monitor, "monitor");
         //get the init statement prior opening the connection to be sure that it does not throw any exception
-        final String initStatement = getInitStatement(attributeValues);
+        final String initStatement = resolveInitStatement(attributeValues.get(ATTRIBUTE_INIT_STATEMENT));
         @SuppressWarnings("resource")
         final Connection connection = controller.createConnection(attributeValues,
             requireNonNull(controller.prepareDriver(driver, monitor), "prepared driver"), variableContext, monitor);
@@ -118,8 +119,16 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
         return connection;
     }
 
-    private static String getInitStatement(final AttributeValueRepository attributeValues) {
-        final String stmt = attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_INIT_STATEMENT);
+    /**
+     * Resolves the optional initialization statement by checking if it contains any {@link ContextProperties} which
+     * need resolving.
+     *
+     * @param stmt the statement to check for any {@link ContextProperties} or <code>null</code> or blank if none
+     * should be used
+     * @return he resolved statement or <code>null</code> if the input was <code>null</code> or blank
+     * @since 4.5
+     */
+    protected static String resolveInitStatement(final String stmt) {
         if (stmt == null || stmt.isBlank()) {
             return null;
         }
@@ -128,7 +137,8 @@ public abstract class AbstractConnectionProvider implements ConnectionProvider {
             final StringBuilder sb = new StringBuilder();
             while (m.find()) {
                 final String contextVar = m.group(1);
-                final String contextVal = ContextProperties.extractContextProperty(contextVar);
+                //replace all \ with \\ since \ is removed by the appendReplacement method
+                final String contextVal = ContextProperties.extractContextProperty(contextVar).replace("\\", "\\\\");
                 if (contextVal != null) {
                     m.appendReplacement(sb, contextVal);
                 }

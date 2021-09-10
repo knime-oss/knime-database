@@ -72,8 +72,8 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
     
             <option name="Fail on error">
-                If checked, then the node will fail if there is any database error. Otherwise, the
-                node will continue executing and all database errors will be collected in the second output table.
+                If checked, then the node will fail if there is any error. Otherwise, the
+                node will continue executing and all errors will be collected in the second output table.
             </option>
         </tab>
         <tab name="Input Type Mapping">

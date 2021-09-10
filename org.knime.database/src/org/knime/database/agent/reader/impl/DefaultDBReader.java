@@ -343,7 +343,7 @@ public class DefaultDBReader implements DBReader {
                         }
                     }
                     dataCounter++;
-                } catch (final SQLException exception) {
+                } catch (final Exception exception) {
                     LOGGER.debug("Exception: " + exception.getMessage());
                     if (!inputConfig.isFailIfException()) {
                         final AppendedColumnRow appendedRow =

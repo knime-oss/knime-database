@@ -119,7 +119,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     private static final long serialVersionUID = 1;
 
     private static final DBObject NO_ELEMENTS =
-            createDBObject("No elements visible.\nMaybe you need to refresh the metadata");
+        createDBObject("No elements visible.\nMaybe you need to refresh the metadata");
 
     private static final DBObject LABEL_TABLE = createDBObject("TABLE");
 
@@ -143,7 +143,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         return parentNode;
     }
 
-
     private static DefaultMutableTreeNode createCatalogNodeWithChildren(final DBCatalog catalog) {
         final DefaultMutableTreeNode catalogNode =
             new DefaultMutableTreeNode(catalog.getName().isEmpty() ? LABEL_UNKNOWN : catalog);
@@ -157,7 +156,6 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
         }
         return catalogNode;
     }
-
 
     private static DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
         final DefaultMutableTreeNode schemaName =
@@ -598,7 +596,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     private void setTreeViewToDefault() {
         m_tree.expandPath(new TreePath(m_root));
-        expandSchemas();
+        expandChildren(m_root);
         updateSelectedObject(m_selectedElementFilter);
     }
 
@@ -615,26 +613,14 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
 
     }
 
-    private void expandSchemas() {
-        final DefaultMutableTreeNode currentNode = m_root.getNextNode();
-
-        m_tree.expandPath(new TreePath(currentNode.getPath()));
-        if (currentNode.getChildCount() == 1) {
-            expandChildrenNodes(currentNode);
+    private void expandChildren(final DefaultMutableTreeNode root) {
+        if (root == null) {
+            return;
         }
-    }
-
-    private void expandChildrenNodes(final DefaultMutableTreeNode parentNode) {
-        final int currentLevel = parentNode.getLevel() + 1;
-        DefaultMutableTreeNode currentNode = parentNode.getNextNode();
-        while (currentNode != null) {
-            if (currentNode.getLevel() == currentLevel) {
-                m_tree.expandPath(new TreePath(currentNode.getPath()));
-                if (currentNode.getChildCount() == 1) {
-                    expandChildrenNodes(currentNode);
-                }
-            }
-            currentNode = currentNode.getNextNode();
+        final var children = root.children();
+        while (children.hasMoreElements()) {
+            final var currentNode = (DefaultMutableTreeNode)children.nextElement();
+            m_tree.expandPath(new TreePath(currentNode.getPath()));
         }
     }
 

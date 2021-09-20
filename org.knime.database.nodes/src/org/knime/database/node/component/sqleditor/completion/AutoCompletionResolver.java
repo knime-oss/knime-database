@@ -233,7 +233,9 @@ public class AutoCompletionResolver {
             aggregationFunctionSet.getFunctions().stream().map(AggregationFunction::getLabel).forEach(functions::add);
         }
 
-        functions.stream().map(s -> new TemplateCompletion(m_completionProvider, s, s, s + "(${cursor})"))
+        //escape all $ in the template part to prevent deadlock in the TemplateCompletion parser AP-17520
+        functions.stream()
+            .map(s -> new TemplateCompletion(m_completionProvider, s, s, s.replace("$", "$$") + "(${cursor})"))
             .forEach(completion -> {
                 completion.setIcon(CompletionType.SQL_FUNCTION.getIcon());
                 completions.add(completion);

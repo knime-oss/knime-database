@@ -88,9 +88,11 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
             </option>
             <option name="Kerberos">
                 Uses an existing Kerberos ticket for authentication.
-                To configure the KNIME Kerberos settings open the preferences page and go to KNIME-Kerberos.
                 <br/>
-                For more details see the 
+                For more details on how to configure and use Kerberos in KNIME Analytics Platform see the
+                <a href="https://docs.knime.com/latest/analytics_platform_kerberos_user_guide/index.html">Kerberos User Guide</a>.
+                <br/>
+                For more details on the available driver settings see the 
                 <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/using-kerberos-integrated-authentication-to-connect-to-sql-server">Microsoft documentation</a>. 
             </option>
         </tab>

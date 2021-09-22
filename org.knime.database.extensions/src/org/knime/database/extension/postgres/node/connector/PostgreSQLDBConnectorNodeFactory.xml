@@ -46,6 +46,16 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 Your log-in user name and password for the database. Note that the password 
                 is encrypted before storage and decrypted afterwards for being used internally.
             </option>
+            <option name="Kerberos">
+                Uses an existing Kerberos ticket for authentication.
+                <b>In addition you need to specify the following entry in the JDBC Parameters tab:</b> 
+                <i>jaasLogin</i><b> with </b> <i>false</i> <b>as value.</b> For more details about the
+                supported parameters see the 
+                <a href="https://jdbc.postgresql.org/documentation/head/connect.html">PostgreSQL documentation</a>.
+                <br/>
+                For more details on how to configure and use Kerberos in KNIME Analytics Platform see the
+                <a href="https://docs.knime.com/latest/analytics_platform_kerberos_user_guide/index.html">Kerberos User Guide</a>.
+            </option>
         </tab>
         <tab name="JDBC Parameters">
              <description>

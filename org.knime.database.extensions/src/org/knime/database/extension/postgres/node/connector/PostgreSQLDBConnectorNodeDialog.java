@@ -74,7 +74,7 @@ public class PostgreSQLDBConnectorNodeDialog extends ServerDBConnectorNodeDialog
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
             new DatabaseServerLocationPanel<>(HISTORY_PREFIX), Arrays.asList(AuthenticationType.USER_PWD,
-                AuthenticationType.CREDENTIALS));
+                AuthenticationType.CREDENTIALS, AuthenticationType.KERBEROS));
     }
 
 }

@@ -177,6 +177,8 @@ public final class Attributes {
 
     private static final List<TypeDecoder<?>> TYPE_DECODERS =
         asList(new TypeDecoder<>(DerivableProperties.class, Attributes::getDerivableProperties),
+            new TypeDecoder<>(Boolean.class, Attributes::getBooleanProperties),
+            new TypeDecoder<>(Integer.class, Attributes::getIntegerProperties),
             new TypeDecoder<>(String.class, Attributes::getStringProperties));
 
     /**
@@ -313,6 +315,17 @@ public final class Attributes {
         return attributeValues;
     }
 
+    private static Boolean getBooleanProperties(final Preferences preferences, final String key)
+        throws BackingStoreException {
+        final Preferences propertiesPreferences = preferences.node(key);
+        return propertiesPreferences.getBoolean("value", false);
+    }
+
+    private static Integer getIntegerProperties(final Preferences preferences, final String key)
+        throws BackingStoreException {
+        final Preferences propertiesPreferences = preferences.node(key);
+        return propertiesPreferences.getInt("value", 0);
+    }
 
     private static String getStringProperties(final Preferences preferences, final String key)
         throws BackingStoreException {

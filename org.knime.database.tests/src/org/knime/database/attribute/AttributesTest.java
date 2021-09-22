@@ -67,6 +67,7 @@ import java.util.Set;
 import org.junit.Test;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.ValueType;
+import org.mockito.ArgumentMatchers;
 import org.osgi.service.prefs.BackingStoreException;
 import org.osgi.service.prefs.Preferences;
 
@@ -77,6 +78,12 @@ public class AttributesTest {
     private static final String ID_ATTRIBUTE_1 = "attribute.id.1";
 
     private static final String ID_ATTRIBUTE_2 = "attribute.id.2";
+
+    private static final String ID_ATTRIBUTE_B = "attribute.id.b";
+
+    private static final String ID_ATTRIBUTE_I = "attribute.id.i";
+
+    private static final String ID_ATTRIBUTE_S = "attribute.id.s";
 
     private static final String KEY_0 = "key0";
 
@@ -100,9 +107,16 @@ public class AttributesTest {
 
     private static final String VALUE_2 = "value2";
 
+    private static final Boolean VALUE_B = true;
+
+    private static final Integer VALUE_I = -9999;
+
+    private static final String VALUE_S = "valueS";
+
     private static final String VALUE_TYPE_INVALID = "INVALID";
 
     private static final Map<String, Set<String>> EXPECTED_ATTRIBUTE_ENTRY_KEYS;
+
     private static final Map<String, Serializable> EXPECTED_ATTRIBUTE_VALUES;
 
     static {
@@ -122,13 +136,18 @@ public class AttributesTest {
         final Map<String, Serializable> valueMap = new HashMap<>();
         valueMap.put(ID_ATTRIBUTE_0, expected0);
         valueMap.put(ID_ATTRIBUTE_1, expected1);
+
+        valueMap.put(ID_ATTRIBUTE_B, VALUE_B);
+        valueMap.put(ID_ATTRIBUTE_I, VALUE_I);
+        valueMap.put(ID_ATTRIBUTE_S, VALUE_S);
         EXPECTED_ATTRIBUTE_VALUES = unmodifiableMap(valueMap);
     }
 
     @Test
     public void canGetCaseInsensitivelyMatchingEntryKeys() {
         // When
-        final Map<String, Set<String>> result = Attributes.getCaseInsensitivelyMatchingEntryKeys(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
+        final Map<String, Set<String>> result =
+            Attributes.getCaseInsensitivelyMatchingEntryKeys(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
 
         // Then
         final Set<String> set = new HashSet<>(asList(KEY_0));
@@ -190,7 +209,9 @@ public class AttributesTest {
         // Root
         final Preferences preferences = mock(Preferences.class);
         final String typeName = DerivableProperties.class.getTypeName();
-        when(preferences.childrenNames()).thenReturn(new String[]{typeName, TYPE_NAME_INVALID});
+        when(preferences.childrenNames()).thenReturn(new String[]{typeName, TYPE_NAME_INVALID,
+            Boolean.class.getTypeName(), Integer.class.getTypeName(), String.class.getTypeName()});
+
         // Typed
         final Preferences derivablePropertiesTypePreferences = mock(Preferences.class);
         when(preferences.node(typeName)).thenReturn(derivablePropertiesTypePreferences);
@@ -225,6 +246,33 @@ public class AttributesTest {
         when(keyPreferences2Of1.get(eq(KEY_TYPE), anyString())).thenReturn(VALUE_TYPE_INVALID);
         when(keyPreferences2Of1.get(eq(KEY_VALUE), anyString())).thenReturn(VALUE_2);
 
+        // Attribute B
+        final Preferences booleanTypePreferences = mock(Preferences.class);
+        when(preferences.node(Boolean.class.getTypeName())).thenReturn(booleanTypePreferences);
+        when(booleanTypePreferences.childrenNames()).thenReturn(new String[]{ID_ATTRIBUTE_B});
+        // Value B
+        final Preferences booleanTypeValue = mock(Preferences.class);
+        when(booleanTypePreferences.node(ID_ATTRIBUTE_B)).thenReturn(booleanTypeValue);
+        when(booleanTypeValue.getBoolean(eq(KEY_VALUE), anyBoolean())).thenReturn(VALUE_B);
+
+        // Attribute I
+        final Preferences integerTypePreferences = mock(Preferences.class);
+        when(preferences.node(Integer.class.getTypeName())).thenReturn(integerTypePreferences);
+        when(integerTypePreferences.childrenNames()).thenReturn(new String[]{ID_ATTRIBUTE_I});
+        // Value I
+        final Preferences integerTypeValue = mock(Preferences.class);
+        when(integerTypePreferences.node(ID_ATTRIBUTE_I)).thenReturn(integerTypeValue);
+        when(integerTypeValue.getInt(eq(KEY_VALUE), ArgumentMatchers.anyInt())).thenReturn(VALUE_I);
+
+        // Attribute S
+        final Preferences stringTypePreferences = mock(Preferences.class);
+        when(preferences.node(String.class.getTypeName())).thenReturn(stringTypePreferences);
+        when(stringTypePreferences.childrenNames()).thenReturn(new String[]{ID_ATTRIBUTE_S});
+        // Value S
+        final Preferences stringTypeValue = mock(Preferences.class);
+        when(stringTypePreferences.node(ID_ATTRIBUTE_S)).thenReturn(stringTypeValue);
+        when(stringTypeValue.get(eq(KEY_VALUE), ArgumentMatchers.anyString())).thenReturn(VALUE_S);
+
         // When
         final Map<String, Serializable> result = Attributes.loadAttributeValues(preferences);
 
@@ -235,7 +283,8 @@ public class AttributesTest {
     @Test
     public void canTellIfThereIsMatchingEntryKey() {
         // When
-        final boolean result0 = Attributes.isEntryKeyCaseInsensitivelyMatching(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
+        final boolean result0 =
+            Attributes.isEntryKeyCaseInsensitivelyMatching(EXPECTED_ATTRIBUTE_VALUES, EXPECTED_ATTRIBUTE_ENTRY_KEYS);
         final boolean result1 = Attributes.isEntryKeyCaseInsensitivelyMatching(EXPECTED_ATTRIBUTE_VALUES, emptyMap());
 
         // Then

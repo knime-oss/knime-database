@@ -94,7 +94,7 @@ public abstract class ServerDBConnectorNodeModel<S extends ServerDBConnectorSett
         final CredentialsProvider credentialsProvider = getCredentialsProvider();
         return new UserDBConnectionController(sessionSettings.getDBUrl(), authentication.getAuthenticationType(),
             authentication.getUserName(credentialsProvider), authentication.getPassword(credentialsProvider),
-            authentication.getCredential(), credentialsProvider);
+            authentication.getCredential(), credentialsProvider, sessionSettings.getHost());
     }
 
 }

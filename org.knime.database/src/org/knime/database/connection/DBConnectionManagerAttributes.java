@@ -62,6 +62,12 @@ import org.knime.database.util.DerivableProperties;
 public final class DBConnectionManagerAttributes {
 
     /**
+     * Default host name regular expression which matches the most common URLs e.g., Postgres, MySQL, SQL Server,
+     * Oracle etc.
+     */
+    protected static final String DEFAULT_HOST_REGEX = ".*(?:@|//)([^:;,/\\\\]*).*";
+
+    /**
      * Attribute that contains the JDBC properties.
      */
     public static final Attribute<DerivableProperties> ATTRIBUTE_JDBC_PROPERTIES;
@@ -174,6 +180,25 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<String> ATTRIBUTE_INIT_STATEMENT;
 
     /**
+     * Attribute that defines if Kerberos constraint delegation should be used.
+     * @since 4.5
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION;
+
+    /**
+     * Attribute that defines the name of the Kerberos service to use for constraint delegation.
+     * @since 4.5
+     */
+    public static final Attribute<String> ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE;
+
+    /**
+     * Attribute that defines the regular expression to detect the host name in the JDBC URL.
+     * This is only necessary if the generic DB connector node is used to establish the connection.
+     * @since 4.5
+     */
+    public static final Attribute<String> ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOST_REGEX;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
@@ -245,6 +270,18 @@ public final class DBConnectionManagerAttributes {
         ATTRIBUTE_INIT_STATEMENT = builder.add(Accessibility.HIDDEN, "knime.db.connection.init_statement", "",
             "Connection initialization statement", "This statement is executed by the framework right after the "
                 + "connection to the database was established.");
+
+        ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION = builder.add(Accessibility.HIDDEN,
+            "knime.db.connection.kerberos_delegation.enabled", false, "Enable Kerberos constraint delegation",
+            "This enables constraint delegation when Kerberos is used as authentication method. "
+            + "Only relevant during Server execution.");
+        ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE = builder.add(Accessibility.HIDDEN,
+            "knime.db.connection.kerberos_delegation.service", "", "Service name for Kerberos constraint delegation",
+            "The name of the service constraint delegation should be used for. Only relevant during Server execution.");
+        ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOST_REGEX = builder.add(Accessibility.HIDDEN,
+            "knime.db.connection.kerberos_delegation.host_regex", DEFAULT_HOST_REGEX,
+            "JDBC Url hostname regex", "Regular expression to extract the host name from the JDBC URL. "
+                + "Host name should be the first group. Only relevant during Server execution.");
 
         // Metadata
         ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED =

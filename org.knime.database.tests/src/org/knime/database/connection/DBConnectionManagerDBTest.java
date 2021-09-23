@@ -51,6 +51,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.knime.core.util.ContextProperties.CONTEXT_PROPERTY_SERVER_USER;
@@ -59,6 +60,8 @@ import static org.knime.core.util.ContextProperties.CONTEXT_PROPERTY_WORKFLOW_NA
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_INIT_STATEMENT;
 import static org.knime.database.testing.framework.DBSessionTestHelper.EMPTY_VARIABLE_CONTEXT;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.lang.reflect.Proxy;
@@ -67,6 +70,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Collections;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Optional;
 
 import org.junit.Rule;
@@ -559,5 +564,39 @@ public class DBConnectionManagerDBTest extends AbstractParametrizedDBTest {
             //remove the previously set NodeContext
             NodeContext.removeLastContext();
         }
+    }
+
+    @Test
+    public void canExtractHostFromURL() {
+        final AttributeValueRepository repository = mock(AttributeValueRepository.class);
+        when(repository.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOST_REGEX))
+            .thenReturn(DBConnectionManagerAttributes.DEFAULT_HOST_REGEX);
+
+        final Map<String, String> urls = Map.of("jdbc:oracle:thin:@localhost:1521:orclpdb1", "localhost", //
+            "jdbc:mysql://host123/high_performance_java_persistence", "host123", //
+            "jdbc:postgresql://postHost:5432/high_performance_java_persistence", "postHost", //
+            "jdbc:sqlserver://msHost;instance=SQLEXPRESS;databaseName=high_performance_java_persistence", "msHost", //
+            "jdbc:mariadb://mariaHost1,mariaHost2/high_performance_java_persistenc", "mariaHost1");
+
+        for (Entry<String, String> e : urls.entrySet()) {
+            assertEquals(e.getValue(), UrlDBConnectionController.extractedHostName(repository, e.getKey()));
+        }
+
+        //check invalid JDBC URLs
+        assertThrows(IllegalArgumentException.class, () -> UrlDBConnectionController.extractedHostName(repository, ""));
+        assertThrows(IllegalArgumentException.class,
+            () -> UrlDBConnectionController.extractedHostName(repository, null));
+
+        //check invalid pattern
+        final AttributeValueRepository emptyRepository = mock(AttributeValueRepository.class);
+        when(emptyRepository.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOST_REGEX))
+            .thenReturn(null);
+        assertThrows(IllegalArgumentException.class,
+            () -> UrlDBConnectionController.extractedHostName(emptyRepository, "jdbc:mysql://host123:8862"));
+
+        when(emptyRepository.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOST_REGEX))
+            .thenReturn("");
+        assertThrows(IllegalArgumentException.class,
+            () -> UrlDBConnectionController.extractedHostName(emptyRepository, "jdbc:mysql://host123:8862"));
     }
 }

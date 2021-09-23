@@ -44,6 +44,7 @@
  */
 package org.knime.database.connection;
 
+import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR;
@@ -60,7 +61,10 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.util.Map.Entry;
 import java.util.Properties;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -305,12 +309,14 @@ public class UrlDBConnectionController extends DBConnectionController {
         if (!driver.acceptsURL(jdbcURL)) {
             throw new SQLException("Selected JDBC driver does not support given JDBC url.");
         }
-        return connect(driver, jdbcURL, jdbcProperties, monitor);
+        return connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
     }
 
     /**
      * Uses the provided information to create the database connection.
      *
+     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     *            values}.
      * @param driver {@link Driver} to use
      * @param jdbcURL JDBC connection URL
      * @param jdbcProperties JDBC {@link Properties}
@@ -320,8 +326,9 @@ public class UrlDBConnectionController extends DBConnectionController {
      * @throws CanceledExecutionException if the operation has been cancelled
      * @since 4.5
      */
-    protected Connection connect(final Driver driver, final String jdbcURL, final Properties jdbcProperties,
-        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+    protected Connection connect(final AttributeValueRepository attributeValues, final Driver driver,
+        final String jdbcURL, final Properties jdbcProperties, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
         return driver.connect(jdbcURL, jdbcProperties);
     }
 
@@ -379,4 +386,32 @@ public class UrlDBConnectionController extends DBConnectionController {
         return jdbcProperties;
     }
 
+    /**
+     * Extracts the host name form the given jdbc URL.
+     *
+     * @param attributeValues {@link AttributeValueRepository} to get the host regex from
+     * @param jdbcUrl the jdbc URL to parse
+     * @return the host name
+     * @since 4.5
+     * @throws IllegalArgumentException for an empty or <code>null</code> jdbcURL
+     */
+    protected static String extractedHostName(final AttributeValueRepository attributeValues, final String jdbcUrl) {
+        if (StringUtils.isBlank(jdbcUrl)) {
+            throw new IllegalArgumentException("JDBC URL must not be blank to find host name");
+        }
+        //try to get the host name form the JDBC URL
+        final String hostRegex =
+            attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOST_REGEX);
+        if (StringUtils.isBlank(hostRegex)) {
+            throw new IllegalArgumentException("Kerberos contraint delegation host name regex must not be null");
+        }
+        final Matcher m = Pattern.compile(hostRegex).matcher(jdbcUrl);
+        if (!m.matches()) {
+            throw new IllegalArgumentException(
+                format("No host name found in JDBC URL '%s' with regular expression '%s'", jdbcUrl, hostRegex));
+        }
+        final String hostName = m.group(1);
+        LOGGER.debug("Host name found in JDBC URL: " + hostName);
+        return hostName;
+    }
 }

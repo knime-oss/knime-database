@@ -50,6 +50,7 @@ import static java.util.Collections.unmodifiableSet;
 import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.util.DerivableProperties.ValueType.DELEGATED_GSS_CREDENTIAL;
+import static org.knime.database.util.DerivableProperties.ValueType.GSS_PRINCIPAL_NAME;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -81,6 +82,7 @@ import org.knime.database.VariableContext;
  * values first.
  *
  * @author Noemi Balassa
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class DerivableProperties implements Serializable {
 
@@ -200,7 +202,14 @@ public class DerivableProperties implements Serializable {
              * on the KNIME Server.
              * @since 4.5
              */
-            DELEGATED_GSS_CREDENTIAL(false);
+            DELEGATED_GSS_CREDENTIAL(false),
+
+            /**
+             * Represents the GSS principal name which is available for Kerberos authentication when executing
+             * on the KNIME Server.
+             * @since 4.5
+             */
+            GSS_PRINCIPAL_NAME(false);
 
         private final boolean m_restricted;
 
@@ -545,42 +554,14 @@ public class DerivableProperties implements Serializable {
                 final ValueType valueType = propertyValue.getType();
                 switch (valueType) {
                     case CONTEXT_PROPERTY:
-                        value = ContextProperties.extractContextProperty(rawValue);
-                        if (value == null) {
-                            throw new IllegalStateException(
-                                "No value for context property is available: \"" + rawValue + '"');
-                        }
+                        value = deriveContextProperty(rawValue);
                         break;
                     case CREDENTIALS_LOGIN:
                     case CREDENTIALS_PASSWORD:
-                        if (!includingExternalResources) {
-                            continue;
-                        }
-                        final ICredentials credentials = variableContext.getCredentials(rawValue);
-                        if (credentials == null) {
-                            throw new IllegalStateException("Credentials are not available: \"" + rawValue + '"');
-                        }
-                        if (valueType == ValueType.CREDENTIALS_LOGIN) {
-                            value = credentials.getLogin();
-                            if (value == null) {
-                                throw new IllegalStateException("Login name is not available: \"" + rawValue + '"');
-                            }
-                        } else {
-                            value = variableContext.getCredentials(rawValue).getPassword();
-                            if (value == null) {
-                                throw new IllegalStateException("Password is not available: \"" + rawValue + '"');
-                            }
-                        }
+                        value = deriveCredentials(includingExternalResources, variableContext, rawValue, valueType);
                         break;
                     case FLOW_VARIABLE:
-                        if (!includingExternalResources) {
-                            continue;
-                        }
-                        final FlowVariable flowVariable = variableContext.getInputFlowVariables().get(rawValue);
-                        if (flowVariable == null) {
-                            throw new IllegalStateException("Flow variable not found: \"" + rawValue + '"');
-                        }
-                        value = flowVariable.getValueAsString();
+                        value = deriveFlowVariable(includingExternalResources, variableContext, rawValue);
                         break;
                     case LITERAL:
                         value = rawValue;
@@ -588,44 +569,17 @@ public class DerivableProperties implements Serializable {
                     //LOCAL_URL and LOCAL_PATH are treated the same except for the final value representation
                     case LOCAL_URL:
                     case LOCAL_URL_AS_URL:
-                        if (!includingExternalResources) {
-                            continue;
-                        }
-                        final URL fileUrl = new URL(rawValue);
-                        File file = FileUtil.getFileFromURL(fileUrl);
-                        if (file == null) {
-                            //this is a non-local file check if we can access it via REST
-                            try (InputStream in = FileUtil.openStreamWithTimeout(fileUrl)) {
-                                if (validateOnly) {
-                                    //open stream is enough for validation
-                                    continue;
-                                }
-                                //download the file to local temporary directory to keep the original file name
-                                final String fileName = FilenameUtils.getName(fileUrl.getFile());
-                                //FileUtil takes care to recursively delete temp dir when workflow is closed
-                                final File tempDir = FileUtil.createTempDir("dbParam");
-                                file = new File(tempDir, fileName);
-                                try (FileOutputStream out = new FileOutputStream(file)) {
-                                    //copy the remote file into the temporary local file
-                                    FileUtil.copy(in, out);
-                                }
-                            } catch (Exception e) {
-                                throw new IOException("Problem resolving KNIME URL: "
-                                        + rawValue + ". Error: " + e.getMessage(), e);
-                            }
-                        }
-                        if (ValueType.LOCAL_URL == valueType) {
-                            //return the file path
-                            value = file.getPath();
-                        } else { //LOCAL_URL_AS_URL
-                            //return file: url e.g. MySQL expects a URL for the clientCertificateKeyStoreUrl parameter
-                            value = file.toURI().toURL().toString();
-                        }
+                        value = deriveFile(includingExternalResources, rawValue, valueType, validateOnly);
                         break;
                     case DELEGATED_GSS_CREDENTIAL:
                         //set the type as value which will be replaced in the UserDBConnectionController class if
                         //Kerberos authentication is enabled
                         value = DELEGATED_GSS_CREDENTIAL;
+                        break;
+                    case GSS_PRINCIPAL_NAME:
+                        //set the type as value which will be replaced in the UserDBConnectionController class if
+                        //Kerberos authentication is enabled
+                        value = GSS_PRINCIPAL_NAME;
                         break;
                     default:
                         throw new IllegalStateException("Unhandled property value type: " + propertyValue.getType());
@@ -641,4 +595,85 @@ public class DerivableProperties implements Serializable {
         return properties;
     }
 
+    private static Object deriveContextProperty(final String rawValue) {
+        final String value = ContextProperties.extractContextProperty(rawValue);
+        if (value == null) {
+            throw new IllegalStateException("No value for context property is available: \"" + rawValue + '"');
+        }
+        return value;
+    }
+
+    private static String deriveCredentials(final boolean includingExternalResources,
+        final VariableContext variableContext, final String rawValue, final ValueType valueType) {
+        if (!includingExternalResources) {
+            return null;
+        }
+        final ICredentials credentials = variableContext.getCredentials(rawValue);
+        if (credentials == null) {
+            throw new IllegalStateException("Credentials are not available: \"" + rawValue + '"');
+        }
+        final String value;
+        if (valueType == ValueType.CREDENTIALS_LOGIN) {
+            value = credentials.getLogin();
+            if (value == null) {
+                throw new IllegalStateException("Login name is not available: \"" + rawValue + '"');
+            }
+        } else {
+            value = variableContext.getCredentials(rawValue).getPassword();
+            if (value == null) {
+                throw new IllegalStateException("Password is not available: \"" + rawValue + '"');
+            }
+        }
+        return value;
+    }
+
+    private static String deriveFlowVariable(final boolean includingExternalResources,
+        final VariableContext variableContext, final String rawValue) {
+        if (!includingExternalResources) {
+            return null;
+        }
+        final FlowVariable flowVariable = variableContext.getInputFlowVariables().get(rawValue);
+        if (flowVariable == null) {
+            throw new IllegalStateException("Flow variable not found: \"" + rawValue + '"');
+        }
+        return flowVariable.getValueAsString();
+    }
+
+    private static String deriveFile(final boolean includingExternalResources, final String rawValue,
+        final ValueType valueType, final boolean validateOnly) throws IOException {
+        if (!includingExternalResources) {
+            return null;
+        }
+        final URL fileUrl = new URL(rawValue);
+        File file = FileUtil.getFileFromURL(fileUrl);
+        if (file == null) {
+            //this is a non-local file check if we can access it via REST
+            try (InputStream in = FileUtil.openStreamWithTimeout(fileUrl)) {
+                if (validateOnly) {
+                    //open stream is enough for validation
+                    return null;
+                }
+                //download the file to local temporary directory to keep the original file name
+                final String fileName = FilenameUtils.getName(fileUrl.getFile());
+                //FileUtil takes care to recursively delete temp dir when workflow is closed
+                final File tempDir = FileUtil.createTempDir("dbParam");
+                file = new File(tempDir, fileName);
+                try (FileOutputStream out = new FileOutputStream(file)) {
+                    //copy the remote file into the temporary local file
+                    FileUtil.copy(in, out);
+                }
+            } catch (Exception e) {
+                throw new IOException("Problem resolving KNIME URL: " + rawValue + ". Error: " + e.getMessage(), e);
+            }
+        }
+        final String value;
+        if (ValueType.LOCAL_URL == valueType) {
+            //return the file path
+            value = file.getPath();
+        } else { //LOCAL_URL_AS_URL
+            //return file: url e.g. MySQL expects a URL for the clientCertificateKeyStoreUrl parameter
+            value = file.toURI().toURL().toString();
+        }
+        return value;
+    }
 }

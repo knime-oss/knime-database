@@ -52,13 +52,21 @@ import static org.knime.core.node.defaultnodesettings.SettingsModelAuthenticatio
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL;
 import static org.knime.database.util.DerivableProperties.ValueType.DELEGATED_GSS_CREDENTIAL;
+import static org.knime.database.util.DerivableProperties.ValueType.GSS_PRINCIPAL_NAME;
 
+import java.security.AccessController;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.util.Collection;
+import java.util.LinkedList;
 import java.util.Map.Entry;
 import java.util.Properties;
 
+import javax.security.auth.Subject;
+import javax.security.auth.kerberos.KerberosPrincipal;
+
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -68,6 +76,7 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.workflow.CredentialsProvider;
 import org.knime.database.VariableContext;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.kerberos.api.KerberosDelegationProvider;
 
@@ -76,6 +85,7 @@ import org.knime.kerberos.api.KerberosDelegationProvider;
  * type.
  *
  * @author Noemi Balassa
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class UserDBConnectionController extends UrlDBConnectionController {
 
@@ -84,6 +94,11 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     private static final String PROP_KEY_PASSWORD = "password";
 
     private static final String PROP_KEY_USER = "user";
+
+    /**
+     * The settings key of the host name.
+     */
+    private static final String KEY_HOST_NAME = "host";
 
     /**
      * The key used for password encryption.
@@ -120,6 +135,8 @@ public class UserDBConnectionController extends UrlDBConnectionController {
 
     private final String m_user;
 
+    private final String m_hostName;
+
     /**
      * Constructs a {@link UserDBConnectionController} object.
      *
@@ -141,7 +158,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         m_credentialsProvider = credentialsProvider;
         m_user = internalSettings.getString(KEY_DB_USER, null);
         m_password = internalSettings.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, null);
+        m_hostName = internalSettings.getString(KEY_HOST_NAME, null);
     }
+
 
     /**
      * Constructs a {@link UserDBConnectionController} object.
@@ -155,15 +174,37 @@ public class UserDBConnectionController extends UrlDBConnectionController {
      *            workflow.
      * @throws NullPointerException if {@code jdbcUrl} or {@code authenticationType} is {@code null}.
      */
+    @Deprecated
     public UserDBConnectionController(final String jdbcUrl, final AuthenticationType authenticationType,
         final String user, final String password, final String credential,
         final CredentialsProvider credentialsProvider) {
+        this(jdbcUrl, authenticationType, user, password, credential, credentialsProvider, null);
+    }
+
+    /**
+     * Constructs a {@link UserDBConnectionController} object.
+     *
+     * @param jdbcUrl the database connection URL as a {@link String}.
+     * @param authenticationType the {@linkplain AuthenticationType authentication type}.
+     * @param user the optional name of the database user.
+     * @param password the optional password of the database user.
+     * @param credential the optional identifier of the user credential variables.
+     * @param credentialsProvider the {@link CredentialsProvider} object for accessing the credential variables of the
+     *            workflow.
+     * @param hostName host name. Can be <code>null</code> if unknown.
+     * @throws NullPointerException if {@code jdbcUrl} or {@code authenticationType} is {@code null}.
+     * @since 4.5
+     */
+    public UserDBConnectionController(final String jdbcUrl, final AuthenticationType authenticationType,
+        final String user, final String password, final String credential,
+        final CredentialsProvider credentialsProvider, final String hostName) {
         super(jdbcUrl);
         m_authenticationType = requireNonNull(authenticationType, "authenticationType");
         m_credential = credential;
         m_credentialsProvider = credentialsProvider;
         m_user = user;
         m_password = password;
+        m_hostName = hostName;
     }
 
     /**
@@ -214,6 +255,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
             default:
                 break;
         }
+        settings.addString(KEY_HOST_NAME, m_hostName);
     }
 
     @Override
@@ -240,35 +282,110 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     @Override
-    protected Connection connect(final Driver driver, final String jdbcURL, final Properties jdbcProperties,
+    protected Connection connect(final AttributeValueRepository attributeValues,
+        final Driver driver, final String jdbcURL, final Properties jdbcProperties,
         final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
         if (KERBEROS == getAuthenticationType()) {
-            try {
-                return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(
-                    (credential) -> {
-                        //check if the properties contain the DELEGATED_GSS_CREDENTIAL placeholder...
-                        for (Entry<Object, Object> entry : jdbcProperties.entrySet()) {
-                            //... and replace it with the real credential if available (e.g. running in server mode)...
-                            if (DELEGATED_GSS_CREDENTIAL == entry.getValue()) {
-                                if (credential != null) {
-                                    LOGGER.debug("Setting DELEGATED_GSS_CREDENTIAL for parameter: " + entry.getKey());
-                                    entry.setValue(credential);
-                                } else {
-                                    //.. or throw an exception if running in client mode.
-                                    throw new IllegalStateException(
-                                        "Delegated GSS credential only available when executing on KNIME Server");
-                                }
-                            }
+            return connectWithKerberos(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
+        }
+        return super.connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
+    }
+
+    /**
+     * Uses the provided information to create a Kerberos authenticated database connection.
+     *
+     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     *            values}.
+     * @param driver {@link Driver} to use
+     * @param jdbcURL JDBC connection URL
+     * @param jdbcProperties JDBC {@link Properties}
+     * @param monitor {@link ExecutionMonitor} for progress and cancellation
+     * @return the created {@link Connection}
+     * @throws SQLException if the {@link Connection} can not be created
+     * @throws CanceledExecutionException if the operation has been cancelled
+     * @since 4.5
+     */
+    protected Connection connectWithKerberos(final AttributeValueRepository attributeValues, final Driver driver,
+        final String jdbcURL, final Properties jdbcProperties, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
+        try {
+            //find any parameter that we need to replace with values that are only available in the Kerberos context
+            final Collection<Entry<Object, Object>> principalNameEntries = new LinkedList<>();
+            final Collection<Entry<Object, Object>> delegatedCredentialEntries = new LinkedList<>();
+            for (Entry<Object, Object> entry : jdbcProperties.entrySet()) {
+                if (GSS_PRINCIPAL_NAME == entry.getValue()) {
+                    principalNameEntries.add(entry);
+                    LOGGER.debug("Principal name placeholder found: " + entry.getKey());
+                }
+                if (DELEGATED_GSS_CREDENTIAL == entry.getValue()) {
+                    delegatedCredentialEntries.add(entry);
+                    LOGGER.debug("Credential name placeholder found: " + entry.getKey());
+                }
+            }
+
+            if (attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION)) {
+                final String serviceName =
+                    attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE);
+                final String serviceHostname = getHostName(attributeValues);
+                return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(serviceName, serviceHostname,
+                    () -> {
+                        replaceAnyPrincipalNameEntries(principalNameEntries);
+                        if (notEmptyOrNull(delegatedCredentialEntries)) {
+                            throw new IllegalStateException(
+                                "Disable Kerberos constraint delegation to use delegated GSS credential.");
                         }
-                        return super.connect(driver, jdbcURL, jdbcProperties, monitor);
+                        return super.connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
                     }, monitor);
-            } catch (CanceledExecutionException | SQLException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new SQLException(e.getMessage(), e);
+            }
+
+            return KerberosDelegationProvider.doWithConstrainedDelegationBlocking((credential) -> {
+                replaceAnyPrincipalNameEntries(principalNameEntries);
+                if (notEmptyOrNull(delegatedCredentialEntries)) {
+                    for (Entry<Object, Object> entry : delegatedCredentialEntries) {
+                        //Replace delegatedCredentialEntries with the credential when parameter is set
+                        LOGGER.debug("Setting delegated GSS credential for parameter: " + entry.getKey());
+                        entry.setValue(credential);
+                    }
+                }
+                return super.connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
+            }, monitor);
+        } catch (CanceledExecutionException | SQLException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new SQLException(e.getMessage(), e);
+        }
+    }
+
+
+    private static <T extends Collection<?>>boolean notEmptyOrNull(final T collection) {
+        return collection != null && !collection.isEmpty();
+    }
+
+    private static void replaceAnyPrincipalNameEntries(final Collection<Entry<Object, Object>> principalNameEntries) {
+        if (notEmptyOrNull(principalNameEntries)) {
+            final KerberosPrincipal principal = Subject.getSubject(AccessController.getContext()) //
+                .getPrincipals(KerberosPrincipal.class).iterator().next();
+            final String principalName = principal.getName();
+            for (Entry<Object, Object> entry : principalNameEntries) {
+                entry.setValue(principalName);
+                LOGGER.debug("Setting GSS principal name for parameter: " + entry.getKey());
             }
         }
-        return super.connect(driver, jdbcURL, jdbcProperties, monitor);
+    }
+
+    /**
+     * Returns the host name if possible.
+     *
+     * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
+     *            values}.
+     * @return the host name of throws an exception if it can not be obtained
+     * @throws IllegalArgumentException if host name can not be obtained
+     */
+    private String getHostName(final AttributeValueRepository attributeValues) throws IllegalArgumentException {
+        if (StringUtils.isNotBlank(m_hostName)) {
+            return m_hostName;
+        }
+        return extractedHostName(attributeValues, getJdbcUrl());
     }
 
     @Override

@@ -579,8 +579,9 @@ public final class DBDriverRegistry {
         final Map<String, Set<String>> additionalAttributeEntryKeys) {
         additionalAttributeEntryKeys.forEach((attributeId, entryKeys) -> existingAttributeEntryKeys.merge(attributeId,
             entryKeys, (existingEntryKeys, additionalEntryKeys) -> {
-                existingEntryKeys.addAll(additionalEntryKeys);
-                return existingEntryKeys;
+                final Set<String> mergedSet = new HashSet<>(existingEntryKeys);
+                mergedSet.addAll(additionalEntryKeys);
+                return mergedSet;
             }));
         return existingAttributeEntryKeys;
     }

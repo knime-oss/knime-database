@@ -180,12 +180,6 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<String> ATTRIBUTE_INIT_STATEMENT;
 
     /**
-     * Attribute that defines if Kerberos constraint delegation should be used.
-     * @since 4.5
-     */
-    public static final Attribute<Boolean> ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION;
-
-    /**
      * Attribute that defines the name of the Kerberos service to use for constraint delegation.
      * @since 4.5
      */
@@ -271,10 +265,6 @@ public final class DBConnectionManagerAttributes {
             "Connection initialization statement", "This statement is executed by the framework right after the "
                 + "connection to the database was established.");
 
-        ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION = builder.add(Accessibility.HIDDEN,
-            "knime.db.connection.kerberos_delegation.enabled", false, "Enable Kerberos constraint delegation",
-            "This enables constraint delegation when Kerberos is used as authentication method. "
-            + "Only relevant during Server execution.");
         ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE = builder.add(Accessibility.HIDDEN,
             "knime.db.connection.kerberos_delegation.service", "", "Service name for Kerberos constraint delegation",
             "The name of the service constraint delegation should be used for. Only relevant during Server execution.");

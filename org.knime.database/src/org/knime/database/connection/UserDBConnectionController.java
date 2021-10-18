@@ -46,6 +46,7 @@ package org.knime.database.connection;
 
 import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.isNoneBlank;
 import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.CREDENTIALS;
 import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.KERBEROS;
 import static org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType.NONE;
@@ -67,6 +68,7 @@ import javax.security.auth.Subject;
 import javax.security.auth.kerberos.KerberosPrincipal;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -308,31 +310,31 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     protected Connection connectWithKerberos(final AttributeValueRepository attributeValues, final Driver driver,
         final String jdbcURL, final Properties jdbcProperties, final ExecutionMonitor monitor)
         throws CanceledExecutionException, SQLException {
-        try {
-            //find any parameter that we need to replace with values that are only available in the Kerberos context
-            final Collection<Entry<Object, Object>> principalNameEntries = new LinkedList<>();
-            final Collection<Entry<Object, Object>> delegatedCredentialEntries = new LinkedList<>();
-            for (Entry<Object, Object> entry : jdbcProperties.entrySet()) {
-                if (GSS_PRINCIPAL_NAME == entry.getValue()) {
-                    principalNameEntries.add(entry);
-                    LOGGER.debug("Principal name placeholder found: " + entry.getKey());
-                }
-                if (DELEGATED_GSS_CREDENTIAL == entry.getValue()) {
-                    delegatedCredentialEntries.add(entry);
-                    LOGGER.debug("Credential name placeholder found: " + entry.getKey());
-                }
+        //find any parameter that we need to replace with values that are only available in the Kerberos context
+        final Collection<Entry<Object, Object>> principalNameEntries = new LinkedList<>();
+        final Collection<Entry<Object, Object>> delegatedCredentialEntries = new LinkedList<>();
+        for (Entry<Object, Object> entry : jdbcProperties.entrySet()) {
+            if (GSS_PRINCIPAL_NAME == entry.getValue()) {
+                principalNameEntries.add(entry);
+                LOGGER.debug("Principal name placeholder found: " + entry.getKey());
             }
+            if (DELEGATED_GSS_CREDENTIAL == entry.getValue()) {
+                delegatedCredentialEntries.add(entry);
+                LOGGER.debug("Credential name placeholder found: " + entry.getKey());
+            }
+        }
 
-            if (attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION)) {
-                final String serviceName =
+        try {
+            final String serviceName =
                     attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE);
+            if (isNoneBlank(serviceName)) {
                 final String serviceHostname = getHostName(attributeValues);
                 return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(serviceName, serviceHostname,
                     () -> {
                         replaceAnyPrincipalNameEntries(principalNameEntries);
                         if (notEmptyOrNull(delegatedCredentialEntries)) {
                             throw new IllegalStateException(
-                                "Disable Kerberos constraint delegation to use delegated GSS credential.");
+                                "Do not specify the Kerberos service name to use the delegated GSS credential.");
                         }
                         return super.connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
                     }, monitor);
@@ -352,7 +354,14 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         } catch (CanceledExecutionException | SQLException e) {
             throw e;
         } catch (Exception e) {
-            throw new SQLException(e.getMessage(), e);
+            final String message = ExceptionUtils.getRootCauseMessage(e);
+            final String msg;
+            if (isNoneBlank(message)) {
+                msg = message;
+            } else {
+                msg = "Kerberos authentication failed. See log file for more details.";
+            }
+            throw new SQLException(msg, e);
         }
     }
 

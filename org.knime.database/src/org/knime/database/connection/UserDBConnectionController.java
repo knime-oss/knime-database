@@ -81,6 +81,7 @@ import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.kerberos.api.KerberosDelegationProvider;
+import org.knime.kerberos.api.KerberosProvider;
 
 /**
  * Database connection management controller, based on user authentication information defined by the authentication
@@ -325,8 +326,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         }
 
         try {
+
             final String serviceName =
-                    attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE);
+                attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE);
             if (isNoneBlank(serviceName)) {
                 final String serviceHostname = getHostName(attributeValues);
                 return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(serviceName, serviceHostname,
@@ -340,17 +342,23 @@ public class UserDBConnectionController extends UrlDBConnectionController {
                     }, monitor);
             }
 
-            return KerberosDelegationProvider.doWithConstrainedDelegationBlocking((credential) -> {
-                replaceAnyPrincipalNameEntries(principalNameEntries);
-                if (notEmptyOrNull(delegatedCredentialEntries)) {
+            if (notEmptyOrNull(delegatedCredentialEntries)) {
+                return KerberosDelegationProvider.doWithConstrainedDelegationBlocking((credential) -> {
+                    replaceAnyPrincipalNameEntries(principalNameEntries);
                     for (Entry<Object, Object> entry : delegatedCredentialEntries) {
                         //Replace delegatedCredentialEntries with the credential when parameter is set
                         LOGGER.debug("Setting delegated GSS credential for parameter: " + entry.getKey());
                         entry.setValue(credential);
                     }
-                }
+                    return super.connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
+                }, monitor);
+            }
+
+            return KerberosProvider.doWithKerberosAuthBlocking(() -> {
+                replaceAnyPrincipalNameEntries(principalNameEntries);
                 return super.connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
             }, monitor);
+
         } catch (CanceledExecutionException | SQLException e) {
             throw e;
         } catch (Exception e) {

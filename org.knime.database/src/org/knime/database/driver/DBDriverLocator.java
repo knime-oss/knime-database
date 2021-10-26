@@ -48,6 +48,7 @@ package org.knime.database.driver;
 import java.sql.Driver;
 import java.util.Collection;
 
+import org.knime.database.DBType;
 import org.knime.database.DBTypeProvider;
 import org.knime.database.driver.DBDriverDefinition.Origin;
 
@@ -57,10 +58,25 @@ import org.knime.database.driver.DBDriverDefinition.Origin;
  * @author Tamas_Pacsay
  */
 public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
+
+    /**
+     * Creates the standard formatted driver id for the given database type and driver version.
+     *
+     * @param type {@link DBType} type of the database the driver is for
+     * @param version of the JDBC driver e.g. 9.4.0
+     * @return the standard driver id for the given
+     * @see #getDriverId()
+     * @since 4.5
+     */
+    static String createDriverId(final DBType type, final String version) {
+        return "built-in-" + type.getId() + "-" + version;
+    }
+
     /**
      * Gets the ID of the database driver.
      *
      * @return the ID of the database driver
+     * @see #createDriverId(DBType, String)
      */
     String getDriverId();
 

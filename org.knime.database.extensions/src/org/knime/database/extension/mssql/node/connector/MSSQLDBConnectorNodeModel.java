@@ -45,20 +45,59 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
-import org.knime.database.node.connector.server.ServerDBConnectorNodeModel;
+import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.context.ports.PortsConfiguration;
+import org.knime.database.connection.DBConnectionController;
+import org.knime.database.node.connector.server.DynamicInputServerDBConnectorNodeModel;
+import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject;
 
 /**
  * A node model for the <em>Microsoft SQL Server connector node</em>.
  *
- * @author Viktor Buria
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class MSSQLDBConnectorNodeModel extends ServerDBConnectorNodeModel<MSSQLDBConnectorSettings> {
+public class MSSQLDBConnectorNodeModel
+    extends DynamicInputServerDBConnectorNodeModel<MicrosoftCredentialPortObject, MSSQLDBConnectorSettings> {
 
     /**
      * Constructs a {@link MSSQLDBConnectorNodeModel} object.
+     * @see #MSSQLDBConnectorNodeModel(PortsConfiguration)
      */
+    @Deprecated
     public MSSQLDBConnectorNodeModel() {
-        super(new MSSQLDBConnectorSettings());
+        super(null, new MSSQLDBConnectorSettings());
     }
 
+    /**
+     * Constructs a {@link MSSQLDBConnectorNodeModel} object.
+     * @param creationConfig {@link PortsConfiguration} with input port information
+     * @since 4.5
+     */
+    public MSSQLDBConnectorNodeModel(final PortsConfiguration creationConfig) {
+        super(creationConfig, new MSSQLDBConnectorSettings());
+    }
+
+    @Override
+    protected DBConnectionController createConnectionControllerWithInput(final NodeSettingsRO internalSettings)
+            throws InvalidSettingsException {
+        return new MSAuthDBConnectionController(internalSettings);
+    }
+
+    /**
+     * Creates a {@linkplain DBConnectionController} from the given arguments.
+     *
+     * @param input the {@link MicrosoftCredentialPortObject} input connection.
+     * @param sessionSettings the {@link MSSQLDBConnectorSettings}.
+     * @return a {@link DBConnectionController} object.
+     * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @throws InvalidSettingsException if the settings are not valid.
+     * @since 4.5
+     */
+    @Override
+    protected DBConnectionController createConnectionController(final MicrosoftCredentialPortObject input,
+        final MSSQLDBConnectorSettings sessionSettings, final ExecutionMonitor exec) throws InvalidSettingsException {
+        return new MSAuthDBConnectionController(input.getMicrosoftCredentials(), sessionSettings.getDBUrl());
+    }
 }

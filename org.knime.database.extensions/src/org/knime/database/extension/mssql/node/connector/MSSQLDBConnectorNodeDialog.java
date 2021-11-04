@@ -56,6 +56,7 @@ import static org.knime.core.node.defaultnodesettings.SettingsModelAuthenticatio
 import java.util.List;
 import java.util.Map;
 
+import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Pair;
 import org.knime.database.extension.mssql.MSSQLServer;
@@ -63,14 +64,14 @@ import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.database.node.connector.DBConnectorUIHelper;
 import org.knime.database.node.connector.domain.DBTypeUI;
 import org.knime.database.node.connector.server.DatabaseServerLocationPanel;
-import org.knime.database.node.connector.server.ServerDBConnectorNodeDialog;
+import org.knime.database.node.connector.server.DynamicInputServerDBConnectorNodeDialog;
 
 /**
  * A node dialog for the <em>Microsoft SQL Server connector node</em>.
  *
  * @author Viktor Buria
  */
-public class MSSQLDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<MSSQLDBConnectorSettings> {
+public class MSSQLDBConnectorNodeDialog extends DynamicInputServerDBConnectorNodeDialog<MSSQLDBConnectorSettings> {
 
     private static final DBTypeUI DB_TYPE = new DBTypeUI(MSSQLServer.DB_TYPE);
 
@@ -89,7 +90,17 @@ public class MSSQLDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<MSSQ
      * Constructs a {@link MSSQLDBConnectorNodeDialog}.
      */
     public MSSQLDBConnectorNodeDialog() {
-        super(new MSSQLDBConnectorSettings(),
+        this(null);
+    }
+
+    /**
+     * Constructs a {@link MSSQLDBConnectorNodeDialog}.
+     *
+     * @param portsConfiguration {@link PortsConfiguration} with input port information
+     * @since 4.5
+     */
+    public MSSQLDBConnectorNodeDialog(final PortsConfiguration portsConfiguration) {
+        super(portsConfiguration, new MSSQLDBConnectorSettings(),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
             new DatabaseServerLocationPanel<>(HISTORY_PREFIX), AUTHENTICATION_TYPES, AUTHENTICATION_TYPE_NAME_MAPPING);

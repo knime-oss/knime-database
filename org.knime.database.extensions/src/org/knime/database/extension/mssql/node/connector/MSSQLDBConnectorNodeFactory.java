@@ -45,20 +45,40 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
+import java.util.Optional;
+
+import org.knime.core.node.ConfigurableNodeFactory;
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeView;
+import org.knime.core.node.context.NodeCreationConfiguration;
+import org.knime.database.port.DBSessionPortObject;
+import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject;
 
 /**
  * A node factory for the <em>Microsoft SQL Server connector node</em>.
  *
  * @author Viktor Buria
  */
-public class MSSQLDBConnectorNodeFactory extends NodeFactory<MSSQLDBConnectorNodeModel> {
+public class MSSQLDBConnectorNodeFactory extends ConfigurableNodeFactory<MSSQLDBConnectorNodeModel> {
+
 
     @Override
+    @Deprecated
     public MSSQLDBConnectorNodeModel createNodeModel() {
         return new MSSQLDBConnectorNodeModel();
+    }
+
+    /**
+     * Creates and returns a new node dialog pane, if {@link #hasDialog()} returns <code>true</code>.
+     *
+     * @param creationConfig the node creation configuration
+     * @return a new {@link NodeModel}
+     * @since 4.5
+     */
+    @Override
+    public MSSQLDBConnectorNodeModel createNodeModel(final NodeCreationConfiguration creationConfig) {
+        return new MSSQLDBConnectorNodeModel(creationConfig.getPortConfig().orElseThrow());
     }
 
     @Override
@@ -78,7 +98,15 @@ public class MSSQLDBConnectorNodeFactory extends NodeFactory<MSSQLDBConnectorNod
     }
 
     @Override
-    protected NodeDialogPane createNodeDialogPane() {
-        return new MSSQLDBConnectorNodeDialog();
+    protected NodeDialogPane createNodeDialogPane(final NodeCreationConfiguration creationConfig) {
+        return new MSSQLDBConnectorNodeDialog(creationConfig.getPortConfig().orElseThrow());
+    }
+
+    @Override
+    protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
+        final PortsConfigurationBuilder builder = new PortsConfigurationBuilder();
+        builder.addOptionalInputPortGroup("Microsoft Authentication", MicrosoftCredentialPortObject.TYPE);
+        builder.addFixedOutputPortGroup("DB Output", DBSessionPortObject.TYPE);
+        return Optional.of(builder);
     }
 }

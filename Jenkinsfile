@@ -77,6 +77,7 @@ try {
                     'knime-excel',
                     'knime-js-base',
                     'knime-ensembles',
+                    'knime-office365',
                     'knime-expressions',
                     'knime-streaming'
                 ]

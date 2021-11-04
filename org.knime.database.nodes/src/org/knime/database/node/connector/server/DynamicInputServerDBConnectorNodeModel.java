@@ -54,6 +54,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.port.PortType;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.node.connector.DBSessionSettings;
@@ -62,13 +63,14 @@ import org.knime.database.node.connector.DBSessionSettings;
  * The abstract model class for the server-based database connector nodes that have a dynamic input port for
  * authentication information such as Microsoft Authentication.
  *
- * @param <I> the {@link PortObject} class of the input connection
+ * @param <PO> the {@link PortObject} class of the input connection
+ * @param <POS> the {@link PortObjectSpec} class of the input connection
  * @param <S> the type of server-based database connector node {@linkplain ServerDBConnectorSettings settings}
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  * @since 4.5
  */
-public abstract class DynamicInputServerDBConnectorNodeModel<I extends PortObject, S extends ServerDBConnectorSettings>
-    extends ServerDBConnectorNodeModel<S> {
+public abstract class DynamicInputServerDBConnectorNodeModel<POS extends PortObjectSpec, PO extends PortObject,
+    S extends ServerDBConnectorSettings> extends ServerDBConnectorNodeModel<S> {
 
     private final boolean m_hasInputPort;
 
@@ -88,6 +90,28 @@ public abstract class DynamicInputServerDBConnectorNodeModel<I extends PortObjec
             return portsConfiguration.getInputPorts();
         }
         return new PortType[0];
+    }
+
+    @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        if (m_hasInputPort) {
+            @SuppressWarnings("unchecked")
+            final POS in = (POS)inSpecs[0];
+            checkInputConnection(in);
+        }
+        return super.configure(inSpecs);
+    }
+
+    /**
+     * Gets called whenever a dynamic input port is configured.
+     *
+     * @param in the input connection or <code>null</code> if not connected
+     * @throws InvalidSettingsException if the input connection is not compatible
+     */
+    protected void checkInputConnection(final POS in) throws InvalidSettingsException {
+        if (in == null) {
+            throw new InvalidSettingsException("No input connection available");
+        }
     }
 
     @Override
@@ -116,7 +140,7 @@ public abstract class DynamicInputServerDBConnectorNodeModel<I extends PortObjec
     protected DBConnectionController createConnectionController(final List<PortObject> inObjects,
         final S sessionSettings, final ExecutionMonitor monitor) throws InvalidSettingsException {
         if (CollectionUtils.isNotEmpty(inObjects)) {
-            return createConnectionController((I) inObjects.get(0), sessionSettings, monitor);
+            return createConnectionController((PO) inObjects.get(0), sessionSettings, monitor);
         }
         //if no input connection is available use the default controller
         return createConnectionController(sessionSettings);
@@ -133,6 +157,6 @@ public abstract class DynamicInputServerDBConnectorNodeModel<I extends PortObjec
      * @throws InvalidSettingsException if the settings are not valid.
      * @see #createConnectionController(List, ServerDBConnectorSettings, ExecutionMonitor)
      */
-    protected abstract DBConnectionController createConnectionController(I input, S sessionSettings,
+    protected abstract DBConnectionController createConnectionController(PO input, S sessionSettings,
         ExecutionMonitor monitor) throws InvalidSettingsException;
 }

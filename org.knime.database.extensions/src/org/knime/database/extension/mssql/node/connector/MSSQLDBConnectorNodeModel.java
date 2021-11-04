@@ -45,6 +45,8 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
+import static org.knime.ext.microsoft.authentication.port.MicrosoftCredential.Type.OAUTH2_ACCESS_TOKEN;
+
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -52,14 +54,15 @@ import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.node.connector.server.DynamicInputServerDBConnectorNodeModel;
 import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject;
+import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObjectSpec;
 
 /**
  * A node model for the <em>Microsoft SQL Server connector node</em>.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class MSSQLDBConnectorNodeModel
-    extends DynamicInputServerDBConnectorNodeModel<MicrosoftCredentialPortObject, MSSQLDBConnectorSettings> {
+public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNodeModel<MicrosoftCredentialPortObjectSpec,
+    MicrosoftCredentialPortObject, MSSQLDBConnectorSettings> {
 
     /**
      * Constructs a {@link MSSQLDBConnectorNodeModel} object.
@@ -77,6 +80,18 @@ public class MSSQLDBConnectorNodeModel
      */
     public MSSQLDBConnectorNodeModel(final PortsConfiguration creationConfig) {
         super(creationConfig, new MSSQLDBConnectorSettings());
+    }
+
+    /**
+     * {@inheritDoc}
+     * @since 4.5
+     */
+    @Override
+    protected void checkInputConnection(final MicrosoftCredentialPortObjectSpec in) throws InvalidSettingsException {
+        super.checkInputConnection(in);
+        if (in.getMicrosoftCredential() != null && !OAUTH2_ACCESS_TOKEN.equals(in.getMicrosoftCredential().getType())) {
+            throw new InvalidSettingsException("Supports only OAuth2 access tokens");
+        }
     }
 
     @Override

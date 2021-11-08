@@ -128,6 +128,7 @@ public class MSAuthDBConnectionController extends UrlDBConnectionController {
             }
             jdbcProperties.setProperty(JDBC_PROPERTY_ACCESS_TOKEN, token);
             monitor.checkCanceled();
+            LOGGER.debug("Using Microsoft access token to establish database connection");
             return jdbcProperties;
         } catch (IOException ex) {
             throw new SQLException("Error getting Micorosft authentication access token: " + ex.getMessage(), ex);

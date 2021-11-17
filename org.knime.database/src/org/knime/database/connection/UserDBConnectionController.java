@@ -330,7 +330,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
             final String serviceName =
                 attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE);
             if (isNoneBlank(serviceName)) {
+                LOGGER.debug("Service name for Kerberos constraint delegation: " + serviceName);
                 final String serviceHostname = getHostName(attributeValues);
+                LOGGER.debug("Host name for Kerberos constraint delegation: " + serviceHostname);
                 return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(serviceName, serviceHostname,
                     () -> {
                         replaceAnyPrincipalNameEntries(principalNameEntries);

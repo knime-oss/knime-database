@@ -52,6 +52,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
 import org.knime.database.node.connector.server.DynamicInputServerDBConnectorNodeModel;
 import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject;
 import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObjectSpec;
@@ -91,6 +92,11 @@ public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNode
         super.checkInputConnection(in);
         if (in.getMicrosoftCredential() != null && !OAUTH2_ACCESS_TOKEN.equals(in.getMicrosoftCredential().getType())) {
             throw new InvalidSettingsException("Supports only OAuth2 access tokens");
+        }
+        final MSSQLDBConnectorSettings settings = getSettings();
+        if (MSSQLServerDriverLocator.DRIVER_ID.equals(settings.getDriver())) {
+            throw new InvalidSettingsException(
+                "Official Microsoft JDBC driver required to use Microsoft Authentication input port");
         }
     }
 

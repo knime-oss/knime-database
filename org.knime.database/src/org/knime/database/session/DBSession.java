@@ -56,6 +56,7 @@ import org.knime.database.connection.ConnectionProvider;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriver;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
+import org.knime.database.session.impl.DefaultDBMetadata;
 
 /**
  * Main entry point to work with a DB. Bundles all interfaces that are necessary to work with the DB.
@@ -84,18 +85,34 @@ public interface DBSession extends DBTypeProvider {
     DBAggregationFunctionSet getAggregationFunctions();
 
     /**
-     * Gets the SQL keywords from database.
+     * Gets the meta data for the database.
      *
-     * @return the array of SQL keywords
+     * @return the {@link DBMetadata} for the database.
+     * @since 4.6
      */
-    String[] getSQLKeywords();
+    default DBMetadata getMetadata() {
+        return new DefaultDBMetadata(getSQLFunctions(), getSQLKeywords(), false, false);
+    }
 
     /**
-     * Gets all type of SQL functions from database.
+     * Gets an array of SQL functions available with this database.
      *
-     * @return the array of SQL functions
+     * @return the array of SQL functions supported by this database
+     * @deprecated use {@link #getMetadata()} instead
      */
+    @Deprecated
     String[] getSQLFunctions();
+
+    /**
+     * Gets an array of all of this database's SQL keywords
+     * that are NOT also SQL:2003 keywords.
+     *
+     * @return the list of this database's keywords that are not also
+     *         SQL:2003 keywords
+     * @deprecated use {@link #getMetadata()} instead
+     */
+    @Deprecated
+    String[] getSQLKeywords();
 
     /**
      * Gets the settings {@linkplain Attribute attribute} {@linkplain AttributeValueRepository values}.

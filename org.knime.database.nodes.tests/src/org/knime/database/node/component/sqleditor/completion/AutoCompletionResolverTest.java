@@ -52,6 +52,7 @@ import java.sql.SQLException;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.junit.Test;
+import org.knime.database.session.DBMetadata;
 import org.knime.database.session.DBSession;
 
 @SuppressWarnings("javadoc")
@@ -61,10 +62,12 @@ public class AutoCompletionResolverTest {
     public void testRefreshCommonCompletions_withStartingDollar() throws SQLException {
         final RSyntaxTextArea area = mock(RSyntaxTextArea.class);
         final DBSession session = mock(DBSession.class);
+        final DBMetadata metaData = mock(DBMetadata.class);
         final AutoCompletionResolver resolver = new AutoCompletionResolver(area);
+        when(session.getMetadata()).thenReturn(metaData);
         //return at least one keyword and function that start with $
-        when(session.getSQLKeywords()).thenReturn(new String[] {"$KeyWord1", "Keyword2"});
-        when(session.getSQLFunctions()).thenReturn(new String[] {"$Function1", "Function2"});
+        when(metaData.getSQLKeywords()).thenReturn(new String[] {"$KeyWord1", "Keyword2"});
+        when(metaData.getSQLFunctions()).thenReturn(new String[] {"$Function1", "Function2"});
         when(session.getAggregationFunctions()).thenReturn(null);
 
         resolver.setDBSession(session);

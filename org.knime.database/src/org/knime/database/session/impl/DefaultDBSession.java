@@ -85,6 +85,7 @@ import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.function.aggregation.DBAggregationFunctionSet;
 import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 import org.knime.database.session.CloseableDBSession;
+import org.knime.database.session.DBMetadata;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
@@ -98,8 +99,6 @@ import org.knime.database.session.DBSessionInformation;
 public class DefaultDBSession implements CloseableDBSession {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBSession.class);
-
-    private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
     /**
      * Creates a {@link DefaultDBSession} with an associated transaction, based on an existing instance.
@@ -145,9 +144,7 @@ public class DefaultDBSession implements CloseableDBSession {
 
     private final DBSessionInformation m_sessionInfo;
 
-    private final String[] m_sqlFunctions;
-
-    private final String[] m_sqlKeywords;
+    private final DBMetadata m_metadata;
 
     private volatile boolean m_initialized;
 
@@ -224,21 +221,19 @@ public class DefaultDBSession implements CloseableDBSession {
 
         m_connectionManager = new DBConnectionManager(sessionInfo.getConnectionController(),
             attributeValueRepositoryBuilder.build(), driverWrapper, variableContext, monitor);
-        String[] sqlKeywords;
-        String[] sqlFunctions;
+
+        DBMetadata metaData;
         try (Connection connection = m_connectionManager.getConnection(monitor)) {
             //fetch meta data only once since it might be expensive
-            final DatabaseMetaData metaData = connection.getMetaData();
-            sqlKeywords = fetchSQLKeywords(metaData);
-            sqlFunctions = fetchSQLFunctions(metaData);
-            checkTransactionAvailability(metaData);
+            final DatabaseMetaData dbMetaData = connection.getMetaData();
+            metaData = new DefaultDBMetadata(dbMetaData);
+
+            checkTransactionAvailability(dbMetaData);
         } catch (CanceledExecutionException | SQLException e) {
             LOGGER.debug("Exception fetching database metadata", e);
-            sqlKeywords = EMPTY_STRING_ARRAY;
-            sqlFunctions = EMPTY_STRING_ARRAY;
+            metaData = new DefaultDBMetadata();
         }
-        m_sqlKeywords = sqlKeywords;
-        m_sqlFunctions = sqlFunctions;
+        m_metadata = metaData;
 
         m_parentId = Optional.empty();
         sessionReference.enable();
@@ -262,8 +257,7 @@ public class DefaultDBSession implements CloseableDBSession {
         m_attributeValues = session.m_attributeValues;
         m_driverWrapper = session.m_driverWrapper;
         m_parentId = Optional.of(sessionInformation.getID());
-        m_sqlFunctions = session.m_sqlFunctions;
-        m_sqlKeywords = session.m_sqlKeywords;
+        m_metadata = session.m_metadata;
         sessionReference.enable();
         m_initialized = true;
     }
@@ -288,13 +282,20 @@ public class DefaultDBSession implements CloseableDBSession {
     }
 
     @Override
-    public String[] getSQLKeywords() {
-        return m_sqlKeywords;
+    public DBMetadata getMetadata() {
+        return m_metadata;
     }
 
     @Override
+    @Deprecated
     public String[] getSQLFunctions() {
-        return m_sqlFunctions;
+        return m_metadata.getSQLFunctions();
+    }
+
+    @Override
+    @Deprecated
+    public String[] getSQLKeywords() {
+        return m_metadata.getSQLKeywords();
     }
 
     @Override
@@ -392,25 +393,6 @@ public class DefaultDBSession implements CloseableDBSession {
      */
     boolean isInitialized() {
         return m_initialized;
-    }
-
-    private static String[] fetchSQLKeywords(final DatabaseMetaData metaData) {
-        try {
-            return metaData.getSQLKeywords().split(",");
-        } catch (Exception e) {
-            LOGGER.warn("Couldn't fetch SQL keywords from database. ", e);
-            return EMPTY_STRING_ARRAY;
-        }
-    }
-
-    private static String[] fetchSQLFunctions(final DatabaseMetaData metaData) {
-        try {
-            return (metaData.getNumericFunctions() + "," + metaData.getStringFunctions() + ","
-                + metaData.getSystemFunctions() + "," + metaData.getTimeDateFunctions()).split(",");
-        } catch (Exception e) {
-            LOGGER.warn("Couldn't fetch SQL functions from database. ", e);
-            return EMPTY_STRING_ARRAY;
-        }
     }
 
     private void checkTransactionAvailability(final DatabaseMetaData metaData) {

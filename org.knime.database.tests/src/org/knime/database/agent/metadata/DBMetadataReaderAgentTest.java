@@ -135,7 +135,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             // when
-            final String[] keywords = session.getSQLKeywords();
+            final String[] keywords = session.getMetadata().getSQLKeywords();
 
             // then
             assertThat(keywords, Matchers.notNullValue());
@@ -149,7 +149,7 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
 
             // when
-            final String[] functions = session.getSQLFunctions();
+            final String[] functions = session.getMetadata().getSQLFunctions();
 
             // then
             assertThat(functions, Matchers.notNullValue());

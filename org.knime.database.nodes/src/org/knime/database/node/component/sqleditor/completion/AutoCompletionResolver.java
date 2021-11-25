@@ -160,10 +160,10 @@ public class AutoCompletionResolver {
         }
 
         m_completions.remove(CompletionType.SQL_KEYWORD);
-        addSQLKeywords(m_session.getSQLKeywords());
+        addSQLKeywords(m_session.getMetadata().getSQLKeywords());
 
         m_completions.remove(CompletionType.SQL_FUNCTION);
-        addSQLFunctions(m_session.getSQLFunctions(), m_session.getAggregationFunctions());
+        addSQLFunctions(m_session.getMetadata().getSQLFunctions(), m_session.getAggregationFunctions());
 
         addAllCompletionsToProvider();
     }

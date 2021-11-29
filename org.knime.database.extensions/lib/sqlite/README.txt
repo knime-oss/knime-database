@@ -1,5 +1,6 @@
-https://github.com/xerial/sqlite-jdbc
-
+GitHub page https://github.com/xerial/sqlite-jdbc
+License page http://www.apache.org/licenses/LICENSE-2.0.txt.
+Download page https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc/3.36.0.3
 
 SQLite JDBC, developed by Taro L. Saito, is a library for accessing and creating SQLite database files in Java.
 

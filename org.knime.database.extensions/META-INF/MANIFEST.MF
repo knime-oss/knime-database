@@ -23,7 +23,8 @@ Export-Package: org.knime.database.extension.h2,
   org.knime.database.extension.postgres.node.connector,
   org.knime.database.extension.sqlite,
   org.knime.database.extension.sqlite.dialect,
-  org.knime.database.extension.sqlite.node.connector
+  org.knime.database.extension.sqlite.node.connector,
+  org.knime.database.extension.sqlite.v36
 Require-Bundle: org.knime.base;bundle-version="[4.0.0,5.0.0)",
  org.knime.base.filehandling;bundle-version="[4.0.0,5.0.0)",
  org.knime.core;bundle-version="[4.0.0,5.0.0)",

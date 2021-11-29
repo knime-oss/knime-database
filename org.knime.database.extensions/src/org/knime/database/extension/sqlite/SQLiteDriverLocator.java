@@ -45,15 +45,7 @@
 
 package org.knime.database.extension.sqlite;
 
-import static java.util.Collections.singleton;
-
-import java.util.Collection;
-
-import org.knime.database.DBType;
-import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.DBConnectionManagerAttributes;
-import org.knime.database.driver.AbstractDriverLocator;
+import java.util.Collections;
 
 /**
  * This class contains a SQLite driver definition. The definition will be used by Eclipse extensions API to create a
@@ -61,7 +53,7 @@ import org.knime.database.driver.AbstractDriverLocator;
  *
  * @author Viktor Buria, KNIME AG, Zurich, Switzerland
  */
-public class SQLiteDriverLocator extends AbstractDriverLocator {
+public class SQLiteDriverLocator extends SQLiteAbstractDriverLocator {
 
     /**
      * Driver id.
@@ -69,28 +61,10 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
     public static final String DRIVER_ID = "SQLite";
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of} SQLite drivers.
-     */
-    public static final AttributeCollection ATTRIBUTES;
-
-    static {
-        final AttributeCollection.Builder builder =
-                AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
-        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
-        //change only visibility but keep the default values
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
-        builder.add(Accessibility.HIDDEN,
-            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
-        ATTRIBUTES = builder.build();
-    }
-
-    /**
      * Default Constructor.
      */
     public SQLiteDriverLocator() {
-        super(ATTRIBUTES);
+        super("3.23.1", Collections.singleton("lib/sqlite/sqlite-jdbc-3.23.1.jar"));
     }
 
     @Override
@@ -102,25 +76,4 @@ public class SQLiteDriverLocator extends AbstractDriverLocator {
     public String getDriverName() {
         return DRIVER_ID;
     }
-
-    @Override
-    public String getDriverClassName() {
-        return "org.sqlite.JDBC";
-    }
-
-    @Override
-    public DBType getDBType() {
-        return SQLite.DB_TYPE;
-    }
-
-    @Override
-    public Collection<String> getDriverPaths() {
-        return singleton("lib/sqlite/sqlite-jdbc-3.23.1.jar");
-    }
-
-    @Override
-    public String getURLTemplate() {
-        return "jdbc:sqlite:[location=file?<file>][location=in-memory?file:<database>?mode=memory&cache=shared]";
-    }
-
 }

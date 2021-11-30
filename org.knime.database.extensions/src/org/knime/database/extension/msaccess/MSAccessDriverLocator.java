@@ -45,18 +45,7 @@
 
 package org.knime.database.extension.msaccess;
 
-import static java.util.Arrays.asList;
-
-import java.util.Collection;
-
-import org.knime.database.DBType;
-import org.knime.database.attribute.Attribute;
-import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.DBConnectionManagerAttributes;
-import org.knime.database.driver.AbstractDriverLocator;
-import org.knime.database.util.DerivableProperties;
-import org.knime.database.util.DerivableProperties.ValueType;
+import java.util.Set;
 
 /**
  * This class contains a MS Access driver definition. The definition will be used by Eclipse extensions API to create a
@@ -65,7 +54,7 @@ import org.knime.database.util.DerivableProperties.ValueType;
  * @author Gal Rubinstein
  *
  */
-public class MSAccessDriverLocator extends AbstractDriverLocator {
+public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
 
     /**
      * Driver id.
@@ -73,44 +62,12 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
     public static final String DRIVER_ID = "msaccess";
 
     /**
-     * Attribute that contains the query for validating that a connection is usable.
-     */
-    public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
-
-    /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of} MSAccess drivers.
-     */
-    public static final AttributeCollection ATTRIBUTES;
-
-    /**
-     * Attribute that contains the JDBC properties.
-     */
-    public static final Attribute<DerivableProperties> ATTRIBUTE_JDBC_PROPERTIES;
-
-    static {
-        final AttributeCollection.Builder builder =
-            AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
-        ATTRIBUTE_VALIDATION_QUERY = builder.add(Accessibility.EDITABLE,
-            DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0 FROM DUAL");
-        final DerivableProperties jdbcProperties = new DerivableProperties();
-        jdbcProperties.setDerivableProperty("memory", ValueType.LITERAL, "true");
-        jdbcProperties.setDerivableProperty("newDatabaseVersion", ValueType.LITERAL, "V2016");
-        ATTRIBUTE_JDBC_PROPERTIES = builder.add(Accessibility.EDITABLE,
-            DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
-        //change only visibility but keep the default values
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
-        builder.add(Accessibility.HIDDEN,
-            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
-        ATTRIBUTES = builder.build();
-    }
-
-    /**
      * Constructor for {@link MSAccessDriverLocator}.
      */
     public MSAccessDriverLocator() {
-        super(ATTRIBUTES);
+        super("4.0.4", Set.of("lib/msaccess/ucanaccess-4.0.4.jar", "lib/msaccess/hsqldb-2.3.1.jar",
+            "lib/msaccess/jackcess-2.1.11.jar", "lib/msaccess/commons-lang-2.6.jar",
+            "lib/msaccess/commons-logging-1.1.3.jar"));
     }
 
     @Override
@@ -122,27 +79,4 @@ public class MSAccessDriverLocator extends AbstractDriverLocator {
     public String getDriverName() {
         return "Microsoft Access";
     }
-
-    @Override
-    public String getDriverClassName() {
-        return "net.ucanaccess.jdbc.UcanaccessDriver";
-    }
-
-    @Override
-    public DBType getDBType() {
-        return MSAccess.DB_TYPE;
-    }
-
-    @Override
-    public Collection<String> getDriverPaths() {
-        return asList("lib/msaccess/ucanaccess-4.0.4.jar", "lib/msaccess/hsqldb-2.3.1.jar",
-            "lib/msaccess/jackcess-2.1.11.jar", "lib/msaccess/commons-lang-2.6.jar",
-            "lib/msaccess/commons-logging-1.1.3.jar");
-    }
-
-    @Override
-    public String getURLTemplate() {
-        return "jdbc:ucanaccess://<file>";
-    }
-
 }

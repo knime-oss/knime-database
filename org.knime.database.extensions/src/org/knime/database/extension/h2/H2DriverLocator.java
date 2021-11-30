@@ -47,56 +47,23 @@ package org.knime.database.extension.h2;
 
 import static java.util.Collections.emptySet;
 
-import java.util.Collection;
-
-import org.knime.database.DBType;
-import org.knime.database.attribute.Attribute;
-import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.DBConnectionManagerAttributes;
-import org.knime.database.driver.AbstractDriverLocator;
-
 /**
  * This class contains a H2 driver definition. The definition will be used by Eclipse extensions API to create a
  * database driver instance.
  *
  * @author Viktor Buria, KNIME
  */
-public class H2DriverLocator extends AbstractDriverLocator {
+public class H2DriverLocator extends H2AbstractDriverLocator {
     /**
      * Driver id.
      */
     public static final String DRIVER_ID = "H2";
 
     /**
-     * Attribute that contains the query for validating that a connection is usable.
-     */
-    public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
-
-    /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of} H2 drivers.
-     */
-    public static final AttributeCollection ATTRIBUTES;
-
-    static {
-        final AttributeCollection.Builder builder =
-            AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
-        ATTRIBUTE_VALIDATION_QUERY =
-            builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
-        //change only visibility but keep the default values
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
-        builder.add(Accessibility.HIDDEN,
-            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
-        ATTRIBUTES = builder.build();
-    }
-
-    /**
      * Default Constructor.
      */
     public H2DriverLocator() {
-        super(ATTRIBUTES);
+        super("", emptySet());
     }
 
     @Override
@@ -107,29 +74,5 @@ public class H2DriverLocator extends AbstractDriverLocator {
     @Override
     public String getDriverName() {
         return DRIVER_ID;
-    }
-
-    @Override
-    public String getDriverClassName() {
-        return "org.h2.Driver";
-    }
-
-    @Override
-    public DBType getDBType() {
-        return H2.DB_TYPE;
-    }
-
-    @Override
-    public Collection<String> getDriverPaths() {
-        return emptySet();
-    }
-
-    @Override
-    public String getURLTemplate() {
-        return "jdbc:h2:" // Forced line break.
-            + "[location=file?<file>]" // Forced line break.
-            + "[location=in-memory?mem:<database>]"
-            // The network option is only included as a hint for the user in the generic connector node.
-            + "[location=network?tcp://<host>:9092/<database>]";
     }
 }

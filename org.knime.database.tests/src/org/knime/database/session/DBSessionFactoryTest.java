@@ -143,12 +143,13 @@ public class DBSessionFactoryTest extends AbstractTest {
         assumeTrue(sqLite.isPresent());
         final Database<?> h2Database = h2.get();
         final Database<?> sqLiteDatabase = sqLite.get();
-        final DBSessionInformation sessionInformation =
-            createSessionInformation(sqLiteDatabase, h2Database.getDriver().getDriverDefinition());
+        final DBDriverDefinition h2DriverDefinition = h2Database.getDriver().getDriverDefinition();
+        final DBSessionInformation sessionInformation = createSessionInformation(sqLiteDatabase, h2DriverDefinition);
         // Expect
         m_expectedException.expect(IllegalArgumentException.class);
         m_expectedException
-            .expectMessage(is("Database driver \"H2\" is not compatible with the database type \"SQLite\"."));
+            .expectMessage(is("Database driver \"" + h2DriverDefinition.getId()
+                + "\" is not compatible with the database type \"SQLite\"."));
         // When
         try (CloseableDBSession session =
             DBSessionFactory.create(sessionInformation, EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR)) {

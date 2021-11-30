@@ -8,6 +8,7 @@ Bundle-Vendor: KNIME AG, Zurich, Switzerland
 Export-Package: org.knime.database.extension.h2,
   org.knime.database.extension.h2.dialect,
   org.knime.database.extension.h2.node.connector,
+  org.knime.database.extension.h2.v200,
   org.knime.database.extension.msaccess,
   org.knime.database.extension.msaccess.dialect,
   org.knime.database.extension.msaccess.node.connector,

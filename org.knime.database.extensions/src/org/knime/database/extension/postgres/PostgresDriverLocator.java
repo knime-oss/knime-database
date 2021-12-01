@@ -47,21 +47,13 @@ package org.knime.database.extension.postgres;
 
 import static java.util.Collections.singleton;
 
-import java.util.Collection;
-
-import org.knime.database.DBType;
-import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.DBConnectionManagerAttributes;
-import org.knime.database.driver.AbstractDriverLocator;
-
 /**
  * This class contains a PostgreSQL driver definition. The definition will be used by Eclipse extensions API to create a
  * database driver instance.
  *
  * @author Viktor Buria, KNIME AG, Zurich, Switzerland
  */
-public class PostgresDriverLocator extends AbstractDriverLocator {
+public class PostgresDriverLocator extends PostgresAbstractDriverLocator {
 
     /**
      * Driver id.
@@ -69,28 +61,10 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
     public static final String DRIVER_ID = "PostgreSQL";
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of} PostgreSQL drivers.
-     */
-    public static final AttributeCollection ATTRIBUTES;
-
-    static {
-        final AttributeCollection.Builder builder =
-                AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
-        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
-        //change only visibility but keep the default values
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
-        builder.add(Accessibility.HIDDEN,
-            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
-        ATTRIBUTES = builder.build();
-    }
-
-    /**
      * Default Constructor.
      */
     public PostgresDriverLocator() {
-        super(ATTRIBUTES);
+        super("42.2.2", singleton("lib/postgresql/postgresql-42.2.2.jar"));
     }
 
     @Override
@@ -101,25 +75,5 @@ public class PostgresDriverLocator extends AbstractDriverLocator {
     @Override
     public String getDriverName() {
         return DRIVER_ID;
-    }
-
-    @Override
-    public String getDriverClassName() {
-        return "org.postgresql.Driver";
-    }
-
-    @Override
-    public DBType getDBType() {
-        return Postgres.DB_TYPE;
-    }
-
-    @Override
-    public Collection<String> getDriverPaths() {
-        return singleton("lib/postgresql/postgresql-42.2.2.jar");
-    }
-
-    @Override
-    public String getURLTemplate() {
-        return "jdbc:postgresql://<host>:<port>/[database]";
     }
 }

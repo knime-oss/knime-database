@@ -45,6 +45,7 @@
 
 package org.knime.database.extension;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.sql.Date;
 import java.sql.JDBCType;
@@ -121,6 +122,45 @@ public class DatabaseExtensionsPlugin extends Plugin {
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NULL, ZonedDateTime.class, (rs, parameters) -> {
             final String value = rs.getString(parameters.getColumnIndex());
             return value == null || rs.wasNull() ? null : OffsetDateTime.parse(value).toZonedDateTime();
+        }));
+
+
+        //NUMERIC -> offer all Java types when reading from DB see problem with SQLite (AP-18054)
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, String.class, (rs, parameters) -> {
+            final Object value = rs.getObject(parameters.getColumnIndex());
+            return value == null || rs.wasNull() ? null : value.toString();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Double.class, (rs, parameters) -> {
+            final double value = rs.getDouble(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Long.class, (rs, parameters) -> {
+            final long value = rs.getLong(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Integer.class, (rs, parameters) -> {
+            final int value = rs.getInt(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, Boolean.class, (rs, parameters) -> {
+            final boolean value = rs.getBoolean(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, InputStream.class, (rs, parameters) -> {
+            final byte[] bytes = rs.getBytes(parameters.getColumnIndex());
+            return bytes == null ? null : new ByteArrayInputStream(bytes);
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, LocalDate.class, (rs, parameters) -> {
+            final Date value = rs.getDate(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalDate();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, LocalTime.class, (rs, parameters) -> {
+            final Time value = rs.getTime(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalTime();
+        }));
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, LocalDateTime.class, (rs, parameters) -> {
+            final Timestamp value = rs.getTimestamp(parameters.getColumnIndex());
+            return value == null ? null : value.toLocalDateTime();
         }));
     }
 

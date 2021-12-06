@@ -55,6 +55,7 @@ import org.apache.commons.lang3.tuple.Triple;
 import org.knime.core.data.DataType;
 import org.knime.core.data.blob.BinaryObjectDataCell;
 import org.knime.core.data.def.BooleanCell;
+import org.knime.core.data.def.StringCell;
 import org.knime.database.datatype.mapping.AbstractDBDataTypeMappingService;
 import org.knime.database.datatype.mapping.DBDestination;
 
@@ -87,7 +88,10 @@ public final class SQLiteTypeMappingService extends AbstractDBDataTypeMappingSer
         setDefaultConsumptionTriples(defaultConsumptionMap);
 
         // Default production paths
-        setDefaultProductionTriples(getDefaultProductionTriples());
+        final Map<SQLType, Triple<SQLType, Class<?>, DataType>> defaultProductionMap = getDefaultProductionTriples();
+        //NUMERIC is the new fallback default type for SQLite
+        addTriple(defaultProductionMap, JDBCType.NUMERIC, String.class, StringCell.TYPE);
+        setDefaultProductionTriples(defaultProductionMap);
 
         // SQL type to database column type mapping
         addColumnType(JDBCType.TIMESTAMP_WITH_TIMEZONE, "timestamp with time zone");

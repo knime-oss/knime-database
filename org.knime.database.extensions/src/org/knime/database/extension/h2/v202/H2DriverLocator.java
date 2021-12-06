@@ -42,14 +42,14 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.extension.h2.v200;
+package org.knime.database.extension.h2.v202;
 
 import java.util.Collections;
 
 import org.knime.database.extension.h2.H2AbstractDriverLocator;
 
 /**
- * This class contains a H2 driver definition for version 1.4.200.
+ * This class contains a H2 driver definition for version 2.0.202.
  * The definition will be used by Eclipse extensions API to create a database driver instance.
  *
  * @author Zkriya Rakhimberdiyev
@@ -61,6 +61,6 @@ public class H2DriverLocator extends H2AbstractDriverLocator {
      * Default Constructor.
      */
     public H2DriverLocator() {
-        super("1.4.200", Collections.singleton("lib/h2/1.4.200/jdbc/h2-1.4.200.jar"));
+        super("2.0.202", Collections.singleton("lib/h2/2.0.202/jdbc/h2-2.0.202.jar"));
     }
 }

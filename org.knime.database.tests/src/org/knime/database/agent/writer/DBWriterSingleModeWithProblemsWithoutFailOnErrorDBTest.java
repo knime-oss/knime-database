@@ -65,7 +65,6 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.TestResources;
-import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -131,11 +130,7 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             // then
             final int actualRowNumbers = getValidator().queryRowNumbers("users", "");
 
-            if (SQLite.DB_TYPE.equals(getType())) {
-                assertThat(actualRowNumbers, Matchers.is(1));
-            } else {
-                assertThat(actualRowNumbers, Matchers.is(5));
-            }
+            assertThat(actualRowNumbers, Matchers.is(5));
 
         }
     }
@@ -267,22 +262,12 @@ public class DBWriterSingleModeWithProblemsWithoutFailOnErrorDBTest extends Abst
             dbWriter.merge(m_executionMonitor, table, mergeParameters);
 
             // then
-            // TODO check merge problems with SQLLite
-            if (SQLite.DB_TYPE.equals(getType())) {
-                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                assertThat(actualRowNumbers, Matchers.is(5));
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            assertThat(actualRowNumbers, Matchers.is(6));
 
-                actualRowNumbers = getValidator().queryRowNumbers("users",
-                    "WHERE " + session.getDialect().delimit("username") + " = 'Joe'");
-                assertThat(actualRowNumbers, Matchers.is(0));
-            } else {
-                int actualRowNumbers = getValidator().queryRowNumbers("users", "");
-                assertThat(actualRowNumbers, Matchers.is(6));
-
-                actualRowNumbers = getValidator().queryRowNumbers("users",
-                    "WHERE " + session.getDialect().delimit("username") + " = 'Joe'");
-                assertThat(actualRowNumbers, Matchers.is(1));
-            }
+            actualRowNumbers = getValidator().queryRowNumbers("users",
+                "WHERE " + session.getDialect().delimit("username") + " = 'Joe'");
+            assertThat(actualRowNumbers, Matchers.is(1));
 
         }
     }

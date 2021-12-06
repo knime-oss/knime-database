@@ -47,6 +47,7 @@ package org.knime.database.functional;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.junit.Assume.assumeFalse;
 import static org.knime.database.TestResources.DATA_TYPE_MAPPING_CSV_PATH;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
@@ -819,9 +820,15 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
     @Test
     public void periodTypeTest() throws Exception {
+
         //given
         final String typeUnderTest = COL_PERIOD;
         try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+
+            //period can not be tested with MSAccess due to bug in query parser that has problem with period name.
+            //PERIOD was introduced into HSQLDB in version 2.3.4 http://hsqldb.org/doc/2.0/changelist_2_0.txt
+            //UcanAccess driver version 5.x now uses 2.5 before it was 2.3.1
+            assumeFalse(session.getDBType().equals(MSAccess.DB_TYPE));
 
             createTable(session, typeUnderTest);
 

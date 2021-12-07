@@ -24,6 +24,7 @@
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/sqlite/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars</module>
+                <module>org.knime.database.extensions/lib/mysql8/fetch_jars</module>
                 <module>org.knime.database.extensions</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>

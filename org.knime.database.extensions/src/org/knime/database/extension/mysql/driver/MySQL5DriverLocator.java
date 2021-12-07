@@ -45,23 +45,15 @@
 
 package org.knime.database.extension.mysql.driver;
 
-import static java.util.Collections.singleton;
-
-import java.util.Collection;
-
-import org.knime.database.attribute.AttributeCollection;
-import org.knime.database.attribute.AttributeCollection.Accessibility;
-import org.knime.database.connection.DBConnectionManagerAttributes;
-import org.knime.database.util.DerivableProperties;
-import org.knime.database.util.DerivableProperties.ValueType;
+import java.util.Collections;
 
 /**
- * This class contains the MySQL 5 driver definition. The definition will be used by Eclipse extensions API to create a
- * database driver instance.
+ * This class contains the MySQL 5 driver definition.
+ * The definition will be used by Eclipse extensions API to create a database driver instance.
  *
  * @author Viktor Buria
  */
-public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
+public class MySQL5DriverLocator extends MySQLAbstractDriverLocator {
 
     /**
      * Driver id.
@@ -69,32 +61,10 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
     public static final String DRIVER_ID = "MySQL 5";
 
     /**
-     * The {@link AttributeCollection} {@linkplain #getAttributes() of} MySQL drivers.
-     */
-    public static final AttributeCollection ATTRIBUTES;
-
-    static {
-        final AttributeCollection.Builder builder =
-            AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
-        final DerivableProperties jdbcProperties = new DerivableProperties();
-        jdbcProperties.setDerivableProperty("allowLoadLocalInfile", ValueType.LITERAL, "true");
-        builder.add(Accessibility.EDITABLE,
-            DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
-        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
-        //change only visibility but keep the default values
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_TO_URL);
-        builder.add(Accessibility.HIDDEN,
-            DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
-        builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
-        ATTRIBUTES = builder.build();
-    }
-
-    /**
      * Constructs a {@link MySQL5DriverLocator}.
      */
     public MySQL5DriverLocator() {
-        super(ATTRIBUTES);
+        super("5.1.49", Collections.singleton("lib/mysql5/mysql-connector-java-5.1.49.jar"));
     }
 
     @Override
@@ -110,11 +80,6 @@ public class MySQL5DriverLocator extends AbstractMySQLDriverLocator {
     @Override
     public String getDriverClassName() {
         return "com.mysql.jdbc.Driver";
-    }
-
-    @Override
-    public Collection<String> getDriverPaths() {
-        return singleton("lib/mysql5/mysql-connector-java-5.1.49.jar");
     }
 
 }

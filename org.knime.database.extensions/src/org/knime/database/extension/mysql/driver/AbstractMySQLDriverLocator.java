@@ -55,7 +55,9 @@ import org.knime.database.extension.mysql.MySQL;
  * Base class for MySQL driver definitions.
  *
  * @author Viktor Buria
+ * @deprecated use {@link MySQLAbstractDriverLocator} instead
  */
+@Deprecated
 public abstract class AbstractMySQLDriverLocator extends AbstractDriverLocator {
 
     /**

@@ -15,3 +15,7 @@ For additional downloads and the source of MySQL Connector/J, visit
   http://dev.mysql.com/downloads
 
 MySQL Connector/J is brought to you by the MySQL team at Oracle.
+
+The libraries in the jdbc folder are automatically downloaded from Maven 
+(https://mvnrepository.com/artifact/mysql/mysql-connector-java/8.0.27) using the dependencies specified in the
+../fetch_jars/pom.xml file. 

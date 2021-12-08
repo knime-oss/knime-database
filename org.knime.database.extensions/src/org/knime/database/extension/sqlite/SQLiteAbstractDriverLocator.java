@@ -59,7 +59,7 @@ import org.knime.database.driver.DBDriverLocator;
  * Abstract class for shared code of different SQLite driver locators.
  *
  * @author Zkriya Rakhimberdiyev
- * @since 4.5
+ * @since 4.6
  */
 public abstract class SQLiteAbstractDriverLocator extends AbstractDriverLocator {
 

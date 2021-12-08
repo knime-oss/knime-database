@@ -53,7 +53,7 @@ import org.knime.database.extension.h2.H2AbstractDriverLocator;
  * The definition will be used by Eclipse extensions API to create a database driver instance.
  *
  * @author Zkriya Rakhimberdiyev
- * @since 4.5
+ * @since 4.6
  */
 public class H2DriverLocator extends H2AbstractDriverLocator {
 

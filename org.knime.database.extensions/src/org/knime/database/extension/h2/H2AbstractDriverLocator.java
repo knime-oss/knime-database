@@ -60,7 +60,7 @@ import org.knime.database.driver.DBDriverLocator;
  * Abstract class for shared code of different H2 driver locators.
  *
  * @author Zkriya Rakhimberdiyev
- * @since 4.5
+ * @since 4.6
  */
 public abstract class H2AbstractDriverLocator extends AbstractDriverLocator {
 

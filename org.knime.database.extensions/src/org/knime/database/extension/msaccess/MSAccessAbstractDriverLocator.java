@@ -62,7 +62,7 @@ import org.knime.database.util.DerivableProperties.ValueType;
  * Abstract class for shared code of different Microsoft Access driver locators.
  *
  * @author Zkriya Rakhimberdiyev
- * @since 4.5
+ * @since 4.6
  */
 public abstract class MSAccessAbstractDriverLocator extends AbstractDriverLocator {
 

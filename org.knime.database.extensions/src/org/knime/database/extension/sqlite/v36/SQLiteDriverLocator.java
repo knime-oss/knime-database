@@ -55,7 +55,7 @@ import org.knime.database.extension.sqlite.SQLiteAbstractDriverLocator;
  * database driver instance.
  *
  * @author Zkriya Rakhimberdiyev
- * @since 4.5
+ * @since 4.6
  */
 public class SQLiteDriverLocator extends SQLiteAbstractDriverLocator {
 

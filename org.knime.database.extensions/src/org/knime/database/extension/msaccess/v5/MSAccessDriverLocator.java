@@ -54,7 +54,7 @@ import org.knime.database.extension.msaccess.MSAccessAbstractDriverLocator;
  * The definition will be used by Eclipse extensions API to create a database driver instance.
  *
  * @author Zkriya Rakhimberdiyev
- * @since 4.5
+ * @since 4.6
  */
 public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
 

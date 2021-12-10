@@ -96,6 +96,11 @@
       <node
             category-path="/db/query"
             deprecated="false"
+            factory-class="org.knime.database.node.manipulation.concatenate.DBConcatenateNodeFactory">
+      </node>
+      <node
+            category-path="/db/query"
+            deprecated="false"
             factory-class="org.knime.database.node.manipulation.joiner.DBJoinNodeFactory">
       </node>
       <node

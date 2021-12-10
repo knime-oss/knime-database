@@ -53,6 +53,8 @@ import org.knime.database.agent.columnfilter.DBColumnFilter;
 import org.knime.database.agent.columnfilter.impl.DefaultDBColumnFilter;
 import org.knime.database.agent.columnrename.DBColumnRename;
 import org.knime.database.agent.columnrename.impl.DefaultDBColumnRename;
+import org.knime.database.agent.concatenate.DBConcatenate;
+import org.knime.database.agent.concatenate.impl.DefaultDBConcatenate;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
 import org.knime.database.agent.joiner.DBJoiner;
@@ -99,5 +101,6 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBBinner.class, parameters -> new DefaultDBBinner(parameters.getSessionReference()));
         putCreator(DBColumnRename.class, parameters -> new DefaultDBColumnRename(parameters.getSessionReference()));
         putCreator(DBSetOperation.class, parameters -> new DefaultDBSetOperation(parameters.getSessionReference()));
+        putCreator(DBConcatenate.class, parameters -> new DefaultDBConcatenate(parameters.getSessionReference()));
     }
 }

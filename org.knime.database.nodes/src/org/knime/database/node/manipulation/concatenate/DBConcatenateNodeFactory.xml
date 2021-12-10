@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<knimeNode icon="./db_concatenate-icon.png" type="Manipulator"
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
+    <name>DB Concatenate</name>
+    <shortDescription>Concatenates two database tables.</shortDescription>
+    <fullDescription>
+        <intro>
+            This node concatenates two database tables. The table at inport 0 is given as the first
+            input table (top input port), the table at inport 1 is the second table, resp. 
+            Columns with equal names are concatenated (if the column types differ 
+            the column type is the common base type of both input column types). 
+            If one input table contains column names that the other table does not, the
+            columns can either be filled with missing values or
+            filtered out, i.e. they will not be in the output table.
+        </intro>
+        <option name="Use union of columns">
+            Use all columns available in the input tables. Fill rows with 
+            missing values if they miss cells for some columns.
+        </option>
+        <option name="Use intersection of columns">
+            Use only the columns that appear in both input tables. Any other
+            column is ignored and won't appear in the output table.
+        </option>
+        <option name="Remove duplicate rows">
+            Removes duplicated rows from the output table. <i>Union</i> SQL operator will be used. 
+        </option>
+        <option name="Keep all rows">
+            Keeps duplicated rows in the output table. <i>Union All</i> SQL operator will be used. 
+        </option>
+    </fullDescription>
+    <ports>
+        <inPort index="0" name="First DB Data to concatenate">First DB Data Table to concatenate.</inPort>
+        <inPort index="1" name="Second DB Data to concatenate">Second DB Data Table to concatenate..</inPort>
+        
+        <dynInPort insert-before="2" name="Additional DB Data to concatenate" group-identifier="input">
+            Additional DB Data Tables to concatenate.
+        </dynInPort>
+        
+        <outPort index="0" name="Concatenated DB Data">Concatenated DB Data tables.</outPort>
+    </ports>
+</knimeNode>

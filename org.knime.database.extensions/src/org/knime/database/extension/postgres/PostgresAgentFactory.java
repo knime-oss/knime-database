@@ -47,6 +47,7 @@ package org.knime.database.extension.postgres;
 
 import org.knime.database.agent.AbstractDBAgentFactory;
 import org.knime.database.agent.DBAgentFactory;
+import org.knime.database.agent.concatenate.DBConcatenate;
 import org.knime.database.agent.loader.DBLoader;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
@@ -56,6 +57,7 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
+import org.knime.database.extension.postgres.agent.PostgreSQLDBConcatenate;
 import org.knime.database.extension.postgres.agent.PostgreSQLDBLoader;
 import org.knime.database.extension.postgres.agent.PostgreSQLDBMetadataReader;
 import org.knime.database.extension.postgres.agent.PostgresDBSampling;
@@ -100,5 +102,7 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBSampling.class, parameters -> new PostgresDBSampling(parameters.getSessionReference()));
         putAttributes(DBWriter.class, WRITER_ATTRIBUTES);
         putCreator(DBWriter.class, parameters -> new DefaultDBWriter(parameters.getSessionReference()));
+        putCreator(DBConcatenate.class, parameters ->
+            new PostgreSQLDBConcatenate(parameters.getSessionReference()));
     }
 }

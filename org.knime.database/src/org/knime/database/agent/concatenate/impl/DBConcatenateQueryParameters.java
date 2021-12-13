@@ -46,9 +46,8 @@
 package org.knime.database.agent.concatenate.impl;
 
 import java.util.List;
-import java.util.Set;
 
-import org.knime.database.SQLQuery;
+import org.knime.database.DBDataObject;
 
 /**
  * This class contains the parameters for creation of concatenate statement.
@@ -62,24 +61,20 @@ public class DBConcatenateQueryParameters {
 
     private final boolean m_unionOfRows;
 
-    private final List<Set<String>> m_columnsByTable;
-
-    private final List<SQLQuery> m_queries;
+    private final List<DBDataObject> m_dataObjects;
 
     /**
      * Constructor for DBConcatenateQueryParameters.
      *
      * @param intersectOfColumns whether or not the intersection of columns should be used
      * @param unionOfRows whether or not the union of rows should be used
-     * @param columnsByTable list of columns of each table in the concatenate statement
-     * @param queries queries of each table in the concatenate statement
+     * @param dataObjects list of {@link DBDataObject}
      */
     public DBConcatenateQueryParameters(final boolean intersectOfColumns, final boolean unionOfRows,
-        final List<Set<String>> columnsByTable, final List<SQLQuery> queries) {
+        final List<DBDataObject> dataObjects) {
         m_intersectOfColumns = intersectOfColumns;
         m_unionOfRows = unionOfRows;
-        m_columnsByTable = columnsByTable;
-        m_queries = queries;
+        m_dataObjects = dataObjects;
     }
 
     /**
@@ -101,20 +96,11 @@ public class DBConcatenateQueryParameters {
     }
 
     /**
-     * Gets list of columns of each table in the concatenate statement.
+     * Gets list of {@link DBDataObject}.
      *
-     * @return the columns by table
+     * @return the database data objects
      */
-    public List<Set<String>> getColumnsByTable() {
-        return m_columnsByTable;
-    }
-
-    /**
-     * Gets list of queries.
-     *
-     * @return the queries
-     */
-    public List<SQLQuery> getQueries() {
-        return m_queries;
+    public List<DBDataObject> getDataObjects() {
+        return m_dataObjects;
     }
 }

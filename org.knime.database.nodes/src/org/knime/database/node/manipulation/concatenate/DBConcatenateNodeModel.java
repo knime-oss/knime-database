@@ -49,11 +49,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -184,8 +182,8 @@ public class DBConcatenateNodeModel extends DBNodeModel {
         final DBConcatenateQueryParameters queryParameters = createQueryParameters(dataSpecs);
 
         if (queryParameters.isIntersectOfColumns()
-                && !concatenateAgent.hasIntersectOfColumns(queryParameters.getColumnsByTable())) {
-            throw new InvalidSettingsException("Tables do not have columns with same name (intersection)");
+                && !concatenateAgent.hasIntersectOfColumns(queryParameters)) {
+            throw new InvalidSettingsException("Tables do not have columns with same name for intersection");
         }
 
         final SQLQuery newQuery = concatenateAgent.createConcatenateQuery(queryParameters);
@@ -199,20 +197,14 @@ public class DBConcatenateNodeModel extends DBNodeModel {
 
     private DBConcatenateQueryParameters createQueryParameters(final DBDataPortObjectSpec[] dataSpecs) {
 
-        final List<Set<String>> columnsByTable = new ArrayList<>();
-        final List<SQLQuery> queries = new ArrayList<>();
+        final List<DBDataObject> dataObjects = new ArrayList<>();
 
         for (DBDataPortObjectSpec dataSpec : dataSpecs) {
-
-            final DBDataObject dataObject = dataSpec.getData();
-            final DataTableSpec tableSpec = dataObject.getKNIMETableSpec();
-
-            columnsByTable.add(new LinkedHashSet<>(List.of(tableSpec.getColumnNames())));
-            queries.add(dataObject.getQuery());
+            dataObjects.add(dataSpec.getData());
         }
 
         return new DBConcatenateQueryParameters(m_config.getIntersectOfColumns().getBooleanValue(),
-            m_config.getUnionOfRows().getBooleanValue(), columnsByTable, queries);
+            m_config.getUnionOfRows().getBooleanValue(), dataObjects);
     }
 
     /**
@@ -229,9 +221,8 @@ public class DBConcatenateNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("Union and Union All not supported by the database");
         }
 
-
         if (!supportsUnion) {
-            // resets union of rows configuration to false
+            // reset union of rows configuration to false
             m_config.setUnionOfRows(false);
             setWarningMessage("Union not supported by the database");
         } else if (!supportsUnionAll) {

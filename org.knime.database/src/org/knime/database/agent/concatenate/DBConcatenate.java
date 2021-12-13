@@ -45,9 +45,6 @@
 
 package org.knime.database.agent.concatenate;
 
-import java.util.List;
-import java.util.Set;
-
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.concatenate.impl.DBConcatenateQueryParameters;
 
@@ -61,11 +58,11 @@ public interface DBConcatenate {
 
     /**
      * Returns whether or not tables have columns with same name (intersection).
+     * @param queryParameters the parameters, that holds necessary information for checking intersection.
      *
-     * @param columnsByTable list of table columns which will be checked for intersection
      * @return the {@code true} when tables have columns with same name, otherwise {@code false}
      */
-    boolean hasIntersectOfColumns(List<Set<String>> columnsByTable);
+    boolean hasIntersectOfColumns(DBConcatenateQueryParameters queryParameters);
 
     /**
      * Creates a database concatenate statement.

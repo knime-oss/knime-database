@@ -121,6 +121,10 @@
             dbTypes="postgres"
             factory="org.knime.database.extension.postgres.PostgresAgentFactory"
             interface="org.knime.database.agent.writer.DBWriter"/>
+      <Agent
+            dbTypes="postgres"
+            factory="org.knime.database.extension.postgres.PostgresAgentFactory"
+            interface="org.knime.database.agent.concatenate.DBConcatenate"/>
       <!-- SQLite -->
       <Agent
             dbTypes="sqlite"

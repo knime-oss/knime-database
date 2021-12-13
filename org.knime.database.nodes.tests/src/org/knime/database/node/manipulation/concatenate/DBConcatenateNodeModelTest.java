@@ -136,7 +136,7 @@ public class DBConcatenateNodeModelTest extends DBNodeModelTest<DBConcatenateNod
         settings.addBoolean("supportsUnionAll", true);
 
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Tables do not have columns with same name (intersection)");
+        m_thrown.expectMessage("Tables do not have columns with same name for intersection");
 
         closeConfigureDialog(settings, new PortObjectSpec[]{createDBDataPortObjectSpec(userDataObject),
             createDBDataPortObjectSpec(customerDataObject)});

@@ -70,6 +70,7 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.border.Border;
@@ -201,7 +202,13 @@ public class AttributeTablePanel extends JPanel {
             m_panel = panel;
             panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
             groupedAttributes.forEach(this::buildGroupTablePanels);
-            return new JScrollPane(panel);
+
+            // TODO: FHEXT-229: workaround for the bug
+            // in JDK https://bugs.openjdk.java.net/browse/JDK-8202702
+            // which had been introduced in Java 9 and later fixed in Java 12.
+            final JScrollPane scrollPane = new JScrollPane(panel);
+            scrollPane.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+            return scrollPane;
         }
 
         private JPanel createGroupPanel(final AttributeGroup group) {

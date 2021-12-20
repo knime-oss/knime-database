@@ -45,7 +45,7 @@
 
 package org.knime.database.extension.h2;
 
-import static java.util.Collections.emptySet;
+import java.util.Collections;
 
 /**
  * This class contains a H2 driver definition. The definition will be used by Eclipse extensions API to create a
@@ -63,7 +63,7 @@ public class H2DriverLocator extends H2AbstractDriverLocator {
      * Default Constructor.
      */
     public H2DriverLocator() {
-        super("", emptySet());
+        super("1.4.196", Collections.singleton("lib/h2/1.4.196/jdbc/h2-1.4.196.jar"));
     }
 
     @Override

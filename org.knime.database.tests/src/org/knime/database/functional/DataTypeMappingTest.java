@@ -507,10 +507,16 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                 return cell instanceof LocalDateValue ? ((LocalDateValue)cell).getLocalDate() : null;
             };
 
+            final boolean isH2 = H2.DB_TYPE.equals(getType());
+
             // !!! IMPORTANT !!!
             // For most supported databases a valid DATE range is [0001-01-01 : 9999-12-31].
+            // Driver for the H2 database supports a DATE range [1900-01-02 : 9999-12-31].
             // And the MS SQL Server's jTDS driver is limited be the next DATE range: [1753-01-01 : 9999-12-31].
-            final LocalDate minDate = isJTDSDriver(session) ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1);
+
+            final LocalDate minDate = isJTDSDriver(session) ? LocalDate.of(1753, 1, 1)
+                : isH2 ? LocalDate.of(1900, 1, 2) : LocalDate.of(1, 1, 1);
+
             final LocalDate maxDate = LocalDate.of(9999, 12, 31);
 
             // when insert
@@ -620,14 +626,12 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                 return cell instanceof LocalDateTimeValue ? ((LocalDateTimeValue)cell).getLocalDateTime() : null;
             };
 
-            final boolean isH2 = H2.DB_TYPE.equals(getType());
             final boolean isSQLite = SQLite.DB_TYPE.equals(getType());
             final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
             final boolean isSnowflake = TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId());
 
             // !!! IMPORTANT !!!
             // Most of supported databases can use microseconds for the DATETIME type: [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999999].
-            // Only H2 database can use nanoseconds for the DATETIME type: [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999999999].
             // Driver for the SQLite database does not support microseconds and the DATEIME type range is [0001-01-01T00:00:00 : 9999-12-31T23:59:59.999].
             // Microsoft SQL Server does not support microseconds for the DATETIME type: [1753-01-01T00:00:00 : 9999-12-3T23:59:59.997].
             //      https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetime-transact-sql?view=sql-server-2017
@@ -640,8 +644,8 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                 : isSnowflake ? LocalDate.of(1900, 1, 1) : LocalDate.of(1, 1, 1);
             final LocalDateTime minDateTime = LocalDateTime.of(minDate, LocalTime.MIN);
 
-            final int maxNanoSeconds = isH2 ? 999_999_999
-                : isSQLite ? 999_000_000 : isMSSQLServer ? 997_000_000 : isSnowflake ? 999_000_000 : 999_999_000;
+            final int maxNanoSeconds = isSQLite ? 999_000_000
+                : isMSSQLServer ? 997_000_000 : isSnowflake ? 999_000_000 : 999_999_000;
             //couldn't find any docu about the supported max date but bigger numbers resulted in a one hour offset :-(
             final LocalDate maxDate = isSnowflake ? LocalDate.of(2200, 12, 31) : LocalDate.of(9999, 12, 31);
             final LocalDateTime maxDateTime = LocalDateTime.of(maxDate, LocalTime.of(23, 59, 59, maxNanoSeconds));
@@ -700,10 +704,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // !!! IMPORTANT !!!
             final ZoneOffset minZoneOffset;
-            if (isH2) {
-                // Zone offset for the H2 database's zoned types should be less that 12 hours: [-11:59 : 11:59]
-                minZoneOffset = ZoneOffset.ofHoursMinutes(-11, -59);
-            } else if (isMSSQLServer) {
+            if (isMSSQLServer) {
                 //https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetimeoffset-transact-sql?view=sql-server-2017
                 minZoneOffset = ZoneOffset.ofHoursMinutes(-13, 00); //-14 hours is min
             } else {
@@ -713,11 +714,9 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
                 ZonedDateTime.of(isMSSQLServer ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1),
                     LocalTime.of(23, 59, 59), minZoneOffset);
 
-            final int maxNanoSeconds = isSQLite ? 999_000_000 : isMSSQLServer ? 999_999_900 : 999_999_999;
+            final int maxNanoSeconds = isSQLite ? 999_000_000 : isH2 ? 999_999_000 : isMSSQLServer ? 999_999_900 : 999_999_999;
             final ZoneOffset maxZoneOffset;
-            if (isH2) {
-                maxZoneOffset = ZoneOffset.ofHoursMinutes(11, 59);
-            } else if (isMSSQLServer) {
+            if (isMSSQLServer) {
                 //https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetimeoffset-transact-sql?view=sql-server-2017
                 maxZoneOffset = ZoneOffset.ofHoursMinutes(13, 00); //+14 hours is max
             } else {

@@ -174,7 +174,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
             try (ResultSet rs = metadata.getColumns(null, null, "TEST_TABLE", null)) {
                 assertThat(rs.next(), is(TRUE));
                 assertThat(rs.getString(DBValidator.COLUMN_NAME), is("user_name"));
-                assertThat(rs.getString(DBValidator.TYPE_NAME), is("VARCHAR"));
+                assertThat(rs.getString(DBValidator.TYPE_NAME), is("CHARACTER VARYING"));
                 assertThat(rs.getInt(DBValidator.COLUMN_SIZE), is(250));
                 assertThat(rs.getBoolean(DBValidator.NULLABLE), is(FALSE));
                 assertThat(rs.next(), is(FALSE));
@@ -303,7 +303,7 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
                 assertThat(rs.getBoolean(DBValidator.NULLABLE), is(TRUE));
                 assertThat(rs.next(), is(TRUE));
                 assertThat(rs.getString(DBValidator.COLUMN_NAME), is("COL2"));
-                assertThat(rs.getString(DBValidator.TYPE_NAME), is("CHAR"));
+                assertThat(rs.getString(DBValidator.TYPE_NAME), is("CHARACTER"));
                 assertThat(rs.getBoolean(DBValidator.NULLABLE), is(TRUE));
                 assertThat(rs.next(), is(FALSE));
             }

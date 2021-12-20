@@ -1,6 +1,6 @@
 The jars for H2 Driver need to be fetched from maven. This can be done with:
 
-cd fetch_jars
+cd fetch_v202_jars
 mvn clean package
 
 IMPORTANT: If you run maven from Eclipse, make sure to set the working directory

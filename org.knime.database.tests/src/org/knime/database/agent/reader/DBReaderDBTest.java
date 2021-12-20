@@ -106,8 +106,8 @@ public class DBReaderDBTest extends AbstractDBTest {
     public void canReadDataFromH2DB() throws Exception {
 
         // given
-        final String initScript = "CREATE TABLE USER(username VARCHAR (256)); "
-            + "INSERT INTO USER(username) VALUES ('John'); " + "INSERT INTO USER(username) VALUES ('Sarah')";
+        final String initScript = "CREATE TABLE USERS(username VARCHAR (256)); "
+            + "INSERT INTO USERS(username) VALUES ('John'); " + "INSERT INTO USERS(username) VALUES ('Sarah')";
         setDatabase(getH2Builder().withInitialScript(initScript).build());
 
         Mockito.when(m_dbConnectionManager.getConnection(EXECUTION_MONITOR)).thenReturn(getDatabase().connect());
@@ -135,7 +135,7 @@ public class DBReaderDBTest extends AbstractDBTest {
         Mockito.when(m_dialect.getUnqualifiedColumnName("USERNAME")).thenReturn("USERNAME");
 
         final DBReader dbReader = m_session.getAgent(DBReader.class);
-        final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM user");
+        final SQLQuery sqlQuery = new SQLQuery("SELECT username FROM users");
 
         final ReaderFunction<List<String>> function = dbRowOutput -> {
             final List<String> dataRowList = new ArrayList<>();

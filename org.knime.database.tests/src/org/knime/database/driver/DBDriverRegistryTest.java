@@ -191,7 +191,10 @@ public class DBDriverRegistryTest extends AbstractTest {
         final Collection<Path> driverFiles = driver.getDriverFiles();
         // Then
         assertThat(driverFiles, is(notNullValue()));
-        assertThat(driverFiles, is(empty()));
+        assertThat(driverFiles, is(not(empty())));
+        for (final Path path : driverFiles) {
+            assertTrue(PATTERN_JAR_FILE_PATH.matcher(path.toString()).matches());
+        }
     }
 
     @Test

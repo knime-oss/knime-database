@@ -46,7 +46,6 @@
 package org.knime.database.node.connector;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RESTORE_CONNECTION;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_COMPATIBLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
@@ -67,8 +66,6 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
-import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
-import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -84,10 +81,6 @@ import org.knime.database.node.component.attribute.Attributes;
  */
 public abstract class DBSessionSettings {
 
-    private static final String CFG_VERSION = "version";
-
-    private static final int CURRENT_VERSION = 3;
-
     private static final String CONFIG_SESSION_INFO = "session_info";
 
     private static final String CONFIG_ATTRIBUTES = "attributes";
@@ -97,7 +90,6 @@ public abstract class DBSessionSettings {
     private static final String KEY_DB_DIALECT = "db_dialect";
 
     private static final String KEY_DB_DRIVER = "db_driver";
-
 
     private static void validatePrimaryIds(final String dbTypeId, final String dialectId, final String driverId)
         throws InvalidSettingsException {
@@ -239,7 +231,7 @@ public abstract class DBSessionSettings {
      */
     public void saveSettingsTo(final NodeSettingsWO settings) {
         final NodeSettingsWO sessionInfoSettings = settings.addNodeSettings(CONFIG_SESSION_INFO);
-        sessionInfoSettings.addInt(CFG_VERSION, CURRENT_VERSION);
+        DBSessionAttributesCompatibilityHelper.addVersionSettings(sessionInfoSettings);
         sessionInfoSettings.addString(KEY_DB_TYPE, m_dbType);
         sessionInfoSettings.addString(KEY_DB_DIALECT, m_dialect);
         sessionInfoSettings.addString(KEY_DB_DRIVER, m_driver);
@@ -321,26 +313,15 @@ public abstract class DBSessionSettings {
      */
     protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
         final NodeSettingsRO sessionInfoSettings = settings.getNodeSettings(CONFIG_SESSION_INFO);
-        final int version = sessionInfoSettings.getInt(CFG_VERSION, 0);
         m_dbType = sessionInfoSettings.getString(KEY_DB_TYPE);
         m_dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
         m_driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
         if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
             Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getNodeSettings(CONFIG_ATTRIBUTES));
         }
-        if (version < 1) {
-            //these settings are older then KNIME 4.1 where the db session of executed nodes was restored by default
-            m_attributeValues.put(ATTRIBUTE_RESTORE_CONNECTION.getId(), Boolean.TRUE);
-        }
-        if (version < 2) {
-            //these settings are older then KNIME 4.3 where multi database support wasn't supported so we
-            //should set it to false again for all nodes even though they now support multiple databases
-            m_attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.FALSE);
-        }
-        if (version < 3) {
-            //these settings are older then KNIME 4.5 where the missing value check in the WHERE clause wasn't supported
-            m_attributeValues.put(DefaultDBWriter.ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE.getId(), Boolean.FALSE);
-        }
+
+        DBSessionAttributesCompatibilityHelper
+            .setBackwardCompatibleAttributeValues(m_attributeValues, sessionInfoSettings);
         getSessionInfoSettings(sessionInfoSettings);
     }
 

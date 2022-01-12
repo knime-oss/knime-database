@@ -122,6 +122,7 @@ public final class DBSessionInternalsSerializer {
         final NodeSettings settings = new NodeSettings("db_session");
 
         final NodeSettingsWO sessionSettings = settings.addNodeSettings(CONFIG_SESSION_INFO);
+        DBSessionAttributesCompatibilityHelper.addVersionSettings(sessionSettings);
         sessionSettings.addString(KEY_SESSION_ID, sessionInfo.getID().toString());
 
         final DBType dbType = sessionInfo.getDBType();
@@ -193,6 +194,9 @@ public final class DBSessionInternalsSerializer {
 
             final Map<String, Serializable> attributeValues = new HashMap<>();
             Attributes.loadAttributeValues(attributeValues, settings.getNodeSettings(CONFIG_ATTRIBUTES));
+
+            DBSessionAttributesCompatibilityHelper
+                .setBackwardCompatibleAttributeValues(attributeValues, sessionSettings);
 
             return new DefaultDBSessionInformation(dbType, dialectId, sessionId, driverDefinition, connectionController,
                 attributeValues);

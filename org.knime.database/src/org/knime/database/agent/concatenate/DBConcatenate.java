@@ -46,7 +46,6 @@
 package org.knime.database.agent.concatenate;
 
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.concatenate.impl.DBConcatenateQueryParameters;
 
 /**
  * Database agent for database concatenate node.

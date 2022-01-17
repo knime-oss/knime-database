@@ -65,10 +65,12 @@ import org.knime.core.node.port.PortType;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.concatenate.DBConcatenate;
-import org.knime.database.agent.concatenate.impl.DBConcatenateQueryParameters;
+import org.knime.database.agent.concatenate.DBConcatenateObject;
+import org.knime.database.agent.concatenate.DBConcatenateQueryParameters;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.model.DBColumn;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
@@ -197,14 +199,21 @@ public class DBConcatenateNodeModel extends DBNodeModel {
 
     private DBConcatenateQueryParameters createQueryParameters(final DBDataPortObjectSpec[] dataSpecs) {
 
-        final List<DBDataObject> dataObjects = new ArrayList<>();
+        final List<DBConcatenateObject> concatenateObjects = new ArrayList<>();
 
         for (DBDataPortObjectSpec dataSpec : dataSpecs) {
-            dataObjects.add(dataSpec.getData());
+            final DBDataObject dataObject = dataSpec.getData();
+
+            final String[] columnNames = Arrays.stream(dataObject.getDBTableSpec().getColumns())
+                    .map(DBColumn::getName).toArray(String[]::new);
+            final String[] columnTypes = Arrays.stream(dataObject.getDBTableSpec().getColumns())
+                    .map(DBColumn::getColumnTypeName).toArray(String[]::new);
+
+            concatenateObjects.add(new DBConcatenateObject(dataObject.getQuery(), columnNames, columnTypes));
         }
 
         return new DBConcatenateQueryParameters(m_config.getIntersectOfColumns().getBooleanValue(),
-            m_config.getUnionOfRows().getBooleanValue(), dataObjects);
+            m_config.getUnionOfRows().getBooleanValue(), concatenateObjects);
     }
 
     /**

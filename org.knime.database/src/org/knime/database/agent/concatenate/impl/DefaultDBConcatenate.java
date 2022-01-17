@@ -53,9 +53,10 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
-import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.concatenate.DBConcatenate;
+import org.knime.database.agent.concatenate.DBConcatenateObject;
+import org.knime.database.agent.concatenate.DBConcatenateQueryParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.session.DBSessionReference;
 
@@ -89,33 +90,33 @@ public class DefaultDBConcatenate implements DBConcatenate {
 
     @Override
     public boolean hasIntersectOfColumns(final DBConcatenateQueryParameters queryParameters) {
-        return !(intersectOfColumns(queryParameters.getDataObjects())).isEmpty();
+        return !(intersectOfColumns(queryParameters.getConcatenateObjects())).isEmpty();
     }
 
     @Override
     public SQLQuery createConcatenateQuery(final DBConcatenateQueryParameters queryParameters) {
 
         final DBSQLDialect dialect = getDialect();
-        final List<DBDataObject> dataObjects = queryParameters.getDataObjects();
+        final List<DBConcatenateObject> concatenateObjects = queryParameters.getConcatenateObjects();
 
         final StringJoiner joiner = new StringJoiner(
             queryParameters.isUnionOfRows() ? "\nUNION\n" : "\nUNION ALL\n");
 
-        for (int i = 0; i < dataObjects.size(); i++) {
+        for (int i = 0; i < concatenateObjects.size(); i++) {
 
             final String tempTableName = dialect.getTempTableName();
             String delimitedColumns = null;
 
             if (queryParameters.isIntersectOfColumns()) {
-                delimitedColumns = getDelimitedIntersectOfColumns(tempTableName, dataObjects);
+                delimitedColumns = getDelimitedIntersectOfColumns(tempTableName, concatenateObjects);
             } else {
-                delimitedColumns = getDelimitedUnionOfColumns(tempTableName, dataObjects, i);
+                delimitedColumns = getDelimitedUnionOfColumns(tempTableName, concatenateObjects, i);
             }
 
             final StringBuilder queryBuilder =
                 new StringBuilder(dialect.dataManipulation().selectColumns(delimitedColumns) + " FROM ");
 
-            final SQLQuery query = dataObjects.get(i).getQuery();
+            final SQLQuery query = concatenateObjects.get(i).getQuery();
 
             queryBuilder.append(dialect.asTable("(" + query.getQuery() + "\n)", tempTableName) + " ");
 
@@ -126,9 +127,9 @@ public class DefaultDBConcatenate implements DBConcatenate {
     }
 
     private String getDelimitedIntersectOfColumns(final String tableName,
-        final List<DBDataObject> dataObjects) {
+        final List<DBConcatenateObject> concatenateObjects) {
 
-        final Set<String> selectColumns = intersectOfColumns(dataObjects);
+        final Set<String> selectColumns = intersectOfColumns(concatenateObjects);
         return selectColumns.stream().map(c -> delimit(tableName, c)).collect(Collectors.joining(", "));
     }
 
@@ -136,18 +137,18 @@ public class DefaultDBConcatenate implements DBConcatenate {
      * Gets delimited union of columns for single SELECT statement.
      *
      * @param tableName table name
-     * @param dataObjects list of {@link DBDataObject} to union columns
-     * @param index index of current {@link DBDataObject}
+     * @param concatenateObjects list of {@link DBConcatenateObject} to union columns
+     * @param index index of current {@link DBConcatenateObject}
      * @return the united delimited table columns
      */
     protected String getDelimitedUnionOfColumns(final String tableName,
-        final List<DBDataObject> dataObjects, final int index) {
+        final List<DBConcatenateObject> concatenateObjects, final int index) {
 
         final DBSQLDialect dialect = getDialect();
-        final Set<String> selectColumns = unionOfColumns(dataObjects);
+        final Set<String> selectColumns = unionOfColumns(concatenateObjects);
 
         return selectColumns.stream().map(c -> {
-            if (containsColumnName(dataObjects.get(index), c)) {
+            if (containsColumnName(concatenateObjects.get(index), c)) {
                 return delimit(tableName, c);
             } else {
                 return dialect.asColumn("NULL", c);
@@ -168,50 +169,40 @@ public class DefaultDBConcatenate implements DBConcatenate {
         return String.format("%s.%s", dialect.delimit(tableName), dialect.delimit(columnName));
     }
 
-    private static Set<String> intersectOfColumns(final List<DBDataObject> dataObjects) {
-        final Set<String> result = new LinkedHashSet<>(retrieveColumnNames(dataObjects.get(0)));
+    private static Set<String> intersectOfColumns(final List<DBConcatenateObject> concatenateObjects) {
+        final Set<String> result = new LinkedHashSet<>(List.of(concatenateObjects.get(0).getColumnNames()));
 
-        for (int i = 1; i < dataObjects.size(); i++) {
-            result.retainAll(retrieveColumnNames(dataObjects.get(i)));
+        for (int i = 1; i < concatenateObjects.size(); i++) {
+            result.retainAll(List.of(concatenateObjects.get(i).getColumnNames()));
         }
 
         return result;
     }
 
     /**
-     * Gets unique column names from list of {@link DBDataObject}.
+     * Gets unique column names from list of {@link DBConcatenateObject}.
      *
-     * @param dataObjects list of {@link DBDataObject}
+     * @param concatenateObjects list of {@link DBConcatenateObject}
      * @return set of column names
      */
-    protected static Set<String> unionOfColumns(final List<DBDataObject> dataObjects) {
+    protected static Set<String> unionOfColumns(final List<DBConcatenateObject> concatenateObjects) {
         final Set<String> result = new LinkedHashSet<>();
 
-        for (DBDataObject dataObject : dataObjects) {
-            result.addAll(retrieveColumnNames(dataObject));
+        for (DBConcatenateObject concatenateObject : concatenateObjects) {
+            result.addAll(List.of(concatenateObject.getColumnNames()));
         }
 
         return result;
     }
 
     /**
-     * Gets whether {@link DBDataObject} contains column name.
+     * Gets whether {@link DBConcatenateObject} contains column name.
      *
-     * @param dataObject {@link DBDataObject}
+     * @param concatenateObject {@link DBConcatenateObject}
      * @param columnName column name
      * @return the {@code true} when data object contains column name, otherwise {@code false}
      */
-    protected static boolean containsColumnName(final DBDataObject dataObject, final String columnName) {
-        return dataObject.getKNIMETableSpec().containsName(columnName);
-    }
-
-    /**
-     * Gets column names from {@link DBDataObject}.
-     *
-     * @param dataObject {@link DBDataObject}
-     * @return column names of data object
-     */
-    protected static List<String> retrieveColumnNames(final DBDataObject dataObject) {
-        return List.of(dataObject.getKNIMETableSpec().getColumnNames());
+    protected static boolean containsColumnName(final DBConcatenateObject concatenateObject, final String columnName) {
+        return Set.of(concatenateObject.getColumnNames()).contains(columnName);
     }
 }

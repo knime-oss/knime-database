@@ -62,6 +62,7 @@ import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
@@ -70,22 +71,15 @@ import org.hamcrest.Matchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
-import org.knime.core.data.DataColumnSpec;
-import org.knime.core.data.DataColumnSpecCreator;
-import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.database.DBDataObject;
-import org.knime.database.DBTableSpec;
 import org.knime.database.SQLQuery;
-import org.knime.database.agent.concatenate.impl.DBConcatenateQueryParameters;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
-import org.knime.database.agent.metadata.impl.DefaultDBTableSpec;
 import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
@@ -130,7 +124,7 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             final DBColumn[] orderColumns = getOrderColumns();
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(false, false,
-                List.of(getDataObject("", customerColumns), getDataObject("", orderColumns)));
+                List.of(getConcatenateObject("", customerColumns), getConcatenateObject("", orderColumns)));
 
             final DBConcatenate agent = session.getAgent(DBConcatenate.class);
             final boolean result = agent.hasIntersectOfColumns(parameters);
@@ -147,7 +141,7 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             final DBColumn[] incomeColumns = getIncomeColumns();
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(false, false,
-                List.of(getDataObject("", customerColumns), getDataObject("", incomeColumns)));
+                List.of(getConcatenateObject("", customerColumns), getConcatenateObject("", incomeColumns)));
 
             final DBConcatenate agent = session.getAgent(DBConcatenate.class);
             final boolean result = agent.hasIntersectOfColumns(parameters);
@@ -174,8 +168,8 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             assertThat(loadedOrders, Matchers.is(6));
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(false, false,
-                List.of(getDataObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
-                    getDataObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
+                List.of(getConcatenateObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
+                    getConcatenateObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
 
             final SQLQuery concatenateQuery = session.getAgent(DBConcatenate.class).createConcatenateQuery(parameters);
 
@@ -217,8 +211,8 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             assertThat(loadedOrders, Matchers.is(6));
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(false, true,
-                List.of(getDataObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
-                    getDataObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
+                List.of(getConcatenateObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
+                    getConcatenateObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
 
             final SQLQuery concatenateQuery = session.getAgent(DBConcatenate.class).createConcatenateQuery(parameters);
 
@@ -260,8 +254,8 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             assertThat(loadedOrders, Matchers.is(6));
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(true, false,
-                List.of(getDataObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
-                    getDataObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
+                List.of(getConcatenateObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
+                    getConcatenateObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
 
             final SQLQuery concatenateQuery = session.getAgent(DBConcatenate.class).createConcatenateQuery(parameters);
 
@@ -302,8 +296,8 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             assertThat(loadedOrders, Matchers.is(6));
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(true, true,
-                List.of(getDataObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
-                    getDataObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
+                List.of(getConcatenateObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
+                    getConcatenateObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
 
             final SQLQuery concatenateQuery = session.getAgent(DBConcatenate.class).createConcatenateQuery(parameters);
 
@@ -349,9 +343,9 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             assertThat(loadedIncomes, Matchers.is(28));
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(false, false,
-                List.of(getDataObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
-                    getDataObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns),
-                    getDataObject("SELECT * FROM " + dialect.delimit("dailyincome"), incomeColumns)));
+                List.of(getConcatenateObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
+                    getConcatenateObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns),
+                    getConcatenateObject("SELECT * FROM " + dialect.delimit("dailyincome"), incomeColumns)));
 
             final SQLQuery concatenateQuery = session.getAgent(DBConcatenate.class).createConcatenateQuery(parameters);
 
@@ -390,8 +384,8 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             assertThat(loadedOrders, Matchers.is(6));
 
             final DBConcatenateQueryParameters parameters = new DBConcatenateQueryParameters(false, false,
-                List.of(getDataObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
-                    getDataObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
+                List.of(getConcatenateObject("SELECT * FROM " + dialect.delimit("customer"), customerColumns),
+                    getConcatenateObject("SELECT * FROM " + dialect.delimit("orders"), orderColumns)));
 
             final SQLQuery concatenateQuery = session.getAgent(DBConcatenate.class).createConcatenateQuery(parameters);
 
@@ -442,20 +436,14 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             new DefaultDBColumn("incomeamount", JDBCType.INTEGER, "Integer")};
     }
 
-    private static DBDataObject getDataObject(final String query, final DBColumn[] columns) {
+    private static DBConcatenateObject getConcatenateObject(final String query, final DBColumn[] columns) {
 
-        final DataColumnSpec[] columnSpecs = new DataColumnSpec[columns.length];
-        for (int i = 0; i < columns.length; i++) {
-            final DataColumnSpecCreator columnSpecCreator =
-                new DataColumnSpecCreator(columns[i].getName(), mapDataType(columns[i].getColumnType()));
-            columnSpecs[i] = columnSpecCreator.createSpec();
-        }
+        final String[] columnNames = Arrays.stream(columns)
+                .map(DBColumn::getName).toArray(String[]::new);
+        final String[] columnTypes = Arrays.stream(columns)
+                .map(DBColumn::getColumnTypeName).toArray(String[]::new);
 
-        final DataTableSpec dataTableSpec = new DataTableSpec(columnSpecs);
-        final DBTableSpec dbTableSpec = new DefaultDBTableSpec(columns);
-        final DBDataObject result = new DBDataObject(new SQLQuery(query), dataTableSpec, dbTableSpec);
-
-        return result;
+        return new DBConcatenateObject(new SQLQuery(query), columnNames, columnTypes);
     }
 
     private static DataType mapDataType(final SQLType sqlType) {

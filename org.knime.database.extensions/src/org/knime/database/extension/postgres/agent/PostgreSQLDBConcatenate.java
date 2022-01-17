@@ -52,10 +52,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.knime.database.DBDataObject;
+import org.knime.database.agent.concatenate.DBConcatenateObject;
 import org.knime.database.agent.concatenate.impl.DefaultDBConcatenate;
 import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.model.DBColumn;
 import org.knime.database.session.DBSessionReference;
 
 /**
@@ -76,14 +75,14 @@ public class PostgreSQLDBConcatenate extends DefaultDBConcatenate {
 
     @Override
     protected String getDelimitedUnionOfColumns(final String tableName,
-        final List<DBDataObject> dataObjects, final int index) {
+        final List<DBConcatenateObject> concatenateObjects, final int index) {
 
         final DBSQLDialect dialect = getDialect();
-        final Set<String> selectColumns = unionOfColumns(dataObjects);
-        final Map<String, String> columnNameToType = retrieveColumnNameToType(dataObjects);
+        final Set<String> selectColumns = unionOfColumns(concatenateObjects);
+        final Map<String, String> columnNameToType = retrieveColumnNameToType(concatenateObjects);
 
         return selectColumns.stream().map(c -> {
-            if (containsColumnName(dataObjects.get(index), c)) {
+            if (containsColumnName(concatenateObjects.get(index), c)) {
                 return delimit(tableName, c);
             } else {
                 final String nullExpression = getNullExpression(columnNameToType.get(c));
@@ -92,20 +91,19 @@ public class PostgreSQLDBConcatenate extends DefaultDBConcatenate {
         }).collect(Collectors.joining(", "));
     }
 
-    private static String getNullExpression(final String columnTypeName) {
-        Objects.requireNonNull(columnTypeName, "columnTypeName");
-        return String.format("CAST (NULL AS %s)", columnTypeName);
+    private static String getNullExpression(final String columnType) {
+        Objects.requireNonNull(columnType, "columnType");
+        return String.format("CAST (NULL AS %s)", columnType);
     }
 
-    private static Map<String, String> retrieveColumnNameToType(final List<DBDataObject> dataObjects) {
+    private static Map<String, String> retrieveColumnNameToType(final List<DBConcatenateObject> concatenateObjects) {
         final Map<String, String> result = new HashMap<>();
 
-        for (DBDataObject dataObject : dataObjects) {
-            final List<String> columnNames = retrieveColumnNames(dataObject);
-            final DBColumn[] columns = dataObject.getDBTableSpec().getColumns();
-
-            for (int i = 0; i < columnNames.size(); i++) {
-                result.putIfAbsent(columnNames.get(i), columns[i].getColumnTypeName());
+        for (DBConcatenateObject concatenateObject : concatenateObjects) {
+            final String[] columnNames = concatenateObject.getColumnNames();
+            final String[] columnTypes = concatenateObject.getColumnTypes();
+            for (int i = 0; i < columnNames.length; i++) {
+                result.putIfAbsent(columnNames[i], columnTypes[i]);
             }
         }
 

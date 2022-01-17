@@ -43,64 +43,65 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.agent.concatenate.impl;
+package org.knime.database.agent.concatenate;
 
-import java.util.List;
-
-import org.knime.database.DBDataObject;
+import org.knime.database.SQLQuery;
+import org.knime.database.model.DBColumn;
 
 /**
- * This class contains the parameters for creation of concatenate statement.
+ * Container that describes a table in the database.
  *
  * @author Zkriya Rakhimberdiyev
  * @since 4.6
  */
-public class DBConcatenateQueryParameters {
+public class DBConcatenateObject {
 
-    private final boolean m_intersectOfColumns;
+    private final SQLQuery m_query;
 
-    private final boolean m_unionOfRows;
+    private final String[] m_columnNames;
 
-    private final List<DBDataObject> m_dataObjects;
+    private final String[] m_columnTypes;
 
     /**
-     * Constructor for DBConcatenateQueryParameters.
+     * Constructs a {@link DBConcatenateObject}.
      *
-     * @param intersectOfColumns whether or not the intersection of columns should be used
-     * @param unionOfRows whether or not the union of rows should be used
-     * @param dataObjects list of {@link DBDataObject}
+     * @param query {@link SQLQuery}
+     * @param columnNames table column names retrieved from {@link DBColumn}
+     * @param columnTypes table column types retrieved from {@link DBColumn}
      */
-    public DBConcatenateQueryParameters(final boolean intersectOfColumns, final boolean unionOfRows,
-        final List<DBDataObject> dataObjects) {
-        m_intersectOfColumns = intersectOfColumns;
-        m_unionOfRows = unionOfRows;
-        m_dataObjects = dataObjects;
+    public DBConcatenateObject(final SQLQuery query, final String[] columnNames, final String[] columnTypes) {
+        if (columnNames.length != columnTypes.length) {
+            throw new IllegalArgumentException("columnNames length is not equal to columnTypes length");
+        }
+        m_query = query;
+        m_columnNames = columnNames;
+        m_columnTypes = columnTypes;
     }
 
     /**
-     * Gets whether or not intersection of columns should be used.
+     * Gets the query.
      *
-     * @return the intersect of columns
+     * @return the {@link SQLQuery} of this {@link DBConcatenateObject}
      */
-    public boolean isIntersectOfColumns() {
-        return m_intersectOfColumns;
+    public SQLQuery getQuery() {
+        return m_query;
     }
 
     /**
-     * Gets whether or not SQL UNION operator should be used.
+     * Gets column names.
      *
-     * @return the union of rows
+     * @return the columnNames of database table
      */
-    public boolean isUnionOfRows() {
-        return m_unionOfRows;
+    public String[] getColumnNames() {
+        return m_columnNames;
     }
 
     /**
-     * Gets list of {@link DBDataObject}.
+     * Gets column type names.
      *
-     * @return the database data objects
+     * @return the columnTypes of database table
      */
-    public List<DBDataObject> getDataObjects() {
-        return m_dataObjects;
+    public String[] getColumnTypes() {
+        return m_columnTypes;
     }
 }

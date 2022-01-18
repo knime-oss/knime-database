@@ -84,9 +84,12 @@ import org.knime.database.agent.writer.DBWriter;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.UIParameters;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBTable;
@@ -463,10 +466,19 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
         final org.knime.database.dialect.DBColumn[] columns =
             new org.knime.database.dialect.DBColumn[modelColumns.length];
 
+        final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+
         for (int i = 0; i < modelColumns.length; i++) {
             columnNames[i] = modelColumns[i].getName();
+
+            // MySQL requires length parameter for VARCHAR column
+            final String columnTypeName = session.getDBType().equals(MySQL.DB_TYPE)
+                    ? mappingService.getColumnType(modelColumns[i].getColumnType())
+                        : modelColumns[i].getColumnTypeName();
+
             columns[i] = new org.knime.database.dialect.DBColumn(modelColumns[i].getName(),
-                modelColumns[i].getColumnTypeName(), false);
+                columnTypeName, false);
         }
 
         final CreateTableParameters tableParams =

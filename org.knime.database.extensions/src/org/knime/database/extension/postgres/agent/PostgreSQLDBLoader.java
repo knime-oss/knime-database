@@ -57,6 +57,7 @@ import static org.knime.database.util.CsvFiles.getCharsetFrom;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles.Lookup;
+import java.lang.reflect.Method;
 import java.nio.charset.Charset;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -168,8 +169,11 @@ public class PostgreSQLDBLoader implements DBLoader {
                     .orElseThrow(PostgreSQLDBLoader::streamDriverTypeException);
                 final Connection nativeConnection = (Connection)connection.unwrap(nativeConnectionClass);
                 final Lookup lookup = publicLookup();
-                final MethodHandle getCopyApiHandle =
-                    lookup.findVirtual(nativeConnectionClass, "getCopyAPI", methodType(copyManagerClass));
+
+                final Method getCopyApiMethod = nativeConnectionClass.getDeclaredMethod("getCopyAPI");
+                getCopyApiMethod.setAccessible(true);
+                final MethodHandle getCopyApiHandle = lookup.unreflect(getCopyApiMethod);
+                getCopyApiMethod.setAccessible(false);
                 final Object copyManager = getCopyApiHandle.invoke(nativeConnection);
                 final MethodHandle copyInHandle = lookup.findVirtual(copyManagerClass, "copyIn",
                     methodType(long.class, String.class, InputStream.class));

@@ -84,7 +84,7 @@ public final class H2TypeMappingService extends AbstractDBDataTypeMappingService
         final Map<DataType, Triple<DataType, Class<?>, SQLType>> defaultConsumptionMap =
                 new LinkedHashMap<>(getDefaultConsumptionTriples());
         addTriple(defaultConsumptionMap, BooleanCell.TYPE, Boolean.class, JDBCType.BOOLEAN);
-        addTriple(defaultConsumptionMap, BinaryObjectDataCell.TYPE, InputStream.class, JDBCType.BINARY);
+        addTriple(defaultConsumptionMap, BinaryObjectDataCell.TYPE, InputStream.class, JDBCType.VARBINARY);
         setDefaultConsumptionTriples(defaultConsumptionMap);
 
         // Default production paths

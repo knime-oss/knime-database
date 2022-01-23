@@ -3,7 +3,7 @@
 
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.knime.database.extensions.h2.driver</groupId>
-	<artifactId>h2-fetch-jars</artifactId>
+	<artifactId>h2-1_4-fetch-jars</artifactId>
     <version>1.4.196</version>
 	<packaging>pom</packaging>
 

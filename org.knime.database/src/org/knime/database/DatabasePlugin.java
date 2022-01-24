@@ -607,6 +607,10 @@ public class DatabasePlugin extends Plugin {
         operatorRegistry.addStringOperator(DBOperators.LIKE,
             OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
 
+        // NOT LIKE
+        operatorRegistry.addStringOperator(DBOperators.NOT_LIKE,
+            OperatorValue.builder(unaryFunction).withValidation(oneOperandValidation).withPanel(oneFieldPanel).build());
+
         // IS NOT NULL
         operatorRegistry.addDefaultOperator(DBOperators.IS_NOT_NULL,
             OperatorValue.<DBOperatorFunction> builder(new DBOperatorFunctionIsNotNull()).build());

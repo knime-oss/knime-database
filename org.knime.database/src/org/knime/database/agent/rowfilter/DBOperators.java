@@ -80,6 +80,12 @@ public final class DBOperators {
     public static final Operator LIKE = new Operator("like", "LIKE");
 
     /**
+     * The {@code not like} operator.
+     * @since 4.6
+     */
+    public static final Operator NOT_LIKE = new Operator("notLike", "NOT LIKE");
+
+    /**
      * The {@code rlike} operator (like with regex).
      */
     public static final Operator RLIKE = new Operator("rlike", "RLIKE");

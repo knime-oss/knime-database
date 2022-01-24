@@ -92,6 +92,8 @@ public class DBOperatorUnaryFunction implements DBOperatorFunction {
             return " <= ";
         } else if (DBOperators.LIKE.equals(operator)) {
             return " LIKE ";
+        } else if (DBOperators.NOT_LIKE.equals(operator)) {
+            return " NOT LIKE ";
         }
         throw new IllegalArgumentException("Operator " + operator + " is not supported.");
     }

@@ -91,8 +91,6 @@ public final class DBSQLDialectRegistry {
 
     private DBSQLDialectRegistry() {
         final Map<DBType, Map<String, DBSQLDialectFactory>> dbTypeToFactories = new HashMap<>(8);
-        // Register the default
-        dbTypeToFactories.put(DBType.DEFAULT, new TreeMap<>(m_fallbackFactoryOnly));
         // Register the extensions
         final DBSQLDialectFactory fallbackFactory = m_fallbackFactory;
         final String fallbackFactoryId = fallbackFactory.getId();
@@ -116,6 +114,11 @@ public final class DBSQLDialectRegistry {
                     }
                 }
             });
+        // Register the default
+        final Map<String, DBSQLDialectFactory> defaultFactories = new TreeMap<>();
+        dbTypeToFactories.forEach((dbType, map) -> map.forEach(defaultFactories::putIfAbsent));
+
+        dbTypeToFactories.put(DBType.DEFAULT, defaultFactories);
         m_factories = Collections.unmodifiableMap(dbTypeToFactories);
     }
 
@@ -127,8 +130,13 @@ public final class DBSQLDialectRegistry {
      * @return the default {@link DBSQLDialectFactory} instance for {@code databaseType}. Never {@code null}.
      */
     public DBSQLDialectFactory getDefaultFactoryFor(final DBType databaseType) {
-        return m_factories.getOrDefault(Objects.requireNonNull(databaseType, "databaseType"), Collections.emptyMap())
-            .values().stream().filter(factory -> factory != m_fallbackFactory).findFirst().orElse(m_fallbackFactory);
+        Objects.requireNonNull(databaseType, "databaseType");
+
+        if (databaseType == DBType.DEFAULT) {
+            return m_fallbackFactory;
+        }
+        return m_factories.getOrDefault(databaseType, Collections.emptyMap()).values().stream()
+                .filter(factory -> factory != m_fallbackFactory).findFirst().orElse(m_fallbackFactory);
     }
 
     /**

@@ -59,7 +59,6 @@ import java.sql.JDBCType;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -71,9 +70,6 @@ import org.hamcrest.Matchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
-import org.knime.core.data.DataType;
-import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
@@ -89,7 +85,6 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
-import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.model.DBColumn;
 import org.knime.database.model.DBTable;
@@ -449,10 +444,6 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
         return new DBConcatenateObject(new SQLQuery(query), columnNames, columnTypes);
     }
 
-    private static DataType mapDataType(final SQLType sqlType) {
-        return sqlType == JDBCType.INTEGER ? IntCell.TYPE : StringCell.TYPE;
-    }
-
     private int prepareData(final DBSession session, final ExecutionMonitor executionMonitor,
         final DBColumn[] modelColumns, final String tableName, final String filename)
         throws InvalidSettingsException, IOException, SQLException, CanceledExecutionException, ExecutionException {
@@ -473,9 +464,7 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
             columnNames[i] = modelColumns[i].getName();
 
             // MySQL requires length parameter for VARCHAR column
-            final String columnTypeName = session.getDBType().equals(MySQL.DB_TYPE)
-                    ? mappingService.getColumnType(modelColumns[i].getColumnType())
-                        : modelColumns[i].getColumnTypeName();
+            final String columnTypeName = mappingService.getColumnType(modelColumns[i].getColumnType());
 
             columns[i] = new org.knime.database.dialect.DBColumn(modelColumns[i].getName(),
                 columnTypeName, false);
@@ -512,12 +501,12 @@ public class DBConcatenateAgentTest extends AbstractParametrizedDBTest {
         return values;
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T> List<T> getColumn(final List<Object[]> rows, final int columnIndex) {
-        final List<T> result = new ArrayList<>();
+    private static List<Integer> getColumn(final List<Object[]> rows, final int columnIndex) {
+        final List<Integer> result = new ArrayList<>();
 
         for (int i = 0; i < rows.size(); i++) {
-            result.add((T)rows.get(i)[columnIndex]);
+            //Need to cast an get int because of Oracle returns BigDecimal here
+            result.add(((Number)rows.get(i)[columnIndex]).intValue());
         }
 
         return result;

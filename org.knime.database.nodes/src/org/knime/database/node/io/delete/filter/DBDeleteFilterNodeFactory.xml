@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<knimeNode type="Sink" icon="./db_delete_filter.png" 
+    xmlns="http://knime.org/node/v4.1"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
+    <name>DB Delete (Filter)</name>
+
+    <shortDescription>
+        Deletes rows in the database that match the specified filter conditions.
+    </shortDescription>
+
+    <fullDescription>
+        <intro>
+            <a href="https://en.wikipedia.org/wiki/Delete_(SQL)">Deletes</a> all data rows from the selected database 
+            table that match the specified filter conditions.
+            <br/>
+            The output table contains two columns. The first column is the number of rows affected by the DELETE statement. 
+            A number greater than or equal to zero -- indicates that the command was processed successfully and is an update count giving the 
+            number of rows in the database that were affected by the command's execution. The second column shows 
+            a warning message, if any.
+            <br/>Within the dialog, an SQL WHERE clause is interactively created by adding and grouping conditions.
+        </intro>
+        
+        <option name="Table to delete from">
+            Click <i>Select a table</i> to select the table to delete from in the pop up dialog, or enter a 
+            valid Schema and Table name into the input fields.
+        </option>
+        
+        <option name="Query view">
+            This view shows the filter conditions and their hierarchy. Invalid conditions or groups are displayed
+            in red.
+        </option>
+
+        <option name="Add Condition">
+            Adds a new condition to the list. If a logical group is selected it will be added to that, if a condition is 
+            selected it will be added to its parent group.
+        </option>
+
+        <option name="Group">
+            Combines the the selected conditions into a new logical group.
+        </option>
+
+        <option name="Remove Group">
+            Deletes the selected logical group and move its child conditions to its parent.
+        </option>
+
+        <option name="Delete">
+            Deletes the selected group or condition from the list.
+        </option>
+        
+        <option name="Edit condition">
+            Depending on the selected element in the preview list the selected group or condition can be edited.
+            <br/><br/>
+            If a group is selected its logical operator (<i>AND</i>,<i>OR</i>) can be changed.
+            <br/><br/>
+            If a condition is selected at least the column and the operator need to be specified. Further input fields
+            are displayed depending on the selected operator e.g. the equal operator has one input field which allows
+            to enter the value that should be used during comparison. In order to delete all rows that have a missing 
+            value in the selected column use the <i>IS NULL</i> operator.
+            <br/>
+            The icon at the end of the input fields fetches the unique values of the selected column and populates the
+            drop-down box of the input field. To prevent memory problems this method is restricted to a fixed number of
+            unique values. If the column contains more unique values a corresponding error message is displayed.
+        </option>
+    </fullDescription>
+
+    <ports>
+        <inPort index="0" name="DB Connection">DB Connection to the database.</inPort>
+        <outPort index="0" name="Delete Status">
+            KNIME data table with columns providing the number of affected rows in the database and warning message, if any.
+        </outPort>
+        <outPort index="1" name="DB Connection">
+            Input DB Connection that can be changed to DB Data referencing the selected database table.
+        </outPort>
+    </ports>
+</knimeNode>

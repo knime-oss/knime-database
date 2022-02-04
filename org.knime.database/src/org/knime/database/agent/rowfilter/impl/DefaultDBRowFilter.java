@@ -46,25 +46,16 @@
 package org.knime.database.agent.rowfilter.impl;
 
 import static java.util.Objects.requireNonNull;
+import static org.knime.database.agent.rowfilter.DBRowFilterHelper.createWhereClause;
 
-import java.util.Iterator;
-import java.util.Optional;
-
-import org.knime.base.data.filter.row.dialog.model.AbstractElement;
 import org.knime.base.data.filter.row.dialog.model.ColumnSpec;
-import org.knime.base.data.filter.row.dialog.model.Condition;
-import org.knime.base.data.filter.row.dialog.model.Group;
 import org.knime.base.data.filter.row.dialog.model.Node;
-import org.knime.base.data.filter.row.dialog.model.Operation;
-import org.knime.base.data.filter.row.dialog.model.Operator;
-import org.knime.base.data.filter.row.dialog.registry.OperatorKey;
 import org.knime.base.data.filter.row.dialog.registry.OperatorRegistry;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.SQLPart;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.rowfilter.DBRowFilter;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
-import org.knime.database.agent.rowfilter.function.DBOperatorParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBSortItem;
 import org.knime.database.dialect.SortOrder;
@@ -94,51 +85,10 @@ public class DefaultDBRowFilter implements DBRowFilter {
         final DBSQLDialect dialect = m_sessionReference.get().getDialect();
         final StringBuilder queryBuilder = new StringBuilder(dialect.dataManipulation().selectAll().getPart());
         queryBuilder.append(dialect.asTable("FROM ( " + query.getQuery() + " )", dialect.getTempTableName()));
-        queryBuilder.append("\nWHERE");
-
-        consumeNode(conditionTree, queryBuilder, operationRegistry);
+        queryBuilder.append("\n");
+        queryBuilder.append(createWhereClause(conditionTree, operationRegistry, m_sessionReference.get().getDialect()));
 
         return new SQLQuery(queryBuilder.toString());
-    }
-
-    private void consumeNode(final Node node, final StringBuilder sb,
-        final OperatorRegistry<DBOperatorFunction> operatorRegistry) throws InvalidSettingsException {
-        final AbstractElement value = node.getElement();
-
-        if (value instanceof Condition) {
-            final Condition condition = (Condition)value;
-
-            final ColumnSpec columnSpec = condition.getColumnSpec();
-
-            final Operation operation = condition.getOperation();
-
-            final Operator operator = operation.getOperator();
-
-            final OperatorKey key = OperatorKey.key(columnSpec.getType(), operator);
-            final Optional<DBOperatorFunction> function = operatorRegistry.findFunction(key);
-
-            sb.append(" ")
-                .append(function
-                    .orElseThrow(() -> new InvalidSettingsException("Cann't find operator function by Key " + key))
-                    .apply(new DBOperatorParameters(columnSpec, operator, operation.getValues(),
-                        m_sessionReference.get().getDialect())));
-
-        } else if (value instanceof Group) {
-            final Group group = (Group)value;
-
-            sb.append(" (");
-
-            final Iterator<Node> iterator = node.getChildren().iterator();
-            while (iterator.hasNext()) {
-
-                consumeNode(iterator.next(), sb, operatorRegistry);
-
-                if (iterator.hasNext()) {
-                    sb.append(" ").append(group.getType().getName());
-                }
-            }
-            sb.append(" )");
-        }
     }
 
     @Override

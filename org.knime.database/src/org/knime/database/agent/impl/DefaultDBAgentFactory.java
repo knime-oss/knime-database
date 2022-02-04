@@ -57,6 +57,8 @@ import org.knime.database.agent.concatenate.DBConcatenate;
 import org.knime.database.agent.concatenate.impl.DefaultDBConcatenate;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
+import org.knime.database.agent.deletefilter.DBDeleteFilter;
+import org.knime.database.agent.deletefilter.impl.DefaultDBDeleteFilter;
 import org.knime.database.agent.joiner.DBJoiner;
 import org.knime.database.agent.joiner.impl.DefaultDBJoiner;
 import org.knime.database.agent.metadata.DBMetadataReader;
@@ -102,5 +104,6 @@ public class DefaultDBAgentFactory extends AbstractDBAgentFactory {
         putCreator(DBColumnRename.class, parameters -> new DefaultDBColumnRename(parameters.getSessionReference()));
         putCreator(DBSetOperation.class, parameters -> new DefaultDBSetOperation(parameters.getSessionReference()));
         putCreator(DBConcatenate.class, parameters -> new DefaultDBConcatenate(parameters.getSessionReference()));
+        putCreator(DBDeleteFilter.class, parameters -> new DefaultDBDeleteFilter(parameters.getSessionReference()));
     }
 }

@@ -66,6 +66,11 @@
             dbTypes="default"
             factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
             interface="org.knime.database.agent.concatenate.DBConcatenate"/>
+       <Agent
+            dbTypes="default"
+            factory="org.knime.database.agent.impl.DefaultDBAgentFactory"
+            interface="org.knime.database.agent.deletefilter.DBDeleteFilter"/>
+      
    </extension>
 
    <!-- ********************************** DB Aggregation Functions ********************************** -->

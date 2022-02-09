@@ -10,6 +10,7 @@
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]port[\\/][a-zA-Z]+\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/].+(?:Component|Dialog|Panel|PreviewFragment)[0-9]?\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]node[\\/].+(?:SQLTextEditor|ToolFrame)\.java$"/>
+	<suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]oracle[\\/]node[\\/]connector[\\/]OracleDBConnectionController\.java$"/>
     <suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]oracle[\\/]functions[\\/][a-zA-Z]+\.java$"/>
 	<suppress checks="MagicNumber" files="src[\\/]org[\\/]knime[\\/]database[\\/]extension[\\/]vertica[\\/]functions[\\/][a-zA-Z]+\.java$"/>
     

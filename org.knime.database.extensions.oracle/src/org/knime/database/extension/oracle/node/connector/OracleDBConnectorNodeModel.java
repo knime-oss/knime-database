@@ -45,6 +45,11 @@
 
 package org.knime.database.extension.oracle.node.connector;
 
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
+import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.node.connector.server.ServerDBConnectorNodeModel;
 
 /**
@@ -61,4 +66,23 @@ public class OracleDBConnectorNodeModel extends ServerDBConnectorNodeModel<Oracl
         super(new OracleDBConnectorSettings());
     }
 
+    @Override
+    protected DBConnectionController createConnectionController(final NodeSettingsRO internalSettings)
+        throws InvalidSettingsException {
+        return new OracleDBConnectionController(internalSettings, getCredentialsProvider());
+    }
+
+    /**
+     * {@inheritDoc}
+     * @since 4.6
+     */
+    @Override
+    protected DBConnectionController createConnectionController(final OracleDBConnectorSettings sessionSettings)
+        throws InvalidSettingsException {
+        final SettingsModelAuthentication authentication = sessionSettings.getAuthenticationModel();
+        final CredentialsProvider credentialsProvider = getCredentialsProvider();
+        return new OracleDBConnectionController(sessionSettings.getDBUrl(), authentication.getAuthenticationType(),
+            authentication.getUserName(credentialsProvider), authentication.getPassword(credentialsProvider),
+            authentication.getCredential(), credentialsProvider, sessionSettings.getHost());
+    }
 }

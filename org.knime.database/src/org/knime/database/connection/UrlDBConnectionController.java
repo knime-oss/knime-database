@@ -82,10 +82,14 @@ import org.knime.database.attribute.AttributeValueRepository;
  */
 public class UrlDBConnectionController extends DBConnectionController {
 
-    private class ControlledDriver implements Driver {
+    /**
+     * The wrapped driver that stores the JDBC url and properties after establishing the connection.
+     * @since 4.6
+     */
+    protected final class ControlledDriver implements Driver {
         private final Driver m_driver;
 
-        ControlledDriver(final Driver driver) {
+        private ControlledDriver(final Driver driver) {
             if (requireNonNull(driver, "driver") instanceof ControlledDriver) {
                 throw new IllegalArgumentException("driver has already been wrapped in a ControlledDriver.");
             }
@@ -104,13 +108,45 @@ public class UrlDBConnectionController extends DBConnectionController {
                 throw throwable;
             } finally {
                 if (error) {
-                    m_connectionJdbcUrl = null;
-                    m_connectionJdbcProperties = null;
+                    setConnectionJdbcUrl(null);
+                    setConnectionJdbcProperties(null);
                 } else {
-                    m_connectionJdbcUrl = url;
-                    m_connectionJdbcProperties = info;
+                    setConnectionJdbcUrl(url);
+                    setConnectionJdbcProperties(info);
                 }
             }
+
+        }
+
+        /**
+         * Returns the controlled driver. If you use this driver to establish the connection
+         * also call the {@link #setConnectionJdbcUrl(String)} and {@link #setConnectionJdbcProperties(Properties)}
+         * methods once the connection has been established.
+         *
+         * @return the controlled driver
+         * @see #setConnectionJdbcUrl(String)
+         * @see #setConnectionJdbcProperties(Properties)
+         */
+        public Driver getDriver() {
+            return m_driver;
+        }
+
+        /**
+         * Sets the {@link Properties} of the connection.
+         *
+         * @param info the properties used during connection
+         */
+        public void setConnectionJdbcProperties(final Properties info) {
+            m_connectionJdbcProperties = info;
+        }
+
+        /**
+         * Sets the JDBC url of the connection.
+         *
+         * @param url JDBC url
+         */
+        public void setConnectionJdbcUrl(final String url) {
+            m_connectionJdbcUrl = url;
         }
 
         @Override

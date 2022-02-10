@@ -74,7 +74,7 @@ public class OracleDBConnectorNodeModel extends ServerDBConnectorNodeModel<Oracl
 
     /**
      * {@inheritDoc}
-     * @since 4.6
+     * @since 4.5
      */
     @Override
     protected DBConnectionController createConnectionController(final OracleDBConnectorSettings sessionSettings)

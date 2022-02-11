@@ -70,6 +70,7 @@ public abstract class DBSingleFileWriter<NS extends ConnectedCsvLoaderNodeSettin
 
     /** Target file prefix. */
     public static final String TARGET_FILE_PREFIX = "knime2db";
+    private WritePathAccessor m_writePathAccessor = null;
 
     @Override
     public FSPath write(final ExecutionMonitor exec, final ExecutionParameters<NS> parameters)
@@ -79,17 +80,19 @@ public abstract class DBSingleFileWriter<NS extends ConnectedCsvLoaderNodeSettin
         final NodeModelStatusConsumer statusConsumer =
             new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.WARNING));
         statusConsumer.setWarningsIfRequired(customSettings.getModelDelegate()::setWarning);
-        try (WritePathAccessor writePathAccessor = targetFolderModel.createWritePathAccessor()) {
-            final FSPath rootFolder = writePathAccessor.getOutputPath(statusConsumer);
-            DBLoadFileWriter.createDirIfRequired(rootFolder, targetFolderModel);
-            exec.setProgress("Writing data file...");
-            return writeData(exec, parameters, rootFolder);
-        }
+        m_writePathAccessor = targetFolderModel.createWritePathAccessor();
+        final FSPath rootFolder = m_writePathAccessor.getOutputPath(statusConsumer);
+        DBLoadFileWriter.createDirIfRequired(rootFolder, targetFolderModel);
+        exec.setProgress("Writing data file...");
+        return writeData(exec, parameters, rootFolder);
     }
 
     @Override
     public void close() throws Exception {
-        //nothing to do by default. Overwrite if needed for cleanup.
+        if (m_writePathAccessor != null) {
+            //closing the WritePathAccessor will close the file system connection and delete all temporary files
+            m_writePathAccessor.close();
+        }
     }
 
     /**

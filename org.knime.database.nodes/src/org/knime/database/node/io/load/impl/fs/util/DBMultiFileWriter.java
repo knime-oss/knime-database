@@ -118,11 +118,9 @@ public abstract class DBMultiFileWriter<NS extends ConnectedCsvLoaderNodeSetting
                 final boolean moreData = formatWriter.writeRow(row);
                 rowCounter.increment();
                 if (moreData) {
-                    exec.setMessage("Uploading file (no progress available)...");
                     return true;
                 }
             }
-            exec.setMessage("Uploading file (no progress available)...");
             return false;
         } catch (final CanceledExecutionException e) {
             if (isNewFile) {

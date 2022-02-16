@@ -66,6 +66,7 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.database.DBType;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.rowfilter.DBOperators;
 import org.knime.database.agent.rowfilter.registry.DBOperatorRegistry;
@@ -77,6 +78,7 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
+import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
@@ -115,8 +117,15 @@ public class DBDeleteFilterTest extends AbstractParametrizedDBTest {
 
             // then
             assertThat(result.getNoOfRowsAffected(), Matchers.is(0));
+
+            final DBType dbType = session.getDBType();
             // SQL error or missing database (no such table: sales)
-            assertThat(result.getWarning().toLowerCase(), Matchers.containsString("sales"));
+            if (dbType.equals(Oracle.DB_TYPE)) {
+                assertThat(result.getWarning().toLowerCase(),
+                    Matchers.containsString("ora-00942: table or view does not exist"));
+            } else {
+                assertThat(result.getWarning().toLowerCase(), Matchers.containsString("sales"));
+            }
 
             final int tableRowNumbers =
                 getValidator().queryRowNumbers(dialect.dataManipulation().createSelectStatement(table).toString());

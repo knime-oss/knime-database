@@ -2,7 +2,7 @@
 <knimeNode type="Sink" icon="./db_delete.png"
 xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
-    <name>DB Delete</name>
+    <name>DB Delete (Table)</name>
 
     <shortDescription>
         Deletes rows in the database based on the values of the selected columns from the KNIME input table.

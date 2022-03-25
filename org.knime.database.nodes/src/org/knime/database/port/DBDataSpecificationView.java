@@ -108,8 +108,7 @@ public class DBDataSpecificationView extends JPanel {
         setLayout(new BorderLayout());
         setBackground(NodeView.COLOR_BACKGROUND);
 
-        final DataTableSpec tableSpec = createTableSpec();
-        final DataTable dataTable = createDataTable(tableSpec, data);
+        final DataTable dataTable = createDataTable(data);
 
         final TableContentView contentView = createKNIMETypeWithIconContentView(data.getKNIMETableSpec());
         final TableView specView = new TableView(contentView);
@@ -129,7 +128,14 @@ public class DBDataSpecificationView extends JPanel {
         add(specView);
     }
 
-    private static DataTableSpec createTableSpec() {
+    /**
+     * Returns the {@link DataTableSpec} of the data specification table.
+     *
+     * @return the {@link DataTableSpec}
+     * @see #createDataTable(DBDataObject)
+     * @since 4.6
+     */
+    public static DataTableSpec createTableSpec() {
         final DataColumnSpec[] columnSpecs = new DataColumnSpec[COLUMNS];
         columnSpecs[COLUMN_DB_TYPE] = new DataColumnSpecCreator("DB Type", StringCell.TYPE).createSpec();
         columnSpecs[COLUMN_DB_TYPE_NAME] = new DataColumnSpecCreator("DB Type Name", StringCell.TYPE).createSpec();
@@ -138,7 +144,16 @@ public class DBDataSpecificationView extends JPanel {
         return new DataTableSpec(columnSpecs);
     }
 
-    private static DataTable createDataTable(final DataTableSpec tableSpec, final DBDataObject dataObject) {
+    /**
+     * Return the {@link DataTable} with the column names and types.
+     *
+     * @param dataObject {@link DBDataObject} to extract the {@link DataTable}
+     * @return the {@link DataTable} with the column names and types
+     * @see #createTableSpec()
+     * @since 4.6
+     */
+    public static DataTable createDataTable(final DBDataObject dataObject) {
+        final DataTableSpec tableSpec = createTableSpec();
         final DBTableSpec dbTableSpec = dataObject.getDBTableSpec();
         final DataTableSpec knimeTableSpec = dataObject.getKNIMETableSpec();
 

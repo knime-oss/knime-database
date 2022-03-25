@@ -170,6 +170,12 @@
        <node
             category-path="/db/utility"
             deprecated="false"
+            factory-class="org.knime.database.node.utility.specextractor.DBDataSpecExtractorNodeFactory"
+            hidden="false">
+       </node>
+       <node
+            category-path="/db/utility"
+            deprecated="false"
             factory-class="org.knime.database.node.connector.tablewriter.DBConnectionTableWriterNodeFactory">
        </node>
        <node

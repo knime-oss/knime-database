@@ -295,7 +295,19 @@ public class DatabasePlugin extends Plugin {
             final double value = rs.getDouble(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;
         }));
+        //some databases allow to define the precision of the float type to be single-precision e.g. MySQL which is why
+        //we add this producer as well (see https://dev.mysql.com/doc/refman/8.0/en/floating-point-types.html)
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.FLOAT, Float.class, (rs, parameters) -> {
+            final float value = rs.getFloat(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
         //REAL
+        //The recommended Java mapping for the REAL type is as a Java float.
+        //see https://docs.oracle.com/javase/6/docs/technotes/guides/jdbc/getstart/mapping.html
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.REAL, Float.class, (rs, parameters) -> {
+            final float value = rs.getFloat(parameters.getColumnIndex());
+            return rs.wasNull() ? null : value;
+        }));
         reg.register(new DBCellValueProducerFactory<>(JDBCType.REAL, Double.class, (rs, parameters) -> {
             final double value = rs.getFloat(parameters.getColumnIndex());
             return rs.wasNull() ? null : value;

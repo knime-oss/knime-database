@@ -322,8 +322,13 @@ public class AbstractDBDataTypeMappingService<S extends DBSource, D extends DBDe
         addTriple(defaultProductionMap, JDBCType.SMALLINT, Integer.class, IntCell.TYPE);
         addTriple(defaultProductionMap, JDBCType.INTEGER, Integer.class, IntCell.TYPE);
         addTriple(defaultProductionMap, JDBCType.BIGINT, Long.class, LongCell.TYPE);
+        //The recommended Java mapping for the REAL type is as a Java float.
+        //see https://docs.oracle.com/javase/6/docs/technotes/guides/jdbc/getstart/mapping.html
+        addTriple(defaultProductionMap, JDBCType.REAL, Float.class, DoubleCell.TYPE);
+        //The JDBC type FLOAT is basically equivalent to the JDBC type DOUBLE.
+        //The recommended Java mapping for the FLOAT type is as a Java double.
+        //see https://docs.oracle.com/javase/6/docs/technotes/guides/jdbc/getstart/mapping.html
         addTriple(defaultProductionMap, JDBCType.FLOAT, Double.class, DoubleCell.TYPE);
-        addTriple(defaultProductionMap, JDBCType.REAL, Double.class, DoubleCell.TYPE);
         addTriple(defaultProductionMap, JDBCType.DOUBLE, Double.class, DoubleCell.TYPE);
         addTriple(defaultProductionMap, JDBCType.NUMERIC, Double.class, DoubleCell.TYPE);
         addTriple(defaultProductionMap, JDBCType.DECIMAL, Double.class, DoubleCell.TYPE);

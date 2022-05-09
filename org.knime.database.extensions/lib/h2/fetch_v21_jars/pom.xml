@@ -3,14 +3,14 @@
 
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.knime.database.extensions.h2.driver</groupId>
-	<artifactId>h2-2_0-fetch-jars</artifactId>
-    <version>2.0.202</version>
+	<artifactId>h2-2_1-fetch-jars</artifactId>
+    <version>2.1.212</version>
 	<packaging>pom</packaging>
 
 	<name>Jar fetcher for H2 Driver</name>
 	<description>
 	   Running the maven goal &quot;package&quot; on this maven project will fetch all jars required 
-	   for H2 Driver and put them into the libs/h2/2.0.202/jdbc directory.
+	   for H2 Driver and put them into the libs/h2/2.1.212/jdbc directory.
 	</description>
 	
 	
@@ -41,7 +41,7 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <version>2.0.202</version>
+            <version>2.1.212</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>
@@ -71,7 +71,7 @@
 						<id>copy-dependencies</id>
 						<configuration>
 							<includeScope>runtime</includeScope>
-							<outputDirectory>../2.0.202/jdbc</outputDirectory>
+							<outputDirectory>../2.1.212/jdbc</outputDirectory>
 						</configuration>
 						<phase>package</phase>
 						<goals>

@@ -42,7 +42,7 @@
  *  when such Node is propagated with or for interoperation with KNIME.
  * ------------------------------------------------------------------------
  */
-package org.knime.database.extension.h2.v202;
+package org.knime.database.extension.h2.v21;
 
 import java.util.Collections;
 
@@ -61,6 +61,6 @@ public class H2DriverLocator extends H2AbstractDriverLocator {
      * Default Constructor.
      */
     public H2DriverLocator() {
-        super("2.0.202", Collections.singleton("lib/h2/2.0.202/jdbc/h2-2.0.202.jar"));
+        super("2.1.212", Collections.singleton("lib/h2/2.1.212/jdbc/h2-2.1.212.jar"));
     }
 }

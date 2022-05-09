@@ -21,7 +21,7 @@
                 <module>org.knime.database</module>
                 <module>org.knime.database.connectors</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v196_jars</module>
-                <module>org.knime.database.extensions/lib/h2/fetch_v202_jars</module>
+                <module>org.knime.database.extensions/lib/h2/fetch_v21_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/sqlite/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars</module>
@@ -52,7 +52,7 @@
                 <module>org.knime.database.nodes</module>
                 <module>org.knime.database.connectors</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v196_jars</module>
-                <module>org.knime.database.extensions/lib/h2/fetch_v202_jars</module>
+                <module>org.knime.database.extensions/lib/h2/fetch_v21_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/sqlite/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars</module>

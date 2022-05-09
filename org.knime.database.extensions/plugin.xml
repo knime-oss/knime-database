@@ -156,7 +156,7 @@
    <extension point="org.knime.database.Driver">
       <!-- H2 -->
       <Driver locator="org.knime.database.extension.h2.H2DriverLocator"/>
-      <Driver locator="org.knime.database.extension.h2.v202.H2DriverLocator"/>
+      <Driver locator="org.knime.database.extension.h2.v21.H2DriverLocator"/>
       <!-- MS Access -->
       <Driver locator="org.knime.database.extension.msaccess.MSAccessDriverLocator"/>
       <Driver locator="org.knime.database.extension.msaccess.v5.MSAccessDriverLocator"/>

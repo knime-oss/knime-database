@@ -98,6 +98,9 @@ public abstract class MSSQLServerOfficialDriverLocator extends AbstractDriverLoc
             DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_INITIAL_PARAMETER_SEPARATOR);
         builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_PARAMETER_SEPARATOR);
         builder.add(Accessibility.HIDDEN, DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL);
+
+        // Expose transactions to support disabling required for serverless SQL endpoints in Azure Synapse
+        builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_TRANSACTION_ENABLED, true);
         ATTRIBUTES = builder.build();
     }
 

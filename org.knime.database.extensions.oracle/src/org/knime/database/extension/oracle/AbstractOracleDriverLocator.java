@@ -146,8 +146,6 @@ public abstract class AbstractOracleDriverLocator extends AbstractDriverLocator 
 
     @Override
     public String getURLTemplate() {
-        // None of these patterns are used, because there are no production drivers provided by KNIME.
-        // SID: jdbc:oracle:thin:@<host>:<port>:<database>
         return "jdbc:oracle:thin:@<host>:<port>/<database>";
     }
 

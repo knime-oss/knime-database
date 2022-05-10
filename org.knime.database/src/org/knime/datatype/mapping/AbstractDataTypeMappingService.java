@@ -460,7 +460,7 @@ public abstract class AbstractDataTypeMappingService<X, S extends Source<X>, D e
             defaultProductionPaths.put(new Pair<>(externalType, knimeType), path.get());
         } else {
             LOGGER.error("Default production path is not available: " + externalType + " -> " + knimeType
-                + (intermediateType != null ? " via " + intermediateType : ""));
+                + (intermediateType != null ? (" via " + intermediateType) : ""));
         }
     }
 

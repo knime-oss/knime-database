@@ -43,14 +43,14 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.extension.postgres.v31;
+package org.knime.database.extension.postgres.v35;
 
 import static java.util.Collections.singleton;
 
 import org.knime.database.extension.postgres.PostgresAbstractDriverLocator;
 
 /**
- * This class contains a PostgreSQL driver definition for version 42.3.1.
+ * This class contains a PostgreSQL driver definition for version 42.3.5.
  * The definition will be used by Eclipse extensions API to create a
  * database driver instance.
  *
@@ -63,6 +63,6 @@ public class PostgresDriverLocator extends PostgresAbstractDriverLocator {
      * Default Constructor.
      */
     public PostgresDriverLocator() {
-        super("42.3.1", singleton("lib/postgresql/42.3.1/jdbc/postgresql-42.3.1.jar"));
+        super("42.3.5", singleton("lib/postgresql/42.3.5/jdbc/postgresql-42.3.5.jar"));
     }
 }

@@ -169,7 +169,7 @@
       <Driver locator="org.knime.database.extension.mysql.driver.v827.MySQLDriverLocator"/>
       <!-- Postgres -->
       <Driver locator="org.knime.database.extension.postgres.PostgresDriverLocator"/>
-      <Driver locator="org.knime.database.extension.postgres.v31.PostgresDriverLocator"/>
+      <Driver locator="org.knime.database.extension.postgres.v35.PostgresDriverLocator"/>
       <!-- SQLite -->
       <Driver
             locator="org.knime.database.extension.sqlite.SQLiteDriverLocator">

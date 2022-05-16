@@ -4,13 +4,13 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.knime.database.extensions.mysql.driver</groupId>
 	<artifactId>mysql-8-fetch-jars</artifactId>
-	<version>8.0.27</version>
+	<version>8.0.29</version>
 	<packaging>pom</packaging>
 
 	<name>Jar fetcher for MySQL Driver</name>
 	<description>
 	   Running the maven goal &quot;package&quot; on this maven project will fetch all jars required 
-	   for MySQL Driver and put them into the libs/mysql8/8.0.27/jdbc directory.
+	   for MySQL Driver and put them into the libs/mysql8/8.0.29/jdbc directory.
 	</description>
 	
 	
@@ -41,7 +41,7 @@
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.27</version>
+            <version>8.0.29</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>
@@ -71,7 +71,7 @@
 						<id>copy-dependencies</id>
 						<configuration>
 							<includeScope>runtime</includeScope>
-							<outputDirectory>../8.0.27/jdbc</outputDirectory>
+							<outputDirectory>../8.0.29/jdbc</outputDirectory>
 						</configuration>
 						<phase>package</phase>
 						<goals>

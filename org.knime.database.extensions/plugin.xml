@@ -166,7 +166,7 @@
       <Driver locator="org.knime.database.extension.mysql.driver.MySQL5DriverLocator"/>
       <!-- MySQL 8 -->
       <Driver locator="org.knime.database.extension.mysql.driver.MySQL8DriverLocator"/>
-      <Driver locator="org.knime.database.extension.mysql.driver.v827.MySQLDriverLocator"/>
+      <Driver locator="org.knime.database.extension.mysql.driver.v829.MySQLDriverLocator"/>
       <!-- Postgres -->
       <Driver locator="org.knime.database.extension.postgres.PostgresDriverLocator"/>
       <Driver locator="org.knime.database.extension.postgres.v35.PostgresDriverLocator"/>

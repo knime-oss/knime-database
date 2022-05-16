@@ -43,14 +43,14 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.extension.mysql.driver.v827;
+package org.knime.database.extension.mysql.driver.v829;
 
 import java.util.Set;
 
 import org.knime.database.extension.mysql.driver.MySQLAbstractDriverLocator;
 
 /**
- * This class contains a MySQL driver definition for version 8.0.27.
+ * This class contains a MySQL driver definition for version 8.0.29.
  * The definition will be used by Eclipse extensions API to create a
  * database driver instance.
  *
@@ -63,7 +63,7 @@ public class MySQLDriverLocator extends MySQLAbstractDriverLocator {
      * Default Constructor.
      */
     public MySQLDriverLocator() {
-        super("8.0.27", Set.of("lib/mysql8/8.0.27/jdbc/mysql-connector-java-8.0.27.jar",
-            "lib/mysql8/8.0.27/jdbc/protobuf-java-3.11.4.jar"));
+        super("8.0.29", Set.of("lib/mysql8/8.0.29/jdbc/mysql-connector-java-8.0.29.jar",
+            "lib/mysql8/8.0.29/jdbc/protobuf-java-3.19.4.jar"));
     }
 }

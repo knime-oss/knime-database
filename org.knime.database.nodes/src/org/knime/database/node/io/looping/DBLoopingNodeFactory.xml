@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<knimeNode icon="./db_looping.png" type="Source"
+    xmlns="http://knime.org/node/v3.6"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+    <name>DB Looping</name>
+
+    <shortDescription>
+        This node runs SQL queries in the connected database restricted by the possible values given by the input table.
+    </shortDescription>
+
+    <fullDescription>
+        <intro>
+            <p>
+                This node runs SQL queries in the connected database restricted by the possible values given by the input table. 
+                It restricts each SQL query so that only rows that match the possible values from the input table are retrieved 
+                whereas the number of values per query can be defined. This node is usually used to execute 
+                <a href="https://en.wikipedia.org/wiki/Where_(SQL)#IN"><i>IN</i></a> queries e.g.
+                <i>SELECT * FROM table WHERE Col1 IN ($Col1_values$)</i> where #Col1_values# will be replaced by a comma separated 
+                list of values from the input table.
+            </p>
+        </intro>
+        <tab name="Settings">
+            <option name="SQL Statement">
+                Enter the SQL-like query here, for example <i> SELECT * FROM table WHERE Col1 IN ($Col1_values$)</i>. 
+                If the table place holder isn't changed, then it will be replaced with the query from the database input port. 
+                Constant values and any identifier from the database column list, column list and 
+                flow variable list can be used in the SQL statement by double clicking the column or variable name.
+                For each column place holder a list of values from the input column is send to the database whereas the
+                size of the list is defined by the <i>No of values per query</i> parameter.
+                <br/> 
+                To open code completion press <i>&lt;CTRL&gt; + &lt;SPACE&gt;</i>. Table and columns names are only 
+                suggested if the metadata is available e.g. shown in the Database Metadata Browser.
+                To perform undo press <i>&lt;CTRL&gt; + Z</i> and for re-do <i>&lt;CTRL&gt; + Y</i>.
+            </option>
+            <option name="Database Metadata Browser">
+                The Database Metadata Browser allows you to browse the database metadata and to select a table or view. 
+                Click the <i>Refresh</i> button at the bottom right to re-fetch the metadata from the database.
+                The data is grouped by database schema and type e.g. view or table. 
+                By clicking on an entity it shows contained elements. If you click on a table or view the dialog
+                will fetch the column names and types of the selected element. 
+                To select a table or view select the name and click <i>OK</i> or double click the element.
+                To search for a particular table or view enter the name or parts of the name into the search field 
+                and click on the <i>Magnifying Glass</i> button or press <i>enter</i>.
+            </option>
+            <option name="Database Column List">
+                The list contains the columns that are available in the input DB Data object. Double clicking any of 
+                the entries will insert the respective identifier at the current cursor position (replacing the 
+                selection, if any).
+            </option>
+            <option name="Column List">
+                The list contains the columns that are available in the KNIME input table.
+                Double clicking any of the entries will insert the respective
+                identifier at the current cursor position (replacing the selection, if any).
+                The identifier will be replaced during execution with a comma separated list
+                of values from this column.
+            </option>
+            <option name="Flow Variable List">
+                The list contains the flow variables that are currently available at the
+                node input. Double clicking any of the entries will insert the respective
+                identifier at the current cursor position (replacing the selection, if any).
+            </option>
+               <option name="No of values per query">
+                Specifies the number of values send with each SQL query e.g. 3 will result in using the values of 3 rows from 
+                the input KNIME data table within each query send to the database for execution. 
+                The last query will us <i>NULL</i> for any missing values in the last query e.g. the last query for a table 
+                with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in the last 
+                query send to the database.
+            </option>
+            <option name="Real all">
+                Execute a single query with all values of the selected columns from the input table.
+            </option>
+            <option name="Aggregate by row">
+                If checked, then the final output table will only contain one row per query. 
+                If the query returns multiple results each column values are aggregated into a collection.
+            </option>
+            <option name="Append input columns">
+                If checked, then the columns from the input table will be appended to the
+                output table. Only columns that are used in the looping SQL statement will be appended.
+            </option>
+            <option name="Include empty results">
+                If checked, then all empty results will be appended to the output table and represented as Missing Cell. 
+                All input rows will be retained.
+            </option>
+            <option name="Retain all columns">
+                If checked, then all columns including columns that are not used in the looping SQL statement
+                will be appended to the output table.
+            </option>
+            <option name="Fail on error">
+                If checked, then the node will fail if there is any error. Otherwise, the
+                node will continue executing and all errors will be collected in the second output table.
+            </option>
+        </tab>
+        <tab name="Input Type Mapping">
+            <description>
+                This tab allows you to define rules to map from database types to KNIME types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and database type will be mapped to
+                the specified KNIME type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given database type will be mapped to the specified KNIME type.
+            </option>
+        </tab>
+        <tab name="Output Type Mapping">
+            <description>
+                This tab allows you to define rules to map from KNIME types to database types.
+            </description>
+            <option name="Mapping by Name">
+                Columns that match the given name (or regular expression) and KNIME type will be mapped
+                to the specified database type.
+            </option>
+            <option name="Mapping by Type">
+                Columns that match the given KNIME type will be mapped to the specified database type.
+            </option>
+        </tab>
+    </fullDescription>
+
+    <ports>
+        <inPort index="0" name="Data table with possible values">
+            KNIME data table with possible values used to constrain the database SQL query.
+        </inPort>
+        <inPort index="1" name="DB Data">
+            DB Data that will be used during query execution.
+        </inPort>
+        <outPort index="0" name="Result Table">
+            KNIME data table with the result from the database and optionally the data columns from the input table.
+        </outPort>
+        <outPort index="1" name="Error Table">
+            Table with error message if any, otherwise empty table.
+        </outPort>
+    </ports>
+</knimeNode>

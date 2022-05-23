@@ -57,18 +57,24 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import org.knime.core.data.DataCell;
 import org.knime.core.data.DataColumnSpec;
+import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.append.AppendedColumnRow;
+import org.knime.core.data.collection.CollectionCellFactory;
+import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.container.CellFactory;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.KnimeToExternalMapper;
@@ -102,7 +108,6 @@ import org.knime.database.datatype.mapping.DBParameters;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
-import org.knime.database.util.DataRows;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.ExternalDataTableSpec;
 
@@ -243,8 +248,10 @@ public class DefaultDBReader implements DBReader {
             // Fill the "?" parameters with NULL values
             int index = 1;
             for (final ConsumptionPath consumptionPath : inputDataRowMappingConfiguration.getConsumptionPaths()) {
-                statement.setNull(index++,
-                    ((SQLType)consumptionPath.m_consumerFactory.getDestinationType()).getVendorTypeNumber());
+                for (int i = 0; i < inputConfig.getNumberOfValuesPerQuery(); i++) {
+                    statement.setNull(index++,
+                        ((SQLType)consumptionPath.m_consumerFactory.getDestinationType()).getVendorTypeNumber());
+                }
             }
             try (ResultSet rs = statement.executeQuery()) {
                 final ResultSetMetaData metaData = rs.getMetaData();
@@ -260,38 +267,63 @@ public class DefaultDBReader implements DBReader {
 
     private static DataTableSpec appendInputColumns(final InputConfig inputConfig, final DataTableSpec outputDataSpec) {
         DataTableSpec result = outputDataSpec;
+
+        if (inputConfig.isAggregateByRow()) {
+            final DataColumnSpec[] dbColSpecs = new DataColumnSpec[result.getNumColumns()];
+
+            for (int i = 0; i < dbColSpecs.length; i++) {
+                final DataColumnSpec inputColSpec = result.getColumnSpec(i);
+                final DataColumnSpec colSpec = new DataColumnSpecCreator(inputColSpec.getName(),
+                    ListCell.getCollectionType(inputColSpec.getType())).createSpec();
+                dbColSpecs[i] = colSpec;
+            }
+
+            result = new DataTableSpec(dbColSpecs);
+        }
         if (inputConfig.isAppendInputColumns()) {
             // Create out DataTableSpec for input table
             final DataTableSpec newInSpec;
             if (inputConfig.isRetainAllColumns()) {
-                newInSpec = inputConfig.getInputDataSpec();
+                newInSpec = createTableSpecFromColumns(inputConfig.getInputDataSpec(), inputConfig.isReadByGroup(),
+                    inputConfig.getInputDataSpec().getColumnNames());
             } else {
                 // Every input column is added only once, even if they will be used multiple times as parameters.
                 // The input columns are listed in the order they are first encountered in the mapping.
                 final Set<String> uniqueColumnNames = new LinkedHashSet<>(inputConfig.getDataColumns());
-                final DataColumnSpec[] inColSpecs = new DataColumnSpec[uniqueColumnNames.size()];
-                int i = 0;
-                final DataTableSpec dataTableSpec = inputConfig.getInputDataSpec();
-                for (final String columnName : uniqueColumnNames) {
-                    inColSpecs[i++] = dataTableSpec.getColumnSpec(columnName);
-                }
-                newInSpec = new DataTableSpec(inColSpecs);
+                newInSpec = createTableSpecFromColumns(inputConfig.getInputDataSpec(), inputConfig.isReadByGroup(),
+                    uniqueColumnNames.toArray(String[]::new));
             }
 
             // Create DataTableSpec for database columns, rename if necessary
             final UniqueNameGenerator generator = new UniqueNameGenerator(newInSpec);
-            final DataColumnSpec[] dbColSpecs = new DataColumnSpec[outputDataSpec.getNumColumns()];
+            final DataColumnSpec[] dbColSpecs = new DataColumnSpec[result.getNumColumns()];
             for (int i = 0; i < dbColSpecs.length; i++) {
-                final DataColumnSpec colSpec = outputDataSpec.getColumnSpec(i);
+                final DataColumnSpec colSpec = result.getColumnSpec(i);
                 dbColSpecs[i] = generator.newColumn(colSpec.getName(), colSpec.getType());
             }
 
             final DataTableSpec dbColumnSpec = new DataTableSpec(dbColSpecs);
-
             result = new DataTableSpec(newInSpec, dbColumnSpec);
         }
-
         return result;
+    }
+
+    private static DataTableSpec createTableSpecFromColumns(final DataTableSpec dataTableSpec,
+        final boolean readByGroup, final String[] columnNames) {
+        final DataColumnSpec[] result = new DataColumnSpec[columnNames.length];
+
+        for (int i = 0; i < columnNames.length; i++) {
+            final DataColumnSpec dataColumnSpec = dataTableSpec.getColumnSpec(columnNames[i]);
+
+            if (readByGroup) {
+                final DataColumnSpecCreator crSpec = new DataColumnSpecCreator(dataColumnSpec);
+                crSpec.setType(ListCell.getCollectionType(dataColumnSpec.getType()));
+                result[i] = crSpec.createSpec();
+            } else {
+                result[i] = dataColumnSpec;
+            }
+        }
+        return new DataTableSpec(result);
     }
 
     @Override
@@ -301,15 +333,15 @@ public class DefaultDBReader implements DBReader {
         final DataRowMappingConfiguration inputDataRowMappingConfiguration =
             createDataRowMappingConfiguration(inputConfig, inputDataTypeMappingConfiguration);
         // Consumption (input) paths and cell mapping
-        final int[] inputCellIndices = inputDataRowMappingConfiguration.getCellIndices();
-        final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
         final ConsumptionPath[] consumptionPaths = inputDataRowMappingConfiguration.getConsumptionPaths();
         final DBSession session = m_sessionReference.get();
         final boolean checkMissing = session.getAttributeValues().get(ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE);
-        final DBParameters<DBDestination, DBSource>[] inputDataTypeMappingParameters =
-            DBParameters.createDefault(inputDataRowMappingConfiguration.getColumns(), session, checkMissing);
-        // Production (output) paths
         final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
+
+        DBParameters<DBDestination, DBSource>[] inputDataTypeMappingParameters =
+            createDBParameters(inputDataRowMappingConfiguration.getColumns(), inputConfig.getNumberOfValuesPerQuery(),
+                session, inputConfig.getNumberOfValuesPerQuery(), checkMissing);
+        // Production (output) paths
         final DBParameters<DBDestination, DBSource>[] outputDataTypeMappingParameters =
             DBParameters.createDefault(productionPaths.length, session);
         // The Connection must not be in autocommit mode.
@@ -318,43 +350,155 @@ public class DefaultDBReader implements DBReader {
                 LocalTransaction localTransaction = connection.beginLocalTransaction(ROLLBACK);
                 DBDestination destination =
                     new DBDestination(connection.prepareStatement(outputConfig.getQuery().getQuery()))) {
+
             final KnimeToExternalMapper<DBDestination, DBParameters<DBDestination, DBSource>> mapper =
-                MappingFramework.createMapper(consumptionPaths);
+                createMapper(consumptionPaths, inputConfig.getNumberOfValuesPerQuery());
+
+            final List<DataRow> inputRows = new ArrayList<DataRow>();
             long startRowIndex = 0;
             long dataCounter = 1;
             DataRow inputRow;
+
             while ((inputRow = dataInput.poll()) != null) {
                 showProgress(exec, dataCounter, startRowIndex);
                 exec.checkCanceled();
-                try {
-                    mapper.map(DataRows.transform(inputRow, inputCellIndices), destination,
-                        inputDataTypeMappingParameters);
-                    try (ResultSet rs = destination.getPreparedStatment().executeQuery()) {
-                        exec.checkCanceled();
+                inputRows.add(inputRow);
 
-                        try (DBRowOutput inputRowResult =
-                            new DefaultDBRowOutput(outputConfig.getFileStoreFactoryCreator(),
-                                outputConfig.getOutputDataSpec(), outputConfig.getDBTableSpec(), rs, productionPaths,
-                                outputDataTypeMappingParameters, startRowIndex)) {
-                            startRowIndex = readInputRowResult(exec, inputConfig, inputRow, inputRowResult,
-                                DataRows.transform(inputRow, uniqueInputCellIndices), dataOutput);
-                        } catch (IOException e) {
-                            LOGGER.warn("A DBRowOutput object cannot be closed.", e);
-                        }
-                    }
-                    dataCounter++;
-                } catch (final Exception exception) {
-                    LOGGER.debug("Exception: " + exception.getMessage());
-                    if (!inputConfig.isFailIfException()) {
-                        final AppendedColumnRow appendedRow =
-                            new AppendedColumnRow(inputRow, new StringCell(exception.getMessage()));
-                        errorOutput.push(appendedRow);
-                    } else {
-                        throw exception;
-                    }
+                if (inputRows.size() == inputConfig.getNumberOfValuesPerQuery()) {
+
+                    startRowIndex = doRead(exec, inputConfig, outputConfig, dataOutput, errorOutput,
+                        destination, inputDataRowMappingConfiguration, inputDataTypeMappingParameters,
+                        outputDataTypeMappingParameters, mapper, inputRows, startRowIndex);
+                    inputRows.clear();
                 }
+                dataCounter++;
+            }
+
+            if (!inputRows.isEmpty()) {
+                inputDataTypeMappingParameters = createDBParameters(inputDataRowMappingConfiguration.getColumns(),
+                    inputConfig.getNumberOfValuesPerQuery(), session, inputRows.size(), checkMissing);
+
+                doRead(exec, inputConfig, outputConfig, dataOutput,
+                    errorOutput, destination, inputDataRowMappingConfiguration, inputDataTypeMappingParameters,
+                    outputDataTypeMappingParameters, mapper, inputRows, startRowIndex);
             }
         }
+    }
+
+    private static long doRead(final ExecutionMonitor exec, final InputConfig inputConfig,
+        final OutputConfig outputConfig, final RowOutput dataOutput, final RowOutput errorOutput,
+        final DBDestination destination, final DataRowMappingConfiguration inputDataRowMappingConfiguration,
+        final DBParameters<DBDestination, DBSource>[] inputDataTypeMappingParameters,
+        final DBParameters<DBDestination, DBSource>[] outputDataTypeMappingParameters,
+        final KnimeToExternalMapper<DBDestination, DBParameters<DBDestination, DBSource>> mapper,
+        final List<DataRow> inputRows, final long startRowIndex) throws Exception {
+
+        final int[] inputCellIndices = inputDataRowMappingConfiguration.getCellIndices();
+        final int[] uniqueInputCellIndices = inputDataRowMappingConfiguration.getUniqueCellIndices();
+        final ProductionPath[] productionPaths = outputConfig.getProductionPaths();
+
+        try {
+            final DataRow dataRow =
+                    transformToSingleRow(inputRows, inputCellIndices, inputConfig.getNumberOfValuesPerQuery());
+            mapper.map(dataRow, destination, inputDataTypeMappingParameters);
+
+            try (@SuppressWarnings("resource") //for the prepared statement which we reuse
+            ResultSet rs = destination.getPreparedStatment().executeQuery()) {
+                exec.checkCanceled();
+                try (DBRowOutput inputRowResult = new DefaultDBRowOutput(outputConfig.getFileStoreFactoryCreator(),
+                    outputConfig.getOutputDataSpec(), outputConfig.getDBTableSpec(), rs, productionPaths,
+                    outputDataTypeMappingParameters, startRowIndex)) {
+                    if (inputConfig.isAggregateByRow()) {
+                        return readInputRowResultAggregated(exec, inputConfig, inputRows, inputRowResult, dataOutput,
+                            uniqueInputCellIndices);
+                    }
+                    return readInputRowResult(exec, inputConfig, inputRows,
+                    inputRowResult, dataOutput, uniqueInputCellIndices);
+                } catch (IOException e) {
+                    LOGGER.warn("A DBRowOutput object cannot be closed.", e);
+                }
+            }
+
+        } catch (final Exception exception) {
+            LOGGER.debug("Exception: " + exception.getMessage());
+            if (!inputConfig.isFailIfException()) {
+                final int[] allCellIndices =
+                    IntStream.range(0, inputConfig.getInputDataSpec().getNumColumns()).toArray();
+
+                final DataCell[] cells =
+                    createDataCellsFromRows(inputRows, allCellIndices, inputConfig.isReadByGroup());
+                final DataRow row = new DefaultRow(inputRows.get(0).getKey(), cells);
+                final AppendedColumnRow appendedRow =
+                    new AppendedColumnRow(row, new StringCell(exception.getMessage()));
+
+                errorOutput.push(appendedRow);
+            } else {
+                throw exception;
+            }
+        }
+        return startRowIndex;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static DBParameters<DBDestination, DBSource>[] createDBParameters(final String[] columns,
+        final int numberOfValuesPerQuery, final DBSession session, final int checkMissingSize,
+        final boolean checkMissingAttrValue) {
+
+        final DBParameters<DBDestination, DBSource>[] result =
+            new DBParameters[columns.length * numberOfValuesPerQuery];
+
+        int index = 0;
+        for (int colIdx = 0; colIdx < columns.length; colIdx++) {
+            for (int j = 0; j < numberOfValuesPerQuery; j++) {
+
+                final boolean checkMissing = j < checkMissingSize ? checkMissingAttrValue : false;
+
+                result[index] = new DBParameters<>(index + 1, columns[colIdx], checkMissing, checkMissing, session);
+                index++;
+            }
+        }
+        return result;
+    }
+
+    private static KnimeToExternalMapper<DBDestination, DBParameters<DBDestination, DBSource>>
+        createMapper(final ConsumptionPath[] currentConsumptionPaths, final int numberOfValuesPerQuery) {
+
+        final ConsumptionPath[] newConsumptionPaths =
+                new ConsumptionPath[currentConsumptionPaths.length * numberOfValuesPerQuery];
+
+        int index = 0;
+        for (int i = 0; i < currentConsumptionPaths.length; i++) {
+            for (int j = 0; j < numberOfValuesPerQuery; j++) {
+                newConsumptionPaths[index] = currentConsumptionPaths[i];
+                index++;
+            }
+        }
+        return MappingFramework.createMapper(newConsumptionPaths);
+    }
+
+    private static DataRow transformToSingleRow(final List<DataRow> inputRows, final int[] inputCellIndices,
+        final int numberOfValuesPerQuery) {
+
+        final DataCell[] result = new DataCell[inputCellIndices.length * numberOfValuesPerQuery];
+
+        int index = 0;
+        for (int colIdx = 0; colIdx < inputCellIndices.length; colIdx++) {
+            int rowIdx = 0;
+            while (rowIdx < inputRows.size()) {
+                final DataRow row = inputRows.get(rowIdx);
+                result[index] = row.getCell(inputCellIndices[colIdx]);
+                rowIdx++;
+                index++;
+            }
+
+            while (rowIdx < numberOfValuesPerQuery) {
+                result[index] = DataType.getMissingCell();
+                rowIdx++;
+                index++;
+            }
+        }
+
+        return new DefaultRow("Row", result);
     }
 
     private static void showProgress(final ExecutionMonitor exec, final long dataCounter, final long startRowId) {
@@ -373,61 +517,134 @@ public class DefaultDBReader implements DBReader {
     }
 
     private static long readInputRowResult(final ExecutionMonitor exec, final InputConfig inputConfig,
-        final DataRow inputRow, final DBRowOutput inputRowResult, final DataRow destinationInputRow,
-        final RowOutput dataOutput) throws CanceledExecutionException {
+        final List<DataRow> inputRows, final DBRowOutput inputRowResult, final RowOutput dataOutput,
+        final int[] uniqueInputCellIndices) throws CanceledExecutionException {
         exec.setMessage("Reading rows from database...");
         try {
             /* Iterate over the result of the database query and put it into the output table*/
             boolean hasDataRow = false;
             while (inputRowResult.hasNext()) {
                 hasDataRow = true;
-                final DataRow dataRow = inputRowResult.next();
-
-                if (inputConfig.isAppendInputColumns()) {
-                    final DataRow inRow;
-                    if (inputConfig.isRetainAllColumns()) {
-                        inRow = new DefaultRow(dataRow.getKey(), inputRow);
-                    } else {
-                        inRow = new DefaultRow(dataRow.getKey(), destinationInputRow);
-                    }
-
-                    final JoinedRow joinedRow = new JoinedRow(inRow, dataRow);
-
-                    dataOutput.push(joinedRow);
-                } else {
-                    dataOutput.push(dataRow);
-                }
-
+                final DataRow dbDataRow = inputRowResult.next();
+                pushDataRow(inputConfig, inputRows, dataOutput, uniqueInputCellIndices, dbDataRow);
                 exec.setMessage(inputRowResult.getRowIndex() + " row(s) have been read from the database.");
             }
 
-            long rowIndex = inputRowResult.getRowIndex();
-
+            long resultRowIndex = inputRowResult.getRowIndex();
             /* Append columns using MissingCell if no result is returned */
             if (!hasDataRow && inputConfig.isAppendInputColumns() && inputConfig.isIncludeEmptyResults()) {
-                final DataCell[] cells = new DataCell[inputRowResult.getDBTableSpec().getColumnCount()];
-                Arrays.fill(cells, DataType.getMissingCell());
-                final RowKey rowKey = RowKey.createRowKey(inputRowResult.getRowIndex());
-
-                final DataRow inRow;
-                if (inputConfig.isRetainAllColumns()) {
-                    inRow = new DefaultRow(rowKey, inputRow);
-                } else {
-                    inRow = new DefaultRow(rowKey, destinationInputRow);
-                }
-
-                final DataRow emptyDbRows = new DefaultRow(rowKey, cells);
-                final JoinedRow joinedRow = new JoinedRow(inRow, emptyDbRows);
-
+                final DataRow emptyDBRow = createEmptyDBRow(inputRowResult);
+                final DataRow joinedRow = createJoinedRow(inputConfig, inputRows, uniqueInputCellIndices, emptyDBRow);
                 dataOutput.push(joinedRow);
-                rowIndex = rowIndex + 1;
+                resultRowIndex++;
             }
-
-            return rowIndex;
+            return resultRowIndex;
 
         } catch (InterruptedException e) {
             throw new CanceledExecutionException();
         }
     }
 
+    private static long readInputRowResultAggregated(final ExecutionMonitor exec, final InputConfig inputConfig,
+        final List<DataRow> inputRows, final DBRowOutput inputRowResult, final RowOutput dataOutput,
+        final int[] uniqueInputCellIndices) throws CanceledExecutionException {
+        exec.setMessage("Reading rows from database...");
+        try {
+            /* Iterate over the result of the database query and put it into the output table*/
+            final int columnCount = inputRowResult.getDBTableSpec().getColumnCount();
+            @SuppressWarnings("unchecked")
+            final List<DataCell>[] values = new LinkedList[columnCount];
+            boolean hasDataRow = false;
+            while (inputRowResult.hasNext()) {
+                hasDataRow = true;
+                final DataRow row = inputRowResult.next();
+                for (int colIdx = 0; colIdx < columnCount; colIdx++) {
+                    if (values[colIdx] == null) {
+                        values[colIdx] = new LinkedList<>();
+                    }
+                    values[colIdx].add(row.getCell(colIdx));
+                }
+                exec.setMessage(inputRowResult.getRowIndex() + " row(s) have been read from the database.");
+            }
+
+            long resultRowIndex = inputRowResult.getRowIndex();
+            if (hasDataRow) {
+                final DataCell[] result = new DataCell[columnCount];
+                for (int colIdx = 0; colIdx < columnCount; colIdx++) {
+                    result[colIdx] = CollectionCellFactory.createListCell(values[colIdx]);
+                }
+                final DataRow dbDataRow = new DefaultRow(RowKey.createRowKey(resultRowIndex), result);
+                pushDataRow(inputConfig, inputRows, dataOutput, uniqueInputCellIndices, dbDataRow);
+                resultRowIndex++;
+            } else if (!hasDataRow && inputConfig.isAppendInputColumns() && inputConfig.isIncludeEmptyResults()) {
+                /* Append columns using MissingCell if no result is returned */
+                final DataRow emptyDbRow = createEmptyDBRow(inputRowResult);
+                final DataRow joinedRow = createJoinedRow(inputConfig, inputRows, uniqueInputCellIndices, emptyDbRow);
+                dataOutput.push(joinedRow);
+                resultRowIndex++;
+            }
+            return resultRowIndex;
+
+        } catch (InterruptedException e) {
+            throw new CanceledExecutionException();
+        }
+    }
+
+    private static void pushDataRow(final InputConfig inputConfig, final List<DataRow> inputRows,
+        final RowOutput dataOutput, final int[] uniqueInputCellIndices, final DataRow dbDataRow)
+        throws InterruptedException {
+        if (inputConfig.isAppendInputColumns()) {
+            final DataRow joinedRow = createJoinedRow(inputConfig, inputRows, uniqueInputCellIndices, dbDataRow);
+            dataOutput.push(joinedRow);
+        } else {
+            dataOutput.push(dbDataRow);
+        }
+    }
+
+    private static DataRow createJoinedRow(final InputConfig inputConfig, final List<DataRow> inputRows,
+        final int[] uniqueInputCellIndices, final DataRow dbDataRow) {
+        final DataRow inRow;
+        if (inputConfig.isRetainAllColumns()) {
+            final int[] allCellIndices =
+                IntStream.range(0, inputConfig.getInputDataSpec().getNumColumns()).toArray();
+            inRow = new DefaultRow(dbDataRow.getKey(),
+                createDataCellsFromRows(inputRows, allCellIndices, inputConfig.isReadByGroup()));
+        } else {
+            inRow = new DefaultRow(dbDataRow.getKey(),
+                createDataCellsFromRows(inputRows, uniqueInputCellIndices, inputConfig.isReadByGroup()));
+        }
+
+        final JoinedRow joinedRow = new JoinedRow(inRow, dbDataRow);
+        return joinedRow;
+    }
+
+    private static DataRow createEmptyDBRow(final DBRowOutput inputRowResult) {
+        final RowKey rowKey = RowKey.createRowKey(inputRowResult.getRowIndex());
+        final DataCell[] cells = new DataCell[inputRowResult.getDBTableSpec().getColumnCount()];
+        Arrays.fill(cells, DataType.getMissingCell());
+        final DataRow emptyDbRows = new DefaultRow(rowKey, cells);
+        return emptyDbRows;
+    }
+
+    private static DataCell[] createDataCellsFromRows(final List<DataRow> rows, final int[] cellIndices,
+        final boolean readByGroup) {
+        final DataCell[] result = new DataCell[cellIndices.length];
+
+        for (int i = 0; i < cellIndices.length; i++) {
+            final int colIdx = cellIndices[i];
+
+            if (readByGroup) {
+                final List<DataCell> cells = new ArrayList<>(rows.size());
+
+                for (int rowIdx = 0; rowIdx < rows.size(); rowIdx++) {
+                    cells.add(rows.get(rowIdx).getCell(colIdx));
+                }
+                result[i] = CollectionCellFactory.createListCell(cells);
+            } else {
+                result[i] = rows.get(0).getCell(colIdx);
+            }
+        }
+
+        return result;
+    }
 }

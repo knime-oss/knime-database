@@ -57,17 +57,29 @@ import org.knime.core.data.DataTableSpec;
  */
 public class InputConfig {
 
+    private static final boolean DEFAULT_AGGREGATE_BY_ROW = false;
+
+    private static final boolean DEFAULT_READ_ROWS_BY_GROUP = false;
+
+    private static final int DEFAULT_NUMBER_OF_VALUES_PER_GROUP = 1;
+
     private final boolean m_appendInputColumns;
 
     private final boolean m_includeEmptyResults;
 
     private final boolean m_retainAllColumns;
 
+    private final boolean m_aggregateByRow;
+
     private final boolean m_failIfException;
 
     private final DataTableSpec m_inputDataSpec;
 
     private final List<String> m_dataColumns;
+
+    private final boolean m_readByGroup;
+
+    private final int m_numberOfValuesPerQuery;
 
     /**
      * Constructs an input data configuration object.
@@ -88,7 +100,44 @@ public class InputConfig {
         m_failIfException = failIfException;
         m_inputDataSpec = inputDataSpec;
         m_dataColumns = Collections.unmodifiableList(dataColumns);
+        m_aggregateByRow = DEFAULT_AGGREGATE_BY_ROW;
+        m_readByGroup = DEFAULT_READ_ROWS_BY_GROUP;
+        m_numberOfValuesPerQuery = DEFAULT_NUMBER_OF_VALUES_PER_GROUP;
     }
+
+    /**
+     * Constructs an input data configuration object.
+     *
+     * @param appendInputColumns the <em>append input columns</em> flag
+     * @param includeEmptyResults the <em>include empty results</em> flag
+     * @param retainAllColumns the <em>retain all columns</em> flag
+     * @param failIfException the <em>fail if exception</em> flag
+     * @param inputDataSpec the {@link DataTableSpec} to define specification for input data
+     * @param dataColumns the list of data column names for substitution
+     * @param aggregateByRow the <em>aggregate by row</em> flag
+     * @param readByGroup whether the input data should be read by group
+     * @param numberOfValuesPerQuery number of values per query
+     * @since 4.6
+     */
+    public InputConfig(final boolean appendInputColumns, final boolean includeEmptyResults,
+        final boolean retainAllColumns, final boolean failIfException, final DataTableSpec inputDataSpec,
+        final List<String> dataColumns, final boolean aggregateByRow,
+        final boolean readByGroup, final int numberOfValuesPerQuery) {
+
+        if (!readByGroup && numberOfValuesPerQuery != 1) {
+            throw new IllegalArgumentException("Number of values per query must be 1.");
+        }
+        m_appendInputColumns = appendInputColumns;
+        m_includeEmptyResults = includeEmptyResults;
+        m_retainAllColumns = retainAllColumns;
+        m_failIfException = failIfException;
+        m_inputDataSpec = inputDataSpec;
+        m_dataColumns = Collections.unmodifiableList(dataColumns);
+        m_aggregateByRow = aggregateByRow;
+        m_readByGroup = readByGroup;
+        m_numberOfValuesPerQuery = numberOfValuesPerQuery;
+    }
+
 
     /**
      * Gets if append input columns.
@@ -109,7 +158,7 @@ public class InputConfig {
     }
 
     /**
-     * Gets if reation all columns.
+     * Gets if retain all columns.
      *
      * @return the <em>retain all columns</em> flag
      */
@@ -144,4 +193,34 @@ public class InputConfig {
         return m_dataColumns;
     }
 
+    /**
+     * Gets if aggregate by row. If enabled the node returns one result row per query that contains all results
+     * as List cells.
+     *
+     * @return the <em>aggregate by row</em> flag
+     * @since 4.6
+     */
+    public boolean isAggregateByRow() {
+        return m_aggregateByRow;
+    }
+
+    /**
+     * Gets if read by group. If enabled the input values per query are grouped into a List cell.
+     *
+     * @return whether the input data should be read by group
+     * @since 4.6
+     */
+    public boolean isReadByGroup() {
+        return m_readByGroup;
+    }
+
+    /**
+     * Gets the number of values per query.
+     *
+     * @return the number of values per query
+     * @since 4.6
+     */
+    public int getNumberOfValuesPerQuery() {
+        return m_numberOfValuesPerQuery;
+    }
 }

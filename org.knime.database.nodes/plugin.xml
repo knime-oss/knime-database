@@ -61,6 +61,11 @@
       <node
             category-path="/db/io"
             deprecated="false"
+            factory-class="org.knime.database.node.io.looping.DBLoopingNodeFactory">
+      </node>
+      <node
+            category-path="/db/io"
+            deprecated="false"
             factory-class="org.knime.database.node.io.delete.DBDeleteNodeFactory">
       </node>
       <node

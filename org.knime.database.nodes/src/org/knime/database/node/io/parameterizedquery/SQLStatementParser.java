@@ -96,10 +96,36 @@ public class SQLStatementParser {
         resultQuery = FlowVariableResolver.parse(resultQuery, m_variableProvider);
 
         // Parse the data column and replace with "?"
-        final Pair<String, List<String>> r = parseDataColumns(dataSpec, resultQuery);
+        final Pair<String, List<String>> r = parseDataColumns(dataSpec, resultQuery, 1);
 
         return new Pair<>(new SQLQuery(r.getFirst()), r.getSecond());
 
+    }
+
+    /**
+     * Parses the given SQL query and resolves the table placeholder and variables.
+     *
+     * @param sqlStatement the query used to replace the table placeholder (the incoming query from the Database
+     *            Connector)
+     * @param dataSpec the input data specification
+     * @param inputQuery the initial query from the input port
+     * @param numberOfValues the number of values per query
+     * @return the parsed SQL statement wrapped in the {@link SQLQuery} and the list of data columns for substitution
+     */
+    public Pair<SQLQuery, List<String>> parseSQLStatement(final String sqlStatement, final DataTableSpec dataSpec,
+        final String inputQuery, final int numberOfValues) {
+
+        // Replace the "#table#" placeholder with the input query
+        String resultQuery =
+            sqlStatement.replaceAll(DatabaseQueryConnectionSettings.TABLE_PLACEHOLDER, "(" + inputQuery + ")");
+
+        // Replace the flowVariable placeholder with the actual value
+        resultQuery = FlowVariableResolver.parse(resultQuery, m_variableProvider);
+
+        // Parse the data column and replace with "?"
+        final Pair<String, List<String>> r = parseDataColumns(dataSpec, resultQuery, numberOfValues);
+
+        return new Pair<>(new SQLQuery(r.getFirst()), r.getSecond());
     }
 
     /**
@@ -107,9 +133,11 @@ public class SQLStatementParser {
      *
      * @param dataSpec the input {@link DataTableSpec}
      * @param query the query to parse
+     * @param numberOfValues the number of values per query
      * @return the parsed query and list of data columns for substitution
      */
-    private static Pair<String, List<String>> parseDataColumns(final DataTableSpec dataSpec, final String query) {
+    private static Pair<String, List<String>> parseDataColumns(final DataTableSpec dataSpec,
+        final String query, final int numberOfValues) {
         final List<String> dataColumns = new ArrayList<>();
         final StringBuilder buf = new StringBuilder(query);
         int currentIndex = 0;
@@ -146,9 +174,12 @@ public class SQLStatementParser {
             } else {
                 throw new IllegalArgumentException("Column " + column + " doesn't exist in the input table.");
             }
-            buf.replace(currentIndex, endIndex + 1, "?");
+
+            //either ? for numberOfValues == 1 or ?, ?, ? for numberOfValues > 1
+            final String valuesPerQuery = "?" + ", ?".repeat(numberOfValues - 1);
+
+            buf.replace(currentIndex, endIndex + 1, valuesPerQuery);
         } while (true);
         return new Pair<>(buf.toString(), Collections.unmodifiableList(dataColumns));
     }
-
 }

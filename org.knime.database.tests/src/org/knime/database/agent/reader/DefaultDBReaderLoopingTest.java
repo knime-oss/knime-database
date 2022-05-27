@@ -52,12 +52,12 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.junit.Assert.assertThat;
 import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_MONITOR;
 import static org.knime.database.testing.framework.util.DBTestHelper.FILE_STORE_FACTORY_CREATOR;
-import static org.knime.database.testing.framework.util.DBTestHelper.getIntegerFor;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
@@ -68,12 +68,12 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.IntValue;
+import org.knime.core.data.DoubleValue;
 import org.knime.core.data.StringValue;
 import org.knime.core.data.collection.CollectionDataValue;
 import org.knime.core.data.collection.ListCell;
 import org.knime.core.data.collection.ListDataValue;
-import org.knime.core.data.def.IntCell;
+import org.knime.core.data.def.DoubleCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
@@ -81,6 +81,8 @@ import org.knime.core.node.streamable.RowInput;
 import org.knime.core.node.streamable.RowOutput;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.reader.impl.DefaultDBReader;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
@@ -139,19 +141,26 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
 
     private void createDBTableAndData(final DBSession session)
         throws CanceledExecutionException, InvalidSettingsException, SQLException, ExecutionException {
+        final DBTypeMappingService<?, ?> mappingService =
+                DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
+        final SQLType doubleDBType = mappingService.getDefaultSQLTypeFor(DoubleCell.TYPE);
+        final String doubleDBTypeName = mappingService.getColumnType(doubleDBType);
+        final SQLType stringDBType = mappingService.getDefaultSQLTypeFor(StringCell.TYPE);
+        final String stringDBTypeName = mappingService.getColumnType(stringDBType);
+
         // create table
         final DefaultDBTable table = new DefaultDBTable("EMPLOYEE");
-        final DBColumn[] columns = {new DBColumn("firstname", "varchar(10)", true),
-            new DBColumn("lastname", "varchar(10)", true), new DBColumn("age", getIntegerFor(session), true)};
+        final DBColumn[] columns = {new DBColumn("firstname", stringDBTypeName, true),
+            new DBColumn("lastname", stringDBTypeName, true), new DBColumn("age", doubleDBTypeName, true)};
         DBTestHelper.createTable(session, table, columns);
 
         // insert data
         final DataTableBuilder tableBuilder = new DataTableBuilder();
         tableBuilder.withColumn("firstname", StringCell.TYPE).withColumn("lastname", StringCell.TYPE).withColumn("age",
-            IntCell.TYPE);
-        tableBuilder.addRow("Steve", "John", 25);
-        tableBuilder.addRow("John", "Doe", 40);
-        tableBuilder.addRow("Mark", "Flow", 35);
+            DoubleCell.TYPE);
+        tableBuilder.addRow("Steve", "John", 25.0);
+        tableBuilder.addRow("John", "Doe", 40.0);
+        tableBuilder.addRow("Mark", "Flow", 35.0);
         DBTestHelper.insertData(session, createKnimeToExternalMapping(), table, tableBuilder.getRowInput(),
             new String[]{"firstname", "lastname", "age"});
     }
@@ -159,8 +168,8 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
     private static DataTableBuilder prepareInputDataBuilder() {
         final DataTableBuilder inputDataBuilder = new DataTableBuilder();
         inputDataBuilder.withColumn("username", StringCell.TYPE);
-        inputDataBuilder.withColumn("age", IntCell.TYPE);
-        inputDataBuilder.addRow("John", 40);
+        inputDataBuilder.withColumn("age", DoubleCell.TYPE);
+        inputDataBuilder.addRow("John", 40.0);
         return inputDataBuilder;
     }
 
@@ -207,7 +216,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             assertThat(dataTableSpec.getColumnSpec(1).getType(), equalTo(StringCell.TYPE));
 
             assertThat(dataTableSpec.getColumnSpec(2).getName(), equalTo("age"));
-            assertThat(dataTableSpec.getColumnSpec(2).getType(), equalTo(IntCell.TYPE));
+            assertThat(dataTableSpec.getColumnSpec(2).getType(), equalTo(DoubleCell.TYPE));
         }
     }
 
@@ -256,7 +265,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             assertThat(dataTableSpec.getColumnSpec(2).getType(), equalTo(StringCell.TYPE));
 
             assertThat(dataTableSpec.getColumnSpec(3).getName(), equalTo("age"));
-            assertThat(dataTableSpec.getColumnSpec(3).getType(), equalTo(IntCell.TYPE));
+            assertThat(dataTableSpec.getColumnSpec(3).getType(), equalTo(DoubleCell.TYPE));
         }
     }
 
@@ -299,7 +308,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             assertThat(dataTableSpec.getColumnSpec(0).getType(), equalTo(ListCell.getCollectionType(StringCell.TYPE)));
 
             assertThat(dataTableSpec.getColumnSpec(1).getName(), equalTo("age"));
-            assertThat(dataTableSpec.getColumnSpec(1).getType(), equalTo(ListCell.getCollectionType(IntCell.TYPE)));
+            assertThat(dataTableSpec.getColumnSpec(1).getType(), equalTo(ListCell.getCollectionType(DoubleCell.TYPE)));
 
             assertThat(dataTableSpec.getColumnSpec(2).getName(), equalTo("firstname"));
             assertThat(dataTableSpec.getColumnSpec(2).getType(), equalTo(StringCell.TYPE));
@@ -308,7 +317,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             assertThat(dataTableSpec.getColumnSpec(3).getType(), equalTo(StringCell.TYPE));
 
             assertThat(dataTableSpec.getColumnSpec(4).getName(), equalTo("age (#1)"));
-            assertThat(dataTableSpec.getColumnSpec(4).getType(), equalTo(IntCell.TYPE));
+            assertThat(dataTableSpec.getColumnSpec(4).getType(), equalTo(DoubleCell.TYPE));
         }
     }
 
@@ -351,7 +360,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             assertThat(dataTableSpec.getColumnSpec(0).getType(), equalTo(ListCell.getCollectionType(StringCell.TYPE)));
 
             assertThat(dataTableSpec.getColumnSpec(1).getName(), equalTo("age"));
-            assertThat(dataTableSpec.getColumnSpec(1).getType(), equalTo(ListCell.getCollectionType(IntCell.TYPE)));
+            assertThat(dataTableSpec.getColumnSpec(1).getType(), equalTo(ListCell.getCollectionType(DoubleCell.TYPE)));
 
             assertThat(dataTableSpec.getColumnSpec(2).getName(), equalTo("firstname"));
             assertThat(dataTableSpec.getColumnSpec(2).getType(), equalTo(ListCell.getCollectionType(StringCell.TYPE)));
@@ -360,7 +369,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             assertThat(dataTableSpec.getColumnSpec(3).getType(), equalTo(ListCell.getCollectionType(StringCell.TYPE)));
 
             assertThat(dataTableSpec.getColumnSpec(4).getName(), equalTo("age (#1)"));
-            assertThat(dataTableSpec.getColumnSpec(4).getType(), equalTo(ListCell.getCollectionType(IntCell.TYPE)));
+            assertThat(dataTableSpec.getColumnSpec(4).getType(), equalTo(ListCell.getCollectionType(DoubleCell.TYPE)));
         }
     }
 
@@ -538,7 +547,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             final DataRow firstRow = outputCapture.getAllValues().get(0);
             assertThat(firstRow.getNumCells(), equalTo(5));
             assertThat(((StringValue)((ListDataValue)firstRow.getCell(0)).get(0)).getStringValue(), equalTo("John"));
-            assertThat(((IntValue)((ListDataValue)firstRow.getCell(1)).get(0)).getIntValue(), equalTo(40));
+            assertThat(((DoubleValue)((ListDataValue)firstRow.getCell(1)).get(0)).getDoubleValue(), equalTo(40.0));
             assertThat(firstRow.getCell(2).toString(), equalTo("Steve"));
             assertThat(firstRow.getCell(3).toString(), equalTo("John"));
             assertThat(firstRow.getCell(4).toString(), startsWith("25"));
@@ -546,7 +555,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             final DataRow secondRow = outputCapture.getAllValues().get(1);
             assertThat(secondRow.getNumCells(), equalTo(5));
             assertThat(((StringValue)((ListDataValue)secondRow.getCell(0)).get(0)).getStringValue(), equalTo("John"));
-            assertThat(((IntValue)((ListDataValue)secondRow.getCell(1)).get(0)).getIntValue(), equalTo(40));
+            assertThat(((DoubleValue)((ListDataValue)secondRow.getCell(1)).get(0)).getDoubleValue(), equalTo(40.0));
             assertThat(secondRow.getCell(2).toString(), equalTo("John"));
             assertThat(secondRow.getCell(3).toString(), equalTo("Doe"));
             assertThat(secondRow.getCell(4).toString(), startsWith("40"));
@@ -682,7 +691,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             assertThat(((CollectionDataValue)firstRow.getCell(2)).stream().collect(Collectors.toList()),
                 CoreMatchers.hasItems(new StringCell("John"), new StringCell("Doe")));
             assertThat(((CollectionDataValue)firstRow.getCell(3)).stream().collect(Collectors.toList()),
-                CoreMatchers.hasItems(new IntCell(25), new IntCell(40)));
+                CoreMatchers.hasItems(new DoubleCell(25), new DoubleCell(40)));
         }
     }
 
@@ -809,7 +818,7 @@ public class DefaultDBReaderLoopingTest extends AbstractParametrizedDBTest {
             final DataRow errorRow = errorCapture.getAllValues().get(0);
             assertThat(errorRow.getNumCells(), equalTo(3));
             assertThat(((StringValue)((ListDataValue)errorRow.getCell(0)).get(0)).getStringValue(), equalTo("David"));
-            assertThat(((IntValue)((ListDataValue)errorRow.getCell(1)).get(0)).getIntValue(), equalTo(20));
+            assertThat(((DoubleValue)((ListDataValue)errorRow.getCell(1)).get(0)).getDoubleValue(), equalTo(20.0));
             assertThat(errorRow.getCell(2).toString(), equalTo("Some Internal Error"));
         }
     }

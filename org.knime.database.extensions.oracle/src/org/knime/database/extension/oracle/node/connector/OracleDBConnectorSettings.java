@@ -85,10 +85,9 @@ public class OracleDBConnectorSettings extends ServerDBConnectorSettings {
 
     @Override
     protected void logEmptyDriverMessage() {
-        getLogger().warn("Due to restrictive licence terms we can not distribute the Oracle driver with "
-            + "the KNIME Analytics Platform.\r\n You can download the latest driver at "
-            + "http://www.oracle.com/technetwork/database/application-development/jdbc/downloads/index.html");
-        super.logEmptyDriverMessage();
+        getLogger().warn("Please install the KNIME JDBC Driver For Oracle Database plug-in "
+            + "or register your own driver. For more information on how to install the plug-in see "
+            + "https://docs.knime.com/latest/db_extension_guide/index.html#db_plugin.");
     }
 
     @Override

@@ -51,13 +51,11 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.container.ColumnRearranger;
 import org.knime.core.node.CanceledExecutionException;
-import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
-import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.ddl.DBStructureManipulator;
@@ -87,7 +85,7 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
     private final SettingsModelBoolean m_dropExisting = createDropExistingTableModel();
 
     //flag that indicates if the node model is in configure or in execute state
-    private boolean m_inConfigure = true;
+    private boolean m_inConfigure = false;
 
     /**
      * The drop existing table model.
@@ -110,24 +108,24 @@ public class DBWriteNodeModel extends DBInsertNodeModel {
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         m_inConfigure = true;
-        return super.configure(inSpecs);
+        try {
+            return super.configure(inSpecs);
+        } finally {
+            m_inConfigure = false;
+        }
     }
 
     @Override
     protected DBDataObject createDbDataObject(final ExecutionMonitor exec, final DBSession session,
         final DataTypeMappingConfiguration<SQLType> externalToKnime, final DBTable table)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
-        final boolean tableExist = session.getAgent(DBMetadataReader.class).isExistingTable(exec, table);
-        if (!tableExist || (m_dropExisting.getBooleanValue() && m_inConfigure)) {
+        if ((m_dropExisting.getBooleanValue() && m_inConfigure)
+                || !session.getAgent(DBMetadataReader.class).isExistingTable(exec, table)) {
+            //we do not return any spec of the existing table if we drop it since the spec might change
+            //or if the table does not exist yet
             return null;
         }
         return super.createDbDataObject(exec, session, externalToKnime, table);
-    }
-
-    @Override
-    protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
-        m_inConfigure = false;
-        return super.execute(inData, exec);
     }
 
     @Override

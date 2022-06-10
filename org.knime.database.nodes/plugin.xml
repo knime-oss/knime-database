@@ -217,15 +217,6 @@
    <extension
          point="org.knime.workbench.repository.categories">
       <category
-            after="analytics"
-            description="New database nodes category"
-            icon="icons/category_database.png"
-            level-id="db"
-            locked="true"
-            name="DB"
-            path="/">
-      </category>
-      <category
             icon="icons/category_reader.png"
             level-id="io"
             locked="true"

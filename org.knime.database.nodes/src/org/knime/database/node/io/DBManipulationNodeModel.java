@@ -45,8 +45,6 @@
 
 package org.knime.database.node.io;
 
-import static org.knime.core.data.DataTableSpec.getUniqueColumnName;
-
 import java.sql.SQLException;
 import java.sql.SQLType;
 import java.util.Arrays;
@@ -54,10 +52,7 @@ import java.util.Collections;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
-import org.knime.core.data.def.IntCell;
-import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
@@ -187,8 +182,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
 
         validateColumnsSettings(tableSpec);
 
-        final DataTableSpec dataOutputSpec =
-            isShowStatus() ? new DataTableSpec(tableSpec, createStatusAndErrorTableSpec(tableSpec)) : tableSpec;
+        final DataTableSpec dataOutputSpec = isShowStatus() ? new DataTableSpec(tableSpec,
+            StreamingDMLStatusListener.createStatusAndErrorTableSpec(m_typeName, tableSpec)) : tableSpec;
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
@@ -210,11 +205,10 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         if (m_config.getDisableDbDataPort().getBooleanValue()) {
             dbDataOutputSpec = InactiveBranchPortObjectSpec.INSTANCE;
         } else {
-            m_dataPortOutputSpec =
-                    DBDataPortObjectSpec.create(exec, session.getID(),
-                        DataTypeMappingConfigurationData.from(knimeToExternal),
-                        DataTypeMappingConfigurationData.from(externalToKnime), () -> createDbDataObject(exec, session,
-                            externalToKnime, m_config.getTableSelector().toDBTable()));
+            m_dataPortOutputSpec = DBDataPortObjectSpec.create(exec, session.getID(),
+                DataTypeMappingConfigurationData.from(knimeToExternal),
+                DataTypeMappingConfigurationData.from(externalToKnime),
+                () -> createDbDataObject(exec, session, externalToKnime, m_config.getTableSelector().toDBTable()));
             dbDataOutputSpec = m_dataPortOutputSpec;
         }
 
@@ -246,13 +240,6 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final SQLQuery query = dialect.createSelectStatement(table);
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, query, externalToKnime);
-    }
-
-    private DataTableSpec createStatusAndErrorTableSpec(final DataTableSpec dataSpec) {
-        return new DataTableSpec(
-            new DataColumnSpecCreator(getUniqueColumnName(dataSpec, m_typeName + "Status"), IntCell.TYPE).createSpec(),
-            new DataColumnSpecCreator(getUniqueColumnName(dataSpec, m_typeName + "Error"), StringCell.TYPE)
-                .createSpec());
     }
 
     /**
@@ -352,7 +339,9 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
         final DataTableSpec tableSpec = dataInput.getDataTableSpec();
         final DBSessionPortObject sessionPort = (DBSessionPortObject)inData[1];
         final BufferedDataTableRowOutput dataOutput = isShowStatus()
-            ? new BufferedDataTableRowOutput(exec.createDataContainer(createStatusAndErrorTableSpec(tableSpec))) : null;
+            ? new BufferedDataTableRowOutput(exec
+                .createDataContainer(StreamingDMLStatusListener.createStatusAndErrorTableSpec(m_typeName, tableSpec)))
+            : null;
         final PortObjectOutput dbDataOutput = new PortObjectOutput();
         executeStreamable(dataInput, inTable.size(), sessionPort, dataOutput, true, dbDataOutput, exec);
         return new PortObject[]{
@@ -429,9 +418,8 @@ public abstract class DBManipulationNodeModel<P extends WriterParameters> extend
             dbDataOutput.setPortObject(InactiveBranchPortObject.INSTANCE);
         } else {
             final DBDataObject data = m_dataPortOutputSpec != null ? m_dataPortOutputSpec.getData()
-                : createDbDataObject(exec, session,
-                    sessionPortObject.getExternalToKnimeTypeMapping().resolve(mappingService,
-                        DataTypeMappingDirection.EXTERNAL_TO_KNIME),
+                : createDbDataObject(exec, session, sessionPortObject.getExternalToKnimeTypeMapping()
+                    .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME),
                     m_config.getTableSelector().toDBTable());
 
             dbDataOutput.setPortObject(new DBDataPortObject(sessionPortObject, data));

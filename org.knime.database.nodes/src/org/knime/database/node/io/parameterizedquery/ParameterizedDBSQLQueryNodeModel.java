@@ -91,6 +91,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.node.io.ParameterizedSQLStatementParser;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
@@ -168,7 +169,7 @@ public class ParameterizedDBSQLQueryNodeModel extends DBNodeModel implements Flo
 
     private String m_sqlStatement = DEFAULT_SQL_STATEMENT;
 
-    private final SQLStatementParser m_statementParser = new SQLStatementParser(this);
+    private final ParameterizedSQLStatementParser m_statementParser = new ParameterizedSQLStatementParser(this);
 
     private List<String> m_dataColumns;
 

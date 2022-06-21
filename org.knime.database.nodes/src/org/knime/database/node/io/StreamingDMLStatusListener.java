@@ -45,10 +45,14 @@
 
 package org.knime.database.node.io;
 
+import static org.knime.core.data.DataTableSpec.getUniqueColumnName;
+
 import java.util.Objects;
 
 import org.knime.core.data.DataCell;
+import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataRow;
+import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.RowKey;
 import org.knime.core.data.append.AppendedColumnRow;
@@ -68,6 +72,21 @@ import org.knime.database.agent.writer.dml.DMLStatusListener;
 public abstract class StreamingDMLStatusListener implements DMLStatusListener {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(StreamingDMLStatusListener.class);
+
+    /**
+     * Creates the {@link DataTableSpec} for the status and error column.
+     *
+     * @param columnPrefix the prefix to use for the status columns
+     * @param dataSpec the input {@link DataTableSpec} to check for existing column names
+     * @return the {@link DataTableSpec} with the status and error column spec
+     */
+    public static DataTableSpec createStatusAndErrorTableSpec(final String columnPrefix, final DataTableSpec dataSpec) {
+        return new DataTableSpec(
+            new DataColumnSpecCreator(getUniqueColumnName(dataSpec, columnPrefix + "Status"), IntCell.TYPE)
+                .createSpec(),
+            new DataColumnSpecCreator(getUniqueColumnName(dataSpec, columnPrefix + "Error"), StringCell.TYPE)
+                .createSpec());
+    }
 
     /**
      * Returns a {@link DMLStatusListener} object for streaming the input rows with additional operation status cells

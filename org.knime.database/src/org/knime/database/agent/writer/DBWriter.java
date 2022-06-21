@@ -125,6 +125,23 @@ public interface DBWriter {
         throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException;
 
     /**
+     * Deletes data from the database.
+     *
+     * @param exec {@link ExecutionMonitor} to provide progress and cancellation
+     * @param params {@link ParameterizedWriteParameters}
+     * @return {@link DMLResult} with information about the query execution
+     * @throws InvalidSettingsException if there is no data type mapping for any of the parameter columns
+     * @throws SQLException if something happens while deleting data
+     * @throws CanceledExecutionException if the user has canceled the operation
+     * @throws ExecutionException if there is a problem while polling rows
+     * @since 4.7
+     */
+    default DMLResult manipulate(final ExecutionMonitor exec, final ParameterizedWriteParameters params)
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
+        throw new UnsupportedOperationException("Parameterized manipulation not supported by this database");
+    }
+
+    /**
      * Creates and executes and insert command as a select.
      *
      * @param executionMonitor the {@link ExecutionMonitor} to provide progress and cancellation

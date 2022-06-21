@@ -91,7 +91,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.io.parameterizedquery.SQLStatementParser;
+import org.knime.database.node.io.ParameterizedSQLStatementParser;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
@@ -137,7 +137,7 @@ public class DBLoopingNodeModel extends DBNodeModel implements FlowVariableProvi
         return "SELECT * FROM " + dialect.asTable(TABLE_PLACEHOLDER, "table");
     }
 
-    private final SQLStatementParser m_statementParser = new SQLStatementParser(this);
+    private final ParameterizedSQLStatementParser m_statementParser = new ParameterizedSQLStatementParser(this);
 
     private DataTableSpec m_outputErrorSpec;
 

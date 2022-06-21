@@ -82,7 +82,7 @@ public class ParametrizedSQLQueryToolFrame extends AbstractToolFrame {
     private final FlowVariableFragment m_flowVariables;
 
     /**
-     * Constructor for {@code ParametrizedSQLQueryToolFrame}.
+     * Constructor for {@code ParametrizedDBManipulatorToolFrame}.
      *
      * @param onValueSelection the function to be called on selecting value
      * @param completionResolver the object to manage the SQL text editor auto-completions

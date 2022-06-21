@@ -46,32 +46,21 @@
 package org.knime.database.node.manipulation.executor;
 
 import java.awt.Dimension;
-import java.util.Collection;
 import java.util.function.Consumer;
 
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 
-import org.knime.core.node.workflow.FlowVariable;
-import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.dialect.DBSQLDialect;
-import org.knime.database.node.component.sqleditor.AbstractToolFrame;
-import org.knime.database.node.component.sqleditor.DBDataTypeMappingConfigurationSupplier;
+import org.knime.database.node.component.sqleditor.AbstractExecutorToolFrame;
 import org.knime.database.node.component.sqleditor.completion.AutoCompletionResolver;
-import org.knime.database.node.component.sqleditor.fragment.FlowVariableFragment;
-import org.knime.database.node.component.sqleditor.fragment.MetadataBrowserFragment;
 
 /**
  * The tool-frame for the <em>db sql executor</em> node dialog.
  *
  * @author Mor Kalla
  */
-public class DBExecutorToolFrame extends AbstractToolFrame {
-
-    private final MetadataBrowserFragment m_metadataBrowser;
-
-    private final FlowVariableFragment m_flowVariables;
+public class DBExecutorToolFrame extends AbstractExecutorToolFrame {
 
     /**
      * Constructor for {@code DBExecutorToolFrame}.
@@ -81,28 +70,17 @@ public class DBExecutorToolFrame extends AbstractToolFrame {
      */
     public DBExecutorToolFrame(final Consumer<String> onValueSelection,
         final AutoCompletionResolver completionResolver) {
-
-        m_metadataBrowser =
-            new MetadataBrowserFragment(onValueSelection, completionResolver::refreshDatabaseSchemaCompletions);
-        completionResolver.setMetadataAutoCompletable(m_metadataBrowser);
-
-        m_flowVariables = new FlowVariableFragment(onValueSelection);
-        completionResolver.registerAutoCompletable(m_flowVariables);
-    }
-
-    @Override
-    public void cancelExecutingOperations() {
-        m_metadataBrowser.cancelExecutingOperations();
+        super(onValueSelection, completionResolver);
     }
 
     @Override
     protected JComponent createToolFrame() {
 
         /* Create flow variables list */
-        final JPanel flowVariablePanel = m_flowVariables.createPanel(new Dimension(200, 150));
+        final JPanel flowVariablePanel = getFlowVariables().createPanel(new Dimension(200, 150));
 
         /* Create meta-data browser */
-        final JPanel metadataBrowserPanel = m_metadataBrowser.createPanel(new Dimension(200, 150));
+        final JPanel metadataBrowserPanel = getMetadataBrowser().createPanel(new Dimension(200, 150));
 
         /* Create tools split pane */
         final JSplitPane toolsSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
@@ -114,42 +92,6 @@ public class DBExecutorToolFrame extends AbstractToolFrame {
         toolsSplitPane.setDividerLocation(250);
 
         return toolsSplitPane;
-    }
-
-    /**
-     * Sets the {@code DBSQLDialect} and the {@code DBSQLDialectParameters} objects.
-     *
-     * @param dialect the {@link DBSQLDialect} object
-     */
-    public void setSQLDialect(final DBSQLDialect dialect) {
-        m_metadataBrowser.setSQLDialect(dialect);
-    }
-
-    /**
-     * Sets the {@code DBMetadataReader} object.
-     *
-     * @param metadataReader the latest {@link DBMetadataReader}
-     */
-    public void setMetadataReader(final DBMetadataReader metadataReader) {
-        m_metadataBrowser.setMetadataReader(metadataReader);
-    }
-
-    /**
-     * Sets the external to KNIME mapping configuration supplier.
-     *
-     * @param externalToKnimeSupplier the configuration supplier that contains the data type mapping rules
-     */
-    public void setDataTypeMapping(final DBDataTypeMappingConfigurationSupplier externalToKnimeSupplier) {
-        m_metadataBrowser.setDataTypeMapping(externalToKnimeSupplier);
-    }
-
-    /**
-     * Updates flow variables.
-     *
-     * @param flowVariables a collection of {@link FlowVariable} objects
-     */
-    public void updateFlowVariables(final Collection<FlowVariable> flowVariables) {
-        m_flowVariables.updateFlowVariables(flowVariables);
     }
 
 }

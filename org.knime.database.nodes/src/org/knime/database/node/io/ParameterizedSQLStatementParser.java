@@ -43,7 +43,7 @@
  * ------------------------------------------------------------------------
  */
 
-package org.knime.database.node.io.parameterizedquery;
+package org.knime.database.node.io;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -54,6 +54,7 @@ import org.knime.base.util.flowvariable.FlowVariableResolver;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.port.database.DatabaseQueryConnectionSettings;
 import org.knime.core.util.Pair;
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 
 /**
@@ -63,7 +64,7 @@ import org.knime.database.SQLQuery;
  *
  * @author Viktor Buria
  */
-public class SQLStatementParser {
+public class ParameterizedSQLStatementParser {
 
     private final FlowVariableProvider m_variableProvider;
 
@@ -72,8 +73,28 @@ public class SQLStatementParser {
      *
      * @param variableProvider the {@link FlowVariableProvider} instance to provides access to flow variables
      */
-    public SQLStatementParser(final FlowVariableProvider variableProvider) {
+    public ParameterizedSQLStatementParser(final FlowVariableProvider variableProvider) {
         m_variableProvider = variableProvider;
+    }
+
+    /**
+     * Parses the given SQL command and resolves the table placeholder and variables.
+     *
+     * @param sqlStatement the SQL command used to replace the table placeholder (the incoming query from the Database
+     *            Connector)
+     * @param dataSpec the input data specification
+     * @return the parsed SQL statement wrapped in the {@link SQLQuery} and the list of data columns for substitution
+     */
+    public Pair<SQLCommand, List<String>> parseSQLCommand(final String sqlStatement, final DataTableSpec dataSpec) {
+
+        // Replace the flowVariable placeholder with the actual value
+        final String resultCommand = FlowVariableResolver.parse(sqlStatement, m_variableProvider);
+
+        // Parse the data column and replace with "?"
+        final Pair<String, List<String>> r = parseDataColumns(dataSpec, resultCommand, 1);
+
+        return new Pair<>(new SQLCommand(r.getFirst()), r.getSecond());
+
     }
 
     /**

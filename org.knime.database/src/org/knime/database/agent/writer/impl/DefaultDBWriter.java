@@ -68,6 +68,7 @@ import org.knime.database.agent.writer.DeleteParameters;
 import org.knime.database.agent.writer.InputData;
 import org.knime.database.agent.writer.InsertParameters;
 import org.knime.database.agent.writer.MergeParameters;
+import org.knime.database.agent.writer.ParameterizedWriteParameters;
 import org.knime.database.agent.writer.UIParameters;
 import org.knime.database.agent.writer.UpdateParameters;
 import org.knime.database.agent.writer.dml.DMLResult;
@@ -342,6 +343,30 @@ public class DefaultDBWriter implements DBWriter {
             executionMonitor.checkCanceled();
             statement.execute(insert.getSQL());
             localTransaction.commit();
+        }
+    }
+
+    @Override
+    public DMLResult manipulate(final ExecutionMonitor exec, final ParameterizedWriteParameters params)
+        throws InvalidSettingsException, SQLException, CanceledExecutionException, ExecutionException {
+        final DBSession session = m_sessionReference.get();
+        try (TransactionManagingConnection connection = session.getConnectionProvider().getConnection(exec)) {
+            exec.setMessage("Start deleting rows in database...");
+            final InputData inputData = params.getInputData();
+            final UIParameters uiParameters = params.getUIParameters();
+            final boolean failOnError = uiParameters.isFailOnError();
+            final int batchSize = uiParameters.getBatchSize();
+
+            final String[] columns = params.getColumns();
+            final FillProperties fillProperties = getFillProperties(inputData.getRowInput(), inputData.getRowCount(),
+                columns, null, params.getDataTypeMappingConfiguration());
+
+            try (LocalTransaction localTransaction = connection.beginLocalTransaction(COMMIT)) {
+                final DMLResult dmlResult = m_writerExecutor.execute(new ExecutionData(connection, localTransaction,
+                    exec, batchSize, failOnError, params.getSQLCommand(), session), fillProperties,
+                    getStatusSender(params.getListeners()));
+                return dmlResult;
+            }
         }
     }
 }

@@ -213,6 +213,12 @@
             deprecated="false"
             factory-class="org.knime.database.node.transaction.end.DBTransactionEndNodeFactory">
       </node>
+      <node
+            category-path="/db/io"
+            deprecated="false"
+            factory-class="org.knime.database.node.io.parameterizedmanipulator.ParameterizedDBManipulatorNodeFactory"
+            hidden="false">
+      </node>
    </extension>
    <extension
          point="org.knime.workbench.repository.categories">

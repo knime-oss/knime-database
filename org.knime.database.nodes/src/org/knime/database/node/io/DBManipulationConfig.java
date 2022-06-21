@@ -49,21 +49,16 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelBoolean;
-import org.knime.core.node.defaultnodesettings.SettingsModelIntegerBounded;
 import org.knime.core.node.util.filter.NameFilterConfiguration.EnforceOption;
 import org.knime.core.node.util.filter.column.DataColumnSpecFilterConfiguration;
-import org.knime.database.node.DBNodeConfig;
 import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
-import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
 /**
  * Configuration class for database manipulation nodes.
  *
  * @author Mor Kalla
  */
-public class DBManipulationConfig implements DBNodeConfig {
+public class DBManipulationConfig extends DBManipulationNoColumnConfig {
 
     private final boolean m_setColumnsAllowed;
 
@@ -76,17 +71,7 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     private final DataColumnSpecFilterConfiguration m_setColumns = new DataColumnSpecFilterConfiguration("setColumns");
 
-    private final SettingsModelIntegerBounded m_batchSizeModel =
-        new SettingsModelIntegerBounded("batchSize", 1000, 1, Integer.MAX_VALUE);
-
     private final SettingsModelBoolean m_disableDbDataPortModel = new SettingsModelBoolean("disableDbDataPort", false);
-
-    private final SettingsModelBoolean m_failOnErrorModel = new SettingsModelBoolean("failOnError", true);
-
-    private final SettingsModelBoolean m_showStatusModel = new SettingsModelBoolean("showStatus", true);
-
-    private final SettingsModelDatabaseDataTypeMapping m_knimeToExternal = new SettingsModelDatabaseDataTypeMapping(
-        "knime_to_external_mapping", DataTypeMappingDirection.KNIME_TO_EXTERNAL);
 
     /**
      * Constructor for DBManipulationConfig.
@@ -159,42 +144,6 @@ public class DBManipulationConfig implements DBNodeConfig {
     }
 
     /**
-     * Gets the settings model for batch size.
-     *
-     * @return the {@link SettingsModelIntegerBounded} for batch size
-     */
-    public SettingsModelIntegerBounded getBatchSize() {
-        return m_batchSizeModel;
-    }
-
-    /**
-     * Gets the settings model for fail on error.
-     *
-     * @return the {@link SettingsModelBoolean} for fail on error
-     */
-    public SettingsModelBoolean getFailOnError() {
-        return m_failOnErrorModel;
-    }
-
-    /**
-     * Gets the settings model for show status.
-     *
-     * @return the {@link SettingsModelBoolean} for show status
-     */
-    public SettingsModelBoolean getShowStatus() {
-        return m_showStatusModel;
-    }
-
-    /**
-     * Gets the settings model of KNIME to external type mapping.
-     *
-     * @return a {@link SettingsModelDataTypeMapping} object.
-     */
-    public SettingsModelDatabaseDataTypeMapping getKnimeToExternalMapping() {
-        return m_knimeToExternal;
-    }
-
-    /**
      * Gets {@code true} if set columns are allowed.
      *
      * @return the allow set columns option
@@ -214,12 +163,9 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     @Override
     public void saveSettingsTo(final NodeSettingsWO settings) {
+        super.saveSettingsTo(settings);
         m_tableSelectorModel.saveSettingsTo(settings);
-        m_failOnErrorModel.saveSettingsTo(settings);
-        m_batchSizeModel.saveSettingsTo(settings);
         m_disableDbDataPortModel.saveSettingsTo(settings);
-        m_showStatusModel.saveSettingsTo(settings);
-        m_knimeToExternal.saveSettingsTo(settings);
 
         if (m_setColumnsAllowed) {
             m_setColumns.saveConfiguration(settings);
@@ -232,14 +178,10 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     @Override
     public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.validateSettings(settings);
         m_tableSelectorModel.validateSettings(settings);
-        m_knimeToExternal.validateSettings(settings);
         m_tableSelectorModel.validateSettings(settings);
 
-        final int batchSize = m_batchSizeModel.getIntValue();
-        if (batchSize <= 0) {
-            throw new InvalidSettingsException("Batch size must be greater than 0, is " + batchSize);
-        }
         if (settings.containsKey(m_disableDbDataPortModel.getConfigName())) {
             //introduce with KNIME 4.1
             m_disableDbDataPortModel.validateSettings(settings);
@@ -248,11 +190,8 @@ public class DBManipulationConfig implements DBNodeConfig {
 
     @Override
     public void loadValidatedSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.loadValidatedSettingsFrom(settings);
         m_tableSelectorModel.loadSettingsFrom(settings);
-        m_batchSizeModel.loadSettingsFrom(settings);
-        m_failOnErrorModel.loadSettingsFrom(settings);
-        m_showStatusModel.loadSettingsFrom(settings);
-        m_knimeToExternal.loadSettingsFrom(settings);
 
         if (m_setColumnsAllowed) {
             m_setColumns.loadConfigurationInModel(settings);

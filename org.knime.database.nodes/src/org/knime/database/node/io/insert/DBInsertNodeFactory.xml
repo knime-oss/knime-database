@@ -31,7 +31,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
 
             <option name="Batch size">
                 Enter a number greater than 0 for the number of rows insert in one batch job.
-                Entering 1 disables batch processing. This way that only one row is processed at a time.
+                Entering 1 disables batch processing. This way only one row is processed at a time.
             </option>
 
             <option name="Fail on error">

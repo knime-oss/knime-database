@@ -67,6 +67,8 @@ try {
                     'knime-filehandling',
                     'knime-jep',
                     'knime-chemistry',
+                    'knime-python',
+                    'knime-conda',
                     'knime-stats',
                     'knime-datageneration',
                     'knime-pmml-translation',

@@ -2,7 +2,7 @@
 <feature
       id="org.knime.features.database"
       label="KNIME Database"
-      version="4.6.0.qualifier"
+      version="4.6.1.qualifier"
       provider-name="KNIME AG, Zurich, Switzerland"
       image="icons/knime64.gif">
 

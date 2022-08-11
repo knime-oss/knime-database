@@ -67,7 +67,7 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
         </option>
     </fullDescription>
     <ports>
-        <inPort index="0" name="DB Connection">DB Connection to connecto to the database.</inPort>
+        <inPort index="0" name="DB Connection">DB Connection to connect to the database.</inPort>
         <outPort index="0" name="DB Data"> DB Data referencing the data in the database.</outPort>
     </ports>
 </knimeNode>

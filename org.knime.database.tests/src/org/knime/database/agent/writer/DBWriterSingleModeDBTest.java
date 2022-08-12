@@ -50,12 +50,15 @@ import static org.knime.database.TestResources.DB_WRITER_BATCH_CSV_PATH;
 import static org.knime.database.TestResources.DB_WRITER_SINGLE_CSV_PATH;
 import static org.knime.database.testing.framework.util.DataTableFromCSV.createDataTableMockFromCSV;
 
+import java.util.List;
+
 import org.hamcrest.Matchers;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.streamable.RowInput;
+import org.knime.database.SQLCommand;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
@@ -109,6 +112,38 @@ public class DBWriterSingleModeDBTest extends AbstractParametrizedDBTest {
 
             // when
             dbWriter.insert(executionMonitor, table, insertParameters);
+
+            // then
+            int actualRowNumbers = getValidator().queryRowNumbers("users", "");
+            assertThat(actualRowNumbers, Matchers.is(5));
+
+            actualRowNumbers = getValidator().queryRowNumbers("users", createUsernameWhere(session, "Steve"));
+            assertThat(actualRowNumbers, Matchers.is(1));
+        }
+    }
+
+    @Test
+    public void canManipulateRowsInDatabase() throws Exception {
+        // given
+        final ExecutionMonitor executionMonitor = new ExecutionMonitor();
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), executionMonitor)) {
+            final DefaultDBTable table = new DefaultDBTable("users", "");
+            DBWriterTestHelper.createTable(session, executionMonitor, table);
+
+            final DataTableFromCSV dataTableFromCSV =
+                createDataTableMockFromCSV(DB_WRITER_SINGLE_CSV_PATH + "insert.csv");
+            final InputData inputData = dataTableFromCSV.getInputDataForWriter();
+
+            final UIParameters uiParameters = new UIParameters(BATCH_SIZE, FAIL_ON_ERROR);
+            final SQLCommand sqlCommand = new SQLCommand(
+                "INSERT INTO " + session.getDialect().createFullName(table) + " VALUES(?,?)");
+            final ParameterizedWriteParameters insertParameters = new ParameterizedWriteParameters(sqlCommand,
+                List.of("userid", "username"), uiParameters, inputData, createKnimeToExternalMapping());
+
+            final DBWriter dbWriter = session.getAgent(DBWriter.class);
+
+            // when
+            dbWriter.manipulate(executionMonitor, insertParameters);
 
             // then
             int actualRowNumbers = getValidator().queryRowNumbers("users", "");

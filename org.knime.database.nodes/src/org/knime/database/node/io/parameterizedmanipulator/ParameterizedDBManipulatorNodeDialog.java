@@ -189,7 +189,7 @@ public class ParameterizedDBManipulatorNodeDialog extends NodeDialogPane impleme
      * @param title the title of the new tab.
      * @param typeMappingComponent the component to add.
      */
-    protected void addTypeMappingTab(final String title,
+    private void addTypeMappingTab(final String title,
         final DialogComponentDataTypeMapping<SQLType> typeMappingComponent) {
         final Box typeMappingBox = new Box(BoxLayout.Y_AXIS);
         typeMappingBox.add(Box.createHorizontalGlue());
@@ -217,7 +217,7 @@ public class ParameterizedDBManipulatorNodeDialog extends NodeDialogPane impleme
         try {
             m_config.loadValidatedSettingsFrom(settings);
         } catch (InvalidSettingsException ex) {
-            throw new NotConfigurableException(ex.getMessage());
+            throw new NotConfigurableException(ex.getMessage(), ex);
         }
 
         final DataTableSpec dataTableSpec = (DataTableSpec) specs[0]; //can be null

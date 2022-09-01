@@ -67,7 +67,7 @@
                 with 5 rows and 2 values per query will have the last value from the table and one <i>NULL</i> in the last 
                 query send to the database.
             </option>
-            <option name="Real all">
+            <option name="Read all">
                 Execute a single query with all values of the selected columns from the input table.
             </option>
             <option name="Aggregate by row">

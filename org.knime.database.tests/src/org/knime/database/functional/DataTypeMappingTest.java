@@ -1205,7 +1205,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             addRule(typeMapping, COL_ID, columnTypeMap.get(COL_ID), INTEGER_TO_INT_CELL);
             addRule(typeMapping, COL_INTEGER, columnTypeMap.get(COL_INTEGER), INTEGER_TO_INT_CELL);
             addRule(typeMapping, COL_ZONED_DATE_TIME, columnTypeMap.get(COL_ZONED_DATE_TIME),
-                STRING_TO_ZONED_DATE_TIME_CELL);
+                ZONED_DATE_TIME_TO_ZONED_DATE_TIME_CELL);
         }
         return typeMapping;
     }

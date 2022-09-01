@@ -64,6 +64,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumn;
+import org.knime.database.model.DBColumnContainer;
 import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBObject;
 import org.knime.database.model.DBSchema;
@@ -242,35 +243,28 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
 
     private void addTables(final Map<CompletionType, Set<Completion>> completionsMap,
         final CompletionProvider completionProvider, final String schemaName, final Iterable<DBTable> tables) {
-
-        final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.TABLE, k -> new HashSet<>());
-
-        for (DBTable table : tables) {
-            final String tableName = table.getName();
-            final String replacement = m_dialect.createFullName(table);
-            final ShorthandCompletion completion =
-                new ShorthandCompletion(completionProvider, tableName, replacement, "( " + schemaName + " )");
-            completion.setIcon(CompletionType.TABLE.getIcon());
-            completions.add(completion);
-
-            addColumns(completionsMap, completionProvider, table.getStoredColumns(), tableName);
-        }
+        addObjects(completionsMap, completionProvider, schemaName, tables, CompletionType.TABLE);
     }
 
     private void addViews(final Map<CompletionType, Set<Completion>> completionsMap,
         final CompletionProvider completionProvider, final String schemaName, final Iterable<DBView> views) {
+        addObjects(completionsMap, completionProvider, schemaName, views, CompletionType.VIEW);
+    }
 
-        final Set<Completion> completions = completionsMap.computeIfAbsent(CompletionType.VIEW, k -> new HashSet<>());
+    private void addObjects(final Map<CompletionType, Set<Completion>> completionsMap,
+        final CompletionProvider completionProvider, final String schemaName,
+        final Iterable<? extends DBColumnContainer> objects, final CompletionType type) {
+        final Set<Completion> completions = completionsMap.computeIfAbsent(type, k -> new HashSet<>());
 
-        for (DBView view : views) {
-            final String viewName = view.getName();
-            final String replacement = m_dialect.createFullName(view);
+        for (DBColumnContainer object : objects) {
+            final String objectName = object.getName();
+            final String replacement = m_dialect.createFullName(object);
             final ShorthandCompletion completion =
-                new ShorthandCompletion(completionProvider, viewName, replacement, "( " + schemaName + " )");
-            completion.setIcon(CompletionType.VIEW.getIcon());
+                new ShorthandCompletion(completionProvider, objectName, replacement, "( " + schemaName + " )");
+            completion.setIcon(type.getIcon());
             completions.add(completion);
 
-            addColumns(completionsMap, completionProvider, view.getStoredColumns(), viewName);
+            addColumns(completionsMap, completionProvider, object.getStoredColumns(), objectName);
         }
     }
 

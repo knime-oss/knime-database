@@ -86,7 +86,13 @@ public abstract class AbstractDatabase<V extends DBValidator> implements Databas
 
     private static Connection createConnection(final DBDriverWrapper driver, final String url,
         final Properties jdbcProperties) throws SQLException {
-        return driver.getDriver().connect(url, jdbcProperties);
+        final Connection connection = driver.getDriver().connect(url, jdbcProperties);
+        if (connection == null) {
+            throw new IllegalStateException("Could not create connection to test database with URL: "
+                + url + " properties: " + jdbcProperties + " and driver: " + driver.getDriverDefinition());
+        }
+        return connection;
+
     }
 
     private static String getJanitorConnectionUrl(final DatabaseVO databaseVO) {

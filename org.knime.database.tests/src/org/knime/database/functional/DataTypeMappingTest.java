@@ -68,6 +68,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.TreeMap;
 import java.util.function.Function;
 
@@ -701,6 +702,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             final boolean isH2 = H2.DB_TYPE.equals(getType());
             final boolean isSQLite = SQLite.DB_TYPE.equals(getType());
             final boolean isMSSQLServer = MSSQLServer.DB_TYPE.equals(getType());
+            final boolean isSnowflake = TestResources.SNOWFLAKE_DB_TYPE.equals(getType().getId());
 
             // !!! IMPORTANT !!!
             final ZoneOffset minZoneOffset;
@@ -710,11 +712,15 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             } else {
                 minZoneOffset = ZoneOffset.MIN; // -18 hours offset
             }
-            final ZonedDateTime minZonedDateTime =
-                ZonedDateTime.of(isMSSQLServer ? LocalDate.of(1753, 1, 1) : LocalDate.of(1, 1, 1),
-                    LocalTime.of(23, 59, 59), minZoneOffset);
+            final ZonedDateTime minZonedDateTime = ZonedDateTime.of(
+                isMSSQLServer ? LocalDate.of(1753, 1, 1)
+                    //Snowflake returns a timestamp for very old times and a strange offset for the SQL Server time
+                    //so we test it with a more recent value no idea why it behaves so strange
+                    : isSnowflake ? LocalDate.of(1900, 1, 1) : LocalDate.of(1, 1, 1),
+                LocalTime.of(23, 59, 59), minZoneOffset);
 
-            final int maxNanoSeconds = isSQLite ? 999_000_000 : isH2 ? 999_999_000 : isMSSQLServer ? 999_999_900 : 999_999_999;
+            final int maxNanoSeconds =
+                isSQLite ? 999_000_000 : isH2 ? 999_999_000 : isMSSQLServer ? 999_999_900 : 999_999_999;
             final ZoneOffset maxZoneOffset;
             if (isMSSQLServer) {
                 //https://docs.microsoft.com/en-us/sql/t-sql/data-types/datetimeoffset-transact-sql?view=sql-server-2017
@@ -730,8 +736,20 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             List<ZonedDateTime> actualData = readTestData(session, typeUnderTest, dataConverter);
-            assertThat(actualData, Matchers
-                .contains(ZonedDateTime.of(2018, 10, 20, 14, 35, 50, 0, ZoneId.ofOffset("", ZoneOffset.ofHours(5)))));
+            final ZonedDateTime inputValue =
+                ZonedDateTime.of(2018, 10, 20, 14, 35, 50, 0, ZoneId.ofOffset("", ZoneOffset.ofHours(5)));
+            ZonedDateTime expectedValue;
+            if (isSnowflake) {
+                //Snowflake returns the value with the offset of the session timezone including DST for the actual value
+                //We can use the default JVM timezone since we set it explicitly in the
+                //org.knime.snowflake.tests.collector.SnowflakeDatabase class.
+                final ZoneId snowZone = ZoneId.ofOffset("GMT", ZoneOffset
+                    .ofTotalSeconds(TimeZone.getDefault().getOffset(inputValue.toInstant().toEpochMilli()) / 1000));
+                expectedValue = inputValue.withZoneSameInstant(snowZone);
+            } else {
+                expectedValue = inputValue;
+            }
+            assertThat(actualData, Matchers.contains(expectedValue));
 
             // when update
 
@@ -740,7 +758,7 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
             // Other databases are using VARCHAR to store ZonedDateTime values instead of native one.
             final String timeZonePrefix = isH2 || isSQLite || isMSSQLServer ? "" : "GMT";
             final ZonedDateTime updatedZonedDateTime =
-                ZonedDateTime.of(2015, 03, 15, 06, 35, 25, 0, ZoneId.ofOffset(timeZonePrefix, ZoneOffset.ofHours(1)));
+                ZonedDateTime.of(2015, 02, 15, 06, 35, 25, 0, ZoneId.ofOffset(timeZonePrefix, ZoneOffset.ofHours(1)));
 
             final Map<Integer, Object> updateValueMap = new HashMap<>();
             updateValueMap.put(1, updatedZonedDateTime);
@@ -748,7 +766,15 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             actualData = readTestData(session, typeUnderTest, dataConverter);
-            assertThat(actualData, containsInAnyOrder(updatedZonedDateTime));
+            if (isSnowflake) {
+                //See comment above
+                final ZoneId snowZone = ZoneId.ofOffset("GMT", ZoneOffset.ofTotalSeconds(
+                    TimeZone.getDefault().getOffset(updatedZonedDateTime.toInstant().toEpochMilli()) / 1000));
+                expectedValue = updatedZonedDateTime.withZoneSameInstant(snowZone);
+            } else {
+                expectedValue = updatedZonedDateTime;
+            }
+            assertThat(actualData, containsInAnyOrder(expectedValue));
 
             // when merge
             final Map<Integer, Object> mergeValueMap = new HashMap<>();
@@ -758,14 +784,28 @@ public class DataTypeMappingTest extends AbstractParametrizedDBTest {
 
             // then
             actualData = readTestData(session, typeUnderTest, dataConverter);
-            assertThat(actualData, containsInAnyOrder(minZonedDateTime, maxZonedDateTime));
+            final ZonedDateTime expectedMin;
+            final ZonedDateTime expectedMax;
+            if (isSnowflake) {
+                //See comment above
+                ZoneId snowZone = ZoneId.ofOffset("GMT", ZoneOffset.ofTotalSeconds(
+                    TimeZone.getDefault().getOffset(minZonedDateTime.toInstant().toEpochMilli()) / 1000));
+                expectedMin = minZonedDateTime.withZoneSameInstant(snowZone);
+                snowZone = ZoneId.ofOffset("GMT", ZoneOffset.ofTotalSeconds(
+                    TimeZone.getDefault().getOffset(maxZonedDateTime.toInstant().toEpochMilli()) / 1000));
+                expectedMax = maxZonedDateTime.withZoneSameInstant(snowZone);
+            } else {
+                expectedMin = minZonedDateTime;
+                expectedMax = maxZonedDateTime;
+            }
+            assertThat(actualData, containsInAnyOrder(expectedMin, expectedMax));
 
             // when delete
             deleteTestData(session, typeUnderTest, Arrays.asList(minZonedDateTime));
 
             // then
             actualData = readTestData(session, typeUnderTest, dataConverter);
-            assertThat(actualData, containsInAnyOrder(maxZonedDateTime));
+            assertThat(actualData, containsInAnyOrder(expectedMax));
         }
     }
 

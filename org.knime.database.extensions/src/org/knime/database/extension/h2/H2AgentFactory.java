@@ -57,6 +57,7 @@ import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.extension.h2.agent.H2DBLoader;
+import org.knime.database.extension.h2.agent.H2DBMetadataReader;
 import org.knime.database.extension.h2.agent.H2DBSampling;
 
 /**
@@ -85,7 +86,7 @@ public class H2AgentFactory extends AbstractDBAgentFactory {
      */
     public H2AgentFactory() {
         putAttributes(DBMetadataReader.class, METADATA_ATTRIBUTES);
-        putCreator(DBMetadataReader.class, parameters -> new DefaultDBMetadataReader(parameters.getSessionReference()));
+        putCreator(DBMetadataReader.class, parameters -> new H2DBMetadataReader(parameters.getSessionReference()));
         putAttributes(DBSampling.class, SAMPLING_ATTRIBUTES);
         putCreator(DBSampling.class, parameters -> new H2DBSampling(parameters.getSessionReference()));
         putCreator(DBJoiner.class, parameters -> new DBUnionFullJoiner(parameters.getSessionReference()));

@@ -73,6 +73,8 @@ public class PostgresAgentFactory extends AbstractDBAgentFactory {
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBMetadataReader.ATTRIBUTES);
         builder.add(Accessibility.HIDDEN, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, false);
+        builder.add(Accessibility.EDITABLE, DefaultDBMetadataReader.ATTRIBUTE_TABLE_TYPES,
+            "TABLE, VIEW, MATERIALIZED VIEW");
         METADATA_ATTRIBUTES = builder.build();
     }
 

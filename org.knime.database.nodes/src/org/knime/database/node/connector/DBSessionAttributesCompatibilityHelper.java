@@ -50,6 +50,7 @@ import java.util.Map;
 
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.database.DBType;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.connection.DBConnectionManagerAttributes;
@@ -63,7 +64,7 @@ final class DBSessionAttributesCompatibilityHelper {
 
     private static final String CFG_VERSION = "version";
 
-    private static final int CURRENT_VERSION = 3;
+    private static final int CURRENT_VERSION = 4;
 
     /**
      * Adds current version number to settings.
@@ -77,11 +78,12 @@ final class DBSessionAttributesCompatibilityHelper {
     /**
      * Sets attribute values based an retrieved version number.
      *
+     * @param dbTypeId the id of the {@link DBType}
      * @param attributeValues the attribute values map to update
      * @param sessionSettings session settings with version number
      */
-    static void setBackwardCompatibleAttributeValues(final Map<String, Serializable> attributeValues,
-        final NodeSettingsRO sessionSettings) {
+    static void setBackwardCompatibleAttributeValues(final String dbTypeId,
+        final Map<String, Serializable> attributeValues, final NodeSettingsRO sessionSettings) {
 
         final int retrievedVersion = sessionSettings.getInt(CFG_VERSION, 0);
 
@@ -97,6 +99,14 @@ final class DBSessionAttributesCompatibilityHelper {
         if (retrievedVersion < 3) {
             //these settings are older then KNIME 4.5 where the missing value check in the WHERE clause wasn't supported
             attributeValues.put(DefaultDBWriter.ATTRIBUTE_FAIL_ON_MISSING_IN_WHERE_CLAUSE.getId(), Boolean.FALSE);
+        }
+        if (retrievedVersion < 4) {
+            if ("athena".equalsIgnoreCase(dbTypeId)) {
+                attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_TABLE_TYPES.getId(), "EXTERNAL_TABLE");
+            } else {
+                //these settings are older then KNIME 4.7 where table types where hardcoded for TABLE and VIEW
+                attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_TABLE_TYPES.getId(), "TABLE, VIEW");
+            }
         }
     }
 

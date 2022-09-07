@@ -59,6 +59,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -93,7 +94,7 @@ public abstract class DBSessionSettings {
 
     private static void validatePrimaryIds(final String dbTypeId, final String dialectId, final String driverId)
         throws InvalidSettingsException {
-        final DBType dbType = (dbTypeId.isEmpty() ? Optional.<DBType> empty()
+        final DBType dbType = (StringUtils.isEmpty(dbTypeId) ? Optional.<DBType> empty()
             : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId))
                 .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_TYPE_IS_NOT_FOUND, dbTypeId)));
 
@@ -321,7 +322,7 @@ public abstract class DBSessionSettings {
         }
 
         DBSessionAttributesCompatibilityHelper
-            .setBackwardCompatibleAttributeValues(m_attributeValues, sessionInfoSettings);
+            .setBackwardCompatibleAttributeValues(m_dbType, m_attributeValues, sessionInfoSettings);
         getSessionInfoSettings(sessionInfoSettings);
     }
 

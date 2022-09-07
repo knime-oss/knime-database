@@ -196,7 +196,7 @@ public final class DBSessionInternalsSerializer {
             Attributes.loadAttributeValues(attributeValues, settings.getNodeSettings(CONFIG_ATTRIBUTES));
 
             DBSessionAttributesCompatibilityHelper
-                .setBackwardCompatibleAttributeValues(attributeValues, sessionSettings);
+                .setBackwardCompatibleAttributeValues(dbTypeId, attributeValues, sessionSettings);
 
             return new DefaultDBSessionInformation(dbType, dialectId, sessionId, driverDefinition, connectionController,
                 attributeValues);

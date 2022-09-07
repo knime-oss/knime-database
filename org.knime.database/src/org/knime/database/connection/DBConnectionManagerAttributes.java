@@ -83,6 +83,13 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<String> ATTRIBUTE_VALIDATION_QUERY;
 
     /**
+     * Metadata attribute group.
+     * @since 4.7
+     */
+    public static final AttributeGroup ATTRIBUTE_GROUP_METADATA =
+        new AttributeGroup("knime.db.connection.metadata.configure", "Metadata");
+
+    /**
      * Attribute that enables or disables retrieving metadata in configure method for database nodes.
      */
     public static final Attribute<Boolean> ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED;
@@ -275,7 +282,7 @@ public final class DBConnectionManagerAttributes {
 
         // Metadata
         ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED =
-            builder.setGroup(new AttributeGroup("knime.db.connection.metadata.configure", "Metadata")).add(
+            builder.setGroup(ATTRIBUTE_GROUP_METADATA).add(
                 Accessibility.EDITABLE, "knime.db.connection.metadata.configure.enabled",
                 DEFAULT_METADATA_IN_CONFIGURE_ENABLED, "Retrieve in configure",
                 "Enables or disables retrieving metadata in configure method for database nodes.");

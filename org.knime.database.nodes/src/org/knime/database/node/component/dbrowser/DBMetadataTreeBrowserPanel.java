@@ -52,6 +52,7 @@ import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.Objects;
 import java.util.Optional;
@@ -121,27 +122,7 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     private static final DBObject NO_ELEMENTS =
         createDBObject("No elements visible.\nMaybe you need to refresh the metadata");
 
-    private static final DBObject LABEL_TABLE = createDBObject("TABLE");
-
-    private static final DBObject LABEL_VIEW = createDBObject("VIEW");
-
     private static final DBObject LABEL_UNKNOWN = createDBObject("UNKNOWN");
-
-    private static DefaultMutableTreeNode createChildrenNodes(final DBObject parentNodeName,
-        final Iterable<? extends DBColumnContainer> elements) {
-
-        final DefaultMutableTreeNode parentNode = new DefaultMutableTreeNode(parentNodeName);
-        parentNode.setAllowsChildren(true);
-
-        for (final DBColumnContainer columnContainer : elements) {
-            final DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(columnContainer);
-            if (columnContainer.isColumnsFetchedAlready()) {
-                addColumnsToNode(treeNode, columnContainer.getStoredColumns());
-            }
-            parentNode.add(treeNode);
-        }
-        return parentNode;
-    }
 
     private static DefaultMutableTreeNode createCatalogNodeWithChildren(final DBCatalog catalog) {
         final DefaultMutableTreeNode catalogNode =
@@ -158,21 +139,46 @@ public class DBMetadataTreeBrowserPanel extends JPanel implements DBMetadataBrow
     }
 
     private static DefaultMutableTreeNode createSchemaNodeWithChildren(final DBSchema schema) {
-        final DefaultMutableTreeNode schemaName =
+        final DefaultMutableTreeNode schemaNode =
             new DefaultMutableTreeNode(StringUtils.isBlank(schema.getName()) ? LABEL_UNKNOWN : schema);
+        schemaNode.setAllowsChildren(true);
 
-        schemaName.setAllowsChildren(true);
+        //All column containers (Table, View, etc) ordered by catalog name, schema name, type and item name!
+        final Iterable<DBColumnContainer> columnContainers = schema.getColumnContainers();
+        Optional<String> currentTypeName = null;
+        DefaultMutableTreeNode typeNode = null;
+        for (DBColumnContainer columnContainer : columnContainers) {
+            final Optional<String> typeName = columnContainer.getTypeName();
+            if (!typeName.equals(currentTypeName) || typeNode == null) {
+                currentTypeName = typeName;
+                //add the previous type node to the schema node if it exists
+                if (typeNode != null) {
+                    schemaNode.add(typeNode);
+                }
+                final DBObject typeObject;
+                if (typeName.isEmpty()) {
+                    typeObject = LABEL_UNKNOWN;
+                } else {
+                    //capitalize first letter of each word
+                    final String typeLabel = Arrays.stream(typeName.get().split(" |_"))
+                        .map(s -> StringUtils.capitalize(s.toLowerCase())).collect(Collectors.joining(" "));
+                    typeObject = createDBObject(typeLabel);
+                }
+                typeNode = new DefaultMutableTreeNode(typeObject);
+                typeNode.setAllowsChildren(true);
+            }
 
-        final DefaultMutableTreeNode tableNode = createChildrenNodes(LABEL_TABLE, schema.getTables());
-        if (tableNode.getChildCount() > 0) {
-            schemaName.add(tableNode);
+            final DefaultMutableTreeNode containerNode = new DefaultMutableTreeNode(columnContainer);
+            if (columnContainer.isColumnsFetchedAlready()) {
+                addColumnsToNode(containerNode, columnContainer.getStoredColumns());
+            }
+            typeNode.add(containerNode);
         }
-
-        final DefaultMutableTreeNode viewNode = createChildrenNodes(LABEL_VIEW, schema.getViews());
-        if (viewNode.getChildCount() > 0) {
-            schemaName.add(viewNode);
+        //add the last processed type node if it exists to the schema node as well
+        if (typeNode != null) {
+            schemaNode.add(typeNode);
         }
-        return schemaName;
+        return schemaNode;
     }
 
     /**

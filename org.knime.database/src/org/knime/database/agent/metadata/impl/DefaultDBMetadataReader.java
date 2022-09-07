@@ -59,13 +59,14 @@ import java.sql.SQLType;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
@@ -83,6 +84,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.ConnectionProvider;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.model.DBCatalog;
 import org.knime.database.model.DBColumn;
@@ -113,6 +115,12 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_MULTI_DBS;
 
     /**
+     * Attribute with a list of table types to retrieve and show in the metadata browser.
+     * @since 4.7
+     */
+    public static final Attribute<String> ATTRIBUTE_TABLE_TYPES;
+
+    /**
      * The {@link AttributeCollection} of this {@link DBMetadataReader}.
      *
      * @since 4.4
@@ -125,12 +133,35 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
                 builder.add(Accessibility.EDITABLE, "knime.db.capability.multi.dbs", false,
                     "Support multiple databases",
                     "Enables or disables support for multiple databases in a single statement.");
+
+        ATTRIBUTE_TABLE_TYPES =
+            builder.setGroup(DBConnectionManagerAttributes.ATTRIBUTE_GROUP_METADATA).add(
+                Accessibility.EDITABLE, "knime.db.connection.metadata.table.types", "TABLE, VIEW",
+                "List of table types to show in metadata browser",
+                "Comma separated list of table types to show in metadata browser.");
         ATTRIBUTES = builder.build();
     }
 
     private static final class ColumnContainerComparator implements Comparator<DBColumnContainer>, Serializable {
 
         private static final long serialVersionUID = 1L;
+        private final Map<String, Integer> m_typeIdx;
+
+        private ColumnContainerComparator(final String[] tableTypeArray) {
+            m_typeIdx = new HashMap<>();
+            for (int i = 0, length = tableTypeArray.length; i < length; i++) {
+                m_typeIdx.put(tableTypeArray[i], i);
+            }
+        }
+
+        private int getTypeIdx(final DBColumnContainer c) {
+            final Optional<String> t = c.getTypeName();
+            if (t.isEmpty()) {
+                return -1;
+            }
+            final Integer idx = m_typeIdx.get(t.get());
+            return idx != null ? idx : -1;
+        }
 
         @Override
         public int compare(final DBColumnContainer o1, final DBColumnContainer o2) {
@@ -147,8 +178,11 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             if (result == 0) {
                 result = StringUtils.compare(o1.getSchemaName(), o2.getSchemaName());
                 if (result == 0) {
-                    //catalog and schema are equal only the name is left
-                    result = StringUtils.compare(o1.getName(), o2.getName());
+                    result = Integer.compare(getTypeIdx(o1), getTypeIdx(o2));
+                    if (result == 0) {
+                        //catalog, schema and type are equal only the name is left
+                        result = StringUtils.compare(o1.getName(), o2.getName());
+                    }
                 }
             }
             return result;
@@ -512,31 +546,49 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         //use the catalog name only if the schema name is also available if not the catalog is used as schema e.g. MySQL
         final String catalogName = catalog != null && schema != null ? catalog : null;
 
-        final Set<String> tableTypes = new HashSet<>();
-        if (tableTypes.isEmpty()) {
-            tableTypes.add(DATABASE_TABLE_TYPE);
-            tableTypes.add(DATABASE_VIEW_TYPE);
+        final String tableTypesString = getSession().getAttributeValues().get(ATTRIBUTE_TABLE_TYPES);
+        final String[] tableTypeArray;
+        if (tableTypesString == null || tableTypesString.isBlank()) {
+            tableTypeArray = new String[] {DATABASE_TABLE_TYPE, DATABASE_VIEW_TYPE};
+        } else {
+            tableTypeArray = Arrays.stream(tableTypesString.split(",")).map(s -> s.trim()).toArray(String[]::new);
         }
 
-        final String[] tableTypeArray = tableTypes.toArray(new String[0]);
         try (ResultSet rsTables = dbMetaData.getTables(catalog, schema, "%", tableTypeArray)) {
             while (rsTables.next()) {
                 exec.checkCanceled();
                 final String tableName = rsTables.getString(TABLE_NAME_COLUMN);
                 final String tableType = rsTables.getString(TABLE_TYPE_COLUMN);
-                final DefaultDBColumnContainer container;
-                if (DATABASE_VIEW_TYPE.equals(tableType)) {
-                    container = new DefaultDBView(tableName, schemaName, catalogName);
-                } else {
-                    container = new DefaultDBTable(tableName, schemaName, catalogName);
-                }
-                container.setMetadataReader(this);
+                final DBColumnContainer container =
+                    createColumnContainer(tableName, schemaName, catalogName, tableType);
                 columnContainers.add(container);
             }
         }
 
         //sort alphabetically
-        columnContainers.sort(new ColumnContainerComparator());
+        columnContainers.sort(new ColumnContainerComparator(tableTypeArray));
         return columnContainers;
+    }
+
+    /**
+     * Creates the appropriate {@link DBColumnContainer} for the given information.
+     *
+     * @param containerName name of the column container
+     * @param schemaName name of the schema
+     * @param catalogName name of the catalog
+     * @param tableType type name
+     * @return {@link DBColumnContainer} with the specified information
+     * @since 4.7
+     */
+    protected DBColumnContainer createColumnContainer(final String containerName, final String schemaName,
+        final String catalogName, final String tableType) {
+        final DefaultDBColumnContainer container;
+        if (tableType != null && tableType.toUpperCase().contains("VIEW")) {
+            container = new DefaultDBView(containerName, schemaName, catalogName, tableType);
+        } else {
+            container = new DefaultDBTable(containerName, schemaName, catalogName, tableType);
+        }
+        container.setMetadataReader(this);
+        return container;
     }
 }

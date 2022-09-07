@@ -69,6 +69,8 @@ public class MSAccessAgentFactory extends AbstractDBAgentFactory {
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBMetadataReader.ATTRIBUTES);
         builder.add(Accessibility.HIDDEN, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, false);
+        //we hide the property for Access since it is not used in the MSAccessDBMetadataReader class at all
+        builder.add(Accessibility.HIDDEN, DefaultDBMetadataReader.ATTRIBUTE_TABLE_TYPES, "TABLE");
         METADATA_ATTRIBUTES = builder.build();
     }
 

@@ -69,6 +69,8 @@ import org.knime.database.session.DBSessionReference;
  */
 public class MSAccessDBMetadataReader extends DefaultDBMetadataReader {
 
+    private static final String TABLE_TYPE = "TABLE";
+
     private static final String SCHEMA = "PUBLIC";
 
     private static final String SELECT_ALL_TABLE_FROM_IS = "SELECT TABLE_NAME FROM UCA_METADATA.TABLES";
@@ -100,7 +102,7 @@ public class MSAccessDBMetadataReader extends DefaultDBMetadataReader {
         final List<DBColumnContainer> tables = new ArrayList<>();
         try (Statement stm = connection.createStatement(); ResultSet rs = stm.executeQuery(SELECT_ALL_TABLE_FROM_IS)) {
             while (rs.next()) {
-                final DefaultDBTable table = new DefaultDBTable(rs.getString(1), SCHEMA);
+                final DefaultDBTable table = new DefaultDBTable(rs.getString(1), SCHEMA, null, TABLE_TYPE);
                 table.setMetadataReader(this);
                 tables.add(table);
             }

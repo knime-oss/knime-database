@@ -69,7 +69,7 @@ public class DefaultDBSchema implements DBSchema {
     /**
      * Constructor for class DefaultDBSchema.
      *
-     * @param columnContainers e.g. tables or views
+     * @param columnContainers e.g. tables or views ordered by catalog name, schema name, type and item name.
      * @since 4.4
      */
     public DefaultDBSchema(final Collection<DBColumnContainer> columnContainers) {
@@ -80,7 +80,7 @@ public class DefaultDBSchema implements DBSchema {
      * Constructor for class DefaultDBSchema.
      *
      * @param name schema name
-     * @param columnContainers e.g. tables or views
+     * @param columnContainers e.g. tables or views ordered by catalog name, schema name, type and item name.
      */
     public DefaultDBSchema(final String name, final Collection<DBColumnContainer> columnContainers) {
         super();

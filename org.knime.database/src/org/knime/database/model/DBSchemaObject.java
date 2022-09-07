@@ -57,6 +57,16 @@ import org.apache.commons.lang3.StringUtils;
 public interface DBSchemaObject extends DBObject {
 
     /**
+     * Get the the optional name of this type e.g. TABLE or VIEW.
+     *
+     * @return the optional name of this type e.g. table or view
+     * @since 4.7
+     */
+    default Optional<String> getTypeName() {
+        return Optional.empty();
+    }
+
+    /**
      * Get the name of the catalog.
      *
      * @return the catalog name

@@ -45,6 +45,7 @@
 
 package org.knime.database.model.impl;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.DBView;
 
@@ -73,7 +74,6 @@ public class DefaultDBView extends DefaultDBColumnContainer implements DBView {
         super(viewName, schemaName);
     }
 
-
     /**
      * Constructor for class DefaultDBTable.
      *
@@ -83,7 +83,21 @@ public class DefaultDBView extends DefaultDBColumnContainer implements DBView {
      * @since 4.4
      */
     public DefaultDBView(final String viewName, final String schemaName, final String catalogName) {
-        super(viewName, schemaName, catalogName);
+        super(viewName, schemaName, catalogName, "VIEW");
+    }
+
+    /**
+     * Constructor for class DefaultDBTable.
+     *
+     * @param viewName name of the view
+     * @param schemaName name of the schema the view belongs to
+     * @param catalogName a database catalog name
+     * @param typeName the name of the type or <code>null</code> if unknown
+     * @since 4.7
+     */
+    public DefaultDBView(final String viewName, final String schemaName, final String catalogName,
+        final String typeName) {
+        super(viewName, schemaName, catalogName, StringUtils.isBlank(typeName) ? "VIEW" : typeName);
     }
 
     /**

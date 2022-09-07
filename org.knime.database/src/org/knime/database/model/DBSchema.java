@@ -56,9 +56,9 @@ import java.util.stream.StreamSupport;
 public interface DBSchema extends DBObject {
 
     /**
-     * Get all column containers (Table, View, etc).
+     * Get all column containers (Table, View, etc) ordered by catalog name, schema name, type and item name.
      *
-     * @return an Iterable of DBColumnContainer
+     * @return an ordered Iterable of DBColumnContainer
      */
     Iterable<DBColumnContainer> getColumnContainers();
 

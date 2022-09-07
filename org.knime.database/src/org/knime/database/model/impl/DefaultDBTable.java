@@ -45,6 +45,7 @@
 
 package org.knime.database.model.impl;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.database.model.DBSchemaObject;
 import org.knime.database.model.DBTable;
 
@@ -82,7 +83,21 @@ public class DefaultDBTable extends DefaultDBColumnContainer implements DBTable 
      * @since 4.4
      */
     public DefaultDBTable(final String tableName, final String schemaName, final String catalogName) {
-        super(tableName, schemaName, catalogName);
+        super(tableName, schemaName, catalogName, "TABLE");
+    }
+
+    /**
+     * Constructor for class DefaultDBTable.
+     *
+     * @param viewName name of the view
+     * @param schemaName name of the schema the view belongs to
+     * @param catalogName a database catalog name
+     * @param typeName the name of the type or <code>null</code> if unknown
+     * @since 4.7
+     */
+    public DefaultDBTable(final String viewName, final String schemaName, final String catalogName,
+        final String typeName) {
+        super(viewName, schemaName, catalogName, StringUtils.isBlank(typeName) ? "TABLE" : typeName);
     }
 
     /**

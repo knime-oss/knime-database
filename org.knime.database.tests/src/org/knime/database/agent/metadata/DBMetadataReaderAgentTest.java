@@ -85,12 +85,14 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.DBDataObject;
 import org.knime.database.DBTableSpec;
 import org.knime.database.DBType;
+import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
 import org.knime.database.TestResources;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
+import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.msaccess.MSAccess;
@@ -522,6 +524,47 @@ public class DBMetadataReaderAgentTest extends AbstractParametrizedDBTest {
             assertThat(metadata.getSchemas().iterator().hasNext(), Matchers.is(true));
         }
 
+    }
+
+    @Test
+    public void canFetchNoneStandardTableTypes_withPostgresOnly() throws Exception  {
+        final DBType type = getType();
+        if (Postgres.DB_TYPE.equals(type)) {
+            //works only for PostgreSQL where materialized views are part of the none standard (TABLE,VIEW) table type
+            //MATERIALIZED VIEW
+            // given
+            try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+                //create materialized view
+                final DefaultDBTable createdView = new DefaultDBTable("materialized_user_view", "");
+                final DBSQLDialect d = session.getDialect();
+                final String s = "CREATE MATERIALIZED VIEW " + d.createFullName(createdView) + " AS SELECT 1 AS MYCOL";
+                session.getAgent(DBStructureManipulator.class).executeStatements(EXECUTION_MONITOR, new SQLCommand(s));
+
+                // when
+                final DBMetadataReader metadataReader = session.getAgent(DBMetadataReader.class);
+                final List<DBSchema> dbSchemas = metadataReader.getDBSchemas(EXECUTION_MONITOR);
+
+                // then
+                final String schemaName = expectedSchemaName();
+
+                final DBSchema dbSchema = dbSchemas.stream()
+                    .filter(schema -> schemaName.equals(schema.getName().toUpperCase())).findAny().orElse(null);
+
+                assertThat(dbSchema, Matchers.notNullValue());
+
+                // has view "materialized_user_view"
+                final List<DBView> viewsWithMatchingName = new ArrayList<>();
+                dbSchema.getViews().forEach(v -> {
+                    //check if the view exists
+                    if (createdView.getName().equalsIgnoreCase(v.getName())) {
+                        //check that the type is different from standard TABLE and VIEW
+                        assertThat(v.getTypeName().get(), Matchers.equalToIgnoringCase("MATERIALIZED VIEW"));
+                        viewsWithMatchingName.add(v);
+                    }
+                });
+                assertThat(viewsWithMatchingName, Matchers.hasSize(1));
+            }
+        }
     }
 
 }

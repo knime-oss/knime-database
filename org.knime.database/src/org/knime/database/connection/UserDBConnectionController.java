@@ -54,6 +54,7 @@ import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIB
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_APPEND_JDBC_USER_AND_PASSWORD_TO_URL;
 import static org.knime.database.util.DerivableProperties.ValueType.DELEGATED_GSS_CREDENTIAL;
 import static org.knime.database.util.DerivableProperties.ValueType.GSS_PRINCIPAL_NAME;
+import static org.knime.database.util.DerivableProperties.ValueType.GSS_PRINCIPAL_NAME_WITHOUT_REALM;
 
 import java.security.AccessController;
 import java.sql.Connection;
@@ -163,7 +164,6 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         m_password = internalSettings.getPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, null);
         m_hostName = internalSettings.getString(KEY_HOST_NAME, null);
     }
-
 
     /**
      * Constructs a {@link UserDBConnectionController} object.
@@ -285,9 +285,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     @Override
-    protected Connection connect(final AttributeValueRepository attributeValues,
-        final Driver driver, final String jdbcURL, final Properties jdbcProperties,
-        final ExecutionMonitor monitor) throws CanceledExecutionException, SQLException {
+    protected Connection connect(final AttributeValueRepository attributeValues, final Driver driver,
+        final String jdbcURL, final Properties jdbcProperties, final ExecutionMonitor monitor)
+        throws CanceledExecutionException, SQLException {
         if (KERBEROS == getAuthenticationType()) {
             return connectWithKerberos(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
         }
@@ -313,11 +313,16 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         throws CanceledExecutionException, SQLException {
         //find any parameter that we need to replace with values that are only available in the Kerberos context
         final Collection<Entry<Object, Object>> principalNameEntries = new LinkedList<>();
+        final Collection<Entry<Object, Object>> principalNameWithoutRealmEntries = new LinkedList<>();
         final Collection<Entry<Object, Object>> delegatedCredentialEntries = new LinkedList<>();
         for (Entry<Object, Object> entry : jdbcProperties.entrySet()) {
             if (GSS_PRINCIPAL_NAME == entry.getValue()) {
                 principalNameEntries.add(entry);
                 LOGGER.debug("Principal name placeholder found: " + entry.getKey());
+            }
+            if (GSS_PRINCIPAL_NAME_WITHOUT_REALM == entry.getValue()) {
+                principalNameWithoutRealmEntries.add(entry);
+                LOGGER.debug("Principal name without REALM placeholder found: " + entry.getKey());
             }
             if (DELEGATED_GSS_CREDENTIAL == entry.getValue()) {
                 delegatedCredentialEntries.add(entry);
@@ -326,7 +331,6 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         }
 
         try {
-
             final String serviceName =
                 attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE);
             if (isNoneBlank(serviceName)) {
@@ -336,6 +340,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
                 return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(serviceName, serviceHostname,
                     () -> {
                         replaceAnyPrincipalNameEntries(principalNameEntries);
+                        replaceAnyPrincipalNameWithoutRealmEntries(principalNameWithoutRealmEntries);
                         if (notEmptyOrNull(delegatedCredentialEntries)) {
                             throw new IllegalStateException(
                                 "Do not specify the Kerberos service name to use the delegated GSS credential.");
@@ -347,6 +352,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
             if (notEmptyOrNull(delegatedCredentialEntries)) {
                 return KerberosDelegationProvider.doWithConstrainedDelegationBlocking((credential) -> {
                     replaceAnyPrincipalNameEntries(principalNameEntries);
+                    replaceAnyPrincipalNameWithoutRealmEntries(principalNameWithoutRealmEntries);
                     for (Entry<Object, Object> entry : delegatedCredentialEntries) {
                         //Replace delegatedCredentialEntries with the credential when parameter is set
                         LOGGER.debug("Setting delegated GSS credential for parameter: " + entry.getKey());
@@ -358,6 +364,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
 
             return KerberosProvider.doWithKerberosAuthBlocking(() -> {
                 replaceAnyPrincipalNameEntries(principalNameEntries);
+                replaceAnyPrincipalNameWithoutRealmEntries(principalNameWithoutRealmEntries);
                 return super.connect(attributeValues, driver, jdbcURL, jdbcProperties, monitor);
             }, monitor);
 
@@ -375,8 +382,7 @@ public class UserDBConnectionController extends UrlDBConnectionController {
         }
     }
 
-
-    private static <T extends Collection<?>>boolean notEmptyOrNull(final T collection) {
+    private static <T extends Collection<?>> boolean notEmptyOrNull(final T collection) {
         return collection != null && !collection.isEmpty();
     }
 
@@ -385,9 +391,27 @@ public class UserDBConnectionController extends UrlDBConnectionController {
             final KerberosPrincipal principal = Subject.getSubject(AccessController.getContext()) //
                 .getPrincipals(KerberosPrincipal.class).iterator().next();
             final String principalName = principal.getName();
+            LOGGER.debug("GSS principal name: " + principalName);
             for (Entry<Object, Object> entry : principalNameEntries) {
                 entry.setValue(principalName);
                 LOGGER.debug("Setting GSS principal name for parameter: " + entry.getKey());
+            }
+        }
+    }
+
+    private static void
+        replaceAnyPrincipalNameWithoutRealmEntries(final Collection<Entry<Object, Object>> principalNameEntries) {
+        if (notEmptyOrNull(principalNameEntries)) {
+            final KerberosPrincipal principal = Subject.getSubject(AccessController.getContext()) //
+                .getPrincipals(KerberosPrincipal.class).iterator().next();
+            final String principalName = principal.getName();
+            final String realm = principal.getRealm();
+            //we subtract one more to also remove the domain separator which is usually '@'
+            final String name = principalName.substring(0, principalName.lastIndexOf(realm) - 1);
+            LOGGER.debug("GSS principal name without REALM: " + name);
+            for (Entry<Object, Object> entry : principalNameEntries) {
+                entry.setValue(name);
+                LOGGER.debug("Setting GSS principal name without REALM for parameter: " + entry.getKey());
             }
         }
     }

@@ -51,6 +51,7 @@ import static java.util.Locale.ENGLISH;
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.util.DerivableProperties.ValueType.DELEGATED_GSS_CREDENTIAL;
 import static org.knime.database.util.DerivableProperties.ValueType.GSS_PRINCIPAL_NAME;
+import static org.knime.database.util.DerivableProperties.ValueType.GSS_PRINCIPAL_NAME_WITHOUT_REALM;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -205,11 +206,16 @@ public class DerivableProperties implements Serializable {
             DELEGATED_GSS_CREDENTIAL(false),
 
             /**
-             * Represents the GSS principal name which is available for Kerberos authentication when executing
-             * on the KNIME Server.
+             * Represents the GSS principal name which is only available for Kerberos authentication.
              * @since 4.5
              */
-            GSS_PRINCIPAL_NAME(false);
+            GSS_PRINCIPAL_NAME(false),
+
+            /**
+             * Represents the GSS principal name without the REALM which is only available for Kerberos authentication.
+             * @since 4.7
+             */
+            GSS_PRINCIPAL_NAME_WITHOUT_REALM(false);
 
         private final boolean m_restricted;
 
@@ -580,6 +586,11 @@ public class DerivableProperties implements Serializable {
                         //set the type as value which will be replaced in the UserDBConnectionController class if
                         //Kerberos authentication is enabled
                         value = GSS_PRINCIPAL_NAME;
+                        break;
+                    case GSS_PRINCIPAL_NAME_WITHOUT_REALM:
+                        //set the type as value which will be replaced in the UserDBConnectionController class if
+                        //Kerberos authentication is enabled
+                        value = GSS_PRINCIPAL_NAME_WITHOUT_REALM;
                         break;
                     default:
                         throw new IllegalStateException("Unhandled property value type: " + propertyValue.getType());

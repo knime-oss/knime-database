@@ -74,7 +74,7 @@ import org.knime.database.node.io.load.DBLoaderNode2.DialogBuilder;
 import org.knime.database.node.io.load.DBLoaderNode2.DialogDelegate;
 import org.knime.database.node.io.load.DBLoaderNodeRegistry2;
 import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.session.DBSession;
+import org.knime.database.session.DBSessionSummary;
 
 /**
  * The node dialog for the <em>database file loader</em> node.
@@ -157,13 +157,13 @@ public class DBLoaderNodeDialog2 extends NodeDialogPane {
     @Override
     protected final void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
         throws NotConfigurableException {
-        final DBSession session = DBNodeDialogHelper.getDBSession(
-            asDBPortObject(specs[DBLoaderNodeModel2.getDBIdx(specs.length)]), true);
+        final DBSessionSummary sessionSummary = DBNodeDialogHelper.getDBSessionSummary(
+            asDBPortObject(specs[DBLoaderNodeModel2.getDBIdx(specs.length)], true, false), true);
         if (ArrayUtils.contains(specs, null)) {
             throw new NotConfigurableException("Please connect all input ports");
         }
         m_inputPortObjectSpecifications = unmodifiableList(asList(specs));
-        final DBType dbType = session.getDBType();
+        final DBType dbType = sessionSummary.getDBType();
         final SettingsModelDBType dbTypeModel = m_dbTypeModel;
         dbTypeModel.loadSettingsForDialog(settings, specs);
         // We have to test early.

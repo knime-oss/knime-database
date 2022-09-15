@@ -213,7 +213,8 @@ public class DBManipulationNodeDialog extends NodeDialogPane {
             m_setColumnsPanel.loadConfiguration(m_config.getSetColumns(), tableSpec);
         }
 
-        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], false);
+        final DBSessionPortObjectSpec sessionSpec =
+            DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], false, false);
         final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
         final boolean batchProcessingEnabled;

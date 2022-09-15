@@ -295,7 +295,7 @@ public class DBLoopingNodeDialog extends NodeDialogPane implements FlowVariableP
         throws NotConfigurableException {
         final DataTableSpec dataTableSpec = (DataTableSpec) specs[0]; //can be null
 
-        final DBDataPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], false);
+        final DBDataPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], false, false);
         final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
         try {

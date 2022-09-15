@@ -224,7 +224,7 @@ public class ParameterizedDBSQLQueryNodeDialog extends NodeDialogPane implements
         throws NotConfigurableException {
         final DataTableSpec dataTableSpec = (DataTableSpec) specs[0]; //can be null
 
-        final DBDataPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], false);
+        final DBDataPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[1], false, false);
         final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
         m_sqlEditor.setText(settings.getString(ParameterizedDBSQLQueryNodeModel.CFG_SQL_STATEMENT,

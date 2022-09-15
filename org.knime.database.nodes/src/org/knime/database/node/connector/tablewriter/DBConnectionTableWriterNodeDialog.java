@@ -156,7 +156,7 @@ final class DBConnectionTableWriterNodeDialog extends NodeDialogPane {
         }
 
         try {
-            m_tableSelectorPanel.update(DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false));
+            m_tableSelectorPanel.update(DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], false, false));
         } catch (InvalidSettingsException e) {
             throw new NotConfigurableException(e.getMessage(), e);
         }

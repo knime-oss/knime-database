@@ -222,7 +222,8 @@ public class ParameterizedDBManipulatorNodeDialog extends NodeDialogPane impleme
 
         final DataTableSpec dataTableSpec = (DataTableSpec) specs[0]; //can be null
 
-        final DBSessionPortObjectSpec sessionSpec = DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], false);
+        final DBSessionPortObjectSpec sessionSpec =
+            DBNodeDialogHelper.asDBSessionPortObjectSpec(specs[1], false, false);
         final DBSession session = DBNodeDialogHelper.getDBSession(sessionSpec).orElse(null);
 
         m_sqlEditor.setText(m_config.getSQLStatement().getStringValue());

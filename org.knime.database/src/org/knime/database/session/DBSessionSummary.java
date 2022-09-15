@@ -48,10 +48,13 @@ package org.knime.database.session;
 import java.io.Serializable;
 import java.util.Map;
 
+import org.knime.database.DBType;
 import org.knime.database.DBTypeProvider;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
+import org.knime.database.function.aggregation.DBAggregationFunctionSet;
+import org.knime.database.function.aggregation.impl.DefaultDBAggregationFunctionRegistry;
 
 /**
  * Container for database session related information, e.g.&nbsp;UUID, type and attributes.
@@ -88,4 +91,17 @@ public interface DBSessionSummary extends DBTypeProvider {
      * @return the unmodifiable {@linkplain Map mapping} of {@linkplain Attribute attribute} values.
      */
     Map<String, ? extends Serializable> getAttributeValues();
+
+
+    /**
+     * Gets the aggregation functions for the database.
+     *
+     * @return the {@link DBAggregationFunctionSet} for the database.
+     * @since 4.7
+     */
+    default DBAggregationFunctionSet getAggregationFunctions() {
+        final DBType dbType = getDBType();
+        //copied from DefaultDBSession constructor
+        return DefaultDBAggregationFunctionRegistry.getInstance().getAggregationFunctions(dbType);
+    }
 }

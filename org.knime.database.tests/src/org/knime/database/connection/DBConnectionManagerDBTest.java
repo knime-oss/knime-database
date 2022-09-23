@@ -81,9 +81,9 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.workflow.NodeContext;
-import org.knime.core.node.workflow.WorkflowContext;
 import org.knime.core.node.workflow.WorkflowCreationHelper;
 import org.knime.core.node.workflow.WorkflowManager;
+import org.knime.core.node.workflow.contextv2.WorkflowContextV2;
 import org.knime.core.util.ContextProperties;
 import org.knime.database.attribute.AttributeValueRepository;
 import org.knime.database.attribute.AttributeValueRepository.Builder;
@@ -525,10 +525,8 @@ public class DBConnectionManagerDBTest extends AbstractParametrizedDBTest {
 
     @Test
     public void canResolveInitializationStatement() throws Exception {
-        final WorkflowCreationHelper helper = new WorkflowCreationHelper();
-        final WorkflowContext ctx = new WorkflowContext.Factory(new File("tmp")).createContext();
-        helper.setWorkflowContext(ctx);
-        final WorkflowManager wfm = WorkflowManager.ROOT.createAndAddProject("blub", helper);
+        final WorkflowManager wfm = WorkflowManager.ROOT.createAndAddProject("blub",
+            new WorkflowCreationHelper(WorkflowContextV2.forTemporaryWorkflow(new File("tmp").toPath(), null)));
         NodeContext.pushContext(wfm);
         try {
             //single property

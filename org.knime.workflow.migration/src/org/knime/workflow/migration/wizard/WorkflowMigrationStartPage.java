@@ -54,7 +54,6 @@ import static org.knime.workbench.explorer.filesystem.ExplorerFileSystemUtils.ha
 import static org.knime.workflow.migration.wizard.WorkflowMigrationWizard.PAGE_TITLE;
 import static org.knime.workflow.migration.wizard.WorkflowMigrationWizard.PAGE_TITLE_IMAGE;
 
-import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 
 import org.eclipse.core.filesystem.EFS;
@@ -75,10 +74,11 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
-import org.knime.core.node.workflow.WorkflowContext;
 import org.knime.core.node.workflow.WorkflowLoadHelper;
 import org.knime.core.node.workflow.WorkflowManager;
 import org.knime.core.node.workflow.WorkflowPersistor.WorkflowLoadResult;
+import org.knime.core.node.workflow.contextv2.LocalLocationInfo;
+import org.knime.core.node.workflow.contextv2.WorkflowContextV2;
 import org.knime.core.util.ProgressMonitorAdapter;
 import org.knime.workbench.explorer.dialogs.SpaceResourceSelectionDialog;
 import org.knime.workbench.explorer.dialogs.Validator;
@@ -272,10 +272,17 @@ class WorkflowMigrationStartPage extends WorkflowMigrationWizardPage {
                     return;
                 }
                 monitor.subTask("Loading the workflow.");
-                final File workflowDirectory = migratedFileStore.toLocalFile();
-                final WorkflowContext workflowContext = new WorkflowContext.Factory(workflowDirectory)
-                    .setMountpointRoot(migratedFileStore.getContentProvider().getFileStore("/").toLocalFile())
-                    .setMountpointURI(migratedFileStore.toURI()).createContext();
+
+                final var workflowDirectory = migratedFileStore.toLocalFile();
+                final var mpRoot = migratedFileStore.getContentProvider().getFileStore("/").toLocalFile().toPath();
+                final var locationInfo = migratedFileStore.locationInfo().orElse(null);
+                final WorkflowContextV2 workflowContext = WorkflowContextV2.builder()
+                        .withAnalyticsPlatformExecutor(exec -> exec
+                            .withCurrentUserAsUserId()
+                            .withLocalWorkflowPath(workflowDirectory.toPath())
+                            .withMountpoint(migratedFileStore.toURI().getAuthority(), mpRoot))
+                        .withLocation(locationInfo == null ? LocalLocationInfo.getInstance(null) : locationInfo)
+                        .build();
                 final WorkflowLoadHelper loadHelper = new WorkflowLoadHelper(false, workflowContext);
                 final WorkflowLoadResult loadResult =
                     WorkflowManager.loadProject(workflowDirectory, new ExecutionMonitor(), loadHelper);

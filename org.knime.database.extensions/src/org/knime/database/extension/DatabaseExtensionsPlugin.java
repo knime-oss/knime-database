@@ -124,6 +124,13 @@ public class DatabaseExtensionsPlugin extends Plugin {
             return value == null || rs.wasNull() ? null : OffsetDateTime.parse(value).toZonedDateTime();
         }));
 
+        //BLOB type needs to use the getBytes() method since getBlob() is not supported!
+        reg.register(new DBCellValueProducerFactory<>(JDBCType.BLOB, InputStream.class, (rs, parameters) -> {
+            //getBinaryStream() uses internally the getBytes() method
+            //https://github.com/xerial/sqlite-jdbc/blob/22720f1ab3ce2dd2cf8f42309872ff7c7e848bd4/src/main/java/org
+            // /sqlite/jdbc3/JDBC3ResultSet.java#L199
+            return rs.getBinaryStream(parameters.getColumnIndex());
+        }));
 
         //NUMERIC -> offer all Java types when reading from DB see problem with SQLite (AP-18054)
         reg.register(new DBCellValueProducerFactory<>(JDBCType.NUMERIC, String.class, (rs, parameters) -> {

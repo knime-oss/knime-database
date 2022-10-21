@@ -4,6 +4,12 @@
         <filter id="336658481">
             <message_arguments>
                 <message_argument value="org.knime.database.agent.metadata.impl.DefaultDBMetadataReader"/>
+                <message_argument value="ATTRIBUTE_FLATTEN_QUERY"/>
+            </message_arguments>
+        </filter>
+        <filter id="336658481">
+            <message_arguments>
+                <message_argument value="org.knime.database.agent.metadata.impl.DefaultDBMetadataReader"/>
                 <message_argument value="ATTRIBUTE_TABLE_TYPES"/>
             </message_arguments>
         </filter>

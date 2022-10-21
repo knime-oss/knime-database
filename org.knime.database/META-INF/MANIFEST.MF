@@ -3,7 +3,8 @@ Bundle-ManifestVersion: 2
 Bundle-Name: KNIME databases core functionality
 Bundle-SymbolicName: org.knime.database;singleton:=true
 Bundle-Version: 4.7.0.qualifier
-Bundle-ClassPath: knime-db-core.jar
+Bundle-ClassPath: knime-db-core.jar,
+ lib/jsqlparser-4.5.jar
 Bundle-Activator: org.knime.database.DatabasePlugin
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
 Export-Package: org.knime.database,

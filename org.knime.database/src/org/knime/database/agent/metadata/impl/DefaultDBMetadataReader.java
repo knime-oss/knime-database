@@ -100,6 +100,7 @@ import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.model.impl.DefaultDBView;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionReference;
+import org.knime.database.util.query.SQLQueryFlattener;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -121,6 +122,12 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
     public static final Attribute<String> ATTRIBUTE_TABLE_TYPES;
 
     /**
+     * Attribute that enables query flattening before returning the {@link DBDataObject}.
+     * @since 4.7
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_FLATTEN_QUERY;
+
+    /**
      * The {@link AttributeCollection} of this {@link DBMetadataReader}.
      *
      * @since 4.4
@@ -139,6 +146,12 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
                 Accessibility.EDITABLE, "knime.db.connection.metadata.table.types", "TABLE, VIEW",
                 "List of table types to show in metadata browser",
                 "Comma separated list of table types to show in metadata browser.");
+
+        ATTRIBUTE_FLATTEN_QUERY =
+                builder.add(Accessibility.EDITABLE, "knime.db.connection.metadata.query.flatten", false,
+                    "Flatten sub-queries where possible",
+                    "Enables or disables sub-query flattening where possible.");
+
         ATTRIBUTES = builder.build();
     }
 
@@ -369,7 +382,15 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
             exec.checkCanceled();
             final Pair<DBTableSpec, DataTableSpec> specs = getDBAndKNIMETableSpec(exec, rs, externalToKnime);
             exec.checkCanceled();
-            return new DBDataObject(query, specs.getSecond(), specs.getFirst());
+
+            final SQLQuery resultQuery;
+            if (getSession().getAttributeValues().get(ATTRIBUTE_FLATTEN_QUERY)) {
+                final SQLQueryFlattener flattener = new SQLQueryFlattener(query);
+                resultQuery = flattener.getOptimizedQuery();
+            } else {
+                resultQuery = query;
+            }
+            return new DBDataObject(resultQuery, specs.getSecond(), specs.getFirst());
         }
     }
 

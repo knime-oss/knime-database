@@ -45,6 +45,8 @@
 
 package org.knime.database;
 
+import java.util.Objects;
+
 /**
  * Class that implement {@code SQLStatement}. It used for SELECT statement.
  *
@@ -82,5 +84,27 @@ public class SQLQuery implements SQLStatement {
     public String toString() {
         return m_query;
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(m_query);
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final SQLQuery other = (SQLQuery)obj;
+        return Objects.equals(m_query, other.m_query);
+    }
+
+
 
 }

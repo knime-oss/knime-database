@@ -80,16 +80,19 @@ public class SQLQuery implements SQLStatement {
         return m_query;
     }
 
+    /** @since 4.7 */
     @Override
     public String toString() {
         return m_query;
     }
 
+    /** @since 4.7 */
     @Override
     public int hashCode() {
         return Objects.hash(m_query);
     }
 
+    /** @since 4.7 */
     @Override
     public boolean equals(final Object obj) {
         if (this == obj) {

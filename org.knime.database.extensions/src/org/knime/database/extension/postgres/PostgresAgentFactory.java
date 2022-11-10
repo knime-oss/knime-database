@@ -69,7 +69,11 @@ import org.knime.database.extension.postgres.agent.PostgresDBSampling;
  */
 public class PostgresAgentFactory extends AbstractDBAgentFactory {
 
-    private static final AttributeCollection METADATA_ATTRIBUTES;
+    /**
+     * The PostgreSQL related metadata {@link AttributeCollection}.
+     * @since 4.7
+     */
+    protected static final AttributeCollection METADATA_ATTRIBUTES;
     static {
         final AttributeCollection.Builder builder = AttributeCollection.builder(DefaultDBMetadataReader.ATTRIBUTES);
         builder.add(Accessibility.HIDDEN, DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS, false);

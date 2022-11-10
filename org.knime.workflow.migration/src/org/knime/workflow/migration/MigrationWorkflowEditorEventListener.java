@@ -110,9 +110,8 @@ public class MigrationWorkflowEditorEventListener implements WorkflowEditorEvent
                         }), new MessageButton("Disable this message", () ->  {
                             final PreferenceDialog dialog = PreferencesUtil.createPreferenceDialogOn(
                                 PlatformUI.getWorkbench().getDisplay().getActiveShell(),
-                                "org.knime.workbench.ui.preferences.database",
-                                new String[] {"org.knime.workbench.ui.preferences.database",
-                                    "org.knime.database.ui.eclipse.DBPreferencePage"}, null);
+                                "org.knime.database.ui.eclipse.DBPreferencePage",
+                                new String[] {"org.knime.database.ui.eclipse.DBPreferencePage"}, null);
                             dialog.open();
                         })));
                 }

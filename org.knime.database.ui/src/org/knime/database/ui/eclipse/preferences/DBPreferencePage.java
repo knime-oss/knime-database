@@ -45,11 +45,19 @@
 
 package org.knime.database.ui.eclipse.preferences;
 
+import static org.knime.workbench.core.WorkflowMigrationSettings.P_WORKFLOW_MIGRATION_NOTIFICATION_ENABLED;
+import static org.knime.workbench.core.preferences.HeadlessPreferencesConstants.P_DATABASE_TIMEOUT;
+
+import org.eclipse.jface.preference.BooleanFieldEditor;
 import org.eclipse.jface.preference.FieldEditorPreferencePage;
+import org.eclipse.jface.preference.IPreferenceStore;
+import org.eclipse.jface.preference.IntegerFieldEditor;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.IWorkbenchPreferencePage;
 import org.knime.database.ui.DatabaseUIPlugin;
 import org.knime.database.ui.tableeditor.DatabaseDriverTableEditor;
+import org.knime.workbench.core.KNIMECorePlugin;
 import org.knime.workbench.core.preferences.HeadlessPreferencesConstants;
 
 /**
@@ -76,9 +84,37 @@ public class DBPreferencePage extends FieldEditorPreferencePage implements IWork
 
     @Override
     protected void createFieldEditors() {
+        final Composite fieldEditorParent = getFieldEditorParent();
         m_databaseDriverTableEditor = new DatabaseDriverTableEditor(HeadlessPreferencesConstants.P_DATABASE_DRIVERS,
-            "List of database driver preferences:", getFieldEditorParent());
+            "List of database driver preferences:", fieldEditorParent);
         addField(m_databaseDriverTableEditor);
+
+        //This field was carried over from the legacy database preference page since it still might be needed to set
+        //the global login timeout. The value is used in the KNIMECorePlugin class which indirectly calls
+        //DriverManager.setLoginTimeout() via the DatabaseConnectionSettings.setDatabaseTimeout() method
+        final IntegerFieldEditor loginTimeoutEditor = new IntegerFieldEditor(P_DATABASE_TIMEOUT,
+            "Global maximum time to wait while connecting to a database in seconds",
+            fieldEditorParent, 5) {
+            @Override
+            public IPreferenceStore getPreferenceStore() {
+                // Use the old PreferenceStore for this value from the legacy database framework
+                return KNIMECorePlugin.getDefault().getPreferenceStore();
+            }
+        };
+        addField(loginTimeoutEditor);
+
+        //This field was carried over from the legacy database preference page since it still might be needed to set
+        //the workflow migration flag. The value is used in the KNIMECorePlugin class which calls the
+        //WorkflowMigrationSettings.setNotificationEnabled() method to update the flag
+        final BooleanFieldEditor migrateEditor = new BooleanFieldEditor(P_WORKFLOW_MIGRATION_NOTIFICATION_ENABLED,
+            "Offer the migration of workflows that contain deprecated database nodes", fieldEditorParent) {
+            @Override
+            public IPreferenceStore getPreferenceStore() {
+                // Use the old PreferenceStore for this value from the legacy database framework
+                return KNIMECorePlugin.getDefault().getPreferenceStore();
+            }
+        };
+        addField(migrateEditor);
     }
 
     /**

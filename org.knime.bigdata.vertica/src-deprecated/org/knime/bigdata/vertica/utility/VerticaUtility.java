@@ -78,6 +78,7 @@ import org.knime.core.node.port.database.tablecreator.DBTableCreatorIfNotExistsI
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
+@Deprecated
 public class VerticaUtility extends DatabaseUtility {
     /**The unique database identifier.*/
     public static final String DATABASE_IDENTIFIER = "vertica";

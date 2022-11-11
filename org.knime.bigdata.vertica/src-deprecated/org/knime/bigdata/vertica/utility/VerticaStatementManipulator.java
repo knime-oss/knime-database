@@ -53,6 +53,7 @@ import org.knime.core.node.port.database.pivoting.CasePivotStatementGenerator;
  *
  * @author Tobias Koetter, KNIME AG, Zurich, Switzerland
  */
+@Deprecated
 public class VerticaStatementManipulator extends StatementManipulator {
 
     /**

@@ -2,7 +2,7 @@
 <knimeNode icon="./db_manipulator.png" type="Sink"
 xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
-    <name>Parameterized DB Manipulator</name>
+    <name>DB Row Manipulator</name>
 
     <shortDescription>
         This node runs SQL commands in the connected database restricted by the possible values given by the input 
@@ -11,10 +11,10 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
 
     <fullDescription>
         <intro>
-            This node runs SQL commands in the connected database using the values given by the KNIME 
-            input table. The values of the selected columns are used in the command resulting in each row of the 
-            KNIME input table creating its own command that is send to the database with the corresponding values for
-            execution. 
+            This node runs SQL commands e.g. INSERT, UPDATE, DELETE in the connected database using the values given by 
+            the KNIME input table. The values of the selected columns are used in the command resulting in each row 
+            of the KNIME input table creating its own command that is send to the database with the corresponding 
+            values for execution. 
         </intro>
         <tab name="Settings">
             <option name="SQL Statement">

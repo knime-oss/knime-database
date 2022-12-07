@@ -82,6 +82,11 @@
                                 <knime.database.db2.enable>${knime.db2.enable}</knime.database.db2.enable>
                                 <knime.database.db2.host>${knime.db2.host}</knime.database.db2.host>
                             </systemProperties>
+                            <argLine>
+                                ${failsafeArgLine}
+                                --add-opens=java.base/java.lang=ALL-UNNAMED
+                                --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+                            </argLine>
                         </configuration>
                     </plugin>
                     <plugin>
@@ -127,6 +132,11 @@
                                 <knime.database.oracle.host>${knime.oracle.host}</knime.database.oracle.host>
                                 <knime.database.oracle.port>${knime.oracle.port}</knime.database.oracle.port>
                             </systemProperties>
+                            <argLine>
+                                ${failsafeArgLine}
+                                --add-opens=java.base/java.lang=ALL-UNNAMED
+                                --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+                            </argLine>
                         </configuration>
                     </plugin>
                     <plugin>
@@ -205,6 +215,11 @@
                                 <knime.database.snowflake.account>${knime.snowflake.account}</knime.database.snowflake.account>
                                 <knime.database.snowflake.password>${knime.snowflake.password}</knime.database.snowflake.password>
                             </systemProperties>
+                            <argLine>
+                                ${failsafeArgLine}
+                                --add-opens=java.base/java.lang=ALL-UNNAMED
+                                --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+                            </argLine>
                         </configuration>
                     </plugin>
                 </plugins>

@@ -60,7 +60,6 @@ import static org.knime.database.testing.framework.util.DBTestHelper.EXECUTION_M
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -283,9 +282,6 @@ public class DBSessionFactoryTest extends AbstractTest {
         final Field field = DBDriverRegistry.class.getDeclaredField("PREFERENCE_PATH_ADDITIONAL_ATTRIBUTES");
         field.setAccessible(true); // Suppress Java language access checking
         // Remove "final" modifier
-        final Field modifiersField = Field.class.getDeclaredField("modifiers");
-        modifiersField.setAccessible(true);
-        modifiersField.setInt(field, field.getModifiers() & ~Modifier.FINAL);
         // Get value
         final String driverNodePath = (String)field.get(null);
         final Preferences node = instance.getNode(DBDriverRegistry.getDriversNodeQualifier());
@@ -315,10 +311,6 @@ public class DBSessionFactoryTest extends AbstractTest {
         //access that private static field via reflection
         final Field field = DBDriverRegistry.class.getDeclaredField("PREFERENCE_PATH_RESERVED_ATTRIBUTES");
         field.setAccessible(true); // Suppress Java language access checking
-        // Remove "final" modifier
-        final Field modifiersField = Field.class.getDeclaredField("modifiers");
-        modifiersField.setAccessible(true);
-        modifiersField.setInt(field, field.getModifiers() & ~Modifier.FINAL);
         // Get value
         final String driverNodePath = (String)field.get(null);
         final Preferences node = instance.getNode(DBDriverRegistry.getDriversNodeQualifier());

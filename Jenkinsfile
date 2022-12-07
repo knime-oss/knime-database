@@ -129,7 +129,7 @@ def inMemoryDbTest(){
               sh '''
                 mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P test
 
-                dirs_with_runs=$(find . -name jacoco.exec -exec dirname {} \\;)
+                dirs_with_runs=$(find . -name jacoco*.exec -exec dirname {} \\;)
 
                 if [[ -n $dirs_with_runs ]]; then
                     reports=$(find . -name jacoco.xml | grep "${dirs_with_runs}" | cut -c3-)
@@ -197,7 +197,7 @@ def dbTest(Map args = [:]) {
             withEnv(["TEST_PARAMS=${testParams}", "DB_NAME=${dbName}"]) {
               sh '''
               mvn -Dmaven.test.failure.ignore=true -Dknime.p2.repo=${P2_REPO} ${TEST_PARAMS} clean verify -P test
-              dirs_with_runs=$(find . -name jacoco.exec -exec dirname {} \\;)
+              dirs_with_runs=$(find . -name jacoco*.exec -exec dirname {} \\;)
 
               if [[ -n $dirs_with_runs ]]; then
                   reports=$(find . -name jacoco.xml | grep "${dirs_with_runs}" | cut -c3-)

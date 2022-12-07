@@ -113,7 +113,7 @@ try {
 // build function definitions
 
 def inMemoryDbTest(){
-  node("maven && java11") {
+  node("maven && java17") {
     try {
       // Run verification
       stage("Testing in memory databases"){
@@ -157,7 +157,7 @@ def inMemoryDbTest(){
 }
 
 def dbTest(Map args = [:]) {
-  node("maven && java11") {
+  node("maven && java17") {
     def sidecars = dockerTools.createSideCarFactory()
     
     try {
@@ -179,7 +179,7 @@ def dbTest(Map args = [:]) {
 		      set -x
 	      """
         def container = sidecars.createSideCar(containerImage, dbName, envArgs, ports).start()
-     
+
         withMaven(options: [artifactsPublisher(disabled: true)]) {
           withCredentials([usernamePassword(credentialsId: 'ARTIFACTORY_CREDENTIALS', passwordVariable: 'ARTIFACTORY_PASSWORD', usernameVariable: 'ARTIFACTORY_LOGIN')]) {
 

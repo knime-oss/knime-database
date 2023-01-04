@@ -166,6 +166,7 @@
         <checkstyle.console>true</checkstyle.console>
         <checkstyle.consoleOutput>true</checkstyle.consoleOutput>
         <checkstyle.includes>*.xml,src/**/*.java,src/**/*.properties,src/**/*.txt,src/**/*.xml</checkstyle.includes>
+        <checkstyle.excludes>.tycho-consumer-pom.xml</checkstyle.excludes>
 
         <maven.javadoc.skip>true</maven.javadoc.skip>
 

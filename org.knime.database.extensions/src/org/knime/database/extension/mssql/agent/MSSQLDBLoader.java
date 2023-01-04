@@ -134,17 +134,17 @@ public class MSSQLDBLoader implements DBLoader {
             //set bulk copy options
             final MethodHandle setBulkCopyOptionsHandle = lookup.findVirtual(bulkCopyClass, "setBulkCopyOptions",
                 methodType(void.class, bulkCopyOption.getClass()));
-            setBulkCopyOptionsHandle.invoke(bulkCopy, bulkCopyOption);
+            setBulkCopyOptionsHandle.invokeWithArguments(bulkCopy, bulkCopyOption);
 
             //set destination table name
             final MethodHandle setDestinationTableNameHandle =
                 lookup.findVirtual(bulkCopyClass, "setDestinationTableName", methodType(void.class, String.class));
-            setDestinationTableNameHandle.invoke(bulkCopy, destinationTableName);
+            setDestinationTableNameHandle.invokeWithArguments(bulkCopy, destinationTableName);
 
             //write to server using the bulk record/data proxy instance
             final MethodHandle writeToServerHandle =
                 lookup.findVirtual(bulkCopyClass, "writeToServer", methodType(void.class, bulkRecordClass));
-            writeToServerHandle.invoke(bulkCopy, bulkRecordProxy);
+            writeToServerHandle.invokeWithArguments(bulkCopy, bulkRecordProxy);
 
         } catch (final Throwable throwable) {
             final Throwable rootCause = ExceptionUtils.getRootCause(throwable);
@@ -152,7 +152,7 @@ public class MSSQLDBLoader implements DBLoader {
                 throw (CanceledExecutionException)rootCause;
             }
             if (rootCause instanceof LinkageError
-                    && rootCause.getMessage().startsWith("loader constraint violation:")) {
+                && rootCause.getMessage().startsWith("loader constraint violation:")) {
                 //This happens when the user executes the node twice in the same KNIME session but with different
                 //driver versions (e.g. built in and the user registered driver) since the constructor is cached and
                 //thus the constructor of the first versions class loader is used instead of the new class loader
@@ -177,36 +177,36 @@ public class MSSQLDBLoader implements DBLoader {
 
         final MethodHandle setBatchSizeHandle =
             lookup.findVirtual(bulkCopyOptionClass, "setBatchSize", methodType(void.class, int.class));
-        setBatchSizeHandle.invoke(bulkCopyOption, settings.getBatchSize());
+        setBatchSizeHandle.invokeWithArguments(bulkCopyOption, settings.getBatchSize());
 
         final MethodHandle setBulkCopyTimeoutHandle =
             lookup.findVirtual(bulkCopyOptionClass, "setBulkCopyTimeout", methodType(void.class, int.class));
-        setBulkCopyTimeoutHandle.invoke(bulkCopyOption, settings.getBulkCopyTimeout());
+        setBulkCopyTimeoutHandle.invokeWithArguments(bulkCopyOption, settings.getBulkCopyTimeout());
 
         final MethodHandle setCheckConstraintsHandle =
             lookup.findVirtual(bulkCopyOptionClass, "setCheckConstraints", methodType(void.class, boolean.class));
-        setCheckConstraintsHandle.invoke(bulkCopyOption, settings.isCheckConstraints());
+        setCheckConstraintsHandle.invokeWithArguments(bulkCopyOption, settings.isCheckConstraints());
 
         final MethodHandle setFireTriggersHandle =
             lookup.findVirtual(bulkCopyOptionClass, "setFireTriggers", methodType(void.class, boolean.class));
-        setFireTriggersHandle.invoke(bulkCopyOption, settings.isFireTriggers());
+        setFireTriggersHandle.invokeWithArguments(bulkCopyOption, settings.isFireTriggers());
 
         final MethodHandle setKeepIdentiyHandle =
             lookup.findVirtual(bulkCopyOptionClass, "setKeepIdentity", methodType(void.class, boolean.class));
-        setKeepIdentiyHandle.invoke(bulkCopyOption, settings.isKeepIdentity());
+        setKeepIdentiyHandle.invokeWithArguments(bulkCopyOption, settings.isKeepIdentity());
 
         final MethodHandle setKeepNullsHandle =
-                lookup.findVirtual(bulkCopyOptionClass, "setKeepNulls", methodType(void.class, boolean.class));
-        setKeepNullsHandle.invoke(bulkCopyOption, settings.isKeepNulls());
+            lookup.findVirtual(bulkCopyOptionClass, "setKeepNulls", methodType(void.class, boolean.class));
+        setKeepNullsHandle.invokeWithArguments(bulkCopyOption, settings.isKeepNulls());
 
         final MethodHandle setTableLockHandle =
             lookup.findVirtual(bulkCopyOptionClass, "setTableLock", methodType(void.class, boolean.class));
-        setTableLockHandle.invoke(bulkCopyOption, settings.isTableLock());
+        setTableLockHandle.invokeWithArguments(bulkCopyOption, settings.isTableLock());
 
-        final MethodHandle setAllowEncryptedValueModificationsHandle =
-            lookup.findVirtual(bulkCopyOptionClass, "setAllowEncryptedValueModifications",
-                methodType(void.class, boolean.class));
-        setAllowEncryptedValueModificationsHandle.invoke(bulkCopyOption, settings.isAllowEncryptedValueModifications());
+        final MethodHandle setAllowEncryptedValueModificationsHandle = lookup.findVirtual(bulkCopyOptionClass,
+            "setAllowEncryptedValueModifications", methodType(void.class, boolean.class));
+        setAllowEncryptedValueModificationsHandle.invokeWithArguments(bulkCopyOption,
+            settings.isAllowEncryptedValueModifications());
 
         return bulkCopyOption;
     }

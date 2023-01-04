@@ -174,11 +174,11 @@ public class PostgreSQLDBLoader implements DBLoader {
                 getCopyApiMethod.setAccessible(true);
                 final MethodHandle getCopyApiHandle = lookup.unreflect(getCopyApiMethod);
                 getCopyApiMethod.setAccessible(false);
-                final Object copyManager = getCopyApiHandle.invoke(nativeConnection);
+                final Object copyManager = getCopyApiHandle.invokeWithArguments(nativeConnection);
                 final MethodHandle copyInHandle = lookup.findVirtual(copyManagerClass, "copyIn",
                     methodType(long.class, String.class, InputStream.class));
                 final long rows =
-                    (long)copyInHandle.invoke(copyManager, sql, loadFromStreamParameters.getInputStream());
+                    (long)copyInHandle.invokeWithArguments(copyManager, sql, loadFromStreamParameters.getInputStream());
                 if (rows != -1L) {
                     LOGGER.debugWithFormat("Loaded rows: %d", rows);
                 }

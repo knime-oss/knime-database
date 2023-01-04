@@ -106,8 +106,8 @@ public class MySQLDBLoader implements DBLoader {
         CHARACTER_SET_NAME_MAPPING = unmodifiableMap(map);
     }
 
-    private String createSql(final DBLoadTableParameters<FileWriterSettings> loadParameters,
-        final DBSession session, final boolean remote, final boolean stream) {
+    private String createSql(final DBLoadTableParameters<FileWriterSettings> loadParameters, final DBSession session,
+        final boolean remote, final boolean stream) {
         final FileWriterSettings fileWriterSettings = loadParameters.getAdditionalSettings().get();
         final String databaseCharsetName = getDatabaseCharsetName(getCharsetFrom(fileWriterSettings));
         final StringBuilder sqlBuffer = new StringBuilder("LOAD DATA ");
@@ -136,8 +136,8 @@ public class MySQLDBLoader implements DBLoader {
     /**
      * Returns either the column and variable names to properly load boolean columns as described here
      * https://dba.stackexchange.com/questions/80727/
-     * converting-falsestring-to-falseboolean-during-load-data-local-infile
-     * or an empty string if the table does not contain any boolean columns.
+     * converting-falsestring-to-falseboolean-during-load-data-local-infile or an empty string if the table does not
+     * contain any boolean columns.
      *
      * @param table the {@link DBTable} with the columns to check
      * @return either the column and variable names to properly load boolean columns or an empty string if the table
@@ -244,11 +244,12 @@ public class MySQLDBLoader implements DBLoader {
                     final Statement nativeStatement = (Statement)statement.unwrap(nativeStatementClass);
                     final MethodHandle setLocalInfileInputStreamHandle = lookup.findVirtual(nativeStatementClass,
                         "setLocalInfileInputStream", methodType(void.class, InputStream.class));
-                    setLocalInfileInputStreamHandle.invoke(nativeStatement, loadFromStreamParameters.getInputStream());
+                    setLocalInfileInputStreamHandle.invokeWithArguments(nativeStatement,
+                        loadFromStreamParameters.getInputStream());
                     try {
                         statement.execute(sql);
                     } finally {
-                        setLocalInfileInputStreamHandle.invoke(nativeStatement, null);
+                        setLocalInfileInputStreamHandle.invokeWithArguments(nativeStatement, null);
                     }
                 }
             } else {

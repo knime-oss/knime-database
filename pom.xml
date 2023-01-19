@@ -32,7 +32,7 @@
                 <module>org.knime.bigdata.vertica</module>
                 <module>org.knime.database.nodes</module>
                 <!-- Leave here since the test profile runs for each db -->
-				<module>org.knime.database.nodes.tests</module>
+                <module>org.knime.database.nodes.tests</module>
                 <module>org.knime.database.ui</module>
                 <!-- Leave here since the test profile runs for each db -->
                 <module>org.knime.database.ui.tests</module>
@@ -63,6 +63,23 @@
                 <module>org.knime.database.tests.collector</module>
                 <module>org.knime.workflow.migration</module>
             </modules>
+           <repositories>
+                <repository>
+                    <id>p2-knime-bigdata</id>
+                    <layout>p2</layout>
+                    <url>${knime.bigdata.p2}</url>
+                </repository>
+                <repository>
+                    <id>p2-knime-bigdata-externals</id>
+                    <layout>p2</layout>
+                    <url>${knime.bigdata.externals.p2}</url>
+                </repository>
+                <repository>
+                    <id>p2-knime-cloud</id>
+                    <layout>p2</layout>
+                    <url>${knime.cloud.p2}</url>
+                </repository>
+           </repositories>
         </profile>
     </profiles>
 
@@ -73,24 +90,9 @@
             <url>${knime.base.p2}</url>
         </repository>
         <repository>
-			<id>p2-knime-core-ui</id>
-			<layout>p2</layout>
-			<url>${knime.core.ui.p2}</url>
-		</repository>
-        <repository>
-            <id>p2-knime-bigdata</id>
+            <id>p2-knime-core-ui</id>
             <layout>p2</layout>
-            <url>${knime.bigdata.p2}</url>
-        </repository>       
-        <repository>
-            <id>p2-knime-bigdata-externals</id>
-            <layout>p2</layout>
-            <url>${knime.p2.repo}/knime-bigdata-externals/${git.branch}</url>
-        </repository>
-        <repository>
-            <id>p2-knime-cloud</id>
-            <layout>p2</layout>
-            <url>${knime.cloud.p2}</url>
+            <url>${knime.core.ui.p2}</url>
         </repository>
         <repository>
             <id>p2-knime-core</id>

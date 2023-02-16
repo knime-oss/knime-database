@@ -42,7 +42,7 @@
         <knime.db2.enable>false</knime.db2.enable>
         <knime.db2.host>localhost</knime.db2.host>
         <knime.db2.port>50000</knime.db2.port>
-        
+
         <knime.snowflake.enable>false</knime.snowflake.enable>
         <knime.snowflake.account>REPLACED_BY_JENKINS</knime.snowflake.account>
         <knime.snowflake.password>REPLACED_BY_JENKINS</knime.snowflake.password>
@@ -167,8 +167,25 @@
                     </plugin>
                 </plugins>
             </build>
+            <repositories>
+                <repository>
+                    <id>p2-knime-bigdata</id>
+                    <layout>p2</layout>
+                    <url>${knime.bigdata.p2}</url>
+                </repository>
+                <repository>
+                    <id>p2-knime-bigdata-externals</id>
+                    <layout>p2</layout>
+                    <url>${knime.bigdata.externals.p2}</url>
+                </repository>
+                <repository>
+                    <id>p2-knime-cloud</id>
+                    <layout>p2</layout>
+                    <url>${knime.cloud.p2}</url>
+                </repository>
+            </repositories>
         </profile>
-        
+
         <profile>
             <id>snowflake-test</id>
             <build>
@@ -219,11 +236,29 @@
                                 ${failsafeArgLine}
                                 --add-opens=java.base/java.lang=ALL-UNNAMED
                                 --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+                                --add-opens=java.base/java.nio=ALL-UNNAMED
                             </argLine>
                         </configuration>
                     </plugin>
                 </plugins>
             </build>
+            <repositories>
+                <repository>
+                    <id>p2-knime-bigdata</id>
+                    <layout>p2</layout>
+                    <url>${knime.bigdata.p2}</url>
+                </repository>
+                <repository>
+                    <id>p2-knime-bigdata-externals</id>
+                    <layout>p2</layout>
+                    <url>${knime.bigdata.externals.p2}</url>
+                </repository>
+                <repository>
+                    <id>p2-knime-cloud</id>
+                    <layout>p2</layout>
+                    <url>${knime.cloud.p2}</url>
+                </repository>
+            </repositories>
         </profile>
     </profiles>
 </project>

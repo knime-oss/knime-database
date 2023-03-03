@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <knimeNode type="Sink" icon="./db_connection_closer.png" 
-xmlns="http://knime.org/node/v3.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
+xmlns="http://knime.org/node/v4.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://knime.org/node/v4.1 http://knime.org/node/v4.1.xsd">
     <name>DB Connection Closer</name>
-    <shortDescription>Closes a database connection.</shortDescription>
+    <shortDescription>Closes a database connection(s).</shortDescription>
     <fullDescription>
         <intro>
-            This node closes the input database connection.
+            This node closes the input database connection(s).
         </intro>
     </fullDescription>
     <ports>
-        <inPort index="0" name="DB Connection">DB Connection that should be closed.</inPort>
+        <inPort index="0" name="DB Input">
+            DB Connection to close.
+        </inPort>
+        <dynInPort insert-before="1" name="Additional DB Connections to close" group-identifier="DB Connection">
+            Additional DB Connections to close.
+        </dynInPort>
     </ports>
 </knimeNode>

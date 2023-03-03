@@ -44,8 +44,6 @@
  */
 package org.knime.database.node.disposal.connection;
 
-import static org.knime.database.node.util.DBNodeModelHelper.asDBSessionPortObjectSpec;
-
 import java.io.File;
 import java.io.IOException;
 
@@ -56,11 +54,12 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
-import org.knime.database.port.DBSessionPortObject;
+import org.knime.database.port.DBPortObject;
 import org.knime.database.session.DBSessionCache;
+import org.knime.database.session.DBSessionID;
 
 /**
  * Node model for the <em>DB Connection Closer</em> node.
@@ -69,27 +68,27 @@ import org.knime.database.session.DBSessionCache;
  */
 public class DBCloseConnectionNodeModel extends NodeModel {
 
-    private static final PortType[] INPUT_PORT_TYPES = {DBSessionPortObject.TYPE};
-
-    private static final PortType[] OUTPUT_PORT_TYPES = {};
-
     /**
      * Constructs a {@link DBCloseConnectionNodeModel} object.
+     *
+     * @param portConfig the port configuration
      */
-    protected DBCloseConnectionNodeModel() {
-        super(INPUT_PORT_TYPES, OUTPUT_PORT_TYPES);
+    protected DBCloseConnectionNodeModel(final PortsConfiguration portConfig) {
+        super(portConfig.getInputPorts(), portConfig.getOutputPorts());
     }
 
     @Override
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-        asDBSessionPortObjectSpec(inSpecs[0]);
-        return null;
+        return new PortObjectSpec[0];
     }
 
     @Override
     protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        DBSessionCache.getInstance().destroy(((DBSessionPortObject)inObjects[0]).getDBSession().getID());
-        return null;
+        for (var inObject : inObjects) {
+            final DBSessionID sessionID = ((DBPortObject)inObject).getSessionID();
+            DBSessionCache.getInstance().destroy(sessionID);
+        }
+        return new PortObject[0];
     }
 
     @Override

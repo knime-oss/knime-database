@@ -44,20 +44,36 @@
  */
 package org.knime.database.node.disposal.connection;
 
+import java.util.Optional;
+
+import org.knime.core.node.ConfigurableNodeFactory;
 import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeView;
+import org.knime.core.node.context.NodeCreationConfiguration;
+import org.knime.core.node.port.PortType;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBSessionPortObject;
 
 /**
  * Node factory for the <em>DB Connection Closer</em> node.
  *
  * @author Noemi Balassa
  */
-public class DBCloseConnectionNodeFactory extends NodeFactory<DBCloseConnectionNodeModel> {
+public class DBCloseConnectionNodeFactory extends ConfigurableNodeFactory<DBCloseConnectionNodeModel> {
 
     @Override
-    public DBCloseConnectionNodeModel createNodeModel() {
-        return new DBCloseConnectionNodeModel();
+    public DBCloseConnectionNodeModel createNodeModel(final NodeCreationConfiguration creationConfig) {
+        return new DBCloseConnectionNodeModel(creationConfig.getPortConfig().get()); // NOSONAR
+    }
+
+    @Override
+    protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
+        final var builder = new PortsConfigurationBuilder();
+        builder.addExchangeableInputPortGroup("first input", DBSessionPortObject.TYPE,
+            DBSessionPortObject.TYPE, DBDataPortObject.TYPE);
+        builder.addExtendableInputPortGroup("DB Connection",
+            new PortType[0], DBSessionPortObject.TYPE, DBDataPortObject.TYPE);
+        return Optional.of(builder);
     }
 
     @Override
@@ -77,8 +93,7 @@ public class DBCloseConnectionNodeFactory extends NodeFactory<DBCloseConnectionN
     }
 
     @Override
-    protected NodeDialogPane createNodeDialogPane() {
+    protected NodeDialogPane createNodeDialogPane(final NodeCreationConfiguration creationConfig) {
         return null;
     }
-
 }

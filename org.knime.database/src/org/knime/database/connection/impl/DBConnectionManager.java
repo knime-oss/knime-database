@@ -48,6 +48,7 @@ package org.knime.database.connection.impl;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.Executors.newCachedThreadPool;
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_IDLE_CONNECTION_TIMEOUT;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_ENABLED;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_JDBC_LOGGER_LOG_ERRORS;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RECONNECT_TIMEOUT;
@@ -66,9 +67,13 @@ import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.Lock;
@@ -132,6 +137,17 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     }
 
     private static final int CONNECTION_ACQUISITION_POLLING_PERIOD = 125;
+
+    private static final int SIZE_SCHEDULED_THREAD_POOL_CORE = 1;
+
+    private static final ScheduledThreadPoolExecutor IDLE_CONNECTION_CLOSER_EXECUTOR =
+            (ScheduledThreadPoolExecutor) Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE,
+            new ConnectionThreadFactory(new ThreadGroup("KNIME Database Idle Connection Closure"),
+                "KNIME-Database-Idle-Connection-Closer-"));
+    {
+        // To avoid wasting resources, remove cancelled tasks
+        IDLE_CONNECTION_CLOSER_EXECUTOR.setRemoveOnCancelPolicy(true);
+    }
 
     private static final ExecutorService CONNECTION_CLOSER_EXECUTOR =
         newCachedThreadPool(new ConnectionThreadFactory(new ThreadGroup("KNIME Database Connection Closure"),
@@ -244,6 +260,10 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
 
     private final int m_reconnectTimeout;
 
+    private final int m_idleConnectionTimeout;
+
+    private Optional<ScheduledFuture<?>> m_scheduledCloseFuture;
+
     /**
      * Constructs a {@link DBConnectionManager} object.
      *
@@ -273,6 +293,8 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         m_validationQuery = m_attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY);
         monitor.checkCanceled();
         initializeConnection(m_variableContext, monitor);
+        m_idleConnectionTimeout = m_attributeValues.get(ATTRIBUTE_IDLE_CONNECTION_TIMEOUT) * TO_MS;
+        scheduleConnectionClose();
     }
 
     private DBConnectionManager(final DBConnectionManager parent, final AbstractRelinquishableConnection connection,
@@ -287,7 +309,14 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         m_jdbcLogger = parent.m_jdbcLogger;
         m_reconnect = parent.m_reconnect;
         m_reconnectTimeout = parent.m_reconnectTimeout;
+        m_idleConnectionTimeout = 0;
         m_validationQuery = parent.m_validationQuery;
+    }
+
+    private void scheduleConnectionClose() {
+        m_scheduledCloseFuture = m_idleConnectionTimeout == 0 ? Optional.empty() :
+            Optional.of(IDLE_CONNECTION_CLOSER_EXECUTOR.schedule(this::closeIdleConnection,
+                m_idleConnectionTimeout, TimeUnit.MILLISECONDS));
     }
 
     /**
@@ -385,6 +414,23 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
             connection.markRelinquished();
             m_lastBorrowedConnection = null;
             m_connectionAvailable.signal();
+            if (m_parent == null) {
+                m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
+                scheduleConnectionClose();
+            }
+        } finally {
+            m_connectionLock.unlock();
+        }
+    }
+
+    private void closeIdleConnection() {
+        m_connectionLock.lock();
+        try {
+            if (m_lastBorrowedConnection == null) {
+                close();
+            }
+        } catch (SQLException ex) {
+            LOGGER.warn("Cannot close idle connection", ex);
         } finally {
             m_connectionLock.unlock();
         }
@@ -458,6 +504,9 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
             final AbstractRelinquishableConnection borrowedConnection = unmanaged
                 ? new RelinquishableConnection(m_connection, this) : new ManagedConnection(m_connection, this);
             m_lastBorrowedConnection = borrowedConnection;
+            if (m_parent == null) {
+                m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
+            }
             return borrowedConnection;
         } finally {
             m_connectionLock.unlock();
@@ -549,5 +598,4 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         }
         return valid;
     }
-
 }

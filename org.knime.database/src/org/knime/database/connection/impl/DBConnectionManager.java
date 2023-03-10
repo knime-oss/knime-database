@@ -262,7 +262,7 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
 
     private final int m_idleConnectionTimeout;
 
-    private Optional<ScheduledFuture<?>> m_scheduledCloseFuture;
+    private Optional<ScheduledFuture<?>> m_scheduledCloseFuture = Optional.empty();
 
     /**
      * Constructs a {@link DBConnectionManager} object.
@@ -504,9 +504,7 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
             final AbstractRelinquishableConnection borrowedConnection = unmanaged
                 ? new RelinquishableConnection(m_connection, this) : new ManagedConnection(m_connection, this);
             m_lastBorrowedConnection = borrowedConnection;
-            if (m_parent == null) {
-                m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
-            }
+            m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
             return borrowedConnection;
         } finally {
             m_connectionLock.unlock();

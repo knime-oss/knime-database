@@ -314,8 +314,8 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     }
 
     private void scheduleConnectionClose() {
-        m_scheduledCloseFuture = m_idleConnectionTimeout == 0 ? Optional.empty() :
-            Optional.of(IDLE_CONNECTION_CLOSER_EXECUTOR.schedule(this::closeIdleConnection,
+        m_scheduledCloseFuture = m_idleConnectionTimeout == 0 ? Optional.empty()
+            : Optional.of(IDLE_CONNECTION_CLOSER_EXECUTOR.schedule(this::closeIdleConnection,
                 m_idleConnectionTimeout, TimeUnit.MILLISECONDS));
     }
 

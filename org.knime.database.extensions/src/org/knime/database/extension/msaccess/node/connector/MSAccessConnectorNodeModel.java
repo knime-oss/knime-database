@@ -73,10 +73,12 @@ public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAcces
     }
 
     /**
+     * Creates a {@linkplain DBConnectionController} from the given {@link MSAccessConnectorSettings}.
      * @since 5.1
      */
     @Override
-    protected DBConnectionController createConnectionController(final MSAccessConnectorSettings settings) throws InvalidSettingsException {
+    protected DBConnectionController createConnectionController(final MSAccessConnectorSettings settings)
+            throws InvalidSettingsException {
         final var authentication = settings.getAuthenticationModel();
         final var credentialsProvider = getCredentialsProvider();
 

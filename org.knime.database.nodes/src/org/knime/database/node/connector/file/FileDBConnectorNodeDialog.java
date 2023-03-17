@@ -78,20 +78,16 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
      * @param settings the connector settings
      * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
      * @param locationPanel the {@linkplain DatabaseFileLocationPanel database file location panel}
-     * @param invokeInitializeSettingsPanel whether constructor should invoke {@link #initializeConnectionSettingsPanel}
      * @since 5.1
      */
     protected FileDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
-        final DatabaseFileLocationPanel<S> locationPanel, final boolean invokeInitializeSettingsPanel) {
+        final DatabaseFileLocationPanel<S> locationPanel) {
         super(settings, configurationPanel);
 
         m_locationPanel = locationPanel;
         final String[] pathModelKey = new String[]{getSettings().getConfigName(), FileDBConnectorSettings.KEY_DB_PATH};
         final FlowVariableModel pathModel = createFlowVariableModel(pathModelKey, FlowVariable.Type.STRING);
         m_locationPanel.initialize(pathModel);
-        if (invokeInitializeSettingsPanel) {
-            initializeConnectionSettingsPanel();
-        }
     }
 
     //********************** Connection Settings Tab **********************

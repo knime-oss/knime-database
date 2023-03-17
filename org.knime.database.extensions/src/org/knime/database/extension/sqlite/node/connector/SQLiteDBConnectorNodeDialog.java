@@ -71,7 +71,8 @@ public class SQLiteDBConnectorNodeDialog extends FileDBConnectorNodeDialog<SQLit
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
             new DatabaseFileLocationPanel<>(HISTORY_PREFIX,
-                    ".sqlite", ".sqlite3", ".db", ".sdb", ".sl"), true);
+                    ".sqlite", ".sqlite3", ".db", ".sdb", ".sl"));
+        initializeConnectionSettingsPanel();
     }
 
 }

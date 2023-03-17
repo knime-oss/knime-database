@@ -90,10 +90,11 @@ public class MSAccessConnectorNodeDialog extends FileDBConnectorNodeDialog<MSAcc
         super(new MSAccessConnectorSettings(null),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, false, ".accdb", ".mdb"), false);
+            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, false, ".accdb", ".mdb"));
         m_componentAuthentication =
                 new DialogComponentAuthentication(m_modelAuthentication, "Authentication",
-                    Arrays.asList(AuthenticationType.PWD, AuthenticationType.CREDENTIALS, AuthenticationType.NONE), null);
+                    Arrays.asList(AuthenticationType.PWD, AuthenticationType.CREDENTIALS,
+                        AuthenticationType.NONE), null);
         initializeConnectionSettingsPanel();
     }
 

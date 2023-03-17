@@ -45,6 +45,22 @@
 
 package org.knime.database.extension.msaccess.node.connector;
 
+import static org.knime.database.node.connector.DBConnectorUIHelper.INSETS_PANEL;
+
+import java.awt.GridBagConstraints;
+import java.util.Arrays;
+
+import javax.swing.Box;
+import javax.swing.JPanel;
+
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.NotConfigurableException;
+import org.knime.core.node.defaultnodesettings.DialogComponentAuthentication;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.database.node.connector.DBConnectorUIHelper;
@@ -63,6 +79,10 @@ public class MSAccessConnectorNodeDialog extends FileDBConnectorNodeDialog<MSAcc
 
     private static final String HISTORY_PREFIX = "msaccess_connector_node_";
 
+    private final SettingsModelAuthentication m_modelAuthentication = getSettings().getAuthenticationModel();
+
+    private final DialogComponentAuthentication m_componentAuthentication;
+
     /**
      * Constructs a {@link MSAccessConnectorNodeDialog}.
      */
@@ -70,6 +90,57 @@ public class MSAccessConnectorNodeDialog extends FileDBConnectorNodeDialog<MSAcc
         super(new MSAccessConnectorSettings(null),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, false, ".accdb", ".mdb"));
+            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, false, ".accdb", ".mdb"), false);
+        m_componentAuthentication =
+                new DialogComponentAuthentication(m_modelAuthentication, "Authentication",
+                    Arrays.asList(AuthenticationType.PWD, AuthenticationType.CREDENTIALS, AuthenticationType.NONE), null);
+        initializeConnectionSettingsPanel();
+    }
+
+    //********************** Connection Settings Tab **********************
+
+    /**
+     * Initializes the panel of the <em>Connection Settings</em> tab.
+     */
+    @Override
+    protected void initializeConnectionSettingsPanel() {
+        final JPanel panel = getConnectionSettingsPanel();
+        final GridBagConstraints gbc = new GridBagConstraints();
+        // connection
+        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = INSETS_PANEL;
+        panel.add(getConfigurationPanel(), gbc);
+        // location
+        gbc.gridy++;
+        panel.add(getFileLocationPanel(), gbc);
+        // authentication
+        gbc.gridy++;
+        panel.add(m_componentAuthentication.getComponentPanel(), gbc);
+        //add resizeable box to move components to top
+        gbc.gridy++;
+        gbc.weighty = 1;
+        gbc.fill = GridBagConstraints.BOTH;
+        panel.add(Box.createVerticalBox(), gbc);
+    }
+
+    //********************** Save / Load Settings **********************
+
+    @Override
+    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+        // The authentication data saving is redundant, but it makes sure that the component validation runs.
+        m_componentAuthentication.saveSettingsTo(settings);
+        super.saveSettingsTo(settings);
+    }
+
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
+        throws NotConfigurableException {
+        super.loadSettingsFrom(settings, specs);
+        if (settings.containsKey(m_modelAuthentication.getConfigName())) {
+            m_componentAuthentication.loadSettingsFrom(settings, specs, getCredentialsProvider());
+        }
     }
 }

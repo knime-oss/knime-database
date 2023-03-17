@@ -45,7 +45,14 @@
 
 package org.knime.database.extension.msaccess.node.connector;
 
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettings;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication;
+import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.database.DBType;
+import org.knime.database.VariableContext;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
@@ -61,12 +68,20 @@ import org.knime.database.node.connector.file.FileDBConnectorSettings;
  */
 public class MSAccessConnectorSettings extends FileDBConnectorSettings {
 
+    /**
+     * A configuration name for the Authentication component settings.
+     */
+    private static final String CONFIG_AUTHENTICATION = "authentication";
+
     private static final DBType DB_TYPE = MSAccess.DB_TYPE;
 
     private static final DBSQLDialectFactory DEFAULT_DIALECT_FACTORY =
         DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DB_TYPE);
 
     private static final String DEFAULT_PATH = "";
+
+    private final SettingsModelAuthentication m_authentication =
+            new SettingsModelAuthentication(CONFIG_AUTHENTICATION, AuthenticationType.NONE);
 
     /**
      * Creates a {@link MSAccessConnectorSettings} object.
@@ -92,4 +107,45 @@ public class MSAccessConnectorSettings extends FileDBConnectorSettings {
         }
     }
 
+    /**
+     * Gets the {@linkplain SettingsModelAuthentication authentication model} for the node.
+     *
+     * @return the {@linkplain SettingsModelAuthentication authentication model}
+     * @since 5.1
+     */
+    public SettingsModelAuthentication getAuthenticationModel() {
+        return m_authentication;
+    }
+
+    //************************* Save, Validate & Load Settings *************************
+
+    @Override
+    public void saveSettingsTo(final NodeSettingsWO settings) {
+        super.saveSettingsTo(settings);
+        m_authentication.saveSettingsTo(settings);
+    }
+
+    @Override
+    public void validate(final VariableContext variableContext) throws InvalidSettingsException {
+        super.validate(variableContext);
+        final var authenticationSettings = new NodeSettings("temporary");
+        m_authentication.saveSettingsTo(authenticationSettings);
+        m_authentication.validateSettings(authenticationSettings);
+    }
+
+    @Override
+    public void validateSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.validateSettings(settings);
+        if (settings.containsKey(CONFIG_AUTHENTICATION)) {
+            m_authentication.validateSettings(settings);
+        }
+    }
+
+    @Override
+    protected void loadSettingsFrom(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.loadSettingsFrom(settings);
+        if (settings.containsKey(CONFIG_AUTHENTICATION)) {
+            m_authentication.loadSettingsFrom(settings);
+        }
+    }
 }

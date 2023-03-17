@@ -23,8 +23,10 @@
                 <module>org.knime.database.extensions/lib/h2/fetch_v196_jars</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v21_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars</module>
+                <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/mysql8/fetch_jars</module>
+                <module>org.knime.database.extensions.msaccess.codec</module>
                 <module>org.knime.database.extensions</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>
@@ -55,7 +57,9 @@
                 <module>org.knime.database.extensions/lib/h2/fetch_v196_jars</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v21_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars</module>
+                <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars</module>
+                <module>org.knime.database.extensions.msaccess.codec</module>
                 <module>org.knime.database.extensions</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>

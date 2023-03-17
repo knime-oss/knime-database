@@ -70,7 +70,7 @@ public class H2DBConnectorNodeDialog extends FileDBConnectorNodeDialog<H2DBConne
         super(new H2DBConnectorSettings(null),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),
-            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, ".h2", ".db", ".h2.db"));
+            new DatabaseFileLocationPanel<>(HISTORY_PREFIX, ".h2", ".db", ".h2.db"), true);
     }
 
 }

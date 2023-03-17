@@ -78,17 +78,20 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
      * @param settings the connector settings
      * @param configurationPanel the {@linkplain ConfigurationPanel configuration panel}
      * @param locationPanel the {@linkplain DatabaseFileLocationPanel database file location panel}
+     * @param invokeInitializeSettingsPanel whether constructor should invoke {@link #initializeConnectionSettingsPanel}
+     * @since 5.1
      */
     protected FileDBConnectorNodeDialog(final S settings, final ConfigurationPanel<S> configurationPanel,
-        final DatabaseFileLocationPanel<S> locationPanel) {
+        final DatabaseFileLocationPanel<S> locationPanel, final boolean invokeInitializeSettingsPanel) {
         super(settings, configurationPanel);
 
         m_locationPanel = locationPanel;
         final String[] pathModelKey = new String[]{getSettings().getConfigName(), FileDBConnectorSettings.KEY_DB_PATH};
         final FlowVariableModel pathModel = createFlowVariableModel(pathModelKey, FlowVariable.Type.STRING);
         m_locationPanel.initialize(pathModel);
-
-        initializeConnectionSettingsPanel();
+        if (invokeInitializeSettingsPanel) {
+            initializeConnectionSettingsPanel();
+        }
     }
 
     //********************** Connection Settings Tab **********************
@@ -114,6 +117,16 @@ public abstract class FileDBConnectorNodeDialog<S extends FileDBConnectorSetting
         gbc.weighty = 1;
         gbc.fill = GridBagConstraints.BOTH;
         panel.add(Box.createVerticalBox(), gbc);
+    }
+
+    /**
+     * Gets the panel of the file location.
+     *
+     * @return the file location {@linkplain JPanel panel} for a dialog.
+     * @since 5.1
+     */
+    protected JPanel getFileLocationPanel() {
+        return m_locationPanel;
     }
 
     //********************** Save / Load Settings **********************

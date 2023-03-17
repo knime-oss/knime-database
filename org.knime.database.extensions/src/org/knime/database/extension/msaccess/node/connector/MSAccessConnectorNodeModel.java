@@ -45,6 +45,9 @@
 
 package org.knime.database.extension.msaccess.node.connector;
 
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.database.connection.DBConnectionController;
 import org.knime.database.node.connector.file.FileDBConnectorNodeModel;
 
 /**
@@ -56,11 +59,28 @@ public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAcces
 
     /**
      * Constructs a {@link MSAccessConnectorNodeModel} object.
-     * 
+     *
      * @param dbPath the file path to the db file to read from otherwise {@code null}
      */
     public MSAccessConnectorNodeModel(final String dbPath) {
         super(new MSAccessConnectorSettings(dbPath));
     }
 
+    @Override
+    protected DBConnectionController createConnectionController(final NodeSettingsRO internalSettings)
+        throws InvalidSettingsException {
+        return new MSAccessDBConnectionController(internalSettings, getCredentialsProvider());
+    }
+
+    /**
+     * @since 5.1
+     */
+    @Override
+    protected DBConnectionController createConnectionController(final MSAccessConnectorSettings settings) throws InvalidSettingsException {
+        final var authentication = settings.getAuthenticationModel();
+        final var credentialsProvider = getCredentialsProvider();
+
+        return new MSAccessDBConnectionController(settings.getDBUrl(), authentication.getAuthenticationType(),
+            authentication.getPassword(credentialsProvider), authentication.getCredential(), credentialsProvider);
+    }
 }

@@ -4,13 +4,13 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.knime.database.extensions.msaccess.driver</groupId>
 	<artifactId>msaccess-fetch-jars</artifactId>
-	<version>5.0.1</version>
+	<version>4.0.4</version>
 	<packaging>pom</packaging>
 
 	<name>Jar fetcher for Microsoft Access Driver</name>
 	<description>
 	   Running the maven goal &quot;package&quot; on this maven project will fetch all jars required 
-	   for Microsoft Access Driver and put them into the libs/msaccess/5.0.1/jdbc directory.
+	   for Microsoft Access Driver and put them into the libs/msaccess/4.0.4/jdbc directory.
 	</description>
 	
 	
@@ -41,9 +41,26 @@
         <dependency>
             <groupId>net.sf.ucanaccess</groupId>
             <artifactId>ucanaccess</artifactId>
-            <version>5.0.1</version>
+            <version>4.0.4</version>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+			<groupId>com.healthmarketscience.jackcess</groupId>
+            <artifactId>jackcess-encrypt</artifactId>
+            <version>2.1.4</version>
+		</dependency>
+		<!-- JAXB APIs are no longer contained on the default classpath in Java SE 9 and beyond -->
+		<!-- https://stackoverflow.com/a/43574427/3337952 -->
+        <dependency>
+		    <groupId>jakarta.xml.bind</groupId>
+		    <artifactId>jakarta.xml.bind-api</artifactId>
+		    <version>2.3.2</version>
+		</dependency>
+		<dependency>
+		    <groupId>org.glassfish.jaxb</groupId>
+		    <artifactId>jaxb-runtime</artifactId>
+		    <version>2.3.2</version>
+		</dependency>
     </dependencies>
     
 	<build>
@@ -59,7 +76,7 @@
 						<configuration>
 							<classifier>sources</classifier>
 							<includeScope>runtime</includeScope>
-							<outputDirectory>../5.0.1/jdbc</outputDirectory>
+							<outputDirectory>../4.0.4/jdbc</outputDirectory>
 						</configuration>
 						<phase>package</phase>
 						<goals>
@@ -71,7 +88,7 @@
 						<id>copy-dependencies</id>
 						<configuration>
 							<includeScope>runtime</includeScope>
-							<outputDirectory>../5.0.1/jdbc</outputDirectory>
+							<outputDirectory>../4.0.4/jdbc</outputDirectory>
 						</configuration>
 						<phase>package</phase>
 						<goals>

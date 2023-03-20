@@ -309,8 +309,9 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         m_jdbcLogger = parent.m_jdbcLogger;
         m_reconnect = parent.m_reconnect;
         m_reconnectTimeout = parent.m_reconnectTimeout;
-        m_idleConnectionTimeout = 0;
+        m_idleConnectionTimeout = parent.m_idleConnectionTimeout;
         m_validationQuery = parent.m_validationQuery;
+        scheduleConnectionClose();
     }
 
     private void scheduleConnectionClose() {
@@ -414,10 +415,8 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
             connection.markRelinquished();
             m_lastBorrowedConnection = null;
             m_connectionAvailable.signal();
-            if (m_parent == null) {
-                m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
-                scheduleConnectionClose();
-            }
+            m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
+            scheduleConnectionClose();
         } finally {
             m_connectionLock.unlock();
         }
@@ -426,8 +425,18 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     private void closeIdleConnection() {
         m_connectionLock.lock();
         try {
-            if (m_lastBorrowedConnection == null) {
-                close();
+            if (m_connection != null && m_lastBorrowedConnection == null) {
+                final Connection connectionToClose;
+                if (m_parent != null) {
+                    //this is within a transaction block so we have to close the parent connection
+                    connectionToClose = m_parent.m_connection;
+                } else {
+                    connectionToClose = m_connection;
+                }
+                final String description = m_controller.getConnectionDescription();
+                LOGGER.debugWithFormat("Try to close the database connection: %s after %d seconds of idle time.",
+                    description, m_idleConnectionTimeout / TO_MS);
+                closeAsynchronously(connectionToClose, description);
             }
         } catch (SQLException ex) {
             LOGGER.warn("Cannot close idle connection", ex);

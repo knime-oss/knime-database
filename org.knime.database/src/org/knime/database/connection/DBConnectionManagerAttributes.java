@@ -281,9 +281,9 @@ public final class DBConnectionManagerAttributes {
         ATTRIBUTE_IDLE_CONNECTION_TIMEOUT =
                 builder.add(Accessibility.EDITABLE, "knime.db.connection.idle.timeout",
                     DEFAULT_IDLE_CONNECTION_TIMEOUT, "Automatically close idle connection timeout",
-                    "The amount of time in seconds that a database connection can remain idle "
+                    "Time interval in seconds that a database connection can remain idle "
                     + "before it gets closed automatically.<br>A value of <strong>0</strong> "
-                    + "inidcates that no automatic closing of idle connections will occur."
+                    + "disables the automatic closing of idle connections."
                     + "<p><strong>Valid range:</strong> [" + MINIMUM_IDLE_CONNECTION_TIMEOUT + ",)</p>",
                     value -> value >= MINIMUM_IDLE_CONNECTION_TIMEOUT);
 

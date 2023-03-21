@@ -272,7 +272,7 @@ public final class DBConnectionManagerAttributes {
 
         ATTRIBUTE_RECONNECT_TIMEOUT =
                 builder.add(Accessibility.EDITABLE, "knime.db.connection.reconnect.timeout",
-                    DEDAULT_CONNECTION_RECONNECT_TIMEOUT, "Reconnect to database timeout",
+                    DEDAULT_CONNECTION_RECONNECT_TIMEOUT, "Reconnect to database timeout (seconds)",
                     "Time interval in seconds to wait before canceling the reconnection to the database."
                     + "<br>A value of <strong>0</strong> inidcates the standard connection timeout."
                     + "<p><strong>Valid range:</strong> [" + MINIMUM_CONNECTION_RECONNECT_TIMEOUT + ",)</p>",
@@ -280,7 +280,7 @@ public final class DBConnectionManagerAttributes {
 
         ATTRIBUTE_IDLE_CONNECTION_TIMEOUT =
                 builder.add(Accessibility.EDITABLE, "knime.db.connection.idle.timeout",
-                    DEFAULT_IDLE_CONNECTION_TIMEOUT, "Automatically close idle connection timeout",
+                    DEFAULT_IDLE_CONNECTION_TIMEOUT, "Automatically close idle connection timeout (seconds)",
                     "Time interval in seconds that a database connection can remain idle "
                     + "before it gets closed automatically.<br>A value of <strong>0</strong> "
                     + "disables the automatic closing of idle connections."
@@ -307,7 +307,7 @@ public final class DBConnectionManagerAttributes {
                 "Enables or disables retrieving metadata in configure method for database nodes.");
         ATTRIBUTE_METADATA_IN_CONFIGURE_TIMEOUT =
             builder.add(Accessibility.EDITABLE, "knime.db.connection.metadata.configure.timeout",
-                DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT, "Retrieve in configure timeout",
+                DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT, "Retrieve in configure timeout (seconds)",
                 "Time interval in seconds to wait before canceling a metadata retrieval in configure method."
                     + "<p><strong>Valid range:</strong> [" + MINIMUM_METADATA_IN_CONFIGURE_TIMEOUT + ",)</p>",
                 value -> value >= MINIMUM_METADATA_IN_CONFIGURE_TIMEOUT);
@@ -327,7 +327,7 @@ public final class DBConnectionManagerAttributes {
                 "Enables or disables JDBC statement cancellation attempts when node execution is canceled.");
         ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD = builder.add(Accessibility.EDITABLE,
             "knime.db.connection.statement.cancellation.polling_period", DEFAULT_STATEMENT_CANCELLATION_POLLING_PERIOD,
-            "Node cancellation polling interval",
+            "Node cancellation polling interval (milliseconds)",
             "The amount of milliseconds to wait between two checking of whether the node execution has been canceled."
                 + "<p><strong>Valid range:</strong> [100, 5000]</p>",
             value -> value >= MINIMUM_STATEMENT_CANCELLATION_POLLING_PERIOD

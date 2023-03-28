@@ -255,6 +255,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
                 settings.addString(KEY_DB_USER, getUser());
                 settings.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, getPassword());
                 break;
+            case PWD:
+                settings.addPassword(KEY_DB_PASSWORD, ENCRYPTION_KEY, getPassword());
+                break;
             default:
                 break;
         }
@@ -274,6 +277,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
             case USER_PWD:
                 buffer.append(", user=").append(getUser()) // Forced line break.
                     .append(", password=").append(getPassword() != null);
+                break;
+            case PWD:
+                buffer.append(", password=").append(getPassword() != null);
                 break;
             case KERBEROS:
                 //no additional information to show
@@ -485,8 +491,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
      * Gets the optional database user password.
      *
      * @return the password string or {@code null}.
+     * @since 5.1
      */
-    private String getPassword() {
+    protected String getPassword() {
         if (hasCredentials()) {
             final String credential = getCredential();
             return isBlank(credential) ? null : m_credentialsProvider.get(credential).getPassword();

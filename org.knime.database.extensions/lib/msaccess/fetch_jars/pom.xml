@@ -49,18 +49,6 @@
             <artifactId>jackcess-encrypt</artifactId>
             <version>2.1.4</version>
 		</dependency>
-		<!-- JAXB APIs are no longer contained on the default classpath in Java SE 9 and beyond -->
-		<!-- https://stackoverflow.com/a/43574427/3337952 -->
-        <dependency>
-		    <groupId>jakarta.xml.bind</groupId>
-		    <artifactId>jakarta.xml.bind-api</artifactId>
-		    <version>2.3.2</version>
-		</dependency>
-		<dependency>
-		    <groupId>org.glassfish.jaxb</groupId>
-		    <artifactId>jaxb-runtime</artifactId>
-		    <version>2.3.2</version>
-		</dependency>
     </dependencies>
     
 	<build>

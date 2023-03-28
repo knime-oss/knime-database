@@ -70,17 +70,9 @@ public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
         super("4.0.4", Set.of(PATH_PREFIX + "bcprov-jdk15on-1.52.jar",
             PATH_PREFIX + "commons-lang-2.6.jar",
             PATH_PREFIX + "commons-logging-1.1.3.jar",
-            PATH_PREFIX + "FastInfoset-1.2.16.jar",
             PATH_PREFIX + "hsqldb-2.3.1.jar",
-            PATH_PREFIX + "istack-commons-runtime-3.0.8.jar",
             PATH_PREFIX + "jackcess-2.1.11.jar",
             PATH_PREFIX + "jackcess-encrypt-2.1.4.jar",
-            PATH_PREFIX + "jakarta.activation-api-1.2.1.jar",
-            PATH_PREFIX + "jakarta.xml.bind-api-2.3.2.jar",
-            PATH_PREFIX + "jaxb-runtime-2.3.2.jar",
-            PATH_PREFIX + "org.knime.database.extensions.msaccess.codec-1.0.1.jar",
-            PATH_PREFIX + "stax-ex-1.8.1.jar",
-            PATH_PREFIX + "txw2-2.3.2.jar",
             PATH_PREFIX + "ucanaccess-4.0.4.jar"));
     }
 

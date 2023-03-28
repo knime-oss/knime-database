@@ -45,10 +45,19 @@
 
 package org.knime.database.extension.msaccess.node.connector;
 
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.Set;
+
+import org.eclipse.core.runtime.FileLocator;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.connector.file.FileDBConnectorNodeModel;
+import org.osgi.framework.FrameworkUtil;
 
 /**
  * A node model for the <em>MS Access connector node</em>.
@@ -57,6 +66,19 @@ import org.knime.database.node.connector.file.FileDBConnectorNodeModel;
  */
 public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAccessConnectorSettings> {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(MSAccessConnectorNodeModel.class);
+
+    private static final String PATH_PREFIX = "lib/msaccess/codec/";
+
+    private static final Set<String> CODEC_FILES = Set.of(PATH_PREFIX + "FastInfoset-1.2.16.jar",
+        PATH_PREFIX + "istack-commons-runtime-3.0.8.jar",
+        PATH_PREFIX + "jakarta.activation-api-1.2.1.jar",
+        PATH_PREFIX + "jakarta.xml.bind-api-2.3.2.jar",
+        PATH_PREFIX + "jaxb-runtime-2.3.2.jar",
+        PATH_PREFIX + "org.knime.database.extensions.msaccess.codec-1.0.1.jar",
+        PATH_PREFIX + "stax-ex-1.8.1.jar",
+        PATH_PREFIX + "txw2-2.3.2.jar");
+
     /**
      * Constructs a {@link MSAccessConnectorNodeModel} object.
      *
@@ -64,6 +86,39 @@ public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAcces
      */
     public MSAccessConnectorNodeModel(final String dbPath) {
         super(new MSAccessConnectorSettings(dbPath));
+    }
+
+    @Override
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+        final var resultSpecs = super.configure(inSpecs);
+        loadDriverDependencyFiles();
+        return resultSpecs;
+    }
+
+    private void loadDriverDependencyFiles() {
+        final var driverId = getSettings().getDriver();
+        final var optDriverWrapper = DBDriverRegistry.getInstance().getDriver(driverId);
+
+        if (optDriverWrapper.isEmpty()) {
+            LOGGER.warn("Microsoft Access JDBC Driver with id " + driverId + " not found.");
+            return;
+        }
+        try {
+            final var driverWrapper = optDriverWrapper.get();
+            final var method = URLClassLoader.class.getDeclaredMethod("addURL", URL.class);
+            method.setAccessible(true); // NOSONAR
+
+            final var bundle = FrameworkUtil.getBundle(getClass());
+            final var classLoader = driverWrapper.getClassLoader();
+
+            for (final var file : CODEC_FILES) {
+                final var sdkURL = FileLocator.find(bundle, new org.eclipse.core.runtime.Path(file), null);
+                method.invoke(classLoader, sdkURL);
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("Error when adding Microsoft Access "
+                + "JDBC driver codec dependencies to driver classLoader " + e.getMessage());
+        }
     }
 
     @Override
@@ -82,7 +137,8 @@ public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAcces
         final var authentication = settings.getAuthenticationModel();
         final var credentialsProvider = getCredentialsProvider();
 
-        return new MSAccessDBConnectionController(settings.getDBUrl(), authentication.getAuthenticationType(),
-            authentication.getPassword(credentialsProvider), authentication.getCredential(), credentialsProvider);
+        return new MSAccessDBConnectionController(settings.getDBUrl(),
+            authentication.getAuthenticationType(), authentication.getPassword(credentialsProvider),
+            authentication.getCredential(), credentialsProvider);
     }
 }

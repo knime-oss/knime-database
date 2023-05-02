@@ -79,6 +79,11 @@
                     <layout>p2</layout>
                     <url>${knime.cloud.p2}</url>
                 </repository>
+                <repository>
+                    <id>p2-knime-aws</id>
+                    <layout>p2</layout>
+                    <url>${knime.aws.p2}</url>
+                </repository>
            </repositories>
         </profile>
     </profiles>

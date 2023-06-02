@@ -206,6 +206,13 @@ public final class DBConnectionManagerAttributes {
     public static final Attribute<String> ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOST_REGEX;
 
     /**
+     * Attribute that defines the regular expression to detect the host name in the JDBC URL.
+     * This is only necessary if the generic DB connector node is used to establish the connection.
+     * @since 5.1
+     */
+    public static final Attribute<String> ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOSTNAMES;
+
+    /**
      * The {@link AttributeCollection} {@linkplain #getAttributes() of} {@link DBConnectionManager}.
      */
     private static final AttributeCollection ATTRIBUTES;
@@ -298,7 +305,10 @@ public final class DBConnectionManagerAttributes {
             "knime.db.connection.kerberos_delegation.host_regex", DEFAULT_HOST_REGEX,
             "JDBC Url hostname regex", "Regular expression to extract the host name from the JDBC URL. "
                 + "Host name should be the first group. Only relevant during Server execution.");
-
+        ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOSTNAMES = builder.add(Accessibility.HIDDEN,
+            "knime.db.connection.kerberos_delegation.hostnames", "",
+            "Hostname list", "Comma separated list of hostnames that should be used for constrained delegation. "
+                + "Only relevant during Server execution.");
         // Metadata
         ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED =
             builder.setGroup(ATTRIBUTE_GROUP_METADATA).add(

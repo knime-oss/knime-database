@@ -60,6 +60,7 @@ import java.security.AccessController;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Map.Entry;
@@ -68,6 +69,7 @@ import java.util.Properties;
 import javax.security.auth.Subject;
 import javax.security.auth.kerberos.KerberosPrincipal;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.knime.core.node.CanceledExecutionException;
@@ -335,9 +337,9 @@ public class UserDBConnectionController extends UrlDBConnectionController {
                 attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_SERVICE);
             if (isNoneBlank(serviceName)) {
                 LOGGER.debug("Service name for Kerberos constraint delegation: " + serviceName);
-                final String serviceHostname = getHostName(attributeValues);
-                LOGGER.debug("Host name for Kerberos constraint delegation: " + serviceHostname);
-                return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(serviceName, serviceHostname,
+                final String[] serviceHostnames = getHostnames(attributeValues);
+                LOGGER.debug("Hostnames for Kerberos constraint delegation: " + ArrayUtils.toString(serviceHostnames));
+                return KerberosDelegationProvider.doWithConstrainedDelegationBlocking(serviceName, serviceHostnames,
                     () -> {
                         replaceAnyPrincipalNameEntries(principalNameEntries);
                         replaceAnyPrincipalNameWithoutRealmEntries(principalNameWithoutRealmEntries);
@@ -417,18 +419,24 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     }
 
     /**
-     * Returns the host name if possible.
+     * Returns the hostnames if possible.
      *
      * @param attributeValues the configured {@linkplain Attribute attribute} {@linkplain AttributeValueRepository
      *            values}.
-     * @return the host name of throws an exception if it can not be obtained
-     * @throws IllegalArgumentException if host name can not be obtained
+     * @return the hostnames of throws an exception if it can not be obtained
+     * @throws IllegalArgumentException if hostnames can not be obtained
      */
-    private String getHostName(final AttributeValueRepository attributeValues) throws IllegalArgumentException {
-        if (StringUtils.isNotBlank(m_hostName)) {
-            return m_hostName;
+    private String[] getHostnames(final AttributeValueRepository attributeValues) throws IllegalArgumentException {
+        final String hostnames =
+                attributeValues.get(DBConnectionManagerAttributes.ATTRIBUTE_KERBEROS_CONSTRAINT_DELEGATION_HOSTNAMES);
+        if (StringUtils.isNotBlank(hostnames)) {
+            LOGGER.debug("Hostnames attribute: " + hostnames);
+            return  Arrays.stream(hostnames.split(",")).map(String::trim).toArray(String[]::new);
         }
-        return extractedHostName(attributeValues, getJdbcUrl());
+        if (StringUtils.isNotBlank(m_hostName)) {
+            return new String[] {m_hostName};
+        }
+        return new String[] {extractedHostName(attributeValues, getJdbcUrl())};
     }
 
     @Override

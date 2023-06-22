@@ -30,6 +30,7 @@
                 <module>org.knime.database.extensions</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>
+                <module>org.knime.database.extensions.sap</module>
                 <module>org.knime.database.extensions.vertica</module>
                 <module>org.knime.bigdata.vertica</module>
                 <module>org.knime.database.nodes</module>

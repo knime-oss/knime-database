@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+    <!--************************** DB Extensions **************************-->
+
+   <extension point="org.knime.database.DBType">
+      <DBType id="saphana" name="SAP HANA"
+        urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+            <UrlTemplateExamples>
+            <UrlTemplateExample template="jdbc:sap://&lt;host&gt;:&lt;port&gt;/?databaseName=&lt;database&gt;"/>
+        </UrlTemplateExamples>
+      </DBType>
+   </extension>
+
+    <extension point="org.knime.database.Agent">
+      <Agent
+            dbTypes="saphana"
+            factory="org.knime.database.extension.sap.hana.SAPHANAAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="saphana"
+            factory="org.knime.database.extension.sap.hana.SAPHANAAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+    </extension>
+<!-- ********************************** DB Aggregation Functions ********************************** -->
+
+   <extension point="org.knime.database.AggregationFunction">
+
+      <!-- ************************** Common ************************** -->
+      <!-- AvgDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- CountDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- CorrDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- MaxDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+            
+      <!-- MedianDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MedianDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- MinDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- StdDevDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+            
+      <!-- StdDevPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- StdDevSampDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- SumDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!-- VarPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+      <!--VarSampDBAggregationFunction  -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
+            dbTypes="saphana"/>
+
+   </extension>
+
+
+<!-- Dialect -->   
+   <extension point="org.knime.database.SQLDialect">
+      <SQLDialect dbTypes="saphana" factory="org.knime.database.extension.sap.hana.dialect.SAPHANADBSQLDialect$Factory"/>
+   </extension>
+   
+<!-- Type mapping -->   
+   <extension
+         point="org.knime.database.DBTypeMappingService">
+      <DBTypeMappingService
+            dbTypeId="saphana"
+            supplier="org.knime.database.extension.sap.hana.SAPHANATypeMappingServiceSupplier">
+      </DBTypeMappingService>
+   </extension>
+
+</plugin>

@@ -64,6 +64,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -83,6 +84,8 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.workflow.NodeContext;
+import org.knime.core.util.ThreadPool;
+import org.knime.core.util.ThreadUtils;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -467,56 +470,90 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     private AbstractRelinquishableConnection borrowConnection(final ExecutionMonitor monitor, final boolean unmanaged)
         throws CanceledExecutionException, SQLException {
         requireNonNull(monitor, "monitor").checkCanceled();
-        LOGGER.debug("Acquiring connection.");
-        m_connectionLock.lock();
-        try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
-            while (m_lastBorrowedConnection != null) {
-                final Optional<BroadTransaction> transaction =
-                    m_connection.unwrap(BroadTransactionManagingConnection.class).getTransaction();
-                if (transaction.isPresent()) {
-                    if (m_transaction != transaction.get()) {
-                        throw new SQLException(m_transaction == null // Forced line break.
-                            ? "A transaction has been started in parallel."
-                                + " Please use another connection to the database"
-                                + " or execute the node after the corresponding DB Transaction End node."
-                            : "A different transaction is in progress.");
+
+        final Callable<AbstractRelinquishableConnection> connectionProvider = ThreadUtils.callableWithContext(
+            new Callable<AbstractRelinquishableConnection>() {
+                @Override
+                public AbstractRelinquishableConnection call() throws Exception {
+                    LOGGER.debug("Acquiring connection.");
+                    m_connectionLock.lock();
+                    try (JdbcCanceler canceler = new JdbcCanceler(monitor, CONNECTION_ACQUISITION_POLLING_PERIOD)) {
+                        while (m_lastBorrowedConnection != null) {
+                            final Optional<BroadTransaction> transaction =
+                                m_connection.unwrap(BroadTransactionManagingConnection.class).getTransaction();
+                            if (transaction.isPresent()) {
+                                if (m_transaction != transaction.get()) {
+                                    throw new SQLException(m_transaction == null // Forced line break.
+                                        ? "A transaction has been started in parallel."
+                                            + " Please use another connection to the database"
+                                            + " or execute the node after the corresponding DB Transaction End node."
+                                        : "A different transaction is in progress.");
+                                }
+                            } else if (m_transaction != null) {
+                                throw new SQLException("The transaction is no longer in progress.");
+                            }
+                            try {
+                                m_connectionAvailable.await();
+                            } catch (final InterruptedException interruptedException) {
+                                throwCanceledExecutionException(interruptedException, monitor,
+                                    "Connection acquisition");
+                            }
+                        }
+                        //check if the connection is valid before returning it if reconnecting is enabled by the user
+                        if (m_reconnect && !isValidConnection(m_connection)) {
+                            LOGGER.infoWithFormat("Invalid connection found. Reconnecting to database: %s",
+                                m_controller.getConnectionDescription());
+                            if (m_transaction != null) {
+                                throw new SQLException("Cannot reconnect to database within an open transaction");
+                            }
+                            try {
+                                final ExecutionMonitor reconnectionMonitor =
+                                    m_reconnectTimeout > 0
+                                        ? new TimeoutExecutionMonitor(m_reconnectTimeout,
+                                            "Timeout while trying to to reconnect to database")
+                                        : new ExecutionMonitor();
+                                initializeConnection(m_variableContext, reconnectionMonitor);
+                            } catch (CanceledExecutionException ex) {
+                                throw new SQLException("Reconnection to database was aborted after "
+                                    + m_reconnectTimeout / TO_MS + " seconds. To change the timeout parameter '"
+                                    + ATTRIBUTE_RECONNECT_TIMEOUT.getLabel()
+                                    + "' go to the 'Advanced' tab of the database connector node.");
+                            } catch (SQLException sqlex) {
+                                throw new SQLException("Reconnection to database failed.", sqlex);
+                            }
+                        }
+                        final AbstractRelinquishableConnection borrowedConnection =
+                            unmanaged ? new RelinquishableConnection(m_connection, DBConnectionManager.this)
+                                : new ManagedConnection(m_connection, DBConnectionManager.this);
+                        m_lastBorrowedConnection = borrowedConnection;
+                        m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
+                        return borrowedConnection;
+                    } finally {
+                        m_connectionLock.unlock();
                     }
-                } else if (m_transaction != null) {
-                    throw new SQLException("The transaction is no longer in progress.");
                 }
-                try {
-                    m_connectionAvailable.await();
-                } catch (final InterruptedException interruptedException) {
-                    throwCanceledExecutionException(interruptedException, monitor, "Connection acquisition");
-                }
+            });
+        try {
+            //Check if this code is executed in the KNIME ThreadPool
+            final ThreadPool currentPool = ThreadPool.currentPool();
+            if (currentPool != null) {
+                //run invisible if this code is executed from a KNIME worker thread to not count against
+                //the available threads while waiting for the connection in KNIME Executor
+                return currentPool.runInvisible(connectionProvider);
             }
-            //check if the connection is valid before returning it if reconnecting is enabled by the user
-            if (m_reconnect && !isValidConnection(m_connection)) {
-                LOGGER.infoWithFormat("Invalid connection found. Reconnecting to database: %s",
-                    m_controller.getConnectionDescription());
-                if (m_transaction != null) {
-                    throw new SQLException("Cannot reconnect to database within an open transaction");
-                }
-                try {
-                    final ExecutionMonitor reconnectionMonitor =
-                            m_reconnectTimeout > 0 ? new TimeoutExecutionMonitor(m_reconnectTimeout,
-                            "Timeout while trying to to reconnect to database") : new ExecutionMonitor();
-                    initializeConnection(m_variableContext, reconnectionMonitor);
-                } catch (CanceledExecutionException ex) {
-                    throw new SQLException("Reconnection to database was aborted after " + m_reconnectTimeout / TO_MS
-                        + " seconds. To change the timeout parameter '" + ATTRIBUTE_RECONNECT_TIMEOUT.getLabel()
-                            + "' go to the 'Advanced' tab of the database connector node.");
-                } catch (SQLException sqlex) {
-                    throw new SQLException("Reconnection to database failed.", sqlex);
-                }
+            //connection is requested outside of node execution e.g. metadata browser in node dialog
+            return connectionProvider.call();
+        } catch (CanceledExecutionException | SQLException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            final Throwable cause = ex.getCause();
+            if (cause instanceof CanceledExecutionException) {
+                throw (CanceledExecutionException)cause;
             }
-            final AbstractRelinquishableConnection borrowedConnection = unmanaged
-                ? new RelinquishableConnection(m_connection, this) : new ManagedConnection(m_connection, this);
-            m_lastBorrowedConnection = borrowedConnection;
-            m_scheduledCloseFuture.ifPresent(f -> f.cancel(false));
-            return borrowedConnection;
-        } finally {
-            m_connectionLock.unlock();
+            if (cause instanceof SQLException) {
+                throw (SQLException)cause;
+            }
+            throw new SQLException(ex);
         }
     }
 

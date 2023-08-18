@@ -52,6 +52,7 @@ import org.knime.core.node.NodeDialogPane;
 import org.knime.core.node.NodeModel;
 import org.knime.core.node.NodeView;
 import org.knime.core.node.context.NodeCreationConfiguration;
+import org.knime.credentials.base.CredentialPortObject;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject;
 
@@ -62,6 +63,7 @@ import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject
  */
 public class MSSQLDBConnectorNodeFactory extends ConfigurableNodeFactory<MSSQLDBConnectorNodeModel> {
 
+    private static final String INPUT_AUTH_PORT_GRP_NAME = "Microsoft Authentication";
 
     @Override
     @Deprecated
@@ -105,7 +107,8 @@ public class MSSQLDBConnectorNodeFactory extends ConfigurableNodeFactory<MSSQLDB
     @Override
     protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
         final PortsConfigurationBuilder builder = new PortsConfigurationBuilder();
-        builder.addOptionalInputPortGroup("Microsoft Authentication", MicrosoftCredentialPortObject.TYPE);
+        builder.addOptionalInputPortGroup(INPUT_AUTH_PORT_GRP_NAME, CredentialPortObject.TYPE,
+            MicrosoftCredentialPortObject.TYPE);
         builder.addFixedOutputPortGroup("DB Output", DBSessionPortObject.TYPE);
         return Optional.of(builder);
     }

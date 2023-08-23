@@ -60,10 +60,12 @@ try {
     workflowTests.runTests(
       dependencies: [
         repositories: [
+          'knime-credentials-base',
           'knime-database',
           'knime-kerberos',
           'knime-testing-internal',
           'knime-filehandling',
+          'knime-gateway',
           'knime-jep',
           'knime-chemistry',
           'knime-python',

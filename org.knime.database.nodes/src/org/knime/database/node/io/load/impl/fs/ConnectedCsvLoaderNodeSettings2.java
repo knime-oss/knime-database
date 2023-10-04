@@ -45,19 +45,16 @@
 package org.knime.database.node.io.load.impl.fs;
 
 import static org.knime.database.node.io.load.node.DBLoaderNodeFactory2.FILE_SYSTEM_PORT_ID;
-import static org.knime.filehandling.core.defaultnodesettings.filtermode.SettingsModelFilterMode.FilterMode.FOLDER;
-
-import java.util.EnumSet;
 
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.defaultnodesettings.SettingsModelString;
 import org.knime.database.node.io.load.DBLoaderNode2.ModelDelegate;
 import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeSettings2;
-import org.knime.filehandling.core.connections.FSCategory;
 import org.knime.filehandling.core.defaultnodesettings.EnumConfig;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.reader.SettingsModelReaderFileChooser;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.FileOverwritePolicy;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.SettingsModelWriterFileChooser;
+import org.knime.filehandling.core.defaultnodesettings.filtermode.SettingsModelFilterMode.FilterMode;
 
 /**
  * Node model settings for {@link ConnectedCsvLoaderNode2}.
@@ -103,8 +100,7 @@ public class ConnectedCsvLoaderNodeSettings2 extends UnconnectedCsvLoaderNodeSet
      */
     private static SettingsModelWriterFileChooser createTargetFolderModel(final PortsConfiguration portsConfig) {
         return new SettingsModelWriterFileChooser(SETTINGS_KEY_TARGET_FOLDER, portsConfig, FILE_SYSTEM_PORT_ID,
-            EnumConfig.create(FOLDER), EnumConfig.create(FileOverwritePolicy.IGNORE),
-            EnumSet.of(FSCategory.LOCAL));
+            EnumConfig.create(FilterMode.FILE, FilterMode.FOLDER), EnumConfig.create(FileOverwritePolicy.IGNORE));
         ////TK_TODO: Support empty convenience file systems!!!
     }
 

@@ -172,11 +172,6 @@ def dbTest(Map args = [:]) {
         List ports = args.ports as List
 
         // launch sidecar container with database
-        sh """
-		      set +x
-		      \$(aws ecr get-login --region eu-west-1 --no-include-email)
-		      set -x
-	      """
         def container = sidecars.createSideCar(containerImage, dbName, envArgs, ports).start()
      
         withMaven(options: [artifactsPublisher(disabled: true)]) {

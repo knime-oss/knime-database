@@ -62,6 +62,7 @@ import java.util.regex.Pattern;
 import org.knime.core.data.DataColumnSpec;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
+import org.knime.core.data.DataTypeRegistry;
 import org.knime.core.data.convert.ConverterFactory;
 import org.knime.core.data.convert.datacell.JavaToDataCellConverterFactory;
 import org.knime.core.data.convert.map.CellValueConsumerFactory;
@@ -487,13 +488,39 @@ public class DataTypeMappingConfiguration<X> {
         private boolean isApplicableTo(final String columnName, final X externalType, final DataType knimeType) {
             ensureExternalToKnime();
             return (m_columnName == null || isApplicableToColumnName(columnName)) && externalType.equals(m_externalType)
-                && (knimeType == null || knimeType == m_knimeType);
+                && (knimeType == null || isApplicableColumnType(knimeType, m_knimeType));
         }
 
         private boolean isApplicableTo(final String columnName, final DataType knimeType, final X externalType) {
             ensureKnimeToExternal();
-            return (m_columnName == null || isApplicableToColumnName(columnName)) && knimeType == m_knimeType
+            return (m_columnName == null || isApplicableToColumnName(columnName))
+                && isApplicableColumnType(knimeType, m_knimeType)
                 && (externalType == null || externalType.equals(m_externalType));
+        }
+
+        /**
+         * Tests if a registered type mapping {@link DataType} is the same as a column's {@link DataType}, or a
+         * 'registered' sub type. The latter is defined through
+         * {@link DataTypeRegistry#getImplementationSubDataTypes(DataType)}. Only then type mapping can be applied.
+         *
+         * @param runtimeColumnType A column's type
+         * @param typeMappingType A type for which the type mapping was registered (Rule only apply to elements returned
+         *            by {@link DataTypeRegistry#availableDataTypes()}
+         * @return That property
+         */
+        // Added as part of AP-12956
+        private boolean isApplicableColumnType(final DataType runtimeColumnType, final DataType typeMappingType) {
+            if (Objects.equals(runtimeColumnType, typeMappingType)) {
+                return true;
+            }
+            final var runtimeColumnTypeCellClass = runtimeColumnType.getCellClass();
+            if (runtimeColumnTypeCellClass == null) { // "non-native" type (often put together via table concatenation)
+                return false;
+            }
+            final var runtimeColumnTypeCellClassname = runtimeColumnTypeCellClass.getName();
+            final var typeRegistry = DataTypeRegistry.getInstance();
+            return typeRegistry.getImplementationSubDataTypes(typeMappingType) //
+                    .anyMatch(runtimeColumnTypeCellClassname::equals);
         }
 
         private boolean isApplicableToColumnName(final String columnName) {

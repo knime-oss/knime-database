@@ -284,7 +284,7 @@ public class SQL92DBSQLDialect
                 "The keyword or keywords for creating temporary tables.");
         ATTRIBUTE_SYNTAX_MINUS_OPERATOR_KEYWORD =
             builder.add(Accessibility.HIDDEN, "knime.db.dialect.sql.minus_operator.keyword", "",
-                "Minues operator keyword", "The keyword between two quries in case of minus operation");
+                "Minus operator keyword", "The keyword between two quries in case of minus operation");
         ATTRIBUTES = builder.build();
     }
 

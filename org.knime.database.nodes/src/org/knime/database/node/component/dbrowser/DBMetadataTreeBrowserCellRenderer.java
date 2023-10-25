@@ -121,11 +121,19 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
     public Component getTreeCellRendererComponent(final JTree tree, final Object value, final boolean sel,
         final boolean expanded, final boolean leaf, final int row, final boolean hasfocus) {
 
-        final String text = value.toString();
         final DefaultMutableTreeNode node = (DefaultMutableTreeNode)value;
+        final String text;
+        final Object userObject = node.getUserObject();
+        if (userObject instanceof DBColumn && ((DBColumn)userObject).getAlias().isPresent()) {
+            //render column alias in italic to give visual hint
+            text = "<i>" + ((DBColumn)userObject).getAlias().get() + "</i>";
+        } else {
+            text = value.toString();
+        }
+
         final StringBuilder html = new StringBuilder("<html>");
-        if (node.getUserObject() instanceof DBObject) {
-            final DBObject nodeObject = (DBObject)node.getUserObject();
+        if (userObject instanceof DBObject) {
+            final DBObject nodeObject = (DBObject)userObject;
             if (m_selectedElementFilter.filter(nodeObject)) {
                 html.append("<b>" + text + "</b>");
             } else {
@@ -139,7 +147,7 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
         final Component result =
             super.getTreeCellRendererComponent(tree, html.toString(), sel, expanded, leaf, row, hasfocus);
 
-        setAdditionalData(node.getUserObject());
+        setAdditionalData(userObject);
         return result;
     }
 
@@ -162,8 +170,16 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
             } else if (nodeObject instanceof DBView) {
                 nodeIcon = ICON_VIEW;
             } else if (nodeObject instanceof DBColumn) {
-                final String columnName = ((DBColumn)nodeObject).getName();
-                final SQLType sqlType = ((DBColumn)nodeObject).getColumnType();
+                final DBColumn dbCol = (DBColumn)nodeObject;
+                final SQLType sqlType = dbCol.getColumnType();
+                final String columnName;
+                if (dbCol.getAlias().isPresent()) {
+                    columnName = dbCol.getAlias().get();
+                    tooltip = sqlType.getName() + " original name: " + dbCol.getName();
+                } else {
+                    columnName = dbCol.getName();
+                    tooltip = sqlType.getName();
+                }
 
                 final ExternalDataColumnSpec<SQLType> columnSpec =
                     new ExternalDataColumnSpec<>(columnName, sqlType);
@@ -183,8 +199,6 @@ public class DBMetadataTreeBrowserCellRenderer extends DefaultTreeCellRenderer {
                         LOGGER.warn(e.getMessage(), e);
                     }
                 }
-
-                tooltip = sqlType.getName();
                 if (dataType != null) {
                     nodeIcon = dataType.getIcon();
                 }

@@ -78,6 +78,8 @@ public class DefaultDBTableSpec implements DBTableSpec {
 
     private static final String CFG_NAME = "colName";
 
+    private static final String CFG_ALIAS = "colAlias";
+
     private DBColumn[] m_columns;
 
     /**
@@ -116,8 +118,8 @@ public class DefaultDBTableSpec implements DBTableSpec {
         final DBColumn[] cols = new DBColumn[length];
         for (int i = 0; i < length; i++) {
             final Config colConf = config.getConfig(CFG_COL + i);
-            cols[i] = new DefaultDBColumn(colConf.getString(CFG_NAME), JDBCType.valueOf(colConf.getString(CFG_TYPE)),
-                colConf.getString(CFG_TYPE_NAME));
+            cols[i] = new DefaultDBColumn(colConf.getString(CFG_NAME), colConf.getString(CFG_ALIAS, null),
+                JDBCType.valueOf(colConf.getString(CFG_TYPE)), colConf.getString(CFG_TYPE_NAME));
         }
         return new DefaultDBTableSpec(cols);
     }
@@ -132,6 +134,7 @@ public class DefaultDBTableSpec implements DBTableSpec {
             final DBColumn col = m_columns[i];
             final Config colConf = config.addConfig(CFG_COL + i);
             colConf.addString(CFG_NAME, col.getName());
+            colConf.addString(CFG_ALIAS, col.getAlias().orElse(null));
             colConf.addString(CFG_TYPE_NAME, col.getColumnTypeName());
             colConf.addString(CFG_TYPE, col.getColumnType().getName());
         }
@@ -141,7 +144,8 @@ public class DefaultDBTableSpec implements DBTableSpec {
     public ExternalDataTableSpec<SQLType> toExternalDataTableSpec() {
         final List<ExternalDataColumnSpec<SQLType>> columns = new ArrayList<>(m_columns.length);
         for (final DBColumn column : m_columns) {
-            columns.add(new ExternalDataColumnSpec<SQLType>(column.getName(), column.getColumnType()));
+            columns.add(new ExternalDataColumnSpec<SQLType>(column.getAlias().orElse(column.getName()),
+                    column.getColumnType()));
         }
         return new ExternalDataTableSpec<>(columns);
     }

@@ -66,6 +66,7 @@ import org.knime.database.model.DBMetadata;
 import org.knime.database.model.DBSchema;
 import org.knime.database.model.DBTable;
 import org.knime.database.model.impl.DefaultDBCatalog;
+import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
 /**
@@ -196,6 +197,23 @@ public interface DBMetadataReader {
      * @see #FALLBACK_SQL_TYPE
      */
     DBTableSpec getDBTableSpec(ExecutionMonitor exec, DBTable table) throws CanceledExecutionException, SQLException;
+
+
+    /**
+     * Gets the specification of a database table.
+     *
+     * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
+     * @param table the table whose specification to get.
+     * @return a {@link DBTableSpec} object.
+     * @throws CanceledExecutionException if the execution of the operation has been canceled.
+     * @throws SQLException if a database error occurs.
+     * @see #FALLBACK_SQL_TYPE
+     * @since 5.2
+     */
+    default DBTableSpec getDBTableSpec(final ExecutionMonitor exec, final DBColumnContainer table)
+            throws CanceledExecutionException, SQLException {
+        return getDBTableSpec(exec, new DefaultDBTable(table));
+    }
 
     /**
      * Gets the specification of a database table made of the columns in a {@link ResultSet} object.

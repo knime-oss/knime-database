@@ -46,6 +46,7 @@
 package org.knime.database.model;
 
 import java.sql.SQLType;
+import java.util.Optional;
 
 /**
  * Interface for DBColumn.
@@ -67,5 +68,16 @@ public interface DBColumn extends DBObject {
      * @return the column type
      */
     SQLType getColumnType();
+
+
+    /**
+     * The column alias that should be used instead of the original column name.
+     *
+     * @return the optional alias of the column
+     * @since 5.2
+     */
+    default Optional<String> getAlias() {
+        return Optional.empty();
+    }
 
 }

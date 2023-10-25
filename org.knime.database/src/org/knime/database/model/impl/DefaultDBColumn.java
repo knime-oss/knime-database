@@ -48,6 +48,7 @@ package org.knime.database.model.impl;
 import static java.util.Objects.requireNonNull;
 
 import java.sql.SQLType;
+import java.util.Optional;
 
 import org.knime.database.model.DBColumn;
 
@@ -58,6 +59,8 @@ import org.knime.database.model.DBColumn;
 public class DefaultDBColumn implements DBColumn {
 
     private String m_name;
+
+    private Optional<String> m_alias;
 
     private SQLType m_columnType;
 
@@ -70,7 +73,21 @@ public class DefaultDBColumn implements DBColumn {
      *
      */
     public DefaultDBColumn(final String name, final SQLType columnType, final String columnTypeName) {
+        this(name, null, columnType, columnTypeName);
+    }
+
+    /**
+     * @param name column name
+     * @param alias the alias of the column that should be used instead of the name (optional)
+     * @param columnType column {@link SQLType}
+     * @param columnTypeName column type name
+     * @since 5.2
+     *
+     */
+    public DefaultDBColumn(final String name, final String alias, final SQLType columnType,
+        final String columnTypeName) {
         m_name = requireNonNull(name, "name");
+        m_alias = Optional.ofNullable(alias);
         m_columnType = requireNonNull(columnType, "columnType");
         m_columnTypeName = requireNonNull(columnTypeName, "columnTypeName");
     }
@@ -78,6 +95,11 @@ public class DefaultDBColumn implements DBColumn {
     @Override
     public String getName() {
         return m_name;
+    }
+
+    @Override
+    public Optional<String> getAlias() {
+        return m_alias;
     }
 
     @Override

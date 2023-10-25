@@ -185,7 +185,9 @@ public class MetadataBrowserFragment extends AbstractEditorFragment implements A
         if (m_dialect == null) {
             return selected.getName();
         }
-
+        if (selected instanceof DBColumn && ((DBColumn)selected).getAlias().isPresent()) {
+            return m_dialect.asColumn(m_dialect.delimit(selected.getName()), ((DBColumn)selected).getAlias().get());
+        }
         if (selected instanceof DBSchemaObject) {
             return m_dialect.createFullName((DBSchemaObject)selected);
         }

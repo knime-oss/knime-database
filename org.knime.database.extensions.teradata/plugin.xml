@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+    <!--************************** DB Extensions **************************-->
+
+   <extension point="org.knime.database.DBType">
+      <DBType id="teradata" name="Teradata"
+        urlTemplateValidator="org.knime.database.node.connector.server.ServerUrlTemplateValidator">
+            <UrlTemplateExamples>
+            <UrlTemplateExample template="jdbc:teradata://&lt;host&gt;:&lt;port&gt;/&lt;database&gt;"/>
+        </UrlTemplateExamples>
+      </DBType>
+   </extension>
+
+    <extension point="org.knime.database.Agent">
+      <Agent
+            dbTypes="teradata"
+            factory="org.knime.database.extension.teradata.TeradataAgentFactory"
+            interface="org.knime.database.agent.metadata.DBMetadataReader"/>
+      <Agent
+            dbTypes="teradata"
+            factory="org.knime.database.extension.teradata.TeradataAgentFactory"
+            interface="org.knime.database.agent.sampling.DBSampling"/>
+    </extension>
+<!-- ********************************** DB Aggregation Functions ********************************** -->
+
+   <extension point="org.knime.database.AggregationFunction">
+
+      <!-- ************************** Common ************************** -->
+      <!-- AvgDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- CorrDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CorrDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- CountDistinctDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CountDistinctDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- CovarPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarPopDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- CovarSampDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.CovarSampDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+            
+      <!-- MaxDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MaxDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- MinDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.MinDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrAvgXDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgXDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrAvgYDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrAvgYDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrCountDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrCountDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrInterceptDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrInterceptDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrR2DBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrR2DBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrSlopeDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSlopeDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrSXXDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXXDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrSXYDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSXYDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- RegrSYYDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.RegrSYYDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- StdDevPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevPopDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- StdDevSampDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.StdDevSampDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- SumDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.SumDistinctDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!-- VarPopDBAggregationFunction -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarPopDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+      <!--VarSampDBAggregationFunction  -->
+      <AggregationFunction
+            factory="org.knime.database.function.aggregation.impl.functions.VarSampDBAggregationFunction$Factory"
+            dbTypes="teradata"/>
+
+   </extension>
+
+
+<!-- Dialect -->   
+   <extension point="org.knime.database.SQLDialect">
+      <SQLDialect dbTypes="teradata" factory="org.knime.database.extension.teradata.dialect.TeradataDBSQLDialect$Factory"/>
+   </extension>
+   
+<!-- Type mapping -->   
+   <extension
+         point="org.knime.database.DBTypeMappingService">
+      <DBTypeMappingService
+            dbTypeId="teradata"
+            supplier="org.knime.database.extension.teradata.TeradataTypeMappingServiceSupplier">
+      </DBTypeMappingService>
+   </extension>
+
+</plugin>

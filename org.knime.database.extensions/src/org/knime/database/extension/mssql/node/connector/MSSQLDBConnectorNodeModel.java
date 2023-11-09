@@ -45,22 +45,18 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
-import static org.knime.ext.microsoft.authentication.port.MicrosoftCredential.Type.OAUTH2_ACCESS_TOKEN;
-
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.port.AbstractSimplePortObject;
 import org.knime.core.node.port.AbstractSimplePortObjectSpec;
-import org.knime.credentials.base.CredentialPortObject;
 import org.knime.credentials.base.CredentialPortObjectSpec;
+import org.knime.credentials.base.NoSuchCredentialException;
 import org.knime.credentials.base.oauth.api.JWTCredential;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
 import org.knime.database.node.connector.server.DynamicInputServerDBConnectorNodeModel;
-import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject;
-import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObjectSpec;
 
 /**
  * A node model for the <em>Microsoft SQL Server connector node</em>.
@@ -95,42 +91,13 @@ public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNode
     @Override
     protected void checkInputConnection(final AbstractSimplePortObjectSpec in) throws InvalidSettingsException {
         super.checkInputConnection(in);
-        if (in instanceof CredentialPortObjectSpec) {
-            final var spec = (CredentialPortObjectSpec)in;
-            final var credType = spec.getCredentialType()
-                    .orElseThrow(() -> new InvalidSettingsException("No input connection available"));
-            if (credType != JWTCredential.TYPE) {
-                throw new InvalidSettingsException("Supports only JWT credential");
-            }
-        } else if (in instanceof MicrosoftCredentialPortObjectSpec) {
-            final var spec = (MicrosoftCredentialPortObjectSpec)in;
-            if (spec.getMicrosoftCredential() != null
-                    && OAUTH2_ACCESS_TOKEN != spec.getMicrosoftCredential().getType()) {
-                throw new InvalidSettingsException("Supports only OAuth2 access tokens");
-            }
-        } else {
-            throw new IllegalArgumentException("Invalid input port object spec " + in);
-        }
-        final MSSQLDBConnectorSettings settings = getSettings();
-        if (MSSQLServerDriverLocator.DRIVER_ID.equals(settings.getDriver())) {
-            throw new InvalidSettingsException(
-                "Official Microsoft JDBC driver required to use Microsoft Authentication input port");
-        }
-    }
 
-    /**
-     * Deprecated method.
-     * @param in input port spec
-     * @throws InvalidSettingsException if one of the requirements isn't met
-     * @deprecated use {@link #checkInputConnection(AbstractSimplePortObjectSpec)} instead
-     * @since 4.5
-     */
-    @Deprecated
-    protected void checkInputConnection(final MicrosoftCredentialPortObjectSpec in) throws InvalidSettingsException {
-        super.checkInputConnection(in);
-        if (in.getMicrosoftCredential() != null && !OAUTH2_ACCESS_TOKEN.equals(in.getMicrosoftCredential().getType())) {
-            throw new InvalidSettingsException("Supports only OAuth2 access tokens");
+        try {
+            ((CredentialPortObjectSpec)in).resolveCredential(JWTCredential.class);
+        } catch (NoSuchCredentialException ex) {
+            throw new InvalidSettingsException(ex.getMessage());
         }
+
         final MSSQLDBConnectorSettings settings = getSettings();
         if (MSSQLServerDriverLocator.DRIVER_ID.equals(settings.getDriver())) {
             throw new InvalidSettingsException(
@@ -157,36 +124,15 @@ public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNode
     @Override
     protected DBConnectionController createConnectionController(final AbstractSimplePortObject in,
         final MSSQLDBConnectorSettings sessionSettings, final ExecutionMonitor exec) throws InvalidSettingsException {
-        if (in instanceof CredentialPortObject) {
-            final var portObject = (CredentialPortObject)in;
-            final var credentialOpt = portObject.getCredential(JWTCredential.class);
-            if (credentialOpt.isEmpty()) {
-                throw new InvalidSettingsException("JWT credential is empty. Please re-execute the node.");
-            }
-            return new MSAuthDBConnectionController(credentialOpt.get(), sessionSettings.getDBUrl());
-        } else if (in instanceof MicrosoftCredentialPortObject) {
-            final var portObject = (MicrosoftCredentialPortObject)in;
-            return new MSAuthDBConnectionController(portObject.getMicrosoftCredentials(), sessionSettings.getDBUrl());
-        } else {
-            throw new IllegalArgumentException("Invalid input port object " + in);
+
+        final JWTCredential credential;
+        try {
+            credential = ((CredentialPortObjectSpec)in.getSpec()).resolveCredential(JWTCredential.class);
+        } catch (NoSuchCredentialException ex) {
+            throw new InvalidSettingsException(ex.getMessage());
         }
+
+        return new MSAuthDBConnectionController(credential, sessionSettings.getDBUrl());
     }
 
-    /**
-     * Creates a {@linkplain DBConnectionController} from the given arguments.
-     *
-     * @param input the {@link MicrosoftCredentialPortObject} input connection.
-     * @param sessionSettings the {@link MSSQLDBConnectorSettings}.
-     * @return a {@link DBConnectionController} object.
-     * @param exec the {@link ExecutionMonitor} for propagating progress information and detecting cancellation.
-     * @throws InvalidSettingsException if the settings are not valid.
-     * @deprecated use {@link #createConnectionController(AbstractSimplePortObject,
-     * MSSQLDBConnectorSettings,ExecutionMonitor)} instead
-     * @since 4.5
-     */
-    @Deprecated
-    protected DBConnectionController createConnectionController(final MicrosoftCredentialPortObject input,
-        final MSSQLDBConnectorSettings sessionSettings, final ExecutionMonitor exec) throws InvalidSettingsException {
-        return new MSAuthDBConnectionController(input.getMicrosoftCredentials(), sessionSettings.getDBUrl());
-    }
 }

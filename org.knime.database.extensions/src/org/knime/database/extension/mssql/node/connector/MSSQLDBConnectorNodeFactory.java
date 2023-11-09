@@ -54,7 +54,6 @@ import org.knime.core.node.NodeView;
 import org.knime.core.node.context.NodeCreationConfiguration;
 import org.knime.credentials.base.CredentialPortObject;
 import org.knime.database.port.DBSessionPortObject;
-import org.knime.ext.microsoft.authentication.port.MicrosoftCredentialPortObject;
 
 /**
  * A node factory for the <em>Microsoft SQL Server connector node</em>.
@@ -107,8 +106,7 @@ public class MSSQLDBConnectorNodeFactory extends ConfigurableNodeFactory<MSSQLDB
     @Override
     protected Optional<PortsConfigurationBuilder> createPortsConfigBuilder() {
         final PortsConfigurationBuilder builder = new PortsConfigurationBuilder();
-        builder.addOptionalInputPortGroup(INPUT_AUTH_PORT_GRP_NAME, CredentialPortObject.TYPE,
-            MicrosoftCredentialPortObject.TYPE);
+        builder.addOptionalInputPortGroup(INPUT_AUTH_PORT_GRP_NAME, CredentialPortObject.TYPE);
         builder.addFixedOutputPortGroup("DB Output", DBSessionPortObject.TYPE);
         return Optional.of(builder);
     }

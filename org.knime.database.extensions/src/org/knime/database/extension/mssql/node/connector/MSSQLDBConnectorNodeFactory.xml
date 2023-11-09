@@ -162,11 +162,10 @@
     </fullDescription>
 
     <ports>
-        <dynInPort insert-before="0" name="Microsoft Authentication" group-identifier="Microsoft Authentication"> 
+        <dynInPort insert-before="0" name="Credential (JWT)" group-identifier="Microsoft Authentication"> 
             When available the node will set the
             <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/connecting-using-azure-active-directory-authentication?view=sql-server-ver15#connecting-using-access-token"><i>accessToken</i></a> 
-            JDBC parameter automatically based on the information from the connected 
-            <a href="https://kni.me/n/UZkKlFCxy6dBn1IO">Microsoft Authentication node.</a> 
+            JDBC parameter automatically based on the information from the connected Microsoft Authenticator node.
             Depending on your database setup you might need to specify additional JDBC parameters which are described in the 
             <a href="https://docs.microsoft.com/en-us/sql/connect/jdbc/setting-the-connection-properties?view=sql-server-ver15">Microsoft documentation.</a>
         </dynInPort>

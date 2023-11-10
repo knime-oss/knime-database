@@ -64,7 +64,7 @@ final class DBSessionAttributesCompatibilityHelper {
 
     private static final String CFG_VERSION = "version";
 
-    private static final int CURRENT_VERSION = 4;
+    private static final int CURRENT_VERSION = 5;
 
     /**
      * Adds current version number to settings.
@@ -106,6 +106,13 @@ final class DBSessionAttributesCompatibilityHelper {
             } else {
                 //these settings are older then KNIME 4.7 where table types where hardcoded for TABLE and VIEW
                 attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_TABLE_TYPES.getId(), "TABLE, VIEW");
+            }
+        }
+        if (retrievedVersion < 5 && "databricks".equalsIgnoreCase(dbTypeId)) {
+            //with 5.2 the default for support multiple db for databricks has changed to true
+            if (!attributeValues.containsKey(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId())) {
+                //only set the old default value if the user hasn't changed it e.g. the attribute is not present
+                attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.FALSE);
             }
         }
     }

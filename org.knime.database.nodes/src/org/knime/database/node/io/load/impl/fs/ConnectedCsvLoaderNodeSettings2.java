@@ -96,9 +96,10 @@ public class ConnectedCsvLoaderNodeSettings2 extends UnconnectedCsvLoaderNodeSet
     /**
      * Creates the target folder settings model.
      *
+     * @param portsConfig the {@link PortsConfiguration} to use in the {@link SettingsModelWriterFileChooser}
      * @return a {@link SettingsModelReaderFileChooser} object.
      */
-    private static SettingsModelWriterFileChooser createTargetFolderModel(final PortsConfiguration portsConfig) {
+    static SettingsModelWriterFileChooser createTargetFolderModel(final PortsConfiguration portsConfig) {
         return new SettingsModelWriterFileChooser(SETTINGS_KEY_TARGET_FOLDER, portsConfig, FILE_SYSTEM_PORT_ID,
             EnumConfig.create(FilterMode.FILE, FilterMode.FOLDER), EnumConfig.create(FileOverwritePolicy.IGNORE));
         ////TK_TODO: Support empty convenience file systems!!!

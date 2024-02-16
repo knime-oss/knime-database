@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database.nodes" version="2">
+    <resource path="src/org/knime/database/node/io/load/impl/fs/util/DBMultiFileWriter.java" type="org.knime.database.node.io.load.impl.fs.util.DBMultiFileWriter">
+        <filter id="438329396">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.io.load.impl.fs.util.DBMultiFileWriter"/>
+                <message_argument value="NS"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/io/load/impl/fs/util/DBSingleFileWriter.java" type="org.knime.database.node.io.load.impl.fs.util.DBSingleFileWriter">
+        <filter id="438329396">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.io.load.impl.fs.util.DBSingleFileWriter"/>
+                <message_argument value="NS"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

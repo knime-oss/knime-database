@@ -56,7 +56,7 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.streamable.DataTableRowInput;
 import org.knime.core.node.streamable.RowInput;
 import org.knime.database.node.io.load.ExecutionParameters;
-import org.knime.database.node.io.load.impl.fs.ConnectedCsvLoaderNodeSettings2;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeSettings2;
 import org.knime.filehandling.core.connections.FSFiles;
 import org.knime.filehandling.core.connections.FSPath;
 
@@ -69,7 +69,7 @@ import org.knime.filehandling.core.connections.FSPath;
  * @param <S> LoaderSettings
  * @since 4.5
  */
-public abstract class DBMultiFileWriter<NS extends ConnectedCsvLoaderNodeSettings2, S>
+public abstract class DBMultiFileWriter<NS extends UnconnectedCsvLoaderNodeSettings2, S>
     extends DBSingleFileWriter<NS, S> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBMultiFileWriter.class);

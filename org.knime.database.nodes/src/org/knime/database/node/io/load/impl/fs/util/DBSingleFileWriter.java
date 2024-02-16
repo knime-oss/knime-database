@@ -48,9 +48,13 @@ import java.io.IOException;
 import java.util.EnumSet;
 
 import org.knime.core.node.ExecutionMonitor;
+import org.knime.core.util.FileUtil;
 import org.knime.database.node.io.load.ExecutionParameters;
 import org.knime.database.node.io.load.impl.fs.ConnectedCsvLoaderNodeSettings2;
 import org.knime.database.node.io.load.impl.fs.DBLoadFileWriter;
+import org.knime.database.node.io.load.impl.unconnected.UnconnectedCsvLoaderNodeSettings2;
+import org.knime.filehandling.core.connections.DefaultFSConnectionFactory;
+import org.knime.filehandling.core.connections.FSConnection;
 import org.knime.filehandling.core.connections.FSFiles;
 import org.knime.filehandling.core.connections.FSPath;
 import org.knime.filehandling.core.defaultnodesettings.filechooser.writer.SettingsModelWriterFileChooser;
@@ -66,32 +70,44 @@ import org.knime.filehandling.core.defaultnodesettings.status.StatusMessage.Mess
  * @param <S> LoaderSettings
  * @since 4.5
  */
-public abstract class DBSingleFileWriter<NS extends ConnectedCsvLoaderNodeSettings2, S> implements DBFileWriter<NS, S> {
+public abstract class DBSingleFileWriter<NS extends UnconnectedCsvLoaderNodeSettings2, S>
+    implements DBFileWriter<NS, S> {
 
     /** Target file prefix. */
     public static final String TARGET_FILE_PREFIX = "knime2db";
-    private WritePathAccessor m_writePathAccessor = null;
+    private AutoCloseable m_closeable = null;
 
+    @SuppressWarnings("resource")
     @Override
     public FSPath write(final ExecutionMonitor exec, final ExecutionParameters<NS> parameters)
         throws Exception {
         final NS customSettings = parameters.getCustomSettings();
-        final SettingsModelWriterFileChooser targetFolderModel = customSettings.getTargetFolderModel();
-        final NodeModelStatusConsumer statusConsumer =
-            new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.WARNING));
-        statusConsumer.setWarningsIfRequired(customSettings.getModelDelegate()::setWarning);
-        m_writePathAccessor = targetFolderModel.createWritePathAccessor();
-        final FSPath rootFolder = m_writePathAccessor.getOutputPath(statusConsumer);
-        DBLoadFileWriter.createDirIfRequired(rootFolder, targetFolderModel);
+        final FSPath rootFolder;
+        if (customSettings instanceof ConnectedCsvLoaderNodeSettings2) {
+            final ConnectedCsvLoaderNodeSettings2 cs = (ConnectedCsvLoaderNodeSettings2)customSettings;
+            final SettingsModelWriterFileChooser targetFolderModel = cs.getTargetFolderModel();
+            final NodeModelStatusConsumer statusConsumer =
+                    new NodeModelStatusConsumer(EnumSet.of(MessageType.ERROR, MessageType.WARNING));
+            statusConsumer.setWarningsIfRequired(customSettings.getModelDelegate()::setWarning);
+            final WritePathAccessor writePathAccessor = targetFolderModel.createWritePathAccessor();
+            m_closeable = writePathAccessor;
+            rootFolder = writePathAccessor.getOutputPath(statusConsumer);
+            DBLoadFileWriter.createDirIfRequired(rootFolder, targetFolderModel);
+        } else {
+            //no connected file system available use a local temporary folder
+            final FSConnection fs = DefaultFSConnectionFactory.createLocalFSConnection();
+            m_closeable = fs;
+            rootFolder = fs.getFileSystem().getPath(FileUtil.createTempDir("dbLoader-").getAbsolutePath());
+        }
         exec.setProgress("Writing data file...");
         return writeData(exec, parameters, rootFolder);
     }
 
     @Override
     public void close() throws Exception {
-        if (m_writePathAccessor != null) {
+        if (m_closeable != null) {
             //closing the WritePathAccessor will close the file system connection and delete all temporary files
-            m_writePathAccessor.close();
+            m_closeable.close();
         }
     }
 

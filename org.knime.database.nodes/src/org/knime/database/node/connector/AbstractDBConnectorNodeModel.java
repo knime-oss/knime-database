@@ -49,6 +49,7 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.unmodifiableList;
 import static org.knime.database.connection.DBConnectionManagerAttributes.ATTRIBUTE_RESTORE_CONNECTION;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
 
 import java.io.File;
 import java.io.IOException;
@@ -207,7 +208,14 @@ public abstract class AbstractDBConnectorNodeModel<S extends DBSessionSettings> 
     protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
         // Call first to initialize the input/output type mappings even if an exception is thrown later.
         initializeTypeMapping();
-        getSettings().validate(getVariableContext());
+        final var settings = getSettings();
+        settings.validate(getVariableContext());
+        final var driverId = settings.getDriver();
+        final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driverId)
+            .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
+        if (driverWrapper.isDeprecated()) {
+            setWarning(driverWrapper.getDeprecatedMessage().get());
+        }
         return new PortObjectSpec[]{null};
     }
 

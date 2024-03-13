@@ -72,6 +72,21 @@ public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
         return "built-in-" + type.getId() + "-" + version;
     }
 
+
+    /**
+     * Utility method that generates a standard driver name.
+     *
+     * @param type type of the database
+     * @param version version of the driver
+     * @param deprecated flag that indicates if the driver is deprecated or not
+     * @return the driver name to display to the user
+     * @since 5.3
+     */
+    static String createDriverName(final DBType type, final String version,
+        final boolean deprecated) {
+        return "Driver for " + type.getName() + " v." + version + (deprecated ? " (unsupported)" : "");
+    }
+
     /**
      * Gets the ID of the database driver.
      *

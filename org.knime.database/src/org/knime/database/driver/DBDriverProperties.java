@@ -45,6 +45,9 @@
 
 package org.knime.database.driver;
 
+import java.util.Optional;
+
+import org.knime.core.node.message.Message;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeOrigin;
@@ -70,4 +73,27 @@ public interface DBDriverProperties extends AttributeOrigin {
      * @return the URL template of this driver.
      */
     String getURLTemplate();
+
+    /**
+     * Indicates if a driver is deprecated and a corresponding warning should be show.
+     *
+     * @return <code>true</code> if the driver is deprecated otherwise <code>false</code>
+     * @since 5.3
+     * @see #getDeprecatedMessage()
+     */
+    default boolean isDeprecated() {
+        return false;
+    }
+
+
+    /**
+     * Returns the deprecation message that should be displayed to the user.
+     *
+     * @return the deprecation message to show to the end user
+     * @see #isDeprecated()
+     * @since 5.3
+     */
+    default Optional<Message> getDeprecatedMessage() {
+        return Optional.empty();
+    }
 }

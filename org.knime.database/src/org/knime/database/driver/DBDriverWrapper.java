@@ -53,6 +53,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.message.Message;
 import org.knime.core.util.Version;
 import org.knime.database.attribute.AttributeCollection;
 
@@ -77,6 +78,10 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
 
     private final String m_urlTemplate;
 
+    private final boolean m_deprecated;
+
+    private final Optional<Message> m_deprecatedMessage;
+
     /**
      * Constructs a new {@link DBDriverWrapper} object.
      *
@@ -95,6 +100,8 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
         m_driverClassLoader = driver.getClass().getClassLoader();
         m_attributes = locator.getAttributes();
         m_urlTemplate = locator.getURLTemplate();
+        m_deprecated = locator.isDeprecated();
+        m_deprecatedMessage = locator.getDeprecatedMessage();
     }
 
     @Override
@@ -180,4 +187,13 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
         return m_urlTemplate;
     }
 
+    @Override
+    public boolean isDeprecated() {
+        return m_deprecated;
+    }
+
+    @Override
+    public Optional<Message> getDeprecatedMessage() {
+        return m_deprecatedMessage;
+    }
 }

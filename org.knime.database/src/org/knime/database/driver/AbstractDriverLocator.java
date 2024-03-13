@@ -47,6 +47,8 @@ package org.knime.database.driver;
 
 import java.util.Objects;
 
+import org.knime.core.node.message.Message;
+import org.knime.core.node.message.MessageBuilder;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.driver.DBDriverDefinition.Origin;
@@ -57,6 +59,21 @@ import org.knime.database.driver.DBDriverDefinition.Origin;
  * @author Viktor Buria, KNIME
  */
 public abstract class AbstractDriverLocator implements DBDriverLocator {
+
+    /**Default message that can be used in legacy database driver locators.
+     * @since 5.3*/
+    protected static final Message DEFAULT_DEPRECATED_MESSAGE;
+
+    static {
+        final MessageBuilder builder = Message.builder();
+        builder.withSummary("Selected database driver no longer supported.");
+        builder.addTextIssue("The selected database driver is outdated and might contain security vulnerabilities. "
+            + "It will be moved to a separate extension that requires manual installation with one of the next "
+            + "releases.");
+        builder.addResolutions("Select a new version of the driver in the node dialog.");
+        DEFAULT_DEPRECATED_MESSAGE = builder.build().get();
+    }
+
     private final AttributeCollection m_attributes;
 
     /**

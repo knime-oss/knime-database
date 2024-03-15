@@ -50,12 +50,11 @@ import static java.util.Collections.singleton;
 import org.knime.database.extension.postgres.PostgresAbstractDriverLocator;
 
 /**
- * This class contains a PostgreSQL driver definition for version 42.3.5.
+ * This class contains a PostgreSQL driver definition for version 42.7.3.
  * The definition will be used by Eclipse extensions API to create a
  * database driver instance.
  *
- * @author Zkriya Rakhimberdiyev
- * @since 4.6
+ * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public class PostgresDriverLocator extends PostgresAbstractDriverLocator {
 

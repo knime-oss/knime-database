@@ -119,7 +119,7 @@ public abstract class MySQLAbstractDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String getDriverName() {
-        return "Driver for MySQL v. " + getVersion();
+        return DBDriverLocator.createDriverName(getDBType(), getVersion(), isDeprecated());
     }
 
     @Override

@@ -73,13 +73,13 @@ public class MySQL5DriverLocator extends MySQLAbstractDriverLocator {
     }
 
     @Override
-    public String getDriverName() {
-        return DRIVER_ID;
+    public String getDriverClassName() {
+        return "com.mysql.jdbc.Driver";
     }
 
     @Override
-    public String getDriverClassName() {
-        return "com.mysql.jdbc.Driver";
+    public boolean isDeprecated() {
+        return true;
     }
 
 }

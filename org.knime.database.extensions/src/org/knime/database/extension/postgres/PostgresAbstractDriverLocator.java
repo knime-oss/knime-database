@@ -113,7 +113,7 @@ public class PostgresAbstractDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String getDriverName() {
-        return "Driver for PostgreSQL v. " + getVersion();
+        return DBDriverLocator.createDriverName(getDBType(), getVersion(), isDeprecated());
     }
 
     @Override

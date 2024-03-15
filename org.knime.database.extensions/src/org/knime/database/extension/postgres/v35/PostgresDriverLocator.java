@@ -65,4 +65,10 @@ public class PostgresDriverLocator extends PostgresAbstractDriverLocator {
     public PostgresDriverLocator() {
         super("42.3.5", singleton("lib/postgresql/42.3.5/jdbc/postgresql-42.3.5.jar"));
     }
+
+    @Override
+    public boolean isDeprecated() {
+        return true;
+    }
+
 }

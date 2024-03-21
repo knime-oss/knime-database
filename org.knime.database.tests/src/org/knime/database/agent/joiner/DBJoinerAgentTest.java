@@ -79,7 +79,6 @@ import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.DBUniqueConstraint;
-import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.session.CloseableDBSession;
 import org.knime.database.session.DBSession;
@@ -242,12 +241,6 @@ public class DBJoinerAgentTest extends AbstractParametrizedDBTest {
             final SQLQuery joinedQuery = session.getAgent(DBJoiner.class).createJoinQuery(joinParameters);
 
             // then
-
-            if (session.getDBType() == SQLite.DB_TYPE) {
-                m_thrown.expect(SQLException.class);
-                m_thrown.expectMessage(
-                    "[SQLITE_ERROR] SQL error or missing database (RIGHT and FULL OUTER JOINs are not currently supported)");
-            }
 
             try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                     Statement stmt = connection.createStatement();

@@ -770,6 +770,13 @@ public final class DBDriverRegistry {
         m_userDrivers = requireNonNull(userDrivers, "userDrivers");
     }
 
+    /**
+     * The order of the driver is from most recent driver that should be used by default to the oldest
+     * potentially deprecated driver.
+     *
+     * @param type the {@link DBType} to retrieve the drivers for
+     * @return the drivers for the given DB type ordered from most recent driver to oldest driver
+     */
     private List<DBDriverWrapper> getSortedUniqueDrivers(final DBType type) {
         requireNonNull(type, "type");
         final Set<String> driverIds = new HashSet<>();

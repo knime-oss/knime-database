@@ -172,10 +172,9 @@
       <Driver locator="org.knime.database.extension.postgres.v35.PostgresDriverLocator"/>
       <Driver locator="org.knime.database.extension.postgres.v73.PostgresDriverLocator"/>
       <!-- SQLite -->
-      <Driver
-            locator="org.knime.database.extension.sqlite.SQLiteDriverLocator">
-      </Driver>
+      <Driver locator="org.knime.database.extension.sqlite.SQLiteDriverLocator"/>
       <Driver locator="org.knime.database.extension.sqlite.v36.SQLiteDriverLocator"/>
+      <Driver locator="org.knime.database.extension.sqlite.v45.SQLiteDriverLocator"/>
    </extension>
 
    <!--  Aggregation Functions -->

@@ -435,6 +435,20 @@ public interface DBSQLDialect {
     String delimit(String identifier);
 
     /**
+     * Delimits a string value and escapes any characters in the value that require escaping.
+     *
+     * @param value the value to delimit and escape.
+     * @return the delimited value with escaped value characters if necessary
+     *
+     * @throws NullPointerException if {@code value} is {@code null}.
+     * @since 5.3
+     */
+    default String delimitStringValue(final String value) {
+        final String escapedValue = value.replaceAll("'", "''");
+        return "'" + escapedValue + "'";
+    }
+
+    /**
      * Returns the unqualified column name e.g. the column name without any quotes or qualifiers such as table name or
      * database name.
      *

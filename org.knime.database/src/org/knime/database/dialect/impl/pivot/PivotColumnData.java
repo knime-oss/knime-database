@@ -83,6 +83,7 @@ public class PivotColumnData {
      *
      * @return a string SQL part for a pivot statement
      */
+    @SuppressWarnings("null")
     public String getWhereClauseCondition() {
         final StringBuilder condition = new StringBuilder();
         for (int i = 0; i < m_myCols.size(); i++) {
@@ -95,11 +96,9 @@ public class PivotColumnData {
             condition.append(m_dialect.delimit(column.getName())).append(nonNullValue ? " = " : " IS ");
             final boolean delimitValue = nonNullValue && !column.getType().isCompatible(DoubleValue.class);
             if (delimitValue) {
-                condition.append('\'');
-            }
-            condition.append(value);
-            if (delimitValue) {
-                condition.append('\'');
+                condition.append(m_dialect.delimitStringValue(value.toString()));
+            } else {
+                condition.append(value);
             }
         }
         return condition.toString();

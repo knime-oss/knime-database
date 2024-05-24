@@ -62,7 +62,6 @@ public class SQLiteDriverLocator extends SQLiteAbstractDriverLocator {
      * Default Constructor.
      */
     public SQLiteDriverLocator() {
-        super("3.45.2.0", Set.of("lib/sqlite/3.45.2.0/jdbc/sqlite-jdbc-3.45.2.0.jar",
-            "lib/sqlite/3.45.2.0/jdbc/slf4j-api-1.7.36.jar"));
+        super("3.45.2.0", Set.of("lib/sqlite/3.45.2.0/jdbc/sqlite-jdbc-3.45.2.0.jar"));
     }
 }

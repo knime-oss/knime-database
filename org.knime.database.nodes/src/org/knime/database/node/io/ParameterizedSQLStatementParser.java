@@ -170,6 +170,8 @@ public class ParameterizedSQLStatementParser {
 
             // Not a special character
             if (currentIndex > 0 && buf.charAt(currentIndex - 1) == '\\') {
+                //remove the escape character
+                buf.replace(currentIndex - 1, currentIndex, "");
                 currentIndex++;
                 continue;
             }

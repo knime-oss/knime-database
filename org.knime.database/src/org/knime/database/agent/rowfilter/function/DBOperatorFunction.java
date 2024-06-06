@@ -61,6 +61,7 @@ import org.knime.core.data.def.StringCell;
 import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
+import org.knime.database.dialect.DBSQLDialect;
 
 /**
  * Common interface for all database operator's functions.
@@ -92,7 +93,9 @@ public interface DBOperatorFunction extends OperatorFunction<DBOperatorParameter
      * @param inputValue the input value
      * @param type the {@link DataType} of value
      * @return the converted value
+     * @deprecated use {@link #convertInputValue(String, DataType, DBSQLDialect)} instead
      */
+    @Deprecated
     default String convertInputValue(final String inputValue, final DataType type) {
         final String value;
         if (LocalDateCellFactory.TYPE.equals(type)) {
@@ -105,7 +108,35 @@ public interface DBOperatorFunction extends OperatorFunction<DBOperatorParameter
             value = "'" + LocalTime.parse(inputValue).format(SQL_TIME) + "'";
 
         } else if (StringCell.TYPE.equals(type)) {
-            value = "'" + inputValue + "'";
+            value = "'" + inputValue.replaceAll("'", "''") + "'";
+        } else {
+            value = inputValue;
+        }
+        return value;
+    }
+
+    /**
+     * Converts input value according to the provided data type.
+     *
+     * @param inputValue the input value
+     * @param type the {@link DataType} of value
+     * @param dialect the {@link DBSQLDialect} to use
+     * @return the converted value
+     * @since 5.3
+     */
+    default String convertInputValue(final String inputValue, final DataType type, final DBSQLDialect dialect) {
+        final String value;
+        if (LocalDateCellFactory.TYPE.equals(type)) {
+            value = "'" + LocalDate.parse(inputValue).format(SQL_DATE) + "'";
+
+        } else if (LocalDateTimeCellFactory.TYPE.equals(type)) {
+            value = "'" + LocalDateTime.parse(inputValue).format(SQL_DATE_TIME) + "'";
+
+        } else if (LocalTimeCellFactory.TYPE.equals(type)) {
+            value = "'" + LocalTime.parse(inputValue).format(SQL_TIME) + "'";
+
+        } else if (StringCell.TYPE.equals(type)) {
+            value = dialect.delimitStringValue(inputValue);
         } else {
             value = inputValue;
         }

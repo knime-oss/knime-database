@@ -55,16 +55,23 @@ import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
+import org.knime.database.dialect.DBSQLDialect;
 
 /**
  * Operator function interface for the Microsoft Access database.
- * 
+ *
  * @author Viktor Buria
  */
 public interface MSAccessDBOperatorFunction extends DBOperatorFunction {
 
+    @Deprecated
     @Override
     default String convertInputValue(final String inputValue, final DataType type) {
+        return convertInputValue(inputValue, type, null);
+    }
+
+    @Override
+    default String convertInputValue(final String inputValue, final DataType type, final DBSQLDialect dialect) {
         final String value;
         if (LocalDateCellFactory.TYPE.equals(type)) {
             value = "#" + LocalDate.parse(inputValue).format(SQL_DATE) + "#";
@@ -76,7 +83,11 @@ public interface MSAccessDBOperatorFunction extends DBOperatorFunction {
             value = "#" + LocalTime.parse(inputValue).format(SQL_TIME) + "#";
 
         } else if (StringCell.TYPE.equals(type)) {
-            value = "'" + inputValue + "'";
+            if (dialect != null) {
+                value = dialect.delimitStringValue(inputValue);
+            } else {
+                value = "'" + inputValue.replaceAll("'", "''") + "'";
+            }
         } else {
             value = inputValue;
         }

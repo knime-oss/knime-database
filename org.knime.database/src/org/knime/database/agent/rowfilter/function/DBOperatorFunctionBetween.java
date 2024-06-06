@@ -63,13 +63,14 @@ public class DBOperatorFunctionBetween implements DBOperatorFunction {
 
         final ColumnSpec columnSpec = parameters.getColumnSpec();
 
-        final String columnName = parameters.getDialect().delimit(columnSpec.getName());
+        final var dialect = parameters.getDialect();
+        final String columnName = dialect.delimit(columnSpec.getName());
 
         final Object[] values = parameters.getValues();
         final DataType type = columnSpec.getType();
 
-        final String fromValue = convertInputValue(values[0].toString(), type);
-        final String toValue = convertInputValue(values[1].toString(), type);
+        final String fromValue = convertInputValue(values[0].toString(), type, dialect);
+        final String toValue = convertInputValue(values[1].toString(), type, dialect);
 
         return columnName + " BETWEEN " + fromValue + " AND " + toValue;
     }

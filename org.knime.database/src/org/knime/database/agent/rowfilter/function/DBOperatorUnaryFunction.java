@@ -64,9 +64,10 @@ public class DBOperatorUnaryFunction implements DBOperatorFunction {
 
         final ColumnSpec columnSpec = parameters.getColumnSpec();
 
-        final String columnName = parameters.getDialect().delimit(columnSpec.getName());
+        final var dialect = parameters.getDialect();
+        final String columnName = dialect.delimit(columnSpec.getName());
 
-        final String value = convertInputValue(parameters.getValues()[0].toString(), columnSpec.getType());
+        final String value = convertInputValue(parameters.getValues()[0].toString(), columnSpec.getType(), dialect);
 
         return columnName + getOperatorAsSql(parameters.getOperator()) + value;
     }

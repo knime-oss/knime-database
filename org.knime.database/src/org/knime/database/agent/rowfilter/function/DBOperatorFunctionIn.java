@@ -64,10 +64,11 @@ public class DBOperatorFunctionIn implements DBOperatorFunction {
 
         final ColumnSpec columnSpec = parameters.getColumnSpec();
 
-        final String columnName = parameters.getDialect().delimit(columnSpec.getName());
+        final var dialect = parameters.getDialect();
+        final String columnName = dialect.delimit(columnSpec.getName());
 
         final String valuesAsString = Arrays.stream(parameters.getValues())
-            .map(value -> convertInputValue(value, columnSpec.getType())).collect(Collectors.joining(", "));
+            .map(value -> convertInputValue(value, columnSpec.getType(), dialect)).collect(Collectors.joining(", "));
 
         return columnName + " IN (" + valuesAsString + ")";
     }

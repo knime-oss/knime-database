@@ -64,9 +64,10 @@ public class SQLiteDBOperatorUnaryFunction extends DBOperatorUnaryFunction imple
 
         final ColumnSpec columnSpec = parameters.getColumnSpec();
 
-        final String columnName = parameters.getDialect().delimit(columnSpec.getName());
+        final var dialect = parameters.getDialect();
+        final String columnName = dialect.delimit(columnSpec.getName());
 
-        final String value = convertInputValue(parameters.getValues()[0], columnSpec.getType());
+        final String value = convertInputValue(parameters.getValues()[0], columnSpec.getType(), dialect);
 
         return columnName + getOperatorAsSql(parameters.getOperator()) + value;
     }

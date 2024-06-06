@@ -58,16 +58,23 @@ import org.knime.core.data.time.localdate.LocalDateCellFactory;
 import org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory;
 import org.knime.core.data.time.localtime.LocalTimeCellFactory;
 import org.knime.database.agent.rowfilter.function.DBOperatorFunction;
+import org.knime.database.dialect.DBSQLDialect;
 
 /**
  * Operator function interface for the SQLite database.
- * 
+ *
  * @author Viktor Buria
  */
 public interface SQLiteDBOperatorFunction extends DBOperatorFunction {
 
+    @Deprecated
     @Override
-    default String convertInputValue(final String inputValue, DataType type) {
+    default String convertInputValue(final String inputValue, final DataType type) {
+        return convertInputValue(inputValue, type, null);
+    }
+
+    @Override
+    default String convertInputValue(final String inputValue, final DataType type, final DBSQLDialect dialect) {
         final String value;
         if (LocalDateCellFactory.TYPE.equals(type)) {
             value = String.valueOf(Date.valueOf(LocalDate.parse(inputValue)).getTime());
@@ -79,11 +86,14 @@ public interface SQLiteDBOperatorFunction extends DBOperatorFunction {
             value = String.valueOf(Time.valueOf(LocalTime.parse(inputValue)).getTime());
 
         } else if (StringCell.TYPE.equals(type)) {
-            value = "'" + inputValue + "'";
+            if (dialect != null) {
+                value = dialect.delimitStringValue(inputValue);
+            } else {
+                value = "'" + inputValue.replaceAll("'", "''") + "'";
+            }
         } else {
             value = inputValue;
         }
         return value;
     }
-
 }

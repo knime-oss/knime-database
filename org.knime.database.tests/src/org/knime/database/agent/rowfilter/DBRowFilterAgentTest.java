@@ -62,6 +62,7 @@ import org.knime.base.data.filter.row.dialog.model.Condition;
 import org.knime.base.data.filter.row.dialog.model.Group;
 import org.knime.base.data.filter.row.dialog.model.Node;
 import org.knime.base.data.filter.row.dialog.model.Operation;
+import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -83,6 +84,8 @@ import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.AbstractParametrizedDBTest;
 import org.knime.database.testing.framework.DBSessionTestHelper;
 import org.knime.database.testing.framework.Database;
+import org.knime.database.testing.framework.util.DBTestHelper;
+import org.knime.database.testing.framework.util.DataTableBuilder;
 import org.knime.database.testing.framework.util.DataTableFromCSV;
 
 /**
@@ -94,6 +97,47 @@ public class DBRowFilterAgentTest extends AbstractParametrizedDBTest {
 
     public DBRowFilterAgentTest(final String testsetName, final Database<?> database) {
         super(testsetName, database);
+    }
+
+    @Test
+    public void canCreatesFilteredStatement_withQuotedValue() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+
+            // create table
+            final DefaultDBTable table = new DefaultDBTable("dailyincome");
+            final DBColumn[] columns = {new DBColumn("vendorid", "varchar(10)", true),
+                new DBColumn("incomeday", "varchar(10)", false), new DBColumn("incomeamount", "INTEGER", true)};
+            DBTestHelper.createTable(session, table, columns);
+
+            // insert data
+            final DataTableBuilder tableBuilder = new DataTableBuilder();
+            tableBuilder.withColumn("vendorid", StringCell.TYPE).withColumn("incomeamount", IntCell.TYPE)
+                .withColumn("incomeday", StringCell.TYPE);
+            tableBuilder.addRow("Steve's", 1, "MON");
+            tableBuilder.addRow("John's", 2, "TUE");
+            tableBuilder.addRow("Mark", 3, "WED");
+            DBTestHelper.insertData(session, createKnimeToExternalMapping(), table, tableBuilder.getRowInput(),
+                new String[]{"vendorid", "incomeday", "incomeamount"});
+
+            final DBSQLDialect dialect = session.getDialect();
+
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome"));
+
+            final Condition condition = new Condition(1);
+            condition.setColumnSpec(new ColumnSpec("vendorid", StringCell.TYPE));
+            condition.setOperation(new Operation(DBOperators.EQUAL, new String[]{"Steve's"}));
+
+            final DBOperatorRegistry registry = DBOperatorRegistry.getInstance(getType());
+
+            // when
+            final SQLQuery filteredQuery =
+                session.getAgent(DBRowFilter.class).createFilteredQuery(query, new Node(condition), registry);
+
+            // then
+            final int actualRowNumbers = getValidator().queryRowNumbers(filteredQuery.toString());
+            Assert.assertThat(actualRowNumbers, Matchers.is(1));
+        }
     }
 
     @Test

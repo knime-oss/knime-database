@@ -83,6 +83,7 @@ import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.dialect.DBColumn;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.pivot.PivotParameters;
+import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.function.aggregation.DBAggregationFunction;
 import org.knime.database.function.aggregation.impl.functions.AvgDistinctDBAggregationFunction;
 import org.knime.database.model.impl.DefaultDBTable;
@@ -458,6 +459,69 @@ public class PivotStatementGeneratorDBTest extends AbstractParametrizedDBTest {
             assertThat(result[0], Matchers.arrayContaining("John", null, 2, null));
             assertThat(result[1], Matchers.arrayContaining("Mark", 3, null, null));
             assertThat(result[2], Matchers.arrayContaining("Steve", null, null, 1));
+        }
+    }
+
+    @Test
+    public void canHandleQuotedPivotValue() throws Exception {
+        // given
+        try (CloseableDBSession session = DBSessionTestHelper.createDBSession(getDatabase(), EXECUTION_MONITOR)) {
+
+            if (MSAccess.DB_TYPE.equals(session.getDBType())) {
+                //we won't test MS Access here since we cannot quote ' in identifiers which causes the test to fail
+                return;
+            }
+            // create table
+            final DefaultDBTable table = new DefaultDBTable("dailyincome");
+            final DBColumn[] columns = {new DBColumn("vendorid", "varchar(10)", true),
+                new DBColumn("incomeday", "varchar(10)", false), new DBColumn("incomeamount", "INTEGER", true)};
+            DBTestHelper.createTable(session, table, columns);
+
+            // insert data
+            final DataTableBuilder tableBuilder = new DataTableBuilder();
+            tableBuilder.withColumn("vendorid", StringCell.TYPE).withColumn("incomeamount", IntCell.TYPE)
+                .withColumn("incomeday", StringCell.TYPE);
+            tableBuilder.addRow("Steve's", 1, "MON");
+            tableBuilder.addRow("John's", 2, "TUE");
+            tableBuilder.addRow("Mark", 3, "WED");
+            DBTestHelper.insertData(session, createKnimeToExternalMapping(), table, tableBuilder.getRowInput(),
+                new String[]{"vendorid", "incomeday", "incomeamount"});
+
+            // prepare pivot query
+            final DBSQLDialect dialect = session.getDialect();
+            final SQLQuery query = new SQLQuery("SELECT * FROM " + dialect.delimit("dailyincome"));
+
+            final List<String> groupByColumns = Arrays.asList("incomeday");
+
+            final SQLQuery metadataQuery =
+                new SQLQuery("SELECT " + dialect.delimit("vendorid") + " FROM " + dialect.delimit("dailyincome"));
+            final DBDataObject dbDataObject = session.getAgent(DBMetadataReader.class)
+                .getDBDataObject(EXECUTION_MONITOR, metadataQuery, createExternalToKnimeMapping());
+
+            final DataTableSpec dataTableSpec = dbDataObject.getKNIMETableSpec();
+            final DataColumnSpec columnSpec = dataTableSpec.getColumnSpec("vendorid");
+
+            final Map<DataColumnSpec, Set<Object>> pivotElements = new LinkedHashMap<>();
+            pivotElements.put(columnSpec, new HashSet<>(Arrays.asList("Steve's", "John's", "Mark")));
+
+            final List<Pair<String, DBAggregationFunction>> aggregationValues = new LinkedList<>();
+            aggregationValues
+                .add(new Pair<String, DBAggregationFunction>("incomeamount", new AvgDistinctDBAggregationFunction()));
+
+            final PivotParameters pivotParameters = new PivotParameters(query, groupByColumns, pivotElements,
+                aggregationValues, PivotStatementGeneratorDBTest::createAggregationMethodColumnName);
+
+            // when
+            final SQLQuery pivotQuery = dialect.dataManipulation().createPivotStatement(pivotParameters);
+
+            // then
+            final Object[][] result =
+                getValidator().executeQuery(pivotQuery.getQuery(), Comparator.comparing(row -> row[0].toString()),
+                    "incomeday", "Steve's+AVG(incomeamount)", "John's+AVG(incomeamount)", "Mark+AVG(incomeamount)");
+
+            assertThat(result[0], Matchers.arrayContaining("MON", 1, null, null));
+            assertThat(result[1], Matchers.arrayContaining("TUE", null, 2, null));
+            assertThat(result[2], Matchers.arrayContaining("WED", null, null, 3));
         }
     }
 

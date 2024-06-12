@@ -268,18 +268,23 @@ public class DBDriverRegistryTest extends AbstractTest {
         when(m_dummyDriverMock.getMajorVersion()).thenReturn(1);
         when(m_dummyDriverMock.getMinorVersion()).thenReturn(1);
         final DBDriverWrapper wrapper1 = createDriverWrapper("DEFINITION_ID_1", "DEFINITION_NAME_1",
-            "DRIVER_CLASS_NAME_1", TestResources.DATABASE_TYPE_1);
+            "DRIVER_CLASS_NAME", TestResources.DATABASE_TYPE_1);
         when(m_dummyDriverMock.getMinorVersion()).thenReturn(2);
         final DBDriverWrapper wrapper12 = createDriverWrapper("DEFINITION_ID_1_2", "DEFINITION_NAME_1_2",
-            "DRIVER_CLASS_NAME_1_2", TestResources.DATABASE_TYPE_1);
+            "DRIVER_CLASS_NAME", TestResources.DATABASE_TYPE_1);
         when(m_dummyDriverMock.getMinorVersion()).thenReturn(3);
         final DBDriverWrapper wrapper13 = createDriverWrapper("DEFINITION_ID_1_3", "DEFINITION_NAME_1_3",
-            "DRIVER_CLASS_NAME_1_3", TestResources.DATABASE_TYPE_1);
+            "DRIVER_CLASS_NAME", TestResources.DATABASE_TYPE_1);
         when(m_dummyDriverMock.getMajorVersion()).thenReturn(2);
         when(m_dummyDriverMock.getMinorVersion()).thenReturn(2);
-        final DBDriverWrapper wrapper2 = createDriverWrapper("DEFINITION_ID_2", "DEFINITION_NAME_2",
+        final DBDriverWrapper wrapper22Deprecated = createDriverWrapper("DEFINITION_ID_2_2", "DEFINITION_NAME_2_2",
+            "DRIVER_CLASS_NAME", TestResources.DATABASE_TYPE_1, true);
+        when(m_dummyDriverMock.getMajorVersion()).thenReturn(2);
+        when(m_dummyDriverMock.getMinorVersion()).thenReturn(2);
+        final DBDriverWrapper wrapper2OtherDB = createDriverWrapper("DEFINITION_ID_2_Other", "DEFINITION_NAME_2_Other",
             "DRIVER_CLASS_NAME_2", TestResources.DATABASE_TYPE_2);
-        m_registry.setUserDrivers(createDriverMap(wrapper1, wrapper12, wrapper13, wrapper2));
+        m_registry
+            .setUserDrivers(createDriverMap(wrapper1, wrapper12, wrapper13, wrapper22Deprecated, wrapper2OtherDB));
         // When
         final DBDriverWrapper latestDriver = m_registry.getLatestDriver(wrapper1.getDriverDefinition().getDBType());
         // Then
@@ -345,6 +350,11 @@ public class DBDriverRegistryTest extends AbstractTest {
 
     private DBDriverWrapper createDriverWrapper(final String id, final String name, final String driverClassName,
         final DBType dbType) {
+        return createDriverWrapper(id, name, driverClassName, dbType, false);
+    }
+
+    private DBDriverWrapper createDriverWrapper(final String id, final String name, final String driverClassName,
+        final DBType dbType, final boolean deprecated) {
         final DBDriverLocator locator = new AbstractDriverLocator(DBConnectionManagerAttributes.getAttributes()) {
             @Override
             public String getURLTemplate() {
@@ -379,6 +389,11 @@ public class DBDriverRegistryTest extends AbstractTest {
             @Override
             public Origin getOrigin() {
                 return Origin.CONFIG;
+            }
+
+            @Override
+            public boolean isDeprecated() {
+                return deprecated;
             }
         };
         return new DBDriverWrapper(locator, emptyList(), m_dummyDriverMock);

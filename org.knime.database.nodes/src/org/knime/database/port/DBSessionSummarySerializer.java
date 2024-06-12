@@ -96,6 +96,8 @@ final class DBSessionSummarySerializer {
 
     private static final String KEY_DRIVER_ORIGIN = "driverOrigin";
 
+    private static final String KEY_DEPRECATED = "deprecated";
+
 
     private DBSessionSummarySerializer() {
         // prevent object creation
@@ -138,6 +140,7 @@ final class DBSessionSummarySerializer {
         driverConfig.addString(KEY_DRIVER_CLASS, driverDefinition.getDriverClass());
         driverConfig.addString(KEY_DRIVER_DESCRIPTION, driverDefinition.getDescription());
         driverConfig.addString(KEY_DRIVER_ORIGIN, driverDefinition.getOrigin().name());
+        driverConfig.addBoolean(KEY_DEPRECATED, driverDefinition.isDeprecated());
 
         Attributes.saveAttributeValues(sessionSummary.getAttributeValues(), config.addConfig(CONFIG_ATTRIBUTES));
     }
@@ -166,9 +169,10 @@ final class DBSessionSummarySerializer {
         final String driverDescription = driverConfig.getString(KEY_DRIVER_DESCRIPTION);
         // Backward compatible with the preview version that did not store the origin.
         final String driverOrigin = driverConfig.getString(KEY_DRIVER_ORIGIN, null);
+        final boolean deprecated = driverConfig.getBoolean(KEY_DEPRECATED, false);
         final DBDriverDefinition driverDefinition =
             new DBDriverDefinition(driverId, driverName, driverVersion, driverClass, dbType, driverDescription,
-                driverOrigin == null ? Origin.UNKNOWN : Origin.valueOf(driverOrigin));
+                driverOrigin == null ? Origin.UNKNOWN : Origin.valueOf(driverOrigin), deprecated);
 
 
         final Map<String, Serializable> attributeValues = new HashMap<>();

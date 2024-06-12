@@ -96,7 +96,7 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
         m_driver = requireNonNull(driver, "driver");
         m_driverDefinition = new DBDriverDefinition(locator.getDriverId(), locator.getDriverName(),
             new Version(driver.getMajorVersion(), driver.getMinorVersion(), 0), locator.getDriverClassName(),
-            locator.getDBType(), "", locator.getOrigin());
+            locator.getDBType(), "", locator.getOrigin(), locator.isDeprecated());
         m_driverClassLoader = driver.getClass().getClassLoader();
         m_attributes = locator.getAttributes();
         m_urlTemplate = locator.getURLTemplate();

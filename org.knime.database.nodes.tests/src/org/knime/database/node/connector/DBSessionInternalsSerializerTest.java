@@ -78,19 +78,24 @@ import org.knime.database.session.impl.DefaultDBSessionInformation;
 @SuppressWarnings("javadoc")
 public class DBSessionInternalsSerializerTest {
 
-    private static DBSessionInformation creatDBSessionInfo(final DBConnectionController connectionController) {
+    private static DBSessionInformation creatDBSessionInfo(final DBConnectionController connectionController,
+        final boolean deprecated) {
         final DBDriverDefinition driverDefinition = new DBDriverDefinition("test driver", "test driver",
-            new Version(2, 0, 0), "driver.class", H2.DB_TYPE, "driver description", Origin.CONFIG);
+            new Version(2, 0, 0), "driver.class", H2.DB_TYPE, "driver description", Origin.CONFIG, deprecated);
         return new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT, new DBSessionID("session_id"),
             driverDefinition, connectionController, Collections.emptyMap());
     }
 
     private static DBSessionInformation creatDBSessionInfoWithBasicConnectionController() {
-        return creatDBSessionInfo(new UrlDBConnectionController("url"));
+        return creatDBSessionInfo(new UrlDBConnectionController("url"), false);
     }
 
     private static DBSessionInformation creatDBSessionInfoWithVariablyAuthenticatedConnectionController() {
-        return creatDBSessionInfo(new UserDBConnectionController("url", AuthenticationType.USER_PWD, "user", "password", null, null));
+        return creatDBSessionInfo(new UserDBConnectionController("url", AuthenticationType.USER_PWD, "user", "password", null, null), false);
+    }
+
+    private static DBSessionInformation creatDBSessionInfoWithDeprecatedDriver() {
+        return creatDBSessionInfo(new UrlDBConnectionController("url"), true);
     }
 
     private File m_nodeInternDir;
@@ -133,6 +138,21 @@ public class DBSessionInternalsSerializerTest {
         Assert.assertThat((int)FileUtils.sizeOf(file), greaterThan(0));
     }
 
+
+    @Test
+    public void canSaveToInternalsWithDeprecatedDriver() throws IOException {
+     // given
+        final DBSessionInformation sessionInfo = creatDBSessionInfoWithDeprecatedDriver();
+
+        // when
+        DBSessionInternalsSerializer.saveToInternals(sessionInfo, m_nodeInternDir);
+
+        // then
+        final File file = new File(m_nodeInternDir, DBSessionInternalsSerializer.FILE_DB_SESSION);
+        assertTrue(file.exists());
+        Assert.assertThat((int)FileUtils.sizeOf(file), greaterThan(0));
+    }
+
     @Test
     public void canLoadFromInternalsWithBasicConnectionController() throws IOException {
         // given
@@ -148,6 +168,7 @@ public class DBSessionInternalsSerializerTest {
         assertThat(sessionInfo.getDialectId(), samePropertyValuesAs(expectedSession.getDialectId()));
         assertThat(sessionInfo.getConnectionController(), samePropertyValuesAs(expectedSession.getConnectionController()));
         assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
+        assertThat(sessionInfo.getDriverDefinition(), is(equalTo(expectedSession.getDriverDefinition())));
     }
 
     @Test
@@ -166,6 +187,26 @@ public class DBSessionInternalsSerializerTest {
         assertThat(sessionInfo.getDialectId(), samePropertyValuesAs(expectedSession.getDialectId()));
         assertThat(sessionInfo.getConnectionController(), samePropertyValuesAs(expectedSession.getConnectionController()));
         assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
+        assertThat(sessionInfo.getDriverDefinition(), is(equalTo(expectedSession.getDriverDefinition())));
+    }
+
+    @Test
+    public void canLoadFromInternalsWithDeprecatedDriver() throws IOException {
+     // given
+        canSaveToInternalsWithDeprecatedDriver();
+
+        // when
+        final DBSessionInformation sessionInfo = DBSessionInternalsSerializer.loadFromInternals(m_nodeInternDir, UrlDBConnectionController::new);
+
+        // then
+        final DBSessionInformation expectedSession = creatDBSessionInfoWithDeprecatedDriver();
+        assertThat(sessionInfo.getID(), equalTo(expectedSession.getID()));
+        assertThat(sessionInfo.getDBType(), samePropertyValuesAs(expectedSession.getDBType()));
+        assertThat(sessionInfo.getDialectId(), samePropertyValuesAs(expectedSession.getDialectId()));
+        assertThat(sessionInfo.getConnectionController(), samePropertyValuesAs(expectedSession.getConnectionController()));
+        assertThat(sessionInfo.getAttributeValues(), is(equalTo(expectedSession.getAttributeValues())));
+        assertThat(sessionInfo.getDriverDefinition(), is(equalTo(expectedSession.getDriverDefinition())));
+        assertTrue(sessionInfo.getDriverDefinition().isDeprecated());
     }
 
 }

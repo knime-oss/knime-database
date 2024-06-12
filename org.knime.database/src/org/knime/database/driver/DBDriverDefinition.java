@@ -103,6 +103,8 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
 
     private final Version m_version;
 
+    private boolean m_deprecated;
+
     /**
      * Constructs a {@link DBDriverDefinition}.
      *
@@ -113,9 +115,29 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
      * @param dbType the database flavor
      * @param description the driver description
      * @param origin the {@linkplain Origin origin} of the driver definition.
+     * @deprecated use {@link #DBDriverDefinition(String, String, Version, String, DBType, String, Origin, boolean)}
+     * instead
      */
+    @Deprecated
     public DBDriverDefinition(final String id, final String name, final Version version, final String driverClass,
         final DBType dbType, final String description, final Origin origin) {
+        this(id, name, version, driverClass, dbType, description, origin, false);
+    }
+    /**
+     * Constructs a {@link DBDriverDefinition}.
+     *
+     * @param id the ID of the database driver
+     * @param name the name of the database driver
+     * @param version the version of the database driver
+     * @param driverClass the interface driver class
+     * @param dbType the database flavor
+     * @param description the driver description
+     * @param origin the {@linkplain Origin origin} of the driver definition.
+     * @param deprecated flag that indicates if the driver is deprecated or not
+     * @since 5.3
+     */
+    public DBDriverDefinition(final String id, final String name, final Version version, final String driverClass,
+        final DBType dbType, final String description, final Origin origin, final boolean deprecated) {
         m_id = Validate.notEmpty(id);
         m_name = Validate.notEmpty(name);
         m_version = Objects.requireNonNull(version, "version");
@@ -123,18 +145,23 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
         m_dbType = Objects.requireNonNull(dbType, "dbType");
         m_description = description;
         m_origin = Objects.requireNonNull(origin, "origin");
+        m_deprecated = deprecated;
     }
 
     @Override
     public int compareTo(final DBDriverDefinition other) {
         // The order of comparisons is important for driver lookup.
-        int result = this.m_driverClass.compareTo(other.m_driverClass);
+        int result = Boolean.compare(this.m_deprecated, other.m_deprecated);
         if (result == 0) {
-            result = this.m_version.compareTo(other.m_version);
+            result = this.m_driverClass.compareTo(other.m_driverClass);
             if (result == 0) {
-                result = this.m_name.compareTo(other.m_name);
+                //sort version in descending order
+                result = other.m_version.compareTo(this.m_version);
                 if (result == 0) {
-                    result = this.m_id.compareTo(other.m_id);
+                    result = this.m_name.compareTo(other.m_name);
+                    if (result == 0) {
+                        result = this.m_id.compareTo(other.m_id);
+                    }
                 }
             }
         }
@@ -200,9 +227,19 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
         return m_origin;
     }
 
+    /**
+     * Indicates if a driver is deprecated and a corresponding warning should be show.
+     *
+     * @return <code>true</code> if the driver is deprecated otherwise <code>false</code>
+     * @since 5.3
+     */
+    public boolean isDeprecated() {
+        return m_deprecated;
+    }
+
     @Override
     public int hashCode() {
-        return Objects.hash(m_dbType, m_driverClass, m_id, m_version);
+        return Objects.hash(m_dbType, m_driverClass, m_id, m_version, m_deprecated);
     }
 
     /**
@@ -215,6 +252,7 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
      * <li>{@link #getDriverClass() driverClass}</li>
      * <li>{@link #getName() name}</li>
      * <li>{@link #getVersion() version}</li>
+     * <li>{@link #isDeprecated() deprecated}</li>
      * </ul>
      */
     @Override
@@ -229,12 +267,14 @@ public class DBDriverDefinition implements Comparable<DBDriverDefinition>, DBTyp
         return (m_dbType == null ? other.m_dbType == null : m_dbType.equals(other.m_dbType))
             && (m_driverClass == null ? other.m_driverClass == null : m_driverClass.equals(other.m_driverClass))
             && (m_id == null ? other.m_id == null : m_id.equals(other.m_id))
-            && (m_version == null ? other.m_version == null : m_version.equals(other.m_version));
+            && (m_version == null ? other.m_version == null : m_version.equals(other.m_version))
+            && m_deprecated == other.m_deprecated;
     }
 
     @Override
     public String toString() {
         return "DBDriverDefinition(id=" + m_id + ", name=" + m_name + ", version=" + m_version + ", driverClass="
-            + m_driverClass + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin + ")";
+            + m_driverClass + ", dbType=" + m_dbType + ", description=" + m_description + ", origin=" + m_origin
+            + ", deprecated=" + m_deprecated + ")";
     }
 }

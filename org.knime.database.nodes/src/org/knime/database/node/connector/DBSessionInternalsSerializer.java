@@ -110,6 +110,8 @@ public final class DBSessionInternalsSerializer {
 
     private static final String KEY_DRIVER_ORIGIN = "driverOrigin";
 
+    private static final String KEY_DEPRECATED = "deprecated";
+
     /**
      * Stores database session configuration to the node internals.
      *
@@ -140,6 +142,7 @@ public final class DBSessionInternalsSerializer {
         driverConfig.addString(KEY_DRIVER_CLASS, driverDefinition.getDriverClass());
         driverConfig.addString(KEY_DRIVER_DESCRIPTION, driverDefinition.getDescription());
         driverConfig.addString(KEY_DRIVER_ORIGIN, driverDefinition.getOrigin().name());
+        driverConfig.addBoolean(KEY_DEPRECATED, driverDefinition.isDeprecated());
 
         Attributes.saveAttributeValues(sessionInfo.getAttributeValues(), settings.addConfig(CONFIG_ATTRIBUTES));
 
@@ -188,9 +191,10 @@ public final class DBSessionInternalsSerializer {
             final String driverDescription = driverSettings.getString(KEY_DRIVER_DESCRIPTION);
             // Backward compatible with the preview version that did not store the origin.
             final String driverOrigin = driverSettings.getString(KEY_DRIVER_ORIGIN, null);
+            final boolean deprecated = driverSettings.getBoolean(KEY_DEPRECATED, false);
             final DBDriverDefinition driverDefinition =
                 new DBDriverDefinition(driverId, driverName, driverVersion, driverClass, dbType, driverDescription,
-                    driverOrigin == null ? Origin.UNKNOWN : Origin.valueOf(driverOrigin));
+                    driverOrigin == null ? Origin.UNKNOWN : Origin.valueOf(driverOrigin), deprecated);
 
             final Map<String, Serializable> attributeValues = new HashMap<>();
             Attributes.loadAttributeValues(attributeValues, settings.getNodeSettings(CONFIG_ATTRIBUTES));

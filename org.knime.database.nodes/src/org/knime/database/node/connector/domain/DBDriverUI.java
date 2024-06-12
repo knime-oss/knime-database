@@ -89,6 +89,7 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
     private static String buildToolTip(final DBDriverWrapper driver) {
         final DBDriverDefinition definition = driver.getDriverDefinition();
         final StringBuilder sb = new StringBuilder("<html>") // Forced line break.
+            .append(driver.isDeprecated() ? "<b>&#9888;&nbsp;Unsupported driver&nbsp;&#9888;</b><br>" : "")
             .append("<b>ID:</b>&nbsp;").append(escapeHtml3(definition.getId())) // Forced line break.
             .append("<br><b>Class:</b>&nbsp;").append(definition.getDriverClass()) // Forced line break.
             .append("<br><b>Version:</b>&nbsp;").append(definition.getVersion()) // Forced line break.
@@ -153,9 +154,7 @@ public class DBDriverUI implements Comparable<DBDriverUI> {
 
     @Override
     public int compareTo(final DBDriverUI object) {
-        final int nameDiff = toString().compareTo(object.toString());
-        // The name is the same, order by ID.
-        return nameDiff == 0 ? getId().compareTo(object.getId()) : nameDiff;
+        return m_driver.getDriverDefinition().compareTo(object.m_driver.getDriverDefinition());
     }
 
 }

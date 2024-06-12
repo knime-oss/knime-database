@@ -121,7 +121,7 @@ public class DBSessionFactoryTest extends AbstractTest {
         assumeTrue(db.isPresent());
         final Database<?> database = db.get();
         final DBDriverDefinition driverDefinition = new DBDriverDefinition("missing", "Missing", new Version(1, 0, 0),
-            "no.such.ClassExists", H2.DB_TYPE, "", Origin.CONFIG);
+            "no.such.ClassExists", H2.DB_TYPE, "", Origin.CONFIG, false);
         final DBSessionInformation sessionInformation = createSessionInformation(database, driverDefinition);
         // Expect
         m_expectedException.expect(IllegalArgumentException.class);

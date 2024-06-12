@@ -673,8 +673,6 @@ public final class DBDriverRegistry {
             LOGGER.info("Could not find any driver for DBType: " + type);
             return null;
         }
-        drivers.sort((first, second) -> second.getDriverDefinition().getVersion()
-            .compareTo(first.getDriverDefinition().getVersion()));
         return drivers.get(0);
     }
 

@@ -94,6 +94,9 @@ public interface DBDriverProperties extends AttributeOrigin {
      * @since 5.3
      */
     default Optional<Message> getDeprecatedMessage() {
+        if (isDeprecated()) {
+            return Optional.of(AbstractDriverLocator.DEFAULT_DEPRECATED_MESSAGE);
+        }
         return Optional.empty();
     }
 }

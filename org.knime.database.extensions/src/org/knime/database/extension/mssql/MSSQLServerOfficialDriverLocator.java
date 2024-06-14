@@ -132,7 +132,7 @@ public abstract class MSSQLServerOfficialDriverLocator extends AbstractDriverLoc
 
     @Override
     public String getDriverName() {
-        return "Official Driver for Microsoft SQL Server v. " + getVersion();
+        return DBDriverLocator.createDriverName(getDBType(), getVersion(), isDeprecated());
     }
 
     @Override

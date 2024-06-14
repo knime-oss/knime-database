@@ -48,12 +48,16 @@ package org.knime.database.extension.mssql;
 import static java.util.Collections.singleton;
 
 import java.util.Collection;
+import java.util.Optional;
 
+import org.knime.core.node.message.Message;
+import org.knime.core.node.message.MessageBuilder;
 import org.knime.database.DBType;
 import org.knime.database.attribute.AttributeCollection;
 import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.AbstractDriverLocator;
+import org.knime.database.driver.DBDriverLocator;
 
 /**
  * This class contains a Microsoft SQL Server driver definition. The definition will be used by Eclipse extensions API
@@ -62,6 +66,19 @@ import org.knime.database.driver.AbstractDriverLocator;
  * @author Viktor Buria, KNIME AG, Zurich, Switzerland
  */
 public class MSSQLServerDriverLocator extends AbstractDriverLocator {
+
+    private static final Message DEPRECATED_MESSAGE;
+
+    static {
+        final MessageBuilder builder = Message.builder();
+        builder.withSummary("Selected database driver no longer supported.");
+        builder.addTextIssue("The selected database driver is outdated and might contain security vulnerabilities. "
+            + "It will be moved to a separate extension that requires manual installation with one of the next "
+            + "releases.");
+        builder.addResolutions("Install the KNIME Microsoft JDBC Driver For SQL Server extension.");
+        builder.addResolutions("Register your own driver.");
+        DEPRECATED_MESSAGE = builder.build().get();
+    }
 
     /**
      * Driver id.
@@ -100,7 +117,7 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String getDriverName() {
-        return DRIVER_ID;
+        return DBDriverLocator.appendDeprecatedName(DRIVER_ID, isDeprecated());
     }
 
     @Override
@@ -121,5 +138,15 @@ public class MSSQLServerDriverLocator extends AbstractDriverLocator {
     @Override
     public String getURLTemplate() {
         return "jdbc:jtds:sqlserver://<host>:<port>/[database]";
+    }
+
+    @Override
+    public boolean isDeprecated() {
+        return true;
+    }
+
+    @Override
+    public Optional<Message> getDeprecatedMessage() {
+        return Optional.ofNullable(DEPRECATED_MESSAGE);
     }
 }

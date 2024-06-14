@@ -63,4 +63,9 @@ public class H2DriverLocator extends H2AbstractDriverLocator {
     public H2DriverLocator() {
         super("2.1.212", Collections.singleton("lib/h2/2.1.212/jdbc/h2-2.1.212.jar"));
     }
+
+    @Override
+    public boolean isDeprecated() {
+        return true;
+    }
 }

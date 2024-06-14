@@ -72,7 +72,7 @@ public class H2DriverLocator extends H2AbstractDriverLocator {
     }
 
     @Override
-    public String getDriverName() {
-        return DRIVER_ID;
+    public boolean isDeprecated() {
+        return true;
     }
 }

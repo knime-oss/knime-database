@@ -121,7 +121,7 @@ public abstract class H2AbstractDriverLocator extends AbstractDriverLocator {
 
     @Override
     public String getDriverName() {
-        return "Driver for H2 v. " + getVersion();
+        return DBDriverLocator.createDriverName(getDBType(), getVersion(), isDeprecated());
     }
 
     @Override

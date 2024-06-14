@@ -82,7 +82,7 @@ public class MSAccessDriverLocator extends MSAccessAbstractDriverLocator {
     }
 
     @Override
-    public String getDriverName() {
-        return "Microsoft Access";
+    public boolean isDeprecated() {
+        return true;
     }
 }

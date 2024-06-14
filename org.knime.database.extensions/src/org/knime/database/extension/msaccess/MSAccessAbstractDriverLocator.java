@@ -132,7 +132,7 @@ public abstract class MSAccessAbstractDriverLocator extends AbstractDriverLocato
 
     @Override
     public String getDriverName() {
-        return "Driver for Microsoft Access v. " + getVersion();
+        return DBDriverLocator.createDriverName(getDBType(), getVersion(), isDeprecated());
     }
 
     @Override

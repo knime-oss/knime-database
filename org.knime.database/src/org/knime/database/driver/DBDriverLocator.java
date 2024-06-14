@@ -84,7 +84,19 @@ public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
      */
     static String createDriverName(final DBType type, final String version,
         final boolean deprecated) {
-        return "Driver for " + type.getName() + " v." + version + (deprecated ? " (unsupported)" : "");
+        return appendDeprecatedName("Driver for " + type.getName() + " v." + version, deprecated);
+    }
+
+    /**
+     * Utility method that appends the deprecated flag to the given driver name if it is deprecated.
+     *
+     * @param name the name without the deprecated flag
+     * @param deprecated flag that indicates if the driver is deprecated or not
+     * @return the driver name to display to the user
+     * @since 5.3
+     */
+    static String appendDeprecatedName(final String name, final boolean deprecated) {
+        return name + (deprecated ? " (unsupported)" : "");
     }
 
     /**
@@ -99,6 +111,7 @@ public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
      * Gets the name of the database driver.
      *
      * @return the name of the database driver
+     * @see #createDriverName(DBType, String, boolean)
      */
     String getDriverName();
 

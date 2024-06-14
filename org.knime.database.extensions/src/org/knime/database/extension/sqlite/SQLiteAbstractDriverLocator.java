@@ -113,7 +113,7 @@ public abstract class SQLiteAbstractDriverLocator extends AbstractDriverLocator 
 
     @Override
     public String getDriverName() {
-        return "Driver for SQLite v. " + getVersion();
+        return DBDriverLocator.createDriverName(getDBType(), getVersion(), isDeprecated());
     }
 
     @Override

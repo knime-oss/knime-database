@@ -73,7 +73,7 @@ public class SQLiteDriverLocator extends SQLiteAbstractDriverLocator {
     }
 
     @Override
-    public String getDriverName() {
-        return DRIVER_ID;
+    public boolean isDeprecated() {
+        return true;
     }
 }

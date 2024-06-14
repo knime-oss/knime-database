@@ -65,4 +65,9 @@ public class SQLiteDriverLocator extends SQLiteAbstractDriverLocator {
     public SQLiteDriverLocator() {
         super("3.36.0.3", Collections.singleton("lib/sqlite/3.36.0.3/jdbc/sqlite-jdbc-3.36.0.3.jar"));
     }
+
+    @Override
+    public boolean isDeprecated() {
+        return true;
+    }
 }

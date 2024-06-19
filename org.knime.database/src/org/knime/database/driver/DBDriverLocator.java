@@ -135,4 +135,15 @@ public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
      * @return an {@link Origin} constant.
      */
     Origin getOrigin();
+
+    /**
+     * Indicates if a driver should be shown in the generic DB Connector node and not only in its dedicated
+     * connector node e.g. BigQuery Connector
+     *
+     * @return <code>true</code> if the driver should be shown in the generic connector node
+     * @since 5.3
+     */
+    default boolean showInGenericConnector() {
+        return true;
+    }
 }

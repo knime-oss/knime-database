@@ -55,6 +55,7 @@ import static org.knime.database.node.util.swing.SwingHelper.actionListener;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.util.Arrays;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -66,6 +67,8 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.util.StringHistoryPanel;
 import org.knime.database.node.connector.ConfigurationPanel;
 import org.knime.database.node.connector.DBConnectorUIHelper;
+import org.knime.database.node.connector.domain.DBDriverUI;
+import org.knime.database.node.connector.domain.DBTypeUI;
 import org.knime.database.node.util.HistoryPanelHelper;
 
 /**
@@ -91,13 +94,26 @@ public class ConnectionPanel extends ConfigurationPanel<DBConnectorSettings> {
      */
     public ConnectionPanel(final String historyPrefix) {
         super(TITLE, DBConnectorUIHelper::getDBTypes, DBConnectorUIHelper::getDBDialects,
-            DBConnectorUIHelper::getDBDrivers);
+            ConnectionPanel::getAllowedDrivers);
 
         m_dbUrl = new StringHistoryPanel(historyPrefix + "_url");
 
         addUrlToConnectionPanel();
 
         registerConnectionTabListeners();
+    }
+
+    /**
+     * Helper method that only returns the drivers that should be displayed in the generic DB Connector node.
+     * Some driver shouldn't be shown here due to license restrictions e.g. BigQuery.
+     *
+     * @param dbTypeUI the {@link DBTypeUI}
+     * @return all drivers that are allowed to be used in the generic DB Connector node
+     */
+    private static DBDriverUI[] getAllowedDrivers(final DBTypeUI dbTypeUI) {
+        final DBDriverUI[] drivers = DBConnectorUIHelper.getDBDrivers(dbTypeUI);
+        return Arrays.stream(drivers).filter(d -> d.getDriver().showInGenericConnector())
+            .toArray(DBDriverUI[]::new);
     }
 
     private void addUrlToConnectionPanel() {

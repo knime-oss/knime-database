@@ -82,6 +82,8 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
 
     private final Optional<Message> m_deprecatedMessage;
 
+    private final boolean m_showInGenericConnector;
+
     /**
      * Constructs a new {@link DBDriverWrapper} object.
      *
@@ -102,6 +104,8 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
         m_urlTemplate = locator.getURLTemplate();
         m_deprecated = locator.isDeprecated();
         m_deprecatedMessage = locator.getDeprecatedMessage();
+        m_showInGenericConnector = locator.showInGenericConnector();
+
     }
 
     @Override
@@ -195,5 +199,16 @@ public class DBDriverWrapper implements DBDriver, DBDriverProperties {
     @Override
     public Optional<Message> getDeprecatedMessage() {
         return m_deprecatedMessage;
+    }
+
+    /**
+     * Indicates if a driver should be shown in the generic DB Connector node and not only in its dedicated
+     * connector node e.g. BigQuery Connector
+     *
+     * @return <code>true</code> if the driver should be shown in the generic connector node
+     * @since 5.3
+     */
+    public boolean showInGenericConnector() {
+        return m_showInGenericConnector;
     }
 }

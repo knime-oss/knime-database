@@ -59,11 +59,13 @@ import javax.swing.table.TableModel;
 
 import org.knime.core.node.util.SharedIcons;
 import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.VariableType;
 import org.knime.core.util.ContextProperties;
 import org.knime.database.VariableContext;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.Value;
 import org.knime.database.util.DerivableProperties.ValueType;
+import org.knime.filehandling.core.data.location.variable.FSLocationVariableType;
 
 /**
  * {@link TableModel} implementation for tables that contain a dynamic amount of rows with editable property keys,
@@ -133,7 +135,9 @@ public class DerivablePropertiesTableModel
                         values = m_variableContext.getCredentialsIds();
                         break;
                     case FLOW_VARIABLE:
-                        final Map<String, FlowVariable> flowVariables = m_variableContext.getInputFlowVariables();
+                    case FSPATH:
+                    case FSPATH_AS_URL:
+                        final Map<String, FlowVariable> flowVariables = getFlowVariables(valueType, m_variableContext);
                         final FlowVariable flowVariable = flowVariables.get(value);
                         if (flowVariable == null) {
                             return new CellData(value, SharedIcons.TYPE_DEFAULT.get(), true);
@@ -184,7 +188,10 @@ public class DerivablePropertiesTableModel
                         values = new ArrayList<>(availableValues);
                         break;
                     case FLOW_VARIABLE:
-                        final Map<String, FlowVariable> flowVariableMap = m_variableContext.getInputFlowVariables();
+                    case FSPATH:
+                    case FSPATH_AS_URL:
+                        final Map<String, FlowVariable> flowVariableMap =
+                            getFlowVariables(valueType, m_variableContext);
                         availableValues = flowVariableMap.keySet();
                         final Collection<FlowVariable> flowVariables = flowVariableMap.values();
                         values = new ArrayList<>(flowVariables.size() + 1);
@@ -230,7 +237,9 @@ public class DerivablePropertiesTableModel
                         valueInvalid = !m_variableContext.getCredentialsIds().contains(value);
                         break;
                     case FLOW_VARIABLE:
-                        valueInvalid = !m_variableContext.getInputFlowVariables().containsKey(value);
+                    case FSPATH:
+                    case FSPATH_AS_URL:
+                        valueInvalid = !getFlowVariables(valueType, m_variableContext).containsKey(value);
                         break;
                     default:
                         valueInvalid = false;
@@ -263,6 +272,20 @@ public class DerivablePropertiesTableModel
             return "TableRowData [m_key=" + m_key + ", m_value=" + m_value + "]";
         }
 
+        @SuppressWarnings("deprecation")
+        private static Map<String, FlowVariable> getFlowVariables(final ValueType valueType,
+            final VariableContext variableContext) {
+            switch (valueType) {
+                case FLOW_VARIABLE:
+                    return variableContext.getInputFlowVariables();
+                case FSPATH:
+                case FSPATH_AS_URL:
+                    return variableContext.getInputFlowVariables(new VariableType[]{FSLocationVariableType.INSTANCE});
+                default:
+                    throw new IllegalStateException("Invalid flow variable type: " + valueType);
+            }
+        }
+
     }
 
     private static final long serialVersionUID = 6019067428030828364L;
@@ -280,21 +303,8 @@ public class DerivablePropertiesTableModel
      * @return an {@link Icon} object.
      */
     static Icon getIconFor(final FlowVariable flowVariable) {
-        final SharedIcons icon;
-        switch (Objects.requireNonNull(flowVariable, "flowVariable").getType()) {
-            case DOUBLE:
-                icon = SharedIcons.FLOWVAR_DOUBLE;
-                break;
-            case INTEGER:
-                icon = SharedIcons.FLOWVAR_INTEGER;
-                break;
-            case STRING:
-                icon = SharedIcons.FLOWVAR_STRING;
-                break;
-            default:
-                icon = SharedIcons.TYPE_DEFAULT;
-        }
-        return icon.get();
+        final VariableType<?> variableType = flowVariable.getVariableType();
+        return variableType.getIcon();
     }
 
     private final VariableContext m_variableContext;

@@ -60,6 +60,8 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.Serializable;
 import java.io.Writer;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.Collection;
 import java.util.Collections;
@@ -68,15 +70,27 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 
 import org.apache.commons.io.FilenameUtils;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
+import org.knime.core.node.workflow.VariableType;
 import org.knime.core.util.ContextProperties;
 import org.knime.core.util.FileUtil;
 import org.knime.database.VariableContext;
+import org.knime.filehandling.core.connections.FSConnection;
+import org.knime.filehandling.core.connections.FSLocation;
+import org.knime.filehandling.core.connections.FSPath;
+import org.knime.filehandling.core.connections.location.FSPathProvider;
+import org.knime.filehandling.core.connections.location.FSPathProviderFactory;
+import org.knime.filehandling.core.connections.uriexport.URIExporter;
+import org.knime.filehandling.core.connections.uriexport.URIExporterFactory;
+import org.knime.filehandling.core.connections.uriexport.URIExporterIDs;
+import org.knime.filehandling.core.connections.uriexport.noconfig.NoConfigURIExporterFactory;
+import org.knime.filehandling.core.data.location.variable.FSLocationVariableType;
 
 /**
  * A set of properties that may have derivable values. The persistent set of properties must be acquired by deriving the
@@ -197,6 +211,20 @@ public class DerivableProperties implements Serializable {
              * downloaded and the path of the local temporary file is returned as "file:" URL.
              */
             LOCAL_URL_AS_URL(false),
+
+            /**
+             * Represents a 'knime' or local path FSPATH variable. If the path not local, the corresponding file is
+             * downloaded and the path of the local temporary file is returned as local path.
+             * @since 5.3
+             */
+            FSPATH(true),
+
+            /**
+             * Represents a 'knime' or local path FSPATH variable. If the path not local, the corresponding file is
+             * downloaded and the path of the local temporary file is returned as local path.
+             * @since 5.3
+             */
+            FSPATH_AS_URL(true),
 
             /**
              * Represents the delegated GSS credential which is available for Kerberos authentication when executing
@@ -577,6 +605,11 @@ public class DerivableProperties implements Serializable {
                     case LOCAL_URL_AS_URL:
                         value = deriveFile(includingExternalResources, rawValue, valueType, validateOnly);
                         break;
+                    case FSPATH:
+                    case FSPATH_AS_URL:
+                        value = deriveFSPath(includingExternalResources, variableContext, rawValue, valueType,
+                            validateOnly);
+                        break;
                     case DELEGATED_GSS_CREDENTIAL:
                         //set the type as value which will be replaced in the UserDBConnectionController class if
                         //Kerberos authentication is enabled
@@ -643,6 +676,7 @@ public class DerivableProperties implements Serializable {
         if (!includingExternalResources) {
             return null;
         }
+        @SuppressWarnings("deprecation")
         final FlowVariable flowVariable = variableContext.getInputFlowVariables().get(rawValue);
         if (flowVariable == null) {
             throw new IllegalStateException("Flow variable not found: \"" + rawValue + '"');
@@ -686,5 +720,54 @@ public class DerivableProperties implements Serializable {
             value = file.toURI().toURL().toString();
         }
         return value;
+    }
+
+    private static String deriveFSPath(final boolean includingExternalResources, final VariableContext variableContext,
+        final String rawValue, final ValueType valueType, final boolean validateOnly) throws IOException {
+        if (!includingExternalResources) {
+            return null;
+        }
+        final FlowVariable flowVariable =
+            variableContext.getInputFlowVariables(new VariableType[]{FSLocationVariableType.INSTANCE}).get(rawValue);
+        if (flowVariable == null) {
+            throw new IllegalStateException("Flow variable not found: \"" + rawValue + '"');
+        }
+        final ValueType urlType;
+        switch (valueType) {
+            case FSPATH:
+                urlType = ValueType.LOCAL_URL;
+                break;
+            case FSPATH_AS_URL:
+                urlType = ValueType.LOCAL_URL_AS_URL;
+                break;
+            default:
+                throw new IllegalStateException("Invalid value type: \"" + valueType.name() + '"');
+        }
+        //convert the FSPath variable to KNIME URI if it is not a connected file system
+        final FSLocation fsLocation = flowVariable.getValue(FSLocationVariableType.INSTANCE);
+
+        try (FSPathProviderFactory factory = FSPathProviderFactory.newFactory(Optional.empty(), fsLocation);
+                FSPathProvider provider = factory.create(fsLocation);
+                FSConnection fsConnection = provider.getFSConnection();) {
+            final FSPath path = provider.getPath();
+            URIExporterFactory knimeUri = fsConnection.getURIExporterFactory(URIExporterIDs.LEGACY_KNIME_URL);
+            if (knimeUri == null) {
+                knimeUri = fsConnection.getURIExporterFactory(URIExporterIDs.KNIME_FILE);
+            }
+            if (knimeUri instanceof NoConfigURIExporterFactory) {
+                final NoConfigURIExporterFactory exporterFactory = (NoConfigURIExporterFactory) knimeUri;
+                final URIExporter exporter = exporterFactory.getExporter();
+                final URI pathUri = exporter.toUri(path);
+                final String file = deriveFile(includingExternalResources, pathUri.toString(), urlType, validateOnly);
+                return file;
+            } else {
+                throw new IOException("Unsupported file system: \"" + rawValue + '"');
+            }
+        } catch (IllegalArgumentException ex) {
+            //thrown in the FSPathProviderFactory for connected file systems
+            throw new IOException("Connected file system not supported: \"" + rawValue + '"');
+        } catch (URISyntaxException ex) {
+            throw new IOException(ex);
+        }
     }
 }

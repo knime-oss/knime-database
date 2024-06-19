@@ -52,6 +52,7 @@ import static java.util.Collections.unmodifiableMap;
 
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -60,6 +61,7 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
+import org.knime.core.node.workflow.VariableType;
 import org.knime.database.DBType;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.Attribute;
@@ -98,8 +100,14 @@ public final class DBSessionTestHelper {
         }
 
         @Override
+        @Deprecated
         public Map<String, FlowVariable> getInputFlowVariables() {
             return emptyMap();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables(final VariableType<?>[] types) {
+            return Collections.emptyMap();
         }
 
     };

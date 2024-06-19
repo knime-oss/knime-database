@@ -69,6 +69,7 @@ import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
+import org.knime.core.node.workflow.VariableType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
 import org.knime.database.agent.DBAgentFactory;
@@ -111,8 +112,14 @@ public abstract class AbstractDBConnectorNodeDialog<S extends DBSessionSettings>
         }
 
         @Override
+        @Deprecated
         public Map<String, FlowVariable> getInputFlowVariables() {
             return getAvailableFlowVariables();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables(final VariableType<?>[] types) {
+            return getAvailableFlowVariables(types);
         }
 
     }

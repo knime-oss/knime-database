@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <component id="org.knime.database" version="2">
+    <resource path="src/org/knime/database/VariableContext.java" type="org.knime.database.VariableContext">
+        <filter id="403804204">
+            <message_arguments>
+                <message_argument value="org.knime.database.VariableContext"/>
+                <message_argument value="getInputFlowVariables(VariableType&lt;?&gt;[])"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="src/org/knime/database/driver/AbstractDriverLocator.java" type="org.knime.database.driver.AbstractDriverLocator">
         <filter id="336658481">
             <message_arguments>

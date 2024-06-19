@@ -52,6 +52,7 @@ import java.util.Map;
 
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
+import org.knime.core.node.workflow.VariableType;
 import org.knime.database.DBType;
 import org.knime.database.VariableContext;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -139,7 +140,13 @@ public final class TestConstants {
         }
 
         @Override
+        @Deprecated
         public Map<String, FlowVariable> getInputFlowVariables() {
+            return Collections.emptyMap();
+        }
+
+        @Override
+        public Map<String, FlowVariable> getInputFlowVariables(final VariableType<?>[] types) {
             return Collections.emptyMap();
         }
 

@@ -50,6 +50,7 @@ import java.util.Map;
 
 import org.knime.core.node.workflow.FlowVariable;
 import org.knime.core.node.workflow.ICredentials;
+import org.knime.core.node.workflow.VariableType;
 
 /**
  * Contains methods that allow access to variables during execution.
@@ -58,11 +59,25 @@ import org.knime.core.node.workflow.ICredentials;
  */
 public interface VariableContext {
     /**
-     * Gets the currently available input flow variables.
+     * Gets the currently available string compatible input flow variables.
      *
-     * @return an unmodifiable mapping of flow variable identifiers to variable objects.
+     * @return an unmodifiable mapping of string compatible flow variable identifiers to variable objects.
+     * @deprecated uses {@link #getInputFlowVariables(VariableType[])} instead
      */
+    @Deprecated
     Map<String, FlowVariable> getInputFlowVariables();
+
+    /**
+     * Gets the currently available input flow variables whose {@link VariableType} is equal to any of the
+     * arguments.
+     *
+     * @param types any number of {@link VariableType} singletons; the list of valid types is defined in class
+     *            {@link VariableType} (non-API) and may change between versions of KNIME.
+     * @return an unmodifiable mapping of flow variable identifiers to variable objects whose {@link VariableType} is
+     * equal to any of the arguments.
+     * @since 5.3
+     */
+    Map<String, FlowVariable> getInputFlowVariables(VariableType<?>[] types);
 
     /**
      * Gets the credentials variable identified by the ID.

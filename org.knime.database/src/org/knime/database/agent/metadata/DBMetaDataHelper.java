@@ -73,7 +73,7 @@ public final class DBMetaDataHelper {
      */
     public static DataTableSpec createKNIMETableSpec(final DBTableSpec dbTableSpec, final ProductionPath[] paths) {
         final DBColumn[] dbCols = dbTableSpec.getColumns();
-        DataTableSpec spec = null;
+        DataTableSpec spec = new DataTableSpec();
         final int columnCount = dbCols.length;
         for (int i = 0; i < columnCount; i++) {
             final String columnName = dbCols[i].getName();

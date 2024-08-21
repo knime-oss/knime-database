@@ -96,7 +96,7 @@ public interface DBDriverLocator extends DBTypeProvider, DBDriverProperties {
      * @since 5.3
      */
     static String appendDeprecatedName(final String name, final boolean deprecated) {
-        return name + (deprecated ? " (unsupported)" : "");
+        return name + (deprecated ? " (deprecated)" : "");
     }
 
     /**

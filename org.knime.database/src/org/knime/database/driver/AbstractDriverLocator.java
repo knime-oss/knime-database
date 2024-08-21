@@ -66,7 +66,7 @@ public abstract class AbstractDriverLocator implements DBDriverLocator {
 
     static {
         final MessageBuilder builder = Message.builder();
-        builder.withSummary("Selected database driver no longer supported.");
+        builder.withSummary("Selected database driver is deprecated.");
         builder.addTextIssue("The selected database driver is outdated and might contain security vulnerabilities. "
             + "It will be moved to a separate extension that requires manual installation with one of the next "
             + "releases.");

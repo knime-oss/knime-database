@@ -376,9 +376,18 @@ public class DefaultDBMetadataReader implements DBMetadataReader {
         final DBSession session = getSession();
         final SQLQuery forMetadataOnly = session.getDialect().dataManipulation().forMetadataOnly(query);
         exec.checkCanceled();
+
+        final SQLQuery metadataQuery;
+        if (getSession().getAttributeValues().get(ATTRIBUTE_FLATTEN_QUERY)) {
+            final SQLQueryFlattener flattener = new SQLQueryFlattener(forMetadataOnly);
+            metadataQuery = flattener.getOptimizedQuery();
+        } else {
+            metadataQuery = forMetadataOnly;
+        }
+
         try (Connection connection = session.getConnectionProvider().getConnection(exec);
                 Statement stmt = connection.createStatement();
-                ResultSet rs = stmt.executeQuery(forMetadataOnly.getQuery());) {
+                ResultSet rs = stmt.executeQuery(metadataQuery.getQuery());) {
             exec.checkCanceled();
             final Pair<DBTableSpec, DataTableSpec> specs = getDBAndKNIMETableSpec(exec, rs, externalToKnime);
             exec.checkCanceled();

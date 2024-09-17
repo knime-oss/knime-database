@@ -61,6 +61,7 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
@@ -82,6 +83,8 @@ import org.knime.database.node.component.attribute.Attributes;
  */
 public abstract class DBSessionSettings {
 
+    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBSessionSettings.class);
+
     private static final String CONFIG_SESSION_INFO = "session_info";
 
     private static final String CONFIG_ATTRIBUTES = "attributes";
@@ -92,7 +95,10 @@ public abstract class DBSessionSettings {
 
     private static final String KEY_DB_DRIVER = "db_driver";
 
-    private static void validatePrimaryIds(final String dbTypeId, final String dialectId, final String driverId)
+    private static final String KEY_LATEST_DB_DRIVER = "db_driver_latest";
+
+    private static void validatePrimaryIds(final String dbTypeId, final String dialectId, final String driverId,
+        final boolean useLatestDriver)
         throws InvalidSettingsException {
         final DBType dbType = (StringUtils.isEmpty(dbTypeId) ? Optional.<DBType> empty()
             : DBTypeRegistry.getInstance().getRegisteredDBType(dbTypeId))
@@ -102,15 +108,17 @@ public abstract class DBSessionSettings {
             throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialectId));
         }
 
-        if (isBlank(driverId) || !DBDriverRegistry.getInstance().getDriver(driverId).isPresent()) {
-            throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId));
-        }
-        final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driverId)
-            .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
-        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-        if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
-            throw new InvalidSettingsException(
-                String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driverId, dbType.getName()));
+        if (!useLatestDriver) {
+            if (isBlank(driverId) || !DBDriverRegistry.getInstance().getDriver(driverId).isPresent()) {
+                throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId));
+            }
+            final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driverId)
+                .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
+            final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
+            if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
+                throw new InvalidSettingsException(
+                    String.format(DATABASE_DRIVER_IS_NOT_COMPATIBLE, driverId, dbType.getName()));
+            }
         }
     }
 
@@ -124,6 +132,8 @@ public abstract class DBSessionSettings {
 
     private final Map<String, Serializable> m_unmodifiableAttributeValues =
         Collections.unmodifiableMap(m_attributeValues);
+
+    private boolean m_useLatestDriver;
 
     /**
      * Constructs a {@link DBSessionSettings} object.
@@ -173,6 +183,14 @@ public abstract class DBSessionSettings {
      * @return a ID of the current database driver
      */
     public String getDriver() {
+        if (useLatestDriver()) {
+            final var dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(getDBType());
+            final DBDriverWrapper driver = DBDriverRegistry.getInstance().getLatestDriver(dbType);
+            if (driver != null) {
+                return driver.getDriverDefinition().getId();
+            }
+            LOGGER.warn("Latest driver selected but no driver found in registry for DB type: " + dbType);
+        }
         return m_driver;
     }
 
@@ -183,6 +201,26 @@ public abstract class DBSessionSettings {
      */
     public void setDriver(final String driver) {
         this.m_driver = driver;
+    }
+
+    /**
+     * Flag that indicates if the latest driver should be used.
+     *
+     * @param useLatest <code>true</code> if the latest driver should be used
+     * @since 5.4
+     */
+    public void setUseLatestDriver(final boolean useLatest) {
+        m_useLatestDriver = useLatest;
+    }
+
+    /**
+     * Indicates if the latest driver should be used.
+     *
+     * @return <code>true</code> if the latest driver should be used
+     * @since 5.4
+     */
+    public boolean useLatestDriver() {
+        return m_useLatestDriver;
     }
 
     /**
@@ -236,6 +274,7 @@ public abstract class DBSessionSettings {
         sessionInfoSettings.addString(KEY_DB_TYPE, m_dbType);
         sessionInfoSettings.addString(KEY_DB_DIALECT, m_dialect);
         sessionInfoSettings.addString(KEY_DB_DRIVER, m_driver);
+        sessionInfoSettings.addBoolean(KEY_LATEST_DB_DRIVER, m_useLatestDriver);
         Attributes.saveAttributeValues(m_attributeValues, sessionInfoSettings.addConfig(CONFIG_ATTRIBUTES));
         addSessionInfoSettings(sessionInfoSettings);
     }
@@ -251,7 +290,8 @@ public abstract class DBSessionSettings {
         final String dbType = sessionInfoSettings.getString(KEY_DB_TYPE);
         final String dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
         final String driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
-        validatePrimaryIds(dbType, dialect, driver);
+        final boolean useLatestDriver = sessionInfoSettings.getBoolean(KEY_LATEST_DB_DRIVER, false);
+        validatePrimaryIds(dbType, dialect, driver, useLatestDriver);
         validateSessionInfoSettings(sessionInfoSettings);
         if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
             final Map<String, Serializable> attributeValues = new HashMap<>();
@@ -267,7 +307,7 @@ public abstract class DBSessionSettings {
      * @throws InvalidSettingsException if the database settings are invalid
      */
     public void validate(final VariableContext variableContext) throws InvalidSettingsException {
-        validatePrimaryIds(m_dbType, m_dialect, m_driver);
+        validatePrimaryIds(m_dbType, m_dialect, m_driver, m_useLatestDriver);
         Attributes.validate(m_attributeValues, variableContext, m_dbType, m_driver, m_dialect);
     }
 
@@ -317,6 +357,7 @@ public abstract class DBSessionSettings {
         m_dbType = sessionInfoSettings.getString(KEY_DB_TYPE);
         m_dialect = sessionInfoSettings.getString(KEY_DB_DIALECT);
         m_driver = sessionInfoSettings.getString(KEY_DB_DRIVER);
+        m_useLatestDriver = sessionInfoSettings.getBoolean(KEY_LATEST_DB_DRIVER, false);
         if (sessionInfoSettings.containsKey(CONFIG_ATTRIBUTES)) {
             Attributes.loadAttributeValues(m_attributeValues, sessionInfoSettings.getNodeSettings(CONFIG_ATTRIBUTES));
         }

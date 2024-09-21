@@ -26,10 +26,18 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 Choose the registered database dialect here.
             </option>
             <option name="Driver Name">
-                Choose the registered database driver here.
-                Additional drivers can be registered via KNIME's preference page "KNIME -> Databases".
-                For more details on how to register the Oracle driver see the 
-                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#connector_generic">database documentation</a>.
+                <p>
+                Choose the registered database driver here. If you select "Use latest available driver" upon execution 
+                the node will automatically use the driver with the latest (highest) driver version that is available 
+                for the current database type. This has the advantage that you do not need to touch the workflow after 
+                a driver update. However, the workflow might break in the rare case that the behavior of the driver 
+                e.g. type mapping changes with the newer version.
+                </p>
+                <p>
+                Additional drivers can be registered via KNIME's preference 
+                page "KNIME -> Databases". For more details on how to register a new driver see the
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#register_jdbc">database documentation</a>.
+                </p>        
             </option>
             <option name="Hostname">
                 The hostname (or IP address) of a Oracle server. The corresponding driver URL template variable is

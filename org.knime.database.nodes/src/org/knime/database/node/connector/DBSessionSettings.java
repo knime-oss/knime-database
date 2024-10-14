@@ -133,7 +133,7 @@ public abstract class DBSessionSettings {
     private final Map<String, Serializable> m_unmodifiableAttributeValues =
         Collections.unmodifiableMap(m_attributeValues);
 
-    private boolean m_useLatestDriver;
+    private boolean m_useLatestDriver = true;
 
     /**
      * Constructs a {@link DBSessionSettings} object.
@@ -183,7 +183,7 @@ public abstract class DBSessionSettings {
      * @return a ID of the current database driver
      */
     public String getDriver() {
-        if (useLatestDriver()) {
+        if (useLatestDriver() && getDBType() != null) {
             final var dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(getDBType());
             final DBDriverWrapper driver = DBDriverRegistry.getInstance().getLatestDriver(dbType);
             if (driver != null) {

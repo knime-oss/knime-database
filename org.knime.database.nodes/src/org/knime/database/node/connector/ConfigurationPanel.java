@@ -58,10 +58,9 @@ import static org.knime.database.node.util.swing.SwingHelper.findComboBoxModelIt
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedList;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -69,19 +68,19 @@ import java.util.function.Supplier;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NotConfigurableException;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.DBType;
 import org.knime.database.node.connector.domain.DBDialectUI;
 import org.knime.database.node.connector.domain.DBDriverUI;
 import org.knime.database.node.connector.domain.DBTypeUI;
-import org.knime.database.node.connector.domain.LatestDBDriverUI;
 import org.knime.database.node.connector.file.DatabaseFileLocationPanel;
 import org.knime.database.node.util.swing.SwingHelper;
 
@@ -116,6 +115,8 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
     private final JComboBox<DBDriverUI> m_driver = new JComboBox<>();
 
+    private final JCheckBox m_useLatestDriver = new JCheckBox("Use latest driver version available");
+
     /**
      * Constructs a database {@linkplain ConfigurationPanel configuration panel}.
      *
@@ -134,6 +135,20 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         m_availableDriversFunction = requireNonNull(availableDriversFunction, "availableDriversFunction");
 
         m_driver.setRenderer(new DriverComboBoxToolTipRenderer());
+        m_driver.setEnabled(!m_useLatestDriver.isSelected());
+        m_useLatestDriver.addActionListener(new ActionListener() {
+
+            @Override
+            public void actionPerformed(final ActionEvent e) {
+                final var useLatest = ((JCheckBox)e.getSource()).isSelected();
+                if (useLatest) {
+                    m_driver.setEnabled(false);
+                    SwingHelper.selectFirstItem(m_driver);
+                } else {
+                    m_driver.setEnabled(true);
+                }
+            }
+        });
 
         initializePanel(title);
 
@@ -205,14 +220,26 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         m_gbc.ipadx = 10;
         m_gbc.weightx = 1;
         add(m_dialect, m_gbc);
+
         // line: Driver Name
-        final JLabel driverLabel = new JLabel("Driver Name:", SwingConstants.LEFT);
+        final JLabel driverLabel = new JLabel("Database Driver:", SwingConstants.LEFT);
         m_gbc.gridy++;
         m_gbc.gridx = 0;
         m_gbc.ipadx = 0;
         m_gbc.weightx = 0;
         m_gbc.insets = INSETS_LABEL;
         add(driverLabel, m_gbc);
+        m_gbc.gridx++;
+        m_gbc.weightx = 1;
+        m_gbc.insets = INSETS_FIELD;
+        add(m_useLatestDriver, m_gbc);
+
+        m_gbc.gridy++;
+        m_gbc.gridx = 0;
+        m_gbc.ipadx = 0;
+        m_gbc.weightx = 0;
+        m_gbc.insets = INSETS_LABEL;
+        add(new JLabel(), m_gbc);
         m_gbc.gridx++;
         m_gbc.weightx = 1;
         m_gbc.insets = INSETS_FIELD;
@@ -276,15 +303,12 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
     private void refreshDrivers() {
         final var dbType = getDBType();
-        final LinkedList<DBDriverUI> drivers =
-                new LinkedList<>(Arrays.asList(m_availableDriversFunction.apply(dbType)));
-        if (!drivers.isEmpty() && !DBType.DEFAULT.equals(dbType.getDbType())) {
+        final DBDriverUI[] drivers = m_availableDriversFunction.apply(dbType);
+        if (!ArrayUtils.isEmpty(drivers)) {
             //ensure that the drivers are sorted from latest version to oldest version
-            Collections.sort(drivers);
-            //add the latest driver as the first element to the list
-            drivers.addFirst(new LatestDBDriverUI(drivers.getFirst().getDriver()));
+            Arrays.sort(drivers);
         }
-        m_driver.setModel(new DefaultComboBoxModel<>(drivers.toArray(new DBDriverUI[0])));
+        m_driver.setModel(new DefaultComboBoxModel<>(drivers));
         SwingHelper.selectFirstItem(m_driver);
     }
 
@@ -313,7 +337,7 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         if (driver == null) {
             throw new InvalidSettingsException(DATABASE_DRIVER_IS_NOT_SELECTED);
         }
-        settings.setUseLatestDriver(driver instanceof LatestDBDriverUI);
+        settings.setUseLatestDriver(m_useLatestDriver.isSelected());
         settings.setDriver(driver.getId());
     }
 
@@ -356,19 +380,16 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
         }
 
         // Drivers
-        final Predicate<DBDriverUI> driverPredicate;
-        if (settings.useLatestDriver()) {
-            driverPredicate = LatestDBDriverUI.class::isInstance;
-        } else {
-            final String driverId = settings.getDriver();
-            driverPredicate = t -> !(t instanceof LatestDBDriverUI) && t.getId().equals(driverId);
-        }
+        m_useLatestDriver.setSelected(settings.useLatestDriver());
+        final String driverId = settings.getDriver();
+        final Predicate<DBDriverUI> driverPredicate = t -> t.getId().equals(driverId);
         final Optional<DBDriverUI> driver = findComboBoxModelItem(m_driver.getModel(), driverPredicate);
         if (driver.isPresent()) {
             m_driver.setSelectedItem(driver.get());
         } else {
             SwingHelper.selectFirstItem(m_driver);
         }
+        m_driver.setEnabled(!m_useLatestDriver.isSelected());
     }
 
 }

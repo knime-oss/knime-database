@@ -178,16 +178,21 @@ public abstract class DBSessionSettings {
     }
 
     /**
-     * Gets the current {@linkplain DBDriverDefinition#getId() database driver ID}.
+     * Gets the current {@linkplain DBDriverDefinition#getId() database driver ID} or the latest driver id if
+     * {@link #useLatestDriver()} returns <code>true</code>.
+     * .
      *
      * @return a ID of the current database driver
+     * @see #useLatestDriver()
      */
     public String getDriver() {
         if (useLatestDriver() && getDBType() != null) {
             final var dbType = DBTypeRegistry.getInstance().getRegisteredOrUnregisteredDBType(getDBType());
             final DBDriverWrapper driver = DBDriverRegistry.getInstance().getLatestDriver(dbType);
             if (driver != null) {
-                return driver.getDriverDefinition().getId();
+                final var driverId = driver.getDriverDefinition().getId();
+                LOGGER.debug("Latest driver selected. Using driver id: " + driverId);
+                return driverId;
             }
             LOGGER.warn("Latest driver selected but no driver found in registry for DB type: " + dbType);
         }

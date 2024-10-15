@@ -46,6 +46,7 @@
 package org.knime.database.node.connector;
 
 import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
@@ -61,8 +62,11 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.extension.sqlite.SQLiteDriverLocator;
 import org.knime.database.node.TestConstants;
 import org.knime.database.node.connector.generic.DBConnectorSettings;
@@ -76,6 +80,7 @@ public class DBSessionSettingsTest {
         sessionSettings.setDBType(TEST_DB_TYPE.getId());
         sessionSettings.setDialect(TEST_DIALECT);
         sessionSettings.setDriver(TEST_DRIVER);
+        sessionSettings.setUseLatestDriver(false);
         sessionSettings.setDBUrl(TEST_JDBC_URL);
         final Collection<Attribute<?>> attributes = SQL92DBSQLDialect.ATTRIBUTES.getEditableAttributes();
         final Attribute<String> attribute =
@@ -146,6 +151,27 @@ public class DBSessionSettingsTest {
 
         // when
         sessionSettings.validateSettings(nodeSettings);
+    }
+
+    @Test
+    public void returnLatestDriver_andDriverIdIsInvalid() throws InvalidSettingsException {
+        // given
+        final DBSessionSettings sessionSettings = createValidSessionSettings();
+        sessionSettings.setDriver("driver ID is invalid");
+        sessionSettings.setUseLatestDriver(true);
+
+        final NodeSettings nodeSettings = new NodeSettings("node_settings");
+        sessionSettings.saveSettingsTo(nodeSettings);
+
+        // when
+        sessionSettings.loadSettingsFrom(nodeSettings);
+        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+
+        // then
+        final DBDriverWrapper latestDriver = DBDriverRegistry.getInstance().getLatestDriver(
+            DBTypeRegistry.getInstance().getRegisteredDBType(sessionSettings.getDBType()).orElseThrow());
+        assertEquals(latestDriver.getDriverDefinition().getId(), sessionSettings.getDriver());
+
     }
 
     @Test(expected = InvalidSettingsException.class)

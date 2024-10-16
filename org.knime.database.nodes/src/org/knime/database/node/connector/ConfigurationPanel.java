@@ -48,6 +48,7 @@ package org.knime.database.node.connector;
 import static java.util.Objects.requireNonNull;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_SELECTED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_SELECTED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_NONE_REGISTERED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPES_ARE_NOT_AVAILABLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_SELETCED;
 import static org.knime.database.node.connector.DBConnectorUIHelper.DB_TYPE_DEFAULT;
@@ -335,6 +336,9 @@ public class ConfigurationPanel<S extends DBSessionSettings> extends JPanel {
 
         final DBDriverUI driver = getDriver();
         if (driver == null) {
+            if (m_useLatestDriver.isSelected()) {
+                throw new InvalidSettingsException(String.format(DATABASE_DRIVER_NONE_REGISTERED, dbType.getName()));
+            }
             throw new InvalidSettingsException(DATABASE_DRIVER_IS_NOT_SELECTED);
         }
         settings.setUseLatestDriver(m_useLatestDriver.isSelected());

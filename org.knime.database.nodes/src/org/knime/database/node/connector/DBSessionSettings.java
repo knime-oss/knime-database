@@ -49,6 +49,7 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DIALECT_IS_NOT_FOUND;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_COMPATIBLE;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_FOUND;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_NONE_REGISTERED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_TYPE_IS_NOT_FOUND;
 
 import java.io.Serializable;
@@ -108,7 +109,12 @@ public abstract class DBSessionSettings {
             throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialectId));
         }
 
-        if (!useLatestDriver) {
+        if (useLatestDriver) {
+            final DBDriverWrapper driver = DBDriverRegistry.getInstance().getLatestDriver(dbType);
+            if (driver == null) {
+                throw new InvalidSettingsException(String.format(DATABASE_DRIVER_NONE_REGISTERED, dbType.getName()));
+            }
+        } else {
             if (isBlank(driverId) || !DBDriverRegistry.getInstance().getDriver(driverId).isPresent()) {
                 throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId));
             }

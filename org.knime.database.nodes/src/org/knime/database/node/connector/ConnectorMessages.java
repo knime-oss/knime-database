@@ -94,6 +94,13 @@ public final class ConnectorMessages {
     public static final String DATABASE_DRIVER_IS_NOT_FOUND = "Could not find the [%s] database driver.";
 
     /**
+     * Message when no database driver is registered .
+     * @since 5.4
+     */
+    public static final String DATABASE_DRIVER_NONE_REGISTERED =
+            "Could not find any database driver for the [%s] database type.";
+
+    /**
      * Message when database host was not defined.
      */
     public static final String DATABASE_HOST_IS_NOT_DEFINED = "Database host is not defined.";

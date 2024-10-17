@@ -233,7 +233,7 @@ public final class DBConnectionManagerAttributes {
 
     private static final String DEFAULT_VALIDATION_QUERY = "";
 
-    private static final boolean DEFAULT_METADATA_IN_CONFIGURE_ENABLED = true;
+    private static final boolean DEFAULT_METADATA_IN_CONFIGURE_ENABLED = false;
 
     private static final int DEFAULT_METADATA_IN_CONFIGURE_TIMEOUT = 3;
 

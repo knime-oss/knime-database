@@ -64,7 +64,7 @@ final class DBSessionAttributesCompatibilityHelper {
 
     private static final String CFG_VERSION = "version";
 
-    private static final int CURRENT_VERSION = 5;
+    private static final int CURRENT_VERSION = 6;
 
     /**
      * Adds current version number to settings.
@@ -113,6 +113,15 @@ final class DBSessionAttributesCompatibilityHelper {
             if (!attributeValues.containsKey(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId())) {
                 //only set the old default value if the user hasn't changed it e.g. the attribute is not present
                 attributeValues.put(DefaultDBMetadataReader.ATTRIBUTE_CAPABILITY_MULTI_DBS.getId(), Boolean.FALSE);
+            }
+        }
+        if (retrievedVersion < 6) {
+            //with 5.4 the default for retrieve metadata in configure changed to false
+            if (!attributeValues
+                .containsKey(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId())) {
+                //only set the old default value if the user hasn't changed it e.g. the attribute is not present
+                attributeValues.put(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId(),
+                    Boolean.TRUE);
             }
         }
     }

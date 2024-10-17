@@ -65,7 +65,9 @@ public final class PortObjectSpecHelper {
     /**
      * The default message if the input object is null.
      */
-    static final String NULL_MESSAGE = "Database connection is not available.";
+    static final String NULL_MESSAGE = "Database connection is not available. If the input port is connected either "
+        + "execute its predecessor node or enable the 'Retrieve in configure' option in the Advanced tab of "
+        + "the DB connector node.";
 
     /**
      * The default missing db connection message.

@@ -74,6 +74,7 @@ import org.knime.database.DBDataObject;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
+import org.knime.database.node.util.CommonUsedErrorAndWarnings;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 @SuppressWarnings("javadoc")
@@ -94,7 +95,7 @@ public class DBLoopingNodeModelTest extends DBNodeModelTest<DBLoopingNodeModel> 
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection is not available.");
+        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
 
         // when
         connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null});

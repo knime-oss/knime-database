@@ -70,6 +70,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
+import org.knime.database.node.util.CommonUsedErrorAndWarnings;
 import org.mockito.Mockito;
 
 @SuppressWarnings("javadoc")
@@ -97,7 +98,7 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection is not available.");
+        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
 
         // when
         connectToInPorts(new PortObjectSpec[]{null});

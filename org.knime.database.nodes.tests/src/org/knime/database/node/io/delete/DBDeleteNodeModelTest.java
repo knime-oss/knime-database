@@ -70,6 +70,7 @@ import org.knime.database.node.testing.framework.DBNodeModelTest;
 import org.knime.database.node.testing.framework.helper.DBHelper;
 import org.knime.database.node.testing.framework.helper.DataHelper;
 import org.knime.database.node.testing.framework.helper.SettingsHelper;
+import org.knime.database.node.util.CommonUsedErrorAndWarnings;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
@@ -95,7 +96,7 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
 
         // expect
         m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection is not available.");
+        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
 
         // when
         connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), null});

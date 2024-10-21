@@ -55,8 +55,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
@@ -64,6 +65,7 @@ import java.util.Properties;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.connection.UrlDBConnectionController;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.driver.DBDriverDefinition;
@@ -178,8 +180,12 @@ public final class DBHelper {
     private static synchronized void registerDBSession(final DBSessionID sessionId, final String jdbcUrl) throws CanceledExecutionException, SQLException {
         final DBDriverDefinition driverDefinition = DBHelper.DRIVER.getDriverDefinition();
         final DBConnectionController connectionController = new UrlDBConnectionController(jdbcUrl);
+        //enable retrieve in configure by default for tests
+        final Map<String, Boolean> attributeValues = new HashMap<>();
+        attributeValues.put(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId(),
+            Boolean.TRUE);
         final DBSessionInformation sessionInfo = new DefaultDBSessionInformation(H2.DB_TYPE, DBSQLDialect.ID_DEFAULT,
-            sessionId, driverDefinition, connectionController, Collections.emptyMap());
+            sessionId, driverDefinition, connectionController, attributeValues);
 
         DBSessionCache.getInstance().getOrCreate(sessionInfo, TestConstants.EMPTY_VARIABLE_CONTEXT, new ExecutionMonitor());
     }

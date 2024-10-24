@@ -164,6 +164,25 @@ public final class DBDriverRegistry {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBDriverRegistry.class);
 
+    private static final DeprecatedDriverInfo[] DEPRECATED_DRIVERS = new DeprecatedDriverInfo[] {
+//        new DeprecatedDriverInfo("H2", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("built-in-h2-2.1.212", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("impalaHive", "KNIME Big Data Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("msaccess", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("jTDS for Microsoft SQL Server", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("Official Driver for Microsoft SQL Server",
+//            "KNIME Microsoft SQL Server Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("MySQL 5", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("MySQL 8", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("PostgreSQL", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("built-in-postgres-42.3.5", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("Redshift", "KNIME Amazon Redshift Driver (deprecated)"),
+//        new DeprecatedDriverInfo("built-in-redshift-2.1.0.3", "KNIME Amazon Redshift Driver (deprecated)"),
+        new DeprecatedDriverInfo("built-in-snowflake-3.13.4", "KNIME Snowflake Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("SQLite", "KNIME Database Drivers (deprecated)"),
+//        new DeprecatedDriverInfo("built-in-sqlite-3.36.0.3", "KNIME Database Drivers (deprecated)")
+    };
+
     private static final URL[] EMPTY_URL_ARRAY = {};
 
     /**
@@ -233,6 +252,8 @@ public final class DBDriverRegistry {
     private volatile Map<String, Map<String, Set<String>>> m_lowerCaseReservedDriverAttributeEntryKeys;
 
     private volatile Map<String, DBDriverWrapper> m_userDrivers = emptyMap();
+
+    private final Map<String, DeprecatedDriverInfo> m_missingDeprecatedDrivers;
 
     /**
      * Gets the driver node qualifier in the eclipse preferences.
@@ -420,16 +441,15 @@ public final class DBDriverRegistry {
         }
     }
 
-    private static Driver createDriver(final String driverClassName, final ClassLoader classLoader)
-            throws Throwable {
-            @SuppressWarnings("unchecked")
-            final Class<? extends Driver> driverClass = (Class<? extends Driver>)classLoader.loadClass(driverClassName);
-            return driverClass.getDeclaredConstructor().newInstance();
-        }
+    private static Driver createDriver(final String driverClassName, final ClassLoader classLoader) throws Throwable {
+        @SuppressWarnings("unchecked")
+        final Class<? extends Driver> driverClass = (Class<? extends Driver>)classLoader.loadClass(driverClassName);
+        return driverClass.getDeclaredConstructor().newInstance();
+    }
 
-        @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
-        private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
-            final IConfigurationElement configuration) throws Throwable {
+    @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
+    private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
+        final IConfigurationElement configuration) throws Throwable {
         try {
             final List<Path> driverFiles;
             final URLClassLoader classLoader;
@@ -598,6 +618,19 @@ public final class DBDriverRegistry {
             m_extensionDrivers = loadExtensionDrivers();
             registerUserDrivers();
         }
+        //call last since it check if a deprecated driver is present and only adds it to the map if it is missing
+        m_missingDeprecatedDrivers = loadMissingDeprecatedDrivers();
+    }
+
+    private Map<String, DeprecatedDriverInfo> loadMissingDeprecatedDrivers() {
+        final Map<String, DeprecatedDriverInfo> map = new HashMap<>();
+        for (DeprecatedDriverInfo driver : DEPRECATED_DRIVERS) {
+            //add the deprecated driver info only if the driver is not available
+            if (getDriver(driver.id()).isEmpty()) {
+                map.put(driver.id(), driver);
+            }
+        }
+        return map;
     }
 
     /**
@@ -622,6 +655,20 @@ public final class DBDriverRegistry {
             driverWrapper = m_userDrivers.get(id);
         }
         return Optional.ofNullable(driverWrapper);
+    }
+
+
+    /**
+     * Gets the deprecated driver information for the provided id. This method can be used if the
+     * {@link #getDriver(String)} method does not return a driver to check if it is a build in driver that is
+     * deprecated and thus moved to a deprecated driver feature that needs to be installed separately.
+     *
+     * @param id the ID of the registered driver.
+     * @return the{@link DeprecatedDriverInfo} instance or {@linkplain Optional#isPresent() none} if not found.
+     * @since 5.4
+     */
+    public Optional<DeprecatedDriverInfo> getMissingDeprecatedDriverInfo(final String id) {
+        return Optional.ofNullable(m_missingDeprecatedDrivers.get(id));
     }
 
     /**

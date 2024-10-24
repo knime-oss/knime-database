@@ -66,6 +66,8 @@ import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.message.Message;
+import org.knime.core.node.message.MessageBuilder;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
@@ -75,6 +77,7 @@ import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.driver.DeprecatedDriverInfo;
 import org.knime.database.node.component.attribute.Attributes;
 
 /**
@@ -109,16 +112,29 @@ public abstract class DBSessionSettings {
             throw new InvalidSettingsException(String.format(DATABASE_DIALECT_IS_NOT_FOUND, dialectId));
         }
 
+        final var driverRegistry = DBDriverRegistry.getInstance();
         if (useLatestDriver) {
-            final DBDriverWrapper driver = DBDriverRegistry.getInstance().getLatestDriver(dbType);
+            final DBDriverWrapper driver = driverRegistry.getLatestDriver(dbType);
             if (driver == null) {
                 throw new InvalidSettingsException(String.format(DATABASE_DRIVER_NONE_REGISTERED, dbType.getName()));
             }
         } else {
-            if (isBlank(driverId) || !DBDriverRegistry.getInstance().getDriver(driverId).isPresent()) {
+            if (isBlank(driverId) || !driverRegistry.getDriver(driverId).isPresent()) {
+                final Optional<DeprecatedDriverInfo> deprecatedDriverInfo =
+                        driverRegistry.getMissingDeprecatedDriverInfo(driverId);
+                if (deprecatedDriverInfo.isPresent()) {
+                    final DeprecatedDriverInfo info = deprecatedDriverInfo.get();
+                    final MessageBuilder builder = Message.builder();
+                    final Optional<Message> message = builder.withSummary("Deprecated driver with id " + info.id()
+                        + " has been moved to the " + info.featureName()
+                        + " extension which needs to be installed manually.")
+                        .addResolutions("Install the '" + info.featureName() + "' extension. For further details "
+                            + "see the KNIME Database Extension Guide.").build();
+                    throw message.orElseThrow().toInvalidSettingsException();
+                }
                 throw new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId));
             }
-            final DBDriverWrapper driverWrapper = DBDriverRegistry.getInstance().getDriver(driverId)
+            final DBDriverWrapper driverWrapper = driverRegistry.getDriver(driverId)
                 .orElseThrow(() -> new InvalidSettingsException(String.format(DATABASE_DRIVER_IS_NOT_FOUND, driverId)));
             final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
             if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {

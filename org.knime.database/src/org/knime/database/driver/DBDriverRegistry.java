@@ -421,16 +421,15 @@ public final class DBDriverRegistry {
     }
 
     private static Driver createDriver(final String driverClassName, final ClassLoader classLoader)
-        throws ClassNotFoundException, IllegalAccessException, InstantiationException {
-        @SuppressWarnings("unchecked")
-        final Class<? extends Driver> driverClass = (Class<? extends Driver>)classLoader.loadClass(driverClassName);
-        return driverClass.newInstance();
-    }
+            throws Throwable {
+            @SuppressWarnings("unchecked")
+            final Class<? extends Driver> driverClass = (Class<? extends Driver>)classLoader.loadClass(driverClassName);
+            return driverClass.getDeclaredConstructor().newInstance();
+        }
 
-    @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
-    private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
-        final IConfigurationElement configuration)
-        throws ClassNotFoundException, IllegalAccessException, InstantiationException, IOException, URISyntaxException {
+        @SuppressWarnings("resource") // The class loader is retained if the result is not null because it'll be used later.
+        private static DBDriverWrapper createDriverWrapper(final DBDriverLocator locator,
+            final IConfigurationElement configuration) throws Throwable {
         try {
             final List<Path> driverFiles;
             final URLClassLoader classLoader;

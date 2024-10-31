@@ -47,7 +47,7 @@
 package org.knime.database.node.connector;
 
 import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -67,7 +67,7 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.extension.sqlite.SQLiteDriverLocator;
+import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.node.TestConstants;
 import org.knime.database.node.connector.generic.DBConnectorSettings;
 
@@ -243,7 +243,8 @@ public class DBSessionSettingsTest {
     public void shouldThrowException_whenDriverIsIncompatible() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings.setDriver(SQLiteDriverLocator.DRIVER_ID);
+        sessionSettings
+            .setDriver(DBDriverRegistry.getInstance().getLatestDriver(SQLite.DB_TYPE).getDriverDefinition().getId());
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
@@ -263,7 +264,8 @@ public class DBSessionSettingsTest {
     public void shouldThrowException_whenNodeSettingsDriverIsIncompatible() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
-        sessionSettings.setDriver(SQLiteDriverLocator.DRIVER_ID);
+        sessionSettings
+            .setDriver(DBDriverRegistry.getInstance().getLatestDriver(SQLite.DB_TYPE).getDriverDefinition().getId());
 
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);

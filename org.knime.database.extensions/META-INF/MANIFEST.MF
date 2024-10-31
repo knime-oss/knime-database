@@ -2,13 +2,13 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: KNIME database extensions
 Bundle-SymbolicName: org.knime.database.extensions;singleton:=true
-Bundle-Version: 5.11.0.qualifier
+Bundle-Version: 5.12.0.qualifier
 Bundle-Activator: org.knime.database.extension.DatabaseExtensionsPlugin
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
 Export-Package: org.knime.database.extension.h2,
  org.knime.database.extension.h2.dialect,
  org.knime.database.extension.h2.node.connector,
- org.knime.database.extension.h2.v21,
+ org.knime.database.extension.h2.v22,
  org.knime.database.extension.msaccess,
  org.knime.database.extension.msaccess.dialect,
  org.knime.database.extension.msaccess.node.connector,
@@ -25,11 +25,9 @@ Export-Package: org.knime.database.extension.h2,
  org.knime.database.extension.postgres,
  org.knime.database.extension.postgres.dialect,
  org.knime.database.extension.postgres.node.connector,
- org.knime.database.extension.postgres.v35,
  org.knime.database.extension.sqlite,
  org.knime.database.extension.sqlite.dialect,
- org.knime.database.extension.sqlite.node.connector,
- org.knime.database.extension.sqlite.v36
+ org.knime.database.extension.sqlite.node.connector
 Require-Bundle: org.knime.base;bundle-version="[5.11.0,6.0.0)",
  org.knime.base.filehandling;bundle-version="[5.11.0,6.0.0)",
  org.knime.core;bundle-version="[5.11.0,6.0.0)",
@@ -49,6 +47,5 @@ Require-Bundle: org.knime.base;bundle-version="[5.11.0,6.0.0)",
  com.fasterxml.jackson.core.jackson-annotations;bundle-version="[2.13.2,3.0.0)",
  com.fasterxml.jackson.core.jackson-core;bundle-version="[2.16.1,3.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-21
-Bundle-NativeCode: lib/jtds/SSO/x86/ntlmauth.dll;osname=win32;processor=x86,lib/jtds/SSO/x64/ntlmauth.dll;osname=win32;processor=x86-64,*
 Bundle-ActivationPolicy: lazy
 Automatic-Module-Name: org.knime.database.extensions

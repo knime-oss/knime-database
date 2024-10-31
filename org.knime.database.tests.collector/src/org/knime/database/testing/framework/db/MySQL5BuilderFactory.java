@@ -46,7 +46,7 @@
 
 package org.knime.database.testing.framework.db;
 
-import org.knime.database.extension.mysql.driver.MySQL5DriverLocator;
+import org.knime.database.extension.deprecated.mysql.driver.MySQL5DriverLocator;
 import org.knime.database.testing.framework.db.MySQLDatabase.MySQLBuilder;
 
 /**

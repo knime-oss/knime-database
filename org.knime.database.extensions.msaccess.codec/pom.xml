@@ -10,53 +10,53 @@
     <version>1.0.1</version>
 
     <build>
-		<sourceDirectory>src</sourceDirectory>
-		<resources>
-			<resource>
-				<directory>src</directory>
-				<excludes>
-					<exclude>**/*.java</exclude>
-				</excludes>
-			</resource>
-			<resource>
-				<directory>.</directory>
-				<includes>
-					<include>LICENSE.TXT</include>
-					<include>CHANGELOG.md</include>
-				</includes>
-			</resource>
-		</resources>
-		<plugins>
-			<plugin>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<configuration>
-					<release>11</release>
-				</configuration>
-			</plugin>
-			<plugin>
-				<artifactId>maven-resources-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>copy-resource-one</id>
-						<phase>package</phase>
-						<goals>
-							<goal>copy-resources</goal>
-						</goals>
-						<configuration>
-							<outputDirectory>../org.knime.database.extensions/lib/msaccess/codec</outputDirectory>
-							<resources>
-								<resource>
-									<directory>target</directory>
-									<includes>
-										<include>${project.artifactId}-${project.version}.jar</include>
-									</includes>
-								</resource>
-							</resources>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
+        <sourceDirectory>src</sourceDirectory>
+        <resources>
+            <resource>
+                <directory>src</directory>
+                <excludes>
+                    <exclude>**/*.java</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>.</directory>
+                <includes>
+                    <include>LICENSE.TXT</include>
+                    <include>CHANGELOG.md</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release>11</release>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-resource-one</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>../org.knime.database.extensions/lib/msaccess/codec</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>target</directory>
+                                    <includes>
+                                        <include>${project.artifactId}-${project.version}.jar</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
@@ -64,7 +64,7 @@
                         <id>copy-dependencies</id>
                         <configuration>
                             <includeScope>runtime</includeScope>
-							<excludeGroupIds>com.healthmarketscience.jackcess,net.sf.ucanaccess,org.bouncycastle,commons-logging,org.apache.commons,org.hsqldb</excludeGroupIds>
+                            <excludeGroupIds>com.healthmarketscience.jackcess,net.sf.ucanaccess,org.bouncycastle,commons-logging,org.apache.commons,org.hsqldb</excludeGroupIds>
                             <outputDirectory>../org.knime.database.extensions/lib/msaccess/codec</outputDirectory>
                         </configuration>
                         <phase>package</phase>
@@ -74,32 +74,32 @@
                     </execution>
                 </executions>
             </plugin>
-		</plugins>
-	</build>
-	<dependencies>
-		<dependency>
-			<groupId>com.healthmarketscience.jackcess</groupId>
+        </plugins>
+    </build>
+    <dependencies>
+        <dependency>
+            <groupId>com.healthmarketscience.jackcess</groupId>
             <artifactId>jackcess-encrypt</artifactId>
             <version>3.0.0</version>
             <scope>compile</scope>
-		</dependency>
-		<dependency>
+        </dependency>
+        <dependency>
             <groupId>net.sf.ucanaccess</groupId>
             <artifactId>ucanaccess</artifactId>
             <version>5.0.1</version>
             <scope>compile</scope>
         </dependency>
         <!-- JAXB APIs are no longer contained on the default classpath in Java SE 9 and beyond -->
-		<!-- https://stackoverflow.com/a/43574427/3337952 -->
+        <!-- https://stackoverflow.com/a/43574427/3337952 -->
         <dependency>
-		    <groupId>jakarta.xml.bind</groupId>
-		    <artifactId>jakarta.xml.bind-api</artifactId>
-		    <version>2.3.2</version>
-		</dependency>
-		<dependency>
-		    <groupId>org.glassfish.jaxb</groupId>
-		    <artifactId>jaxb-runtime</artifactId>
-		    <version>2.3.2</version>
-		</dependency>
-	</dependencies>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+            <version>2.3.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+            <version>2.3.2</version>
+        </dependency>
+    </dependencies>
 </project>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+
+   <!-- Database Types -->
+
+   <!-- Agents -->
+
+
+   <!-- Dialects -->
+
+
+   <!-- Drivers  -->
+
+   <extension point="org.knime.database.Driver">
+      <!-- H2 -->
+      <Driver locator="org.knime.database.extension.deprecated.h2.H2DriverLocator"/>
+      <Driver locator="org.knime.database.extension.deprecated.h2.v21.H2DriverLocator"/>
+      <!-- MS Access -->
+      <Driver locator="org.knime.database.extension.deprecated.msaccess.MSAccessDriverLocator"/>
+      <!-- MSSQL Server -->
+      <Driver locator="org.knime.database.extension.deprecated.mssql.MSSQLServerDriverLocator"/>
+      <!-- MySQL 5 -->
+      <Driver locator="org.knime.database.extension.deprecated.mysql.driver.MySQL5DriverLocator"/>
+      <!-- MySQL 8 -->
+      <Driver locator="org.knime.database.extension.deprecated.mysql.driver.MySQL8DriverLocator"/>
+      <!-- Postgres -->
+      <Driver locator="org.knime.database.extension.deprecated.postgres.PostgresDriverLocator"/>
+      <Driver locator="org.knime.database.extension.deprecated.postgres.v35.PostgresDriverLocator"/>
+      <!-- SQLite -->
+      <Driver locator="org.knime.database.extension.deprecated.sqlite.SQLiteDriverLocator"/>
+      <Driver locator="org.knime.database.extension.deprecated.sqlite.v36.SQLiteDriverLocator"/>
+   </extension>
+
+   <!--  Aggregation Functions -->
+
+
+   <!-- Connector Nodes -->
+
+
+   <!-- Node Migration Rules -->
+
+
+   <!-- File Extensions -->
+
+
+
+   <!-- Loader node implementations -->
+
+   <!-- Row filters  -->
+</plugin>

@@ -46,7 +46,7 @@
 
 package org.knime.database.testing.framework.db;
 
-import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
+import org.knime.database.extension.deprecated.mssql.MSSQLServerDriverLocator;
 import org.knime.database.testing.framework.db.MSSQLServerDatabase.MSSQLServerBuilder;
 
 /**

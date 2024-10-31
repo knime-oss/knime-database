@@ -12,6 +12,8 @@
     <feature id="org.knime.features.dbdrivers.source" version="0.0.0">
         <category name="knime-database" />
     </feature>
+    <feature id="org.knime.features.database.deprecated" version="0.0.0"/>
+    <feature id="org.knime.features.database.deprecated.source" version="0.0.0"/>
 
    <category-def name="knime-database" label="Build artifacts from knime-database">
        <description>Build artifacts from knime-database</description>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database.extensions" version="2">
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.h2.H2DriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.h2.H2DriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.h2.v21.H2DriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.h2.v21.H2DriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.msaccess.MSAccessDriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.msaccess.MSAccessDriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.mysql.driver.MySQL5DriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mysql.driver.MySQL5DriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.mysql.driver.MySQL8DriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.mysql.driver.MySQL8DriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.postgres.PostgresDriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.postgres.PostgresDriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.postgres.v35.PostgresDriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.postgres.v35.PostgresDriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.sqlite.SQLiteDriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.sqlite.SQLiteDriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.extension.sqlite.v36.SQLiteDriverLocator">
+        <filter comment="AP-22158 - moved deprecated drivers to separate extensions, no API" id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.sqlite.v36.SQLiteDriverLocator"/>
+                <message_argument value="org.knime.database.extensions_5.12.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/extension/h2/v22/H2DriverLocator.java" type="org.knime.database.extension.h2.v22.H2DriverLocator">
+        <filter comment="AP-22158 - old code refactored. only used in tests" id="1110441988">
+            <message_arguments>
+                <message_argument value="org.knime.database.extension.h2.v22.H2DriverLocator"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

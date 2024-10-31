@@ -20,16 +20,23 @@
                 <module>org.knime.database/lib/fetch_jars</module>
                 <module>org.knime.database</module>
                 <module>org.knime.database.connectors</module>
-                <module>org.knime.database.extensions/lib/h2/fetch_v196_jars</module>
-                <module>org.knime.database.extensions/lib/h2/fetch_v21_jars</module>
                 <module>org.knime.database.extensions/lib/h2/fetch_v22_jars</module>
-                <module>org.knime.database.extensions/lib/msaccess/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
-                <module>org.knime.database.extensions/lib/postgresql/fetch_jars</module>
                 <module>org.knime.database.extensions/lib/postgresql/fetch_jars2</module>
                 <module>org.knime.database.extensions/lib/mysql8/fetch_jars</module>
                 <module>org.knime.database.extensions.msaccess.codec</module>
                 <module>org.knime.database.extensions</module>
+                <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v14_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v21_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/jtds/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/msaccess/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/mysql5/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/mysql8/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/postgresql/fetch_v422_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/postgresql/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v323_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v36_jars</module>
+                <module>org.knime.database.extensions.deprecated</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>
                 <module>org.knime.database.extensions.sap</module>
@@ -44,6 +51,7 @@
                 <!-- Leave here since the test profile runs for each db -->
                 <module>org.knime.database.ui.tests</module>
                 <module>org.knime.features.database</module>
+                <module>org.knime.features.database.deprecated</module>
                 <module>org.knime.features.dbdrivers</module>
                 <module>org.knime.update.database</module>
                 <module>org.knime.workflow.migration</module>
@@ -60,13 +68,20 @@
                 <module>org.knime.database.nodes/js-src</module>
                 <module>org.knime.database.nodes</module>
                 <module>org.knime.database.connectors</module>
-                <module>org.knime.database.extensions/lib/h2/fetch_v196_jars</module>
-                <module>org.knime.database.extensions/lib/h2/fetch_v21_jars</module>
-                <module>org.knime.database.extensions/lib/msaccess/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v14_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/h2/fetch_v21_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/jtds/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/msaccess/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/mysql5/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/mysql8/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/postgresql/fetch_v422_jars</module>
                 <module>org.knime.database.extensions/lib/msaccess/fetch_jars2</module>
-                <module>org.knime.database.extensions/lib/postgresql/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/postgresql/fetch_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v323_jars</module>
+                <module>org.knime.database.extensions.deprecated/lib/sqlite/fetch_v36_jars</module>
                 <module>org.knime.database.extensions.msaccess.codec</module>
                 <module>org.knime.database.extensions</module>
+                <module>org.knime.database.extensions.deprecated</module>
                 <module>org.knime.database.extensions.db2</module>
                 <module>org.knime.database.extensions.oracle</module>
                 <module>org.knime.database.tests</module>

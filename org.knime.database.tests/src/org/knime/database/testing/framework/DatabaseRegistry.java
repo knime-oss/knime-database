@@ -62,12 +62,12 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.TestResources;
 import org.knime.database.extension.db2.Db2;
+import org.knime.database.extension.deprecated.mysql.driver.MySQL5DriverLocator;
+import org.knime.database.extension.deprecated.mysql.driver.MySQL8DriverLocator;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.mssql.MSSQLServer;
 import org.knime.database.extension.mysql.MySQL;
-import org.knime.database.extension.mysql.driver.MySQL5DriverLocator;
-import org.knime.database.extension.mysql.driver.MySQL8DriverLocator;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
@@ -188,7 +188,7 @@ public final class DatabaseRegistry {
     static H2BuilderFactory getH2Builder(final DatabaseBuilderRegistry builderRegistry) {
         final Collection<DatabaseBuilderFactory> h2Builders = builderRegistry.getBuilder(H2.DB_TYPE);
         if (h2Builders.size() != 1) {
-            throw new IllegalStateException("No or to many H2BuilderFactorys found");
+            throw new IllegalStateException("No or too many H2BuilderFactorys found");
         }
         return (H2BuilderFactory)h2Builders.iterator().next();
     }

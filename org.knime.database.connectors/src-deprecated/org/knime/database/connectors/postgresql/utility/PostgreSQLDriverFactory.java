@@ -51,12 +51,16 @@ import org.knime.core.node.port.database.connection.DefaultDBDriverFactory;
 /**
  *
  * @author Tobias Koetter, KNIME.com
+ * @deprecated All DB integration, everything is deprecated.
  */
+@Deprecated(since = "5.12")
 class PostgreSQLDriverFactory extends DefaultDBDriverFactory {
     /**Driver class name.*/
+    @Deprecated
     static final String DRIVER = "org.postgresql.Driver";
 
     /**Constructor.*/
+    @Deprecated
     PostgreSQLDriverFactory() {
         super(DRIVER, "lib/postgresql-9.4-1201.jdbc41.jar");
     }

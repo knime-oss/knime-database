@@ -75,7 +75,7 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.extension.h2.H2DriverLocator;
+import org.knime.database.extension.h2.H2AbstractDriverLocator;
 import org.knime.database.model.DBColumn;
 import org.knime.database.session.DBSession;
 import org.knime.database.testing.framework.Database;
@@ -122,7 +122,7 @@ public class DefaultDBValidator implements DBValidator {
 
     @Override
     public String getValidationQuery() {
-        return H2DriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
+        return H2AbstractDriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
     }
 
     @Override

@@ -52,7 +52,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import org.knime.database.extension.msaccess.MSAccessDriverLocator;
+import org.knime.database.extension.msaccess.MSAccessAbstractDriverLocator;
 
 /**
  * Distinct validator for Microsoft Access database.
@@ -108,7 +108,7 @@ public class MSAccessDBValidator extends DefaultDBValidator {
 
     @Override
     public String getValidationQuery() {
-        return MSAccessDriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
+        return MSAccessAbstractDriverLocator.ATTRIBUTE_VALIDATION_QUERY.getDefaultValue();
     }
 
 }

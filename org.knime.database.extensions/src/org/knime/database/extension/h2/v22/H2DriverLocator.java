@@ -57,6 +57,7 @@ import org.knime.database.extension.h2.H2AbstractDriverLocator;
  */
 public class H2DriverLocator extends H2AbstractDriverLocator {
 
+
     /**
      * Default Constructor.
      */

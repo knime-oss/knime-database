@@ -59,6 +59,7 @@ import org.knime.database.extension.sqlite.SQLiteAbstractDriverLocator;
  */
 public class SQLiteDriverLocator extends SQLiteAbstractDriverLocator {
 
+
     /**
      * Default Constructor.
      */

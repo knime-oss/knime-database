@@ -58,7 +58,7 @@ import java.util.List;
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.msaccess.MSAccess;
-import org.knime.database.extension.msaccess.MSAccessDriverLocator;
+import org.knime.database.extension.msaccess.MSAccessAbstractDriverLocator;
 import org.knime.database.extension.msaccess.dialect.MSAccessDBSQLDialect;
 import org.knime.database.testing.framework.DBProperties;
 import org.knime.database.testing.framework.validator.DefaultDBValidator;
@@ -121,7 +121,7 @@ public final class MSAccessDatabase extends AbstractDatabase<DefaultDBValidator>
 
         @Override
         public MSAccessDatabase build() throws SQLException {
-            withJdbcProperties(MSAccessDriverLocator.ATTRIBUTE_JDBC_PROPERTIES);
+            withJdbcProperties(MSAccessAbstractDriverLocator.ATTRIBUTE_JDBC_PROPERTIES);
             final String pathToDatabase;
             try {
                 final File tmpFile = File.createTempFile("msaccess-test-", ".mdb");

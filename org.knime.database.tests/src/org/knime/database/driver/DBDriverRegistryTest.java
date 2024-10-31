@@ -81,10 +81,9 @@ import org.knime.database.DBType;
 import org.knime.database.TestResources;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.driver.DBDriverDefinition.Origin;
-import org.knime.database.extension.h2.H2DriverLocator;
-import org.knime.database.extension.postgres.PostgresDriverLocator;
+import org.knime.database.extension.h2.H2;
+import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.sqlite.SQLite;
-import org.knime.database.extension.sqlite.SQLiteDriverLocator;
 import org.knime.database.testing.framework.AbstractTest;
 import org.knime.database.testing.framework.DatabaseRegistry;
 import org.mockito.Mock;
@@ -154,7 +153,8 @@ public class DBDriverRegistryTest extends AbstractTest {
     public void canReturnDriverClassFromDependency() {
         // Given
         final String h2ConnectionClassName = "org.h2.jdbc.JdbcConnection";
-        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(H2DriverLocator.DRIVER_ID).get();
+        final String id = DBDriverRegistry.getInstance().getLatestDriver(H2.DB_TYPE).getDriverDefinition().getId();
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(id).get();
         try {
             Class.forName(h2ConnectionClassName, false, driver.getClass().getClassLoader());
             fail("The class is available from the driver wrapper's class loader: " + h2ConnectionClassName);
@@ -171,7 +171,9 @@ public class DBDriverRegistryTest extends AbstractTest {
     public void canReturnDriverClassFromLibrary() {
         // Given
         final String postgreSqlConnectionClassName = "org.postgresql.jdbc.PgConnection";
-        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(PostgresDriverLocator.DRIVER_ID).get();
+        final String id =
+            DBDriverRegistry.getInstance().getLatestDriver(Postgres.DB_TYPE).getDriverDefinition().getId();
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(id).get();
         try {
             Class.forName(postgreSqlConnectionClassName, false, driver.getClass().getClassLoader());
             fail("The class is available from the driver wrapper's class loader: " + postgreSqlConnectionClassName);
@@ -187,7 +189,8 @@ public class DBDriverRegistryTest extends AbstractTest {
     @Test
     public void canReturnDriverFilesForDependency() {
         // Given
-        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(H2DriverLocator.DRIVER_ID).get();
+        final String id = DBDriverRegistry.getInstance().getLatestDriver(H2.DB_TYPE).getDriverDefinition().getId();
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(id).get();
         // When
         final Collection<Path> driverFiles = driver.getDriverFiles();
         // Then
@@ -202,8 +205,9 @@ public class DBDriverRegistryTest extends AbstractTest {
     public void canReturnDriverFilesFromFileSystem() {
         // Given
         // The call to DatabaseRegistry makes sure the driver is added if it is enabled.
-        assumeTrue(DatabaseRegistry.getFirstAvailableDatabaseOf(SQLite.DB_TYPE, SQLiteDriverLocator.DRIVER_ID).isPresent());
-        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(SQLiteDriverLocator.DRIVER_ID).get();
+        final String id = DBDriverRegistry.getInstance().getLatestDriver(SQLite.DB_TYPE).getDriverDefinition().getId();
+        assumeTrue(DatabaseRegistry.getFirstAvailableDatabaseOf(SQLite.DB_TYPE, id).isPresent());
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(id).get();
         // When
         final Collection<Path> driverFiles = driver.getDriverFiles();
         // Then
@@ -217,7 +221,8 @@ public class DBDriverRegistryTest extends AbstractTest {
     @Test
     public void canReturnDriverFilesFromLibrary() {
         // Given
-        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(PostgresDriverLocator.DRIVER_ID).get();
+        final String id = DBDriverRegistry.getInstance().getLatestDriver(Postgres.DB_TYPE).getDriverDefinition().getId();
+        final DBDriver driver = DBDriverRegistry.getInstance().getDriver(id).get();
         // When
         final Collection<Path> driverFiles = driver.getDriverFiles();
         // Then

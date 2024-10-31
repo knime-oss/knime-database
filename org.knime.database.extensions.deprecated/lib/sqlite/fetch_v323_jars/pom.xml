@@ -1,0 +1,47 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>org.knime.database.extensions.sqlite.driver</groupId>
+    <artifactId>sqlite-3_23-fetch-jars</artifactId>
+    <version>3.23.1</version>
+    <packaging>pom</packaging>
+
+    <name>Jar fetcher for SQLite JDBC Driver</name>
+    <description>
+       Running the maven goal &quot;package&quot; on this maven project will fetch all jars required
+       for SQLite Driver and put them into the libs/sqlite/3.23.1/jdbc directory.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.23.1</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.1.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <configuration>
+                            <includeScope>runtime</includeScope>
+                            <outputDirectory>../3.23.1/jdbc</outputDirectory>
+                        </configuration>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

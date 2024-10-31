@@ -57,8 +57,8 @@ import org.knime.core.node.workflow.VariableType;
 import org.knime.database.DBType;
 import org.knime.database.VariableContext;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.h2.H2;
-import org.knime.database.extension.h2.H2DriverLocator;
 import org.knime.database.extension.h2.dialect.H2DBSQLDialect;
 import org.knime.database.session.DBSessionID;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
@@ -84,7 +84,8 @@ public final class TestConstants {
     /**
      * A database driver for the <em>node model</em> tests.
      */
-    public static final String TEST_DRIVER = H2DriverLocator.DRIVER_ID;
+    public static final String TEST_DRIVER =
+        DBDriverRegistry.getInstance().getLatestDriver(TEST_DB_TYPE).getDriverDefinition().getId();
 
     /**
      * A JDBC URL for the <em>node model</em> tests.

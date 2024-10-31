@@ -175,26 +175,13 @@
 
    <extension point="org.knime.database.Driver">
       <!-- H2 -->
-      <Driver locator="org.knime.database.extension.h2.H2DriverLocator"/>
-      <Driver locator="org.knime.database.extension.h2.v21.H2DriverLocator"/>
       <Driver locator="org.knime.database.extension.h2.v22.H2DriverLocator"/>
       <!-- MS Access -->
-      <Driver locator="org.knime.database.extension.msaccess.MSAccessDriverLocator"/>
       <Driver locator="org.knime.database.extension.msaccess.v5.MSAccessDriverLocator"/>
-      <!-- MSSQL Server -->
-      <Driver locator="org.knime.database.extension.mssql.MSSQLServerDriverLocator"/>
-      <!-- MySQL 5 -->
-      <Driver locator="org.knime.database.extension.mysql.driver.MySQL5DriverLocator"/>
-      <!-- MySQL 8 -->
-      <Driver locator="org.knime.database.extension.mysql.driver.MySQL8DriverLocator"/>
       <Driver locator="org.knime.database.extension.mysql.driver.v829.MySQLDriverLocator"/>
       <!-- Postgres -->
-      <Driver locator="org.knime.database.extension.postgres.PostgresDriverLocator"/>
-      <Driver locator="org.knime.database.extension.postgres.v35.PostgresDriverLocator"/>
       <Driver locator="org.knime.database.extension.postgres.v73.PostgresDriverLocator"/>
       <!-- SQLite -->
-      <Driver locator="org.knime.database.extension.sqlite.SQLiteDriverLocator"/>
-      <Driver locator="org.knime.database.extension.sqlite.v36.SQLiteDriverLocator"/>
       <Driver locator="org.knime.database.extension.sqlite.v45.SQLiteDriverLocator"/>
    </extension>
 

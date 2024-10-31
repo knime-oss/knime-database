@@ -4,5 +4,8 @@
 .checkstyle
 **/.flattened-pom.xml
 */*.jar
+**/.polyglot.build.properties
+**/.polyglot.META-INF
+**/.polyglot.feature.xml
 **/CHANGELOG.md
 **/*.snap.debug

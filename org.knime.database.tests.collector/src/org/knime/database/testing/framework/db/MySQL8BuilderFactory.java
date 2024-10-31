@@ -46,20 +46,24 @@
 
 package org.knime.database.testing.framework.db;
 
-import org.knime.database.extension.mysql.driver.MySQL8DriverLocator;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.extension.mysql.MySQL;
 import org.knime.database.testing.framework.db.MySQLDatabase.MySQLBuilder;
 
 /**
- * Creates a MySQL database builder object with the MySQL 5 JDBC driver.
+ * Creates a MySQL database builder object with the MySQL 8 JDBC driver.
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
 public final class MySQL8BuilderFactory extends AbstractDatabaseBuilderFactory {
+
+    private static final String DRIVER_ID =
+        DBDriverRegistry.getInstance().getLatestDriver(MySQL.DB_TYPE).getDriverDefinition().getId();
 
     /**
      * Constructor used in extension point registry.
      */
     public MySQL8BuilderFactory() {
-        super(MySQLDatabase.DB_TYPE, MySQLDatabase.DEFAULT_DIALECT, MySQL8DriverLocator.DRIVER_ID);
+        super(MySQLDatabase.DB_TYPE, MySQLDatabase.DEFAULT_DIALECT, DRIVER_ID);
     }
 
     @Override

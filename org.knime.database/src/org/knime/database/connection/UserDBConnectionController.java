@@ -224,9 +224,13 @@ public class UserDBConnectionController extends UrlDBConnectionController {
     @Override
     public String getConnectionDescription() {
         final StringBuilder description = new StringBuilder("URL=\"").append(getJdbcUrl()).append('"');
-        final String user = getUser();
-        if (user != null) {
-            description.append(", user=\"").append(user).append('"');
+        try {
+            final String user = getUser();
+            if (user != null) {
+                description.append(", user=\"").append(user).append('"');
+            }
+        } catch (Exception ex) {
+            LOGGER.warn("Getting user name from credentials failed when fetching connection information", ex);
         }
         return description.toString();
     }

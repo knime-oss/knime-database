@@ -4,19 +4,19 @@ Bundle-Name: Unit-Tests for org.knime.database
 Bundle-SymbolicName: org.knime.database.tests;singleton:=true
 Bundle-Version: 5.5.0.qualifier
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
-Fragment-Host: org.knime.database;bundle-version="[5.4.0,6.0.0)"
-Require-Bundle: org.knime.testing;bundle-version="[5.4.0,6.0.0)",
- org.knime.database.extensions;bundle-version="[5.4.0,6.0.0)",
- org.knime.database.extensions.db2;bundle-version="[5.4.0,6.0.0)",
- org.knime.database.extensions.oracle;bundle-version="[5.4.0,6.0.0)",
- org.knime.database.nodes;bundle-version="[5.4.0,6.0.0)",
+Fragment-Host: org.knime.database;bundle-version="[5.5.0,6.0.0)"
+Require-Bundle: org.knime.testing;bundle-version="[5.5.0,6.0.0)",
+ org.knime.database.extensions;bundle-version="[5.5.0,6.0.0)",
+ org.knime.database.extensions.db2;bundle-version="[5.5.0,6.0.0)",
+ org.knime.database.extensions.oracle;bundle-version="[5.5.0,6.0.0)",
+ org.knime.database.nodes;bundle-version="[5.5.0,6.0.0)",
  org.junit;bundle-version="[4.8.1,5.0.0)",
  org.hamcrest.library;bundle-version="[2.2.0,3.0.0)",
  org.mockito.mockito-core;bundle-version="1.10.19",
  org.objenesis;bundle-version="2.1.0",
  net.sf.opencsv;bundle-version="2.3.0",
- org.knime.core.data.uritype;bundle-version="[5.4.0,6.0.0)",
- org.knime.json;bundle-version="[5.4.0,6.0.0)",
- org.knime.database.tests.collector;bundle-version="[5.4.0,6.0.0)"
+ org.knime.core.data.uritype;bundle-version="[5.5.0,6.0.0)",
+ org.knime.json;bundle-version="[5.5.0,6.0.0)",
+ org.knime.database.tests.collector;bundle-version="[5.5.0,6.0.0)"
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Automatic-Module-Name: org.knime.database.tests

@@ -4,9 +4,9 @@ Bundle-Name: Unit-Tests for org.knime.database.ui
 Bundle-SymbolicName: org.knime.database.ui.tests;singleton:=true
 Bundle-Version: 5.5.0.qualifier
 Bundle-Vendor: KNIME AG, Zurich, Switzerland
-Fragment-Host: org.knime.database.ui;bundle-version="[5.4.0,6.0.0)"
-Require-Bundle: org.knime.testing;bundle-version="[5.4.0,6.0.0)",
-  org.knime.database;bundle-version="[5.4.0,6.0.0)",
+Fragment-Host: org.knime.database.ui;bundle-version="[5.5.0,6.0.0)"
+Require-Bundle: org.knime.testing;bundle-version="[5.5.0,6.0.0)",
+  org.knime.database;bundle-version="[5.5.0,6.0.0)",
   org.apache.xerces,
   org.junit;bundle-version="[4.8.1,5.0.0)",
   org.hamcrest.library;bundle-version="[2.2.0,3.0.0)",

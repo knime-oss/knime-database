@@ -54,6 +54,8 @@ import org.knime.database.DBType;
 import org.knime.database.agent.metadata.impl.DefaultDBMetadataReader;
 import org.knime.database.agent.writer.impl.DefaultDBWriter;
 import org.knime.database.connection.DBConnectionManagerAttributes;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 
 /**
  * Helper class for supporting backward compatible loading of session attributes between different KNIME versions.
@@ -64,7 +66,7 @@ final class DBSessionAttributesCompatibilityHelper {
 
     private static final String CFG_VERSION = "version";
 
-    private static final int CURRENT_VERSION = 6;
+    private static final int CURRENT_VERSION = 7;
 
     /**
      * Adds current version number to settings.
@@ -122,6 +124,15 @@ final class DBSessionAttributesCompatibilityHelper {
                 //only set the old default value if the user hasn't changed it e.g. the attribute is not present
                 attributeValues.put(DBConnectionManagerAttributes.ATTRIBUTE_METADATA_IN_CONFIGURE_ENABLED.getId(),
                     Boolean.TRUE);
+            }
+        }
+        if (retrievedVersion < 7 && "mysql".equalsIgnoreCase(dbTypeId)) {
+            //with 5.4.1 the default JDBC parameters for MySQL have changed to fix memory issues in AP-23764
+            if (!attributeValues.containsKey(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId())) {
+                //only set the old default value if the user hasn't changed it e.g. the attribute is not present
+                final DerivableProperties jdbcProperties = new DerivableProperties();
+                jdbcProperties.setDerivableProperty("allowLoadLocalInfile", ValueType.LITERAL, "true");
+                attributeValues.put(DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId(), jdbcProperties);
             }
         }
     }

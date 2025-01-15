@@ -62,9 +62,22 @@ xsi:schemaLocation="http://knime.org/node/v3.6 http://knime.org/node/v3.6.xsd">
                 This tab allows you to define JDBC driver connection parameter. The value of a parameter can be a 
                 constant, variable, credential user, credential password or KNIME URL.
                 For more information about the supported driver properties see the 
-                    <a href="https://dev.mysql.com/doc/connector-j/5.1/en/connector-j-reference-configuration-properties.html">MySQL documentation</a>.
-             </description>
-             <option name=""></option>
+                <a href="https://dev.mysql.com/doc/connector-j/5.1/en/connector-j-reference-configuration-properties.html">MySQL documentation</a>.
+            </description>
+            <option name="allowLoadLocalInfile">
+                The <i>allowLoadLocalInfile</i> parameter is required by the DB Loader node that uses a local file
+                to speedup the upload of larger data sets into the database. For further details see the 
+                <a href="https://dev.mysql.com/doc/connector-j/en/connector-j-connp-props-security.html">JDBC documentation.</a>
+            </option>
+                
+            <option name="useCursorFetch">    
+                The <i>useCursorFetch</i> parameter is set to <i>true</i> to prevent the driver from loading the whole data at once into 
+                memory when executing a database query. The number of rows transferred per batch is specified via
+                the <i>Fetch size</i> parameter in the 
+                <a href="https://docs.knime.com/latest/db_extension_guide/index.html#advanced_tab">Advanced tab.</a> 
+                For further details see the ResultSet section of the 
+                <a href="https://dev.mysql.com/doc/connector-j/en/connector-j-reference-implementation-notes.html">JDBC API Implementation Notes.</a> 
+            </option>
         </tab>
         <tab name="Advanced">
             <description>

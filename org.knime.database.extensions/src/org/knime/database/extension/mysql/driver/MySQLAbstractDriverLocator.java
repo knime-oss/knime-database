@@ -76,6 +76,8 @@ public abstract class MySQLAbstractDriverLocator extends AbstractDriverLocator {
             AttributeCollection.builder(DBConnectionManagerAttributes.getAttributes());
         final DerivableProperties jdbcProperties = new DerivableProperties();
         jdbcProperties.setDerivableProperty("allowLoadLocalInfile", ValueType.LITERAL, "true");
+        //Fix for AP-23764 to not fetch all rows into memory
+        jdbcProperties.setDerivableProperty("useCursorFetch", ValueType.LITERAL, "true");
         builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES, jdbcProperties);
         builder.add(Accessibility.EDITABLE, DBConnectionManagerAttributes.ATTRIBUTE_VALIDATION_QUERY, "SELECT 0");
         //change only visibility but keep the default values

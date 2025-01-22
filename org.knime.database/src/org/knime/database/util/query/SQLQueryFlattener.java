@@ -220,7 +220,7 @@ public class SQLQueryFlattener {
      * @throws UnsupportedOperationException if the query can not be optimized
      */
     private void flattenPlainSelect(final PlainSelect plainSelect) throws UnsupportedOperationException {
-        supported(plainSelect, false, false, false, false, false, false);
+        supported(plainSelect, false, false, false, false, false, true);
         final Alias outerTableAlias = plainSelect.getFromItem().getAlias();
         final FromItem fromItem = plainSelect.getFromItem();
         final PlainSelect innerPlainSelect;

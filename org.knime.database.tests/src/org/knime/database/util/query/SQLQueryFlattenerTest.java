@@ -421,11 +421,12 @@ public class SQLQueryFlattenerTest {
 
     @Test
     public void simpleGroupBy() {
+        final var origSqlQuery = new SQLQuery("SELECT \"ID\", COUNT(*) AS \"COUNT(*)\", MAX(\"table_1217426327\".\"NAME\") AS \"MAX(NAME)\" "
+            + "FROM (SELECT * FROM \"newtable\"" + ") AS \"table_1217426327\" GROUP BY \"ID\"");
         final SQLQueryFlattener flattener = new SQLQueryFlattener(
-            new SQLQuery("SELECT \"ID\", COUNT(*) AS \"COUNT(*)\", MAX(\"table_1217426327\".\"NAME\") AS \"MAX(NAME)\" "
-                + "FROM (SELECT * FROM \"newtable\"" + ") AS \"table_1217426327\" GROUP BY \"ID\""));
+            origSqlQuery);
         final SQLQuery sql = flattener.getOptimizedQuery();
-        assertEquals("SELECT \"ID\", COUNT(*) AS \"COUNT(*)\", MAX(\"table_1217426327\".\"NAME\") AS \"MAX(NAME)\" "
-            + "FROM \"newtable\" AS \"table_1217426327\" GROUP BY \"ID\"", sql.getQuery());
+        //do not flatten group by statements to fix AP-23850
+        assertEquals(origSqlQuery.getQuery(), sql.getQuery());
     }
 }

@@ -42,35 +42,45 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Apr 17, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
+package org.knime.database.node.manipulation.columnrename2;
 
-package org.knime.database.node.manipulation.columnrename;
+import java.util.ArrayList;
 
+import org.apache.commons.lang3.StringUtils;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeSettings;
+import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.util.Pair;
+import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings.Renaming;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
 import org.knime.workflow.migration.NodeMigrationAction;
 import org.knime.workflow.migration.NodeMigrationRule;
-import org.knime.workflow.migration.NodeSettingsMigrationManager;
 import org.knime.workflow.migration.model.MigrationNode;
 
 /**
- * Node migration rule for the <em>Database Column Rename</em> node.
  *
- * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBRenameColumnNodeMigrationRule extends NodeMigrationRule {
+@SuppressWarnings("restriction")
+public class DBRenameColumn2NodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final MigrationNodeMatchResult matchResult) {
-        return DBRenameColumnNodeFactory.class;
+        return DBRenameColumn2NodeFactory.class;
     }
 
     @Override
     protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
         return MigrationNodeMatchResult.of(migrationNode,
-            "org.knime.base.node.io.database.columnrename.DBColumnRenameNodeFactory"
+            "org.knime.database.node.manipulation.columnrename.DBRenameColumnNodeFactory"
                 .equals(migrationNode.getOriginalNodeFactoryClassName()) ? NodeMigrationAction.REPLACE : null);
     }
 
@@ -82,12 +92,50 @@ public class DBRenameColumnNodeMigrationRule extends NodeMigrationRule {
         associateEveryOriginalPortWithNew(migrationNode);
 
         // Settings
-        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
+        final var pair = performMigration(migrationNode);
+        final var newModelSettings = getNewNodeModelSettings(migrationNode);
+        DefaultNodeSettings.saveSettings(pair.getFirst().getClass(), pair.getFirst(), newModelSettings);
+        pair.getSecond().copyTo(getNewNodeVariableSettings(migrationNode));
+    }
 
-        // Model and variable settings
-        settingsManager.copyAllModelAndOptionalVariableSettings().toIdentical();
+    private static final String CFG_ALL_COLUMNS = "all_columns";
 
-        // Miscellaneous settings
-        settingsManager.copyAllMiscellaneousSettings().toIdentical();
+    private static final String CFG_OLD_COLNAME = "old_column_name";
+
+    private static final String CFG_NEW_COLNAME = "new_column_name";
+
+    /**
+     * @param migrationNode
+     * @return the new settings and the new variable settings
+     * @throws MigrationException
+     */
+    public static Pair<DBRenameColumn2NodeSettings, NodeSettingsRO> performMigration(final MigrationNode migrationNode)
+        throws MigrationException {
+        final NodeSettingsRO origVariableSettings = migrationNode.getOriginalNodeVariableSettings();
+        final NodeSettingsRO origModelSettings = migrationNode.getOriginalNodeModelSettings();
+        final var newSettings = new DBRenameColumn2NodeSettings();
+        try {
+            if (origVariableSettings.children().hasMoreElements()) {
+                throw new MigrationException("Cannot migrate settings since variable migration is not implemented");
+            }
+            final var allColumns = origModelSettings.getNodeSettings(CFG_ALL_COLUMNS);
+            final var renaming = new ArrayList<Renaming>(allColumns.getChildCount());
+            for (String identifier : allColumns) {
+                final var col = allColumns.getNodeSettings(identifier);
+                final String oldName = col.getString(CFG_OLD_COLNAME);
+                final String newName = col.getString(CFG_NEW_COLNAME);
+                if (StringUtils.isNotBlank(newName)) {
+                    renaming.add(new Renaming(oldName, newName));
+                }
+            }
+            newSettings.m_renamings = renaming.toArray(Renaming[]::new);
+        } catch (IllegalArgumentException ex) {
+            throw new MigrationException("Cannot migrate settings", ex);
+        } catch (InvalidSettingsException ex) {
+            throw new MigrationException("Cannot migrate settings since loading settings failed", ex);
+        }
+
+        final NodeSettings newVariableSettings = new NodeSettings("variables");
+        return new Pair<>(newSettings, newVariableSettings);
     }
 }

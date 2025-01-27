@@ -55,6 +55,7 @@ import org.knime.core.node.NodeView;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public class DBRenameColumnNodeFactory extends NodeFactory<DBRenameColumnNodeModel> {
 
     @Override

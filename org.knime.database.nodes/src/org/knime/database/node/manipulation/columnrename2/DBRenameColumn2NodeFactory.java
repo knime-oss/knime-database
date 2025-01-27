@@ -42,40 +42,48 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 27, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
+package org.knime.database.node.manipulation.columnrename2;
 
-package org.knime.database.node.manipulation.columnrename;
-
-import org.knime.base.node.preproc.rename.RenameNodeDialogPane;
-import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.database.node.util.DBNodeDialogHelper;
-import org.knime.database.port.DBDataPortObjectSpec;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * Dialog pane class for the database column rename node.
+ * WebUI node factory for the "DB Rename Column" node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBRenameColumnNodeDialog extends RenameNodeDialogPane {
-
-    private static final boolean HIDE_TYPE_BOX = true;
+@SuppressWarnings("restriction")
+public final class DBRenameColumn2NodeFactory extends WebUINodeFactory<DBRenameColumn2NodeModel> {
 
     /**
-     * Constructs a {@link DBRenameColumnNodeDialog}.
+     * Default constructor.
      */
-    public DBRenameColumnNodeDialog() {
-        super(HIDE_TYPE_BOX);
+    public DBRenameColumn2NodeFactory() {
+        super(CONFIGURATION);
     }
 
     @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-        throws NotConfigurableException {
-        final DBDataPortObjectSpec dbPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(specs[0], true, false);
-
-        super.loadSettingsFrom(settings, new DataTableSpec[]{dbPortSpec.getData().getKNIMETableSpec()});
+    public DBRenameColumn2NodeModel createNodeModel() {
+        return new DBRenameColumn2NodeModel(CONFIGURATION);
     }
+
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Column Renamer") //
+        .icon("db_rename.png") //
+        .shortDescription("Renames database columns.") //
+        .fullDescription("""
+                Rename database column names. The dialog allows you to change the name of individual columns by \
+                editing the text field.
+                """) //
+        .modelSettingsClass(DBRenameColumn2NodeSettings.class) //
+        .addInputPort("DB Data", DBDataPortObject.TYPE, "DB Data to apply new column names to.") //
+        .addOutputPort("Renamed DB Data", DBDataPortObject.TYPE, "DB Data with renamed columns.") //
+        .keywords("database", "rename", "column", "table", "DB Column Rename") //
+        .build();
 
 }

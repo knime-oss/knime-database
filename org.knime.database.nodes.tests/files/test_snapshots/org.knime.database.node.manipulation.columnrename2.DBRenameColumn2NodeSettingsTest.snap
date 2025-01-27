@@ -1,0 +1,127 @@
+{
+  "data" : {
+    "model" : {
+      "renamings" : [ ]
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "renamings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "newName" : {
+                  "type" : "string",
+                  "title" : "New name",
+                  "description" : "The new column name. Must not be empty or consist only of whitespaces."
+                },
+                "oldName" : {
+                  "type" : "string",
+                  "title" : "Column",
+                  "description" : "The column to rename."
+                }
+              }
+            },
+            "title" : "Renamings",
+            "description" : "Allows to define new names for columns.",
+            "default" : [ ]
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/renamings",
+      "options" : {
+        "detail" : [ {
+          "type" : "HorizontalLayout",
+          "elements" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/oldName",
+            "options" : {
+              "choicesProvider" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$DynamicDBColumnsProvider",
+              "format" : "dropDown"
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/newName",
+            "options" : {
+              "validations" : [ {
+                "id" : "pattern",
+                "parameters" : {
+                  "pattern" : "\\S+.*"
+                },
+                "errorMessage" : "The string must match the pattern: \\S+.*"
+              } ]
+            }
+          } ]
+        } ],
+        "addButtonText" : "Add column",
+        "elementDefaultValueProvider" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$NewDBColumnProvider"
+      }
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "renamings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "oldName" : { },
+                "newName" : { }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scopes" : null,
+    "id" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$NewDBColumnProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "oldName" : "test_col",
+        "newName" : ""
+      }
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "id" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$Renaming$OldNameRef",
+      "scopes" : [ "#/properties/model/properties/renamings", "#/properties/oldName" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/renamings", "#/properties/oldName" ],
+      "id" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$Renaming$OldNameRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/renamings" ],
+      "id" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$RenamingsRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$RenamingsRef",
+      "scopes" : [ "#/properties/model/properties/renamings" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/renamings", "#/properties/oldName" ],
+      "id" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$Renaming$OldNameRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/renamings" ],
+      "id" : "org.knime.database.node.manipulation.columnrename2.DBRenameColumn2NodeSettings$RenamingsRef"
+    } ]
+  } ]
+}

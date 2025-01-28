@@ -42,8 +42,10 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Feb 10, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.manipulation.joiner;
 
 import java.sql.SQLException;
@@ -57,12 +59,11 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
 import org.knime.core.util.Pair;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.joiner.DBJoiner;
@@ -73,7 +74,8 @@ import org.knime.database.agent.joiner.JoinType;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.manipulation.joiner.DBJoinNodeSettings.CompositionMode;
+import org.knime.database.node.manipulation.joiner.DBJoinNodeSettings.MatchingCriterion;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
@@ -83,44 +85,29 @@ import org.knime.database.session.DBSessionID;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
- * Node model class for database joiner node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-final class DBJoinNodeModel extends DBNodeModel {
+@SuppressWarnings("restriction")
+public class DBJoinNodeModel extends WebUINodeModel<DBJoinNodeSettings> {
 
-    private static void validateDatabaseConnections(final DBDataPortObjectSpec inSpecLeft,
-        final DBDataPortObjectSpec inSpecRight) throws InvalidSettingsException {
-
-        final DBSessionID leftSessionID = inSpecLeft.getSessionID();
-        final DBSessionID rightSessionID = inSpecRight.getSessionID();
-        if (!leftSessionID.equals(rightSessionID)) {
-            throw new InvalidSettingsException("Different database connections not supported");
-        }
+    DBJoinNodeModel(final WebUINodeConfiguration configuration) {
+        super(configuration, DBJoinNodeSettings.class);
     }
 
     private DBDataPortObjectSpec m_dataSpec;
 
-    private DBJoinConfig m_config = new DBJoinConfig();
-
-    /**
-     * Constructor for DBJoinNodeModel.
-     */
-    DBJoinNodeModel() {
-        super(new PortType[]{DBDataPortObject.TYPE, DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
-    }
-
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs, final DBJoinNodeSettings modelSettings)
+        throws InvalidSettingsException {
         final DBDataPortObjectSpec leftPortObjectSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
 
         final DBDataPortObjectSpec rightPortObjectSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[1]);
 
         validateJoinColumns(leftPortObjectSpec.getData().getKNIMETableSpec(),
-            rightPortObjectSpec.getData().getKNIMETableSpec());
+            rightPortObjectSpec.getData().getKNIMETableSpec(), modelSettings);
 
-        if (m_config.getLeftJoinOnColumns().getStringArrayValue().length == 0) {
+        if (modelSettings.m_matchingCriteria.length == 0) {
             throw new InvalidSettingsException("At least one pair of columns to join on has to be selected");
         }
 
@@ -129,44 +116,48 @@ final class DBJoinNodeModel extends DBNodeModel {
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
 
         m_dataSpec = DBDataPortObjectSpec.create(exec, leftPortObjectSpec,
-            () -> createDataObject(exec, session, leftPortObjectSpec, rightPortObjectSpec));
+            () -> createDataObject(exec, session, leftPortObjectSpec, rightPortObjectSpec, modelSettings));
         return new PortObjectSpec[]{m_dataSpec};
     }
 
-    private void validateJoinColumns(final DataTableSpec leftSpec, final DataTableSpec rightSpec)
-        throws InvalidSettingsException {
+    @Override
+    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec,
+        final DBJoinNodeSettings modelSettings) throws Exception {
+        exec.setMessage("Retrieving metadata from database");
+        final DBDataPortObjectSpec dbObjectLeft = ((DBDataPortObject)inObjects[0]).getSpec();
+        final DBDataPortObjectSpec dbObjectRight = ((DBDataPortObject)inObjects[1]).getSpec();
+
+        final DBSession session = dbObjectLeft.getDBSession();
+
+        final DBDataObject data = m_dataSpec == null
+            ? createDataObject(exec, session, dbObjectLeft, dbObjectRight, modelSettings) : m_dataSpec.getData();
+
+        return new PortObject[]{new DBDataPortObject(dbObjectLeft, data)};
+    }
+
+    private void validateJoinColumns(final DataTableSpec leftSpec, final DataTableSpec rightSpec,
+        final DBJoinNodeSettings modelSettings) throws InvalidSettingsException {
 
         final List<String> leftColumns = Arrays.asList(leftSpec.getColumnNames());
-        for (String joinColumn : m_config.getLeftJoinOnColumns().getStringArrayValue()) {
+        for (String joinColumn : Arrays.stream(modelSettings.m_matchingCriteria)
+            .map(MatchingCriterion::getLeftTableColumn).toArray(String[]::new)) {
             if (!leftColumns.contains(joinColumn)) {
                 throw new InvalidSettingsException("Top table is missing join column " + joinColumn);
             }
         }
 
         final List<String> rightColumns = Arrays.asList(rightSpec.getColumnNames());
-        for (String joinColumn : m_config.getRightJoinOnColumns().getStringArrayValue()) {
+        for (String joinColumn : Arrays.stream(modelSettings.m_matchingCriteria)
+            .map(MatchingCriterion::getRightTableColumn).toArray(String[]::new)) {
             if (!rightColumns.contains(joinColumn)) {
                 throw new InvalidSettingsException("Bottom table is missing join column " + joinColumn);
             }
         }
     }
 
-    @Override
-    protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
-        exec.setMessage("Retrieving metadata from database");
-        final DBDataPortObjectSpec dbObjectLeft = ((DBDataPortObject)inData[0]).getSpec();
-        final DBDataPortObjectSpec dbObjectRight = ((DBDataPortObject)inData[1]).getSpec();
-
-        final DBSession session = dbObjectLeft.getDBSession();
-
-        final DBDataObject data = m_dataSpec == null ? createDataObject(exec, session, dbObjectLeft, dbObjectRight)
-            : m_dataSpec.getData();
-
-        return new PortObject[]{new DBDataPortObject(dbObjectLeft, data)};
-    }
-
     private DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataPortObjectSpec inSpecLeft, final DBDataPortObjectSpec inSpecRight)
+        final DBDataPortObjectSpec inSpecLeft, final DBDataPortObjectSpec inSpecRight,
+        final DBJoinNodeSettings modelSettings)
         throws InvalidSettingsException, CanceledExecutionException, SQLException {
 
         validateDatabaseConnections(inSpecLeft, inSpecRight);
@@ -177,7 +168,8 @@ final class DBJoinNodeModel extends DBNodeModel {
         final DataTableSpec leftSpec = leftDBDataObject.getKNIMETableSpec();
         final DataTableSpec rightSpec = rightDBDataObject.getKNIMETableSpec();
 
-        final DBJoinerColumnMappingParameters columnMappingParameters = getColumnMapingParameters(leftSpec, rightSpec);
+        final DBJoinerColumnMappingParameters columnMappingParameters =
+            getColumnMapingParameters(leftSpec, rightSpec, modelSettings);
 
         final DBJoiner joinerAgent = session.getAgent(DBJoiner.class);
 
@@ -187,7 +179,7 @@ final class DBJoinNodeModel extends DBNodeModel {
         validateMapping(columnMappings);
 
         final DBJoinerQueryParameters queryParameters =
-            getQueryAgentParameters(leftDBDataObject, rightDBDataObject, columnMappings);
+            getQueryAgentParameters(leftDBDataObject, rightDBDataObject, columnMappings, modelSettings);
         final SQLQuery newQuery = joinerAgent.createJoinQuery(queryParameters);
 
         final DBTypeMappingService<?, ?> mappingService =
@@ -197,21 +189,23 @@ final class DBJoinNodeModel extends DBNodeModel {
     }
 
     private DBJoinerColumnMappingParameters getColumnMapingParameters(final DataTableSpec leftSpec,
-        final DataTableSpec rightSpec) {
+        final DataTableSpec rightSpec, final DBJoinNodeSettings modelSettings) {
 
-        final String[] leftColumns = m_config.getLeftColumns().applyTo(leftSpec).getIncludes();
-        final String[] rightColumns = m_config.getRightColumns().applyTo(rightSpec).getIncludes();
+        final String[] leftColumns = modelSettings.m_leftColumnSelectionConfig.getSelectedFromFullSpec(leftSpec);
+        final String[] rightColumns = modelSettings.m_rightColumnSelectionConfig.getSelectedFromFullSpec(rightSpec);
 
-        final boolean filterLeftColumns = m_config.getFilterLeftJoinOnColumns().getBooleanValue();
-        final List<String> leftFilterColumns = filterLeftColumns
-            ? Arrays.asList(m_config.getLeftJoinOnColumns().getStringArrayValue()) : Collections.emptyList();
+        final boolean filterLeftColumns = modelSettings.m_filterJoinColumnsFromLeftTable;
+        final List<String> leftFilterColumns =
+            filterLeftColumns ? Arrays.asList(Arrays.stream(modelSettings.m_matchingCriteria)
+                .map(MatchingCriterion::getLeftTableColumn).toArray(String[]::new)) : Collections.emptyList();
 
-        final boolean filterRightColumns = m_config.getFilterRightJoinOnColumns().getBooleanValue();
-        final List<String> rightFilterColumns = filterRightColumns
-            ? Arrays.asList(m_config.getRightJoinOnColumns().getStringArrayValue()) : Collections.emptyList();
+        final boolean filterRightColumns = modelSettings.m_filterJoinColumnsFromRightTable;
+        final List<String> rightFilterColumns =
+            filterRightColumns ? Arrays.asList(Arrays.stream(modelSettings.m_matchingCriteria)
+                .map(MatchingCriterion::getRightTableColumn).toArray(String[]::new)) : Collections.emptyList();
 
-        final DuplicateHandling duplicateHandling = m_config.getDuplicateHandling();
-        final String customSuffix = m_config.getCustomSuffix().getStringValue();
+        final DuplicateHandling duplicateHandling = modelSettings.m_handlingMode.getHandling();
+        final String customSuffix = modelSettings.m_suffix;
 
         return new DBJoinerColumnMappingParameters(leftColumns, rightColumns, leftFilterColumns, rightFilterColumns,
             duplicateHandling, customSuffix);
@@ -225,34 +219,28 @@ final class DBJoinNodeModel extends DBNodeModel {
     }
 
     private DBJoinerQueryParameters getQueryAgentParameters(final DBDataObject leftDBDataObject,
-        final DBDataObject rightDBDataObject, final Pair<Map<String, String>, Map<String, String>> columnMappings) {
-        final boolean matchAllJoinOnColumns = m_config.getAndComposition().getBooleanValue();
-        final JoinType joinType = JoinType.forLabel(m_config.getJoinMode().getStringValue());
-        final String[] leftJoinOnColumns = m_config.getLeftJoinOnColumns().getStringArrayValue();
-        final String[] rightJoinOnColumns = m_config.getRightJoinOnColumns().getStringArrayValue();
+        final DBDataObject rightDBDataObject, final Pair<Map<String, String>, Map<String, String>> columnMappings,
+        final DBJoinNodeSettings modelSettings) {
+        final boolean matchAllJoinOnColumns = modelSettings.m_compositionMode == CompositionMode.MATCH_ALL;
+        final JoinType joinType = modelSettings.m_joinModeType.getJoinType();
+        final String[] leftJoinOnColumns = Arrays.stream(modelSettings.m_matchingCriteria)
+            .map(MatchingCriterion::getLeftTableColumn).toArray(String[]::new);
+        final String[] rightJoinOnColumns = Arrays.stream(modelSettings.m_matchingCriteria)
+            .map(MatchingCriterion::getRightTableColumn).toArray(String[]::new);
 
         return new DBJoinerQueryParameters(leftDBDataObject.getQuery(), rightDBDataObject.getQuery(),
             matchAllJoinOnColumns, joinType, columnMappings.getFirst(), columnMappings.getSecond(), leftJoinOnColumns,
             rightJoinOnColumns);
     }
 
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
+    private static void validateDatabaseConnections(final DBDataPortObjectSpec inSpecLeft,
+        final DBDataPortObjectSpec inSpecRight) throws InvalidSettingsException {
+
+        final DBSessionID leftSessionID = inSpecLeft.getSessionID();
+        final DBSessionID rightSessionID = inSpecRight.getSessionID();
+        if (!leftSessionID.equals(rightSessionID)) {
+            throw new InvalidSettingsException("Different database connections not supported");
+        }
     }
 
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
-    }
-
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettingsFrom(settings);
-    }
-
-    @Override
-    protected void resetInternal() {
-        m_dataSpec = null;
-    }
 }

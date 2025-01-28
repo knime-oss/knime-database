@@ -42,43 +42,49 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 28, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.manipulation.joiner;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * Factory class for the database joiner node.
+ * WebUI node factory for the "DB Joiner" node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public final class DBJoinNodeFactory extends NodeFactory<DBJoinNodeModel> {
+@SuppressWarnings("restriction")
+public class DBJoinNodeFactory extends WebUINodeFactory<DBJoinNodeModel> {
+
+    /**
+     *
+     */
+    public DBJoinNodeFactory() {
+        super(CONFIGURATION);
+    }
 
     @Override
     public DBJoinNodeModel createNodeModel() {
-        return new DBJoinNodeModel();
+        return new DBJoinNodeModel(CONFIGURATION);
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBJoinNodeModel> createNodeView(final int viewIndex, final DBJoinNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBJoinNodeDialog();
-    }
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Joiner") //
+        .icon("db_joiner-icon.png") //
+        .shortDescription("Joins two DB Data tables") //
+        .fullDescription("""
+                This node joins two DB Data tables. The join is based on the joining columns of both tables.
+                """) //
+        .modelSettingsClass(DBJoinNodeSettings.class) //
+        .addInputPort("Top DB Data Input ('left' table)", DBDataPortObject.TYPE,
+            "DB Data referencing the left part of the joined output DB Data table.") //
+        .addInputPort("Bottom DB Data Input ('right' table)", DBDataPortObject.TYPE,
+            "DB Data referencing the left part of the joined output table.") //
+        .addOutputPort("Joined DB Data", DBDataPortObject.TYPE, "DB Data referencing the joined DB Data table.") //
+        .keywords("database", "join", "left", "right", "inner") //
+        .build();
 }

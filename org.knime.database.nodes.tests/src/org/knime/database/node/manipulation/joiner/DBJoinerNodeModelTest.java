@@ -101,12 +101,20 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
         // given
         registerDBSession();
         createNodeWithInputPorts();
+        final var settings = new NodeSettings("node_settings");
+        addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{}); //Clear joins to create error
+        setSettings(settings, false, true, true, "(*)", DuplicateHandling.APPEND_SUFFIX_AUTOMATIC.toString(),
+            JoinType.INNER_JOIN.toString());
+        SettingsHelper.addConfigForColumnSelection(settings, "leftColumns", new String[]{"USER_ID", "USER_NAME"},
+            new String[]{});
+        SettingsHelper.addConfigForColumnSelection(settings, "rightColumns", new String[]{"USER_ID"},
+            new String[]{"USER_NAME"});
 
         m_thrown.expect(InvalidSettingsException.class);
         m_thrown.expectMessage("At least one pair of columns to join on has to be selected");
 
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
     }
 
     private void connectToInputPort() throws Throwable {
@@ -146,7 +154,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
 
         // when
         closeConfigureDialog(settings,
-            new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(null, TEST_SESSION_ID_OTHER, 
+            new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(null, TEST_SESSION_ID_OTHER,
                 KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject())});
     }
 
@@ -157,7 +165,7 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
 
         m_thrown.expect(InvalidSettingsException.class);
         m_thrown.expectMessage(
-            "Duplicate columns found, the node will not execute. Fix it on the \"Columns Selection\" tab");
+            "Duplicate columns found, the node will not execute. Fix the selected columns.");
 
         final NodeSettings settings = new NodeSettings("node_settings");
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});

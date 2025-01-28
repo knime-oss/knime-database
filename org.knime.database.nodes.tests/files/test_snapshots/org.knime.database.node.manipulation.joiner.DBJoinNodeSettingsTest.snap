@@ -1,0 +1,672 @@
+{
+  "data" : {
+    "model" : {
+      "joinModeType" : "INNER",
+      "compositionMode" : "MATCH_ALL",
+      "matchingCriteria" : [ {
+        "leftTableColumn" : "test_col",
+        "rightTableColumn" : "test_col"
+      } ],
+      "leftColumnSelectionConfig" : {
+        "selected" : [ "test_col" ],
+        "mode" : "MANUAL",
+        "patternFilter" : {
+          "pattern" : "",
+          "isCaseSensitive" : false,
+          "isInverted" : false
+        },
+        "manualFilter" : {
+          "manuallySelected" : [ "test_col" ],
+          "manuallyDeselected" : [ ],
+          "includeUnknownColumns" : false
+        },
+        "typeFilter" : {
+          "selectedTypes" : [ ],
+          "typeDisplays" : [ ]
+        }
+      },
+      "rightColumnSelectionConfig" : {
+        "selected" : [ "test_col" ],
+        "mode" : "MANUAL",
+        "patternFilter" : {
+          "pattern" : "",
+          "isCaseSensitive" : false,
+          "isInverted" : false
+        },
+        "manualFilter" : {
+          "manuallySelected" : [ "test_col" ],
+          "manuallyDeselected" : [ ],
+          "includeUnknownColumns" : false
+        },
+        "typeFilter" : {
+          "selectedTypes" : [ ],
+          "typeDisplays" : [ ]
+        }
+      },
+      "handlingMode" : "APPEND_SUFFIX_AUTOMATIC",
+      "suffix" : " (Right)",
+      "filterJoinColumnsFromLeftTable" : false,
+      "filterJoinColumnsFromRightTable" : true
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "compositionMode" : {
+            "oneOf" : [ {
+              "const" : "MATCH_ALL",
+              "title" : "Match all of the following"
+            }, {
+              "const" : "MATCH_ANY",
+              "title" : "Match any of the following"
+            } ],
+            "title" : "Match",
+            "description" : "Defines the logic for the matching criteria:\n<ul>\n<li><b>Match all of the following</b>: A row of the top input table and a row of the bottom input table match if they match in all specified column pairs.\n</li>\n<li><b>Match any of the following</b>: A row of the top input table and a row of the bottom input table match if they match in at least one specified column pairs.\n</li>\n</ul>",
+            "default" : "MATCH_ALL"
+          },
+          "filterJoinColumnsFromLeftTable" : {
+            "type" : "boolean",
+            "title" : "Remove joining columns from top input ('left' table)",
+            "description" : "The option allows filtering the top ('left' table) joining columns, i.e. the joining columns defined in the Joiner Settings tab will not show up in the output table.\n",
+            "default" : false
+          },
+          "filterJoinColumnsFromRightTable" : {
+            "type" : "boolean",
+            "title" : "Remove joining columns from bottom input ('right' table)",
+            "description" : "The option allows filtering the bottom ('right' table) joining columns, i.e. the joining columns defined in the Joiner Settings tab will not show up in the output table.\n",
+            "default" : true
+          },
+          "handlingMode" : {
+            "oneOf" : [ {
+              "const" : "FILTER",
+              "title" : "Remove duplicates"
+            }, {
+              "const" : "APPEND_SUFFIX_AUTOMATIC",
+              "title" : "Append suffix (automatic)"
+            }, {
+              "const" : "APPEND_SUFFIX",
+              "title" : "Append custom suffix:"
+            }, {
+              "const" : "DO_NOT_EXECUTE",
+              "title" : "Fail"
+            } ],
+            "title" : "Duplicate column handling",
+            "description" : "The option allows you to change the behavior if the include lists of both input tables contain columns with the same name.\n\n<ul>\n<li><b>Remove duplicates</b>: Only the columns from the top input table will show up in the output table.\n</li>\n<li><b>Append suffix (automatic)</b>: Append a suffix to the duplicate column names from the bottom input table so that they also show up in the output table.\n</li>\n<li><b>Append custom suffix:</b>: Append a suffix to the duplicate column names from the bottom input table so that they also show up in the output table.\n</li>\n<li><b>Fail</b>: Don't allow to execute this node if there are duplicate column names in the include lists.\n</li>\n</ul>",
+            "default" : "APPEND_SUFFIX_AUTOMATIC"
+          },
+          "joinModeType" : {
+            "oneOf" : [ {
+              "const" : "INNER",
+              "title" : "JOIN"
+            }, {
+              "const" : "LEFT_OUTER",
+              "title" : "LEFT JOIN"
+            }, {
+              "const" : "RIGHT_OUTER",
+              "title" : "RIGHT JOIN"
+            }, {
+              "const" : "FULL_OUTER",
+              "title" : "FULL JOIN"
+            } ],
+            "title" : "Join mode",
+            "description" : "If a row from the top table cannot be joined with a row from the bottom table (and vice versa) there are several options of handling this situation. After an <b>(INNER) JOIN</b> only matching rows will show up in the output table. A <b>LEFT (OUTER) JOIN</b> will fill up the columns that come from the bottom table with missing values if no matching row exists in the bottom table. Likewise, a <b>RIGHT (OUTER) JOIN</b> will fill up the columns from the top table with missing values if no matching row in the top table exists. A <b>FULL (OUTER) JOIN</b> will fill up columns from both the top and bottom table with missing values if a row cannot be joined.\n",
+            "default" : "INNER"
+          },
+          "leftColumnSelectionConfig" : {
+            "type" : "object",
+            "properties" : {
+              "manualFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "includeUnknownColumns" : {
+                    "type" : "boolean",
+                    "default" : false
+                  },
+                  "manuallyDeselected" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "manuallySelected" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  }
+                },
+                "default" : {
+                  "manuallySelected" : [ ],
+                  "manuallyDeselected" : [ ],
+                  "includeUnknownColumns" : false
+                }
+              },
+              "mode" : {
+                "oneOf" : [ {
+                  "const" : "MANUAL",
+                  "title" : "Manual"
+                }, {
+                  "const" : "REGEX",
+                  "title" : "Regex"
+                }, {
+                  "const" : "WILDCARD",
+                  "title" : "Wildcard"
+                }, {
+                  "const" : "TYPE",
+                  "title" : "Type"
+                } ],
+                "default" : "MANUAL"
+              },
+              "patternFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "isCaseSensitive" : {
+                    "type" : "boolean",
+                    "default" : false
+                  },
+                  "isInverted" : {
+                    "type" : "boolean",
+                    "default" : false
+                  },
+                  "pattern" : {
+                    "type" : "string",
+                    "default" : ""
+                  }
+                },
+                "default" : {
+                  "pattern" : "",
+                  "isCaseSensitive" : false,
+                  "isInverted" : false
+                }
+              },
+              "selected" : {
+                "default" : [ ],
+                "type" : "array",
+                "items" : {
+                  "type" : "string"
+                }
+              },
+              "typeFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "selectedTypes" : {
+                    "default" : [ ],
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "typeDisplays" : {
+                    "default" : [ ],
+                    "type" : "array",
+                    "items" : {
+                      "type" : "object",
+                      "properties" : {
+                        "id" : {
+                          "type" : "string"
+                        },
+                        "text" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "default" : {
+                  "selectedTypes" : [ ],
+                  "typeDisplays" : [ ]
+                }
+              }
+            },
+            "title" : "Top input ('left' table)",
+            "description" : "Select the left columns for the select clause in the join statement.",
+            "default" : {
+              "selected" : [ "test_col" ],
+              "mode" : "MANUAL",
+              "patternFilter" : {
+                "pattern" : "",
+                "isCaseSensitive" : false,
+                "isInverted" : false
+              },
+              "manualFilter" : {
+                "manuallySelected" : [ "test_col" ],
+                "manuallyDeselected" : [ ],
+                "includeUnknownColumns" : false
+              },
+              "typeFilter" : {
+                "selectedTypes" : [ ],
+                "typeDisplays" : [ ]
+              }
+            }
+          },
+          "matchingCriteria" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "leftTableColumn" : {
+                  "type" : "string",
+                  "title" : "Top input ('left' table)",
+                  "description" : "Select the column from the top input table that should be used to compare with the column selected for the bottom input.\n",
+                  "default" : "test_col"
+                },
+                "rightTableColumn" : {
+                  "type" : "string",
+                  "title" : "Bottom input ('right' table)",
+                  "description" : "Select the column from the bottom input table that should be used to compare with the column selected for the top input.\n",
+                  "default" : "test_col"
+                }
+              }
+            },
+            "title" : "Joining columns",
+            "description" : "Select the columns from the top input ('left' table) and the bottom input ('right' table) that should be used for joining. You must make sure, that the type of selected columns matches.\n",
+            "default" : [ {
+              "leftTableColumn" : "test_col",
+              "rightTableColumn" : "test_col"
+            } ]
+          },
+          "rightColumnSelectionConfig" : {
+            "type" : "object",
+            "properties" : {
+              "manualFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "includeUnknownColumns" : {
+                    "type" : "boolean",
+                    "default" : false
+                  },
+                  "manuallyDeselected" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "manuallySelected" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  }
+                },
+                "default" : {
+                  "manuallySelected" : [ ],
+                  "manuallyDeselected" : [ ],
+                  "includeUnknownColumns" : false
+                }
+              },
+              "mode" : {
+                "oneOf" : [ {
+                  "const" : "MANUAL",
+                  "title" : "Manual"
+                }, {
+                  "const" : "REGEX",
+                  "title" : "Regex"
+                }, {
+                  "const" : "WILDCARD",
+                  "title" : "Wildcard"
+                }, {
+                  "const" : "TYPE",
+                  "title" : "Type"
+                } ],
+                "default" : "MANUAL"
+              },
+              "patternFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "isCaseSensitive" : {
+                    "type" : "boolean",
+                    "default" : false
+                  },
+                  "isInverted" : {
+                    "type" : "boolean",
+                    "default" : false
+                  },
+                  "pattern" : {
+                    "type" : "string",
+                    "default" : ""
+                  }
+                },
+                "default" : {
+                  "pattern" : "",
+                  "isCaseSensitive" : false,
+                  "isInverted" : false
+                }
+              },
+              "selected" : {
+                "default" : [ ],
+                "type" : "array",
+                "items" : {
+                  "type" : "string"
+                }
+              },
+              "typeFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "selectedTypes" : {
+                    "default" : [ ],
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "typeDisplays" : {
+                    "default" : [ ],
+                    "type" : "array",
+                    "items" : {
+                      "type" : "object",
+                      "properties" : {
+                        "id" : {
+                          "type" : "string"
+                        },
+                        "text" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "default" : {
+                  "selectedTypes" : [ ],
+                  "typeDisplays" : [ ]
+                }
+              }
+            },
+            "title" : "Bottom input ('right' table)",
+            "description" : "Select the right columns for the select clause in the join statement.",
+            "default" : {
+              "selected" : [ "test_col" ],
+              "mode" : "MANUAL",
+              "patternFilter" : {
+                "pattern" : "",
+                "isCaseSensitive" : false,
+                "isInverted" : false
+              },
+              "manualFilter" : {
+                "manuallySelected" : [ "test_col" ],
+                "manuallyDeselected" : [ ],
+                "includeUnknownColumns" : false
+              },
+              "typeFilter" : {
+                "selectedTypes" : [ ],
+                "typeDisplays" : [ ]
+              }
+            }
+          },
+          "suffix" : {
+            "type" : "string",
+            "title" : "Custom suffix",
+            "description" : "The suffix to be added to the column name of the right table",
+            "default" : " (Right)"
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "label" : "Matching Criteria",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/joinModeType",
+        "options" : {
+          "format" : "valueSwitch"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/compositionMode",
+        "options" : {
+          "format" : "valueSwitch"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/matchingCriteria",
+        "options" : {
+          "detail" : [ {
+            "type" : "HorizontalLayout",
+            "elements" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/leftTableColumn",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices",
+                "format" : "dropDown",
+                "showNoneColumn" : false,
+                "showRowKeys" : false,
+                "showSearch" : true,
+                "showMode" : true
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/rightTableColumn",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices",
+                "format" : "dropDown",
+                "showNoneColumn" : false,
+                "showRowKeys" : false,
+                "showSearch" : true,
+                "showMode" : true
+              }
+            } ]
+          } ],
+          "addButtonText" : "Add matching criterion"
+        }
+      } ]
+    }, {
+      "label" : "Output Columns",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/leftColumnSelectionConfig",
+        "options" : {
+          "format" : "columnFilter",
+          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices",
+          "showNoneColumn" : false,
+          "showRowKeys" : false,
+          "showSearch" : true,
+          "showMode" : true
+        }
+      } ]
+    }, {
+      "label" : "",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/rightColumnSelectionConfig",
+        "options" : {
+          "format" : "columnFilter",
+          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices",
+          "showNoneColumn" : false,
+          "showRowKeys" : false,
+          "showSearch" : true,
+          "showMode" : true
+        }
+      } ]
+    }, {
+      "label" : "",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/handlingMode",
+        "options" : {
+          "format" : "radio",
+          "radioLayout" : "vertical"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/suffix",
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/handlingMode",
+            "schema" : {
+              "oneOf" : [ {
+                "const" : "APPEND_SUFFIX"
+              } ]
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "Joining Columns Handling",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/filterJoinColumnsFromLeftTable",
+        "options" : {
+          "format" : "checkbox"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/filterJoinColumnsFromRightTable",
+        "options" : {
+          "format" : "checkbox"
+        }
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "joinModeType" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "joinMode" ] ]
+            } ]
+          },
+          "compositionMode" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "andComposition" ] ]
+            } ]
+          },
+          "matchingCriteria" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "leftTableColumn" : { },
+                "rightTableColumn" : { }
+              }
+            },
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "leftJoinOnColumns" ], [ "rightJoinOnColumns" ] ]
+            } ]
+          },
+          "leftColumnSelectionConfig" : {
+            "type" : "object",
+            "properties" : {
+              "selected" : {
+                "configPaths" : [ ]
+              },
+              "mode" : { },
+              "patternFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "pattern" : { },
+                  "isCaseSensitive" : { },
+                  "isInverted" : { }
+                }
+              },
+              "manualFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "manuallySelected" : { },
+                  "manuallyDeselected" : { },
+                  "includeUnknownColumns" : { }
+                }
+              },
+              "typeFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "selectedTypes" : { },
+                  "typeDisplays" : {
+                    "configPaths" : [ ]
+                  }
+                }
+              }
+            },
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "leftColumns", "filter-type" ], [ "leftColumns", "included_names" ], [ "leftColumns", "excluded_names" ], [ "leftColumns", "enforce_option" ], [ "leftColumns", "name_pattern", "pattern" ], [ "leftColumns", "name_pattern", "type" ], [ "leftColumns", "name_pattern", "caseSensitive" ], [ "leftColumns", "name_pattern", "excludeMatching" ] ]
+            } ]
+          },
+          "rightColumnSelectionConfig" : {
+            "type" : "object",
+            "properties" : {
+              "selected" : {
+                "configPaths" : [ ]
+              },
+              "mode" : { },
+              "patternFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "pattern" : { },
+                  "isCaseSensitive" : { },
+                  "isInverted" : { }
+                }
+              },
+              "manualFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "manuallySelected" : { },
+                  "manuallyDeselected" : { },
+                  "includeUnknownColumns" : { }
+                }
+              },
+              "typeFilter" : {
+                "type" : "object",
+                "properties" : {
+                  "selectedTypes" : { },
+                  "typeDisplays" : {
+                    "configPaths" : [ ]
+                  }
+                }
+              }
+            },
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "rightColumns", "filter-type" ], [ "rightColumns", "included_names" ], [ "rightColumns", "excluded_names" ], [ "rightColumns", "enforce_option" ], [ "rightColumns", "name_pattern", "pattern" ], [ "rightColumns", "name_pattern", "type" ], [ "rightColumns", "name_pattern", "caseSensitive" ], [ "rightColumns", "name_pattern", "excludeMatching" ] ]
+            } ]
+          },
+          "handlingMode" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "duplicateHandling" ] ]
+            } ]
+          },
+          "suffix" : {
+            "configKey" : "customSuffix"
+          },
+          "filterJoinColumnsFromLeftTable" : {
+            "configKey" : "filterLeftJoinOnColumns"
+          },
+          "filterJoinColumnsFromRightTable" : {
+            "configKey" : "filterRightJoinOnColumns"
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scopes" : null,
+    "id" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "test_col",
+        "text" : "test_col"
+      } ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "test_col",
+        "text" : "test_col"
+      } ]
+    } ]
+  } ]
+}

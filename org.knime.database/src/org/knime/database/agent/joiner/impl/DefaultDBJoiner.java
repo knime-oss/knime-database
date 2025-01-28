@@ -210,7 +210,7 @@ public class DefaultDBJoiner implements DBJoiner {
                 return null;
             case DO_NOT_EXECUTE:
                 throw new InvalidSettingsException(
-                    "Duplicate columns found, the node will not execute. Fix it on the \"Columns Selection\" tab");
+                    "Duplicate columns found, the node will not execute. Fix the selected columns.");
             case APPEND_SUFFIX_AUTOMATIC:
                 return originalName + " (#" + suffixNumber + ")";
             case APPEND_SUFFIX:

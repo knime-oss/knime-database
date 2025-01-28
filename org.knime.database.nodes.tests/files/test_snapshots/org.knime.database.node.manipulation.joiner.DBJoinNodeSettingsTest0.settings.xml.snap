@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="test">
+    <entry key="joinModeType" type="xstring" value="FULL_OUTER"/>
+    <entry key="compositionMode" type="xstring" value="MATCH_ALL"/>
+    <config key="matchingCriteria">
+        <config key="0">
+            <entry key="leftTableColumn" type="xstring" value="NAME"/>
+            <entry key="rightTableColumn" type="xstring" value="NAME2"/>
+        </config>
+    </config>
+    <config key="leftColumnSelectionConfig">
+        <config key="selected_Internals">
+            <entry key="array-size" type="xint" value="0"/>
+        </config>
+        <entry key="mode" type="xstring" value="MANUAL"/>
+        <config key="patternFilter">
+            <entry key="pattern" type="xstring" value=""/>
+            <entry key="isCaseSensitive" type="xboolean" value="true"/>
+            <entry key="isInverted" type="xboolean" value="false"/>
+        </config>
+        <config key="manualFilter">
+            <config key="manuallySelected">
+                <entry key="array-size" type="xint" value="0"/>
+            </config>
+            <config key="manuallyDeselected">
+                <entry key="array-size" type="xint" value="0"/>
+            </config>
+            <entry key="includeUnknownColumns" type="xboolean" value="true"/>
+        </config>
+        <config key="typeFilter">
+            <config key="selectedTypes">
+                <entry key="array-size" type="xint" value="0"/>
+            </config>
+        </config>
+    </config>
+    <config key="rightColumnSelectionConfig">
+        <config key="selected_Internals">
+            <entry key="array-size" type="xint" value="0"/>
+        </config>
+        <entry key="mode" type="xstring" value="MANUAL"/>
+        <config key="patternFilter">
+            <entry key="pattern" type="xstring" value=""/>
+            <entry key="isCaseSensitive" type="xboolean" value="true"/>
+            <entry key="isInverted" type="xboolean" value="false"/>
+        </config>
+        <config key="manualFilter">
+            <config key="manuallySelected">
+                <entry key="array-size" type="xint" value="1"/>
+                <entry key="0" type="xstring" value="test_col"/>
+            </config>
+            <config key="manuallyDeselected">
+                <entry key="array-size" type="xint" value="0"/>
+            </config>
+            <entry key="includeUnknownColumns" type="xboolean" value="true"/>
+        </config>
+        <config key="typeFilter">
+            <config key="selectedTypes">
+                <entry key="array-size" type="xint" value="0"/>
+            </config>
+        </config>
+    </config>
+    <entry key="handlingMode" type="xstring" value="FILTER"/>
+    <entry key="customSuffix" type="xstring" value="(*)"/>
+    <entry key="filterLeftJoinOnColumns" type="xboolean" value="false"/>
+    <entry key="filterRightJoinOnColumns" type="xboolean" value="false"/>
+</config>

@@ -1,0 +1,39 @@
+{
+  "data" : {
+    "model" : { }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "flowVariableName" : {
+            "type" : "string",
+            "title" : "Output flow variable name",
+            "description" : "\"The name of the output flow variable that holds the SQL query used to produce the input table.\n"
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/flowVariableName"
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "flowVariableName" : {
+            "configKey" : "flowVarName"
+          }
+        }
+      }
+    }
+  }
+}

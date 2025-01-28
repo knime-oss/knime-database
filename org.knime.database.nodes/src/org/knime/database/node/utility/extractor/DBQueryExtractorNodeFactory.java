@@ -42,45 +42,49 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 28, 2025 (david): created
  */
-
 package org.knime.database.node.utility.extractor;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * {@code NodeFactory} for the "SQL Extract" Node.
+ * The factory for the DB Query Extractor node.
  *
- * @author Gal Rubinstein.
+ * @author David Hickey, TNG Technology Consulting GmbH
  */
-public class DBQueryExtractorNodeFactory extends NodeFactory<DBQueryExtractorNodeModel> {
+@SuppressWarnings("restriction")
+public class DBQueryExtractorNodeFactory extends WebUINodeFactory<DBQueryExtractorNodeModel> {
+
+    /**
+     *
+     */
+    public DBQueryExtractorNodeFactory() {
+        super(CONFIGURATION);
+    }
 
     @Override
     public DBQueryExtractorNodeModel createNodeModel() {
         return new DBQueryExtractorNodeModel();
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBQueryExtractorNodeModel> createNodeView(final int viewIndex,
-        final DBQueryExtractorNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBQueryExtractorNodeDialog();
-    }
-
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Query Extractor") //
+        .icon("sqlextract.png") //
+        .shortDescription("Extracts the SQL query from the input DB Data port.") //
+        .fullDescription("""
+                This node extracts the SQL query from the input DB Data port \
+                and creates a flow variable and a KNIME data table containing \
+                the query.
+                """) //
+        .modelSettingsClass(DBQueryExtractorNodeSettings.class) //
+        .addInputPort("Input DB table", DBDataPortObject.TYPE, "DB Data with the database query to extract.") //
+        .addOutputPort("Output DB", DBDataPortObject.TYPE,
+            "The database query as a string cell in a table with 1 row and 1 column..") //
+        .keywords("database", "filter", "column", "exclude", "include", "table") //
+        .build();
 }

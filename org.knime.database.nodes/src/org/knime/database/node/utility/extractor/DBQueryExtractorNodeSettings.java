@@ -42,31 +42,28 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 28, 2025 (david): created
  */
-
 package org.knime.database.node.utility.extractor;
 
-import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
-import org.knime.core.node.defaultnodesettings.DialogComponentString;
-import org.knime.core.node.defaultnodesettings.SettingsModelString;
+import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 
 /**
- * Dialog for the SQL Extractor node.
+ * Settings for the DB Query Extractor node.
  *
- * @author Gal Rubinstein
+ * @author David Hickey, TNG Technology Consulting GmbH
  */
-public class DBQueryExtractorNodeDialog extends DefaultNodeSettingsPane {
+@SuppressWarnings("restriction")
+final class DBQueryExtractorNodeSettings implements DefaultNodeSettings {
 
-    /**
-     * Constructor for {@link DBQueryExtractorNodeDialog}.
-     */
-    protected DBQueryExtractorNodeDialog() {
-        final SettingsModelString flowVarSettingsModel =
-            DBQueryExtractorNodeModel.createFlowVariableNameSettingsModel();
-
-        final DialogComponentString flowVarSelection =
-            new DialogComponentString(flowVarSettingsModel, "Flow Variable with SQL Query", true, 25);
-
-        addDialogComponent(flowVarSelection);
-    }
+    @Widget(title = "Output flow variable name", description = """
+            "The name of the output flow variable that holds the SQL \
+            query used to produce the input table.
+            """)
+    @Persist(configKey = "flowVarName")
+    String flowVariableName;
 }

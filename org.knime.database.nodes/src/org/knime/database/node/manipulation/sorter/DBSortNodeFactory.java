@@ -42,43 +42,48 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 28, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.manipulation.sorter;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * Factory class for the database sorter node.
+ * WebUI node factory for the "DB Sorter" node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public final class DBSortNodeFactory extends NodeFactory<DBSortNodeModel> {
+@SuppressWarnings("restriction")
+public class DBSortNodeFactory extends WebUINodeFactory<DBSortNodeModel> {
+
+    /**
+     *
+     */
+    public DBSortNodeFactory() {
+        super(CONFIGURATION);
+    }
 
     @Override
     public DBSortNodeModel createNodeModel() {
         return new DBSortNodeModel();
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBSortNodeModel> createNodeView(final int viewIndex, final DBSortNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBSortNodeDialog();
-    }
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Sorter") //
+        .icon("db_sorter.png") //
+        .shortDescription("This node sorts the DB Data rows according to user-defined criteria.") //
+        .fullDescription("""
+                This node sorts the DB Data rows according to user-defined criteria. In the dialog, select the \
+                columns according to which the data should be sorted. Also select whether it should be sorted in \
+                ascending or descending order.
+                """) //
+        .modelSettingsClass(DBSortNodeSettings.class) //
+        .addInputPort("DB Data to sort", DBDataPortObject.TYPE, "DB Data to apply sorter.") //
+        .addOutputPort("Sorted DB Data", DBDataPortObject.TYPE, "DB Data with sorted rows.") //
+        .keywords("database", "sort", "by", "criteria", "ascending", "descending", "order") //
+        .build();
 }

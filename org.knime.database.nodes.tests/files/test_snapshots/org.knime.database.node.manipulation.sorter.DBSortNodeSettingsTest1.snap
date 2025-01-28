@@ -1,0 +1,98 @@
+{
+  "data" : {
+    "model" : {
+      "sortingCriteria" : [ ]
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "sortingCriteria" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "column" : {
+                  "type" : "string",
+                  "title" : "Column",
+                  "description" : "Sort rows by the values in this column. If you set multiple sorting criteria, the table is sorted by the first criterion. The following criteria are only considered, if the comparison by all previous criteria results in a tie.\n",
+                  "default" : "test_col"
+                },
+                "sortingOrder" : {
+                  "oneOf" : [ {
+                    "const" : "ASCENDING",
+                    "title" : "Ascending"
+                  }, {
+                    "const" : "DESCENDING",
+                    "title" : "Descending"
+                  } ],
+                  "title" : "Order",
+                  "description" : "Specifies the sorting order:\n<ul>\n<li><b>Ascending</b>: The smallest or earliest in the order will appear at the top of the list. E.g., for numbers the sort is smallest to largest, for dates the sort will be oldest dates to most recent.\n</li>\n<li><b>Descending</b>: The largest or latest in the order will appear at the top of the list. E.g., for numbers the sort is largest to smallest, for dates the sort will be most recent dates to oldest.\n</li>\n</ul>",
+                  "default" : "ASCENDING"
+                }
+              }
+            },
+            "title" : "Sorting",
+            "description" : "A list of sorting critera.",
+            "default" : [ {
+              "column" : "test_col",
+              "sortingOrder" : "ASCENDING"
+            } ]
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "label" : "Sorting",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/sortingCriteria",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/column",
+            "options" : {
+              "possibleValues" : [ {
+                "id" : "test_col",
+                "text" : "test_col"
+              } ],
+              "format" : "dropDown",
+              "showNoneColumn" : false,
+              "showRowKeys" : false,
+              "showSearch" : true,
+              "showMode" : true
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/sortingOrder",
+            "options" : {
+              "format" : "valueSwitch"
+            }
+          } ],
+          "addButtonText" : "Add sorting criterion",
+          "arrayElementTitle" : "Criterion",
+          "showSortButtons" : true
+        }
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "sortingCriteria" : {
+            "configPaths" : [ [ "columns" ], [ "sortOrders" ] ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -42,64 +42,53 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 29, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.utility.injector;
 
-import java.util.Collection;
-import java.util.Map;
+import java.io.FileInputStream;
+import java.io.IOException;
 
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeLogger;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.defaultnodesettings.DefaultNodeSettingsPane;
-import org.knime.core.node.defaultnodesettings.DialogComponentFlowVariableNameSelection;
-import org.knime.core.node.defaultnodesettings.SettingsModelString;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.NodeSettings;
+import org.knime.core.webui.node.dialog.SettingsType;
+import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.testing.node.dialog.DefaultNodeSettingsSnapshotTest;
+import org.knime.testing.node.dialog.SnapshotTestConfiguration;
 
 /**
- * A dialog for the "SQL Inject" Node.
  *
- * @author Gal Rubinstein
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBQueryInjectorNodeDialog extends DefaultNodeSettingsPane {
+@SuppressWarnings("restriction")
+final class DBQueryInjectorNodeSettingsTest extends DefaultNodeSettingsSnapshotTest {
 
-    private static final NodeLogger LOGGER = NodeLogger.getLogger(DBQueryInjectorNodeDialog.class);
-
-    private SettingsModelString m_flowVarSettingsModel;
-
-    private DialogComponentFlowVariableNameSelection m_flowVarSelection;
-
-    /**
-     * Constructor for {@link DBQueryInjectorNodeDialog}.
-     */
-    protected DBQueryInjectorNodeDialog() {
-        final Collection<FlowVariable> flowVars = getAvailableFlowVariables().values();
-        m_flowVarSettingsModel = DBQueryInjectorNodeModel.createFlowVariableNameSettingsModel();
-
-        m_flowVarSelection = new DialogComponentFlowVariableNameSelection(m_flowVarSettingsModel,
-            "Flow Variable with SQL Query", flowVars, false, FlowVariable.Type.STRING);
-
-        addDialogComponent(m_flowVarSelection);
+    DBQueryInjectorNodeSettingsTest() {
+        super(getConfig());
     }
 
-    @Override
-    public void loadAdditionalSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] specs)
-        throws NotConfigurableException {
-        super.loadAdditionalSettingsFrom(settings, specs);
-        final Map<String, FlowVariable> flowVars = getAvailableFlowVariables();
+    private static SnapshotTestConfiguration getConfig() {
+        return SnapshotTestConfiguration.builder() //
+            .testJsonFormsForModel(DBQueryInjectorNodeSettings.class) //
+            .testJsonFormsWithInstance(SettingsType.MODEL, () -> readSettings()) //
+            .testNodeSettingsStructure(() -> readSettings()) //
+            .build();
+    }
 
-        // check for selected value
-        String flowVar = "";
+    private static DBQueryInjectorNodeSettings readSettings() {
         try {
-            flowVar =
-                ((SettingsModelString)m_flowVarSettingsModel.createCloneWithValidatedValue(settings)).getStringValue();
-        } catch (InvalidSettingsException e) {
-            LOGGER.debug("Settings model could not be cloned with given settings!", e);
-        } finally {
-            m_flowVarSelection.replaceListItems(flowVars.values(), flowVar);
+            var path = getSnapshotPath(DBQueryInjectorNodeSettings.class).getParent().resolve("node_settings")
+                .resolve("DBQueryInjectorNodeSettings.xml");
+            try (var fis = new FileInputStream(path.toFile())) {
+                var nodeSettings = NodeSettings.loadFromXML(fis);
+                return DefaultNodeSettings.loadSettings(nodeSettings.getNodeSettings(SettingsType.MODEL.getConfigKey()),
+                    DBQueryInjectorNodeSettings.class);
+            }
+        } catch (IOException | InvalidSettingsException e) {
+            throw new IllegalStateException(e);
         }
     }
+
 }

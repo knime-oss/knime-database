@@ -1,0 +1,52 @@
+{
+  "data" : {
+    "model" : {
+      "flowVariable" : "variable_1"
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "flowVariable" : {
+            "type" : "string",
+            "title" : "Flow Variable with SQL Query",
+            "description" : "The name of the flow variable which contains the SQL query."
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/flowVariable",
+      "options" : {
+        "possibleValues" : [ {
+          "id" : "knime.workspace",
+          "text" : "knime.workspace"
+        } ],
+        "format" : "dropDown",
+        "showNoneColumn" : false,
+        "showRowKeys" : false,
+        "showSearch" : true,
+        "showMode" : true
+      }
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "flowVariable" : {
+            "configKey" : "flowVarName"
+          }
+        }
+      }
+    }
+  }
+}

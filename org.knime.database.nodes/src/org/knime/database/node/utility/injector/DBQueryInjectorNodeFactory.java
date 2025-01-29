@@ -42,45 +42,53 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 29, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.utility.injector;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.node.port.flowvariable.FlowVariablePortObject;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * A node factory for the "SQLInject" Node.
+ * WebUI node factory for the "DB Query Injector" node.
  *
- * @author Gal Rubinstein
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBQueryInjectorNodeFactory extends NodeFactory<DBQueryInjectorNodeModel> {
+@SuppressWarnings("restriction")
+public class DBQueryInjectorNodeFactory extends WebUINodeFactory<DBQueryInjectorNodeModel> {
+
+    /**
+     *
+     */
+    public DBQueryInjectorNodeFactory() {
+        super(CONFIGURATION);
+    }
 
     @Override
     public DBQueryInjectorNodeModel createNodeModel() {
         return new DBQueryInjectorNodeModel();
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBQueryInjectorNodeModel> createNodeView(final int viewIndex,
-        final DBQueryInjectorNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBQueryInjectorNodeDialog();
-    }
-
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Query Injector") //
+        .icon("sqlinject.png") //
+        .shortDescription("""
+                Creates a DB Data port from the input DB Connection and a string variable with the SQL query \
+                to use.
+                """) //
+        .fullDescription("""
+                This node injects an SQL query into a DB Connection port. The result is a DB Data port with the \
+                input DB Connection and the SQL query from the selected string flow variable.
+                """) //
+        .modelSettingsClass(DBQueryInjectorNodeSettings.class) //
+        .nodeType(NodeType.Source)
+        .addInputPort("DB Connection", DBDataPortObject.TYPE, "DB Connection to the database.") //
+        .addInputPort("SQL query", FlowVariablePortObject.TYPE, "Flow variable port with the SQL query.")
+        .addOutputPort("DB Data", DBDataPortObject.TYPE, "DB Data with the query from the flow variable.") //
+        .keywords("database", "query", "run", "inject", "SQL", "execute") //
+        .build();
 }

@@ -54,6 +54,7 @@ import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.container.ColumnRearranger;
 import org.knime.core.data.container.SingleCellFactory;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.util.DataTableSpecExtractor.TypeNameFormat;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -73,6 +74,11 @@ import org.knime.database.port.DBDataSpecificationView;
  */
 public class DBDataSpecExtractorNodeModel extends DBNodeModel {
 
+    /** Configuration key for the type name format in the output (enables backwards-compatibility). */
+    static final String CFG_TYPE_NAME_FORMAT = "type_name_format";
+
+    private TypeNameFormat m_typeNameFormat = TypeNameFormat.IDENTIFIER;
+
     /**
      * Constructor for {@link DBDataSpecExtractorNodeModel}.
      */
@@ -90,7 +96,7 @@ public class DBDataSpecExtractorNodeModel extends DBNodeModel {
     @Override
     protected PortObject[] execute(final PortObject[] inData, final ExecutionContext exec) throws Exception {
         final DBDataPortObject dbIn = (DBDataPortObject)inData[0];
-        final DataTable outTable = DBDataSpecificationView.createDataTable(dbIn.getData());
+        final DataTable outTable = DBDataSpecificationView.createDataTable(dbIn.getData(), m_typeNameFormat);
         final ColumnRearranger rearranger = createColumnRearranger(outTable.getDataTableSpec());
         final BufferedDataTable resultTable =
             exec.createColumnRearrangeTable(exec.createBufferedDataTable(outTable, exec), rearranger, exec);
@@ -111,17 +117,26 @@ public class DBDataSpecExtractorNodeModel extends DBNodeModel {
 
     @Override
     protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        //nothing to do
+        settings.addString(CFG_TYPE_NAME_FORMAT, m_typeNameFormat.name());
     }
 
     @Override
     protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        //nothing to do
+        if (settings.containsKey(CFG_TYPE_NAME_FORMAT)) {
+            try {
+                TypeNameFormat.valueOf(settings.getString(CFG_TYPE_NAME_FORMAT));
+            } catch (final IllegalArgumentException e) {
+                throw new InvalidSettingsException(
+                    "Invalid type name format: " + settings.getString(CFG_TYPE_NAME_FORMAT));
+            }
+        }
     }
 
+    @SuppressWarnings("deprecation") // backwards-compatibility
     @Override
     protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        //nothing to do
+        m_typeNameFormat =
+            TypeNameFormat.valueOf(settings.getString(CFG_TYPE_NAME_FORMAT, TypeNameFormat.LEGACY_DISPLAY_NAME.name()));
     }
 
 }

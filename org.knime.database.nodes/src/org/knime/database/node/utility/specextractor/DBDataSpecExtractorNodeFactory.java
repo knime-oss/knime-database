@@ -46,41 +46,39 @@
 
 package org.knime.database.node.utility.specextractor;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
  * {@code NodeFactory} for the "DB Data Spec Extractor" Node.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DBDataSpecExtractorNodeFactory extends NodeFactory<DBDataSpecExtractorNodeModel> {
+@SuppressWarnings("restriction")
+public class DBDataSpecExtractorNodeFactory extends WebUINodeFactory<DBDataSpecExtractorNodeModel> {
+
+    private static final WebUINodeConfiguration CONFIG = WebUINodeConfiguration.builder()//
+        .name("DB Data Spec Extractor")//
+        .icon("./specextract.png")//
+        .shortDescription("Extracts the data specification from the input DB Data port.")//
+        .fullDescription(
+            "This node extracts the data specification from the input DB Data port into a KNIME data table.")//
+        .modelSettingsClass(DBDataSpecExtractorNodeSettings.class)//
+        .addInputPort("DB Data", DBDataPortObject.TYPE, "DB Data with the database query to extract.")//
+        .addOutputTable("DB Data Specification", "The DB data specification from the input DB Data port.")//
+        .build();
+
+    /**
+     * Default constructor.
+     */
+    public DBDataSpecExtractorNodeFactory() {
+        super(CONFIG);
+    }
 
     @Override
     public DBDataSpecExtractorNodeModel createNodeModel() {
         return new DBDataSpecExtractorNodeModel();
-    }
-
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBDataSpecExtractorNodeModel> createNodeView(final int viewIndex,
-        final DBDataSpecExtractorNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return false;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return null;
     }
 
 }

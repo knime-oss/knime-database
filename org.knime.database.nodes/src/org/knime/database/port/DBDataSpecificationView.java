@@ -70,6 +70,7 @@ import org.knime.core.data.container.DataContainer;
 import org.knime.core.data.def.DefaultRow;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
+import org.knime.core.data.util.DataTableSpecExtractor.TypeNameFormat;
 import org.knime.core.node.NodeView;
 import org.knime.core.node.tableview.TableContentView;
 import org.knime.core.node.tableview.TableView;
@@ -109,7 +110,7 @@ public class DBDataSpecificationView extends JPanel {
         setLayout(new BorderLayout());
         setBackground(NodeView.COLOR_BACKGROUND);
 
-        final DataTable dataTable = createDataTable(data);
+        final DataTable dataTable = createDataTable(data, TypeNameFormat.DISPLAY_NAME);
 
         final TableContentView contentView = createKNIMETypeWithIconContentView(data.getKNIMETableSpec());
         final TableView specView = new TableView(contentView);
@@ -152,8 +153,22 @@ public class DBDataSpecificationView extends JPanel {
      * @return the {@link DataTable} with the column names and types
      * @see #createTableSpec()
      * @since 4.6
+     * @deprecated use {@link #createDataTable(DBDataObject, TypeNameFormat)} instead
      */
+    @Deprecated(since = "5.5")
     public static DataTable createDataTable(final DBDataObject dataObject) {
+        return createDataTable(dataObject, TypeNameFormat.LEGACY_DISPLAY_NAME);
+    }
+
+    /**
+     * Return the {@link DataTable} with the column names and types. Allows to specify the format of the type name.
+     *
+     * @param dataObject {@link DBDataObject} to extract the {@link DataTable}
+     * @param typeNameFormat {@link TypeNameFormat} to use for the KNIME type name
+     * @return the {@link DataTable} with the column names and types
+     * @since 5.5
+     */
+    public static DataTable createDataTable(final DBDataObject dataObject, final TypeNameFormat typeNameFormat) {
         final DataTableSpec tableSpec = createTableSpec();
         final DBTableSpec dbTableSpec = dataObject.getDBTableSpec();
         final DataTableSpec knimeTableSpec = dataObject.getKNIMETableSpec();
@@ -165,9 +180,15 @@ public class DBDataSpecificationView extends JPanel {
             final DataCell[] dataCells = new DataCell[COLUMNS];
             final DBColumn dbColumn = dbTableSpec.getColumns()[i];
             final DataType knimeType = knimeTableSpec.getColumnSpec(i).getType();
+            @SuppressWarnings("deprecation")
+            final String knimeTypeName = switch (typeNameFormat) {
+                case LEGACY_DISPLAY_NAME -> knimeType.getLegacyName();
+                case DISPLAY_NAME -> knimeType.getName();
+                case IDENTIFIER -> knimeType.getIdentifier();
+            };
             dataCells[COLUMN_DB_TYPE] = new StringCell(dbColumn.getColumnType().getName());
             dataCells[COLUMN_DB_TYPE_NAME] = new StringCell(dbColumn.getColumnTypeName());
-            dataCells[COLUMN_KNIME_TYPE] = new StringCell(knimeType.getName());
+            dataCells[COLUMN_KNIME_TYPE] = new StringCell(knimeTypeName);
             dataCells[COLUMN_INDEX] = new IntCell(i);
             final String colName = dbColumn.getName().trim();
             String uniqueColName = colName;

@@ -45,12 +45,13 @@
 package org.knime.database.driver;
 
 /**
- * Information about a deprecated driver that can be displayed if the driver is not available and needs to be
- * installed separately.
+ * Information about a deprecated driver that can be displayed if the driver is not available and needs to be installed
+ * separately.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  * @param id the unique id of the driver
  * @param featureName the name of the feature that registers the driver
  * @since 5.4
  */
-public record DeprecatedDriverInfo (String id, String featureName) {}
+public record DeprecatedDriverInfo(String id, String featureName) {
+}

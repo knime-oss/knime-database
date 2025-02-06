@@ -257,9 +257,9 @@ public class LibrarySelectorComposite extends Composite {
     }
 
     /**
-     * Creates the Add, Remove, Up, and Down button in the given button box.
+     * Creates the Add, Remove, Up, and Down button in the given parent.
      *
-     * @param box the box for the buttons
+     * @param parentComposite the parent for the buttons
      */
     private void createButtons(final Composite parentComposite) {
         m_addFileButton = createPushButton(parentComposite, "Add file");
@@ -272,8 +272,8 @@ public class LibrarySelectorComposite extends Composite {
     /**
      * Helper method to create a push button.
      *
-     * @param parent the parent control
-     * @param key the resource name used to supply the button's label text
+     * @param parentComposite the parent control
+     * @param text the button's label text
      * @return Button
      */
     private Button createPushButton(final Composite parentComposite, final String text) {

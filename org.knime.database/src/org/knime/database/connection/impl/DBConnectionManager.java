@@ -114,7 +114,7 @@ import org.knime.database.util.TimeoutExecutionMonitor;
  */
 public class DBConnectionManager extends AbstractConnectionProvider implements AutoCloseable {
 
-    /**Used to convert from seconds to milliseconds.*/
+    /** Used to convert from seconds to milliseconds. */
     private static final int TO_MS = 1000;
 
     private static class ConnectionThreadFactory implements ThreadFactory {
@@ -144,7 +144,7 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     private static final int SIZE_SCHEDULED_THREAD_POOL_CORE = 1;
 
     private static final ScheduledThreadPoolExecutor IDLE_CONNECTION_CLOSER_EXECUTOR =
-            (ScheduledThreadPoolExecutor) Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE,
+        (ScheduledThreadPoolExecutor)Executors.newScheduledThreadPool(SIZE_SCHEDULED_THREAD_POOL_CORE,
             new ConnectionThreadFactory(new ThreadGroup("KNIME Database Idle Connection Closure"),
                 "KNIME-Database-Idle-Connection-Closer-"));
     {
@@ -318,9 +318,9 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
     }
 
     private void scheduleConnectionClose() {
-        m_scheduledCloseFuture = m_idleConnectionTimeout == 0 ? Optional.empty()
-            : Optional.of(IDLE_CONNECTION_CLOSER_EXECUTOR.schedule(this::closeIdleConnection,
-                m_idleConnectionTimeout, TimeUnit.MILLISECONDS));
+        m_scheduledCloseFuture =
+            m_idleConnectionTimeout == 0 ? Optional.empty() : Optional.of(IDLE_CONNECTION_CLOSER_EXECUTOR
+                .schedule(this::closeIdleConnection, m_idleConnectionTimeout, TimeUnit.MILLISECONDS));
     }
 
     /**
@@ -392,9 +392,9 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
 
     /**
      * If reconnection is supported e.g. the method returns <code>true</code>, this class checks the database connection
-     * each time before it is returned and tries to reconnect to the database if the connection is no longer valid.
-     * If reconnection is disabled e.g. the method returns <code>false</code>, this class returns the database
-     * connection without checking it.
+     * each time before it is returned and tries to reconnect to the database if the connection is no longer valid. If
+     * reconnection is disabled e.g. the method returns <code>false</code>, this class returns the database connection
+     * without checking it.
      *
      * @return <code>true</code> if database connection recreation is enabled
      */
@@ -471,8 +471,8 @@ public class DBConnectionManager extends AbstractConnectionProvider implements A
         throws CanceledExecutionException, SQLException {
         requireNonNull(monitor, "monitor").checkCanceled();
 
-        final Callable<AbstractRelinquishableConnection> connectionProvider = ThreadUtils.callableWithContext(
-            new Callable<AbstractRelinquishableConnection>() {
+        final Callable<AbstractRelinquishableConnection> connectionProvider =
+            ThreadUtils.callableWithContext(new Callable<AbstractRelinquishableConnection>() {
                 @Override
                 public AbstractRelinquishableConnection call() throws Exception {
                     LOGGER.debug("Acquiring connection.");

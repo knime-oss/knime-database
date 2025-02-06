@@ -1233,7 +1233,7 @@ public class SQL92DBSQLDialect
     /**
      * Delimits identifiers if delimiting is enabled.
      *
-     * @param identifiers the identifiers to delimit
+     * @param array the identifiers to delimit
      * @return if delimiting is enabled then the delimited identifiers, otherwise the identifiers without any change.
      */
     private String[] delimitArray(final String[] array) {

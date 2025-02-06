@@ -150,8 +150,6 @@ public abstract class StreamingDMLStatusListener implements DMLStatusListener {
      * Constructs the {@link StreamingDMLStatusListener} object.
      *
      * @param rowOutput the instance of {@link RowOutput} to push data rows to.
-     * @param statusOutputOnly whether to create rows only with the additional cells (if {@code true}) or append to the
-     *            input.
      */
     private StreamingDMLStatusListener(final RowOutput rowOutput) {
         m_rowOutput = Objects.requireNonNull(rowOutput, "rowOutput");

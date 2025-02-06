@@ -216,7 +216,7 @@ public class SQLQueryFlattener {
      * Supports flattening simple single queries e.g. SELECT * FROM (SELECT * FROM tabl1) as t. Flattens the query in
      * place!!!
      *
-     * @param select the select statement to flatten. Flattens the query in place!!!
+     * @param plainSelect the select statement to flatten. Flattens the query in place!!!
      * @throws UnsupportedOperationException if the query can not be optimized
      */
     private void flattenPlainSelect(final PlainSelect plainSelect) throws UnsupportedOperationException {

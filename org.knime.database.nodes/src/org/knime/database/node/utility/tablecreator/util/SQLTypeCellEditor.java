@@ -339,7 +339,7 @@ class SQLTypeCellEditor extends DefaultCellEditor {
     /**
      * Maps the {@code SQLType}s to {@code SQLTypeUI}s.
      *
-     * @param dbCreateTableTypeMapping the JDBC type mapper for the create table operation
+     * @param dbTypeMappingService the JDBC type mapper for the create table operation
      * @param sqlTypes the given {@link SQLType}s
      * @return the {@link SQLTypeUI}s from the given {@link SQLType}s
      */

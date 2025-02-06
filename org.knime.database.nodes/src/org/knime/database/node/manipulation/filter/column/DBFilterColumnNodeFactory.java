@@ -42,44 +42,49 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
-*/
-
+ *
+ * History
+ *   Jan 23, 2025 (david): created
+ */
 package org.knime.database.node.manipulation.filter.column;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * Factory class for the Database column filter node.
+ * WebUI node factory for the "DB Column Filter" node.
  *
- * @author Gal Rubinstein
+ * @author David Hickey, TNG Technology Consulting GmbH
  */
-public final class DBFilterColumnNodeFactory extends NodeFactory<DBFilterColumnNodeModel> {
+@SuppressWarnings("restriction")
+public final class DBFilterColumnNodeFactory extends WebUINodeFactory<DBFilterColumnNodeModel> {
+
+    /**
+     *
+     */
+    public DBFilterColumnNodeFactory() {
+        super(CONFIGURATION);
+    }
 
     @Override
     public DBFilterColumnNodeModel createNodeModel() {
         return new DBFilterColumnNodeModel();
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBFilterColumnNodeModel> createNodeView(final int viewIndex,
-        final DBFilterColumnNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBFilterColumnNodeDialog();
-    }
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Column Filter") //
+        .icon("db_column_filter.png") //
+        .shortDescription("The DB Column Filter allows columns to be excluded from the input DB Data object.") //
+        .fullDescription("""
+                This node allows columns to be filtered from the input DB Data \
+                object so that the SQL result will only  contain the remaining \
+                columns. Within the dialog, columns can be moved between the \
+                Include and Exclude lists.
+                """) //
+        .modelSettingsClass(DBFilterColumnNodeSettings.class) //
+        .addInputPort("DB Data", DBDataPortObject.TYPE, "DB Data with columns to include/exclude.") //
+        .addOutputPort("Filtered DB Data", DBDataPortObject.TYPE, "Input DB Data with filtered columns.") //
+        .keywords("database", "filter", "column", "exclude", "include", "table") //
+        .build();
 }

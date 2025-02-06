@@ -42,57 +42,72 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jan 23, 2025 (david): created
  */
-
 package org.knime.database.node.manipulation.filter.column;
 
-import org.knime.core.data.DataTableSpec;
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.core.node.NotConfigurableException;
-import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.util.filter.column.DataColumnSpecFilterPanel;
-import org.knime.database.node.util.DBNodeDialogHelper;
+import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
+import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.columnfilter.ColumnFilter;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.columnfilter.LegacyColumnFilterPersistor;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.ChoicesWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.StringChoicesStateProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
- * DB Column filter dialog pane.
+ * The settings for the "DB Column Filter" node.
  *
- * @author Gal Rubinstein
+ * @author David Hickey, TNG Technology Consulting GmbH
  */
-final class DBFilterColumnNodeDialog extends NodeDialogPane {
+@SuppressWarnings("restriction")
+final class DBFilterColumnNodeSettings implements DefaultNodeSettings {
 
-    private final DataColumnSpecFilterPanel m_panel;
-
-    private final DBFilterColumnConfig m_config = new DBFilterColumnConfig();
-
-    /**
-     * Panel with column selection component.
-     */
-    DBFilterColumnNodeDialog() {
-        m_panel = new DataColumnSpecFilterPanel();
-        super.addTab(DBFilterColumnConfig.COLUMN_FILTER_TAB, m_panel);
+    DBFilterColumnNodeSettings() {
     }
 
-    @Override
-    protected void loadSettingsFrom(final NodeSettingsRO settings, final PortObjectSpec[] portSpecs)
-        throws NotConfigurableException {
-        final DBDataPortObjectSpec dataPortSpec = DBNodeDialogHelper.asDBDataPortObjectSpec(portSpecs[0], true, false);
+    DBFilterColumnNodeSettings(final DefaultNodeSettingsContext context) {
+        var spec = context.getPortObjectSpec(0);
 
-        final DataTableSpec tableSpec = dataPortSpec.getData().getKNIMETableSpec();
+        if (spec.isEmpty()) {
+            return;
+        }
 
-        m_config.getFilteredColumns().loadConfigurationInDialog(settings, tableSpec);
-
-        m_panel.loadConfiguration(m_config.getFilteredColumns(), tableSpec);
+        // include all columns by default if there is a connected db table
+        if (spec.get() instanceof DBDataPortObjectSpec dbSpec) {
+            m_columnFilter = new ColumnFilter(dbSpec.getData().getKNIMETableSpec().getColumnNames());
+        }
     }
 
-    @Override
-    protected void saveSettingsTo(final NodeSettingsWO settings) throws InvalidSettingsException {
+    @Widget(title = "Column filter", description = "Only the included columns will be present in the output table.")
+    @Persistor(ColumnFilterPersistor.class)
+    @ChoicesWidget(choicesProvider = DBColumnProvider.class)
+    ColumnFilter m_columnFilter = new ColumnFilter();
 
-        m_panel.saveConfiguration(m_config.getFilteredColumns());
+    static final class DBColumnProvider implements StringChoicesStateProvider {
 
-        m_config.getFilteredColumns().saveConfiguration(settings);
+        @Override
+        public String[] choices(final DefaultNodeSettingsContext context) {
+            var spec = context.getPortObjectSpec(0);
+
+            if (spec.isEmpty()) {
+                return new String[0];
+            }
+
+            if (spec.get() instanceof DBDataPortObjectSpec dbSpec) {
+                return dbSpec.getData().getKNIMETableSpec().getColumnNames();
+            } else {
+                throw new IllegalArgumentException("PortObjectSpec is not an instance of DBDataPortObjectSpec");
+            }
+        }
+    }
+
+    static final class ColumnFilterPersistor extends LegacyColumnFilterPersistor {
+
+        ColumnFilterPersistor() {
+            super(DBFilterColumnConfig.CFG_SELECTED_COLUMNS);
+        }
     }
 }

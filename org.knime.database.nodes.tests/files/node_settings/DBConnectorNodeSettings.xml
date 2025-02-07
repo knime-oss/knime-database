@@ -11,6 +11,50 @@
         <entry key="dbUrl" type="xstring" value="jdbc:sqlite:[location=file?&lt;file&gt;][location=in-memory?file:&lt;database&gt;?mode=memory&amp;cache=shared]"/>
         <entry key="useLatestDriver" type="xboolean" value="true"/>
         <entry key="dbDriver" type="xstring" value="built-in-sqlite-3.45.2.0"/>
+        <config key="additionalSettings">
+            <config key="connections">
+                <entry key="idleTimeout" type="xint" value="0"/>
+                <entry key="autoReconnect" type="xboolean" value="true"/>
+                <entry key="reconnectTimeout" type="xint" value="0"/>
+                <entry key="restoreConnection" type="xboolean" value="true"/>
+                <entry key="validationQuery" type="xstring" value=""/>
+            </config>
+            <config key="dialectCap">
+                <entry key="expressionCase" type="xboolean" value="false"/>
+                <entry key="createTableConstraint" type="xboolean" value="true"/>
+                <entry key="dropTable" type="xboolean" value="false"/>
+                <entry key="tableReference" type="xboolean" value="true"/>
+                <entry key="insertInto" type="xboolean" value="false"/>
+            </config>
+            <config key="dialectSyntax">
+                <entry key="createTemporaryTable_Internals" type="xstring" value="GLOBAL TEMPORARY"/>
+                <entry key="createTableIfNotExists" type="xstring" value=""/>
+                <entry key="delimitOnlySpaces" type="xboolean" value="false"/>
+                <entry key="delemiterClosing" type="xstring" value="&quot;"/>
+                <entry key="delemiterOpening" type="xstring" value="&quot;"/>
+                <entry key="nonWordReplacement" type="xstring" value=""/>
+                <entry key="replaceNonWord" type="xboolean" value="false"/>
+                <entry key="tableReference" type="xstring" value="AS"/>
+            </config>
+            <config key="jdbcLogger">
+                <entry key="enabled" type="xboolean" value="false"/>
+            </config>
+            <config key="jdbcStatement">
+                <entry key="enabled" type="xboolean" value="true"/>
+                <entry key="pollingPeriod" type="xint" value="1000"/>
+            </config>
+            <config key="metadata">
+                <entry key="flattenSubQueries" type="xboolean" value="false"/>
+                <entry key="tabletypes" type="xstring" value="TABLE, VIEW"/>
+                <entry key="retrieveInConfigure" type="xboolean" value="false"/>
+                <entry key="retrieveTimeout" type="xint" value="3"/>
+            </config>
+            <config key="other">
+                <entry key="failOnMissing" type="xboolean" value="true"/>
+                <entry key="fetchSize" type="xint" value="10000"/>
+                <entry key="multipleDB" type="xboolean" value="false"/>
+            </config>
+        </config>
     </config>
     <config key="variables"/>
     <entry key="customDescription" type="xstring" isnull="true" value=""/>

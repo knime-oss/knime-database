@@ -53,14 +53,17 @@ import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVE
 
 import java.io.Serializable;
 import java.sql.SQLType;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
 import org.knime.database.DBTypes;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -83,7 +86,15 @@ final class DBConnectorNodeModel2 extends AbstractDBConnectorNodeModel2<DBConnec
 
     @Override
     protected Map<String, Serializable> getAttributeValues(final DBConnectorNodeSettings modelSettings) {
-        return new HashMap<String, Serializable>();
+
+        final var attributes =
+            DBConnectorNodeSettings.DBConnectorAdditionalDBSettingsStateProvider
+                .load(DBTypeRegistry.getInstance().getRegisteredDBType(modelSettings.m_dbType),
+                    modelSettings.m_dbDialect, modelSettings.m_dbDriver)
+                .stream().collect(Collectors.toMap(Attribute::getId, Function.identity()));
+        modelSettings.m_additionalSettings.updateAttributesFromSettings(attributes);
+        return attributes.entrySet().stream().map(entry -> entry.getValue())
+            .collect(Collectors.toMap(Attribute::getId, Attribute::getValue));
     }
 
     @Override

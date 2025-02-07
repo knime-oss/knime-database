@@ -253,7 +253,9 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
     @Override
     protected void saveInternals(final File nodeInternDir, final ExecutionMonitor exec)
         throws IOException, CanceledExecutionException {
-        DBSessionInternalsSerializer.saveToInternals(m_sessionInfo, nodeInternDir);
+        if (m_sessionInfo != null) {
+            DBSessionInternalsSerializer.saveToInternals(m_sessionInfo, nodeInternDir);
+        }
         super.saveInternals(nodeInternDir, exec);
     }
 

@@ -5,7 +5,51 @@
       "dbDialect" : "TestDialectId",
       "dbUrl" : "",
       "useLatestDriver" : true,
-      "dbDriver" : ""
+      "dbDriver" : "",
+      "additionalSettings" : {
+        "connections" : {
+          "idleTimeout" : 0,
+          "autoReconnect" : false,
+          "reconnectTimeout" : 0,
+          "restoreConnection" : false,
+          "validationQuery" : ""
+        },
+        "dialectCap" : {
+          "expressionCase" : false,
+          "createTableConstraint" : true,
+          "dropTable" : false,
+          "tableReference" : true,
+          "insertInto" : false
+        },
+        "dialectSyntax" : {
+          "createTemporaryTable" : "GLOBAL TEMPORARY",
+          "createTableIfNotExists" : "",
+          "delimitOnlySpaces" : false,
+          "delemiterClosing" : "\"",
+          "delemiterOpening" : "\"",
+          "nonWordReplacement" : "",
+          "replaceNonWord" : false,
+          "tableReference" : "AS"
+        },
+        "jdbcLogger" : {
+          "enabled" : false
+        },
+        "jdbcStatement" : {
+          "enabled" : true,
+          "pollingPeriod" : 1000
+        },
+        "metadata" : {
+          "flattenSubQueries" : false,
+          "tabletypes" : "TABLE, VIEW",
+          "retrieveInConfigure" : false,
+          "retrieveTimeout" : 3
+        },
+        "other" : {
+          "failOnMissing" : true,
+          "fetchSize" : 10000,
+          "multipleDB" : false
+        }
+      }
     }
   },
   "schema" : {
@@ -14,6 +58,277 @@
       "model" : {
         "type" : "object",
         "properties" : {
+          "additionalSettings" : {
+            "type" : "object",
+            "properties" : {
+              "connections" : {
+                "type" : "object",
+                "properties" : {
+                  "autoReconnect" : {
+                    "type" : "boolean",
+                    "title" : "Automatically reconnect to database",
+                    "default" : false
+                  },
+                  "idleTimeout" : {
+                    "type" : "integer",
+                    "format" : "int32",
+                    "title" : "Automatically close idle connection timeout (seconds)",
+                    "default" : 0
+                  },
+                  "reconnectTimeout" : {
+                    "type" : "integer",
+                    "format" : "int32",
+                    "title" : "Reconnect to database timeout (seconds)",
+                    "default" : 0
+                  },
+                  "restoreConnection" : {
+                    "type" : "boolean",
+                    "title" : "Restore database connection",
+                    "default" : false
+                  },
+                  "validationQuery" : {
+                    "type" : "string",
+                    "title" : "Validation query",
+                    "default" : ""
+                  }
+                },
+                "default" : {
+                  "idleTimeout" : 0,
+                  "autoReconnect" : false,
+                  "reconnectTimeout" : 0,
+                  "restoreConnection" : false,
+                  "validationQuery" : ""
+                }
+              },
+              "dialectCap" : {
+                "type" : "object",
+                "properties" : {
+                  "createTableConstraint" : {
+                    "type" : "boolean",
+                    "title" : "CREATE TABLE CONSTRAINT name",
+                    "default" : true
+                  },
+                  "dropTable" : {
+                    "type" : "boolean",
+                    "title" : "DROP TABLE statement",
+                    "default" : false
+                  },
+                  "expressionCase" : {
+                    "type" : "boolean",
+                    "title" : "CASE expression",
+                    "default" : false
+                  },
+                  "insertInto" : {
+                    "type" : "boolean",
+                    "title" : "Insert into table from query",
+                    "default" : false
+                  },
+                  "tableReference" : {
+                    "type" : "boolean",
+                    "title" : "Derived table reference",
+                    "default" : true
+                  }
+                },
+                "default" : {
+                  "expressionCase" : false,
+                  "createTableConstraint" : true,
+                  "dropTable" : false,
+                  "tableReference" : true,
+                  "insertInto" : false
+                }
+              },
+              "dialectSyntax" : {
+                "type" : "object",
+                "properties" : {
+                  "createTableIfNotExists" : {
+                    "type" : "string",
+                    "title" : "CREATE TABLE \"if not exists\" syntax",
+                    "default" : ""
+                  },
+                  "createTemporaryTable" : {
+                    "type" : "string",
+                    "title" : "CREATE \"temporary\" TABLE syntax",
+                    "default" : "GLOBAL TEMPORARY"
+                  },
+                  "delemiterClosing" : {
+                    "type" : "string",
+                    "title" : "Identifier delimiter (closing)",
+                    "default" : "\""
+                  },
+                  "delemiterOpening" : {
+                    "type" : "string",
+                    "title" : "Identifier delimiter (opening)",
+                    "default" : "\""
+                  },
+                  "delimitOnlySpaces" : {
+                    "type" : "boolean",
+                    "title" : "Delimit only identifier with spaces",
+                    "default" : false
+                  },
+                  "nonWordReplacement" : {
+                    "type" : "string",
+                    "title" : "Identifier non-word character replacement",
+                    "default" : ""
+                  },
+                  "replaceNonWord" : {
+                    "type" : "boolean",
+                    "title" : "Replace non-word characters in identifiers",
+                    "default" : false
+                  },
+                  "tableReference" : {
+                    "type" : "string",
+                    "title" : "Table reference keyword",
+                    "default" : "AS"
+                  }
+                },
+                "default" : {
+                  "createTemporaryTable" : "GLOBAL TEMPORARY",
+                  "createTableIfNotExists" : "",
+                  "delimitOnlySpaces" : false,
+                  "delemiterClosing" : "\"",
+                  "delemiterOpening" : "\"",
+                  "nonWordReplacement" : "",
+                  "replaceNonWord" : false,
+                  "tableReference" : "AS"
+                }
+              },
+              "jdbcLogger" : {
+                "type" : "object",
+                "properties" : {
+                  "enabled" : {
+                    "type" : "boolean",
+                    "title" : "Enable",
+                    "default" : false
+                  }
+                },
+                "default" : {
+                  "enabled" : false
+                }
+              },
+              "jdbcStatement" : {
+                "type" : "object",
+                "properties" : {
+                  "enabled" : {
+                    "type" : "boolean",
+                    "title" : "Enabled",
+                    "default" : true
+                  },
+                  "pollingPeriod" : {
+                    "type" : "integer",
+                    "format" : "int32",
+                    "title" : "Reconnect to database timeout (seconds)",
+                    "default" : 1000
+                  }
+                },
+                "default" : {
+                  "enabled" : true,
+                  "pollingPeriod" : 1000
+                }
+              },
+              "metadata" : {
+                "type" : "object",
+                "properties" : {
+                  "flattenSubQueries" : {
+                    "type" : "boolean",
+                    "title" : "Flatten sub-queries where possible",
+                    "default" : false
+                  },
+                  "retrieveInConfigure" : {
+                    "type" : "boolean",
+                    "title" : "Retrieve in configure",
+                    "default" : false
+                  },
+                  "retrieveTimeout" : {
+                    "type" : "integer",
+                    "format" : "int32",
+                    "title" : "Retrieve in configure timeout (seconds)",
+                    "default" : 3
+                  },
+                  "tabletypes" : {
+                    "type" : "string",
+                    "title" : "List of table types to show in metadata browser",
+                    "default" : "TABLE, VIEW"
+                  }
+                },
+                "default" : {
+                  "flattenSubQueries" : false,
+                  "tabletypes" : "TABLE, VIEW",
+                  "retrieveInConfigure" : false,
+                  "retrieveTimeout" : 3
+                }
+              },
+              "other" : {
+                "type" : "object",
+                "properties" : {
+                  "failOnMissing" : {
+                    "type" : "boolean",
+                    "title" : "Fail if WHERE clause contains any missing value",
+                    "default" : true
+                  },
+                  "fetchSize" : {
+                    "type" : "integer",
+                    "format" : "int32",
+                    "title" : "Fetch size",
+                    "default" : 10000
+                  },
+                  "multipleDB" : {
+                    "type" : "boolean",
+                    "title" : "Support multiple databases",
+                    "default" : false
+                  }
+                },
+                "default" : {
+                  "failOnMissing" : true,
+                  "fetchSize" : 10000,
+                  "multipleDB" : false
+                }
+              }
+            },
+            "default" : {
+              "connections" : {
+                "idleTimeout" : 0,
+                "autoReconnect" : false,
+                "reconnectTimeout" : 0,
+                "restoreConnection" : false,
+                "validationQuery" : ""
+              },
+              "dialectCap" : {
+                "expressionCase" : false,
+                "createTableConstraint" : true,
+                "dropTable" : false,
+                "tableReference" : true,
+                "insertInto" : false
+              },
+              "dialectSyntax" : {
+                "createTemporaryTable" : "GLOBAL TEMPORARY",
+                "createTableIfNotExists" : "",
+                "delimitOnlySpaces" : false,
+                "delemiterClosing" : "\"",
+                "delemiterOpening" : "\"",
+                "nonWordReplacement" : "",
+                "replaceNonWord" : false,
+                "tableReference" : "AS"
+              },
+              "jdbcLogger" : {
+                "enabled" : false
+              },
+              "jdbcStatement" : {
+                "enabled" : true,
+                "pollingPeriod" : 1000
+              },
+              "metadata" : {
+                "flattenSubQueries" : false,
+                "tabletypes" : "TABLE, VIEW",
+                "retrieveInConfigure" : false,
+                "retrieveTimeout" : 3
+              },
+              "other" : {
+                "failOnMissing" : true,
+                "fetchSize" : 10000,
+                "multipleDB" : false
+              }
+            }
+          },
           "dbDialect" : {
             "type" : "string",
             "title" : "Database dialect",
@@ -96,6 +411,170 @@
           }
         }
       } ]
+    }, {
+      "label" : "Additional Settings",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "label" : "Connection",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/idleTimeout"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/autoReconnect",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/reconnectTimeout"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/restoreConnection",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/validationQuery"
+        } ]
+      }, {
+        "label" : "Dialect capabilities",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectCap/properties/expressionCase",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectCap/properties/createTableConstraint",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectCap/properties/dropTable",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectCap/properties/tableReference",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectCap/properties/insertInto",
+          "options" : {
+            "format" : "checkbox"
+          }
+        } ]
+      }, {
+        "label" : "Dialect syntax",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/createTemporaryTable"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/createTableIfNotExists"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delimitOnlySpaces",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delemiterClosing"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delemiterOpening"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/nonWordReplacement"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/replaceNonWord",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/tableReference"
+        } ]
+      }, {
+        "label" : "JDBC logger",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcLogger/properties/enabled",
+          "options" : {
+            "format" : "checkbox"
+          }
+        } ]
+      }, {
+        "label" : "JDBC statement cancellation",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcStatement/properties/enabled",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcStatement/properties/pollingPeriod"
+        } ]
+      }, {
+        "label" : "Metadata",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/flattenSubQueries",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/tabletypes"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/retrieveInConfigure",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/retrieveTimeout"
+        } ]
+      }, {
+        "label" : "Other",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/failOnMissing",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/fetchSize"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/multipleDB",
+          "options" : {
+            "format" : "checkbox"
+          }
+        } ]
+      } ]
     } ]
   },
   "persist" : {
@@ -108,7 +587,77 @@
           "dbDialect" : { },
           "dbUrl" : { },
           "useLatestDriver" : { },
-          "dbDriver" : { }
+          "dbDriver" : { },
+          "additionalSettings" : {
+            "type" : "object",
+            "properties" : {
+              "connections" : {
+                "type" : "object",
+                "properties" : {
+                  "idleTimeout" : { },
+                  "autoReconnect" : { },
+                  "reconnectTimeout" : { },
+                  "restoreConnection" : { },
+                  "validationQuery" : { }
+                }
+              },
+              "dialectCap" : {
+                "type" : "object",
+                "properties" : {
+                  "expressionCase" : { },
+                  "createTableConstraint" : { },
+                  "dropTable" : { },
+                  "tableReference" : { },
+                  "insertInto" : { }
+                }
+              },
+              "dialectSyntax" : {
+                "type" : "object",
+                "properties" : {
+                  "createTemporaryTable" : {
+                    "configPaths" : [ ]
+                  },
+                  "createTableIfNotExists" : { },
+                  "delimitOnlySpaces" : { },
+                  "delemiterClosing" : { },
+                  "delemiterOpening" : { },
+                  "nonWordReplacement" : { },
+                  "replaceNonWord" : { },
+                  "tableReference" : { }
+                }
+              },
+              "jdbcLogger" : {
+                "type" : "object",
+                "properties" : {
+                  "enabled" : { }
+                }
+              },
+              "jdbcStatement" : {
+                "type" : "object",
+                "properties" : {
+                  "enabled" : { },
+                  "pollingPeriod" : { }
+                }
+              },
+              "metadata" : {
+                "type" : "object",
+                "properties" : {
+                  "flattenSubQueries" : { },
+                  "tabletypes" : { },
+                  "retrieveInConfigure" : { },
+                  "retrieveTimeout" : { }
+                }
+              },
+              "other" : {
+                "type" : "object",
+                "properties" : {
+                  "failOnMissing" : { },
+                  "fetchSize" : { },
+                  "multipleDB" : { }
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -149,6 +698,21 @@
   } ],
   "globalUpdates" : [ {
     "trigger" : {
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef",
+      "scopes" : [ "#/properties/model/properties/dbDialect" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/dbDialect" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbDriver" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
       "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef",
       "scopes" : [ "#/properties/model/properties/dbDriver" ]
     },
@@ -162,6 +726,12 @@
       "scopes" : [ "#/properties/model/properties/dbType" ]
     },
     "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/dbDialect" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbDriver" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
+    }, {
       "scopes" : [ "#/properties/model/properties/dbType" ],
       "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeRef"
     } ]

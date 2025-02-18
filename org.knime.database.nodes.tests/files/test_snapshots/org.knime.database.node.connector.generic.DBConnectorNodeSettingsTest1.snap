@@ -72,6 +72,167 @@
           "fetchSize" : 10000,
           "multipleDB" : false
         }
+      },
+      "inputMapping" : {
+        "byNameSettings" : [ ],
+        "byTypeSettings" : [ {
+          "fromType" : "ARRAY",
+          "toType" : "ARRAY->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "BIGINT",
+          "toType" : "BIGINT->java.lang.Long;org.knime.core.data.def.LongCell$LongCellFactory.create(class java.lang.Long)"
+        }, {
+          "fromType" : "BINARY",
+          "toType" : "BINARY->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "BIT",
+          "toType" : "BIT->java.lang.Boolean;org.knime.core.data.def.BooleanCell$BooleanCellFactory.create(class java.lang.Boolean)"
+        }, {
+          "fromType" : "BLOB",
+          "toType" : "BLOB->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "BOOLEAN",
+          "toType" : "BOOLEAN->java.lang.Boolean;org.knime.core.data.def.BooleanCell$BooleanCellFactory.create(class java.lang.Boolean)"
+        }, {
+          "fromType" : "CHAR",
+          "toType" : "CHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "CLOB",
+          "toType" : "CLOB->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "DATALINK",
+          "toType" : "DATALINK->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "DATE",
+          "toType" : "DATE->java.time.LocalDate;org.knime.core.data.time.localdate.LocalDateCellFactory.create(class java.time.LocalDate)"
+        }, {
+          "fromType" : "DECIMAL",
+          "toType" : "DECIMAL->java.lang.Double;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Double)"
+        }, {
+          "fromType" : "DISTINCT",
+          "toType" : "DISTINCT->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "DOUBLE",
+          "toType" : "DOUBLE->java.lang.Double;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Double)"
+        }, {
+          "fromType" : "FLOAT",
+          "toType" : "FLOAT->java.lang.Double;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Double)"
+        }, {
+          "fromType" : "INTEGER",
+          "toType" : "INTEGER->java.lang.Integer;org.knime.core.data.def.IntCell$IntCellFactory.create(class java.lang.Integer)"
+        }, {
+          "fromType" : "JAVA_OBJECT",
+          "toType" : "JAVA_OBJECT->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "LONGNVARCHAR",
+          "toType" : "LONGNVARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "LONGVARBINARY",
+          "toType" : "LONGVARBINARY->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "LONGVARCHAR",
+          "toType" : "LONGVARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NCHAR",
+          "toType" : "NCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NCLOB",
+          "toType" : "NCLOB->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NULL",
+          "toType" : "NULL->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NUMERIC",
+          "toType" : "NUMERIC->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NVARCHAR",
+          "toType" : "NVARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "OTHER",
+          "toType" : "OTHER->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "REAL",
+          "toType" : "REAL->java.lang.Float;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Float)"
+        }, {
+          "fromType" : "REF",
+          "toType" : "REF->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "REF_CURSOR",
+          "toType" : "REF_CURSOR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "ROWID",
+          "toType" : "ROWID->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "SMALLINT",
+          "toType" : "SMALLINT->java.lang.Integer;org.knime.core.data.def.IntCell$IntCellFactory.create(class java.lang.Integer)"
+        }, {
+          "fromType" : "SQLXML",
+          "toType" : "SQLXML->org.w3c.dom.Document;org.knime.core.data.xml.XMLCellFactory.create(interface org.w3c.dom.Document)"
+        }, {
+          "fromType" : "STRUCT",
+          "toType" : "STRUCT->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "TIME",
+          "toType" : "TIME->java.time.LocalTime;org.knime.core.data.time.localtime.LocalTimeCellFactory.create(class java.time.LocalTime)"
+        }, {
+          "fromType" : "TIMESTAMP",
+          "toType" : "TIMESTAMP->java.time.LocalDateTime;org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory.create(class java.time.LocalDateTime)"
+        }, {
+          "fromType" : "TIMESTAMP_WITH_TIMEZONE",
+          "toType" : "TIMESTAMP_WITH_TIMEZONE->java.time.ZonedDateTime;org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory.create(class java.time.ZonedDateTime)"
+        }, {
+          "fromType" : "TIME_WITH_TIMEZONE",
+          "toType" : "TIME_WITH_TIMEZONE->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "TINYINT",
+          "toType" : "TINYINT->java.lang.Integer;org.knime.core.data.def.IntCell$IntCellFactory.create(class java.lang.Integer)"
+        }, {
+          "fromType" : "VARBINARY",
+          "toType" : "VARBINARY->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "VARCHAR",
+          "toType" : "VARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        } ]
+      },
+      "outputMapping" : {
+        "byNameSettings" : [ ],
+        "byTypeSettings" : [ {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(BinaryObjectDataValue,class java.io.InputStream,InputStream);java.io.InputStream->BINARY"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(BooleanValue,class java.lang.Boolean,Boolean);java.lang.Boolean->BOOLEAN"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DoubleValue,class java.lang.Double,Double);java.lang.Double->DOUBLE"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(IntValue,class java.lang.Integer,Integer);java.lang.Integer->INTEGER"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LongValue,class java.lang.Long,Long);java.lang.Long->BIGINT"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(StringValue,class java.lang.String,String);java.lang.String->VARCHAR"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DataValue,class java.lang.String,String (toString()));java.lang.String->VARCHAR"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalDateValue,class java.time.LocalDate,LocalDate);java.time.LocalDate->DATE"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalDateTimeValue,class java.time.LocalDateTime,LocalDateTime);java.time.LocalDateTime->TIMESTAMP"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalTimeValue,class java.time.LocalTime,LocalTime);java.time.LocalTime->TIME"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DataValue,class java.lang.String,String (toString()));java.lang.String->VARCHAR"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(ZonedDateTimeValue,class java.time.ZonedDateTime,ZonedDateTime);java.time.ZonedDateTime->TIMESTAMP_WITH_TIMEZONE"
+        } ]
       }
     }
   },
@@ -376,6 +537,72 @@
             "description" : "Enter the database name here, for example jdbc:mysql://host:port/database_name",
             "default" : ""
           },
+          "inputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : {
+                      "oneOf" : [ {
+                        "const" : "MANUAL",
+                        "title" : "Manual"
+                      }, {
+                        "const" : "REGEX",
+                        "title" : "Regex"
+                      } ],
+                      "title" : "Column selection type",
+                      "default" : "MANUAL"
+                    },
+                    "fromColName" : {
+                      "type" : "string",
+                      "title" : "Column name",
+                      "default" : ""
+                    },
+                    "fromColType" : {
+                      "type" : "string",
+                      "title" : "Database type"
+                    },
+                    "toColType" : {
+                      "type" : "string",
+                      "title" : "Mapping to"
+                    }
+                  }
+                },
+                "title" : "Name",
+                "description" : "Columns that match the given name (or regular expression) and database type will be mapped to the specified KNIME type.\n",
+                "default" : [ ]
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : {
+                      "type" : "string",
+                      "title" : "From type"
+                    },
+                    "toType" : {
+                      "type" : "string",
+                      "title" : "To type"
+                    }
+                  }
+                },
+                "title" : "Type",
+                "description" : "Columns that match the given database type will be mapped to the specified KNIME type.",
+                "default" : [ ]
+              },
+              "refresh" : {
+                "type" : "object"
+              }
+            },
+            "default" : {
+              "byNameSettings" : [ ],
+              "byTypeSettings" : [ ]
+            }
+          },
           "jdbcParameters" : {
             "type" : "array",
             "items" : {
@@ -476,6 +703,72 @@
             },
             "title" : "JDBC parameters",
             "default" : [ ]
+          },
+          "outputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : {
+                      "oneOf" : [ {
+                        "const" : "MANUAL",
+                        "title" : "Manual"
+                      }, {
+                        "const" : "REGEX",
+                        "title" : "Regex"
+                      } ],
+                      "title" : "Column selection type",
+                      "default" : "MANUAL"
+                    },
+                    "fromColName" : {
+                      "type" : "string",
+                      "title" : "Column name",
+                      "default" : ""
+                    },
+                    "fromColType" : {
+                      "type" : "string",
+                      "title" : "Source type"
+                    },
+                    "toColType" : {
+                      "type" : "string",
+                      "title" : "Mapping to"
+                    }
+                  }
+                },
+                "title" : "Name",
+                "description" : "Columns that match the given name (or regular expression) and KNIME type will be mapped to the specified database type.\n",
+                "default" : [ ]
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : {
+                      "type" : "string",
+                      "title" : "From type"
+                    },
+                    "toType" : {
+                      "type" : "string",
+                      "title" : "To type"
+                    }
+                  }
+                },
+                "title" : "Name",
+                "description" : "Columns that match the given KNIME type will be mapped to the specified database type.",
+                "default" : [ ]
+              },
+              "refresh" : {
+                "type" : "object"
+              }
+            },
+            "default" : {
+              "byNameSettings" : [ ],
+              "byTypeSettings" : [ ]
+            }
           },
           "useLatestDriver" : {
             "type" : "boolean",
@@ -625,6 +918,142 @@
           "addButtonText" : "Add parameter",
           "arrayElementTitle" : "Parameter"
         }
+      } ]
+    }, {
+      "label" : "Input Type Mapping",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "label" : "Input mapping by name",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/inputMapping/properties/byNameSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/filterType",
+              "options" : {
+                "format" : "valueSwitch"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColName"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColType",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$SQLTypeChoicesProvider",
+                "format" : "dropDown"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toColType",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByNameChoicesProvider",
+                "format" : "dropDown"
+              }
+            } ],
+            "addButtonText" : "Add name",
+            "arrayElementTitle" : "Column name"
+          }
+        } ]
+      }, {
+        "label" : "Input mapping by type",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/fromType",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$DynamicSQLTypeChoicesProvider",
+                "format" : "dropDown"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toType",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByTypeChoicesProvider",
+                "format" : "dropDown"
+              }
+            } ],
+            "addButtonText" : "Add type",
+            "arrayElementTitle" : "Type"
+          }
+        } ]
+      } ]
+    }, {
+      "label" : "Output Type Mapping",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "label" : "Output mapping by name",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/outputMapping/properties/byNameSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/filterType",
+              "options" : {
+                "format" : "valueSwitch"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColName"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColType",
+              "options" : {
+                "format" : "dropDown",
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$KnimeTypeChoicesProvider"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toColType",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByNameChoicesProvider",
+                "format" : "dropDown"
+              }
+            } ],
+            "addButtonText" : "Add name",
+            "arrayElementTitle" : "Column name"
+          }
+        } ]
+      }, {
+        "label" : "Output mapping by type",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/fromType",
+              "options" : {
+                "format" : "dropDown",
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$DynamicKnimeTypeChoicesProvider"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toType",
+              "options" : {
+                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByTypeChoicesProvider",
+                "format" : "dropDown"
+              }
+            } ],
+            "addButtonText" : "Add type",
+            "arrayElementTitle" : "Type"
+          }
+        } ]
       } ]
     }, {
       "label" : "Additional Settings",
@@ -976,6 +1405,74 @@
                 }
               }
             }
+          },
+          "inputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "refresh" : { },
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : { },
+                    "fromColName" : { },
+                    "fromColType" : { },
+                    "toColType" : {
+                      "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                    }
+                  }
+                }
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : { },
+                    "toType" : {
+                      "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "outputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "refresh" : { },
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : { },
+                    "fromColName" : { },
+                    "fromColType" : {
+                      "configPaths" : [ [ "fromColType", "cell_class" ] ]
+                    },
+                    "toColType" : {
+                      "configPaths" : [ [ "consumption_path_converter" ], [ "consumption_path_consumer" ] ]
+                    }
+                  }
+                }
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : {
+                      "configPaths" : [ [ "fromType", "cell_class" ] ]
+                    },
+                    "toType" : {
+                      "configPaths" : [ [ "consumption_path_converter" ], [ "consumption_path_consumer" ] ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -983,17 +1480,389 @@
   },
   "initialUpdates" : [ {
     "scopes" : null,
-    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",
+    "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.datatype.DefaultDataTypeChoicesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.BooleanCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Boolean"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.DoubleCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Number (Floating Decimal)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.IntCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Number (Integer)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.LongCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Number (Long Integer)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "String"
+      } ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$DynamicSQLTypeChoicesProvider",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 12 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 13 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 14 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 15 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 16 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 17 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 18 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 19 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 20 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 21 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 22 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 23 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 24 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 25 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 26 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 27 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 28 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 29 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 30 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 31 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 32 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 33 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 34 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 35 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 36 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 37 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 38 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$SQLTypeChoicesProvider",
     "values" : [ {
       "indices" : [ ],
       "value" : [ ]
     } ]
   }, {
     "scopes" : null,
-    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverChoicesProvider",
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByNameChoicesProvider",
+    "values" : [ ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByTypeChoicesProvider",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 12 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 13 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 14 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 15 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 16 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 17 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 18 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 19 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 20 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 21 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 22 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 23 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 24 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 25 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 26 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 27 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 28 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 29 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 30 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 31 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 32 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 33 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 34 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 35 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 36 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 37 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 38 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$DynamicKnimeTypeChoicesProvider",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$KnimeTypeChoicesProvider",
     "values" : [ {
       "indices" : [ ],
       "value" : [ ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByNameChoicesProvider",
+    "values" : [ ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByTypeChoicesProvider",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "TestDialectId",
+        "text" : "Test dialect name"
+      } ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverChoicesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "TestDriverId",
+        "text" : "Test driver name"
+      } ]
     } ]
   }, {
     "scopes" : null,
@@ -1017,18 +1886,150 @@
   } ],
   "globalUpdates" : [ {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef",
-      "scopes" : [ "#/properties/model/properties/dbDialect" ]
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByNameInputMappingSettings$FromColTypeRef",
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byNameSettings", "#/properties/fromColType" ]
     },
     "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byNameSettings", "#/properties/fromColType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByNameInputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef",
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeRef",
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$RefreshRef",
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/refresh" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byNameSettings", "#/properties/fromColType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByNameInputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByNameOutputMappingSettings$FromColTypeRef",
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byNameSettings", "#/properties/fromColType" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byNameSettings", "#/properties/fromColType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByNameOutputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef",
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef",
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$RefreshRef",
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/refresh" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byNameSettings", "#/properties/fromColType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByNameOutputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ],
+      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef",
+      "scopes" : [ "#/properties/model/properties/dbType" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    }, {
       "scopes" : [ "#/properties/model/properties/dbDialect" ],
       "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef"
     }, {
       "scopes" : [ "#/properties/model/properties/dbDriver" ],
       "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
-    }, {
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef",
+      "scopes" : [ "#/properties/model/properties/dbDialect" ]
+    },
+    "dependencies" : [ {
       "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeRef"
+      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbDialect" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef"
+    }, {
+      "scopes" : [ "#/properties/model/properties/dbDriver" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
     } ]
   }, {
     "trigger" : {
@@ -1038,21 +2039,6 @@
     "dependencies" : [ {
       "scopes" : [ "#/properties/model/properties/dbDriver" ],
       "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
-    } ]
-  }, {
-    "trigger" : {
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeRef",
-      "scopes" : [ "#/properties/model/properties/dbType" ]
-    },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/dbDialect" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbDriver" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeRef"
     } ]
   } ]
 }

@@ -384,9 +384,10 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
      * @param modelSettings
      * @param direction of the mapping
      * @return the datatype mapping
+     * @throws InvalidSettingsException if the mapping is invalid
      */
     protected abstract DataTypeMappingConfiguration<SQLType> getMapping(S modelSettings,
-        DataTypeMappingDirection direction);
+        DataTypeMappingDirection direction) throws InvalidSettingsException;
 
     /**
      * @param modelSettings

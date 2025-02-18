@@ -83,9 +83,13 @@ import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
 import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
+import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
+import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
+import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
+import org.knime.database.node.connector.component.DBTypeUtils.DBTypeStateProvider;
 import org.knime.database.util.DerivableProperties;
 
 /**
@@ -162,12 +166,12 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     interface JDBCSection {
     }
 
-    @Section(title = "Input Type Mapping", advanced = true) //Sidebar
+    @Section(title = "Input Type Mapping", advanced = true, sideDrawer = true)
     @After(JDBCSection.class)
     interface InputMappingSection {
     }
 
-    @Section(title = "Output Type Mapping", advanced = true) //Sidebar
+    @Section(title = "Output Type Mapping", advanced = true, sideDrawer = true)
     @After(InputMappingSection.class)
     interface OutputMappingSection {
     }
@@ -228,9 +232,6 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     @ValueProvider(JDBCParametersStateProvider.class)
     DBConnectorNodeJDBCParameter[] m_jdbcParameters = new DBConnectorNodeJDBCParameter[0];
 
-    interface DBTypeRef extends Reference<String> {
-    }
-
     interface DBDialectRef extends Reference<String> {
     }
 
@@ -238,22 +239,6 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     }
 
     interface DBDriverRef extends Reference<String> {
-    }
-
-    static final class DBTypeStateProvider implements StateProvider<Optional<DBType>> {
-
-        protected Supplier<String> m_dbType;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            this.m_dbType = initializer.computeFromValueSupplier(DBTypeRef.class);
-        }
-
-        @Override
-        public Optional<DBType> computeState(final DefaultNodeSettingsContext context) {
-            return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
-        }
-
     }
 
     static final class DBTypeChoicesProvider implements StringChoicesProvider {
@@ -452,6 +437,56 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
             return getDefaultJDBCParameters(driver.get());
 
         }
+    }
 
+    @Layout(InputMappingSection.class)
+    @ValueProvider(InputMappingStateProvider.class)
+    DBConnectorNodeInputMapping m_inputMapping = new DBConnectorNodeInputMapping();
+
+    @Layout(OutputMappingSection.class)
+    @ValueProvider(OutputMappingStateProvider.class)
+    @ValueReference(OutputMappingRef.class)
+    DBConnectorNodeOutputMapping m_outputMapping = new DBConnectorNodeOutputMapping();
+
+    interface OutputMappingRef extends Reference<DBConnectorNodeOutputMapping> {
+
+    }
+
+    static final class InputMappingStateProvider implements StateProvider<DBConnectorNodeInputMapping> {
+
+        private Supplier<Optional<DBType>> m_dbType;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            this.m_dbType = initializer.computeFromProvidedState(DBTypeStateProvider.class);
+        }
+
+        @Override
+        public DBConnectorNodeInputMapping computeState(final DefaultNodeSettingsContext context) {
+            final var dbType = this.m_dbType.get();
+            if (dbType.isPresent()) {
+                return new DBConnectorNodeInputMapping(dbType.get());
+            }
+            return new DBConnectorNodeInputMapping();
+        }
+    }
+
+    static final class OutputMappingStateProvider implements StateProvider<DBConnectorNodeOutputMapping> {
+
+        private Supplier<Optional<DBType>> m_dbType;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            this.m_dbType = initializer.computeFromProvidedState(DBTypeStateProvider.class);
+        }
+
+        @Override
+        public DBConnectorNodeOutputMapping computeState(final DefaultNodeSettingsContext context) {
+            final var dbType = this.m_dbType.get();
+            if (dbType.isPresent()) {
+                return new DBConnectorNodeOutputMapping(dbType.get());
+            }
+            return new DBConnectorNodeOutputMapping();
+        }
     }
 }

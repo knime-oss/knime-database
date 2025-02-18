@@ -50,12 +50,12 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.SQLType;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -82,9 +82,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 @SuppressWarnings({"javadoc"})
 public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBUpdateNodeModel> createNodeFactory() {
         return new DBUpdateNodeFactory();
@@ -95,12 +92,13 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), null});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), null}));
+
+        // then
+        assertEquals(CommonUsedErrorAndWarnings.NULL_MESSAGE, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -108,12 +106,13 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection does not exist. Please reset the corresponding connector node.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Database connection does not exist. Please reset the corresponding connector node.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
@@ -122,12 +121,13 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Configure node and enter a valid table name.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Configure node and enter a valid table name.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     private static DataTableSpec getDataTableSpec() {
@@ -156,12 +156,14 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{},
             new String[]{"USERID", "USERNAME"});
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No WHERE column selected!");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("No WHERE column selected!", exception.getMessage(), "Should have the correct exception message");
+
     }
 
     @Test
@@ -186,12 +188,13 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{},
             new String[]{"USERID", "USERNAME"});
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No SET column selected!");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("No SET column selected!", exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
@@ -216,12 +219,14 @@ public class DBUpdateNodeModelTest extends DBNodeModelTest<DBUpdateNodeModel> {
         SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{"USERID", "USERNAME"},
             new String[]{});
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("SET and WHERE column list contains duplicate columns!");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("SET and WHERE column list contains duplicate columns!", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @SuppressWarnings("boxing")

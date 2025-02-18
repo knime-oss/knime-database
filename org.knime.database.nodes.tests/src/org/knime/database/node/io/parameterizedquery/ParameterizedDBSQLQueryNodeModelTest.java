@@ -49,13 +49,13 @@ package org.knime.database.node.io.parameterizedquery;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.JDBCType;
 
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.IntValue;
@@ -78,9 +78,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<ParameterizedDBSQLQueryNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<ParameterizedDBSQLQueryNodeModel> createNodeFactory() {
         return new ParameterizedDBSQLQueryNodeFactory();
@@ -91,12 +88,13 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null}));
+
+        // then
+        assertEquals(CommonUsedErrorAndWarnings.NULL_MESSAGE, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -105,12 +103,13 @@ public class ParameterizedDBSQLQueryNodeModelTest extends DBNodeModelTest<Parame
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Data table specification does not contain columns.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{DataHelper.dataTableSpecBuilder().build(), getDataPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class, () -> connectToInPorts(
+            new PortObjectSpec[]{DataHelper.dataTableSpecBuilder().build(), getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("Data table specification does not contain columns.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test

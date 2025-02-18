@@ -54,7 +54,7 @@ import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING_DA
 import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;

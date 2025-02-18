@@ -50,7 +50,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 import static org.knime.database.node.connector.DBConnectorUIHelper.DB_TYPE_DEFAULT;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("javadoc")
 public class DBTypeUITest {

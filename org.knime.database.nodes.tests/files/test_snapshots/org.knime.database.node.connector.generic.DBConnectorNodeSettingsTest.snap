@@ -1,0 +1,169 @@
+{
+  "data" : {
+    "model" : {
+      "dbType" : "default",
+      "dbDialect" : "TestDialectId",
+      "dbUrl" : "",
+      "useLatestDriver" : true,
+      "dbDriver" : ""
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "dbDialect" : {
+            "type" : "string",
+            "title" : "Database dialect",
+            "description" : "Choose the registered database dialect here.",
+            "default" : "TestDialectId"
+          },
+          "dbDriver" : {
+            "type" : "string",
+            "title" : "Database driver",
+            "description" : "Choose the JDBC driver to connect to the database here. You can select a specific version of the registered drivers via the drop-down list. Additional drivers can be registered via KNIME's preference page \"KNIME -> Databases\".\n",
+            "default" : ""
+          },
+          "dbType" : {
+            "type" : "string",
+            "title" : "Database type",
+            "description" : "This option allows you to explicitly define the type of database the node connects to. Depending on the database type the SQL dialect, the supported data types and statement such as insert, update, delete or drop as well as the aggregation functions might differ.\n",
+            "default" : "default"
+          },
+          "dbUrl" : {
+            "type" : "string",
+            "title" : "Database URL",
+            "description" : "Enter the database name here, for example jdbc:mysql://host:port/database_name",
+            "default" : ""
+          },
+          "useLatestDriver" : {
+            "type" : "boolean",
+            "title" : "Use latest driver version available",
+            "description" : "If selected, upon execution the node will automatically use the driver with the latest (highest) driver version that is available for the current database type. This has the advantage that you do not need to touch the workflow after a driver update. However, the workflow might break in the rare case that the behavior of the driver e.g. type mapping changes with the newer version.\n",
+            "default" : true
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "label" : "Database Settings",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbType",
+        "options" : {
+          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeChoicesProvider",
+          "format" : "dropDown"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbDialect",
+        "options" : {
+          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",
+          "format" : "dropDown"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbUrl"
+      } ]
+    }, {
+      "label" : "Database Driver",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/useLatestDriver",
+        "options" : {
+          "format" : "checkbox"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbDriver",
+        "options" : {
+          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverChoicesProvider",
+          "format" : "dropDown"
+        },
+        "rule" : {
+          "effect" : "DISABLE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/useLatestDriver",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "dbType" : { },
+          "dbDialect" : { },
+          "dbUrl" : { },
+          "useLatestDriver" : { },
+          "dbDriver" : { }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverChoicesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeChoicesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "default",
+        "text" : "Default"
+      }, {
+        "id" : "h2",
+        "text" : "H2"
+      }, {
+        "id" : "mysql",
+        "text" : "MySQL"
+      }, {
+        "id" : "sqlite",
+        "text" : "SQLite"
+      } ]
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef",
+      "scopes" : [ "#/properties/model/properties/dbDriver" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/dbDriver" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
+    } ]
+  }, {
+    "trigger" : {
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeRef",
+      "scopes" : [ "#/properties/model/properties/dbType" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/dbType" ],
+      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeRef"
+    } ]
+  } ]
+}

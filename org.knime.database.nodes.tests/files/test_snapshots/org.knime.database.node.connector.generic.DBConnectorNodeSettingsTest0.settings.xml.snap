@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="test">
+    <entry key="dbType" type="xstring" value="sqlite"/>
+    <entry key="dbDialect" type="xstring" value="sqlite"/>
+    <entry key="dbUrl" type="xstring" value="jdbc:sqlite:[location=file?&lt;file&gt;][location=in-memory?file:&lt;database&gt;?mode=memory&amp;cache=shared]"/>
+    <entry key="useLatestDriver" type="xboolean" value="true"/>
+    <entry key="dbDriver" type="xstring" value="built-in-sqlite-3.45.2.0"/>
+</config>

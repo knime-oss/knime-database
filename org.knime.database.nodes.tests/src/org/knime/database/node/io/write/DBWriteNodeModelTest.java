@@ -47,18 +47,20 @@
 package org.knime.database.node.io.write;
 
 import static org.hamcrest.Matchers.arrayWithSize;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.SQLException;
 import java.sql.SQLType;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.hamcrest.MatcherAssert;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -84,9 +86,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 @SuppressWarnings("javadoc")
 public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBWriteNodeModel> createNodeFactory() {
         return new DBWriteNodeFactory();
@@ -97,12 +96,13 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection does not exist. Please reset the corresponding connector node.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Database connection does not exist. Please reset the corresponding connector node.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
@@ -111,12 +111,12 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("enter a valid table name");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(), containsString("enter a valid table name"));
     }
 
     @Test
@@ -133,12 +133,13 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
         final NodeSettings settings = new NodeSettings("node_settings");
         openConfigureDialog(settings);
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(SettingsModelDBMetadata.MSG_NO_TABLE_NAME);
-
         // when
-        validateConfigureDialog(settings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> validateConfigureDialog(settings));
+
+        // then
+        assertEquals(SettingsModelDBMetadata.MSG_NO_TABLE_NAME, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -147,7 +148,7 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
     }
 
     private PortObjectSpec[] configureNode(final boolean dropExisting, final boolean allCols)
-            throws CanceledExecutionException, SQLException, Throwable {
+        throws CanceledExecutionException, SQLException, Throwable {
         // given
         registerDBSession();
         createNodeWithInputPorts();
@@ -183,7 +184,7 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
         settings.addBoolean("dropExisting", dropExisting);
 
         if (allCols) {
-          //keep both columns
+            //keep both columns
             SettingsHelper.addConfigForColumnSelection(settings, "setColumns", new String[]{"USERID", "USERNAME"},
                 new String[]{});
         } else {
@@ -207,30 +208,25 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
         configureNode(false, false);
 
         // execute -> create table and insert
-        PortObject[] portObjects =
-            executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
+        PortObject[] portObjects = executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
 
         // then
         assertThat(portObjects, arrayWithSize(2));
-        Object[][] dbResult =
-            DBHelper.executeQuery("SELECT * FROM PUBLIC.USER_TABLE order by USERNAME ASC");
+        Object[][] dbResult = DBHelper.executeQuery("SELECT * FROM PUBLIC.USER_TABLE order by USERNAME ASC");
         assertThat(dbResult, arrayWithSize(2));
         //check that only one column was created
         assertThat(dbResult[0], arrayWithSize(1));
         assertThat(dbResult[0][0], equalTo("Anna"));
         assertThat(dbResult[1][0], equalTo("John"));
 
-
         // execute without dropping existing table
         configureNode(false, false);
 
         // execute -> create table and insert
-        portObjects =
-            executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
-     // then
+        portObjects = executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
+        // then
         assertThat(portObjects, arrayWithSize(2));
-        dbResult =
-            DBHelper.executeQuery("SELECT * FROM PUBLIC.USER_TABLE order by USERNAME ASC");
+        dbResult = DBHelper.executeQuery("SELECT * FROM PUBLIC.USER_TABLE order by USERNAME ASC");
         assertThat(dbResult, arrayWithSize(4));
         assertThat(dbResult[0][0], equalTo("Anna"));
         assertThat(dbResult[1][0], equalTo("Anna"));
@@ -239,20 +235,17 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
 
         // execute and drop existing table
         PortObjectSpec[] configureNode = configureNode(true, false);
-      //the db data object should be null
+        //the db data object should be null
         assertNull(configureNode[1]);
 
         // execute -> create table and insert
-        portObjects =
-            executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
-     // then
+        portObjects = executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
+        // then
         assertThat(portObjects, arrayWithSize(2));
-        dbResult =
-            DBHelper.executeQuery("SELECT * FROM PUBLIC.USER_TABLE order by USERNAME ASC");
+        dbResult = DBHelper.executeQuery("SELECT * FROM PUBLIC.USER_TABLE order by USERNAME ASC");
         assertThat(dbResult, arrayWithSize(2));
         assertThat(dbResult[0][0], equalTo("Anna"));
         assertThat(dbResult[1][0], equalTo("John"));
-
 
         // execute and drop existing table and include all columns
         configureNode = configureNode(true, true);
@@ -260,13 +253,11 @@ public class DBWriteNodeModelTest extends DBNodeModelTest<DBWriteNodeModel> {
         assertNull(configureNode[1]);
 
         // execute -> create table and insert
-        portObjects =
-            executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
-     // then
+        portObjects = executeNode(new PortObject[]{getBufferedDataTable(), createDBSessionPortObject()});
+        // then
         assertThat(portObjects, arrayWithSize(2));
         final SQLQuery query = ((DBDataPortObject)portObjects[1]).getData().getQuery();
-        dbResult =
-            DBHelper.executeQuery(query.getQuery() +  " order by USERNAME ASC");
+        dbResult = DBHelper.executeQuery(query.getQuery() + " order by USERNAME ASC");
         assertThat(dbResult, arrayWithSize(2));
         assertThat(dbResult[0][0], equalTo(2));
         assertThat(dbResult[0][1], equalTo("Anna"));

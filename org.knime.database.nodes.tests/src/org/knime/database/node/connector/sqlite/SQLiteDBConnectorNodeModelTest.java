@@ -52,11 +52,11 @@ import static org.junit.Assert.assertThat;
 import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsNotPresent;
 import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsPresent;
 
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.port.PortObject;
@@ -72,8 +72,8 @@ import org.knime.database.session.DBSessionID;
 @SuppressWarnings("javadoc")
 public class SQLiteDBConnectorNodeModelTest extends NodeModelTest<SQLiteDBConnectorNodeModel> {
 
-    @Rule
-    public TemporaryFolder m_nodeInternalsFolder = new TemporaryFolder();
+    @TempDir
+    private Path m_nodeInternalsFolder;
 
     @Override
     protected NodeFactory<SQLiteDBConnectorNodeModel> createNodeFactory() {
@@ -195,12 +195,12 @@ public class SQLiteDBConnectorNodeModelTest extends NodeModelTest<SQLiteDBConnec
         final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
         assertSessionIsPresent(sessionID);
 
-        saveNodeInternals(m_nodeInternalsFolder.getRoot());
+        saveNodeInternals(m_nodeInternalsFolder.toFile());
         restartKNIME();
         assertSessionIsNotPresent(sessionID);
 
         // when
-        loadNodeInternals(m_nodeInternalsFolder.getRoot());
+        loadNodeInternals(m_nodeInternalsFolder.toFile());
 
         // then
         assertSessionIsNotPresent(sessionID);

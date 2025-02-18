@@ -51,13 +51,13 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.SQLType;
 
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.IntValue;
 import org.knime.core.data.StringValue;
@@ -75,9 +75,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 
 @SuppressWarnings("javadoc")
 public class DBQueryReaderNodeModelTest extends DBNodeModelTest<DBQueryReaderNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<DBQueryReaderNodeModel> createNodeFactory() {
@@ -99,8 +96,8 @@ public class DBQueryReaderNodeModelTest extends DBNodeModelTest<DBQueryReaderNod
         openConfigureDialog(settings);
 
         // when
-        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
-            new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel = new SettingsModelDatabaseDataTypeMapping(
+            "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
         settings.addString(DBQueryReaderNodeModel.CFG_SQL_STATEMENT, "SELECT * FROM PUBLIC.USER_TABLE");
@@ -119,18 +116,18 @@ public class DBQueryReaderNodeModelTest extends DBNodeModelTest<DBQueryReaderNod
 
         final NodeSettings settings = new NodeSettings("node_settings");
         openConfigureDialog(settings);
-        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel =
-            new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        final SettingsModelDataTypeMapping<SQLType> typeMappingSettingsModel = new SettingsModelDatabaseDataTypeMapping(
+            "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         assertThat(typeMappingSettingsModel.getDataTypeMappingConfigurationData(), notNullValue());
         typeMappingSettingsModel.saveSettingsTo(settings);
 
-        // expect 
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Please enter a SQL statement");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> closeConfigureDialog(settings, new PortObjectSpec[]{createDBSessionPortObjectSpec()}));
 
+        // then
+        assertEquals("Please enter a SQL statement", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test

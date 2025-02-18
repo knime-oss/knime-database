@@ -50,14 +50,14 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.testing.framework.helper.DataHelper.dataTableSpecBuilder;
 
 import java.sql.SQLType;
 
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.BufferedDataTable;
@@ -78,9 +78,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 @SuppressWarnings("javadoc")
 public class ParameterizedDBManipulatorNodeModelTest extends DBNodeModelTest<ParameterizedDBManipulatorNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<ParameterizedDBManipulatorNodeModel> createNodeFactory() {
         return new ParameterizedDBManipulatorNodeFactory();
@@ -91,12 +88,13 @@ public class ParameterizedDBManipulatorNodeModelTest extends DBNodeModelTest<Par
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null}));
+
+        // then
+        assertEquals(CommonUsedErrorAndWarnings.NULL_MESSAGE, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -105,12 +103,13 @@ public class ParameterizedDBManipulatorNodeModelTest extends DBNodeModelTest<Par
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Data table specification does not contain columns.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{dataTableSpecBuilder().build(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class, () -> connectToInPorts(
+            new PortObjectSpec[]{dataTableSpecBuilder().build(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Data table specification does not contain columns.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -145,7 +144,6 @@ public class ParameterizedDBManipulatorNodeModelTest extends DBNodeModelTest<Par
         // when
         final PortObjectSpec[] portObjectSpec =
             closeConfigureDialog(settings, new PortObjectSpec[]{getInputDataSpec(), createDBSessionPortObjectSpec()});
-
 
         // then
         assertThat(portObjectSpec, Matchers.arrayWithSize(2));
@@ -191,6 +189,6 @@ public class ParameterizedDBManipulatorNodeModelTest extends DBNodeModelTest<Par
 
     private BufferedDataTable getInputDataTable() {
         return DataHelper.bufferedDataTableBuilder(getInputDataSpec(), getContext()).withRow(new StringCell("Anton"))
-                .withRow(new StringCell("Zack")).build();
+            .withRow(new StringCell("Zack")).build();
     }
 }

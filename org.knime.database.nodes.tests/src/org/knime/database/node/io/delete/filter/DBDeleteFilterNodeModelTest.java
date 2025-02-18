@@ -50,11 +50,11 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.hamcrest.MatcherAssert;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.IntValue;
@@ -77,9 +77,6 @@ import org.mockito.Mockito;
 @SuppressWarnings("javadoc")
 public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBDeleteFilterNodeModel> createNodeFactory() {
 
@@ -97,12 +94,13 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
-
         // when
-        connectToInPorts(new PortObjectSpec[]{null});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> connectToInPorts(new PortObjectSpec[]{null}));
+
+        // then
+        assertEquals(CommonUsedErrorAndWarnings.NULL_MESSAGE, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -110,12 +108,13 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection does not exist. Please reset the corresponding connector node.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Database connection does not exist. Please reset the corresponding connector node.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
@@ -124,12 +123,13 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Please enter a valid table name.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Please enter a valid table name.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -148,12 +148,13 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
         final ConfigWO condition = conditions.addConfig("condition_1");
         condition.addInt("id", 1);
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid condition"));
-
         // when
-        validateConfigureDialog(settings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> validateConfigureDialog(settings));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            containsString("invalid condition"));
     }
 
     @Test
@@ -184,12 +185,13 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
 
         operation1.addStringArray("values", "abc");
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid condition"));
-
         // when
-        validateConfigureDialog(settings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> validateConfigureDialog(settings));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            containsString("invalid condition"));
     }
 
     @Test
@@ -233,7 +235,7 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
 
     @Test
     public void canExecuteNode_withoutFilterConditions() throws Throwable {
-         // given
+        // given
         canConfigureNode_withoutFilterConditions();
 
         DBHelper.execute("INSERT INTO USER_TABLE VALUES(1 , 'a')");
@@ -271,8 +273,7 @@ public class DBDeleteFilterNodeModelTest extends DBNodeModelTest<DBDeleteFilterN
         final BufferedDataTable dataTable = (BufferedDataTable)portObjects[0];
         assertThat(dataTable.size(), equalTo(1L));
 
-        final Object[][] dbResult =
-                DBHelper.executeQuery("SELECT USER_ID, USER_NAME FROM PUBLIC.USER_TABLE");
+        final Object[][] dbResult = DBHelper.executeQuery("SELECT USER_ID, USER_NAME FROM PUBLIC.USER_TABLE");
         assertThat(dbResult, arrayWithSize(1));
         assertThat(dbResult[0][0], equalTo(2));
         assertThat(dbResult[0][1], equalTo("b"));

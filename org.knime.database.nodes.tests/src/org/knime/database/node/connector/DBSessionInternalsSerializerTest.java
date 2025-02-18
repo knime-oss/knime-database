@@ -59,10 +59,10 @@ import java.nio.file.Files;
 import java.util.Collections;
 
 import org.apache.commons.io.FileUtils;
-import org.junit.After;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.util.Version;
 import org.knime.database.connection.DBConnectionController;
@@ -101,12 +101,12 @@ public class DBSessionInternalsSerializerTest {
 
     private File m_nodeInternDir;
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         m_nodeInternDir = Files.createTempDirectory("db_session_serializer").toFile();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws IOException {
         FileUtils.deleteDirectory(m_nodeInternDir);
     }

@@ -46,16 +46,12 @@
 
 package org.knime.database.node.connector.oracle;
 
-import static org.hamcrest.Matchers.arrayWithSize;
-import static org.hamcrest.Matchers.nullValue;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
-import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.extension.oracle.Oracle;
 import org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory;
@@ -65,9 +61,6 @@ import org.knime.database.node.testing.framework.NodeModelTest;
 
 @SuppressWarnings("javadoc")
 public class OracleDBConnectorNodeModelTest extends NodeModelTest<OracleDBConnectorNodeModel> {
-
-    @Rule
-    public ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<OracleDBConnectorNodeModel> createNodeFactory() {
@@ -84,16 +77,13 @@ public class OracleDBConnectorNodeModelTest extends NodeModelTest<OracleDBConnec
             errorMessage = ConnectorMessages.DATABASE_HOST_IS_NOT_DEFINED;
         }
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(errorMessage);
-
         // when
-        final PortObjectSpec[] configuredPortObjectsSpec = createNodeWithoutInputPorts();
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> createNodeWithoutInputPorts());
 
         // then
-        assertThat(configuredPortObjectsSpec, arrayWithSize(1));
-        assertThat(configuredPortObjectsSpec[0], nullValue());
+        assertEquals(errorMessage, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
 }

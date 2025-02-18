@@ -50,6 +50,8 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.testing.framework.helper.DBHelper.execute;
 import static org.knime.database.node.testing.framework.helper.DBHelper.executeQuery;
 import static org.knime.database.node.testing.framework.helper.DataHelper.bufferedDataTableBuilder;
@@ -57,10 +59,9 @@ import static org.knime.database.node.testing.framework.helper.DataHelper.dataTa
 
 import java.sql.SQLException;
 
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.DataType;
 import org.knime.core.data.def.IntCell;
@@ -86,19 +87,19 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
     private static final String COLUMN_NAME_SECOND_MATCHING = "STR_VAL";
 
     private static final String MESSAGE_COLUMN_COUNT_IS_DIFFERENT = "The input and database columns do not match."
-            + " The input column count is 1, the database column count is 2.";
+        + " The input column count is 1, the database column count is 2.";
 
     private static final String MESSAGE_COLUMN_NAMES_DO_NOT_MATCH = "The input and database columns do not match:"
-            + " The input column name at index 1 is \"interger_value\", the database column name is \"INT_VAL\".";
+        + " The input column name at index 1 is \"interger_value\", the database column name is \"INT_VAL\".";
 
     private static final String MESSAGE_COLUMN_TYPES_DO_NOT_MATCH = "The input and database columns do not match:"
-            + " The input column type at index 1 is \"VARCHAR\", the database column type is \"INTEGER\".";
+        + " The input column type at index 1 is \"VARCHAR\", the database column type is \"INTEGER\".";
 
-    private static final String MESSAGE_COLUMNS_DO_NOT_MATCH = "The input and database columns do not match."
-            + " Please see the 2 differences in the log.";
+    private static final String MESSAGE_COLUMNS_DO_NOT_MATCH =
+        "The input and database columns do not match." + " Please see the 2 differences in the log.";
 
     private static final String MESSAGE_DATABASE_TYPE_CHANGED_TO_H2 =
-            "The database type has been changed to H2. Please confirm the new settings in the dialog.";
+        "The database type has been changed to H2. Please confirm the new settings in the dialog.";
 
     private static void createDatabaseTable(final String tableName) throws SQLException {
         execute("CREATE TABLE \"" + tableName + "\" (int_val integer, str_val varchar(20))");
@@ -112,17 +113,14 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         return createDataTableSpec(firstColumnName, IntCell.TYPE, secondColumnName, StringCell.TYPE);
     }
 
-    private static DataTableSpec createDataTableSpec(final String firstColumnName, final DataType firstColumnType, final String secondColumnName,
-        final DataType secondColumnType) {
+    private static DataTableSpec createDataTableSpec(final String firstColumnName, final DataType firstColumnType,
+        final String secondColumnName, final DataType secondColumnType) {
         final DataTableSpecBuilder builder = dataTableSpecBuilder().with(firstColumnName, firstColumnType);
         if (secondColumnName != null) {
             builder.with(secondColumnName, secondColumnType);
         }
         return builder.build();
     }
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Test
     public void canConfigureNode() throws Throwable {
@@ -139,11 +137,12 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         final DataTableSpec tableSpecification = createDataTableSpec();
         configureNode(tableName, tableSpecification);
         // when
-        final PortObject[] portObjects = executeNode(createBufferedDataTable(tableSpecification), createDBSessionPortObject(), null);
+        final PortObject[] portObjects =
+            executeNode(createBufferedDataTable(tableSpecification), createDBSessionPortObject(), null);
         // then
         assertThat(portObjects, is(arrayWithSize(1)));
         final Object[][] result = executeQuery("SELECT * FROM \"loaded_data_1\" ORDER BY int_val");
-        assertThat(result, is(Matchers.<Object[]>arrayWithSize(5)));
+        assertThat(result, is(Matchers.<Object[]> arrayWithSize(5)));
         assertThat(result[0][0], is(equalTo(0)));
         assertThat(result[0][1], is(equalTo("zero")));
         assertThat(result[1][0], is(equalTo(1)));
@@ -161,11 +160,14 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         // given
         final String tableName = "loaded_data_2";
         createDatabaseTable(tableName);
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(is(equalTo(MESSAGE_COLUMN_COUNT_IS_DIFFERENT)));
+
         // when
-        configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_MATCHING, null));
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_MATCHING, null)));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            is(equalTo(MESSAGE_COLUMN_COUNT_IS_DIFFERENT)));
     }
 
     @Test
@@ -173,11 +175,14 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         // given
         final String tableName = "loaded_data_3";
         createDatabaseTable(tableName);
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(is(equalTo(MESSAGE_COLUMN_NAMES_DO_NOT_MATCH)));
+
         // when
-        configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_NOT_MATCHING, COLUMN_NAME_SECOND_MATCHING));
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class, () -> configureNode(tableName,
+            createDataTableSpec(COLUMN_NAME_FIRST_NOT_MATCHING, COLUMN_NAME_SECOND_MATCHING)));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            is(equalTo(MESSAGE_COLUMN_NAMES_DO_NOT_MATCH)));
     }
 
     @Test
@@ -185,11 +190,15 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         // given
         final String tableName = "loaded_data_4";
         createDatabaseTable(tableName);
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(is(equalTo(MESSAGE_COLUMN_TYPES_DO_NOT_MATCH)));
+
         // when
-        configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_MATCHING, StringCell.TYPE, COLUMN_NAME_SECOND_MATCHING, StringCell.TYPE));
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_MATCHING, StringCell.TYPE,
+                COLUMN_NAME_SECOND_MATCHING, StringCell.TYPE)));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            is(equalTo(MESSAGE_COLUMN_TYPES_DO_NOT_MATCH)));
     }
 
     @Test
@@ -197,11 +206,15 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         // given
         final String tableName = "loaded_data_4";
         createDatabaseTable(tableName);
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(is(equalTo(MESSAGE_COLUMNS_DO_NOT_MATCH)));
+
         // when
-        configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_NOT_MATCHING, StringCell.TYPE, COLUMN_NAME_SECOND_MATCHING, IntCell.TYPE));
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> configureNode(tableName, createDataTableSpec(COLUMN_NAME_FIRST_NOT_MATCHING, StringCell.TYPE,
+                COLUMN_NAME_SECOND_MATCHING, IntCell.TYPE)));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            is(equalTo(MESSAGE_COLUMNS_DO_NOT_MATCH)));
     }
 
     @Test
@@ -209,22 +222,28 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         // given
         registerDBSession();
         createNodeWithInputPorts();
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(is(equalTo(MESSAGE_DATABASE_TYPE_CHANGED_TO_H2)));
+
         // when
-        connectToInPorts(createDataTableSpec(), createDBSessionPortObjectSpec(), null);
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(createDataTableSpec(), createDBSessionPortObjectSpec(), null));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            is(equalTo(MESSAGE_DATABASE_TYPE_CHANGED_TO_H2)));
     }
 
     @Test
     public void throwException_whenSessionDoesNotExist() throws Throwable {
         // given
         createNodeWithInputPorts();
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection does not exist. Please reset the corresponding connector node.");
+
         // when
-        connectToInPorts(createDataTableSpec(), createDBSessionPortObjectSpec(), null);
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(createDataTableSpec(), createDBSessionPortObjectSpec(), null));
+
+        // then
+        assertEquals("Database connection does not exist. Please reset the corresponding connector node.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Override
@@ -265,19 +284,17 @@ public class DBLoaderNodeModelTest extends DBNodeModelTest<DBLoaderNodeModel> {
         fileFormatSettings.addString("lineEndingMode", "SYST");
         fileFormatSettings.addString("charSet", UTF_8.name());
         fileFormatSettings.addBoolean("scientificExtrema", true);
-        final PortObjectSpec[] portObjectSpecs = closeConfigureDialog(settings, tableSpecification, createDBSessionPortObjectSpec(), null);
+        final PortObjectSpec[] portObjectSpecs =
+            closeConfigureDialog(settings, tableSpecification, createDBSessionPortObjectSpec(), null);
         // then
         assertThat(portObjectSpecs, is(arrayWithSize(1)));
     }
 
     private BufferedDataTable createBufferedDataTable(final DataTableSpec tableSpecification) {
         return bufferedDataTableBuilder(tableSpecification, getContext())
-                .withRow(new IntCell(0), new StringCell("zero"))
-                .withRow(new IntCell(1), new StringCell("one"))
-                .withRow(new IntCell(2), new StringCell("two"))
-                .withRow(new IntCell(3), new StringCell("three"))
-                .withRow(new IntCell(4), new StringCell("four"))
-                .build();
+            .withRow(new IntCell(0), new StringCell("zero")).withRow(new IntCell(1), new StringCell("one"))
+            .withRow(new IntCell(2), new StringCell("two")).withRow(new IntCell(3), new StringCell("three"))
+            .withRow(new IntCell(4), new StringCell("four")).build();
     }
 
 }

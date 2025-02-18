@@ -50,12 +50,12 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.SQLType;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -81,10 +81,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
  */
 @SuppressWarnings({"javadoc"})
 public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBDeleteNodeModel> createNodeFactory() {
         return new DBDeleteNodeFactory();
@@ -95,12 +91,13 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), null});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), null}));
+
+        // then
+        assertEquals(CommonUsedErrorAndWarnings.NULL_MESSAGE, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -108,12 +105,13 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection does not exist. Please reset the corresponding connector node.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Database connection does not exist. Please reset the corresponding connector node.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
@@ -122,12 +120,13 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Configure node and enter a valid table name.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Configure node and enter a valid table name.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -150,12 +149,13 @@ public class DBDeleteNodeModelTest extends DBNodeModelTest<DBDeleteNodeModel> {
         SettingsHelper.addConfigForColumnSelection(settings, "whereColumns", new String[]{},
             new String[]{"USERID", "USERNAME"});
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No WHERE column selected!");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("No WHERE column selected!", exception.getMessage(), "Should have the correct exception message");
     }
 
     private static void setUpBasicData(final NodeSettings settings) {

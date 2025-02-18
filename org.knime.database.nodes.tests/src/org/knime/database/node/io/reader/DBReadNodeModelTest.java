@@ -53,7 +53,7 @@ import static org.junit.Assert.assertThat;
 import java.sql.JDBCType;
 
 import org.hamcrest.Matchers;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.IntValue;

@@ -50,8 +50,8 @@ import java.sql.Timestamp;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.knime.database.node.component.dbrowser.FetchTimeCalculator;
 
 @SuppressWarnings("javadoc")
@@ -67,7 +67,7 @@ public class FetchTimeCalculatorTest {
 
     private static final long DAY = HOUR * 24;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         m_currentTime = System.currentTimeMillis();
     }

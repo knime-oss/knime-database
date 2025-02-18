@@ -53,9 +53,7 @@ import static org.junit.Assert.assertThat;
 import java.sql.JDBCType;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -82,9 +80,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
  */
 @SuppressWarnings("javadoc")
 public class DBBinnerAutoNodeModelTest extends DBNodeModelTest<DBBinnerAutoNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<DBBinnerAutoNodeModel> createNodeFactory() {

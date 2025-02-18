@@ -53,9 +53,7 @@ import static org.junit.Assert.assertThat;
 
 import java.sql.SQLType;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -80,9 +78,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
  */
 @SuppressWarnings("javadoc")
 public class DBMergeNodeModelTest extends DBNodeModelTest<DBMergeNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<DBMergeNodeModel> createNodeFactory() {

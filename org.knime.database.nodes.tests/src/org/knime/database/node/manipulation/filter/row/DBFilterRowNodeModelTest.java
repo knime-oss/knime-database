@@ -50,13 +50,13 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.JDBCType;
 
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
@@ -80,9 +80,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBFilterRowNodeModel> createNodeFactory() {
         return new DBFilterRowNodeFactory();
@@ -104,12 +101,14 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         final ConfigWO condition = conditions.addConfig("condition_1");
         condition.addInt("id", 1);
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid condition"));
-
         // when
-        validateConfigureDialog(settings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> validateConfigureDialog(settings));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            containsString("invalid condition"));
+
     }
 
     @Test
@@ -140,12 +139,13 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
 
         operation1.addStringArray("values", "abc");
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(containsString("invalid condition"));
-
         // when
-        validateConfigureDialog(settings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> validateConfigureDialog(settings));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(),
+            containsString("invalid condition"));
     }
 
     @Test
@@ -224,7 +224,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
         groupType.addString("id", "or");
         groupType.addString("name", "OR");
 
-        // Condition1 
+        // Condition1
         final ConfigWO condition1 = group.addConfig("condition_1");
         condition1.addInt("id", 1);
 
@@ -240,7 +240,7 @@ public class DBFilterRowNodeModelTest extends DBNodeModelTest<DBFilterRowNodeMod
 
         operation1.addStringArray("values", "1");
 
-        // Condition2 
+        // Condition2
         final ConfigWO condition2 = group.addConfig("condition_2");
         condition2.addInt("id", 2);
 

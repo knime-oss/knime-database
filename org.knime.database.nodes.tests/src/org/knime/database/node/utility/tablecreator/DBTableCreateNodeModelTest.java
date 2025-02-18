@@ -47,14 +47,13 @@
 package org.knime.database.node.utility.tablecreator;
 
 import static org.hamcrest.Matchers.arrayWithSize;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
@@ -69,9 +68,6 @@ import org.knime.database.port.DBSessionPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class DBTableCreateNodeModelTest extends DBNodeModelTest<DBTableCreateNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBTableCreateNodeModel> createNodeFactory() {
         return new DBTableCreateNodeFactory();
@@ -83,7 +79,7 @@ public class DBTableCreateNodeModelTest extends DBNodeModelTest<DBTableCreateNod
     }
 
     private PortObjectSpec[] connectToInputPort() throws Throwable {
-     // given
+        // given
         registerDBSession();
         createNodeWithInputPorts();
         final DBSessionPortObjectSpec sessionPortObjectSpec = createDBSessionPortObjectSpec();
@@ -110,11 +106,12 @@ public class DBTableCreateNodeModelTest extends DBNodeModelTest<DBTableCreateNod
         // when
         updateDialogSettings(settings, "", false, Pair.of("col1", "varchar"));
 
-        //expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(DBTableCreateNodeModel.MSG_EMPTY_TABLE);
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> closeConfigureDialog(settings, new PortObjectSpec[]{sessionPortObjectSpec, null}));
 
-        closeConfigureDialog(settings, new PortObjectSpec[]{sessionPortObjectSpec, null});
+        // then
+        assertEquals(DBTableCreateNodeModel.MSG_EMPTY_TABLE, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -128,11 +125,12 @@ public class DBTableCreateNodeModelTest extends DBNodeModelTest<DBTableCreateNod
         // when
         updateDialogSettings(settings, "myTable", false);
 
-        //expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(DBTableCreateNodeModel.MSG_NO_COLUMN);
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> closeConfigureDialog(settings, new PortObjectSpec[]{sessionPortObjectSpec, null}));
 
-        closeConfigureDialog(settings, new PortObjectSpec[]{sessionPortObjectSpec, null});
+        // then
+        assertEquals(DBTableCreateNodeModel.MSG_NO_COLUMN, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -146,9 +144,8 @@ public class DBTableCreateNodeModelTest extends DBNodeModelTest<DBTableCreateNod
         // when
         updateDialogSettings(settings, "mytable", false, Pair.of("col1", "varchar"));
 
-        final PortObjectSpec[] portObjectSpec = closeConfigureDialog(settings,
-            new PortObjectSpec[]{sessionPortObjectSpec, null});
-
+        final PortObjectSpec[] portObjectSpec =
+            closeConfigureDialog(settings, new PortObjectSpec[]{sessionPortObjectSpec, null});
 
         // then
         assertThat(portObjectSpec, Matchers.arrayWithSize(1));
@@ -193,8 +190,7 @@ public class DBTableCreateNodeModelTest extends DBNodeModelTest<DBTableCreateNod
         conf.getUseDynamicSettingsModel().setBooleanValue(dynamic);
         conf.saveSettingsForModel(settings);
         if (cols != null && cols.length > 0) {
-            final NodeSettingsWO root =
-                    settings.addNodeSettings(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
+            final NodeSettingsWO root = settings.addNodeSettings(DBTableCreatorConfiguration.CFG_COLUMNS_SETTINGS);
             int i = 0;
             for (Pair<String, String> col : cols) {
                 final NodeSettingsWO colSetting = root.addNodeSettings("Column" + i++);

@@ -48,6 +48,8 @@ package org.knime.database.node.datatype.mapping;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING;
 import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING_DATA;
@@ -59,9 +61,7 @@ import java.sql.SQLType;
 import java.util.List;
 
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.convert.map.MappingFramework;
 import org.knime.core.data.convert.map.ProducerRegistry;
 import org.knime.core.data.convert.map.ProductionPath;
@@ -93,10 +93,6 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  */
 @SuppressWarnings("javadoc")
 public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBTypeMappingNodeModel> createNodeFactory() {
         return new DBTypeMappingNodeFactory();
@@ -107,12 +103,14 @@ public class DBTypeMappingNodeModelTest extends DBNodeModelTest<DBTypeMappingNod
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
-
         // when
-        connectToInPorts(new PortObjectSpec[]{null});
+        InvalidSettingsException exception = assertThrows(
+            InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{null})
+        );
+
+        // then
+        assertEquals(CommonUsedErrorAndWarnings.NULL_MESSAGE, exception.getMessage(), "Should have the correct error message");
     }
 
     @Test

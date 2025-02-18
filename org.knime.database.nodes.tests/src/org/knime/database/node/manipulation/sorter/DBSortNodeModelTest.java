@@ -50,14 +50,14 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.JDBCType;
 import java.util.stream.IntStream;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -86,9 +86,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class DBSortNodeModelTest extends DBNodeModelTest<DBSortNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBSortNodeModel> createNodeFactory() {
         return new DBSortNodeFactory();
@@ -107,12 +104,13 @@ public class DBSortNodeModelTest extends DBNodeModelTest<DBSortNodeModel> {
         final NodeSettings settings = new NodeSettings("node_settings");
         updateDialog(settings, new String[]{"USER_ID1", "USER_NAME1"}, new boolean[]{true, false});
 
-        //expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Can't filter according to selected column \"USER_ID1\"");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("Can't filter according to selected column \"USER_ID1\".", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -151,8 +149,7 @@ public class DBSortNodeModelTest extends DBNodeModelTest<DBSortNodeModel> {
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (3, 'John')");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final SQLQuery sortedQuery = ((DBDataPortObject)portObjects[0]).getData().getQuery();

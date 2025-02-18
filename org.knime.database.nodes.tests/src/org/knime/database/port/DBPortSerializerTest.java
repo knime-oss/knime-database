@@ -69,10 +69,10 @@ import java.sql.JDBCType;
 import java.sql.SQLException;
 
 import org.apache.commons.io.FileUtils;
-import org.junit.After;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.port.PortObjectSpecZipInputStream;
@@ -93,14 +93,14 @@ public class DBPortSerializerTest {
 
     private File m_portFile;
 
-    @Before
+    @BeforeEach
     public void setUp() throws CanceledExecutionException, IOException, SQLException {
         m_portFile = Files.createTempFile("db_port_", ".zip").toFile();
 
         DBHelper.registerDefaultDBSession();
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws SQLException {
         DBHelper.disposeDatabase();
 

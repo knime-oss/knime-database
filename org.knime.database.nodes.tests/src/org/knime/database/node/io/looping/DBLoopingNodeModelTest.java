@@ -46,18 +46,17 @@
 
 package org.knime.database.node.io.looping;
 
-
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.JDBCType;
 import java.util.Iterator;
 
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.IntValue;
@@ -81,9 +80,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class DBLoopingNodeModelTest extends DBNodeModelTest<DBLoopingNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBLoopingNodeModel> createNodeFactory() {
         return new DBLoopingNodeFactory();
@@ -94,12 +90,13 @@ public class DBLoopingNodeModelTest extends DBNodeModelTest<DBLoopingNodeModel> 
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(CommonUsedErrorAndWarnings.NULL_MESSAGE);
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getInputDataSpec(), null}));
+
+        // then
+        assertEquals(CommonUsedErrorAndWarnings.NULL_MESSAGE, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -108,12 +105,13 @@ public class DBLoopingNodeModelTest extends DBNodeModelTest<DBLoopingNodeModel> 
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Data table specification does not contain columns.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{DataHelper.dataTableSpecBuilder().build(), getDataPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class, () -> connectToInPorts(
+            new PortObjectSpec[]{DataHelper.dataTableSpecBuilder().build(), getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("Data table specification does not contain columns.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -161,16 +159,14 @@ public class DBLoopingNodeModelTest extends DBNodeModelTest<DBLoopingNodeModel> 
         final Iterator<DataRow> iterator = dataTable.iterator();
         final DataRow row1 = iterator.next();
 
-        assertThat(((StringValue)((ListDataValue)row1.getCell(0)).get(0)).getStringValue(),
-            equalTo("John"));
+        assertThat(((StringValue)((ListDataValue)row1.getCell(0)).get(0)).getStringValue(), equalTo("John"));
         assertThat(((IntValue)row1.getCell(1)).getIntValue(), equalTo(1));
         assertThat(((StringValue)row1.getCell(2)).getStringValue(), equalTo("Rob"));
         assertThat(((StringValue)row1.getCell(3)).getStringValue(), equalTo("John"));
 
         final DataRow row2 = iterator.next();
 
-        assertThat(((StringValue)((ListDataValue)row2.getCell(0)).get(0)).getStringValue(),
-            equalTo("John"));
+        assertThat(((StringValue)((ListDataValue)row2.getCell(0)).get(0)).getStringValue(), equalTo("John"));
         assertThat(((IntValue)row2.getCell(1)).getIntValue(), equalTo(2));
         assertThat(((StringValue)row2.getCell(2)).getStringValue(), equalTo("John"));
         assertThat(((StringValue)row2.getCell(3)).getStringValue(), equalTo("Doe"));
@@ -226,18 +222,14 @@ public class DBLoopingNodeModelTest extends DBNodeModelTest<DBLoopingNodeModel> 
         final Iterator<DataRow> iterator = dataTable.iterator();
         final DataRow row1 = iterator.next();
 
-        assertThat(((StringValue)
-                ((ListDataValue)row1.getCell(0)).get(0))
-            .getStringValue(), equalTo("John"));
+        assertThat(((StringValue)((ListDataValue)row1.getCell(0)).get(0)).getStringValue(), equalTo("John"));
         assertThat(((IntValue)row1.getCell(1)).getIntValue(), equalTo(1));
         assertThat(((StringValue)row1.getCell(2)).getStringValue(), equalTo("Rob"));
         assertThat(((StringValue)row1.getCell(3)).getStringValue(), equalTo("John"));
 
         final DataRow row2 = iterator.next();
 
-        assertThat(((StringValue)
-                ((ListDataValue)row2.getCell(0)).get(0))
-            .getStringValue(), equalTo("John"));
+        assertThat(((StringValue)((ListDataValue)row2.getCell(0)).get(0)).getStringValue(), equalTo("John"));
         assertThat(((IntValue)row2.getCell(1)).getIntValue(), equalTo(2));
         assertThat(((StringValue)row2.getCell(2)).getStringValue(), equalTo("John"));
         assertThat(((StringValue)row2.getCell(3)).getStringValue(), equalTo("Doe"));
@@ -255,20 +247,18 @@ public class DBLoopingNodeModelTest extends DBNodeModelTest<DBLoopingNodeModel> 
         settings.addBoolean("read_all", true);
         settings.addBoolean("aggregate_by_row", false);
 
-        settings.addString("sql_statement", "SELECT * FROM #table# "
-            + "WHERE NAME IN ($username$) "
-            + "OR LASTNAME IN ($username$)");
+        settings.addString("sql_statement",
+            "SELECT * FROM #table# " + "WHERE NAME IN ($username$) " + "OR LASTNAME IN ($username$)");
     }
 
     // Input Data
     private static DataTableSpec getInputDataSpec() {
-        return DataHelper.dataTableSpecBuilder().with("username", StringCell.TYPE)
-                .with("age", IntCell.TYPE).build();
+        return DataHelper.dataTableSpecBuilder().with("username", StringCell.TYPE).with("age", IntCell.TYPE).build();
     }
 
     private BufferedDataTable getInputDataTable() {
         return DataHelper.bufferedDataTableBuilder(getInputDataSpec(), getContext())
-                .withRow(new StringCell("John"), new IntCell(22)).build();
+            .withRow(new StringCell("John"), new IntCell(22)).build();
     }
 
     // DataPortObject

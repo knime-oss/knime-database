@@ -48,6 +48,8 @@ package org.knime.database.node.port;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
@@ -60,11 +62,9 @@ import java.sql.JDBCType;
 import java.sql.SQLException;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataRow;
 import org.knime.core.data.DirectAccessTable;
 import org.knime.core.data.DirectAccessTable.UnknownRowCountException;
@@ -90,7 +90,7 @@ public class DirectAccessTableTest {
 
     private DBDataPortObject m_dbDataPortObject;
 
-    @Before
+    @BeforeEach
     public void createTableAndDBDataPortObject() throws CanceledExecutionException, SQLException {
         DBHelper.registerDefaultDBSession();
         DBHelper.execute("CREATE TABLE user_table (userid INTEGER, username varchar(20))");
@@ -104,7 +104,7 @@ public class DirectAccessTableTest {
             EXTERNAL_TO_KNIME_MAPPING_DATA, dataObj);
     }
 
-    @After
+    @AfterEach
     public void disposeDatabase() throws SQLException {
         DBHelper.disposeDatabase();
     }
@@ -159,7 +159,8 @@ public class DirectAccessTableTest {
                 final DBSession session = super.getDBSession();
                 final DBSession dbSessionMock = mock(DBSession.class);
                 final DBSQLDialect dialectMock = mock(DBSQLDialect.class);
-                final DBSQLDialect.DataManipulationLanguage langMock = mock(DBSQLDialect.DataManipulationLanguage.class);
+                final DBSQLDialect.DataManipulationLanguage langMock =
+                    mock(DBSQLDialect.DataManipulationLanguage.class);
                 when(dbSessionMock.getAgent(any())).thenAnswer(a -> session.getAgent(a.getArgument(0)));
                 when(dbSessionMock.getDialect()).thenReturn(dialectMock);
                 when(dialectMock.dataManipulation()).thenReturn(langMock);
@@ -179,21 +180,26 @@ public class DirectAccessTableTest {
         assertThat("Wrong row key", rows.get(0).getKey(), is(RowKey.createRowKey(1L)));
     }
 
-    @Rule
-    public ExpectedException m_expectedException = ExpectedException.none();
-
     @Test
     public void testGetRowsOutOfBounds() {
-        m_expectedException.expect(IndexOutOfBoundsException.class);
-        m_expectedException.expectMessage("Length and/or offset can not be negative.");
-        m_dbDataPortObject.getRows(-1, 2, new ExecutionMonitor());
+        // when
+        IndexOutOfBoundsException exception = assertThrows(IndexOutOfBoundsException.class,
+            () -> m_dbDataPortObject.getRows(-1, 2, new ExecutionMonitor()));
+
+        // then
+        assertEquals("Length and/or offset can not be negative.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
     public void testGetRowCount() throws UnknownRowCountException {
-        m_expectedException.expect(UnknownRowCountException.class);
-        m_expectedException.expectMessage("No row count for db table available - might be too expensive to calculate");
-        m_dbDataPortObject.getRowCount();
+        // when
+        UnknownRowCountException exception =
+            assertThrows(UnknownRowCountException.class, () -> m_dbDataPortObject.getRowCount());
+
+        // then
+        assertEquals("No row count for db table available - might be too expensive to calculate",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
 }

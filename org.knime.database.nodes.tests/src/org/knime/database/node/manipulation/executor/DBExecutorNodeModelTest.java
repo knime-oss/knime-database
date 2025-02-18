@@ -47,15 +47,16 @@
 package org.knime.database.node.manipulation.executor;
 
 import static org.hamcrest.Matchers.arrayWithSize;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.SQLException;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.hamcrest.MatcherAssert;
+import org.junit.jupiter.api.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
@@ -72,9 +73,6 @@ import org.knime.database.node.testing.framework.helper.DBHelper;
 public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel> {
 
     private static final String UNCONFIGURED_EXCEPTION = "Please provide a SQL statement";
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<DBExecutorNodeModel> createNodeFactory() {
@@ -154,11 +152,12 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         // given
         configureSettings(false, "create table b(id int)! insert into b values(1)", "!");
 
-        m_thrown.expect(SQLException.class);
-        m_thrown.expectMessage("Syntax error in SQL statement");
-
         // when
-        executeNode(new PortObject[]{createDBSessionPortObject()});
+        SQLException exception =
+            assertThrows(SQLException.class, () -> executeNode(new PortObject[]{createDBSessionPortObject()}));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(), containsString("Syntax error in SQL statement"));
     }
 
     @Test
@@ -199,6 +198,7 @@ public class DBExecutorNodeModelTest extends DBNodeModelTest<DBExecutorNodeModel
         assertThat(dbResult, arrayWithSize(1));
         assertThat(dbResult[0][0], equalTo(1));
     }
+
     @Test
     public void canNotExecuteNode_withEmptyStatement() throws Throwable {
         // empty statement should fail

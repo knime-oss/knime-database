@@ -52,7 +52,7 @@ import static org.mockito.Mockito.when;
 import java.sql.SQLException;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.knime.database.session.DBMetadata;
 import org.knime.database.session.DBSession;
 

@@ -64,9 +64,9 @@ import static org.knime.database.node.util.DBNodeDialogHelper.isRemoteContext;
 import java.sql.JDBCType;
 import java.util.Optional;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataColumnSpecCreator;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.StringCell;
@@ -116,12 +116,12 @@ public class DBNodeDialogHelperTest {
         INVALID_DB_DATA_PO = new DBDataPortObject(INVALID_SESSION_PO, dbDataObject);
     }
 
-    @Before
+    @BeforeEach
     public void setUpBeforeClass() throws Exception {
         DBHelper.registerDefaultDBSession();
     }
 
-    @After
+    @AfterEach
     public void tearDownAfterClass() throws Exception {
         DBHelper.disposeDatabase();
     }

@@ -52,15 +52,15 @@ import static org.junit.Assert.assertThat;
 import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsNotPresent;
 import static org.knime.database.node.testing.framework.helper.SessionHelper.assertSessionIsPresent;
 
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.JDBCType;
 import java.sql.SQLType;
 import java.util.List;
 
 import org.hamcrest.Matchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.knime.core.data.convert.map.ConsumerRegistry;
 import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.MappingFramework;
@@ -91,8 +91,8 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
 @SuppressWarnings("javadoc")
 public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeModel> {
 
-    @Rule
-    public TemporaryFolder m_nodeInternalsFolder = new TemporaryFolder();
+    @TempDir
+    private Path m_nodeInternalsFolder;
 
     @Override
     protected NodeFactory<H2DBConnectorNodeModel> createNodeFactory() {
@@ -281,12 +281,12 @@ public class H2DBConnectorNodeModelTest extends NodeModelTest<H2DBConnectorNodeM
         final DBSessionID sessionID = ((DBSessionPortObject)ports[0]).getSessionID();
         assertSessionIsPresent(sessionID);
 
-        saveNodeInternals(m_nodeInternalsFolder.getRoot());
+        saveNodeInternals(m_nodeInternalsFolder.toFile());
         restartKNIME();
         assertSessionIsNotPresent(sessionID);
 
         // when
-        loadNodeInternals(m_nodeInternalsFolder.getRoot());
+        loadNodeInternals(m_nodeInternalsFolder.toFile());
 
         // then
         assertSessionIsNotPresent(sessionID);

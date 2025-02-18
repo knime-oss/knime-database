@@ -50,9 +50,7 @@ import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.Assert.assertThat;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettings;
@@ -66,14 +64,10 @@ import org.knime.database.node.testing.framework.NodeModelTest;
 @SuppressWarnings("javadoc")
 public class MSSQLDBConnectorNodeModelTest extends NodeModelTest<MSSQLDBConnectorNodeModel> {
 
-    @Rule
-    public ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<MSSQLDBConnectorNodeModel> createNodeFactory() {
         return new MSSQLDBConnectorNodeFactory();
     }
-
 
     @Test
     public void canConfigureNode() throws Throwable {

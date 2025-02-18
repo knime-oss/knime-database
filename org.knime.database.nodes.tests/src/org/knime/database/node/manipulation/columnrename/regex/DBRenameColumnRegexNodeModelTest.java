@@ -48,13 +48,13 @@ package org.knime.database.node.manipulation.columnrename.regex;
 
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.JDBCType;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -72,9 +72,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 
 @SuppressWarnings("javadoc")
 public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameColumnRegexNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<DBRenameColumnRegexNodeModel> createNodeFactory() {
@@ -98,12 +95,13 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
         final NodeSettings settings = new NodeSettings("node_settings");
         updateDialog(settings, "user_(.+)", "CLIENT$2", true, false);
 
-        //expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Error in replacement string: No group 2");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("Error in replacement string: No group 2", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -114,12 +112,13 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
         final NodeSettings settings = new NodeSettings("node_settings");
         updateDialog(settings, "", "CLIENT$1", true, false);
 
-        //expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(DBRenameColumnRegexConfig.MSG_EMPTY_SEARCH_STRING);
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec()}));
+
+        // then
+        assertEquals(DBRenameColumnRegexConfig.MSG_EMPTY_SEARCH_STRING, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -144,8 +143,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
         configureNode("user_(.+)", "CLIENT$1", true, false);
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();
@@ -164,8 +162,7 @@ public class DBRenameColumnRegexNodeModelTest extends DBNodeModelTest<DBRenameCo
         configureNode("user_(.+)", "CLIENT$1", false, false);
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();

@@ -55,9 +55,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -76,9 +74,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 
 @SuppressWarnings("javadoc")
 public class DBRenameColumnNodeModelTest extends DBNodeModelTest<DBRenameColumnNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<DBRenameColumnNodeModel> createNodeFactory() {
@@ -116,8 +111,7 @@ public class DBRenameColumnNodeModelTest extends DBNodeModelTest<DBRenameColumnN
         canConfigureNode_withEmptyValues();
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();
@@ -155,8 +149,7 @@ public class DBRenameColumnNodeModelTest extends DBNodeModelTest<DBRenameColumnN
         canConfigureNode_withOneEmptyColumn();
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();
@@ -194,8 +187,7 @@ public class DBRenameColumnNodeModelTest extends DBNodeModelTest<DBRenameColumnN
         canConfigureNode();
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DataTableSpec outSpec = ((DBDataPortObject)portObjects[0]).getData().getKNIMETableSpec();

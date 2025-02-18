@@ -47,6 +47,8 @@
 package org.knime.database.node.manipulation.concatenate;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
@@ -54,9 +56,7 @@ import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
 import java.sql.JDBCType;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
 import org.knime.core.node.InvalidSettingsException;
@@ -73,9 +73,6 @@ import org.mockito.Mockito;
 
 @SuppressWarnings("javadoc")
 public class DBConcatenateNodeModelTest extends DBNodeModelTest<DBConcatenateNodeModel> {
-
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
 
     @Override
     protected NodeFactory<DBConcatenateNodeModel> createNodeFactory() {
@@ -97,20 +94,22 @@ public class DBConcatenateNodeModelTest extends DBNodeModelTest<DBConcatenateNod
 
         DBHelper.registerNonDefaultDBSession();
 
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Different database connections not supported");
+        final DBDataPortObjectSpec otherPortSpec = DBDataPortObjectSpec.create(null, TEST_SESSION_ID_OTHER,
+            KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject());
 
-        final DBDataPortObjectSpec otherPortSpec = DBDataPortObjectSpec.create(null,
-            TEST_SESSION_ID_OTHER, KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject());
+        // when
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{createDBDataPortObjectSpec(getDBDataObject()), otherPortSpec}));
 
-        connectToInPorts(new PortObjectSpec[]{
-            createDBDataPortObjectSpec(getDBDataObject()), otherPortSpec});
+        // then
+        assertEquals("Different database connections not supported", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     private static DBDataObject getDBDataObject() {
         return DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
-                .with("USER_ID", IntCell.TYPE, JDBCType.INTEGER).with("USER_NAME", StringCell.TYPE, JDBCType.VARCHAR)
-                .build();
+            .with("USER_ID", IntCell.TYPE, JDBCType.INTEGER).with("USER_NAME", StringCell.TYPE, JDBCType.VARCHAR)
+            .build();
     }
 
     @Test
@@ -123,12 +122,12 @@ public class DBConcatenateNodeModelTest extends DBNodeModelTest<DBConcatenateNod
         DBHelper.execute("CREATE TABLE CUSTOMER_TABLE (CUSTOMER_ID INTEGER, CUSTOMER_NAME varchar(20))");
 
         final DBDataObject userDataObject = DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.USER_TABLE")
-                .with("USER_ID", IntCell.TYPE, JDBCType.INTEGER).with("USER_NAME", StringCell.TYPE, JDBCType.VARCHAR)
-                .build();
+            .with("USER_ID", IntCell.TYPE, JDBCType.INTEGER).with("USER_NAME", StringCell.TYPE, JDBCType.VARCHAR)
+            .build();
 
         final DBDataObject customerDataObject = DataHelper.dbDataObjectBuilder("SELECT * FROM PUBLIC.CUSTOMER_TABLE")
-                .with("CUSTOMER_ID", IntCell.TYPE, JDBCType.INTEGER).with("CUSTOMER_NAME", StringCell.TYPE, JDBCType.VARCHAR)
-                .build();
+            .with("CUSTOMER_ID", IntCell.TYPE, JDBCType.INTEGER)
+            .with("CUSTOMER_NAME", StringCell.TYPE, JDBCType.VARCHAR).build();
 
         final NodeSettings settings = new NodeSettings("node_settings");
         settings.addBoolean("intersectionOfColumns", true);
@@ -136,11 +135,14 @@ public class DBConcatenateNodeModelTest extends DBNodeModelTest<DBConcatenateNod
         settings.addBoolean("supportsUnion", true);
         settings.addBoolean("supportsUnionAll", true);
 
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Tables do not have columns with same name for intersection");
+        // when
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings, new PortObjectSpec[]{
+                createDBDataPortObjectSpec(userDataObject), createDBDataPortObjectSpec(customerDataObject)}));
 
-        closeConfigureDialog(settings, new PortObjectSpec[]{createDBDataPortObjectSpec(userDataObject),
-            createDBDataPortObjectSpec(customerDataObject)});
+        // then
+        assertEquals("Tables do not have columns with same name for intersection", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -151,10 +153,13 @@ public class DBConcatenateNodeModelTest extends DBNodeModelTest<DBConcatenateNod
         Mockito.when(metaData.isSupportsUnion()).thenReturn(false);
         Mockito.when(metaData.isSupportsUnionAll()).thenReturn(false);
 
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Union and Union All not supported by the database");
+        // when
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> model.setSupportOfUnionAndUnionAll(metaData));
 
-        model.setSupportOfUnionAndUnionAll(metaData);
+        // then
+        assertEquals("Union and Union All not supported by the database", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test

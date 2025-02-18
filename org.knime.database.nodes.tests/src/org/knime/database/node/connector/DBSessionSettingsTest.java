@@ -47,9 +47,10 @@
 package org.knime.database.node.connector;
 
 import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.TestConstants.TEST_DB_TYPE;
 import static org.knime.database.node.TestConstants.TEST_DIALECT;
 import static org.knime.database.node.TestConstants.TEST_DRIVER;
@@ -58,9 +59,7 @@ import static org.knime.database.node.TestConstants.TEST_JDBC_URL;
 import java.io.Serializable;
 import java.util.Collection;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.database.DBTypeRegistry;
@@ -102,9 +101,6 @@ public class DBSessionSettingsTest {
             found == null || attribute.getValueType() == found.getValueType() ? (Attribute<T>)found : null;
         return result;
     }
-
-    @Rule
-    public final ExpectedException m_expectedException = ExpectedException.none();
 
     @Test
     public void canSaveAndLoadSettings() throws InvalidSettingsException {
@@ -175,7 +171,7 @@ public class DBSessionSettingsTest {
 
     }
 
-    @Test(expected = InvalidSettingsException.class)
+    @Test
     public void shouldThrowException_whenDbTypeIsInvalid() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
@@ -186,10 +182,13 @@ public class DBSessionSettingsTest {
 
         // when
         sessionSettings.loadSettingsFrom(nodeSettings);
-        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+
+        assertThrows(InvalidSettingsException.class,
+            () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT));
+
     }
 
-    @Test(expected = InvalidSettingsException.class)
+    @Test
     public void shouldThrowException_whenNodeSettingsDbTypeIsInvalid() throws InvalidSettingsException {
         // given
         final DBSessionSettings sessionSettings = createValidSessionSettings();
@@ -199,7 +198,7 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings);
+        assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
     }
 
     @Test
@@ -211,13 +210,15 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        // expect
-        m_expectedException.expect(InvalidSettingsException.class);
-        m_expectedException.expectMessage(is("Could not find the [driver ID is invalid] database driver."));
-
         // when
         sessionSettings.loadSettingsFrom(nodeSettings);
-        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT));
+
+        // then
+        assertEquals("Could not find the [driver ID is invalid] database driver.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -229,12 +230,13 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        // expect
-        m_expectedException.expect(InvalidSettingsException.class);
-        m_expectedException.expectMessage(is("Could not find the [driver ID is invalid] database driver."));
-
         // when
-        sessionSettings.validateSettings(nodeSettings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
+
+        // then
+        assertEquals("Could not find the [driver ID is invalid] database driver.", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
@@ -246,13 +248,15 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        // expect
-        m_expectedException.expect(InvalidSettingsException.class);
-        m_expectedException.expectMessage(is("The [SQLite] database driver is not compatible with the [H2] database type."));
-
         // when
         sessionSettings.loadSettingsFrom(nodeSettings);
-        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT));
+
+        // then
+        assertEquals("The [SQLite] database driver is not compatible with the [H2] database type.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
@@ -264,15 +268,16 @@ public class DBSessionSettingsTest {
         final NodeSettings nodeSettings = new NodeSettings("node_settings");
         sessionSettings.saveSettingsTo(nodeSettings);
 
-        // expect
-        m_expectedException.expect(InvalidSettingsException.class);
-        m_expectedException.expectMessage(is("The [SQLite] database driver is not compatible with the [H2] database type."));
-
         // when
-        sessionSettings.validateSettings(nodeSettings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
+
+        // then
+        assertEquals("The [SQLite] database driver is not compatible with the [H2] database type.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
-    @Test(expected = InvalidSettingsException.class)
+    @Test
     public void shouldThrowException_whenUrlIsInvalid() throws InvalidSettingsException {
         // given
         final DBConnectorSettings sessionSettings = createValidSessionSettings();
@@ -283,10 +288,11 @@ public class DBSessionSettingsTest {
 
         // when
         ((DBSessionSettings)sessionSettings).loadSettingsFrom(nodeSettings);
-        sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT);
+        assertThrows(InvalidSettingsException.class,
+            () -> sessionSettings.validate(TestConstants.EMPTY_VARIABLE_CONTEXT));
     }
 
-    @Test(expected = InvalidSettingsException.class)
+    @Test
     public void shouldThrowException_whenNodeSettingsUrlIsInvalid() throws InvalidSettingsException {
         // given
         final DBConnectorSettings sessionSettings = createValidSessionSettings();
@@ -296,7 +302,7 @@ public class DBSessionSettingsTest {
         sessionSettings.saveSettingsTo(nodeSettings);
 
         // when
-        sessionSettings.validateSettings(nodeSettings);
+        assertThrows(InvalidSettingsException.class, () -> sessionSettings.validateSettings(nodeSettings));
     }
 
 }

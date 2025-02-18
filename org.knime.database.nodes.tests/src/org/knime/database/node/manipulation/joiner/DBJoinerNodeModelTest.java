@@ -49,6 +49,8 @@ package org.knime.database.node.manipulation.joiner;
 import static org.hamcrest.Matchers.arrayWithSize;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.knime.database.node.TestConstants.EXTERNAL_TO_KNIME_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.KNIME_TO_EXTERNAL_MAPPING_DATA;
 import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
@@ -56,9 +58,7 @@ import static org.knime.database.node.TestConstants.TEST_SESSION_ID_OTHER;
 import java.sql.JDBCType;
 
 import org.hamcrest.CoreMatchers;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -88,9 +88,6 @@ import org.knime.database.port.DBDataPortObjectSpec;
 @SuppressWarnings("javadoc")
 public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBJoinNodeModel> createNodeFactory() {
         return new DBJoinNodeFactory();
@@ -110,11 +107,14 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
         SettingsHelper.addConfigForColumnSelection(settings, "rightColumns", new String[]{"USER_ID"},
             new String[]{"USER_NAME"});
 
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("At least one pair of columns to join on has to be selected");
-
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("At least one pair of columns to join on has to be selected", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     private void connectToInputPort() throws Throwable {
@@ -139,9 +139,6 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
         connectToInputPort();
         DBHelper.registerNonDefaultDBSession();
 
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Different database connections not supported");
-
         final NodeSettings settings = new NodeSettings("node_settings");
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID"});
         addJoinOnColumns(settings, "rightJoinOnColumns", new String[]{"USER_ID"});
@@ -153,19 +150,20 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{"USER_NAME"});
 
         // when
-        closeConfigureDialog(settings,
-            new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(null, TEST_SESSION_ID_OTHER,
-                KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject())});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataPortObjectSpec(), DBDataPortObjectSpec.create(null, TEST_SESSION_ID_OTHER,
+                    KNIME_TO_EXTERNAL_MAPPING_DATA, EXTERNAL_TO_KNIME_MAPPING_DATA, () -> getDBDataObject())}));
+
+        // then
+        assertEquals("Different database connections not supported", exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test
     public void throwException_withDuplicateColumns_withDontExecute() throws Throwable {
         // given
         connectToInputPort();
-
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(
-            "Duplicate columns found, the node will not execute. Fix the selected columns.");
 
         final NodeSettings settings = new NodeSettings("node_settings");
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
@@ -178,16 +176,19 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{"USER_NAME"});
 
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("Duplicate columns found, the node will not execute. Fix the selected columns.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
     public void throwException_withoutColumns() throws Throwable {
         // given
         connectToInputPort();
-
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No column selected");
 
         final NodeSettings settings = new NodeSettings("node_settings");
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
@@ -200,16 +201,18 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{"USER_ID", "USER_NAME"});
 
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("No column selected", exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
     public void throwException_withoutValidColumns() throws Throwable {
         // given
         connectToInputPort();
-
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("No column selected");
 
         final NodeSettings settings = new NodeSettings("node_settings");
         addJoinOnColumns(settings, "leftJoinOnColumns", new String[]{"USER_ID", "USER_NAME"});
@@ -222,7 +225,12 @@ public class DBJoinerNodeModelTest extends DBNodeModelTest<DBJoinNodeModel> {
             new String[]{});
 
         // when
-        closeConfigureDialog(settings, new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()});
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> closeConfigureDialog(settings,
+                new PortObjectSpec[]{getDataPortObjectSpec(), getDataPortObjectSpec()}));
+
+        // then
+        assertEquals("No column selected", exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test

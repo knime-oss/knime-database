@@ -52,7 +52,7 @@ import static org.knime.database.node.TestConstants.TEST_SESSION_ID;
 
 import java.sql.SQLException;
 
-import org.junit.After;
+import org.junit.jupiter.api.AfterEach;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeModel;
@@ -77,7 +77,7 @@ public abstract class DBNodeModelTest<M extends NodeModel> extends NodeModelTest
      *
      * @throws SQLException
      */
-    @After
+    @AfterEach
     public void tearDownDatabase() throws SQLException {
         DBHelper.disposeDatabase();
     }

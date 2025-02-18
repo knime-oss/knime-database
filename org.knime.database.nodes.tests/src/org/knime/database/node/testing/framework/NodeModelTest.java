@@ -51,7 +51,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 
-import org.junit.After;
+import org.junit.jupiter.api.AfterEach;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.Node;
 import org.knime.core.node.NodeFactory;
@@ -91,7 +91,7 @@ public abstract class NodeModelTest<M extends NodeModel> {
     /**
      * @throws Throwable
      */
-    @After
+    @AfterEach
     public void tearDownNode() throws Throwable {
         if (m_nodeModelInvoker != null) {
             m_nodeModelInvoker.onDispose();

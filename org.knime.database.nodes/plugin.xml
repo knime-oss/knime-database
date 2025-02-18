@@ -14,6 +14,12 @@
             factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory">
       </node>
       <node
+            category-path="/db/connector"
+            deprecated="false"
+            hidden="true"
+            factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory2">
+      </node>
+      <node
             category-path="/db/io"
             deprecated="false"
             factory-class="org.knime.database.node.io.reader.DBReadNodeFactory">

@@ -47,15 +47,17 @@
 package org.knime.database.node.io.insert;
 
 import static org.hamcrest.Matchers.arrayWithSize;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.SQLType;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.hamcrest.MatcherAssert;
+import org.junit.jupiter.api.Test;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.data.def.IntCell;
 import org.knime.core.data.def.StringCell;
@@ -78,9 +80,6 @@ import org.knime.node.datatype.mapping.SettingsModelDataTypeMapping;
 @SuppressWarnings("javadoc")
 public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
 
-    @Rule
-    public final ExpectedException m_thrown = ExpectedException.none();
-
     @Override
     protected NodeFactory<DBInsertNodeModel> createNodeFactory() {
         return new DBInsertNodeFactory();
@@ -91,12 +90,13 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         // given
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("Database connection does not exist. Please reset the corresponding connector node.");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        assertEquals("Database connection does not exist. Please reset the corresponding connector node.",
+            exception.getMessage(), "Should have the correct exception message");
     }
 
     @Test
@@ -105,12 +105,12 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         registerDBSession();
         createNodeWithInputPorts();
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage("enter a valid table name");
-
         // when
-        connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()});
+        InvalidSettingsException exception = assertThrows(InvalidSettingsException.class,
+            () -> connectToInPorts(new PortObjectSpec[]{getDataTableSpec(), createDBSessionPortObjectSpec()}));
+
+        // then
+        MatcherAssert.assertThat("Should have the correct exception message", exception.getMessage(), containsString("enter a valid table name"));
     }
 
     @Test
@@ -127,12 +127,13 @@ public class DBInsertNodeModelTest extends DBNodeModelTest<DBInsertNodeModel> {
         final NodeSettings settings = new NodeSettings("node_settings");
         openConfigureDialog(settings);
 
-        // expect
-        m_thrown.expect(InvalidSettingsException.class);
-        m_thrown.expectMessage(SettingsModelDBMetadata.MSG_NO_TABLE_NAME);
-
         // when
-        validateConfigureDialog(settings);
+        InvalidSettingsException exception =
+            assertThrows(InvalidSettingsException.class, () -> validateConfigureDialog(settings));
+
+        // then
+        assertEquals(SettingsModelDBMetadata.MSG_NO_TABLE_NAME, exception.getMessage(),
+            "Should have the correct exception message");
     }
 
     @Test

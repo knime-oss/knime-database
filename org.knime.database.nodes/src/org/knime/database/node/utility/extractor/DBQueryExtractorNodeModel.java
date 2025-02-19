@@ -74,7 +74,7 @@ import org.knime.database.port.DBDataPortObject;
  */
 public class DBQueryExtractorNodeModel extends DBNodeModel {
 
-    private static final String CFG_FLOW_VAR = "flowVarName";
+    static final String CFG_FLOW_VAR = "flowVarName";
 
     private SettingsModelString m_flowVariableName = createFlowVariableNameSettingsModel();
 

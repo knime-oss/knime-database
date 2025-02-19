@@ -64,6 +64,6 @@ final class DBQueryExtractorNodeSettings implements DefaultNodeSettings {
             "The name of the output flow variable that holds the SQL \
             query used to produce the input table.
             """)
-    @Persist(configKey = "flowVarName")
-    String flowVariableName;
+    @Persist(configKey = DBQueryExtractorNodeModel.CFG_FLOW_VAR)
+    String m_flowVariableName;
 }

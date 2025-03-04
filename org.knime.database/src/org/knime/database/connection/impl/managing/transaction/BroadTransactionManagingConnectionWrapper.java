@@ -170,7 +170,7 @@ public class BroadTransactionManagingConnectionWrapper extends AbstractConnectio
 
         @Override
         public void close() throws SQLException {
-            if (isActive()) {
+            if (isActive() && !m_connection.isClosed()) {
                 LONG_TRANSACTION_LOGGER.debug("Closing the large-scale transaction...");
                 final Connection connection = m_connection;
                 LONG_TRANSACTION_LOGGER.debug("Rolling back all uncommitted changes...");
@@ -223,7 +223,7 @@ public class BroadTransactionManagingConnectionWrapper extends AbstractConnectio
 
         @Override
         public void close() throws SQLException {
-            if (isActive()) {
+            if (isActive() && !m_connection.isClosed()) {
                 SHORT_TRANSACTION_LOGGER.debug("Closing the small-scale transaction...");
                 final Connection connection = m_connection;
                 if (m_completionAction == CompletionAction.ROLLBACK) {

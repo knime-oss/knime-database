@@ -81,13 +81,28 @@ public abstract class AbstractRelinquishableConnection extends AbstractConnectio
 
     @Override
     public void close() throws SQLException {
-        m_manager.relinquishConnection(this);
-        LOGGER.debug("The connection has been relinquished.");
+        relinquishConnection();
     }
 
     @Override
     public boolean isClosed() throws SQLException {
-        return m_relinquished || super.isClosed();
+        if (m_relinquished) {
+            return true;
+        }
+        if (super.isClosed()) {
+            //the connection has been closed by the server but hasn't been relinquished -> relinquish it!
+            LOGGER.debug("Connection closed by the database server. Relinquishing connection...");
+            relinquishConnection();
+            return true;
+        }
+        return false;
+    }
+
+    private void relinquishConnection() {
+        if (!m_relinquished) {
+            m_manager.relinquishConnection(this);
+            LOGGER.debug("The connection has been relinquished.");
+        }
     }
 
     @Override

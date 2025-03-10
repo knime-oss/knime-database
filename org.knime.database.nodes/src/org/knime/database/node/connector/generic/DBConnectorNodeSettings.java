@@ -64,9 +64,14 @@ import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
+import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.EnumChoicesProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.BooleanReference;
@@ -229,8 +234,33 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     @Layout(JDBCSection.class)
     @Widget(title = "JDBC parameters", description = "")
     @ArrayWidget(addButtonText = "Add parameter", elementTitle = "Parameter")
-    @ValueProvider(JDBCParametersStateProvider.class)
     DBConnectorNodeJDBCParameter[] m_jdbcParameters = new DBConnectorNodeJDBCParameter[0];
+
+    @Layout(AuthenticationSection.class)
+    @WidgetGroup.Modification(ChangeAvailableAuthenticationModification.class)
+    AuthenticationSettings m_authentication = new AuthenticationSettings();
+
+    static final class ChangeAvailableAuthenticationModification extends AuthenticationTypeModification {
+
+        @Override
+        protected Class<? extends EnumChoicesProvider<AuthenticationType>> getAuthenticationTypeChoicesProvider() {
+            return AvailableAuthenticationTypesProvider.class;
+        }
+    }
+
+    static final class AvailableAuthenticationTypesProvider implements EnumChoicesProvider<AuthenticationType> {
+
+        private static final List<AuthenticationType> TYPES = List.of(//
+            AuthenticationSettings.AuthenticationType.USER, //
+            AuthenticationSettings.AuthenticationType.USER_PWD, //
+            AuthenticationSettings.AuthenticationType.KERBEROS, //
+            AuthenticationSettings.AuthenticationType.NONE);
+
+        @Override
+        public List<AuthenticationType> choices(final DefaultNodeSettingsContext context) {
+            return TYPES;
+        }
+    }
 
     interface DBDialectRef extends Reference<String> {
     }
@@ -417,26 +447,6 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
                 .collect(Collectors.toList());
         }
 
-    }
-
-    static final class JDBCParametersStateProvider implements StateProvider<DBConnectorNodeJDBCParameter[]> {
-
-        private Supplier<String> m_dbDriver;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            this.m_dbDriver = initializer.computeFromValueSupplier(DBDriverRef.class);
-        }
-
-        @Override
-        public DBConnectorNodeJDBCParameter[] computeState(final DefaultNodeSettingsContext context) {
-            final var driver = DBDriverRegistry.getInstance().getDriver(this.m_dbDriver.get());
-            if (driver.isEmpty()) {
-                return new DBConnectorNodeJDBCParameter[0];
-            }
-            return getDefaultJDBCParameters(driver.get());
-
-        }
     }
 
     @Layout(InputMappingSection.class)

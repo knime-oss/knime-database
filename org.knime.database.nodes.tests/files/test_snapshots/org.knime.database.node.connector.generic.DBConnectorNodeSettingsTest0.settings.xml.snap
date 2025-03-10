@@ -30,6 +30,15 @@
             </config>
         </config>
     </config>
+    <config key="authentication">
+        <entry key="type" type="xstring" value="USER_PWD"/>
+        <config key="credentials">
+            <entry key="isCredentials_Internals" type="xboolean" value="true"/>
+            <entry key="name" type="xstring" value=""/>
+            <entry key="login" type="xstring" value="root"/>
+            <entry key="weaklyEncryptedPassword" type="xpassword" value="02CAAAAGMq_QxveL1vZ0EBjwvEzQTEt7ggRY3YIA=="/>
+        </config>
+    </config>
     <config key="additionalSettings">
         <config key="connections">
             <entry key="idleTimeout" type="xint" value="0"/>

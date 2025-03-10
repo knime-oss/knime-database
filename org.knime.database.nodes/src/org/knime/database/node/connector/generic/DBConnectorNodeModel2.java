@@ -66,6 +66,8 @@ import org.knime.core.data.convert.map.ConsumptionPath;
 import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
+import org.knime.core.node.workflow.CredentialsProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
@@ -135,8 +137,21 @@ final class DBConnectorNodeModel2 extends AbstractDBConnectorNodeModel2<DBConnec
     @Override
     protected DBConnectionController createConnectionController(final DBConnectorNodeSettings modelSettings)
         throws InvalidSettingsException {
-        return new UserDBConnectionController(modelSettings.m_dbUrl, AuthenticationType.NONE, null, null, null, null,
-            null); //TODO
+        final CredentialsProvider credentialsProvider = getCredentialsProvider();
+        final var credentials = modelSettings.m_authentication.getCredentials();
+        return new UserDBConnectionController(modelSettings.m_dbUrl,
+            getAuthenticationType(modelSettings.m_authentication), credentials.getUsername(), credentials.getPassword(),
+            null, credentialsProvider, null); //TODO
+    }
+
+    private static AuthenticationType getAuthenticationType(final AuthenticationSettings authSettings) {
+        return switch (authSettings.getType()) {
+            case KERBEROS -> AuthenticationType.KERBEROS;
+            case NONE -> AuthenticationType.NONE;
+            case USER_PWD -> AuthenticationType.USER_PWD;
+            case USER -> AuthenticationType.USER;
+            default -> throw new IllegalArgumentException("Unknown Authentication type");
+        };
     }
 
     @Override

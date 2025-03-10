@@ -29,6 +29,14 @@
           }
         }
       } ],
+      "authentication" : {
+        "type" : "USER_PWD",
+        "credentials" : {
+          "isHiddenPassword" : true,
+          "isHiddenSecondFactor" : false,
+          "username" : "root"
+        }
+      },
       "additionalSettings" : {
         "connections" : {
           "idleTimeout" : 0,
@@ -513,6 +521,64 @@
               }
             }
           },
+          "authentication" : {
+            "type" : "object",
+            "properties" : {
+              "credentials" : {
+                "type" : "object",
+                "properties" : {
+                  "password" : {
+                    "type" : "string",
+                    "default" : ""
+                  },
+                  "secondFactor" : {
+                    "type" : "string",
+                    "default" : ""
+                  },
+                  "username" : {
+                    "type" : "string",
+                    "default" : ""
+                  }
+                },
+                "title" : "Credentials",
+                "description" : "The credentials used for the authentication.",
+                "default" : {
+                  "isHiddenPassword" : false,
+                  "isHiddenSecondFactor" : false,
+                  "username" : ""
+                }
+              },
+              "type" : {
+                "oneOf" : [ {
+                  "const" : "NONE",
+                  "title" : "None"
+                }, {
+                  "const" : "USER",
+                  "title" : "Username"
+                }, {
+                  "const" : "USER_PWD",
+                  "title" : "Username and Password"
+                }, {
+                  "const" : "PWD",
+                  "title" : "Password"
+                }, {
+                  "const" : "KERBEROS",
+                  "title" : "Kerberos"
+                } ],
+                "title" : "Authentication type",
+                "description" : "The type of the used authentication.\n<ul>\n<li><b>None</b>: No authentication is required.</li>\n<li><b>Username</b>: Username-based authentication. No password required.</li>\n<li><b>Username and Password</b>: Username and password based authentication.</li>\n<li><b>Password</b>: Password based authentication. No username required.</li>\n<li><b>Kerberos</b>: Kerberos ticket based authentication</li>\n</ul>",
+                "default" : "NONE"
+              }
+            },
+            "default" : {
+              "type" : "NONE",
+              "credentials" : {
+                "isHiddenPassword" : false,
+                "isHiddenSecondFactor" : false,
+                "username" : ""
+              }
+            }
+          },
           "dbDialect" : {
             "type" : "string",
             "title" : "Database dialect",
@@ -829,6 +895,42 @@
         }
       } ]
     }, {
+      "label" : "Authentication",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/authentication/properties/type",
+        "options" : {
+          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$AvailableAuthenticationTypesProvider",
+          "format" : "dropDown"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/authentication/properties/credentials",
+        "options" : {
+          "hasUsernameProvider" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresUsernameProvider",
+          "hasPasswordProvider" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresPasswordProvider",
+          "usernameLabel" : "Username",
+          "passwordLabel" : "Password",
+          "format" : "credentials"
+        },
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/authentication/properties/type",
+            "schema" : {
+              "oneOf" : [ {
+                "const" : "USER_PWD"
+              }, {
+                "const" : "PWD"
+              }, {
+                "const" : "USER"
+              } ]
+            }
+          }
+        }
+      } ]
+    }, {
       "label" : "JDBC Parameters",
       "type" : "Section",
       "elements" : [ {
@@ -859,9 +961,9 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "format" : "credentials",
               "hidePassword" : true,
-              "usernameLabel" : "Username"
+              "usernameLabel" : "Username",
+              "format" : "credentials"
             },
             "rule" : {
               "effect" : "SHOW",
@@ -878,9 +980,9 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
-              "format" : "credentials",
               "hideUsername" : true,
-              "passwordLabel" : "Password"
+              "passwordLabel" : "Password",
+              "format" : "credentials"
             },
             "rule" : {
               "effect" : "SHOW",
@@ -1069,19 +1171,19 @@
           "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/idleTimeout",
           "options" : {
             "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
               "id" : "min",
               "parameters" : {
                 "min" : -2.147483648E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must be at least -2147483648."
             }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
               "id" : "max",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
             } ]
           }
         }, {
@@ -1095,19 +1197,19 @@
           "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/reconnectTimeout",
           "options" : {
             "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
               "id" : "min",
               "parameters" : {
                 "min" : -2.147483648E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must be at least -2147483648."
             }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
               "id" : "max",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
             } ]
           }
         }, {
@@ -1212,19 +1314,19 @@
           "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcStatement/properties/pollingPeriod",
           "options" : {
             "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
               "id" : "min",
               "parameters" : {
                 "min" : -2.147483648E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must be at least -2147483648."
             }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
               "id" : "max",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
             } ]
           }
         } ]
@@ -1251,19 +1353,19 @@
           "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/retrieveTimeout",
           "options" : {
             "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
               "id" : "min",
               "parameters" : {
                 "min" : -2.147483648E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must be at least -2147483648."
             }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
               "id" : "max",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
             } ]
           }
         } ]
@@ -1281,19 +1383,19 @@
           "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/fetchSize",
           "options" : {
             "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
               "id" : "min",
               "parameters" : {
                 "min" : -2.147483648E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must be at least -2147483648."
             }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
               "id" : "max",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
             } ]
           }
         }, {
@@ -1334,6 +1436,13 @@
                   }
                 }
               }
+            }
+          },
+          "authentication" : {
+            "type" : "object",
+            "properties" : {
+              "type" : { },
+              "credentials" : { }
             }
           },
           "additionalSettings" : {
@@ -1479,6 +1588,20 @@
     }
   },
   "initialUpdates" : [ {
+    "scopes" : null,
+    "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresPasswordProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : true
+    } ]
+  }, {
+    "scopes" : null,
+    "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresUsernameProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : true
+    } ]
+  }, {
     "scopes" : null,
     "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.datatype.DefaultDataTypeChoicesProvider",
     "values" : [ {
@@ -1838,6 +1961,25 @@
     } ]
   }, {
     "scopes" : null,
+    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$AvailableAuthenticationTypesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "USER",
+        "text" : "Username"
+      }, {
+        "id" : "USER_PWD",
+        "text" : "Username and Password"
+      }, {
+        "id" : "KERBEROS",
+        "text" : "Kerberos"
+      }, {
+        "id" : "NONE",
+        "text" : "None"
+      } ]
+    } ]
+  }, {
+    "scopes" : null,
     "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",
     "values" : [ {
       "indices" : [ ],
@@ -1877,6 +2019,15 @@
     } ]
   } ],
   "globalUpdates" : [ {
+    "trigger" : {
+      "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings$AuthenticationTypeRef",
+      "scopes" : [ "#/properties/model/properties/authentication/properties/type" ]
+    },
+    "dependencies" : [ {
+      "scopes" : [ "#/properties/model/properties/authentication/properties/type" ],
+      "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings$AuthenticationTypeRef"
+    } ]
+  }, {
     "trigger" : {
       "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByNameInputMappingSettings$FromColTypeRef",
       "scopes" : [ "#/properties/model/properties/inputMapping/properties/byNameSettings", "#/properties/fromColType" ]

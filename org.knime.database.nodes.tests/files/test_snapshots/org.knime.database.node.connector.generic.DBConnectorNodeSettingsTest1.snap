@@ -6,6 +6,29 @@
       "dbUrl" : "jdbc:sqlite:[location=file?<file>][location=in-memory?file:<database>?mode=memory&cache=shared]",
       "useLatestDriver" : true,
       "dbDriver" : "built-in-sqlite-3.45.2.0",
+      "jdbcParameters" : [ {
+        "propertyType" : "PASSWORD",
+        "username" : {
+          "isHiddenPassword" : false,
+          "isHiddenSecondFactor" : false,
+          "username" : ""
+        },
+        "password" : {
+          "isHiddenPassword" : true,
+          "isHiddenSecondFactor" : false,
+          "username" : ""
+        },
+        "file" : {
+          "path" : {
+            "fsCategory" : "LOCAL",
+            "path" : "",
+            "timeout" : 10000,
+            "context" : {
+              "fsToString" : "(LOCAL, )"
+            }
+          }
+        }
+      } ],
       "additionalSettings" : {
         "connections" : {
           "idleTimeout" : 0,
@@ -353,6 +376,107 @@
             "description" : "Enter the database name here, for example jdbc:mysql://host:port/database_name",
             "default" : ""
           },
+          "jdbcParameters" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "file" : {
+                  "type" : "object",
+                  "properties" : {
+                    "path" : {
+                      "type" : "object",
+                      "default" : {
+                        "fsCategory" : "LOCAL",
+                        "path" : "",
+                        "timeout" : 10000,
+                        "context" : {
+                          "fsToString" : "(LOCAL, )"
+                        }
+                      }
+                    }
+                  },
+                  "title" : "File",
+                  "default" : {
+                    "path" : {
+                      "fsCategory" : "LOCAL",
+                      "path" : "",
+                      "timeout" : 10000,
+                      "context" : {
+                        "fsToString" : "(LOCAL, )"
+                      }
+                    }
+                  }
+                },
+                "password" : {
+                  "type" : "object",
+                  "properties" : {
+                    "password" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "secondFactor" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "username" : {
+                      "type" : "string",
+                      "default" : ""
+                    }
+                  },
+                  "title" : "Password"
+                },
+                "propertyName" : {
+                  "type" : "string",
+                  "title" : "Property name"
+                },
+                "propertyType" : {
+                  "oneOf" : [ {
+                    "const" : "STRING_OR_NUMBER",
+                    "title" : "String or number"
+                  }, {
+                    "const" : "USERNAME",
+                    "title" : "Username"
+                  }, {
+                    "const" : "PASSWORD",
+                    "title" : "Password"
+                  }, {
+                    "const" : "FILE_PATH",
+                    "title" : "File path"
+                  }, {
+                    "const" : "FILE_URL",
+                    "title" : "File URL"
+                  } ],
+                  "title" : "Type",
+                  "default" : "STRING_OR_NUMBER"
+                },
+                "username" : {
+                  "type" : "object",
+                  "properties" : {
+                    "password" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "secondFactor" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "username" : {
+                      "type" : "string",
+                      "default" : ""
+                    }
+                  },
+                  "title" : "Username"
+                },
+                "value" : {
+                  "type" : "string",
+                  "title" : "Value"
+                }
+              }
+            },
+            "title" : "JDBC parameters",
+            "default" : [ ]
+          },
           "useLatestDriver" : {
             "type" : "boolean",
             "title" : "Use latest driver version available",
@@ -409,6 +533,97 @@
               "const" : true
             }
           }
+        }
+      } ]
+    }, {
+      "label" : "JDBC Parameters",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/jdbcParameters",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/propertyName"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/propertyType"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/value",
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "STRING_OR_NUMBER"
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/username",
+            "options" : {
+              "format" : "credentials",
+              "hidePassword" : true,
+              "usernameLabel" : "Username"
+            },
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "USERNAME"
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/password",
+            "options" : {
+              "format" : "credentials",
+              "hideUsername" : true,
+              "passwordLabel" : "Password"
+            },
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "PASSWORD"
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/file",
+            "options" : {
+              "format" : "fileChooser",
+              "isLocal" : true,
+              "mountId" : "Local space"
+            },
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "FILE_PATH"
+                  }, {
+                    "const" : "FILE_URL"
+                  } ]
+                }
+              }
+            }
+          } ],
+          "addButtonText" : "Add parameter",
+          "arrayElementTitle" : "Parameter"
         }
       } ]
     }, {
@@ -588,6 +803,25 @@
           "dbUrl" : { },
           "useLatestDriver" : { },
           "dbDriver" : { },
+          "jdbcParameters" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "propertyName" : { },
+                "propertyType" : { },
+                "value" : { },
+                "username" : { },
+                "password" : { },
+                "file" : {
+                  "type" : "object",
+                  "properties" : {
+                    "path" : { }
+                  }
+                }
+              }
+            }
+          },
           "additionalSettings" : {
             "type" : "object",
             "properties" : {

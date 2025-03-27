@@ -55,6 +55,31 @@
                 <entry key="multipleDB" type="xboolean" value="false"/>
             </config>
         </config>
+        <config key="jdbcParameters">
+            <config key="0">
+                <entry key="propertyName" type="xstring" isnull="true" value=""/>
+                <entry key="propertyType" type="xstring" value="PASSWORD"/>
+                <entry key="value" type="xstring" isnull="true" value=""/>
+                <config key="username">
+                    <entry key="isCredentials_Internals" type="xboolean" value="true"/>
+                    <entry key="name" type="xstring" value=""/>
+                    <entry key="login" type="xstring" value=""/>
+                </config>
+                <config key="password">
+                    <entry key="isCredentials_Internals" type="xboolean" value="true"/>
+                    <entry key="name" type="xstring" value=""/>
+                    <entry key="login" type="xstring" value=""/>
+                    <entry key="weaklyEncryptedPassword" type="xpassword" value="02BAAAAGMq_QxveL1vZ0EBj8ocy4cSqGXP"/>
+                </config>
+                <config key="file">
+                    <config key="path">
+                        <entry key="location_present" type="xboolean" value="true"/>
+                        <entry key="file_system_type" type="xstring" value="LOCAL"/>
+                        <entry key="path" type="xstring" value=""/>
+                    </config>
+                </config>
+            </config>
+        </config>
     </config>
     <config key="variables"/>
     <entry key="customDescription" type="xstring" isnull="true" value=""/>

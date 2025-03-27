@@ -53,10 +53,14 @@ import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVE
 
 import java.io.Serializable;
 import java.sql.SQLType;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
@@ -69,6 +73,9 @@ import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.connector.AbstractDBConnectorNodeModel2;
+import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
@@ -87,14 +94,35 @@ final class DBConnectorNodeModel2 extends AbstractDBConnectorNodeModel2<DBConnec
     @Override
     protected Map<String, Serializable> getAttributeValues(final DBConnectorNodeSettings modelSettings) {
 
-        final var attributes =
-            DBConnectorNodeSettings.DBConnectorAdditionalDBSettingsStateProvider
-                .load(DBTypeRegistry.getInstance().getRegisteredDBType(modelSettings.m_dbType),
-                    modelSettings.m_dbDialect, modelSettings.m_dbDriver)
-                .stream().collect(Collectors.toMap(Attribute::getId, Function.identity()));
+        final var values = new HashMap<String, Serializable>();
+        final var attributes = DBConnectorNodeSettings.DBConnectorAdditionalDBSettingsStateProvider
+            .load(DBTypeRegistry.getInstance().getRegisteredDBType(modelSettings.m_dbType), modelSettings.m_dbDialect,
+                modelSettings.m_dbDriver)
+            .stream().collect(Collectors.toMap(Attribute::getId, Function.identity(),
+                (oldValue, newValue) -> oldValue == null ? newValue : oldValue));
         modelSettings.m_additionalSettings.updateAttributesFromSettings(attributes);
-        return attributes.entrySet().stream().map(entry -> entry.getValue())
-            .collect(Collectors.toMap(Attribute::getId, Attribute::getValue));
+        attributes.entrySet().stream().map(entry -> entry.getValue())
+            .forEach(attr -> values.put(attr.getId(), attr.getValue()));
+
+        values.put(DBConnectorNodeSettings.ID_JDBC_PROPERTIES_ATTRIBUTE, getJDBCProperties(modelSettings));
+        return values;
+    }
+
+    private DerivableProperties getJDBCProperties(final DBConnectorNodeSettings modelSettings) {
+        final var prop = new DerivableProperties();
+        Arrays.stream(modelSettings.m_jdbcParameters)
+            .forEach(param -> prop.setDerivableProperty(param.getName(), getValueType(param), param.getValue()));
+        return prop;
+    }
+
+    private ValueType getValueType(final DBConnectorNodeJDBCParameter param) {
+        return switch (param.getPropertyType()) {
+            case STRING_OR_NUMBER -> ValueType.LITERAL;
+            case USERNAME -> ValueType.LITERAL;
+            case PASSWORD -> ValueType.LITERAL;
+            case FILE_PATH -> ValueType.LOCAL_URL;
+            case FILE_URL -> ValueType.LOCAL_URL_AS_URL;
+        };
     }
 
     @Override
@@ -142,6 +170,20 @@ final class DBConnectorNodeModel2 extends AbstractDBConnectorNodeModel2<DBConnec
     @Override
     protected void validateSessionInfoSettings(final DBConnectorNodeSettings modelSettings)
         throws InvalidSettingsException {
-        // TODO add validations
+        validateJDBCParameters(modelSettings);
+    }
+
+    private void validateJDBCParameters(final DBConnectorNodeSettings modelSettings) throws InvalidSettingsException {
+        final var keys = new HashSet<String>();
+        for (int i = 0; i < modelSettings.m_jdbcParameters.length; i++) {
+            if (StringUtils.isEmpty(modelSettings.m_jdbcParameters[i].getName())) {
+                throw new InvalidSettingsException("JDBC parameters must not contain any empty keys.");
+            }
+            if (keys.contains(modelSettings.m_jdbcParameters[i].getName())) {
+                throw new InvalidSettingsException(String.format("Multiple values are present for key '%s'.",
+                    modelSettings.m_jdbcParameters[i].getName()));
+            }
+            keys.add(modelSettings.m_jdbcParameters[i].getName());
+        }
     }
 }

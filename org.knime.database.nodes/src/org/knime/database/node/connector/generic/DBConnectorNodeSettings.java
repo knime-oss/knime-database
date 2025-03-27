@@ -51,8 +51,12 @@ package org.knime.database.node.connector.generic;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Properties;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -60,6 +64,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
@@ -79,6 +84,9 @@ import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
+import org.knime.database.util.DerivableProperties;
 
 /**
  * The settings for the "DB Connector" node.
@@ -88,12 +96,51 @@ import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
 @SuppressWarnings("restriction")
 final class DBConnectorNodeSettings implements DefaultNodeSettings {
 
+    static final String ID_JDBC_PROPERTIES_ATTRIBUTE = DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId();
+
+    private static final Predicate<Attribute<?>> PREDICATE_JDBC_PROPERTIES_ATTRIBUTE =
+        attribute -> attribute != null && ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId());
+
+    private static Map<String, String> getJDBCAttributes(final Attribute<?> attribute) {
+        final var map = new HashMap<String, String>();
+        if (DerivableProperties.class.isAssignableFrom(attribute.getValueType())) {
+            ((DerivableProperties)attribute.getValue()).entrySet().stream()
+                .forEach(entry -> map.put(entry.getKey(), entry.getValue().getValue()));
+        } else {
+            ((Properties)attribute.getValue()).entrySet().forEach(entry -> {
+                if (entry.getKey() instanceof String key && entry.getValue() instanceof String value) {
+                    map.put(key, value);
+                } else {
+                    throw new IllegalArgumentException("properties contains non-String key or value.");
+                }
+            });
+        }
+        return map;
+    }
+
+    private static DBConnectorNodeJDBCParameter[] getDefaultJDBCParameters(final DBDriverWrapper driver) {
+        final Optional<Attribute<?>> parameter =
+            driver.getAttributes().getEditableAttributes().stream().filter(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE)
+                .filter(attribute -> Properties.class.isAssignableFrom(attribute.getValueType())
+                    || DerivableProperties.class.isAssignableFrom(attribute.getValueType()))
+                .findFirst();
+        if (parameter.isPresent()) {
+            return getJDBCAttributes(parameter.get()).entrySet().stream()
+                .map(entry -> new DBConnectorNodeJDBCParameter(entry.getKey(), entry.getValue()))
+                .toArray(DBConnectorNodeJDBCParameter[]::new);
+        }
+        return new DBConnectorNodeJDBCParameter[0];
+    }
+
     DBConnectorNodeSettings() {
         this.m_dbType = DBType.DEFAULT.getId();
         this.m_dbDialect = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DBType.DEFAULT).getId();
         final var driver = DBDriverRegistry.getInstance().getLatestDriver(DBType.DEFAULT);
         this.m_dbDriver = driver != null ? driver.getDriverDefinition().getId() : "";
         this.m_dbUrl = driver != null ? driver.getURLTemplate() : "";
+        if (driver != null) {
+            this.m_jdbcParameters = getDefaultJDBCParameters(driver);
+        }
     }
 
     @Section(title = "Database Settings")
@@ -174,6 +221,12 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     @Layout(DBDriverSection.class)
     @Effect(predicate = DBLatestDriverRef.class, type = EffectType.DISABLE)
     String m_dbDriver;
+
+    @Layout(JDBCSection.class)
+    @Widget(title = "JDBC parameters", description = "")
+    @ArrayWidget(addButtonText = "Add parameter", elementTitle = "Parameter")
+    @ValueProvider(JDBCParametersStateProvider.class)
+    DBConnectorNodeJDBCParameter[] m_jdbcParameters = new DBConnectorNodeJDBCParameter[0];
 
     interface DBTypeRef extends Reference<String> {
     }
@@ -377,6 +430,27 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
             return attributes.stream()
                 .filter(attribute -> attribute != null && !ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId()))
                 .collect(Collectors.toList());
+        }
+
+    }
+
+    static final class JDBCParametersStateProvider implements StateProvider<DBConnectorNodeJDBCParameter[]> {
+
+        private Supplier<String> m_dbDriver;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            this.m_dbDriver = initializer.computeFromValueSupplier(DBDriverRef.class);
+        }
+
+        @Override
+        public DBConnectorNodeJDBCParameter[] computeState(final DefaultNodeSettingsContext context) {
+            final var driver = DBDriverRegistry.getInstance().getDriver(this.m_dbDriver.get());
+            if (driver.isEmpty()) {
+                return new DBConnectorNodeJDBCParameter[0];
+            }
+            return getDefaultJDBCParameters(driver.get());
+
         }
 
     }

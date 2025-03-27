@@ -1,0 +1,265 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   Mar 27, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
+ */
+package org.knime.database.node.connector.component;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Optional;
+
+import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
+import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.Credentials;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.fileselection.FileSelection;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.credentials.PasswordWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.credentials.UsernameWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Predicate;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.PredicateProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
+import org.knime.database.util.DerivableProperties;
+import org.knime.filehandling.core.connections.FSConnection;
+import org.knime.filehandling.core.connections.FSPath;
+import org.knime.filehandling.core.connections.location.FSPathProvider;
+import org.knime.filehandling.core.connections.location.FSPathProviderFactory;
+import org.knime.filehandling.core.connections.uriexport.URIExporter;
+import org.knime.filehandling.core.connections.uriexport.URIExporterFactory;
+import org.knime.filehandling.core.connections.uriexport.URIExporterIDs;
+import org.knime.filehandling.core.connections.uriexport.noconfig.NoConfigURIExporterFactory;
+
+/**
+ *
+ * @author Martin Sillye, TNG Technology Consulting GmbH
+ */
+@SuppressWarnings("restriction")
+public final class DBConnectorNodeJDBCParameter implements WidgetGroup, PersistableSettings {
+
+    /**
+     * JDBC property type.
+     *
+     * @author Martin Sillye, TNG Technology Consulting GmbH
+     */
+    public enum PropertyType {
+            /**
+             * A string or number as a literal value.
+             */
+            @Label("String or number")
+            STRING_OR_NUMBER, //
+            /**
+             * A username credential.
+             */
+            @Label("Username")
+            USERNAME, //
+            /**
+             * A password credential.
+             */
+            @Label("Password")
+            PASSWORD, //
+            /**
+             * File path.
+             */
+            @Label("File path")
+            FILE_PATH, //
+            /**
+             * File path as URL.
+             */
+            @Label("File URL")
+            FILE_URL
+    }
+
+    /**
+     * Default constructor.
+     */
+    public DBConnectorNodeJDBCParameter() {
+
+    }
+
+    /**
+     * Create a String or number parameter.
+     *
+     * @param propertyName
+     * @param value
+     */
+    public DBConnectorNodeJDBCParameter(final String propertyName, final String value) {
+        this.m_propertyName = propertyName;
+        this.m_value = value;
+    }
+
+    @Widget(title = "Property name", description = "") //TODO descriptions
+    String m_propertyName;
+
+    @Widget(title = "Type", description = "") //TODO descriptions
+    @ValueReference(TypeRef.class)
+    PropertyType m_propertyType = PropertyType.STRING_OR_NUMBER;
+
+    @Widget(title = "Value", description = "") //TODO descriptions
+    @Effect(predicate = IsStringOrNumber.class, type = EffectType.SHOW)
+    String m_value;
+
+    @Widget(title = "Username", description = "") //TODO descriptions
+    @Effect(predicate = IsUsername.class, type = EffectType.SHOW)
+    @UsernameWidget
+    Credentials m_username;
+
+    @Widget(title = "Password", description = "") //TODO descriptions
+    @Effect(predicate = IsPassword.class, type = EffectType.SHOW)
+    @PasswordWidget
+    Credentials m_password;
+
+    @Widget(title = "File", description = "") //TODO descriptions
+    @Effect(predicate = IsFile.class, type = EffectType.SHOW)
+    FileSelection m_file = new FileSelection();
+
+    interface TypeRef extends Reference<PropertyType> {
+    }
+
+    abstract static class IsPropertyType implements PredicateProvider {
+
+        private final PropertyType[] m_types;
+
+        IsPropertyType(final PropertyType... types) {
+            this.m_types = types;
+        }
+
+        @Override
+        public Predicate init(final PredicateInitializer i) {
+            return i.getEnum(TypeRef.class).isOneOf(m_types);
+        }
+    }
+
+    static final class IsStringOrNumber extends IsPropertyType {
+        IsStringOrNumber() {
+            super(PropertyType.STRING_OR_NUMBER);
+        }
+    }
+
+    static final class IsUsername extends IsPropertyType {
+        IsUsername() {
+            super(PropertyType.USERNAME);
+        }
+    }
+
+    static final class IsPassword extends IsPropertyType {
+        IsPassword() {
+            super(PropertyType.PASSWORD);
+        }
+    }
+
+    static final class IsFile extends IsPropertyType {
+        IsFile() {
+            super(PropertyType.FILE_PATH, PropertyType.FILE_URL);
+        }
+    }
+
+    /**
+     * @return the property name
+     */
+    public String getName() {
+        return this.m_propertyName;
+    }
+
+    /**
+     * @return the propertyType
+     */
+    public PropertyType getPropertyType() {
+        return m_propertyType;
+    }
+
+    /**
+     * @return the value
+     */
+    public String getValue() {
+        try {
+            return switch (this.m_propertyType) {
+                case STRING_OR_NUMBER -> this.m_value;
+                case USERNAME -> this.m_username.getUsername();
+                case PASSWORD -> this.m_password.getPassword();
+                case FILE_PATH, FILE_URL -> getFilePath();
+            };
+        } catch (IOException exception) {
+            throw new IllegalStateException(exception.getMessage(), exception);
+        }
+    }
+
+    /**
+     * Based on {@link DerivableProperties#deriveFSPath}.
+     *
+     * @return the file URI string of the selected file.
+     */
+    private String getFilePath() throws IOException {
+        try (FSPathProviderFactory factory =
+            FSPathProviderFactory.newFactory(Optional.empty(), this.m_file.getFSLocation());
+                FSPathProvider provider = factory.create(this.m_file.getFSLocation());
+                FSConnection fsConnection = provider.getFSConnection();) {
+            final FSPath path = provider.getPath();
+            URIExporterFactory knimeUri = fsConnection.getURIExporterFactory(URIExporterIDs.LEGACY_KNIME_URL);
+            if (knimeUri == null) {
+                knimeUri = fsConnection.getURIExporterFactory(URIExporterIDs.KNIME_FILE);
+            }
+            if (knimeUri instanceof NoConfigURIExporterFactory) {
+                final NoConfigURIExporterFactory exporterFactory = (NoConfigURIExporterFactory)knimeUri;
+                final URIExporter exporter = exporterFactory.getExporter();
+                final URI pathUri = exporter.toUri(path);
+                return pathUri.toString();
+            } else {
+                throw new IOException("Unsupported file system: \"" + this.m_file.getFSLocation().getPath() + '"');
+            }
+        } catch (IllegalArgumentException ex) {
+            //thrown in the FSPathProviderFactory for connected file systems
+            throw new IOException(
+                "Connected file system not supported: \"" + this.m_file.getFSLocation().getPath() + '"');
+        } catch (URISyntaxException ex) {
+            throw new IOException(ex);
+        }
+    }
+}

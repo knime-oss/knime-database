@@ -50,9 +50,9 @@ package org.knime.database.node.utility.injector;
 
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ChoicesWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.AllFlowVariablesProvider;
 
 /**
  * The settings for the "DB Query Injector" node.
@@ -64,15 +64,7 @@ public class DBQueryInjectorNodeSettings implements DefaultNodeSettings {
 
     @Widget(title = "Flow Variable with SQL Query",
         description = "The name of the flow variable which contains the SQL query.")
-    @ChoicesWidget(choices = FlowVariableChoiceProvider.class)
+    @ChoicesProvider(AllFlowVariablesProvider.class)
     @Persist(configKey = DBQueryInjectorNodeModel.CFG_FLOW_VAR)
     String m_flowVariable;
-
-    private static final class FlowVariableChoiceProvider implements ChoicesProvider {
-
-        @Override
-        public String[] choices(final DefaultNodeSettingsContext context) {
-            return context.getAvailableFlowVariableNames();
-        }
-    }
 }

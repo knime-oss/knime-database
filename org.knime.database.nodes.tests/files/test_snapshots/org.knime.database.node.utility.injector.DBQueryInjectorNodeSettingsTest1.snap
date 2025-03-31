@@ -24,15 +24,8 @@
       "type" : "Control",
       "scope" : "#/properties/model/properties/flowVariable",
       "options" : {
-        "possibleValues" : [ {
-          "id" : "knime.workspace",
-          "text" : "knime.workspace"
-        } ],
-        "format" : "dropDown",
-        "showNoneColumn" : false,
-        "showRowKeys" : false,
-        "showSearch" : true,
-        "showMode" : true
+        "choicesProvider" : "org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.AllFlowVariablesProvider",
+        "format" : "dropDown"
       }
     } ]
   },
@@ -48,5 +41,13 @@
         }
       }
     }
-  }
+  },
+  "initialUpdates" : [ {
+    "scopes" : null,
+    "id" : "org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.AllFlowVariablesProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  } ]
 }

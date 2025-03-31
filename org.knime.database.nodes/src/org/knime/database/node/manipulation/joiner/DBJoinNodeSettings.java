@@ -64,15 +64,15 @@ import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Migration;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsMigration;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.columnfilter.ColumnFilter;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.columnfilter.LegacyColumnFilterMigration;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.ColumnFilter;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.LegacyColumnFilterMigration;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ChoicesWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.RadioButtonsWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.StringChoicesStateProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.ColumnFilterWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Predicate;
@@ -81,6 +81,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
 import org.knime.database.agent.joiner.DuplicateHandling;
 import org.knime.database.agent.joiner.JoinType;
+import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -261,14 +262,14 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
         description = "Select the left columns for the select clause in the join statement.")
     @Layout(ColumnSelectionSection.class)
     @Migration(LeftLegacyColumnFilterMigration.class)
-    @ChoicesWidget(choicesProvider = LeftTableChoices.class)
+    @ColumnFilterWidget(choicesProvider = LeftTableChoices.class)
     ColumnFilter m_leftColumnSelectionConfig = new ColumnFilter();
 
     @Widget(title = "Bottom input ('right' table)",
         description = "Select the right columns for the select clause in the join statement.")
     @Layout(RightColumnSelectionSection.class)
     @Migration(RightLegacyColumnFilterMigration.class)
-    @ChoicesWidget(choicesProvider = RightTableChoices.class)
+    @ColumnFilterWidget(choicesProvider = RightTableChoices.class)
     ColumnFilter m_rightColumnSelectionConfig = new ColumnFilter();
 
     @Widget(title = "Duplicate column handling", description = """
@@ -344,7 +345,7 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
 
         }
 
-        @ChoicesWidget(choicesProvider = LeftTableChoices.class)
+        @ChoicesProvider(LeftTableChoices.class)
         @Widget(title = "Top input ('left' table)", description = """
                 Select the column from the top input table that should be used to compare with the column \
                 selected for the bottom input.
@@ -352,7 +353,7 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
         @Layout(Horizontal.class)
         String m_leftTableColumn;
 
-        @ChoicesWidget(choicesProvider = RightTableChoices.class)
+        @ChoicesProvider(RightTableChoices.class)
         @Widget(title = "Bottom input ('right' table)", description = """
                 Select the column from the bottom input table that should be used to compare with the column \
                 selected for the top input.
@@ -376,34 +377,13 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
 
     }
 
-    abstract static class TableChoices implements StringChoicesStateProvider {
-
-        abstract int getInputPortIndex();
-
-        @Override
-        public String[] choices(final DefaultNodeSettingsContext context) {
-            final var spec = context.getPortObjectSpec(getInputPortIndex());
-            if (spec.isEmpty()) {
-                return new String[0];
-            }
-            if (spec.get() instanceof DBDataPortObjectSpec dbSpec) {
-                return dbSpec.getData().getKNIMETableSpec().getColumnNames();
-            } else {
-                throw new IllegalArgumentException("PortObjectSpec is not an instance of DBDataPortObjectSpec");
-            }
-        }
+    static class LeftTableChoices extends AllDBColumnsProvider {
     }
 
-    static class LeftTableChoices extends TableChoices {
-        @Override
-        int getInputPortIndex() {
-            return 0;
-        }
-    }
+    static class RightTableChoices extends AllDBColumnsProvider {
 
-    static class RightTableChoices extends TableChoices {
         @Override
-        int getInputPortIndex() {
+        public int getInputTableIndex() {
             return 1;
         }
     }

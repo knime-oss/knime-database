@@ -50,11 +50,11 @@ package org.knime.database.node.manipulation.filter.column;
 
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.columnfilter.ColumnFilter;
-import org.knime.core.webui.node.dialog.defaultdialog.setting.columnfilter.LegacyColumnFilterPersistor;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ChoicesWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.StringChoicesStateProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.ColumnFilter;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.LegacyColumnFilterPersistor;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.column.ColumnFilterWidget;
+import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -83,26 +83,8 @@ final class DBFilterColumnNodeSettings implements DefaultNodeSettings {
 
     @Widget(title = "Column filter", description = "Only the included columns will be present in the output table.")
     @Persistor(ColumnFilterPersistor.class)
-    @ChoicesWidget(choicesProvider = DBColumnProvider.class)
+    @ColumnFilterWidget(choicesProvider = AllDBColumnsProvider.class)
     ColumnFilter m_columnFilter = new ColumnFilter();
-
-    static final class DBColumnProvider implements StringChoicesStateProvider {
-
-        @Override
-        public String[] choices(final DefaultNodeSettingsContext context) {
-            var spec = context.getPortObjectSpec(0);
-
-            if (spec.isEmpty()) {
-                return new String[0];
-            }
-
-            if (spec.get() instanceof DBDataPortObjectSpec dbSpec) {
-                return dbSpec.getData().getKNIMETableSpec().getColumnNames();
-            } else {
-                throw new IllegalArgumentException("PortObjectSpec is not an instance of DBDataPortObjectSpec");
-            }
-        }
-    }
 
     static final class ColumnFilterPersistor extends LegacyColumnFilterPersistor {
 

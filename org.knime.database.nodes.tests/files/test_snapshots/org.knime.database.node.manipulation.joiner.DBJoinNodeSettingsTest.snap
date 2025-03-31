@@ -198,21 +198,6 @@
                     "items" : {
                       "type" : "string"
                     }
-                  },
-                  "typeDisplays" : {
-                    "default" : [ ],
-                    "type" : "array",
-                    "items" : {
-                      "type" : "object",
-                      "properties" : {
-                        "id" : {
-                          "type" : "string"
-                        },
-                        "text" : {
-                          "type" : "string"
-                        }
-                      }
-                    }
                   }
                 },
                 "default" : {
@@ -351,21 +336,6 @@
                     "items" : {
                       "type" : "string"
                     }
-                  },
-                  "typeDisplays" : {
-                    "default" : [ ],
-                    "type" : "array",
-                    "items" : {
-                      "type" : "object",
-                      "properties" : {
-                        "id" : {
-                          "type" : "string"
-                        },
-                        "text" : {
-                          "type" : "string"
-                        }
-                      }
-                    }
                   }
                 },
                 "default" : {
@@ -432,22 +402,14 @@
               "scope" : "#/properties/leftTableColumn",
               "options" : {
                 "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices",
-                "format" : "dropDown",
-                "showNoneColumn" : false,
-                "showRowKeys" : false,
-                "showSearch" : true,
-                "showMode" : true
+                "format" : "dropDown"
               }
             }, {
               "type" : "Control",
               "scope" : "#/properties/rightTableColumn",
               "options" : {
                 "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices",
-                "format" : "dropDown",
-                "showNoneColumn" : false,
-                "showRowKeys" : false,
-                "showSearch" : true,
-                "showMode" : true
+                "format" : "dropDown"
               }
             } ]
           } ],
@@ -461,12 +423,10 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/leftColumnSelectionConfig",
         "options" : {
-          "format" : "columnFilter",
-          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices",
-          "showNoneColumn" : false,
-          "showRowKeys" : false,
-          "showSearch" : true,
-          "showMode" : true
+          "format" : "typedNameFilter",
+          "unknownValuesText" : "Any unknown column",
+          "emptyStateLabel" : "No columns in this list.",
+          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices"
         }
       } ]
     }, {
@@ -476,12 +436,10 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/rightColumnSelectionConfig",
         "options" : {
-          "format" : "columnFilter",
-          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices",
-          "showNoneColumn" : false,
-          "showRowKeys" : false,
-          "showSearch" : true,
-          "showMode" : true
+          "format" : "typedNameFilter",
+          "unknownValuesText" : "Any unknown column",
+          "emptyStateLabel" : "No columns in this list.",
+          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices"
         }
       } ]
     }, {
@@ -582,10 +540,7 @@
               "typeFilter" : {
                 "type" : "object",
                 "properties" : {
-                  "selectedTypes" : { },
-                  "typeDisplays" : {
-                    "configPaths" : [ ]
-                  }
+                  "selectedTypes" : { }
                 }
               }
             },
@@ -619,10 +574,7 @@
               "typeFilter" : {
                 "type" : "object",
                 "properties" : {
-                  "selectedTypes" : { },
-                  "typeDisplays" : {
-                    "configPaths" : [ ]
-                  }
+                  "selectedTypes" : { }
                 }
               }
             },
@@ -655,7 +607,11 @@
       "indices" : [ ],
       "value" : [ {
         "id" : "test_col",
-        "text" : "test_col"
+        "text" : "test_col",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
       } ]
     } ]
   }, {
@@ -665,7 +621,11 @@
       "indices" : [ ],
       "value" : [ {
         "id" : "test_col",
-        "text" : "test_col"
+        "text" : "test_col",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
       } ]
     } ]
   } ]

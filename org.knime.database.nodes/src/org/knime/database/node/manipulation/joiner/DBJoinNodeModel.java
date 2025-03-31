@@ -191,8 +191,8 @@ public class DBJoinNodeModel extends WebUINodeModel<DBJoinNodeSettings> {
     private DBJoinerColumnMappingParameters getColumnMapingParameters(final DataTableSpec leftSpec,
         final DataTableSpec rightSpec, final DBJoinNodeSettings modelSettings) {
 
-        final String[] leftColumns = modelSettings.m_leftColumnSelectionConfig.getSelectedFromFullSpec(leftSpec);
-        final String[] rightColumns = modelSettings.m_rightColumnSelectionConfig.getSelectedFromFullSpec(rightSpec);
+        final String[] leftColumns = modelSettings.m_leftColumnSelectionConfig.filterFromFullSpec(leftSpec);
+        final String[] rightColumns = modelSettings.m_rightColumnSelectionConfig.filterFromFullSpec(rightSpec);
 
         final boolean filterLeftColumns = modelSettings.m_filterJoinColumnsFromLeftTable;
         final List<String> leftFilterColumns =

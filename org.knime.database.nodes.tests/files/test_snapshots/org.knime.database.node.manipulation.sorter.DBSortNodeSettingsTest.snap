@@ -61,15 +61,8 @@
             "type" : "Control",
             "scope" : "#/properties/column",
             "options" : {
-              "possibleValues" : [ {
-                "id" : "test_col",
-                "text" : "test_col"
-              } ],
-              "format" : "dropDown",
-              "showNoneColumn" : false,
-              "showRowKeys" : false,
-              "showSearch" : true,
-              "showMode" : true
+              "choicesProvider" : "org.knime.database.node.util.AllDBColumnsProvider",
+              "format" : "dropDown"
             }
           }, {
             "type" : "Control",
@@ -97,5 +90,20 @@
         }
       }
     }
-  }
+  },
+  "initialUpdates" : [ {
+    "scopes" : null,
+    "id" : "org.knime.database.node.util.AllDBColumnsProvider",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "test_col",
+        "text" : "test_col",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      } ]
+    } ]
+  } ]
 }

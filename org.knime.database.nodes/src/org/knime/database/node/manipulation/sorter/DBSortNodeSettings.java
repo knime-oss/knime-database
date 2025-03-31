@@ -63,12 +63,12 @@ import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsPersistor;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ChoicesWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
 import org.knime.database.node.manipulation.sorter.DBSortNodeSettings.SortingCriterionSettings.SortingOrder;
+import org.knime.database.node.util.AllDBColumnsProvider;
 import org.knime.database.port.DBDataPortObjectSpec;
 
 /**
@@ -130,7 +130,7 @@ public class DBSortNodeSettings implements DefaultNodeSettings {
                 sorted by the first criterion. The following criteria are only considered, if the comparison \
                 by all previous criteria results in a tie.
                 """)
-        @ChoicesWidget(choices = DBColumnProvider.class)
+        @ChoicesProvider(AllDBColumnsProvider.class)
         String m_column;
 
         enum SortingOrder {
@@ -150,21 +150,6 @@ public class DBSortNodeSettings implements DefaultNodeSettings {
         @Widget(title = "Order", description = "Specifies the sorting order:")
         @ValueSwitchWidget
         SortingOrder m_sortingOrder = SortingOrder.ASCENDING;
-    }
-
-    static final class DBColumnProvider implements ChoicesProvider {
-        @Override
-        public String[] choices(final DefaultNodeSettingsContext context) {
-            final var spec = context.getPortObjectSpec(0);
-            if (spec.isEmpty()) {
-                return new String[0];
-            }
-            if (spec.get() instanceof DBDataPortObjectSpec dbSpec) {
-                return dbSpec.getData().getKNIMETableSpec().getColumnNames();
-            } else {
-                throw new IllegalArgumentException("PortObjectSpec is not an instance of DBDataPortObjectSpec");
-            }
-        }
     }
 
     static final class SortingCriterionSettingsPersistor implements NodeSettingsPersistor<SortingCriterionSettings[]> {

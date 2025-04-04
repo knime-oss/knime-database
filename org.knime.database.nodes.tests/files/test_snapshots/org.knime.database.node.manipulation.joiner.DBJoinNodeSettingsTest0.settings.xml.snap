@@ -9,9 +9,6 @@
         </config>
     </config>
     <config key="leftColumnSelectionConfig">
-        <config key="selected_Internals">
-            <entry key="array-size" type="xint" value="0"/>
-        </config>
         <entry key="mode" type="xstring" value="MANUAL"/>
         <config key="patternFilter">
             <entry key="pattern" type="xstring" value=""/>
@@ -34,9 +31,6 @@
         </config>
     </config>
     <config key="rightColumnSelectionConfig">
-        <config key="selected_Internals">
-            <entry key="array-size" type="xint" value="0"/>
-        </config>
         <entry key="mode" type="xstring" value="MANUAL"/>
         <config key="patternFilter">
             <entry key="pattern" type="xstring" value=""/>

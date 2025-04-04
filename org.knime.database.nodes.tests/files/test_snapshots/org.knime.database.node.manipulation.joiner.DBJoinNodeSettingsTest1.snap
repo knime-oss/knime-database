@@ -8,7 +8,6 @@
         "rightTableColumn" : "NAME2"
       } ],
       "leftColumnSelectionConfig" : {
-        "selected" : [ ],
         "mode" : "MANUAL",
         "patternFilter" : {
           "pattern" : "",
@@ -26,7 +25,6 @@
         }
       },
       "rightColumnSelectionConfig" : {
-        "selected" : [ ],
         "mode" : "MANUAL",
         "patternFilter" : {
           "pattern" : "",
@@ -183,7 +181,6 @@
                 }
               },
               "selected" : {
-                "default" : [ ],
                 "type" : "array",
                 "items" : {
                   "type" : "string"
@@ -209,7 +206,6 @@
             "title" : "Top input ('left' table)",
             "description" : "Select the left columns for the select clause in the join statement.",
             "default" : {
-              "selected" : [ "test_col" ],
               "mode" : "MANUAL",
               "patternFilter" : {
                 "pattern" : "",
@@ -321,7 +317,6 @@
                 }
               },
               "selected" : {
-                "default" : [ ],
                 "type" : "array",
                 "items" : {
                   "type" : "string"
@@ -347,7 +342,6 @@
             "title" : "Bottom input ('right' table)",
             "description" : "Select the right columns for the select clause in the join statement.",
             "default" : {
-              "selected" : [ "test_col" ],
               "mode" : "MANUAL",
               "patternFilter" : {
                 "pattern" : "",
@@ -423,7 +417,7 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/leftColumnSelectionConfig",
         "options" : {
-          "format" : "typedNameFilter",
+          "format" : "typedStringFilter",
           "unknownValuesText" : "Any unknown column",
           "emptyStateLabel" : "No columns in this list.",
           "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices"
@@ -436,7 +430,7 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/rightColumnSelectionConfig",
         "options" : {
-          "format" : "typedNameFilter",
+          "format" : "typedStringFilter",
           "unknownValuesText" : "Any unknown column",
           "emptyStateLabel" : "No columns in this list.",
           "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices"

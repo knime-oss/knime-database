@@ -134,6 +134,8 @@ final class DBPivotNodeModel extends DBDataNodeModel {
             exec.checkCanceled();
             final Set<Object> values = new HashSet<>();
             while (rowOutput.hasNext()) {
+                // AP-24225: If the column has many unique values (by accident?), this loop takes lots of memory/time.
+                exec.checkCanceled();
                 final DataRow dataRow = rowOutput.next();
                 final DataCell cell = dataRow.getCell(0);
                 values.add(cell instanceof MissingCell ? null : cell.toString());

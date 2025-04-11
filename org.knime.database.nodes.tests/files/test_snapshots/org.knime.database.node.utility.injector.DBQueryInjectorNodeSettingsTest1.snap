@@ -12,7 +12,7 @@
         "properties" : {
           "flowVariable" : {
             "type" : "string",
-            "title" : "Flow Variable with SQL Query",
+            "title" : "SQL Query",
             "description" : "The name of the flow variable which contains the SQL query."
           }
         }
@@ -24,7 +24,7 @@
       "type" : "Control",
       "scope" : "#/properties/model/properties/flowVariable",
       "options" : {
-        "choicesProvider" : "org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.AllFlowVariablesProvider",
+        "choicesProvider" : "org.knime.database.node.utility.injector.DBQueryInjectorNodeSettings$StringFlowVariablesChoicesProvider",
         "format" : "dropDown"
       }
     } ]
@@ -44,10 +44,17 @@
   },
   "initialUpdates" : [ {
     "scopes" : null,
-    "id" : "org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.AllFlowVariablesProvider",
+    "id" : "org.knime.database.node.utility.injector.DBQueryInjectorNodeSettings$StringFlowVariablesChoicesProvider",
     "values" : [ {
       "indices" : [ ],
-      "value" : [ ]
+      "value" : [ {
+        "id" : "knime.workspace",
+        "text" : "knime.workspace",
+        "type" : {
+          "id" : "STRING",
+          "text" : "StringType"
+        }
+      } ]
     } ]
   } ]
 }

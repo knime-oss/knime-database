@@ -48,11 +48,15 @@
  */
 package org.knime.database.node.utility.injector;
 
+import java.util.List;
+
+import org.knime.core.node.workflow.FlowVariable;
+import org.knime.core.node.workflow.VariableType.StringType;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.AllFlowVariablesProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.FlowVariableChoicesProvider;
 
 /**
  * The settings for the "DB Query Injector" node.
@@ -62,9 +66,16 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.variable.Al
 @SuppressWarnings("restriction")
 public class DBQueryInjectorNodeSettings implements DefaultNodeSettings {
 
-    @Widget(title = "Flow Variable with SQL Query",
-        description = "The name of the flow variable which contains the SQL query.")
-    @ChoicesProvider(AllFlowVariablesProvider.class)
+    @Widget(title = "SQL Query", description = "The name of the flow variable which contains the SQL query.")
+    @ChoicesProvider(StringFlowVariablesChoicesProvider.class)
     @Persist(configKey = DBQueryInjectorNodeModel.CFG_FLOW_VAR)
     String m_flowVariable;
+
+    static final class StringFlowVariablesChoicesProvider implements FlowVariableChoicesProvider {
+
+        @Override
+        public List<FlowVariable> flowVariableChoices(final DefaultNodeSettingsContext context) {
+            return context.getAvailableInputFlowVariables(StringType.INSTANCE).values().stream().toList();
+        }
+    }
 }

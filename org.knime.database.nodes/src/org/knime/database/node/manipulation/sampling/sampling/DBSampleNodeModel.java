@@ -42,75 +42,70 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Apr 24, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.manipulation.sampling.sampling;
 
 import java.sql.SQLType;
 
 import org.knime.core.data.DataTableSpec;
+import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
+import org.knime.core.node.port.PortObject;
+import org.knime.core.node.port.PortObjectSpec;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.metadata.DBMetadataReader;
-import org.knime.database.agent.sampling.DBSampling;
-import org.knime.database.agent.sampling.DBSamplingParameters;
 import org.knime.database.agent.sampling.DBSamplingResult;
-import org.knime.database.agent.sampling.impl.DefaultDBSampling;
-import org.knime.database.node.DBDataNodeModel;
-import org.knime.database.node.manipulation.sampling.DBSampleNodeConfig;
-import org.knime.database.node.manipulation.sampling.method.CountMethod;
-import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.manipulation.sampling.AbstractDBSamplingNodeModel;
+import org.knime.database.node.manipulation.sampling.AbstractDBSamplingNodeSettings.SamplingMode;
+import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
- * Node model class for database sampling node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-final class DBSampleNodeModel extends DBDataNodeModel {
+@SuppressWarnings("restriction")
+final class DBSampleNodeModel extends AbstractDBSamplingNodeModel<DBSampleNodeSettings> {
 
-    private final DBSampleNodeConfig m_config = new DBSampleNodeConfig();
+    DBSampleNodeModel(final WebUINodeConfiguration configuration) {
+        super(configuration, DBSampleNodeSettings.class);
+    }
 
     @Override
-    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec) throws InvalidSettingsException {
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs, final DBSampleNodeSettings modelSettings)
+        throws InvalidSettingsException {
 
-        if (isStratifiedMethod()) {
+        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
+
+        return new PortObjectSpec[]{configure(dbPortSpec, modelSettings)};
+    }
+
+    protected DBDataPortObjectSpec configure(final DBDataPortObjectSpec portSpec,
+        final DBSampleNodeSettings modelSettings) throws InvalidSettingsException {
+        if (modelSettings.m_mode == SamplingMode.STRATIFIED) {
             final DataTableSpec tableSpec = portSpec.getData().getKNIMETableSpec();
-            if (!tableSpec.containsName(m_config.getClassColumnName().getStringValue())) {
+            if (!tableSpec.containsName(modelSettings.m_classColumn)) {
                 throw new InvalidSettingsException("Please choose a suitable column for stratified sampling.");
             }
         }
         return portSpec;
     }
 
-    @Override
     protected DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime) throws Exception {
-
-        final boolean useRandomSampling =
-            SamplingMethod.RANDOM == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
-
-        final CountMethod countMethod = CountMethod.getMethod(m_config.getCountMethod().getStringValue());
-
-        final boolean absolute = CountMethod.ABSOLUTE.equals(countMethod);
-
-        final DBSampling samplingAgent = session.getAgent(DBSampling.class);
-
-        final boolean useSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED)
-            && m_config.getUseSeed().getBooleanValue();
-
-        final DBSamplingParameters parameters = new DBSamplingParameters(data.getQuery(), absolute,
-            m_config.getAbsoluteCount().getIntValue(), m_config.getRelativeFraction().getDoubleValue(),
-            isStratifiedMethod(), m_config.getClassColumnName().getStringValue(), useSeed,
-            Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
-        final DBSamplingResult result =
-                samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
-
+        final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime,
+        final DBSampleNodeSettings modelSettings) throws Exception {
+        final DBSamplingResult result = createSampling(exec, session, data, externalToKnime, modelSettings);
         result.getWarningMessage().ifPresent(this::setWarningMessage);
 
         exec.setMessage("Retrieving result specification.");
@@ -118,23 +113,26 @@ final class DBSampleNodeModel extends DBDataNodeModel {
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery(), externalToKnime);
     }
 
-    private boolean isStratifiedMethod() {
-        return SamplingMethod.STRATIFIED == SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+    @Override
+    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec,
+        final DBSampleNodeSettings modelSettings) throws Exception {
+
+        final DBDataPortObject portObject = (DBDataPortObject)inObjects[0];
+
+        return new PortObject[]{execute(portObject, exec, modelSettings)};
     }
 
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
-    }
+    protected DBDataPortObject execute(final DBDataPortObject portObject, final ExecutionContext exec,
+        final DBSampleNodeSettings modelSettings) throws Exception {
+        final DBSession session = portObject.getDBSession();
+        final DBTypeMappingService<?, ?> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
 
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
-    }
+        final DBDataObject data =
+            createDataObject(exec, session, portObject.getData(), portObject.getExternalToKnimeTypeMapping()
+                .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME), modelSettings);
 
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettingsFrom(settings);
+        return new DBDataPortObject(portObject, data);
     }
 
 }

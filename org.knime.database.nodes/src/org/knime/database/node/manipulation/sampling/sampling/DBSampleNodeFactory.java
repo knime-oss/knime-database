@@ -42,44 +42,49 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Apr 24, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.manipulation.sampling.sampling;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
-import org.knime.database.node.manipulation.sampling.DBSampleNodeDialog;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * Factory class for the database sampling node.
+ * WebUI node factory for the "DB Row Sampler".
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public final class DBSampleNodeFactory extends NodeFactory<DBSampleNodeModel> {
+@SuppressWarnings("restriction")
+public final class DBSampleNodeFactory extends WebUINodeFactory<DBSampleNodeModel> {
+
+    /**
+     * Default constructor.
+     */
+    public DBSampleNodeFactory() {
+        super(CONFIG);
+    }
+
+    private static final WebUINodeConfiguration CONFIG = WebUINodeConfiguration.builder()//
+        .name("DB Row Sampler") //
+        .icon("db_sampling-icon.png") //
+        .shortDescription("This node samples rows from a database table.") //
+        .fullDescription("""
+                This node extracts a sample from the input data. The dialog enables you to specify the sample size \
+                and the sampling strategy.
+                        """)//
+        .modelSettingsClass(DBSampleNodeSettings.class) //
+        .addInputPort("DB Data to sample", DBDataPortObject.TYPE, "DB Data to apply sampling.") //
+        .addOutputPort("Sampled DB Data", DBDataPortObject.TYPE, "DB Data with sampled rows.") //
+        .nodeType(NodeType.Manipulator) //
+        .keywords("DB Row Sampling", "sample", "sampling", "database")//
+        .build();
 
     @Override
     public DBSampleNodeModel createNodeModel() {
-        return new DBSampleNodeModel();
+        return new DBSampleNodeModel(CONFIG);
     }
 
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBSampleNodeModel> createNodeView(final int viewIndex, final DBSampleNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBSampleNodeDialog();
-    }
 }

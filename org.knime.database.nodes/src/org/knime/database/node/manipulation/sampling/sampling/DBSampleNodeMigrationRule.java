@@ -52,11 +52,11 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
 import org.knime.workflow.migration.MigrationException;
+import org.knime.workflow.migration.MigrationMessage.Severity;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
 import org.knime.workflow.migration.NodeMigrationAction;
 import org.knime.workflow.migration.NodeMigrationRule;
 import org.knime.workflow.migration.NodeSettingsMigrationManager;
-import org.knime.workflow.migration.MigrationMessage.Severity;
 import org.knime.workflow.migration.model.MigrationNode;
 
 /**
@@ -64,7 +64,7 @@ import org.knime.workflow.migration.model.MigrationNode;
  *
  * @author Kevin Kress, KNIME GmbH, Konstanz, Germany
  */
-public class DBSampleNodeMigrationRule extends NodeMigrationRule {
+final class DBSampleNodeMigrationRule extends NodeMigrationRule {
 
     @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,

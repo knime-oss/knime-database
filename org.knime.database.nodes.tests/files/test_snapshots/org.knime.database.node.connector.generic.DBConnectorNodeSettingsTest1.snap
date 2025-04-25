@@ -1630,10 +1630,6 @@
     } ]
   }, {
     "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByNameChoicesProvider",
-    "values" : [ ]
-  }, {
-    "scopes" : null,
     "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByTypeChoicesProvider",
     "values" : [ {
       "indices" : [ 0 ],
@@ -1800,10 +1796,6 @@
       "indices" : [ ],
       "value" : [ ]
     } ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByNameChoicesProvider",
-    "values" : [ ]
   }, {
     "scopes" : null,
     "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByTypeChoicesProvider",

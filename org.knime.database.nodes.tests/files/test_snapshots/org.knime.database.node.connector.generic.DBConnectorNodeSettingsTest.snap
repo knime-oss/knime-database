@@ -1327,10 +1327,6 @@
     } ]
   }, {
     "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$DynamicSQLTypeChoicesProvider",
-    "values" : [ ]
-  }, {
-    "scopes" : null,
     "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$SQLTypeChoicesProvider",
     "values" : [ {
       "indices" : [ ],
@@ -1338,31 +1334,11 @@
     } ]
   }, {
     "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByNameChoicesProvider",
-    "values" : [ ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByTypeChoicesProvider",
-    "values" : [ ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$DynamicKnimeTypeChoicesProvider",
-    "values" : [ ]
-  }, {
-    "scopes" : null,
     "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$KnimeTypeChoicesProvider",
     "values" : [ {
       "indices" : [ ],
       "value" : [ ]
     } ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByNameChoicesProvider",
-    "values" : [ ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByTypeChoicesProvider",
-    "values" : [ ]
   }, {
     "scopes" : null,
     "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",

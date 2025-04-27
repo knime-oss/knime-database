@@ -127,7 +127,7 @@ public class SAPHANADBMetadataReader extends DefaultDBMetadataReader {
                     final int columnType = rs.getInt("DATA_TYPE");
                     final SQLType sqlType = getSqlType(exec, columnType, columnTypeName);
                     String columnAlias = rs.getString("REMARKS");
-                    if (rs.wasNull()) {
+                    if (rs.wasNull() || columnAlias.isBlank()) {
                         columnAlias = null;
                     }
                     exec.checkCanceled();

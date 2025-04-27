@@ -48,7 +48,9 @@ package org.knime.database.extension.sap.hana.dialect;
 import static org.knime.database.attribute.AttributeCollection.Accessibility.HIDDEN;
 
 import java.sql.SQLException;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
@@ -325,6 +327,7 @@ public class SAPHANADBSQLDialect extends SQL92DBSQLDialect {
             final StringBuilder buf = new StringBuilder("SELECT ");
             boolean first = true;
             boolean hasAlias = false;
+            final Set<String> colNames = new HashSet<>();
             for (DBColumn col : spec) {
                 if (!first) {
                     buf.append(", ");
@@ -340,9 +343,9 @@ public class SAPHANADBSQLDialect extends SQL92DBSQLDialect {
                     if (parameter.isIdentifierDelimitingEnabled() && "\"".equals(parameter.getOpeningDelimiter())) {
                         escapedAlias = alias.replace("\"", "\"\"");
                     }
-                    colPart = asColumn(delimit(col.getName()), escapedAlias);
+                    colPart = asColumn(delimit(col.getName()), uniquifyAndAdd(colNames, escapedAlias));
                 } else {
-                    colPart = delimit(col.getName());
+                    colPart = delimit(uniquifyAndAdd(colNames, col.getName()));
                 }
                 buf.append(colPart);
             }
@@ -356,6 +359,18 @@ public class SAPHANADBSQLDialect extends SQL92DBSQLDialect {
         }
         //in case no column has an alias or an error occurs return the default SELECT * statement
         return super.createSelectStatement(container);
+    }
+
+    private static String uniquifyAndAdd(final Set<String> colNames, final String colName) {
+        //copied and adapted from DataTableSpec.getUniqueColumnName()
+        int uniquifier = 1;
+        String result = colName;
+        while (colNames.contains(result)) {
+            result = colName + " (#" + uniquifier + ")";
+            uniquifier++;
+        }
+        colNames.add(result);
+        return result;
     }
 
 }

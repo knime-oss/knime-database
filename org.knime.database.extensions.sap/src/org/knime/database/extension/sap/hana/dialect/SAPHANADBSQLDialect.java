@@ -335,7 +335,13 @@ public class SAPHANADBSQLDialect extends SQL92DBSQLDialect {
                 final String colPart;
                 if (col.getAlias().isPresent()) {
                     hasAlias = true;
-                    colPart = asColumn(delimit(col.getName()), col.getAlias().get());
+                    final String alias = col.getAlias().get();
+                    final var parameter = getDialectParameters();
+                    String escapedAlias = alias;
+                    if (parameter.isIdentifierDelimitingEnabled() && "\"".equals(parameter.getOpeningDelimiter())) {
+                        escapedAlias = alias.replace("\"", "\"\"");
+                    }
+                    colPart = asColumn(delimit(col.getName()), escapedAlias);
                 } else {
                     colPart = delimit(col.getName());
                 }
@@ -352,4 +358,5 @@ public class SAPHANADBSQLDialect extends SQL92DBSQLDialect {
         //in case no column has an alias or an error occurs return the default SELECT * statement
         return super.createSelectStatement(container);
     }
+
 }

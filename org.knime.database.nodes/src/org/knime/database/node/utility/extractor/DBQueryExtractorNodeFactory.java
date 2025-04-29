@@ -48,6 +48,7 @@
  */
 package org.knime.database.node.utility.extractor;
 
+import org.knime.core.node.port.flowvariable.FlowVariablePortObject;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeFactory;
 import org.knime.database.port.DBDataPortObject;
@@ -61,7 +62,7 @@ import org.knime.database.port.DBDataPortObject;
 public class DBQueryExtractorNodeFactory extends WebUINodeFactory<DBQueryExtractorNodeModel> {
 
     /**
-     *
+     * Constructor for the DB Query Extractor node factory.
      */
     public DBQueryExtractorNodeFactory() {
         super(CONFIGURATION);
@@ -82,9 +83,21 @@ public class DBQueryExtractorNodeFactory extends WebUINodeFactory<DBQueryExtract
                 the query.
                 """) //
         .modelSettingsClass(DBQueryExtractorNodeSettings.class) //
-        .addInputPort("Input DB table", DBDataPortObject.TYPE, "DB Data with the database query to extract.") //
-        .addOutputPort("Output DB", DBDataPortObject.TYPE,
-            "The database query as a string cell in a table with 1 row and 1 column..") //
+        .addInputPort( //
+            "Input DB table", //
+            DBDataPortObject.TYPE, //
+            "DB Data with the database query to extract." //
+        ) //
+        .addOutputPort( //
+            "SQL query flow variable", //
+            FlowVariablePortObject.TYPE, //
+            "The database query as a flow variable." //
+        ) //
+        .addOutputPort( //
+            "SQL query table", //
+            DBDataPortObject.TYPE, //
+            "The database query as a string cell in a table with 1 row and 1 column." //
+        ) //
         .keywords("database", "filter", "column", "exclude", "include", "table") //
         .build();
 }

@@ -132,8 +132,7 @@ public class DBPartitionNodeModelTest extends DBNodeModelTest<DBPartitionNodeMod
         DBHelper.execute("INSERT INTO USER_TABLE VALUES (4, 'Jack')");
 
         // when
-        final PortObject[] portObjects =
-            executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
+        final PortObject[] portObjects = executeNode(new PortObject[]{createDBDataPortObject(getDBDataObject())});
 
         // then
         final DBDataPortObject dataPort = DBDataPortObject.class.cast(portObjects[0]);

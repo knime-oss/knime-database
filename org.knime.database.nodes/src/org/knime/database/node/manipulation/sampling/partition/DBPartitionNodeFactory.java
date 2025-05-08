@@ -42,44 +42,58 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   May 8, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.manipulation.sampling.partition;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
-import org.knime.database.node.manipulation.sampling.DBSampleNodeDialog;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * Factory class for the database sampling node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public final class DBPartitionNodeFactory extends NodeFactory<DBPartitionNodeModel> {
+@SuppressWarnings("restriction")
+public final class DBPartitionNodeFactory extends WebUINodeFactory<DBPartitionNodeModel> {
+
+    /**
+     * Default constructor.
+     */
+    public DBPartitionNodeFactory() {
+        super(CONFIG);
+    }
+
+    private static final WebUINodeConfiguration CONFIG = WebUINodeConfiguration.builder()//
+        .name("DB Table Partitioner") //
+        .icon("db_parititon-icon.png") //
+        .shortDescription("The input table is split into two partitions (i.e. row-wise), e.g. train and test data.") //
+        .fullDescription("""
+                This node split rows from a DB Data table. The dialog enables you to specify the number of rows to \
+                split and the splitting strategy.
+                <p>
+                    <b>The created partitions might overlap depending on the database and the selected sampling \
+                    option.</b> KNIME is not storing the data of the first partition in any way but is executing \
+                    the query that represents the first partition also as part of the query to retrieve the second \
+                    partition. If the query that defines the first partition returns a different result for each \
+                    execution the two partitions might overlap. This is most likely the case for random sampling \
+                    without a fixed seed.
+                </p>
+                        """)//
+        .modelSettingsClass(DBPartitionNodeSettings.class) //
+        .addInputPort("DB Data to sample", DBDataPortObject.TYPE, "DB Data to apply database sampling.") //
+        .addOutputPort("First DB Data partition (as defined in dialog)", DBDataPortObject.TYPE,
+            "First DB Data partition with sampled rows.") //
+        .addOutputPort("Second DB Data partition (remaining rows)", DBDataPortObject.TYPE,
+            "Second DB Data partition with sampled rows.") //
+        .nodeType(NodeType.Manipulator) //
+        .keywords("DB Partitioning", "sample", "sampling", "database", "partition")//
+        .build();
 
     @Override
     public DBPartitionNodeModel createNodeModel() {
-        return new DBPartitionNodeModel();
-    }
-
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBPartitionNodeModel> createNodeView(final int viewIndex, final DBPartitionNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBSampleNodeDialog();
+        return new DBPartitionNodeModel(CONFIG);
     }
 }

@@ -1,0 +1,282 @@
+{
+  "data" : {
+    "model" : {
+      "partitioningMode" : "RELATIVE",
+      "percentage" : 50.0,
+      "count" : 100,
+      "mode" : "RANDOM",
+      "isSeedSupported" : false,
+      "classColumn" : "AGE",
+      "seed" : 123456
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "classColumn" : {
+            "type" : "string",
+            "title" : "Group column",
+            "description" : "Specifies the column whose value distribution should be preserved in stratified sampling. Ensures both output tables reflect the same distribution of values.",
+            "default" : "test_col"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Number of rows",
+            "description" : "Specifies the absolute number of rows to include in the first partition. If the input table contains fewer rows than specified, all rows are placed in the first table, and the second table will be empty.",
+            "default" : 100
+          },
+          "isSeedSupported" : {
+            "type" : "boolean",
+            "default" : false
+          },
+          "mode" : {
+            "oneOf" : [ {
+              "const" : "RANDOM",
+              "title" : "Random"
+            }, {
+              "const" : "STRATIFIED",
+              "title" : "Stratified"
+            }, {
+              "const" : "FIRST_ROWS",
+              "title" : "First rows"
+            } ],
+            "title" : "Sampling strategy",
+            "description" : "Determines how rows are selected for the first partition. Strategies include random, stratified, and first rows (sequential).\n<ul>\n<li><b>Random</b>: Randomly selects rows from the input table if the connected database supports random sampling.\n<b>Note that this method might be very slow for large database tables</b>.\n</li>\n<li><b>Stratified</b>: Preserves the distribution of values in the selected group column.\n</li>\n<li><b>First rows</b>: Allows you to select the top-most rows of the input table.\n<b>Note that the order of the rows depends on the connected database.</b>\n</li>\n</ul>",
+            "default" : "FIRST_ROWS"
+          },
+          "partitioningMode" : {
+            "oneOf" : [ {
+              "const" : "RELATIVE",
+              "title" : "Relative (%)"
+            }, {
+              "const" : "ABSOLUTE",
+              "title" : "Absolute"
+            } ],
+            "title" : "First partition type",
+            "description" : "Defines how the size of the first partition is specified: as a percentage of total rows (relative) or as an absolute number of rows.",
+            "default" : "RELATIVE"
+          },
+          "percentage" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Relative size",
+            "description" : "Specifies the percentage of rows from the input table to be included in the first partition. Must be between 0 and 100 (inclusive).",
+            "default" : 70.0
+          },
+          "seed" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64",
+            "title" : "Fixed random seed",
+            "description" : "Optional seed value for random or stratified sampling. Using a seed ensures the same rows are selected each time the node is executed. Without a seed, a different random selection will occur each time.\n",
+            "default" : 123456
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/partitioningMode",
+      "options" : {
+        "format" : "valueSwitch"
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/percentage",
+      "options" : {
+        "validation" : {
+          "max" : {
+            "parameters" : {
+              "max" : 100.0,
+              "isExclusive" : false
+            },
+            "errorMessage" : "The value must not exceed 100."
+          },
+          "min" : {
+            "parameters" : {
+              "min" : 0.0,
+              "isExclusive" : false
+            },
+            "errorMessage" : "The value must be at least 0."
+          }
+        }
+      },
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/partitioningMode",
+          "schema" : {
+            "oneOf" : [ {
+              "const" : "RELATIVE"
+            } ]
+          }
+        }
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/count",
+      "options" : {
+        "validation" : {
+          "max" : {
+            "parameters" : {
+              "max" : 2.147483647E9,
+              "isExclusive" : false
+            },
+            "errorMessage" : "The value must not exceed 2147483647."
+          },
+          "min" : {
+            "parameters" : {
+              "min" : 1.0,
+              "isExclusive" : false
+            },
+            "errorMessage" : "The value must be at least 1."
+          }
+        }
+      },
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/partitioningMode",
+          "schema" : {
+            "oneOf" : [ {
+              "const" : "ABSOLUTE"
+            } ]
+          }
+        }
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/mode",
+      "options" : {
+        "format" : "valueSwitch"
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/classColumn",
+      "options" : {
+        "format" : "dropDown"
+      },
+      "providedOptions" : [ "possibleValues" ],
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/mode",
+          "schema" : {
+            "oneOf" : [ {
+              "const" : "STRATIFIED"
+            } ]
+          }
+        }
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/seed",
+      "options" : {
+        "validation" : {
+          "max" : {
+            "parameters" : {
+              "max" : 9.007199254740991E15,
+              "isExclusive" : false
+            },
+            "errorMessage" : "Value too large to process without risking precision loss (> 9007199254740991)."
+          },
+          "min" : {
+            "parameters" : {
+              "min" : -9.007199254740991E15,
+              "isExclusive" : false
+            },
+            "errorMessage" : "Value too small to process without risking precision loss (< -9007199254740991)."
+          }
+        },
+        "hideOnNull" : true
+      },
+      "providedOptions" : [ "default" ],
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "type" : "AND",
+          "conditions" : [ {
+            "scope" : "#/properties/model/properties/mode",
+            "schema" : {
+              "oneOf" : [ {
+                "const" : "STRATIFIED"
+              }, {
+                "const" : "RANDOM"
+              } ]
+            }
+          }, {
+            "scope" : "#/properties/model/properties/isSeedSupported",
+            "schema" : {
+              "const" : true
+            }
+          } ]
+        }
+      }
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "partitioningMode" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "method" ] ]
+            } ]
+          },
+          "percentage" : {
+            "configKey" : "fraction"
+          },
+          "count" : { },
+          "mode" : {
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "samplingMethod" ] ]
+            } ]
+          },
+          "isSeedSupported" : { },
+          "classColumn" : { },
+          "seed" : {
+            "configPaths" : [ [ "seed_is_present" ], [ "seed" ] ],
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "seedingValue" ] ]
+            } ]
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/classColumn",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "test_col",
+        "text" : "test_col",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/isSeedSupported",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : false
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/seed",
+    "providedOptionName" : "default",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : 123456
+    } ]
+  } ]
+}

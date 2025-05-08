@@ -42,8 +42,10 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   May 8, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.manipulation.sampling.partition;
 
 import java.sql.SQLType;
@@ -51,62 +53,45 @@ import java.sql.SQLType;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.agent.operation.DBSetOperation;
-import org.knime.database.agent.sampling.DBSampling;
-import org.knime.database.agent.sampling.DBSamplingParameters;
 import org.knime.database.agent.sampling.DBSamplingResult;
-import org.knime.database.agent.sampling.impl.DefaultDBSampling;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
-import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.manipulation.sampling.DBSampleNodeConfig;
-import org.knime.database.node.manipulation.sampling.method.CountMethod;
-import org.knime.database.node.manipulation.sampling.method.SamplingMethod;
+import org.knime.database.node.manipulation.sampling.AbstractDBSamplingNodeModel;
+import org.knime.database.node.manipulation.sampling.AbstractDBSamplingNodeSettings.SamplingMode;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
-import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
 /**
- * Node model class for database partition node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-final class DBPartitionNodeModel extends DBNodeModel {
+@SuppressWarnings("restriction")
+final class DBPartitionNodeModel extends AbstractDBSamplingNodeModel<DBPartitionNodeSettings> {
 
-    private static final int DEFAULT_FRACTION_SIZE = 70;
+    DBPartitionNodeModel(final WebUINodeConfiguration configuration) {
+        super(configuration, DBPartitionNodeSettings.class);
+    }
 
     private static final String WARNING_MESSAGE_OVERLAP = "Created partitions might overlap";
 
-    private final DBSampleNodeConfig m_config = new DBSampleNodeConfig();
-
-    /**
-     * Constructs a DBPartitionNodeModel object.
-     */
-    protected DBPartitionNodeModel() {
-        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE, DBDataPortObject.TYPE});
-        m_config.getCountMethod().setStringValue(CountMethod.RELATIVE.toString());
-        m_config.getRelativeFraction().setDoubleValue(DEFAULT_FRACTION_SIZE);
-    }
-
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs, final DBPartitionNodeSettings modelSettings)
+        throws InvalidSettingsException {
+        final var portSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
 
-        final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
-
-        final DBDataObject data = dbPortSpec.getData();
-        final DBSession session = dbPortSpec.getDBSession();
+        final DBDataObject data = portSpec.getData();
+        final DBSession session = portSpec.getDBSession();
 
         final boolean supportMinusOperation =
             session.getAttributeValues().get(SQL92DBSQLDialect.ATTRIBUTE_CAPABILITY_MINUS_OPERATION);
@@ -115,33 +100,25 @@ final class DBPartitionNodeModel extends DBNodeModel {
             throw new InvalidSettingsException("Partition is not supported by this database.");
         }
 
-        final SamplingMethod chosenSamplingMethod =
-            SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+        final var chosenSamplingMethod = modelSettings.m_mode;
 
-        if (isStratifiedMethod(chosenSamplingMethod)) {
+        if (chosenSamplingMethod == SamplingMode.STRATIFIED) {
             final DataTableSpec tableSpec = data.getKNIMETableSpec();
-            if (!tableSpec.containsName(m_config.getClassColumnName().getStringValue())) {
+            if (!tableSpec.containsName(modelSettings.m_classColumn)) {
                 throw new InvalidSettingsException("Please choose a suitable column for stratified sampling.");
             }
         }
 
-        if (mayOverlap(chosenSamplingMethod)) {
+        if (chosenSamplingMethod == SamplingMode.RANDOM && modelSettings.m_seed.isEmpty()) {
             setWarningMessage(WARNING_MESSAGE_OVERLAP);
         }
 
-        return new PortObjectSpec[]{dbPortSpec, dbPortSpec};
-    }
-
-    private static boolean isStratifiedMethod(final SamplingMethod chosenSamplingMethod) {
-        return SamplingMethod.STRATIFIED == chosenSamplingMethod;
-    }
-
-    private boolean mayOverlap(final SamplingMethod chosenSamplingMethod) {
-        return SamplingMethod.RANDOM == chosenSamplingMethod && !m_config.getUseSeed().getBooleanValue();
+        return new PortObjectSpec[]{portSpec, portSpec};
     }
 
     @Override
-    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
+    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec,
+        final DBPartitionNodeSettings modelSettings) throws Exception {
         final DBDataPortObject portObject = (DBDataPortObject)inObjects[0];
         final DBDataObject data = portObject.getData();
         final DBSession session = portObject.getDBSession();
@@ -150,62 +127,27 @@ final class DBPartitionNodeModel extends DBNodeModel {
         final DataTypeMappingConfiguration<SQLType> externalToKnime = portObject.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
 
-        final SamplingMethod chosenSamplingMethod =
-            SamplingMethod.getMethod(m_config.getSamplingMethod().getStringValue());
+        final DBSamplingResult result = createSampling(exec, session, data, externalToKnime, modelSettings);
+        result.getWarningMessage().ifPresent(this::setWarningMessage);
 
-        final boolean useRandomSampling = SamplingMethod.RANDOM == chosenSamplingMethod;
-
-        final CountMethod countMethod = CountMethod.getMethod(m_config.getCountMethod().getStringValue());
-        final boolean absolute = CountMethod.ABSOLUTE.equals(countMethod);
-
-        final DBSampling samplingAgent = session.getAgent(DBSampling.class);
-
-        final boolean useSeed = session.getAttributeValues().get(DefaultDBSampling.ATTRIBUTE_CAPABILITY_RANDOM_SEED)
-            && m_config.getUseSeed().getBooleanValue();
-
-        final DBSamplingParameters parameters = new DBSamplingParameters(data.getQuery(), absolute,
-            m_config.getAbsoluteCount().getIntValue(), m_config.getRelativeFraction().getDoubleValue(),
-            isStratifiedMethod(chosenSamplingMethod), m_config.getClassColumnName().getStringValue(), useSeed,
-            Long.parseLong(m_config.getSeedValue().getStringValue()), useRandomSampling);
-
-        final DBSamplingResult samplingResult = samplingAgent.createSamplingQuery(exec, parameters, externalToKnime);
-
-        samplingResult.getWarningMessage().ifPresent(this::setWarningMessage);
-
-        if (mayOverlap(chosenSamplingMethod)) {
+        if (modelSettings.m_mode == SamplingMode.RANDOM && modelSettings.m_seed.isEmpty()) {
             setWarningMessage(WARNING_MESSAGE_OVERLAP);
         }
 
         exec.setMessage("Retrieving result specification.");
 
-        final DBMetadataReader metadataReaderAgent = session.getAgent(DBMetadataReader.class);
-        final DBDataObject samplingData =
-            metadataReaderAgent.getDBDataObject(exec, samplingResult.getQuery(), externalToKnime);
+        final var samplingData =
+            session.getAgent(DBMetadataReader.class).getDBDataObject(exec, result.getQuery(), externalToKnime);
 
+        final DBMetadataReader metadataReaderAgent = session.getAgent(DBMetadataReader.class);
         final SQLQuery otherPartition =
-            session.getAgent(DBSetOperation.class).createMinusQuery(data.getQuery(), samplingResult.getQuery());
+            session.getAgent(DBSetOperation.class).createMinusQuery(data.getQuery(), result.getQuery());
 
         final DBDataObject otherPartitionData =
             metadataReaderAgent.getDBDataObject(exec, otherPartition, externalToKnime);
 
         return new PortObject[]{new DBDataPortObject(portObject, samplingData),
             new DBDataPortObject(portObject, otherPartitionData)};
-
-    }
-
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
-    }
-
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
-    }
-
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadValidatedSettingsFrom(settings);
     }
 
 }

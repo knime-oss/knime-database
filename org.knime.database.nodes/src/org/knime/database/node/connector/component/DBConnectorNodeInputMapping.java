@@ -108,6 +108,16 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         setDefaultValues(dbType);
     }
 
+    /**
+     * @param byName array of byName rules
+     * @param byType array of byType rules
+     */
+    public DBConnectorNodeInputMapping(final ByNameInputMappingSettings[] byName,
+        final ByTypeInputMappingSettings[] byType) {
+        this.m_byNameSettings = byName;
+        this.m_byTypeSettings = byType;
+    }
+
     @Section(title = "Input mapping by name")
     interface MappingByName {
     }
@@ -181,8 +191,8 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
 
         }
 
-        ByNameInputMappingSettings(final FilterType filterType, final String fromColName, final String fromColType,
-            final String toColType) {
+        public ByNameInputMappingSettings(final FilterType filterType, final String fromColName,
+            final String fromColType, final String toColType) {
             this.m_filterType = filterType;
             this.m_fromColName = fromColName;
             this.m_fromColType = fromColType;
@@ -251,7 +261,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
 
         }
 
-        ByTypeInputMappingSettings(final String fromType, final String toType) {
+        public ByTypeInputMappingSettings(final String fromType, final String toType) {
             this.m_fromType = fromType;
             this.m_toType = toType;
         }

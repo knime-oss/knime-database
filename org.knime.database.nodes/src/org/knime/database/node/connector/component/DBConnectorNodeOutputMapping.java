@@ -106,6 +106,16 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
         setDefaultValues(dbType);
     }
 
+    /**
+     * @param byName array of byName rules
+     * @param byType array of byType rules
+     */
+    public DBConnectorNodeOutputMapping(final ByNameOutputMappingSettings[] byName,
+        final ByTypeOutputMappingSettings[] byType) {
+        this.m_byNameSettings = byName;
+        this.m_byTypeSettings = byType;
+    }
+
     @Section(title = "Output mapping by name")
     interface MappingByName {
     }
@@ -178,8 +188,8 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
 
         }
 
-        ByNameOutputMappingSettings(final FilterType filterType, final String fromColName, final DataType fromColType,
-            final String toColType) {
+        public ByNameOutputMappingSettings(final FilterType filterType, final String fromColName,
+            final DataType fromColType, final String toColType) {
             this.m_filterType = filterType;
             this.m_fromColName = fromColName;
             this.m_fromColType = fromColType;
@@ -248,7 +258,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
 
         }
 
-        ByTypeOutputMappingSettings(final DataType fromType, final String toType) {
+        public ByTypeOutputMappingSettings(final DataType fromType, final String toType) {
             this.m_fromType = fromType;
             this.m_toType = toType;
         }

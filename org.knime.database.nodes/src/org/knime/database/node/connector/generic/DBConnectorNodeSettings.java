@@ -110,7 +110,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     private static final Predicate<Attribute<?>> PREDICATE_JDBC_PROPERTIES_ATTRIBUTE =
         attribute -> attribute != null && ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId());
 
-    private static Map<String, String> getJDBCAttributes(final Attribute<?> attribute) {
+    public static Map<String, String> getJDBCAttributes(final Attribute<?> attribute) {
         final var map = new HashMap<String, String>();
         if (DerivableProperties.class.isAssignableFrom(attribute.getValueType())) {
             ((DerivableProperties)attribute.getValue()).entrySet().stream()
@@ -403,28 +403,34 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
 
         private Supplier<String> m_dbDriver;
 
+        private Supplier<Boolean> m_useLatestDriver;
+
         @Override
         public void init(final StateProviderInitializer initializer) {
             this.m_dbType = initializer.computeFromProvidedState(DBTypeStateProvider.class);
             this.m_dbDialect = initializer.computeFromValueSupplier(DBDialectRef.class);
             this.m_dbDriver = initializer.getValueSupplier(DBDriverRef.class);
+            this.m_useLatestDriver = initializer.getValueSupplier(DBLatestDriverRef.class);
         }
 
         @Override
         public DBConnectorNodeAdditionalDBSettings computeState(final DefaultNodeSettingsContext context) {
             final var settings = new DBConnectorNodeAdditionalDBSettings();
-            settings.setAttributes(load(this.m_dbType.get(), this.m_dbDialect.get(), this.m_dbDriver.get()));
+            settings.setAttributes(
+                load(this.m_dbType.get(), this.m_dbDialect.get(), this.m_dbDriver.get(), this.m_useLatestDriver.get()));
             return settings;
         }
 
         public static List<Attribute<? extends Serializable>> load(final Optional<DBType> dbType,
-            final String dbDialectStr, final String dbDriverStr) {
+            final String dbDialectStr, final String dbDriverStr, final boolean useLatestDriver) {
             if (dbType.isEmpty()) {
                 return List.of();
             }
             final var dbFactories = DBAgentRegistry.getInstance().getFactories(dbType.get());
             final var dbDialect = DBSQLDialectRegistry.getInstance().getFactory(dbType.get(), dbDialectStr);
-            final var dbDriver = DBDriverRegistry.getInstance().getDriver(dbDriverStr == null ? "" : dbDriverStr);
+            final var dbDriver =
+                useLatestDriver ? Optional.of(DBDriverRegistry.getInstance().getLatestDriver(dbType.get()))
+                    : DBDriverRegistry.getInstance().getDriver(dbDriverStr == null ? "" : dbDriverStr);
             DisplayedAttributeRepository attributeRepository = new DisplayedAttributeRepository();
             attributeRepository.bind(() -> dbFactories,
                 factories -> factories == null ? null

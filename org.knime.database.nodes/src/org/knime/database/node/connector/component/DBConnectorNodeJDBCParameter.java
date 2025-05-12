@@ -131,8 +131,33 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
      * @param value
      */
     public DBConnectorNodeJDBCParameter(final String propertyName, final String value) {
+        this(propertyName, value, PropertyType.STRING_OR_NUMBER);
+    }
+
+    /**
+     * Create a parameter.
+     *
+     * @param propertyName
+     * @param value
+     * @param type
+     */
+    public DBConnectorNodeJDBCParameter(final String propertyName, final String value, final PropertyType type) {
         this.m_propertyName = propertyName;
         this.m_value = value;
+        this.m_propertyType = type;
+    }
+
+    /**
+     * Create a FileSelection.
+     *
+     * @param propertyName
+     * @param value
+     * @param type
+     */
+    public DBConnectorNodeJDBCParameter(final String propertyName, final FileSelection value, final PropertyType type) {
+        this.m_propertyName = propertyName;
+        this.m_file = value;
+        this.m_propertyType = type;
     }
 
     @Widget(title = "Property name", description = "") //TODO descriptions

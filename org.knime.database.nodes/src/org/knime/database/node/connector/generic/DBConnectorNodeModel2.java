@@ -106,7 +106,7 @@ final class DBConnectorNodeModel2 extends AbstractDBConnectorNodeModel2<DBConnec
         final var values = new HashMap<String, Serializable>();
         final var attributes = DBConnectorNodeSettings.DBConnectorAdditionalDBSettingsStateProvider
             .load(DBTypeRegistry.getInstance().getRegisteredDBType(modelSettings.m_dbType), modelSettings.m_dbDialect,
-                modelSettings.m_dbDriver)
+                modelSettings.m_dbDriver, modelSettings.m_useLatestDriver)
             .stream().collect(Collectors.toMap(Attribute::getId, Function.identity(),
                 (oldValue, newValue) -> oldValue == null ? newValue : oldValue));
         modelSettings.m_additionalSettings.updateAttributesFromSettings(attributes);

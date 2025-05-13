@@ -48,17 +48,9 @@
  */
 package org.knime.database.node.connector.generic;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Properties;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
@@ -83,19 +75,14 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvid
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
-import org.knime.database.agent.DBAgentRegistry;
-import org.knime.database.attribute.Attribute;
-import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
-import org.knime.database.driver.DBDriverWrapper;
-import org.knime.database.node.component.attribute.DisplayedAttributeRepository;
+import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeStateProvider;
-import org.knime.database.util.DerivableProperties;
 
 /**
  * The settings for the "DB Connector" node.
@@ -104,43 +91,6 @@ import org.knime.database.util.DerivableProperties;
  */
 @SuppressWarnings("restriction")
 final class DBConnectorNodeSettings implements DefaultNodeSettings {
-
-    static final String ID_JDBC_PROPERTIES_ATTRIBUTE = DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId();
-
-    private static final Predicate<Attribute<?>> PREDICATE_JDBC_PROPERTIES_ATTRIBUTE =
-        attribute -> attribute != null && ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId());
-
-    public static Map<String, String> getJDBCAttributes(final Attribute<?> attribute) {
-        final var map = new HashMap<String, String>();
-        if (DerivableProperties.class.isAssignableFrom(attribute.getValueType())) {
-            ((DerivableProperties)attribute.getValue()).entrySet().stream()
-                .forEach(entry -> map.put(entry.getKey(), entry.getValue().getValue()));
-        } else {
-            ((Properties)attribute.getValue()).entrySet().forEach(entry -> {
-                if (entry.getKey() instanceof String key && entry.getValue() instanceof String value) {
-                    map.put(key, value);
-                } else {
-                    throw new IllegalArgumentException("properties contains non-String key or value.");
-                }
-            });
-        }
-        return map;
-    }
-
-    private static DBConnectorNodeJDBCParameter[] getDefaultJDBCParameters(final DBDriverWrapper driver) {
-        final Optional<Attribute<?>> parameter =
-            driver.getAttributes().getEditableAttributes().stream().filter(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE)
-                .filter(attribute -> Properties.class.isAssignableFrom(attribute.getValueType())
-                    || DerivableProperties.class.isAssignableFrom(attribute.getValueType()))
-                .findFirst();
-        if (parameter.isPresent()) {
-            return getJDBCAttributes(parameter.get()).entrySet().stream()
-                .map(entry -> new DBConnectorNodeJDBCParameter(entry.getKey(), entry.getValue()))
-                .toArray(DBConnectorNodeJDBCParameter[]::new);
-        }
-        return new DBConnectorNodeJDBCParameter[0];
-    }
-
     DBConnectorNodeSettings() {
         this.m_dbType = DBType.DEFAULT.getId();
         this.m_dbDialect = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(DBType.DEFAULT).getId();
@@ -148,7 +98,9 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         this.m_dbDriver = driver != null ? driver.getDriverDefinition().getId() : "";
         this.m_dbUrl = driver != null ? driver.getURLTemplate() : "";
         if (driver != null) {
-            this.m_jdbcParameters = getDefaultJDBCParameters(driver);
+            this.m_jdbcParameters = DBConnectorNodeSettingsUtils.getDefaultJDBCParameters(driver);
+            this.m_additionalSettings.setAttributes(
+                DBConnectorNodeSettingsUtils.loadAttributes(DBType.DEFAULT, m_dbDialect, m_dbDriver, true));
         }
     }
 
@@ -394,9 +346,6 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     static final class DBConnectorAdditionalDBSettingsStateProvider
         implements StateProvider<DBConnectorNodeAdditionalDBSettings> {
 
-        private static final String ID_JDBC_PROPERTIES_ATTRIBUTE =
-            DBConnectionManagerAttributes.ATTRIBUTE_JDBC_PROPERTIES.getId();
-
         private Supplier<Optional<DBType>> m_dbType;
 
         private Supplier<String> m_dbDialect;
@@ -416,43 +365,13 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
         @Override
         public DBConnectorNodeAdditionalDBSettings computeState(final DefaultNodeSettingsContext context) {
             final var settings = new DBConnectorNodeAdditionalDBSettings();
-            settings.setAttributes(
-                load(this.m_dbType.get(), this.m_dbDialect.get(), this.m_dbDriver.get(), this.m_useLatestDriver.get()));
+            if (this.m_dbType.get().isPresent()) {
+                settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(this.m_dbType.get().get(),
+                    this.m_dbDialect.get(), this.m_dbDriver.get(), this.m_useLatestDriver.get()));
+
+            }
             return settings;
         }
-
-        public static List<Attribute<? extends Serializable>> load(final Optional<DBType> dbType,
-            final String dbDialectStr, final String dbDriverStr, final boolean useLatestDriver) {
-            if (dbType.isEmpty()) {
-                return List.of();
-            }
-            final var dbFactories = DBAgentRegistry.getInstance().getFactories(dbType.get());
-            final var dbDialect = DBSQLDialectRegistry.getInstance().getFactory(dbType.get(), dbDialectStr);
-            final var dbDriver =
-                useLatestDriver ? Optional.of(DBDriverRegistry.getInstance().getLatestDriver(dbType.get()))
-                    : DBDriverRegistry.getInstance().getDriver(dbDriverStr == null ? "" : dbDriverStr);
-            DisplayedAttributeRepository attributeRepository = new DisplayedAttributeRepository();
-            attributeRepository.bind(() -> dbFactories,
-                factories -> factories == null ? null
-                    : factories.entrySet().stream().map(entry -> entry.getValue().getAttributes(entry.getKey()))
-                        .collect(Collectors.toCollection(() -> new ArrayList<>(factories.size()))));
-            attributeRepository.bind(() -> dbDialect,
-                factory -> factory.isEmpty() ? null : Collections.singleton(factory.get().getAttributes()));
-
-            if (dbDriver.isPresent()) {
-                attributeRepository.bind(() -> dbDriver,
-                    driver -> driver.isEmpty() ? null : Collections.singleton(driver.get().getAttributes()));
-            }
-
-            final var attributes = attributeRepository.getAllAttributes().stream().collect(Collectors.toSet());
-            attributes.addAll(
-                dbType.get().getDefaultAttributeDefinitionSupplier().getConnectionAttributes().getEditableAttributes());
-
-            return attributes.stream()
-                .filter(attribute -> attribute != null && !ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId()))
-                .collect(Collectors.toList());
-        }
-
     }
 
     @Layout(InputMappingSection.class)
@@ -461,12 +380,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
 
     @Layout(OutputMappingSection.class)
     @ValueProvider(OutputMappingStateProvider.class)
-    @ValueReference(OutputMappingRef.class)
     DBConnectorNodeOutputMapping m_outputMapping = new DBConnectorNodeOutputMapping();
-
-    interface OutputMappingRef extends Reference<DBConnectorNodeOutputMapping> {
-
-    }
 
     static final class InputMappingStateProvider implements StateProvider<DBConnectorNodeInputMapping> {
 

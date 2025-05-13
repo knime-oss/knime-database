@@ -61,6 +61,7 @@ import java.util.Set;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.util.pathresolve.ResolverUtil;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
 
 /**
  * Helper for file-based database connectors.
@@ -68,6 +69,26 @@ import org.knime.core.util.pathresolve.ResolverUtil;
  * @author Viktor Buria
  */
 public final class FileDBConnectorHelper {
+
+    /**
+     * Location types for file-based connectors.
+     *
+     * @author Martin Sillye, TNG Technology Consulting GmbH
+     * @since 5.5
+     */
+    @SuppressWarnings("restriction")
+    public enum LocationType {
+            /**
+             * Using a database file.
+             */
+            @Label(value = "Path", description = "Use a database file.")
+            PATH, //
+            /**
+             * Using in-memory database.
+             */
+            @Label(value = "In-memory", description = "Use in-memory database.")
+            IN_MEMORY
+    }
 
     /**
      * Computes the path to the database file.

@@ -408,7 +408,7 @@
                   "pollingPeriod" : {
                     "type" : "integer",
                     "format" : "int32",
-                    "title" : "Reconnect to database timeout (seconds)",
+                    "title" : "Node cancellation polling interval (milliseconds)",
                     "default" : 1000
                   }
                 },
@@ -908,8 +908,8 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/authentication/properties/credentials",
         "options" : {
-          "usernameLabel" : "Username",
           "passwordLabel" : "Password",
+          "usernameLabel" : "Username",
           "format" : "credentials"
         },
         "providedOptions" : [ "hasPassword", "hasUsername" ],
@@ -960,8 +960,8 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "hasPassword" : false,
               "usernameLabel" : "Username",
+              "hasPassword" : false,
               "format" : "credentials"
             },
             "rule" : {
@@ -979,8 +979,8 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
-              "hasUsername" : false,
               "passwordLabel" : "Password",
+              "hasUsername" : false,
               "format" : "credentials"
             },
             "rule" : {

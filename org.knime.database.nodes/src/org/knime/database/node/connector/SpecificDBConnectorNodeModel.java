@@ -1,0 +1,130 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   May 26, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
+ */
+package org.knime.database.node.connector;
+
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_SELECTED;
+import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_NONE_REGISTERED;
+
+import java.sql.SQLType;
+
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
+
+/**
+ *
+ * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @param <T>
+ * @since 5.5
+ */
+@SuppressWarnings("restriction")
+public abstract class SpecificDBConnectorNodeModel<T extends SpecificDBConnectorNodeSettings>
+    extends AbstractDBConnectorNodeModel2<T> {
+
+    /**
+     * @param configuration
+     * @param modelSettingsClass
+     */
+    protected SpecificDBConnectorNodeModel(final WebUINodeConfiguration configuration,
+        final Class<T> modelSettingsClass) {
+        super(configuration, modelSettingsClass);
+    }
+
+    @Override
+    protected String getDBTypeId(final T modelSettings) {
+        return modelSettings.m_dbType;
+    }
+
+    @Override
+    protected String getDialectId(final T modelSettings) {
+        return modelSettings.m_dbDialect;
+    }
+
+    @Override
+    protected String getDriverId(final DBType dbType, final T modelSettings) throws InvalidSettingsException {
+        if (!modelSettings.m_useLatestDriver) {
+            if (modelSettings.m_dbDriver == null) {
+                throw new InvalidSettingsException(DATABASE_DRIVER_IS_NOT_SELECTED);
+            }
+            return modelSettings.m_dbDriver;
+        }
+        final var dbDriver = DBDriverRegistry.getInstance().getLatestDriver(dbType);
+        if (dbDriver == null) {
+            throw new InvalidSettingsException(String.format(DATABASE_DRIVER_NONE_REGISTERED, dbType.getName()));
+        }
+        return dbDriver.getDriverDefinition().getId();
+    }
+
+    @Override
+    protected DBConnectorNodeJDBCParameter[] getJDBCParameters(final T modelSettings) {
+        return modelSettings.m_jdbcParameters;
+    }
+
+    @Override
+    protected DataTypeMappingConfiguration<SQLType> getMapping(final T modelSettings,
+        final DataTypeMappingDirection direction) throws InvalidSettingsException {
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
+            DBTypeMappingRegistry.getInstance().getDBTypeMappingService(
+                DBTypeRegistry.getInstance().getRegisteredDBType(modelSettings.m_dbType).get());
+        if (direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
+            return createInputMapping(mappingService, modelSettings.m_inputMapping);
+        } else {
+            return createOutputMapping(mappingService, modelSettings.m_outputMapping);
+        }
+    }
+}

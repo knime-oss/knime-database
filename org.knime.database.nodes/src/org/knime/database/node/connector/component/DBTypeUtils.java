@@ -61,6 +61,7 @@ import org.knime.database.DBTypeRegistry;
  * Utility class for DBType fields.
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @since 5.5
  */
 @SuppressWarnings("restriction")
 public final class DBTypeUtils {

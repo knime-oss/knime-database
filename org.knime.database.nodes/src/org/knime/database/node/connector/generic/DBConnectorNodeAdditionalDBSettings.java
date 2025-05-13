@@ -397,7 +397,7 @@ final class DBConnectorNodeAdditionalDBSettings implements DefaultNodeSettings {
         @Layout(JDBCStatementSection.class)
         boolean m_enabled = DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_ENABLED.getDefaultValue();
 
-        @Widget(title = "Reconnect to database timeout (seconds)", description = "")
+        @Widget(title = "Node cancellation polling interval (milliseconds)", description = "")
         @Layout(JDBCStatementSection.class)
         int m_pollingPeriod =
             DBConnectionManagerAttributes.ATTRIBUTE_STATEMENT_CANCELLATION_POLLING_PERIOD.getDefaultValue();

@@ -63,7 +63,9 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.sql.SQLException;
 import java.sql.SQLType;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -71,6 +73,9 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.FailableFunction;
+import org.knime.core.data.DataType;
+import org.knime.core.data.convert.map.ConsumptionPath;
+import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -90,18 +95,27 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
 import org.knime.database.connection.DBConnectionController;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
+import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DeprecatedDriverInfo;
+import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
+import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
+import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.FilterType;
+import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionCache;
 import org.knime.database.session.DBSessionID;
 import org.knime.database.session.DBSessionInformation;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
+import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
@@ -140,6 +154,110 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
             return getAvailableFlowVariables(types);
         }
 
+    }
+
+    /**
+     * Creates a DerivableProperties from the JDBC parameters.
+     *
+     * @param parameters
+     * @return the DerivableProperties
+     */
+    protected static DerivableProperties getJDBCProperties(final DBConnectorNodeJDBCParameter[] parameters) {
+        final var prop = new DerivableProperties();
+        Arrays.stream(parameters)
+            .forEach(param -> prop.setDerivableProperty(param.getName(), ValueType.LITERAL, param.getValue()));
+        return prop;
+    }
+
+    /**
+     * Converts the string representation of a consumption path to the actual {@link ConsumptionPath}.
+     *
+     * @param mappingService
+     * @param dataType
+     * @param path
+     * @return the consumption path
+     * @throws InvalidSettingsException if consumption path is not found
+     */
+    protected static ConsumptionPath getConsumptionPath(
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, final DataType dataType,
+        final String path) throws InvalidSettingsException {
+        return mappingService.getConsumptionPathsFor(dataType).stream()
+            .filter(cpath -> String.format("%s;%s", cpath.getConverterFactory().getIdentifier(),
+                cpath.getConsumerFactory().getIdentifier()).equals(path))
+            .findFirst()
+            .orElseThrow(() -> new InvalidSettingsException(String.format("No consumption path found for %s", path)));
+    }
+
+    /**
+     * Converts the string representation of a production path to the actual {@link ProductionPath}.
+     *
+     * @param mappingService
+     * @param dataType
+     * @param path
+     * @return the production path
+     * @throws InvalidSettingsException if production path is not found
+     */
+    protected static ProductionPath getProductionPath(
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, final SQLType dataType,
+        final String path) throws InvalidSettingsException {
+        return mappingService.getProductionPathsFor(dataType).stream()
+            .filter(cpath -> String.format("%s;%s", cpath.getProducerFactory().getIdentifier(),
+                cpath.getConverterFactory().getIdentifier()).equals(path))
+            .findFirst()
+            .orElseThrow(() -> new InvalidSettingsException(String.format("No production path found for %s", path)));
+    }
+
+    /**
+     * Generate the dataType configuration from the out mapping settings.
+     *
+     * @param mappingService
+     * @param outputMapping
+     * @return the type mapping configuration
+     * @throws InvalidSettingsException
+     */
+    protected static DataTypeMappingConfiguration<SQLType> createOutputMapping(
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
+        final DBConnectorNodeOutputMapping outputMapping) throws InvalidSettingsException {
+        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        final var nameSettings = outputMapping.getByNameSettings();
+        for (int i = 0; i < nameSettings.length; i++) {
+            final var dataType = nameSettings[i].getFromColType();
+            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
+                dataType, getConsumptionPath(mappingService, dataType, nameSettings[i].getToColType()));
+        }
+        final var typeSettings = outputMapping.getByTypeSettings();
+        for (int i = 0; i < typeSettings.length; i++) {
+            final var dataType = typeSettings[i].getFromType();
+            mapping.addRule(dataType, getConsumptionPath(mappingService, dataType, typeSettings[i].getToType()));
+        }
+
+        return mapping;
+    }
+
+    /**
+     * Generate the dataType configuration from the input mapping settings.
+     *
+     * @param mappingService
+     * @param inputMapping
+     * @return the type mapping configuration
+     * @throws InvalidSettingsException
+     */
+    protected static DataTypeMappingConfiguration<SQLType> createInputMapping(
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
+        final DBConnectorNodeInputMapping inputMapping) throws InvalidSettingsException {
+        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        final var nameSettings = inputMapping.getByNameSettings();
+        for (int i = 0; i < nameSettings.length; i++) {
+            final var dataType = mappingService.convertStringToExternalType(nameSettings[i].getFromColType());
+            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
+                getProductionPath(mappingService, dataType, nameSettings[i].getToColType()));
+        }
+        final var typeSettings = inputMapping.getByTypeSettings();
+        for (int i = 0; i < typeSettings.length; i++) {
+            final var dataType = mappingService.convertStringToExternalType(typeSettings[i].getFromType());
+            mapping.addRule(getProductionPath(mappingService, dataType, typeSettings[i].getToType()));
+        }
+        return mapping;
     }
 
     private static List<PortObject> asUnmodifiableList(final PortObject... portObjects) {
@@ -265,7 +383,31 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
         final var dbTypeId = getDBTypeId(settings);
         final var dialect = getDialectId(settings);
         validatePrimaryIds(dbTypeId, dialect, dbType -> getDriverId(dbType, settings));
+        validateJDBCParameters(getJDBCParameters(settings));
+        getMapping(settings, DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        getMapping(settings, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         validateSessionInfoSettings(settings);
+    }
+
+    /**
+     * Validate JDBC parameters.
+     *
+     * @param jdbcParameters
+     * @throws InvalidSettingsException
+     */
+    private void validateJDBCParameters(final DBConnectorNodeJDBCParameter[] jdbcParameters)
+        throws InvalidSettingsException {
+        final var keys = new HashSet<String>();
+        for (int i = 0; i < jdbcParameters.length; i++) {
+            if (StringUtils.isEmpty(jdbcParameters[i].getName())) {
+                throw new InvalidSettingsException("JDBC parameters must not contain any empty keys.");
+            }
+            if (keys.contains(jdbcParameters[i].getName())) {
+                throw new InvalidSettingsException(
+                    String.format("Multiple values are present for key '%s'.", jdbcParameters[i].getName()));
+            }
+            keys.add(jdbcParameters[i].getName());
+        }
     }
 
     @Override
@@ -416,4 +558,10 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
      * @throws InvalidSettingsException validation error
      */
     protected abstract void validateSessionInfoSettings(S modelSettings) throws InvalidSettingsException;
+
+    /**
+     * @param modelSettings
+     * @return the JDBC parameters
+     */
+    protected abstract DBConnectorNodeJDBCParameter[] getJDBCParameters(S modelSettings);
 }

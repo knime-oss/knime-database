@@ -88,6 +88,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * Input type mapping {@link WidgetGroup} that can be used to define mapping from SQL types to Knime {@link DataType}.
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @since 5.5
  */
 @SuppressWarnings("restriction")
 public final class DBConnectorNodeInputMapping implements WidgetGroup, PersistableSettings {

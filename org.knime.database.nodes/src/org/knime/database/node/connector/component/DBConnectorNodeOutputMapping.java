@@ -86,6 +86,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * Output type mapping {@link WidgetGroup} that can be used to define mapping from Knime {@link DataType} to SQL types.
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @since 5.5
  */
 @SuppressWarnings("restriction")
 public final class DBConnectorNodeOutputMapping implements WidgetGroup, PersistableSettings {

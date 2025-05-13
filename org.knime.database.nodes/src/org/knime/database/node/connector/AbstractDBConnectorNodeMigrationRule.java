@@ -52,11 +52,15 @@ import java.io.Serializable;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
@@ -64,7 +68,11 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.util.Pair;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.fileselection.FileSelection;
+import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.Attribute.InvalidValueAction;
+import org.knime.database.attribute.EditableAttribute;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
@@ -79,6 +87,7 @@ import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByTypeOutputMappingSettings;
 import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
 import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.Value;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.filehandling.core.connections.FSCategory;
 import org.knime.filehandling.core.connections.FSLocation;
@@ -201,6 +210,8 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
                     String.format("Cannot migrate since the database type %s is unknown", dbType));
             }
 
+            migrateAdditionalSettings(newSettings, settings, dbType.get(), attributes);
+
             final var mappingService = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType.get());
 
             migrateInputMapping(newSettings, origModelSettings, mappingService);
@@ -246,6 +257,15 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
         Map<String, ? extends Serializable> attributes) throws MalformedURLException, MigrationException;
 
     /**
+     * @param newSettings
+     * @param settings
+     * @param dbType
+     * @param attributes
+     */
+    protected abstract void migrateAdditionalSettings(T1 newSettings, T2 settings, DBType dbType,
+        Map<String, ? extends Serializable> attributes);
+
+    /**
      * @param origVariableSettings
      * @param variablesTree
      * @throws InvalidSettingsException
@@ -282,6 +302,26 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
     }
 
     /**
+     * @param attributes
+     * @param attributeValues
+     * @return the attributes collection
+     */
+    @SuppressWarnings("unchecked")
+    protected Collection<Attribute<?>> getAttributes(final List<Attribute<? extends Serializable>> attributes,
+        final Map<String, ? extends Serializable> attributeValues) {
+        attributes.stream().forEach(att -> {
+            if (att.isEditable() && attributeValues.containsKey(att.getId())) {
+                ((EditableAttribute<Serializable>)att).setValue(attributeValues.get(att.getId()),
+                    InvalidValueAction.THROW_EXCEPTION);
+            }
+        });
+        return attributes.stream()
+            .filter(attribute -> attribute != null
+                && !DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId()))
+            .collect(Collectors.toList());
+    }
+
+    /**
      * @param variablesTree
      * @param attributes
      * @return the migrated JDBC parameters
@@ -302,12 +342,10 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
                     case LITERAL -> params
                         .add(new DBConnectorNodeJDBCParameter(entry.getKey(), entry.getValue().getValue()));
                     case LOCAL_URL -> params.add(new DBConnectorNodeJDBCParameter(entry.getKey(),
-                        new FileSelection(
-                            new FSLocation(FSCategory.LOCAL, new URL(entry.getValue().getValue()).getPath())),
+                        new FileSelection(getLocation(entry.getValue())),
                         PropertyType.FILE_PATH));
                     case LOCAL_URL_AS_URL -> params.add(new DBConnectorNodeJDBCParameter(entry.getKey(),
-                        new FileSelection(
-                            new FSLocation(FSCategory.LOCAL, new URL(entry.getValue().getValue()).getPath())),
+                        new FileSelection(getLocation(entry.getValue())),
                         PropertyType.FILE_URL));
                     case FLOW_VARIABLE -> {
                         params.add(new DBConnectorNodeJDBCParameter(entry.getKey(), ""));
@@ -325,11 +363,11 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
                     }
                     case CREDENTIALS_LOGIN -> {
                         params.add(new DBConnectorNodeJDBCParameter(entry.getKey(), "", PropertyType.USERNAME));
-                        addJDCBFlowVariable(jdbcParams, params.size() - 1, "value", entry.getValue().getValue());
+                        addJDCBFlowVariable(jdbcParams, params.size() - 1, "username", entry.getValue().getValue());
                     }
                     case CREDENTIALS_PASSWORD -> {
                         params.add(new DBConnectorNodeJDBCParameter(entry.getKey(), "", PropertyType.PASSWORD));
-                        addJDCBFlowVariable(jdbcParams, params.size() - 1, "value", entry.getValue().getValue());
+                        addJDCBFlowVariable(jdbcParams, params.size() - 1, "password", entry.getValue().getValue());
                     }
                     default -> throw new MigrationException(
                         String.format("Cannot migrate since JDBC param type %s is not supported anymore",
@@ -339,6 +377,14 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
             return params.toArray(DBConnectorNodeJDBCParameter[]::new);
         }
         return new DBConnectorNodeJDBCParameter[0];
+    }
+
+    private static FSLocation getLocation(final Value value) throws MalformedURLException {
+        final String rawValue = value.getValue();
+        if (StringUtils.startsWith(rawValue, "file")) {
+            return new FSLocation(FSCategory.LOCAL, new URL(rawValue).getPath());
+        }
+        return new FSLocation(FSCategory.CUSTOM_URL, rawValue);
     }
 
     /**

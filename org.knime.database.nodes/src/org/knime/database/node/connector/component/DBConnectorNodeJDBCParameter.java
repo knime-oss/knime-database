@@ -48,11 +48,17 @@
  */
 package org.knime.database.node.connector.component;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.Optional;
 
+import org.apache.commons.io.FilenameUtils;
+import org.knime.core.util.FileUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.Credentials;
@@ -68,7 +74,9 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.PredicatePr
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
 import org.knime.database.util.DerivableProperties;
+import org.knime.database.util.DerivableProperties.ValueType;
 import org.knime.filehandling.core.connections.FSConnection;
+import org.knime.filehandling.core.connections.FSLocation;
 import org.knime.filehandling.core.connections.FSPath;
 import org.knime.filehandling.core.connections.location.FSPathProvider;
 import org.knime.filehandling.core.connections.location.FSPathProviderFactory;
@@ -80,6 +88,7 @@ import org.knime.filehandling.core.connections.uriexport.noconfig.NoConfigURIExp
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @since 5.5
  */
 @SuppressWarnings("restriction")
 public final class DBConnectorNodeJDBCParameter implements WidgetGroup, PersistableSettings {
@@ -233,12 +242,6 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
         return this.m_propertyName;
     }
 
-    /**
-     * @return the propertyType
-     */
-    public PropertyType getPropertyType() {
-        return m_propertyType;
-    }
 
     /**
      * @return the value
@@ -257,14 +260,14 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
     }
 
     /**
-     * Based on {@link DerivableProperties#deriveFSPath}.
+     * Taken from {@link DerivableProperties#deriveFile} and {@link DerivableProperties#deriveFSPath}.
      *
      * @return the file URI string of the selected file.
      */
     private String getFilePath() throws IOException {
-        try (FSPathProviderFactory factory =
-            FSPathProviderFactory.newFactory(Optional.empty(), this.m_file.getFSLocation());
-                FSPathProvider provider = factory.create(this.m_file.getFSLocation());
+        final FSLocation fsLocation = this.m_file.getFSLocation();
+        try (FSPathProviderFactory factory = FSPathProviderFactory.newFactory(Optional.empty(), fsLocation);
+                FSPathProvider provider = factory.create(fsLocation);
                 FSConnection fsConnection = provider.getFSConnection();) {
             final FSPath path = provider.getPath();
             URIExporterFactory knimeUri = fsConnection.getURIExporterFactory(URIExporterIDs.LEGACY_KNIME_URL);
@@ -275,16 +278,49 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
                 final NoConfigURIExporterFactory exporterFactory = (NoConfigURIExporterFactory)knimeUri;
                 final URIExporter exporter = exporterFactory.getExporter();
                 final URI pathUri = exporter.toUri(path);
-                return pathUri.toString();
+                final String file = deriveFile(pathUri.toString(),
+                    this.m_propertyType == PropertyType.FILE_PATH ? ValueType.LOCAL_URL : ValueType.LOCAL_URL_AS_URL);
+                return file;
             } else {
-                throw new IOException("Unsupported file system: \"" + this.m_file.getFSLocation().getPath() + '"');
+                throw new IOException(
+                    "Unsupported file system: \"" + fsLocation.getFileSystemSpecifier().orElse("") + '"');
             }
         } catch (IllegalArgumentException ex) {
             //thrown in the FSPathProviderFactory for connected file systems
             throw new IOException(
-                "Connected file system not supported: \"" + this.m_file.getFSLocation().getPath() + '"');
+                "Connected file system not supported: \"" + fsLocation.getFileSystemSpecifier().orElse("") + '"');
         } catch (URISyntaxException ex) {
             throw new IOException(ex);
         }
+    }
+
+    private static String deriveFile(final String rawValue, final ValueType valueType) throws IOException {
+        final URL fileUrl = new URL(rawValue);
+        File file = FileUtil.getFileFromURL(fileUrl);
+        if (file == null) {
+            //this is a non-local file check if we can access it via REST
+            try (InputStream in = FileUtil.openStreamWithTimeout(fileUrl)) {
+                //download the file to local temporary directory to keep the original file name
+                final String fileName = FilenameUtils.getName(fileUrl.getFile());
+                //FileUtil takes care to recursively delete temp dir when workflow is closed
+                final File tempDir = FileUtil.createTempDir("dbParam");
+                file = new File(tempDir, fileName);
+                try (FileOutputStream out = new FileOutputStream(file)) {
+                    //copy the remote file into the temporary local file
+                    FileUtil.copy(in, out);
+                }
+            } catch (Exception e) {
+                throw new IOException("Problem resolving KNIME URL: " + rawValue + ". Error: " + e.getMessage(), e);
+            }
+        }
+        final String value;
+        if (ValueType.LOCAL_URL == valueType) {
+            //return the file path
+            value = file.getPath();
+        } else { //LOCAL_URL_AS_URL
+            //return file: url e.g. MySQL expects a URL for the clientCertificateKeyStoreUrl parameter
+            value = file.toURI().toURL().toString();
+        }
+        return value;
     }
 }

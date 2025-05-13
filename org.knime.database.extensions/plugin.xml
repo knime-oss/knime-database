@@ -397,6 +397,12 @@
       <node
             category-path="/db/connector"
             deprecated="false"
+            hidden="true"
+            factory-class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory2">
+      </node>
+      <node
+            category-path="/db/connector"
+            deprecated="false"
             factory-class="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeFactory">
       </node>
       <node
@@ -426,6 +432,7 @@
    <extension point="org.knime.workflow.migration.NodeMigrationRule">
       <Rule class="org.knime.database.extension.generic.node.connector.GenericDBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule"/>
+      <!-- <Rule class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule2"/> -->
       <Rule class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeMigrationRule"/>

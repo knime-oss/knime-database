@@ -59,8 +59,10 @@ import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.Credentials;
+import org.knime.database.DBType;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule;
+import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
 import org.knime.workflow.migration.NodeMigrationAction;
@@ -156,31 +158,33 @@ public final class DBConnectorNodeMigrationRule2
     @Override
     protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree)
         throws InvalidSettingsException {
+        NodeSettingsRO tree;
         if (origVariableSettings.containsKey(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY)) {
-            final var tree =
-                origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
-            if (tree.containsKey(SESSION_INFO_KEY)) {
-                final var session = tree.getNodeSettings(SESSION_INFO_KEY);
-                if (session.containsKey(DB_TYPE_OLD_KEY)) {
-                    NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_TYPE_NEW_KEY,
-                        session.getConfig(DB_TYPE_OLD_KEY));
-                }
-                if (session.containsKey(DB_DIALECT_OLD_KEY)) {
-                    NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DIALECT_NEW_KEY,
-                        session.getConfig(DB_DIALECT_OLD_KEY));
-                }
-                if (session.containsKey(DB_DRIVER_OLD_KEY)) {
-                    NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_NEW_KEY,
-                        session.getConfig(DB_DRIVER_OLD_KEY));
-                }
-                if (session.containsKey(DB_DRIVER_LATEST_OLD_KEY)) {
-                    NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_LATEST_NEW_KEY,
-                        session.getConfig(DB_DRIVER_LATEST_OLD_KEY));
-                }
-                if (session.containsKey(DB_URL_OLD_KEY)) {
-                    NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_URL_NEW_KEY,
-                        session.getConfig(DB_URL_OLD_KEY));
-                }
+            tree = origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
+        } else {
+            tree = origVariableSettings;
+        }
+        if (tree.containsKey(SESSION_INFO_KEY)) {
+            final var session = tree.getNodeSettings(SESSION_INFO_KEY);
+            if (session.containsKey(DB_TYPE_OLD_KEY)) {
+                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_TYPE_NEW_KEY,
+                    session.getConfig(DB_TYPE_OLD_KEY));
+            }
+            if (session.containsKey(DB_DIALECT_OLD_KEY)) {
+                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DIALECT_NEW_KEY,
+                    session.getConfig(DB_DIALECT_OLD_KEY));
+            }
+            if (session.containsKey(DB_DRIVER_OLD_KEY)) {
+                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_NEW_KEY,
+                    session.getConfig(DB_DRIVER_OLD_KEY));
+            }
+            if (session.containsKey(DB_DRIVER_LATEST_OLD_KEY)) {
+                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_LATEST_NEW_KEY,
+                    session.getConfig(DB_DRIVER_LATEST_OLD_KEY));
+            }
+            if (session.containsKey(DB_URL_OLD_KEY)) {
+                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_URL_NEW_KEY,
+                    session.getConfig(DB_URL_OLD_KEY));
             }
         }
     }
@@ -193,5 +197,13 @@ public final class DBConnectorNodeMigrationRule2
     @Override
     protected DBConnectorSettings createOldSettings() {
         return new DBConnectorSettings();
+    }
+
+    @Override
+    protected void migrateAdditionalSettings(final DBConnectorNodeSettings newSettings,
+        final DBConnectorSettings settings, final DBType dbType, final Map<String, ? extends Serializable> attributes) {
+        newSettings.m_additionalSettings.setAttributes(getAttributes(DBConnectorNodeSettingsUtils.loadAttributes(dbType,
+            newSettings.m_dbDialect, newSettings.m_dbDriver, newSettings.m_useLatestDriver), attributes));
+
     }
 }

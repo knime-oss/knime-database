@@ -84,9 +84,9 @@ import org.knime.database.node.connector.generic.DBConnectorNodeSettings.Additio
 @SuppressWarnings("restriction")
 @Inside(AdditionalSettingsSection.class)
 //TODO Should be replaced by Dynamic Settings (UIEXT-2592)
-final class DBConnectorNodeAdditionalDBSettings implements DefaultNodeSettings {
+public final class DBConnectorNodeAdditionalDBSettings implements DefaultNodeSettings {
 
-    void setAttributes(final Collection<Attribute<?>> attributes) {
+    public void setAttributes(final Collection<Attribute<?>> attributes) {
         final var groupAttributes = groupAttributes(attributes);
         if (groupAttributes.containsKey("knime.db.connection")) {
             this.m_connections.setAttributes(groupAttributes.get("knime.db.connection"));

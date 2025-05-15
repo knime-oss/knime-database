@@ -66,6 +66,7 @@ import org.knime.core.node.NodeSettings;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.util.Pair;
+import org.knime.core.util.proxy.URLConnectionFactory;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.fileselection.FileSelection;
 import org.knime.database.DBType;
@@ -395,11 +396,12 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
     }
 
     private static FSLocation getLocation(final Value value) throws MalformedURLException {
-        final String rawValue = value.getValue();
+        String rawValue = value.getValue();
         if (StringUtils.startsWith(rawValue, "file")) {
             return new FSLocation(FSCategory.LOCAL, new URL(rawValue).getPath());
         }
-        return new FSLocation(FSCategory.CUSTOM_URL, rawValue);
+        return new FSLocation(FSCategory.CUSTOM_URL,
+            String.valueOf(URLConnectionFactory.DEFAULT_URL_GENERIC_TIMEOUT_MS), rawValue);
     }
 
     /**

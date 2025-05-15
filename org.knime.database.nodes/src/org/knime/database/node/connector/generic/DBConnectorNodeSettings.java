@@ -343,7 +343,7 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     @ValueProvider(DBConnectorAdditionalDBSettingsStateProvider.class)
     DBConnectorNodeAdditionalDBSettings m_additionalSettings = new DBConnectorNodeAdditionalDBSettings();
 
-    static final class DBConnectorAdditionalDBSettingsStateProvider
+    public static final class DBConnectorAdditionalDBSettingsStateProvider
         implements StateProvider<DBConnectorNodeAdditionalDBSettings> {
 
         private Supplier<Optional<DBType>> m_dbType;

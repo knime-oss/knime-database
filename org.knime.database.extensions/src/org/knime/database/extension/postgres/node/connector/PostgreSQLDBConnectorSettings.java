@@ -46,6 +46,8 @@
 
 package org.knime.database.extension.postgres.node.connector;
 
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.NodeSettingsRO;
 import org.knime.database.DBType;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
@@ -87,6 +89,10 @@ public class PostgreSQLDBConnectorSettings extends ServerDBConnectorSettings {
     @Override
     protected String getDatabaseTypeId() {
         return DB_TYPE.getId();
+    }
+
+    void loadSettings(final NodeSettingsRO settings) throws InvalidSettingsException {
+        super.loadSettingsFrom(settings);
     }
 
 }

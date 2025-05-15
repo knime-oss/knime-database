@@ -274,6 +274,9 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
             if (knimeUri == null) {
                 knimeUri = fsConnection.getURIExporterFactory(URIExporterIDs.KNIME_FILE);
             }
+            if (knimeUri == null) {
+                knimeUri = fsConnection.getURIExporterFactory(URIExporterIDs.DEFAULT);
+            }
             if (knimeUri instanceof NoConfigURIExporterFactory) {
                 final NoConfigURIExporterFactory exporterFactory = (NoConfigURIExporterFactory)knimeUri;
                 final URIExporter exporter = exporterFactory.getExporter();
@@ -283,12 +286,12 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
                 return file;
             } else {
                 throw new IOException(
-                    "Unsupported file system: \"" + fsLocation.getFileSystemSpecifier().orElse("") + '"');
+                    "Unsupported file system: \"" + fsLocation.toString() + '"');
             }
         } catch (IllegalArgumentException ex) {
             //thrown in the FSPathProviderFactory for connected file systems
             throw new IOException(
-                "Connected file system not supported: \"" + fsLocation.getFileSystemSpecifier().orElse("") + '"');
+                "Connected file system not supported: \"" + fsLocation.toString() + '"');
         } catch (URISyntaxException ex) {
             throw new IOException(ex);
         }

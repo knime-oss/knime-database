@@ -82,12 +82,17 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
 public abstract class SpecificDBConnectorNodeModel<T extends SpecificDBConnectorNodeSettings>
     extends AbstractDBConnectorNodeModel2<T> {
 
-    private final DBType m_dbType;
+    /**
+     * The database type of the connector node.
+     */
+    protected final DBType m_dbType;
 
     /**
-     * @param dbType
-     * @param configuration
-     * @param modelSettingsClass
+     * Creates a new specific DB connector node model.
+     *
+     * @param dbType to which this model is specific
+     * @param configuration the web UI configuration of the node
+     * @param modelSettingsClass the class of the model settings
      */
     protected SpecificDBConnectorNodeModel(final DBType dbType, final WebUINodeConfiguration configuration,
         final Class<T> modelSettingsClass) {

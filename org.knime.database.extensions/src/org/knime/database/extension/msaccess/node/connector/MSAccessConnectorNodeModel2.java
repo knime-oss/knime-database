@@ -50,8 +50,6 @@ package org.knime.database.extension.msaccess.node.connector;
 
 import static java.util.Collections.emptySet;
 
-import java.util.List;
-
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.node.port.PortObjectSpec;
@@ -118,15 +116,7 @@ public class MSAccessConnectorNodeModel2 extends FileDBConnectorNodeModel2<MSAcc
 
     private static void checkAuthenticationType(final MSAccessConnectorNodeSettings modelSettings)
         throws InvalidSettingsException {
-        final var authType = modelSettings.m_authentication.getType();
-        if (!List.of(//
-            AuthenticationSettings.AuthenticationType.NONE, //
-            AuthenticationSettings.AuthenticationType.PWD//
-        ).contains(authType)) {
-            throw new InvalidSettingsException(String.format(
-                "Unknown authentication type %s. This connector only supports authentication types NONE and PWD.",
-                authType));
-        }
+        modelSettings.validateAuthenticationType();
     }
 
 }

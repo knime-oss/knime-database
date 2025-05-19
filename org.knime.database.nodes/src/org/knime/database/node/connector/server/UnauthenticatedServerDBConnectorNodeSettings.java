@@ -1,0 +1,156 @@
+/*
+ * ------------------------------------------------------------------------
+ *
+ *  Copyright by KNIME AG, Zurich, Switzerland
+ *  Website: http://www.knime.com; Email: contact@knime.com
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License, Version 3, as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful, but
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, see <http://www.gnu.org/licenses>.
+ *
+ *  Additional permission under GNU GPL version 3 section 7:
+ *
+ *  KNIME interoperates with ECLIPSE solely via ECLIPSE's plug-in APIs.
+ *  Hence, KNIME and ECLIPSE are both independent programs and are not
+ *  derived from each other. Should, however, the interpretation of the
+ *  GNU GPL Version 3 ("License") under any applicable laws result in
+ *  KNIME and ECLIPSE being a combined program, KNIME AG herewith grants
+ *  you the additional permission to use and propagate KNIME together with
+ *  ECLIPSE with only the license terms in place for ECLIPSE applying to
+ *  ECLIPSE and the GNU GPL Version 3 applying for KNIME, provided the
+ *  license terms of ECLIPSE themselves allow for the respective use and
+ *  propagation of ECLIPSE together with KNIME.
+ *
+ *  Additional permission relating to nodes for KNIME that extend the Node
+ *  Extension (and in particular that are based on subclasses of NodeModel,
+ *  NodeDialog, and NodeView) and that only interoperate with KNIME through
+ *  standard APIs ("Nodes"):
+ *  Nodes are deemed to be separate and independent programs and to not be
+ *  covered works.  Notwithstanding anything to the contrary in the
+ *  License, the License does not apply to Nodes, you are not required to
+ *  license Nodes under the License, and you are granted a license to
+ *  prepare and propagate Nodes, in each case even if such Nodes are
+ *  propagated with or for interoperation with KNIME.  The owner of a Node
+ *  may freely choose the license terms applicable to such Node, including
+ *  when such Node is propagated with or for interoperation with KNIME.
+ * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jun 17, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
+ */
+package org.knime.database.node.connector.server;
+
+import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
+import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.NumberInputWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.validation.NumberInputWidgetValidation;
+import org.knime.database.DBType;
+import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
+
+/**
+ * Base settings for a server based DB Connector node.
+ *
+ * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @since 5.5
+ */
+@SuppressWarnings("restriction")
+public abstract class UnauthenticatedServerDBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
+
+    /**
+     * @param dbType the database type of the connector node
+     * @param port a non-negative integer used as default port
+     */
+    protected UnauthenticatedServerDBConnectorNodeSettings(final DBType dbType, final int port) {
+        super(dbType);
+        m_port = port;
+    }
+
+    /**
+     * Use this modification to modify the descriptions of the host and port settings in the server settings dialog.
+     */
+    protected abstract static class ServerSettingsDescriptionModification implements WidgetGroup.Modifier {
+
+        @Override
+        public void modify(final WidgetGroupModifier group) {
+            group.find(HostRef.class).modifyAnnotation(Widget.class)
+                .withProperty("description", String.format(HostRef.HOST_DESCRIPTION, getDBTypeName())).modify();
+            group.find(PortRef.class).modifyAnnotation(Widget.class)
+                .withProperty("description", String.format(PortRef.PORT_DESCRIPTION, getDBTypeName(), getDefaultPort()))
+                .modify();
+        }
+
+        /**
+         * @return the db type as it should be displayed in server settings descriptions.
+         */
+        protected abstract String getDBTypeName();
+
+        /**
+         * Returns the default port for the database type.
+         *
+         * @return the default port
+         */
+        protected abstract int getDefaultPort();
+
+    }
+
+    interface HostRef extends Modification.Reference {
+
+        String HOST_DESCRIPTION = """
+                The hostname (or IP address) of a %s server. The corresponding driver URL template variable is \
+                <tt>host</tt>.
+                """;
+
+    }
+
+    interface PortRef extends Modification.Reference {
+
+        String PORT_DESCRIPTION = """
+                The port on which the %s server is listening. The default port is %d. The corresponding \
+                driver URL template variable is <tt>port</tt>.
+                """;
+
+    }
+
+    /**
+     * The host.
+     */
+    @Widget(title = "Hostname", description = """
+            The hostname (or IP address) of the server. The corresponding driver URL template variable /
+            is <tt>host</tt>.
+            """)
+    @Layout(LocationSection.class)
+    @Modification.WidgetReference(HostRef.class)
+    public String m_host;
+
+    /**
+     * The port.
+     */
+    @Widget(title = "Port", description = """
+            The port on which the server is listening. The default port is 5432. The corresponding \
+            driver URL template variable is port.
+            """)
+    @Layout(LocationSection.class)
+    @NumberInputWidget(minValidation = NumberInputWidgetValidation.MinValidation.IsPositiveIntegerValidation.class)
+    @Modification.WidgetReference(PortRef.class)
+    public int m_port;
+
+    /**
+     * The database name.
+     */
+    @Widget(title = "Database name", description = """
+            The name of the database you want to connect to. The corresponding driver URL template variable is \
+            database.
+            """)
+    @Layout(LocationSection.class)
+    public String m_databaseName;
+
+}

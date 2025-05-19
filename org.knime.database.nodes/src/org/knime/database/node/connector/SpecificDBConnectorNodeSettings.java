@@ -48,11 +48,16 @@
  */
 package org.knime.database.node.connector;
 
+import java.util.List;
+
+import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.util.CheckUtils;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.After;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
@@ -288,5 +293,30 @@ public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSett
          * @return a db type specific driver choices provider.
          */
         protected abstract Class<? extends DBDriverChoicesProvider> getDriverProvider();
+    }
+
+    /**
+     * When using the modification, it will still be possible to set invalid authentication types via flow variable.
+     * I.e., the model should use this method to validate against the available types.
+     *
+     * @param authType the authentication type to validate
+     * @param validTypes the list of valid authentication types
+     * @throws InvalidSettingsException if the authentication type is not valid
+     */
+    public static void validateAuthType(final AuthenticationType authType, final List<AuthenticationType> validTypes)
+        throws InvalidSettingsException {
+        if (!validTypes.contains(authType)) {
+            throw new InvalidSettingsException(String.format(
+                "Unknown authentication type %s. This connector only supports authentication types NONE and PWD.",
+                authType, toEnumeration(validTypes.stream().map(Enum::name).toList())));
+        }
+    }
+
+    private static String toEnumeration(final List<String> items) {
+        CheckUtils.checkArgument(items.size() > 1, "Cannot enumerate less than two items.");
+        final var lastItem = items.get(items.size() - 1);
+        final var otherItems = items.subList(0, items.size() - 1);
+        return String.format("%s and %s", String.join(", ", otherItems), lastItem);
+
     }
 }

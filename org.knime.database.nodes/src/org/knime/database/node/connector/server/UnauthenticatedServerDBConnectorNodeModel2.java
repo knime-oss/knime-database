@@ -69,7 +69,6 @@ import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.node.connector.SpecificDBConnectorNodeModel;
-import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
 import org.knime.database.util.BlankTokenValueException;
 import org.knime.database.util.NestedTokenException;
 import org.knime.database.util.NoSuchTokenException;
@@ -83,7 +82,7 @@ import org.knime.database.util.StringTokenException;
  * @since 5.5
  */
 @SuppressWarnings("restriction")
-public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends SpecificDBConnectorNodeSettings>
+public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends UnauthenticatedServerDBConnectorNodeSettings>
     extends SpecificDBConnectorNodeModel<S> {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(UnauthenticatedServerDBConnectorNodeModel2.class);
@@ -100,24 +99,19 @@ public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends Speci
 
     /**
      * @param modelSettings settings of the node
-     * @param dbType type of the DB
-     * @param databaseName name of the DB
-     * @param host address of the server
-     * @param port port of the server
      * @return the generated URL
      * @throws InvalidSettingsException
      */
-    protected String getDBUrl(final S modelSettings, final DBType dbType, final String databaseName, final String host,
-        final String port) throws InvalidSettingsException {
+    protected String getDBUrl(final S modelSettings) throws InvalidSettingsException {
         final Optional<DBDriverWrapper> driver =
-            DBDriverRegistry.getInstance().getDriver(getDriverId(dbType, modelSettings));
+            DBDriverRegistry.getInstance().getDriver(getDriverId(m_dbType, modelSettings));
         if (driver.isEmpty()) {
             return null;
         }
         final Map<String, String> variableValues = new HashMap<>();
-        variableValues.put(VARIABLE_NAME_DATABASE, stripToEmpty(databaseName));
-        variableValues.put(VARIABLE_NAME_HOST, stripToEmpty(host));
-        variableValues.put(VARIABLE_NAME_PORT, String.valueOf(port));
+        variableValues.put(VARIABLE_NAME_DATABASE, stripToEmpty(modelSettings.m_databaseName));
+        variableValues.put(VARIABLE_NAME_HOST, stripToEmpty(modelSettings.m_host));
+        variableValues.put(VARIABLE_NAME_PORT, String.valueOf(modelSettings.m_port));
         try {
             return resolveDriverUrl(driver.get().getURLTemplate(), variableValues, variableValues);
         } catch (final BlankTokenValueException exception) {

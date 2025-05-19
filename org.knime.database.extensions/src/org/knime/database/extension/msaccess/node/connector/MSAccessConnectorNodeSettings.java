@@ -51,6 +51,7 @@ package org.knime.database.extension.msaccess.node.connector;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup.Modification;
@@ -146,6 +147,12 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
         public List<AuthenticationType> choices(final DefaultNodeSettingsContext context) {
             return TYPES;
         }
+    }
+
+    void validateAuthenticationType() throws InvalidSettingsException {
+        final var authType = this.m_authentication.getType();
+        final var validTypes = AvailableAuthenticationTypesProvider.TYPES;
+        validateAuthType(authType, validTypes);
     }
 
     @Layout(AdditionalSettingsSection.class)

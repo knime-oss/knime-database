@@ -53,6 +53,7 @@ import java.util.function.Supplier;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.LocalFileReaderWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Effect.EffectType;
@@ -64,10 +65,12 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvid
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
 import org.knime.database.extension.h2.H2;
 import org.knime.database.extension.h2.node.connector.H2DBConnectorNodeSettings.ConnectorModification;
+import org.knime.database.node.connector.DBConnectorAdditionalSettings;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
 import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
+import org.knime.database.node.connector.file.FileDBConnectorHelper;
 import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType;
 
 /**
@@ -83,6 +86,11 @@ public class H2DBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
         super(H2.DB_TYPE);
         this.m_additionalSettings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(H2.DB_TYPE,
             this.m_dbDialect, this.m_dbDriver, this.m_useLatestDriver));
+    }
+
+    @Override
+    protected DBConnectorAdditionalSettings getAdditionalSettings() {
+        return m_additionalSettings;
     }
 
     static final class ConnectorModification extends ChoicesProviderModification {
@@ -135,7 +143,9 @@ public class H2DBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
 
     }
 
-    @Widget(title = "Location type", description = "") //TODO description
+    @Widget(title = FileDBConnectorHelper.LOCATION_TYPE_TITLE,
+        description = FileDBConnectorHelper.LOCATION_TYPE_DESCRIPTION)
+    @ValueSwitchWidget
     @ValueReference(LocationTypeRef.class)
     @Layout(LocationSection.class)
     LocationType m_locationType = LocationType.IN_MEMORY;
@@ -145,7 +155,7 @@ public class H2DBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {
     @Effect(predicate = IsPathLocation.class, type = EffectType.SHOW)
     @Layout(LocationSection.class)
     @LocalFileReaderWidget(fileExtensions = {"h2", "db"})
-    String m_dbPath;
+    String m_dbPath = "";
 
     @Widget(title = "Database name",
         description = "The in-memory H2 database name. The corresponding driver URL template variable is database.")

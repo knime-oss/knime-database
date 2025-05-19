@@ -71,6 +71,22 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
 public final class FileDBConnectorHelper {
 
     /**
+     * The label for the location type setting.
+     *
+     * @see LocationType
+     * @since 5.5
+     */
+    public static final String LOCATION_TYPE_TITLE = "Location type";
+
+    /**
+     * The description for the location type setting.
+     *
+     * @see LocationType
+     * @since 5.5
+     */
+    public static final String LOCATION_TYPE_DESCRIPTION = "Specify the location type of the database.";
+
+    /**
      * Location types for file-based connectors.
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH

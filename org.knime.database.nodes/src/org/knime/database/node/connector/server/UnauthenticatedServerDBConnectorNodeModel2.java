@@ -89,12 +89,13 @@ public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends Speci
     private static final NodeLogger LOGGER = NodeLogger.getLogger(UnauthenticatedServerDBConnectorNodeModel2.class);
 
     /**
+     * @param dbType
      * @param configuration
      * @param modelSettingsClass
      */
-    protected UnauthenticatedServerDBConnectorNodeModel2(final WebUINodeConfiguration configuration,
-        final Class<S> modelSettingsClass) {
-        super(configuration, modelSettingsClass);
+    protected UnauthenticatedServerDBConnectorNodeModel2(final DBType dbType,
+        final WebUINodeConfiguration configuration, final Class<S> modelSettingsClass) {
+        super(dbType, configuration, modelSettingsClass);
     }
 
     /**

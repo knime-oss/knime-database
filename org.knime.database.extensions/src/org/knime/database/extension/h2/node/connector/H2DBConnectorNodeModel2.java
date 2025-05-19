@@ -54,23 +54,16 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_URL_IS_BLANK;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_IN_THE_IN_MEMORY_MODE;
 
-import java.io.Serializable;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
-import org.knime.database.attribute.Attribute;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UrlDBConnectionController;
 import org.knime.database.extension.h2.H2;
-import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType;
 import org.knime.database.node.connector.file.FileDBConnectorNodeModel2;
 
@@ -83,24 +76,7 @@ import org.knime.database.node.connector.file.FileDBConnectorNodeModel2;
 public class H2DBConnectorNodeModel2 extends FileDBConnectorNodeModel2<H2DBConnectorNodeSettings> {
 
     H2DBConnectorNodeModel2(final WebUINodeConfiguration configuration) {
-        super(configuration, H2DBConnectorNodeSettings.class);
-    }
-
-    @Override
-    protected Map<String, Serializable> getAttributeValues(final H2DBConnectorNodeSettings modelSettings) {
-        final var values = new HashMap<String, Serializable>();
-        final var attributes = DBConnectorNodeSettingsUtils
-            .loadAttributes(H2.DB_TYPE, modelSettings.m_dbDialect, modelSettings.m_dbDriver,
-                modelSettings.m_useLatestDriver)
-            .stream().collect(Collectors.toMap(Attribute::getId, Function.identity(),
-                (oldValue, newValue) -> oldValue == null ? newValue : oldValue));
-        modelSettings.m_additionalSettings.updateAttributesFromSettings(attributes);
-        attributes.entrySet().stream().map(entry -> entry.getValue())
-            .forEach(attr -> values.put(attr.getId(), attr.getValue()));
-
-        values.put(DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE,
-            getJDBCProperties(modelSettings.m_jdbcParameters));
-        return values;
+        super(H2.DB_TYPE, configuration, H2DBConnectorNodeSettings.class);
     }
 
     @Override

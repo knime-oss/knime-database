@@ -80,6 +80,11 @@ import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSettings {
 
     /**
+     * @return the additional settings for the specific database connector node
+     */
+    protected abstract DBConnectorAdditionalSettings getAdditionalSettings();
+
+    /**
      * @param dbType
      */
     protected SpecificDBConnectorNodeSettings(final DBType dbType) {

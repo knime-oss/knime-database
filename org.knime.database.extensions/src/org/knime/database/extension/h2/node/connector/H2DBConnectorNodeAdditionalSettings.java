@@ -70,6 +70,7 @@ import org.knime.database.attribute.Attribute.InvalidValueAction;
 import org.knime.database.attribute.EditableAttribute;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
+import org.knime.database.node.connector.DBConnectorAdditionalSettings;
 
 /**
  *
@@ -78,7 +79,7 @@ import org.knime.database.dialect.impl.SQL92DBSQLDialect;
  */
 //TODO Should be replaced by Dynamic Settings (UIEXT-2592)
 @SuppressWarnings({"restriction", "javadoc"})
-public class H2DBConnectorNodeAdditionalSettings implements DefaultNodeSettings {
+public class H2DBConnectorNodeAdditionalSettings implements DefaultNodeSettings, DBConnectorAdditionalSettings {
 
     void setAttributes(final Collection<Attribute<?>> attributes) {
         final var groupAttributes = groupAttributes(attributes);
@@ -410,6 +411,7 @@ public class H2DBConnectorNodeAdditionalSettings implements DefaultNodeSettings 
                     Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(Attribute::getLabel))))));
     }
 
+    @Override
     @SuppressWarnings("unchecked")
     public void updateAttributesFromSettings(final Map<String, Attribute<? extends Serializable>> attributes) {
         final var attributeValues = getAttributeValues();

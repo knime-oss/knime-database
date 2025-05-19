@@ -51,12 +51,18 @@ package org.knime.database.node.connector;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_IS_NOT_SELECTED;
 import static org.knime.database.node.connector.ConnectorMessages.DATABASE_DRIVER_NONE_REGISTERED;
 
+import java.io.Serializable;
 import java.sql.SQLType;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
@@ -76,18 +82,39 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
 public abstract class SpecificDBConnectorNodeModel<T extends SpecificDBConnectorNodeSettings>
     extends AbstractDBConnectorNodeModel2<T> {
 
+    private final DBType m_dbType;
+
     /**
+     * @param dbType
      * @param configuration
      * @param modelSettingsClass
      */
-    protected SpecificDBConnectorNodeModel(final WebUINodeConfiguration configuration,
+    protected SpecificDBConnectorNodeModel(final DBType dbType, final WebUINodeConfiguration configuration,
         final Class<T> modelSettingsClass) {
         super(configuration, modelSettingsClass);
+        m_dbType = dbType;
+    }
+
+    @Override
+    protected Map<String, Serializable> getAttributeValues(final T modelSettings) {
+        final var values = new HashMap<String, Serializable>();
+        final var attributes = DBConnectorNodeSettingsUtils
+            .loadAttributes(m_dbType, modelSettings.m_dbDialect, modelSettings.m_dbDriver,
+                modelSettings.m_useLatestDriver)
+            .stream().collect(Collectors.toMap(Attribute::getId, Function.identity(),
+                (oldValue, newValue) -> oldValue == null ? newValue : oldValue));
+        modelSettings.getAdditionalSettings().updateAttributesFromSettings(attributes);
+        attributes.entrySet().stream().map(entry -> entry.getValue())
+            .forEach(attr -> values.put(attr.getId(), attr.getValue()));
+
+        values.put(DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE,
+            getJDBCProperties(modelSettings.m_jdbcParameters));
+        return values;
     }
 
     @Override
     protected String getDBTypeId(final T modelSettings) {
-        return modelSettings.m_dbType;
+        return m_dbType.getId();
     }
 
     @Override

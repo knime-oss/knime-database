@@ -15,6 +15,7 @@
         "byTypeSettings" : [ ]
       },
       "locationType" : "IN_MEMORY",
+      "dbPath" : "",
       "inMemoryName" : "temporary",
       "additionalSettings" : {
         "connections" : {
@@ -255,7 +256,8 @@
           "dbPath" : {
             "type" : "string",
             "title" : "Path",
-            "description" : "The path to the H2 database file. The corresponding driver URL template variable is file."
+            "description" : "The path to the H2 database file. The corresponding driver URL template variable is file.",
+            "default" : ""
           },
           "dbType" : {
             "type" : "string",
@@ -443,6 +445,7 @@
               "title" : "In-memory"
             } ],
             "title" : "Location type",
+            "description" : "Specify the location type of the database.\n<ul>\n<li><b>Path</b>: Use a database file.</li>\n<li><b>In-memory</b>: Use in-memory database.</li>\n</ul>",
             "default" : "IN_MEMORY"
           },
           "outputMapping" : {
@@ -560,7 +563,10 @@
       "type" : "Section",
       "elements" : [ {
         "type" : "Control",
-        "scope" : "#/properties/model/properties/locationType"
+        "scope" : "#/properties/model/properties/locationType",
+        "options" : {
+          "format" : "valueSwitch"
+        }
       }, {
         "type" : "Control",
         "scope" : "#/properties/model/properties/dbPath",

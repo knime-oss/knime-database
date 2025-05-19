@@ -90,11 +90,13 @@ public abstract class FileDBConnectorNodeModel2<S extends SpecificDBConnectorNod
     private static final NodeLogger LOGGER = NodeLogger.getLogger(FileDBConnectorNodeModel2.class);
 
     /**
+     * @param dbType
      * @param configuration
      * @param modelSettingsClass
      */
-    protected FileDBConnectorNodeModel2(final WebUINodeConfiguration configuration, final Class<S> modelSettingsClass) {
-        super(configuration, modelSettingsClass);
+    protected FileDBConnectorNodeModel2(final DBType dbType, final WebUINodeConfiguration configuration,
+        final Class<S> modelSettingsClass) {
+        super(dbType, configuration, modelSettingsClass);
     }
 
     /**

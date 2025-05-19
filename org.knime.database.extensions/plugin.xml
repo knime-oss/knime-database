@@ -425,6 +425,12 @@
             deprecated="false"
             factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeFactory">
       </node>
+      <node
+            category-path="/db/connector"
+            deprecated="false"
+            hidden="true"
+            factory-class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeFactory2">
+      </node>
    </extension>
 
    <!-- Node Migration Rules -->
@@ -437,6 +443,7 @@
       <Rule class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeMigrationRule"/>
       <Rule class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeMigrationRule"/>
+      <!-- <Rule class="org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeMigrationRule2"/> -->
    </extension>
 
    <!-- File Extensions -->

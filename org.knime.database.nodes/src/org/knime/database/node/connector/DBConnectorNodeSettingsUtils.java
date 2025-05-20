@@ -263,8 +263,6 @@ public final class DBConnectorNodeSettingsUtils {
         }
 
         final var attributes = attributeRepository.getAllAttributes().stream().collect(Collectors.toSet());
-        attributes
-            .addAll(dbType.getDefaultAttributeDefinitionSupplier().getConnectionAttributes().getEditableAttributes());
         return attributes;
     }
 

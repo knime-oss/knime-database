@@ -419,6 +419,12 @@
       <node
             category-path="/db/connector"
             deprecated="false"
+            hidden="true"
+            factory-class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeFactory2">
+      </node>
+      <node
+            category-path="/db/connector"
+            deprecated="false"
             factory-class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeFactory">
       </node>
       <node
@@ -458,6 +464,7 @@
       <Rule class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule"/>
       <!-- <Rule class="org.knime.database.extension.h2.node.connector.H2DBConnectorNodeMigrationRule2"/> -->
       <Rule class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule"/>
+      <!-- <Rule class="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeMigrationRule2"/> -->
       <Rule class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule"/>
       <!-- <Rule class="org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeMigrationRule"/> -->
       <!-- <Rule class="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeMigrationRule2"/> -->

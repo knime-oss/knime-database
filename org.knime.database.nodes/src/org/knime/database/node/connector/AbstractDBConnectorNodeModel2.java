@@ -81,6 +81,7 @@ import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
+import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.node.message.Message;
 import org.knime.core.node.message.MessageBuilder;
 import org.knime.core.node.port.PortObject;
@@ -366,6 +367,16 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
     protected AbstractDBConnectorNodeModel2(final WebUINodeConfiguration configuration,
         final Class<S> modelSettingsClass) {
         super(configuration, modelSettingsClass);
+    }
+
+    /**
+     * Constructs a {@link AbstractDBConnectorNodeModel2}.
+     *
+     * @param configuration
+     * @param modelSettingsClass
+     */
+    protected AbstractDBConnectorNodeModel2(final PortsConfiguration configuration, final Class<S> modelSettingsClass) {
+        super(configuration.getInputPorts(), configuration.getOutputPorts(), modelSettingsClass);
     }
 
     @Override

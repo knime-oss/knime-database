@@ -59,6 +59,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
+import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
@@ -95,6 +96,17 @@ public abstract class SpecificDBConnectorNodeModel<T extends SpecificDBConnector
      * @param modelSettingsClass the class of the model settings
      */
     protected SpecificDBConnectorNodeModel(final DBType dbType, final WebUINodeConfiguration configuration,
+        final Class<T> modelSettingsClass) {
+        super(configuration, modelSettingsClass);
+        m_dbType = dbType;
+    }
+
+    /**
+     * @param dbType
+     * @param configuration
+     * @param modelSettingsClass
+     */
+    protected SpecificDBConnectorNodeModel(final DBType dbType, final PortsConfiguration configuration,
         final Class<T> modelSettingsClass) {
         super(configuration, modelSettingsClass);
         m_dbType = dbType;

@@ -63,6 +63,7 @@ import org.knime.database.node.connector.server.ServerDBConnectorNodeDialog;
  */
 public class PostgreSQLDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<PostgreSQLDBConnectorSettings> {
 
+
     private static final DBTypeUI DB_TYPE = new DBTypeUI(Postgres.DB_TYPE);
 
     private static final String HISTORY_PREFIX = "postgresql_connector_node_";

@@ -64,6 +64,7 @@ import java.util.Optional;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
+import org.knime.core.node.context.ports.PortsConfiguration;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBType;
 import org.knime.database.driver.DBDriverRegistry;
@@ -94,6 +95,16 @@ public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends Unaut
      */
     protected UnauthenticatedServerDBConnectorNodeModel2(final DBType dbType,
         final WebUINodeConfiguration configuration, final Class<S> modelSettingsClass) {
+        super(dbType, configuration, modelSettingsClass);
+    }
+
+    /**
+     * @param dbType
+     * @param configuration
+     * @param modelSettingsClass
+     */
+    protected UnauthenticatedServerDBConnectorNodeModel2(final DBType dbType, final PortsConfiguration configuration,
+        final Class<S> modelSettingsClass) {
         super(dbType, configuration, modelSettingsClass);
     }
 

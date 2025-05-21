@@ -22,9 +22,9 @@
       "type" : "Control",
       "scope" : "#/properties/model/properties/flowVariable",
       "options" : {
-        "choicesProvider" : "org.knime.database.node.utility.injector.DBQueryInjectorNodeSettings$StringFlowVariablesChoicesProvider",
         "format" : "dropDown"
-      }
+      },
+      "providedOptions" : [ "possibleValues" ]
     } ]
   },
   "persist" : {
@@ -41,8 +41,8 @@
     }
   },
   "initialUpdates" : [ {
-    "scopes" : null,
-    "id" : "org.knime.database.node.utility.injector.DBQueryInjectorNodeSettings$StringFlowVariablesChoicesProvider",
+    "scope" : "#/properties/model/properties/flowVariable",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {

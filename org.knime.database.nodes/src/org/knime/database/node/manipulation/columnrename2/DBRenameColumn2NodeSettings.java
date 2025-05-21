@@ -102,7 +102,7 @@ public final class DBRenameColumn2NodeSettings implements DefaultNodeSettings {
 
         @Widget(title = "New name",
             description = "The new column name. Must not be empty or consist only of whitespaces.")
-        @TextInputWidget(validation = DBColumnNamePatternValidation.class)
+        @TextInputWidget(patternValidation = DBColumnNamePatternValidation.class)
         @Layout(RenamingLayout.class)
         String m_newName;
 

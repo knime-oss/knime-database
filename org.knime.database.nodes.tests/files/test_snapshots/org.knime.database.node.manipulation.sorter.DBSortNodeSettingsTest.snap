@@ -61,9 +61,9 @@
             "type" : "Control",
             "scope" : "#/properties/column",
             "options" : {
-              "choicesProvider" : "org.knime.database.node.util.AllDBColumnsProvider",
               "format" : "dropDown"
-            }
+            },
+            "providedOptions" : [ "possibleValues" ]
           }, {
             "type" : "Control",
             "scope" : "#/properties/sortingOrder",
@@ -92,8 +92,8 @@
     }
   },
   "initialUpdates" : [ {
-    "scopes" : null,
-    "id" : "org.knime.database.node.util.AllDBColumnsProvider",
+    "scope" : "#/properties/model/properties/sortingCriteria/items/properties/column",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {

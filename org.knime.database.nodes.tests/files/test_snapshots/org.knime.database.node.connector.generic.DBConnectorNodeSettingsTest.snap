@@ -679,16 +679,16 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/dbType",
         "options" : {
-          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeChoicesProvider",
           "format" : "dropDown"
-        }
+        },
+        "providedOptions" : [ "possibleValues" ]
       }, {
         "type" : "Control",
         "scope" : "#/properties/model/properties/dbDialect",
         "options" : {
-          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",
           "format" : "dropDown"
-        }
+        },
+        "providedOptions" : [ "possibleValues" ]
       }, {
         "type" : "Control",
         "scope" : "#/properties/model/properties/dbUrl"
@@ -706,9 +706,9 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/dbDriver",
         "options" : {
-          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverChoicesProvider",
           "format" : "dropDown"
         },
+        "providedOptions" : [ "possibleValues" ],
         "rule" : {
           "effect" : "DISABLE",
           "condition" : {
@@ -726,19 +726,18 @@
         "type" : "Control",
         "scope" : "#/properties/model/properties/authentication/properties/type",
         "options" : {
-          "choicesProvider" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$AvailableAuthenticationTypesProvider",
           "format" : "dropDown"
-        }
+        },
+        "providedOptions" : [ "possibleValues" ]
       }, {
         "type" : "Control",
         "scope" : "#/properties/model/properties/authentication/properties/credentials",
         "options" : {
-          "passwordLabel" : "Password",
           "usernameLabel" : "Username",
-          "hasUsernameProvider" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresUsernameProvider",
-          "hasPasswordProvider" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresPasswordProvider",
+          "passwordLabel" : "Password",
           "format" : "credentials"
         },
+        "providedOptions" : [ "hasPassword", "hasUsername" ],
         "rule" : {
           "effect" : "SHOW",
           "condition" : {
@@ -786,7 +785,7 @@
             "type" : "Control",
             "scope" : "#/properties/username",
             "options" : {
-              "hidePassword" : true,
+              "hasPassword" : false,
               "usernameLabel" : "Username",
               "format" : "credentials"
             },
@@ -805,8 +804,8 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
+              "hasUsername" : false,
               "passwordLabel" : "Password",
-              "hideUsername" : true,
               "format" : "credentials"
             },
             "rule" : {
@@ -872,16 +871,16 @@
               "type" : "Control",
               "scope" : "#/properties/fromColType",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$SQLTypeChoicesProvider",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             }, {
               "type" : "Control",
               "scope" : "#/properties/toColType",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByNameChoicesProvider",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             } ],
             "addButtonText" : "Add name",
             "arrayElementTitle" : "Column name"
@@ -898,16 +897,16 @@
               "type" : "Control",
               "scope" : "#/properties/fromType",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$DynamicSQLTypeChoicesProvider",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             }, {
               "type" : "Control",
               "scope" : "#/properties/toType",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ToKnimeTypeByTypeChoicesProvider",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             } ],
             "addButtonText" : "Add type",
             "arrayElementTitle" : "Type"
@@ -940,16 +939,16 @@
               "type" : "Control",
               "scope" : "#/properties/fromColType",
               "options" : {
-                "format" : "dropDown",
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$KnimeTypeChoicesProvider"
-              }
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues", "possibleValues" ]
             }, {
               "type" : "Control",
               "scope" : "#/properties/toColType",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByNameChoicesProvider",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             } ],
             "addButtonText" : "Add name",
             "arrayElementTitle" : "Column name"
@@ -966,16 +965,16 @@
               "type" : "Control",
               "scope" : "#/properties/fromType",
               "options" : {
-                "format" : "dropDown",
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$DynamicKnimeTypeChoicesProvider"
-              }
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues", "possibleValues" ]
             }, {
               "type" : "Control",
               "scope" : "#/properties/toType",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ToDBTypeByTypeChoicesProvider",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             } ],
             "addButtonText" : "Add type",
             "arrayElementTitle" : "Type"
@@ -995,21 +994,22 @@
           "type" : "Control",
           "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/idleTimeout",
           "options" : {
-            "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
-              "id" : "min",
-              "parameters" : {
-                "min" : -2.147483648E9,
-                "isExclusive" : false
+            "validation" : {
+              "max" : {
+                "parameters" : {
+                  "max" : 2.147483647E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must not exceed 2147483647."
+              },
+              "min" : {
+                "parameters" : {
+                  "min" : -2.147483648E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must be at least -2147483648."
               }
-            }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
-              "id" : "max",
-              "parameters" : {
-                "max" : 2.147483647E9,
-                "isExclusive" : false
-              }
-            } ]
+            }
           }
         }, {
           "type" : "Control",
@@ -1021,21 +1021,22 @@
           "type" : "Control",
           "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/reconnectTimeout",
           "options" : {
-            "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
-              "id" : "min",
-              "parameters" : {
-                "min" : -2.147483648E9,
-                "isExclusive" : false
+            "validation" : {
+              "max" : {
+                "parameters" : {
+                  "max" : 2.147483647E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must not exceed 2147483647."
+              },
+              "min" : {
+                "parameters" : {
+                  "min" : -2.147483648E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must be at least -2147483648."
               }
-            }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
-              "id" : "max",
-              "parameters" : {
-                "max" : 2.147483647E9,
-                "isExclusive" : false
-              }
-            } ]
+            }
           }
         }, {
           "type" : "Control",
@@ -1138,21 +1139,22 @@
           "type" : "Control",
           "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcStatement/properties/pollingPeriod",
           "options" : {
-            "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
-              "id" : "min",
-              "parameters" : {
-                "min" : -2.147483648E9,
-                "isExclusive" : false
+            "validation" : {
+              "max" : {
+                "parameters" : {
+                  "max" : 2.147483647E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must not exceed 2147483647."
+              },
+              "min" : {
+                "parameters" : {
+                  "min" : -2.147483648E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must be at least -2147483648."
               }
-            }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
-              "id" : "max",
-              "parameters" : {
-                "max" : 2.147483647E9,
-                "isExclusive" : false
-              }
-            } ]
+            }
           }
         } ]
       }, {
@@ -1177,21 +1179,22 @@
           "type" : "Control",
           "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/retrieveTimeout",
           "options" : {
-            "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
-              "id" : "min",
-              "parameters" : {
-                "min" : -2.147483648E9,
-                "isExclusive" : false
+            "validation" : {
+              "max" : {
+                "parameters" : {
+                  "max" : 2.147483647E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must not exceed 2147483647."
+              },
+              "min" : {
+                "parameters" : {
+                  "min" : -2.147483648E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must be at least -2147483648."
               }
-            }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
-              "id" : "max",
-              "parameters" : {
-                "max" : 2.147483647E9,
-                "isExclusive" : false
-              }
-            } ]
+            }
           }
         } ]
       }, {
@@ -1207,21 +1210,22 @@
           "type" : "Control",
           "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/fetchSize",
           "options" : {
-            "validations" : [ {
-              "errorMessage" : "The value must be at least -2147483648.",
-              "id" : "min",
-              "parameters" : {
-                "min" : -2.147483648E9,
-                "isExclusive" : false
+            "validation" : {
+              "max" : {
+                "parameters" : {
+                  "max" : 2.147483647E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must not exceed 2147483647."
+              },
+              "min" : {
+                "parameters" : {
+                  "min" : -2.147483648E9,
+                  "isExclusive" : false
+                },
+                "errorMessage" : "The value must be at least -2147483648."
               }
-            }, {
-              "errorMessage" : "The value must not exceed 2147483647.",
-              "id" : "max",
-              "parameters" : {
-                "max" : 2.147483647E9,
-                "isExclusive" : false
-              }
-            } ]
+            }
           }
         }, {
           "type" : "Control",
@@ -1413,58 +1417,22 @@
     }
   },
   "initialUpdates" : [ {
-    "scopes" : null,
-    "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresPasswordProvider",
+    "scope" : "#/properties/model/properties/authentication/properties/credentials",
+    "providedOptionName" : "hasPassword",
     "values" : [ {
       "indices" : [ ],
       "value" : false
     } ]
   }, {
-    "scopes" : null,
-    "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings$RequiresUsernameProvider",
+    "scope" : "#/properties/model/properties/authentication/properties/credentials",
+    "providedOptionName" : "hasUsername",
     "values" : [ {
       "indices" : [ ],
       "value" : false
     } ]
   }, {
-    "scopes" : null,
-    "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.datatype.DefaultDataTypeChoicesProvider",
-    "values" : [ {
-      "indices" : [ ],
-      "value" : [ {
-        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.BooleanCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
-        "text" : "Boolean"
-      }, {
-        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.DoubleCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
-        "text" : "Number (Floating Decimal)"
-      }, {
-        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.IntCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
-        "text" : "Number (Integer)"
-      }, {
-        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.LongCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
-        "text" : "Number (Long Integer)"
-      }, {
-        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
-        "text" : "String"
-      } ]
-    } ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$SQLTypeChoicesProvider",
-    "values" : [ {
-      "indices" : [ ],
-      "value" : [ ]
-    } ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$KnimeTypeChoicesProvider",
-    "values" : [ {
-      "indices" : [ ],
-      "value" : [ ]
-    } ]
-  }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$AvailableAuthenticationTypesProvider",
+    "scope" : "#/properties/model/properties/authentication/properties/type",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {
@@ -1482,8 +1450,8 @@
       } ]
     } ]
   }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectChoicesProvider",
+    "scope" : "#/properties/model/properties/dbDialect",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {
@@ -1492,8 +1460,8 @@
       } ]
     } ]
   }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverChoicesProvider",
+    "scope" : "#/properties/model/properties/dbDriver",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {
@@ -1502,8 +1470,8 @@
       } ]
     } ]
   }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBTypeChoicesProvider",
+    "scope" : "#/properties/model/properties/dbType",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {
@@ -1520,177 +1488,80 @@
         "text" : "SQLite"
       } ]
     } ]
+  }, {
+    "scope" : "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
   } ],
   "globalUpdates" : [ {
     "trigger" : {
-      "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings$AuthenticationTypeRef",
-      "scopes" : [ "#/properties/model/properties/authentication/properties/type" ]
+      "scope" : "#/properties/model/properties/authentication/properties/type"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/authentication/properties/type" ],
-      "id" : "org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings$AuthenticationTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/authentication/properties/type" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByNameInputMappingSettings$FromColTypeRef",
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byNameSettings", "#/properties/fromColType" ]
+      "scope" : "#/properties/model/properties/dbDialect"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byNameSettings", "#/properties/fromColType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByNameInputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbDialect", "#/properties/model/properties/dbDriver", "#/properties/model/properties/dbType", "#/properties/model/properties/useLatestDriver" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef",
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ]
+      "scope" : "#/properties/model/properties/dbDriver"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbDriver" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeRef",
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings" ]
+      "scope" : "#/properties/model/properties/dbType"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbDialect", "#/properties/model/properties/dbDriver", "#/properties/model/properties/dbType", "#/properties/model/properties/useLatestDriver" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$RefreshRef",
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/refresh" ]
+      "scope" : "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byNameSettings", "#/properties/fromColType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByNameInputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/fromType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeInputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/inputMapping/properties/byTypeSettings" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeInputMapping$ByTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByNameOutputMappingSettings$FromColTypeRef",
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byNameSettings", "#/properties/fromColType" ]
+      "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byNameSettings", "#/properties/fromColType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByNameOutputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef",
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ]
+      "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef",
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ]
+      "scope" : "#/properties/model/properties/inputMapping/properties/refresh"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType", "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$RefreshRef",
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/refresh" ]
+      "scope" : "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byNameSettings", "#/properties/fromColType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByNameOutputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/fromType" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeOutputMappingSettings$FromColTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/outputMapping/properties/byTypeSettings" ],
-      "id" : "org.knime.database.node.connector.component.DBConnectorNodeOutputMapping$ByTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef",
-      "scopes" : [ "#/properties/model/properties/dbType" ]
+      "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbDialect" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbDriver" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/useLatestDriver" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBLatestDriverRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef",
-      "scopes" : [ "#/properties/model/properties/dbDialect" ]
+      "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/dbType" ],
-      "id" : "org.knime.database.node.connector.component.DBTypeUtils$DBTypeRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbDialect" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDialectRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/dbDriver" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
-    }, {
-      "scopes" : [ "#/properties/model/properties/useLatestDriver" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBLatestDriverRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType" ]
   }, {
     "trigger" : {
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef",
-      "scopes" : [ "#/properties/model/properties/dbDriver" ]
+      "scope" : "#/properties/model/properties/outputMapping/properties/refresh"
     },
-    "dependencies" : [ {
-      "scopes" : [ "#/properties/model/properties/dbDriver" ],
-      "id" : "org.knime.database.node.connector.generic.DBConnectorNodeSettings$DBDriverRef"
-    } ]
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType", "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType" ]
   } ]
 }

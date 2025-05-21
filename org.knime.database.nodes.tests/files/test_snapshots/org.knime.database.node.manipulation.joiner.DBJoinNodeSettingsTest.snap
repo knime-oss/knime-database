@@ -395,16 +395,16 @@
               "type" : "Control",
               "scope" : "#/properties/leftTableColumn",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             }, {
               "type" : "Control",
               "scope" : "#/properties/rightTableColumn",
               "options" : {
-                "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices",
                 "format" : "dropDown"
-              }
+              },
+              "providedOptions" : [ "possibleValues" ]
             } ]
           } ],
           "addButtonText" : "Add matching criterion"
@@ -419,9 +419,9 @@
         "options" : {
           "format" : "typedStringFilter",
           "unknownValuesText" : "Any unknown column",
-          "emptyStateLabel" : "No columns in this list.",
-          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices"
-        }
+          "emptyStateLabel" : "No columns in this list."
+        },
+        "providedOptions" : [ "possibleValues" ]
       } ]
     }, {
       "label" : "",
@@ -432,9 +432,9 @@
         "options" : {
           "format" : "typedStringFilter",
           "unknownValuesText" : "Any unknown column",
-          "emptyStateLabel" : "No columns in this list.",
-          "choicesProvider" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices"
-        }
+          "emptyStateLabel" : "No columns in this list."
+        },
+        "providedOptions" : [ "possibleValues" ]
       } ]
     }, {
       "label" : "",
@@ -595,8 +595,8 @@
     }
   },
   "initialUpdates" : [ {
-    "scopes" : null,
-    "id" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$LeftTableChoices",
+    "scope" : "#/properties/model/properties/leftColumnSelectionConfig",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {
@@ -609,8 +609,36 @@
       } ]
     } ]
   }, {
-    "scopes" : null,
-    "id" : "org.knime.database.node.manipulation.joiner.DBJoinNodeSettings$RightTableChoices",
+    "scope" : "#/properties/model/properties/matchingCriteria/items/properties/leftTableColumn",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "test_col",
+        "text" : "test_col",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/matchingCriteria/items/properties/rightTableColumn",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "test_col",
+        "text" : "test_col",
+        "type" : {
+          "id" : "org.knime.core.data.StringValue",
+          "text" : "String"
+        }
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/rightColumnSelectionConfig",
+    "providedOptionName" : "possibleValues",
     "values" : [ {
       "indices" : [ ],
       "value" : [ {

@@ -9,6 +9,12 @@
             factory-class="org.knime.database.node.utility.tableselector.DBTableSelectNodeFactory">
       </node>
       <node
+            category-path="/db/query"
+            deprecated="false"
+            factory-class="org.knime.database.node.hiddentestnode.DBHiddenTestNodeFactory"
+            hidden="true">
+      </node>
+      <node
             category-path="/db/connector"
             deprecated="false"
             factory-class="org.knime.database.node.connector.generic.DBConnectorNodeFactory">

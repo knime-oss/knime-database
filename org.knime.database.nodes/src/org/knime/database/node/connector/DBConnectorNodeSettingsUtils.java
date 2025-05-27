@@ -56,6 +56,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
@@ -219,7 +220,31 @@ public final class DBConnectorNodeSettingsUtils {
      */
     public static List<Attribute<? extends Serializable>> loadAttributes(final DBType dbType, final String dbDialectStr,
         final String dbDriverStr, final boolean useLatestDriver) {
+        final var attributes = loadDefaultAttributes(dbType, dbDialectStr, dbDriverStr, useLatestDriver);
+        return attributes.stream()
+            .filter(attribute -> attribute != null
+                && !DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId()))
+            .collect(Collectors.toList());
+    }
 
+    /**
+     * @param dbType
+     * @param dbDialectStr
+     * @param dbDriverStr
+     * @param useLatestDriver
+     * @return Optional of the DerivableProperties
+     */
+    public static Optional<DerivableProperties> loadDefaultJDBCParameters(final DBType dbType,
+        final String dbDialectStr, final String dbDriverStr, final boolean useLatestDriver) {
+        final var attributes = loadDefaultAttributes(dbType, dbDialectStr, dbDriverStr, useLatestDriver);
+        return attributes.stream()
+            .filter(attribute -> attribute != null
+                && DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId()))
+            .map(entry -> (DerivableProperties)entry.getValue()).findFirst();
+    }
+
+    private static Set<Attribute<?>> loadDefaultAttributes(final DBType dbType, final String dbDialectStr,
+        final String dbDriverStr, final boolean useLatestDriver) {
         final var dbFactories = DBAgentRegistry.getInstance().getFactories(dbType);
         final var dbDialect = DBSQLDialectRegistry.getInstance().getFactory(dbType, dbDialectStr);
         final var dbDriver =
@@ -240,11 +265,7 @@ public final class DBConnectorNodeSettingsUtils {
         final var attributes = attributeRepository.getAllAttributes().stream().collect(Collectors.toSet());
         attributes
             .addAll(dbType.getDefaultAttributeDefinitionSupplier().getConnectionAttributes().getEditableAttributes());
-
-        return attributes.stream()
-            .filter(attribute -> attribute != null
-                && !DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId()))
-            .collect(Collectors.toList());
+        return attributes;
     }
 
     private DBConnectorNodeSettingsUtils() {

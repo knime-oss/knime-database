@@ -49,6 +49,7 @@ package org.knime.database.extension.msaccess.node.connector;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import org.eclipse.core.runtime.FileLocator;
 import org.knime.core.node.InvalidSettingsException;
@@ -58,6 +59,7 @@ import org.knime.core.node.port.PortObjectSpec;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.connector.file.FileDBConnectorNodeModel;
+import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
 
 /**
@@ -71,7 +73,7 @@ public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAcces
 
     private static final String PATH_PREFIX = "lib/msaccess/codec/";
 
-    private static final Set<String> CODEC_FILES = Set.of(PATH_PREFIX + "FastInfoset-1.2.16.jar",
+    static final Set<String> CODEC_FILES = Set.of(PATH_PREFIX + "FastInfoset-1.2.16.jar",
         PATH_PREFIX + "istack-commons-runtime-3.0.8.jar",
         PATH_PREFIX + "jakarta.activation-api-1.2.1.jar",
         PATH_PREFIX + "jakarta.xml.bind-api-2.3.2.jar",
@@ -98,6 +100,10 @@ public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAcces
 
     private void loadDriverDependencyFiles() {
         final var driverId = getSettings().getDriver();
+        loadDriverDependencyFiles(driverId, () -> FrameworkUtil.getBundle(getClass()));
+    }
+
+    static void loadDriverDependencyFiles(final String driverId, final Supplier<Bundle> bundleSupplier) {
         final var optDriverWrapper = DBDriverRegistry.getInstance().getDriver(driverId);
 
         if (optDriverWrapper.isEmpty()) {
@@ -109,7 +115,7 @@ public class MSAccessConnectorNodeModel extends FileDBConnectorNodeModel<MSAcces
             final var method = URLClassLoader.class.getDeclaredMethod("addURL", URL.class);
             method.setAccessible(true); // NOSONAR
 
-            final var bundle = FrameworkUtil.getBundle(getClass());
+            final var bundle = bundleSupplier.get();
             final var classLoader = driverWrapper.getClassLoader();
 
             for (final var file : CODEC_FILES) {

@@ -330,9 +330,26 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
      */
     protected DBConnectorNodeJDBCParameter[] getJDBCParameters(final NodeSettingsWO variablesTree,
         final Map<String, ? extends Serializable> attributes) throws MalformedURLException, MigrationException {
-        final Optional<DerivableProperties> jdbcParam =
+        return getJDBCParameters(variablesTree, attributes, null);
+    }
+
+    /**
+     * @param variablesTree
+     * @param attributes
+     * @param defaultValue to use when no JDBC param is set
+     * @return the migrated JDBC parameters
+     * @throws MalformedURLException
+     * @throws MigrationException
+     */
+    protected DBConnectorNodeJDBCParameter[] getJDBCParameters(final NodeSettingsWO variablesTree,
+        final Map<String, ? extends Serializable> attributes, final DerivableProperties defaultValue)
+        throws MalformedURLException, MigrationException {
+        Optional<DerivableProperties> jdbcParam =
             attributes.entrySet().stream().filter(PREDICATE_JDBC_PROPERTIES_ATTRIBUTE)
                 .map(entry -> (DerivableProperties)entry.getValue()).findFirst();
+        if (jdbcParam.isEmpty() && defaultValue != null) {
+            jdbcParam = Optional.of(defaultValue);
+        }
         if (jdbcParam.isPresent()) {
             final NodeSettingsWO jdbcParams = variablesTree.addNodeSettings("jdbcParameters");
             final var set = jdbcParam.get().entrySet();
@@ -342,11 +359,9 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
                     case LITERAL -> params
                         .add(new DBConnectorNodeJDBCParameter(entry.getKey(), entry.getValue().getValue()));
                     case LOCAL_URL -> params.add(new DBConnectorNodeJDBCParameter(entry.getKey(),
-                        new FileSelection(getLocation(entry.getValue())),
-                        PropertyType.FILE_PATH));
+                        new FileSelection(getLocation(entry.getValue())), PropertyType.FILE_PATH));
                     case LOCAL_URL_AS_URL -> params.add(new DBConnectorNodeJDBCParameter(entry.getKey(),
-                        new FileSelection(getLocation(entry.getValue())),
-                        PropertyType.FILE_URL));
+                        new FileSelection(getLocation(entry.getValue())), PropertyType.FILE_URL));
                     case FLOW_VARIABLE -> {
                         params.add(new DBConnectorNodeJDBCParameter(entry.getKey(), ""));
                         addJDCBFlowVariable(jdbcParams, params.size() - 1, "value", entry.getValue().getValue());

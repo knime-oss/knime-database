@@ -252,6 +252,12 @@
             deprecated="false"
             factory-class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory">
       </node>
+      <node
+            category-path="/db/connector"
+            deprecated="false"
+            hidden="true"
+            factory-class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeFactory2">
+      </node>
    </extension>
    <extension
          point="org.knime.core.NodeFactoryClassMapper">
@@ -271,6 +277,7 @@
 
    <extension point="org.knime.workflow.migration.NodeMigrationRule">
       <Rule class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeMigrationRule"/>
+      <!-- <Rule class="org.knime.database.extension.oracle.node.connector.OracleDBConnectorNodeMigrationRule2"/> -->
    </extension>
 
    <!-- Row filters  -->

@@ -48,6 +48,8 @@
  */
 package org.knime.database.node.connector.server;
 
+import java.util.Locale;
+
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.NumberInputWidget;
@@ -81,8 +83,8 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
 
         @Override
         public void modify(final WidgetGroupModifier group) {
-            group.find(HostRef.class).modifyAnnotation(Widget.class)
-                .withProperty("description", String.format(HostRef.HOST_DESCRIPTION, getDBTypeName())).modify();
+            group.find(HostRef.class).modifyAnnotation(Widget.class).withProperty("description",
+                String.format(HostRef.HOST_DESCRIPTION, HostRef.getAOrAnDBType(getDBTypeName()))).modify();
             group.find(PortRef.class).modifyAnnotation(Widget.class)
                 .withProperty("description", String.format(PortRef.PORT_DESCRIPTION, getDBTypeName(), getDefaultPort()))
                 .modify();
@@ -105,9 +107,14 @@ public abstract class UnauthenticatedServerDBConnectorNodeSettings extends Speci
     interface HostRef extends Modification.Reference {
 
         String HOST_DESCRIPTION = """
-                The hostname (or IP address) of a %s server. The corresponding driver URL template variable is \
+                The hostname (or IP address) of %s server. The corresponding driver URL template variable is \
                 <tt>host</tt>.
                 """;
+
+        static String getAOrAnDBType(final String dbTypeName) {
+            return dbTypeName.toLowerCase(Locale.ENGLISH).matches("^[aeiou].*") ? "an " + dbTypeName
+                : "a " + dbTypeName;
+        }
 
     }
 

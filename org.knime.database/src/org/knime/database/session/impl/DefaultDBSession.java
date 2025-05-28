@@ -175,14 +175,6 @@ public class DefaultDBSession implements CloseableDBSession {
                 return new IllegalArgumentException(
                     "Database driver could not be found: \"" + definition.getId() + '"');
             });
-        final DBDriverDefinition driverDefinition = driverWrapper.getDriverDefinition();
-        if (!DBType.DEFAULT.equals(dbType) && !dbType.equals(driverDefinition.getDBType())) {
-            LOGGER.error("Database driver \"" + driverDefinition.getId()
-                + "\" is not compatible with the database type \"" + dbType.getName()
-                + "\". The last compatible definition stored in the session: " + sessionInfo.getDriverDefinition());
-            throw new IllegalArgumentException("Database driver \"" + driverDefinition.getId()
-                + "\" is not compatible with the database type \"" + dbType.getName() + "\".");
-        }
         m_driverWrapper = driverWrapper;
 
         final Map<String, ? extends Serializable> attributeValues = sessionInfo.getAttributeValues();

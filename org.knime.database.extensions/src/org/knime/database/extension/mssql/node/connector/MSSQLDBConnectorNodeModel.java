@@ -46,6 +46,8 @@
 
 package org.knime.database.extension.mssql.node.connector;
 
+import java.io.IOException;
+
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeSettingsRO;
@@ -54,7 +56,7 @@ import org.knime.core.node.port.AbstractSimplePortObject;
 import org.knime.core.node.port.AbstractSimplePortObjectSpec;
 import org.knime.credentials.base.CredentialPortObjectSpec;
 import org.knime.credentials.base.NoSuchCredentialException;
-import org.knime.credentials.base.oauth.api.JWTCredential;
+import org.knime.credentials.base.oauth.api.AccessTokenAccessor;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.extension.mssql.MSSQLServerDriverLocator;
 import org.knime.database.node.connector.server.DynamicInputServerDBConnectorNodeModel;
@@ -93,11 +95,8 @@ public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNode
     protected void checkInputConnection(final AbstractSimplePortObjectSpec in) throws InvalidSettingsException {
         super.checkInputConnection(in);
 
-        try {
-            ((CredentialPortObjectSpec)in).resolveCredential(JWTCredential.class);
-        } catch (NoSuchCredentialException ex) {
-            throw new InvalidSettingsException(ex.getMessage());
-        }
+        MSSQLCredentialUtil.validateCredentialOnConfigure((CredentialPortObjectSpec)in);
+
 
         final MSSQLDBConnectorSettings settings = getSettings();
         if (MSSQLServerDriverLocator.DRIVER_ID.equals(settings.getDriver())) {
@@ -126,14 +125,14 @@ public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNode
     protected DBConnectionController createConnectionController(final AbstractSimplePortObject in,
         final MSSQLDBConnectorSettings sessionSettings, final ExecutionMonitor exec) throws InvalidSettingsException {
 
-        final JWTCredential credential;
+        final AccessTokenAccessor accessor;
         try {
-            credential = ((CredentialPortObjectSpec)in.getSpec()).resolveCredential(JWTCredential.class);
-        } catch (NoSuchCredentialException ex) {
+            accessor = MSSQLCredentialUtil.toAccessTokenAccessor(((CredentialPortObjectSpec)in.getSpec()).toRef());
+        } catch (NoSuchCredentialException | IOException ex) {
             throw new InvalidSettingsException(ex.getMessage());
         }
 
-        return new MSAuthDBConnectionController(credential, sessionSettings.getDBUrl());
+        return new MSAuthDBConnectionController(accessor, sessionSettings.getDBUrl());
     }
 
 }

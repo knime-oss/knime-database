@@ -56,6 +56,7 @@ import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeLogger;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
+import org.knime.credentials.base.oauth.api.AccessTokenAccessor;
 import org.knime.credentials.base.oauth.api.JWTCredential;
 import org.knime.database.VariableContext;
 import org.knime.database.attribute.AttributeValueRepository;
@@ -73,7 +74,7 @@ public class MSAuthDBConnectionController extends UrlDBConnectionController {
 
     private static final String JDBC_PROPERTY_ACCESS_TOKEN = "accessToken";
 
-    private final JWTCredential m_jwtCredential;
+    private final AccessTokenAccessor m_accessor;
 
     /**
      * Constructs a {@link MSAuthDBConnectionController} object.
@@ -94,10 +95,24 @@ public class MSAuthDBConnectionController extends UrlDBConnectionController {
      * @param jdbcUrl the database connection URL as a {@link String}.
      * @throws NullPointerException if {@code jdbcUrl} is {@code null}.
      * @since 5.2
+     * @deprecated use {@link #MSAuthDBConnectionController(AccessTokenAccessor, String)} instead
      */
+    @Deprecated
     public MSAuthDBConnectionController(final JWTCredential jwtCredential, final String jdbcUrl) {
+        this((AccessTokenAccessor) jwtCredential, jdbcUrl);
+    }
+
+    /**
+     * Constructs a {@link MSAuthDBConnectionController} object.
+     *
+     * @param accessor {@link AccessTokenAccessor} to use for authentication
+     * @param jdbcUrl the database connection URL as a {@link String}.
+     * @throws NullPointerException if {@code jdbcUrl} is {@code null}.
+     * @since 5.5
+     */
+    public MSAuthDBConnectionController(final AccessTokenAccessor accessor, final String jdbcUrl) {
         super(jdbcUrl);
-        m_jwtCredential = jwtCredential;
+        m_accessor = accessor;
     }
 
     @Override
@@ -129,6 +144,6 @@ public class MSAuthDBConnectionController extends UrlDBConnectionController {
     }
 
     private String fetchToken() throws IOException {
-        return m_jwtCredential.getAccessToken();
+        return m_accessor.getAccessToken();
     }
 }

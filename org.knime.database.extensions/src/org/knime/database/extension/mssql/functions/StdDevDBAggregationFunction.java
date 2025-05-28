@@ -57,6 +57,7 @@ import org.knime.database.function.aggregation.impl.functions.AbstractDistinctDB
  * This class adds support for the <CODE>STDEV</CODE> aggregation function.
  *
  * @author Ole Ostergaard, KNIME.com, Konstanz, Germany
+ * @since 5.5
  */
 public final class StdDevDBAggregationFunction extends AbstractDistinctDBAggregationFunction {
     private static final String LABEL = "STDEV";

@@ -105,8 +105,8 @@ final class MSSQLCredentialUtil {
      * APIs. This method should be called during the execute phase of a node as it
      * may perform I/O.
      *
-     * @param credRef
-     *            the {@link CredentialRef} to resolve.
+     * @param credSpec
+     *            the {@link CredentialPortObjectSpec} to resolve.
      * @return an {@link AccessTokenAccessor} for Microsoft Fabric
      * @throws IOException
      *             if there is an issue retrieving the actual Fabric-scoped access.
@@ -114,13 +114,13 @@ final class MSSQLCredentialUtil {
      * @throws NoSuchCredentialException
      *             if the credential cannot be resolved or is incompatible
      */
-    public static AccessTokenAccessor toAccessTokenAccessor(final CredentialRef credRef)
+    public static AccessTokenAccessor toAccessTokenAccessor(final CredentialPortObjectSpec credSpec)
             throws IOException, NoSuchCredentialException {
 
-        if (credRef.hasAccessor(AccessTokenAccessor.class)) {
-            return credRef.toAccessor(AccessTokenAccessor.class);
-        } else if (credRef.hasAccessor(AccessTokenWithScopesAccessor.class)) {
-            return credRef.toAccessor(AccessTokenWithScopesAccessor.class)
+        if (credSpec.hasAccessor(AccessTokenAccessor.class)) {
+            return credSpec.toAccessor(AccessTokenAccessor.class);
+        } else if (credSpec.hasAccessor(AccessTokenWithScopesAccessor.class)) {
+            return credSpec.toAccessor(AccessTokenWithScopesAccessor.class)
                     .getAccessTokenWithScopes(Set.of(DATABASE_SCOPE));
         } else {
             throw new IllegalStateException("The provided credential is incompatible with Microsoft SQL Server  ");

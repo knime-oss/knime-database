@@ -127,7 +127,7 @@ public class MSSQLDBConnectorNodeModel extends DynamicInputServerDBConnectorNode
 
         final AccessTokenAccessor accessor;
         try {
-            accessor = MSSQLCredentialUtil.toAccessTokenAccessor(((CredentialPortObjectSpec)in.getSpec()).toRef());
+            accessor = MSSQLCredentialUtil.toAccessTokenAccessor((CredentialPortObjectSpec)in.getSpec());
         } catch (NoSuchCredentialException | IOException ex) {
             throw new InvalidSettingsException(ex.getMessage());
         }

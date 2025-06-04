@@ -1,0 +1,1585 @@
+{
+  "data" : {
+    "model" : {
+      "dbType" : "vertica",
+      "dbDialect" : "vertica",
+      "useLatestDriver" : true,
+      "dbDriver" : "vertica",
+      "jdbcParameters" : [ ],
+      "inputMapping" : {
+        "byNameSettings" : [ ],
+        "byTypeSettings" : [ {
+          "fromType" : "ARRAY",
+          "toType" : "ARRAY->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "BIGINT",
+          "toType" : "BIGINT->java.lang.Long;org.knime.core.data.def.LongCell$LongCellFactory.create(class java.lang.Long)"
+        }, {
+          "fromType" : "BINARY",
+          "toType" : "BINARY->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "BIT",
+          "toType" : "BIT->java.lang.Boolean;org.knime.core.data.def.BooleanCell$BooleanCellFactory.create(class java.lang.Boolean)"
+        }, {
+          "fromType" : "BLOB",
+          "toType" : "BLOB->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "BOOLEAN",
+          "toType" : "BOOLEAN->java.lang.Boolean;org.knime.core.data.def.BooleanCell$BooleanCellFactory.create(class java.lang.Boolean)"
+        }, {
+          "fromType" : "CHAR",
+          "toType" : "CHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "CLOB",
+          "toType" : "CLOB->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "DATALINK",
+          "toType" : "DATALINK->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "DATE",
+          "toType" : "DATE->java.time.LocalDate;org.knime.core.data.time.localdate.LocalDateCellFactory.create(class java.time.LocalDate)"
+        }, {
+          "fromType" : "DECIMAL",
+          "toType" : "DECIMAL->java.lang.Double;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Double)"
+        }, {
+          "fromType" : "DISTINCT",
+          "toType" : "DISTINCT->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "DOUBLE",
+          "toType" : "DOUBLE->java.lang.Double;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Double)"
+        }, {
+          "fromType" : "FLOAT",
+          "toType" : "FLOAT->java.lang.Double;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Double)"
+        }, {
+          "fromType" : "INTEGER",
+          "toType" : "INTEGER->java.lang.Integer;org.knime.core.data.def.IntCell$IntCellFactory.create(class java.lang.Integer)"
+        }, {
+          "fromType" : "JAVA_OBJECT",
+          "toType" : "JAVA_OBJECT->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "LONGNVARCHAR",
+          "toType" : "LONGNVARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "LONGVARBINARY",
+          "toType" : "LONGVARBINARY->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "LONGVARCHAR",
+          "toType" : "LONGVARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NCHAR",
+          "toType" : "NCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NCLOB",
+          "toType" : "NCLOB->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NULL",
+          "toType" : "NULL->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "NUMERIC",
+          "toType" : "NUMERIC->java.lang.Double;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Double)"
+        }, {
+          "fromType" : "NVARCHAR",
+          "toType" : "NVARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "OTHER",
+          "toType" : "OTHER->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "REAL",
+          "toType" : "REAL->java.lang.Float;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Float)"
+        }, {
+          "fromType" : "REF",
+          "toType" : "REF->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "REF_CURSOR",
+          "toType" : "REF_CURSOR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "ROWID",
+          "toType" : "ROWID->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "SMALLINT",
+          "toType" : "SMALLINT->java.lang.Integer;org.knime.core.data.def.IntCell$IntCellFactory.create(class java.lang.Integer)"
+        }, {
+          "fromType" : "SQLXML",
+          "toType" : "SQLXML->org.w3c.dom.Document;org.knime.core.data.xml.XMLCellFactory.create(interface org.w3c.dom.Document)"
+        }, {
+          "fromType" : "STRUCT",
+          "toType" : "STRUCT->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "TIME",
+          "toType" : "TIME->java.time.LocalTime;org.knime.core.data.time.localtime.LocalTimeCellFactory.create(class java.time.LocalTime)"
+        }, {
+          "fromType" : "TIMESTAMP",
+          "toType" : "TIMESTAMP->java.time.LocalDateTime;org.knime.core.data.time.localdatetime.LocalDateTimeCellFactory.create(class java.time.LocalDateTime)"
+        }, {
+          "fromType" : "TIMESTAMP_WITH_TIMEZONE",
+          "toType" : "TIMESTAMP_WITH_TIMEZONE->java.time.ZonedDateTime;org.knime.core.data.time.zoneddatetime.ZonedDateTimeCellFactory.create(class java.time.ZonedDateTime)"
+        }, {
+          "fromType" : "TIME_WITH_TIMEZONE",
+          "toType" : "TIME_WITH_TIMEZONE->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        }, {
+          "fromType" : "TINYINT",
+          "toType" : "TINYINT->java.lang.Integer;org.knime.core.data.def.IntCell$IntCellFactory.create(class java.lang.Integer)"
+        }, {
+          "fromType" : "VARBINARY",
+          "toType" : "VARBINARY->java.io.InputStream;org.knime.core.data.blob.BinaryObjectCellFactory.create(class java.io.InputStream)"
+        }, {
+          "fromType" : "VARCHAR",
+          "toType" : "VARCHAR->java.lang.String;org.knime.core.data.def.StringCell$StringCellFactory.createCell(class java.lang.String)"
+        } ]
+      },
+      "outputMapping" : {
+        "byNameSettings" : [ ],
+        "byTypeSettings" : [ {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(BinaryObjectDataValue,class java.io.InputStream,InputStream);java.io.InputStream->LONGVARBINARY"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(BooleanValue,class java.lang.Boolean,Boolean);java.lang.Boolean->BOOLEAN"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DoubleValue,class java.lang.Double,Double);java.lang.Double->DOUBLE"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(IntValue,class java.lang.Integer,Integer);java.lang.Integer->INTEGER"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LongValue,class java.lang.Long,Long);java.lang.Long->BIGINT"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(StringValue,class java.lang.String,String);java.lang.String->VARCHAR"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DataValue,class java.lang.String,String (toString()));java.lang.String->VARCHAR"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalDateValue,class java.time.LocalDate,LocalDate);java.time.LocalDate->DATE"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalDateTimeValue,class java.time.LocalDateTime,LocalDateTime);java.time.LocalDateTime->TIMESTAMP"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalTimeValue,class java.time.LocalTime,LocalTime);java.time.LocalTime->TIME"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DataValue,class java.lang.String,String (toString()));java.lang.String->VARCHAR"
+        }, {
+          "fromType" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+          "toType" : "org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DataValue,class java.lang.String,String (toString()));java.lang.String->VARCHAR"
+        } ]
+      },
+      "port" : 5433,
+      "authentication" : {
+        "type" : "USER_PWD",
+        "credentials" : {
+          "isHiddenPassword" : false,
+          "isHiddenSecondFactor" : false,
+          "username" : ""
+        }
+      },
+      "additionalSettings" : {
+        "dialectSyntax" : {
+          "delimitOnlySpaces" : false,
+          "delemiterClosing" : "\"",
+          "delemiterOpening" : "\"",
+          "nonWordReplacement" : "",
+          "replaceNonWord" : false
+        },
+        "metadata" : {
+          "flattenSubQueries" : false,
+          "tabletypes" : "TABLE, VIEW"
+        },
+        "other" : {
+          "failOnMissing" : true
+        }
+      }
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "additionalSettings" : {
+            "type" : "object",
+            "properties" : {
+              "dialectSyntax" : {
+                "type" : "object",
+                "properties" : {
+                  "delemiterClosing" : {
+                    "type" : "string",
+                    "title" : "Identifier delimiter (closing)",
+                    "default" : "\""
+                  },
+                  "delemiterOpening" : {
+                    "type" : "string",
+                    "title" : "Identifier delimiter (opening)",
+                    "default" : "\""
+                  },
+                  "delimitOnlySpaces" : {
+                    "type" : "boolean",
+                    "title" : "Delimit only identifier with spaces",
+                    "default" : false
+                  },
+                  "nonWordReplacement" : {
+                    "type" : "string",
+                    "title" : "Identifier non-word character replacement",
+                    "default" : ""
+                  },
+                  "replaceNonWord" : {
+                    "type" : "boolean",
+                    "title" : "Replace non-word characters in identifiers",
+                    "default" : false
+                  }
+                },
+                "default" : {
+                  "delimitOnlySpaces" : false,
+                  "delemiterClosing" : "\"",
+                  "delemiterOpening" : "\"",
+                  "nonWordReplacement" : "",
+                  "replaceNonWord" : false
+                }
+              },
+              "metadata" : {
+                "type" : "object",
+                "properties" : {
+                  "flattenSubQueries" : {
+                    "type" : "boolean",
+                    "title" : "Flatten sub-queries where possible",
+                    "default" : false
+                  },
+                  "tabletypes" : {
+                    "type" : "string",
+                    "title" : "List of table types to show in metadata browser",
+                    "default" : "TABLE, VIEW"
+                  }
+                },
+                "default" : {
+                  "flattenSubQueries" : false,
+                  "tabletypes" : "TABLE, VIEW"
+                }
+              },
+              "other" : {
+                "type" : "object",
+                "properties" : {
+                  "failOnMissing" : {
+                    "type" : "boolean",
+                    "title" : "Fail if WHERE clause contains any missing value",
+                    "default" : true
+                  }
+                },
+                "default" : {
+                  "failOnMissing" : true
+                }
+              }
+            },
+            "default" : {
+              "dialectSyntax" : {
+                "delimitOnlySpaces" : false,
+                "delemiterClosing" : "\"",
+                "delemiterOpening" : "\"",
+                "nonWordReplacement" : "",
+                "replaceNonWord" : false
+              },
+              "metadata" : {
+                "flattenSubQueries" : false,
+                "tabletypes" : "TABLE, VIEW"
+              },
+              "other" : {
+                "failOnMissing" : true
+              }
+            }
+          },
+          "authentication" : {
+            "type" : "object",
+            "properties" : {
+              "credentials" : {
+                "type" : "object",
+                "properties" : {
+                  "password" : {
+                    "type" : "string",
+                    "default" : ""
+                  },
+                  "secondFactor" : {
+                    "type" : "string",
+                    "default" : ""
+                  },
+                  "username" : {
+                    "type" : "string",
+                    "default" : ""
+                  }
+                },
+                "title" : "Credentials",
+                "description" : "The credentials used for the authentication.",
+                "default" : {
+                  "isHiddenPassword" : false,
+                  "isHiddenSecondFactor" : false,
+                  "username" : ""
+                }
+              },
+              "type" : {
+                "oneOf" : [ {
+                  "const" : "NONE",
+                  "title" : "None"
+                }, {
+                  "const" : "USER",
+                  "title" : "Username"
+                }, {
+                  "const" : "USER_PWD",
+                  "title" : "Username and Password"
+                }, {
+                  "const" : "PWD",
+                  "title" : "Password"
+                }, {
+                  "const" : "KERBEROS",
+                  "title" : "Kerberos"
+                } ],
+                "title" : "Authentication type",
+                "description" : "The type of the used authentication.\n<ul>\n<li><b>None</b>: No authentication is required.</li>\n<li><b>Username</b>: Username-based authentication. No password required.</li>\n<li><b>Username and Password</b>: Username and password based authentication.</li>\n<li><b>Password</b>: Password based authentication. No username required.</li>\n<li><b>Kerberos</b>: Kerberos ticket based authentication</li>\n</ul>",
+                "default" : "NONE"
+              }
+            },
+            "default" : {
+              "type" : "USER_PWD",
+              "credentials" : {
+                "isHiddenPassword" : false,
+                "isHiddenSecondFactor" : false,
+                "username" : ""
+              }
+            }
+          },
+          "databaseName" : {
+            "type" : "string",
+            "title" : "Database name",
+            "description" : "The name of the database you want to connect to. The corresponding driver URL template variable is database.\n"
+          },
+          "dbDialect" : {
+            "type" : "string",
+            "title" : "Database dialect",
+            "description" : "Choose the registered database dialect here.",
+            "default" : "TestDialectId"
+          },
+          "dbDriver" : {
+            "type" : "string",
+            "title" : "Database driver",
+            "description" : "Choose the JDBC driver to connect to the database here. You can select a specific version of the registered drivers via the drop-down list. Additional drivers can be registered via KNIME's preference page \"KNIME -> Databases\".\n",
+            "default" : ""
+          },
+          "dbType" : {
+            "type" : "string",
+            "default" : "vertica"
+          },
+          "host" : {
+            "type" : "string",
+            "title" : "Hostname",
+            "description" : "The hostname (or IP address) of a Vertica server. The corresponding driver URL template variable is <tt>host</tt>.\n"
+          },
+          "inputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : {
+                      "oneOf" : [ {
+                        "const" : "MANUAL",
+                        "title" : "Manual"
+                      }, {
+                        "const" : "REGEX",
+                        "title" : "Regex"
+                      } ],
+                      "title" : "Column selection type",
+                      "default" : "MANUAL"
+                    },
+                    "fromColName" : {
+                      "type" : "string",
+                      "title" : "Column name",
+                      "default" : ""
+                    },
+                    "fromColType" : {
+                      "type" : "string",
+                      "title" : "Database type"
+                    },
+                    "toColType" : {
+                      "type" : "string",
+                      "title" : "Mapping to"
+                    }
+                  }
+                },
+                "title" : "Name",
+                "description" : "Columns that match the given name (or regular expression) and database type will be mapped to the specified KNIME type.\n",
+                "default" : [ ]
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : {
+                      "type" : "string",
+                      "title" : "From type"
+                    },
+                    "toType" : {
+                      "type" : "string",
+                      "title" : "To type"
+                    }
+                  }
+                },
+                "title" : "Type",
+                "description" : "Columns that match the given database type will be mapped to the specified KNIME type.",
+                "default" : [ ]
+              },
+              "refresh" : {
+                "type" : "object"
+              }
+            },
+            "default" : {
+              "byNameSettings" : [ ],
+              "byTypeSettings" : [ ]
+            }
+          },
+          "jdbcParameters" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "file" : {
+                  "type" : "object",
+                  "properties" : {
+                    "path" : {
+                      "type" : "object",
+                      "default" : {
+                        "fsCategory" : "LOCAL",
+                        "path" : "",
+                        "timeout" : 10000,
+                        "context" : {
+                          "fsToString" : "(LOCAL, )"
+                        }
+                      }
+                    }
+                  },
+                  "title" : "File",
+                  "default" : {
+                    "path" : {
+                      "fsCategory" : "LOCAL",
+                      "path" : "",
+                      "timeout" : 10000,
+                      "context" : {
+                        "fsToString" : "(LOCAL, )"
+                      }
+                    }
+                  }
+                },
+                "password" : {
+                  "type" : "object",
+                  "properties" : {
+                    "password" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "secondFactor" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "username" : {
+                      "type" : "string",
+                      "default" : ""
+                    }
+                  },
+                  "title" : "Password"
+                },
+                "propertyName" : {
+                  "type" : "string",
+                  "title" : "Property name"
+                },
+                "propertyType" : {
+                  "oneOf" : [ {
+                    "const" : "STRING_OR_NUMBER",
+                    "title" : "String or number"
+                  }, {
+                    "const" : "USERNAME",
+                    "title" : "Username"
+                  }, {
+                    "const" : "PASSWORD",
+                    "title" : "Password"
+                  }, {
+                    "const" : "FILE_PATH",
+                    "title" : "File path"
+                  }, {
+                    "const" : "FILE_URL",
+                    "title" : "File URL"
+                  } ],
+                  "title" : "Type",
+                  "default" : "STRING_OR_NUMBER"
+                },
+                "username" : {
+                  "type" : "object",
+                  "properties" : {
+                    "password" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "secondFactor" : {
+                      "type" : "string",
+                      "default" : ""
+                    },
+                    "username" : {
+                      "type" : "string",
+                      "default" : ""
+                    }
+                  },
+                  "title" : "Username"
+                },
+                "value" : {
+                  "type" : "string",
+                  "title" : "Value"
+                }
+              }
+            },
+            "title" : "JDBC parameters",
+            "default" : [ ]
+          },
+          "outputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : {
+                      "oneOf" : [ {
+                        "const" : "MANUAL",
+                        "title" : "Manual"
+                      }, {
+                        "const" : "REGEX",
+                        "title" : "Regex"
+                      } ],
+                      "title" : "Column selection type",
+                      "default" : "MANUAL"
+                    },
+                    "fromColName" : {
+                      "type" : "string",
+                      "title" : "Column name",
+                      "default" : ""
+                    },
+                    "fromColType" : {
+                      "type" : "string",
+                      "title" : "Source type"
+                    },
+                    "toColType" : {
+                      "type" : "string",
+                      "title" : "Mapping to"
+                    }
+                  }
+                },
+                "title" : "Name",
+                "description" : "Columns that match the given name (or regular expression) and KNIME type will be mapped to the specified database type.\n",
+                "default" : [ ]
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : {
+                      "type" : "string",
+                      "title" : "From type"
+                    },
+                    "toType" : {
+                      "type" : "string",
+                      "title" : "To type"
+                    }
+                  }
+                },
+                "title" : "Name",
+                "description" : "Columns that match the given KNIME type will be mapped to the specified database type.",
+                "default" : [ ]
+              },
+              "refresh" : {
+                "type" : "object"
+              }
+            },
+            "default" : {
+              "byNameSettings" : [ ],
+              "byTypeSettings" : [ ]
+            }
+          },
+          "port" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Port",
+            "description" : "The port on which the Vertica server is listening. The default port is 5433. The corresponding driver URL template variable is <tt>port</tt>.\n",
+            "default" : 5433
+          },
+          "useLatestDriver" : {
+            "type" : "boolean",
+            "title" : "Use latest driver version available",
+            "description" : "If selected, upon execution the node will automatically use the driver with the latest (highest) driver version that is available for the current database type. This has the advantage that you do not need to touch the workflow after a driver update. However, the workflow might break in the rare case that the behavior of the driver e.g. type mapping changes with the newer version.\n",
+            "default" : true
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "label" : "Configuration",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbDialect",
+        "options" : {
+          "format" : "dropDown"
+        },
+        "providedOptions" : [ "possibleValues" ]
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/useLatestDriver",
+        "options" : {
+          "format" : "checkbox"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dbDriver",
+        "options" : {
+          "format" : "dropDown"
+        },
+        "providedOptions" : [ "possibleValues" ],
+        "rule" : {
+          "effect" : "DISABLE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/useLatestDriver",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "Location",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/host"
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/port",
+        "options" : {
+          "validation" : {
+            "min" : {
+              "parameters" : {
+                "min" : 1.0,
+                "isExclusive" : false
+              },
+              "errorMessage" : "The value must be at least 1."
+            },
+            "max" : {
+              "parameters" : {
+                "max" : 2.147483647E9,
+                "isExclusive" : false
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
+            }
+          }
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/databaseName"
+      } ]
+    }, {
+      "label" : "Authentication",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/authentication/properties/type",
+        "options" : {
+          "format" : "dropDown"
+        },
+        "providedOptions" : [ "possibleValues" ]
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/authentication/properties/credentials",
+        "options" : {
+          "passwordLabel" : "Password",
+          "usernameLabel" : "Username",
+          "format" : "credentials"
+        },
+        "providedOptions" : [ "hasPassword", "hasUsername" ],
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/authentication/properties/type",
+            "schema" : {
+              "oneOf" : [ {
+                "const" : "USER_PWD"
+              }, {
+                "const" : "PWD"
+              }, {
+                "const" : "USER"
+              } ]
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "JDBC Parameters",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/jdbcParameters",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/propertyName"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/propertyType"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/value",
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "STRING_OR_NUMBER"
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/username",
+            "options" : {
+              "hasPassword" : false,
+              "usernameLabel" : "Username",
+              "format" : "credentials"
+            },
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "USERNAME"
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/password",
+            "options" : {
+              "passwordLabel" : "Password",
+              "hasUsername" : false,
+              "format" : "credentials"
+            },
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "PASSWORD"
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/file",
+            "options" : {
+              "format" : "fileChooser",
+              "isLocal" : true,
+              "mountId" : "Local space"
+            },
+            "rule" : {
+              "effect" : "SHOW",
+              "condition" : {
+                "scope" : "#/properties/propertyType",
+                "schema" : {
+                  "oneOf" : [ {
+                    "const" : "FILE_PATH"
+                  }, {
+                    "const" : "FILE_URL"
+                  } ]
+                }
+              }
+            }
+          } ],
+          "addButtonText" : "Add parameter",
+          "arrayElementTitle" : "Parameter"
+        }
+      } ]
+    }, {
+      "label" : "Input Type Mapping",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "label" : "Input mapping by name",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/inputMapping/properties/byNameSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/filterType",
+              "options" : {
+                "format" : "valueSwitch"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColName"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toColType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            } ],
+            "addButtonText" : "Add name",
+            "arrayElementTitle" : "Column name"
+          }
+        } ]
+      }, {
+        "label" : "Input mapping by type",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/fromType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            } ],
+            "addButtonText" : "Add type",
+            "arrayElementTitle" : "Type"
+          }
+        } ]
+      } ]
+    }, {
+      "label" : "Output Type Mapping",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "label" : "Output mapping by name",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/outputMapping/properties/byNameSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/filterType",
+              "options" : {
+                "format" : "valueSwitch"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColName"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues", "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toColType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            } ],
+            "addButtonText" : "Add name",
+            "arrayElementTitle" : "Column name"
+          }
+        } ]
+      }, {
+        "label" : "Output mapping by type",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/fromType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues", "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            } ],
+            "addButtonText" : "Add type",
+            "arrayElementTitle" : "Type"
+          }
+        } ]
+      } ]
+    }, {
+      "label" : "Additional Settings",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "label" : "Dialect syntax",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delimitOnlySpaces",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delemiterClosing"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delemiterOpening"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/nonWordReplacement"
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/replaceNonWord",
+          "options" : {
+            "format" : "checkbox"
+          }
+        } ]
+      }, {
+        "label" : "Metadata",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/flattenSubQueries",
+          "options" : {
+            "format" : "checkbox"
+          }
+        }, {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/tabletypes"
+        } ]
+      }, {
+        "label" : "Other",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/failOnMissing",
+          "options" : {
+            "format" : "checkbox"
+          }
+        } ]
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "dbType" : { },
+          "dbDialect" : { },
+          "useLatestDriver" : { },
+          "dbDriver" : { },
+          "jdbcParameters" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "propertyName" : { },
+                "propertyType" : { },
+                "value" : { },
+                "username" : { },
+                "password" : { },
+                "file" : {
+                  "type" : "object",
+                  "properties" : {
+                    "path" : { }
+                  }
+                }
+              }
+            }
+          },
+          "inputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "refresh" : { },
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : { },
+                    "fromColName" : { },
+                    "fromColType" : { },
+                    "toColType" : {
+                      "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                    }
+                  }
+                }
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : { },
+                    "toType" : {
+                      "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "outputMapping" : {
+            "type" : "object",
+            "properties" : {
+              "refresh" : { },
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : { },
+                    "fromColName" : { },
+                    "fromColType" : {
+                      "configPaths" : [ [ "fromColType", "cell_class" ] ]
+                    },
+                    "toColType" : {
+                      "configPaths" : [ [ "consumption_path_converter" ], [ "consumption_path_consumer" ] ]
+                    }
+                  }
+                }
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : {
+                      "configPaths" : [ [ "fromType", "cell_class" ] ]
+                    },
+                    "toType" : {
+                      "configPaths" : [ [ "consumption_path_converter" ], [ "consumption_path_consumer" ] ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "host" : { },
+          "port" : { },
+          "databaseName" : { },
+          "authentication" : {
+            "type" : "object",
+            "properties" : {
+              "type" : { },
+              "credentials" : { }
+            }
+          },
+          "additionalSettings" : {
+            "type" : "object",
+            "properties" : {
+              "dialectSyntax" : {
+                "type" : "object",
+                "properties" : {
+                  "delimitOnlySpaces" : { },
+                  "delemiterClosing" : { },
+                  "delemiterOpening" : { },
+                  "nonWordReplacement" : { },
+                  "replaceNonWord" : { }
+                }
+              },
+              "metadata" : {
+                "type" : "object",
+                "properties" : {
+                  "flattenSubQueries" : { },
+                  "tabletypes" : { }
+                }
+              },
+              "other" : {
+                "type" : "object",
+                "properties" : {
+                  "failOnMissing" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/authentication/properties/credentials",
+    "providedOptionName" : "hasPassword",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : true
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/authentication/properties/credentials",
+    "providedOptionName" : "hasUsername",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : true
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/authentication/properties/type",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "USER_PWD",
+        "text" : "Username and Password"
+      }, {
+        "id" : "KERBEROS",
+        "text" : "Kerberos"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/dbDialect",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "TestDialectId",
+        "text" : "Test dialect name"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/dbDriver",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "TestDriverId",
+        "text" : "Test driver name"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 12 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 13 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 14 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 15 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 16 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 17 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 18 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 19 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 20 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 21 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 22 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 23 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 24 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 25 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 26 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 27 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 28 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 29 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 30 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 31 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 32 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 33 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 34 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 35 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 36 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 37 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 38 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/toType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 12 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 13 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 14 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 15 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 16 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 17 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 18 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 19 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 20 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 21 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 22 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 23 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 24 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 25 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 26 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 27 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 28 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 29 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 30 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 31 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 32 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 33 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 34 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 35 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 36 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 37 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 38 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/toType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 1 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 10 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 11 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 2 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 3 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 4 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 5 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 6 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 7 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 8 ],
+      "value" : [ ]
+    }, {
+      "indices" : [ 9 ],
+      "value" : [ ]
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/authentication/properties/type"
+    },
+    "dependencies" : [ "#/properties/model/properties/authentication/properties/type" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/dbDialect"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbDialect", "#/properties/model/properties/dbDriver", "#/properties/model/properties/useLatestDriver" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/inputMapping/properties/refresh"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType", "#/properties/model/properties/inputMapping/properties/byTypeSettings", "#/properties/model/properties/inputMapping/properties/byTypeSettings/items/properties/fromType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/outputMapping/properties/refresh"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbType", "#/properties/model/properties/outputMapping/properties/byNameSettings/items/properties/fromColType", "#/properties/model/properties/outputMapping/properties/byTypeSettings", "#/properties/model/properties/outputMapping/properties/byTypeSettings/items/properties/fromType" ]
+  } ]
+}

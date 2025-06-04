@@ -70,6 +70,7 @@ import org.knime.workflow.migration.model.MigrationNode;
  * Node migration rule for the <em>Vertica Connector</em> node.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 5.5
  */
 public class VerticaDBConnectorNodeMigrationRule extends DBConnectorNodeMigrationRule {
 

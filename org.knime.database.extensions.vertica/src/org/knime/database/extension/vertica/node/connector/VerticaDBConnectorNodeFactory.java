@@ -54,6 +54,7 @@ import org.knime.core.node.NodeView;
  * A node factory for the <em>Vertica connector node</em>.
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
+ * @since 5.5
  */
 public class VerticaDBConnectorNodeFactory extends NodeFactory<VerticaDBConnectorNodeModel> {
 

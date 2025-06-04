@@ -61,7 +61,7 @@ import org.knime.database.node.connector.server.ServerDBConnectorNodeDialog;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class VerticaDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<VerticaDBConnectorSettings> {
+final class VerticaDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<VerticaDBConnectorSettings> {
 
     private static final DBTypeUI DB_TYPE = new DBTypeUI(Vertica.DB_TYPE);
 
@@ -70,7 +70,7 @@ public class VerticaDBConnectorNodeDialog extends ServerDBConnectorNodeDialog<Ve
     /**
      * Constructs an {@link VerticaDBConnectorNodeDialog}.
      */
-    public VerticaDBConnectorNodeDialog() {
+    VerticaDBConnectorNodeDialog() {
         super(new VerticaDBConnectorSettings(),
             new ConfigurationPanel<>(" Configuration ", () -> new DBTypeUI[]{DB_TYPE},
                 DBConnectorUIHelper::getNonDefaultDBDialects, DBConnectorUIHelper::getDBDrivers),

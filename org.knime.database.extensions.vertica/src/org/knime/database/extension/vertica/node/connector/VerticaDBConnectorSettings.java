@@ -59,7 +59,7 @@ import org.knime.database.node.connector.server.ServerDBConnectorSettings;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class VerticaDBConnectorSettings extends ServerDBConnectorSettings {
+final class VerticaDBConnectorSettings extends ServerDBConnectorSettings {
 
     private static final DBType DB_TYPE = Vertica.DB_TYPE;
 
@@ -71,7 +71,7 @@ public class VerticaDBConnectorSettings extends ServerDBConnectorSettings {
     /**
      * Constructs an {@link VerticaDBConnectorSettings} object.
      */
-    public VerticaDBConnectorSettings() {
+    VerticaDBConnectorSettings() {
         super("vertica-connection");
 
         setDBType(DB_TYPE.getId());

@@ -53,12 +53,12 @@ import org.knime.database.node.connector.server.ServerDBConnectorNodeModel;
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class VerticaDBConnectorNodeModel extends ServerDBConnectorNodeModel<VerticaDBConnectorSettings> {
+final class VerticaDBConnectorNodeModel extends ServerDBConnectorNodeModel<VerticaDBConnectorSettings> {
 
     /**
      * Constructs an {@link VerticaDBConnectorNodeModel} object.
      */
-    public VerticaDBConnectorNodeModel() {
+    VerticaDBConnectorNodeModel() {
         super(new VerticaDBConnectorSettings());
     }
 

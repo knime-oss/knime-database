@@ -48,12 +48,8 @@
  */
 package org.knime.database.node.connector.component;
 
-import java.sql.SQLType;
-import java.util.Arrays;
-import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.knime.core.data.DataType;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
@@ -62,25 +58,24 @@ import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persistor;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.TextInputWidget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.StateProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.ValueReference;
 import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.FilterType;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.AbstractByNameToColChoicesProvider;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByNameInputMappingSettings.ByNameInputMappingModification;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.AbstractByTypeToColChoicesProvider;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.ByTypeInputMappingModification;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings.DynamicSQLTypeChoicesProvider;
+import org.knime.database.node.component.typemapping.DBInputTypeMapping.SQLTypeChoicesProvider;
 import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.NullStringProvider;
-import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.ProductionPathPersistor;
-import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.ToKnimeTypeChoicesProvider;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
@@ -140,14 +135,98 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
             """)
     @ArrayWidget(addButtonText = "Add name", elementTitle = "Column name")
     @Layout(DBConnectorNodeInputMapping.MappingByName.class)
+    @Modification(ByNameModification.class)
     ByNameInputMappingSettings[] m_byNameSettings = new ByNameInputMappingSettings[0];
+
+    static final class ByNameModification extends ByNameInputMappingModification {
+
+        @Override
+        protected Optional<Class<? extends StringChoicesProvider>> getFromColTypeChoicesProvider() {
+            return Optional.of(RefreshSQLTypeChoicesProvider.class);
+        }
+
+        @Override
+        protected Optional<Class<? extends StringChoicesProvider>> getToColTypeChoicesProvider() {
+            return Optional.of(RefreshByNameToColChoicesProvider.class);
+        }
+
+        @Override
+        protected Optional<Class<? extends StateProvider<String>>> getToColTypeValueProvider() {
+            return Optional.of(ByNameInputToColTypeValueProvider.class);
+        }
+
+    }
+
+    static final class RefreshByNameToColChoicesProvider extends AbstractByNameToColChoicesProvider {
+
+        RefreshByNameToColChoicesProvider() {
+            super();
+        }
+
+        private Supplier<String> m_dbType;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            initializer.computeOnValueChange(RefreshRef.class);
+            this.m_dbType = initializer.getValueSupplier(DBTypeRef.class);
+            super.init(initializer);
+        }
+
+        @Override
+        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+            return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
+        }
+
+    }
 
     @Widget(title = "Type",
         description = "Columns that match the given database type will be mapped to the specified KNIME type.")
     @ArrayWidget(addButtonText = "Add type", elementTitle = "Type")
     @Layout(DBConnectorNodeInputMapping.MappingByType.class)
     @ValueReference(ByTypeRef.class)
+    @Modification(ByTypeModification.class)
     ByTypeInputMappingSettings[] m_byTypeSettings = new ByTypeInputMappingSettings[0];
+
+    static final class ByTypeModification extends ByTypeInputMappingModification {
+
+        @Override
+        protected Optional<Class<? extends StringChoicesProvider>> getFromColTypeChoicesProvider() {
+            return Optional.of(RefreshDynamicSQLTypeChoicesProvider.class);
+        }
+
+        @Override
+        protected Optional<Class<? extends StringChoicesProvider>> getToColTypeChoicesProvider() {
+            return Optional.of(RefreshByTypeToColChoicesProvider.class);
+        }
+
+        @Override
+        protected Optional<Class<? extends StateProvider<String>>> getToColTypeValueProvider() {
+            return Optional.of(ByTypeInputToColTypeValueProvider.class);
+        }
+
+    }
+
+    static final class RefreshByTypeToColChoicesProvider extends AbstractByTypeToColChoicesProvider {
+
+        RefreshByTypeToColChoicesProvider() {
+            super();
+        }
+
+        private Supplier<String> m_dbType;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            initializer.computeOnValueChange(RefreshRef.class);
+            this.m_dbType = initializer.getValueSupplier(DBTypeRef.class);
+            super.init(initializer);
+        }
+
+        @Override
+        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+            return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
+        }
+
+    }
 
     void setDefaultValues(final DBType dbType) {
         final var mappingService = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType);
@@ -179,122 +258,11 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         return m_byTypeSettings;
     }
 
+    /**
+     *
+     * @author Martin Sillye, TNG Technology Consulting GmbH
+     */
     interface ByTypeRef extends Reference<ByTypeInputMappingSettings[]> {
-    }
-
-    /**
-     *
-     * @author Martin Sillye, TNG Technology Consulting GmbH
-     */
-    public static final class ByNameInputMappingSettings implements WidgetGroup, PersistableSettings {
-
-        ByNameInputMappingSettings() {
-
-        }
-
-        public ByNameInputMappingSettings(final FilterType filterType, final String fromColName,
-            final String fromColType, final String toColType) {
-            this.m_filterType = filterType;
-            this.m_fromColName = fromColName;
-            this.m_fromColType = fromColType;
-            this.m_toColType = toColType;
-        }
-
-        @Widget(title = "Column selection type", description = "") //TODO add description
-        @ValueSwitchWidget
-        FilterType m_filterType = FilterType.MANUAL;
-
-        @Widget(title = "Column name", description = "") //TODO add description
-        @TextInputWidget
-        String m_fromColName = "";
-
-        @Widget(title = "Database type", description = "") //TODO add description
-        @ChoicesProvider(SQLTypeChoicesProvider.class)
-        @ValueReference(ByNameInputMappingSettings.FromColTypeRef.class)
-        String m_fromColType;
-
-        @Widget(title = "Mapping to", description = "") //TODO add description
-        @ChoicesProvider(ToKnimeTypeByNameChoicesProvider.class)
-        @ValueProvider(value = ByNameInputToColTypeValueProvider.class)
-        @Persistor(ProductionPathPersistor.class)
-        String m_toColType;
-
-        interface FromColTypeRef extends Reference<String> {
-        }
-
-        /**
-         * @return the filterType
-         */
-        public FilterType getFilterType() {
-            return m_filterType;
-        }
-
-        /**
-         * @return the fromColName
-         */
-        public String getFromColName() {
-            return m_fromColName;
-        }
-
-        /**
-         * @return the fromColType
-         */
-        public String getFromColType() {
-            return m_fromColType;
-        }
-
-        /**
-         * @return the toColType
-         */
-        public String getToColType() {
-            return m_toColType;
-        }
-
-    }
-
-    /**
-     *
-     * @author Martin Sillye, TNG Technology Consulting GmbH
-     */
-    public static final class ByTypeInputMappingSettings implements WidgetGroup, PersistableSettings {
-
-        ByTypeInputMappingSettings() {
-
-        }
-
-        public ByTypeInputMappingSettings(final String fromType, final String toType) {
-            this.m_fromType = fromType;
-            this.m_toType = toType;
-        }
-
-        @Widget(title = "From type", description = "") //TODO add description
-        @ChoicesProvider(DynamicSQLTypeChoicesProvider.class)
-        @ValueReference(ByTypeInputMappingSettings.FromColTypeRef.class)
-        String m_fromType;
-
-        @Widget(title = "To type", description = "") //TODO add description
-        @ChoicesProvider(ToKnimeTypeByTypeChoicesProvider.class)
-        @ValueProvider(value = ByTypeInputToColTypeValueProvider.class)
-        @Persistor(ProductionPathPersistor.class)
-        String m_toType;
-
-        interface FromColTypeRef extends Reference<String> {
-        }
-
-        /**
-         * @return the fromType
-         */
-        public String getFromType() {
-            return m_fromType;
-        }
-
-        /**
-         * @return the toType
-         */
-        public String getToType() {
-            return m_toType;
-        }
-
     }
 
     static final class ByNameInputToColTypeValueProvider implements NullStringProvider {
@@ -313,69 +281,45 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         }
     }
 
-    static class SQLTypeChoicesProvider implements StringChoicesProvider {
-        protected Supplier<String> m_dbType;
+    static class RefreshSQLTypeChoicesProvider extends SQLTypeChoicesProvider {
+
+        private Supplier<String> m_dbType;
 
         @Override
         public void init(final StateProviderInitializer initializer) {
-            this.m_dbType = initializer.getValueSupplier(DBTypeRef.class);
-            initializer.computeBeforeOpenDialog();
             initializer.computeOnValueChange(RefreshRef.class);
+            this.m_dbType = initializer.getValueSupplier(DBTypeRef.class);
+            super.init(initializer);
         }
 
         @Override
-        public List<StringChoice> computeState(final DefaultNodeSettingsContext context) {
-            final var dbType = DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
-            if (dbType.isEmpty()) {
-                return List.of();
-            }
-            final var mappingService = DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbType.get());
-            return getSQLTypes(mappingService).sorted((t1, t2) -> t1.getName().compareTo(t2.getName()))
-                .map(type -> new StringChoice(mappingService.convertExternalTypeToString(type), type.getName()))
-                .toList();
-        }
-
-        protected Stream<SQLType> getSQLTypes(final DBTypeMappingService<?, ?> mappingService) {
-            return mappingService.getExternalSourceTypes().stream();
+        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+            return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
     }
 
-    //TODO Should be removed when UIEXT-1596 is Done
-    static final class DynamicSQLTypeChoicesProvider extends SQLTypeChoicesProvider {
-        private Supplier<String> m_fromType;
+    static class RefreshDynamicSQLTypeChoicesProvider extends DynamicSQLTypeChoicesProvider {
 
-        private Supplier<ByTypeInputMappingSettings[]> m_byTypeInputSettings;
+        private Supplier<String> m_dbType;
+
+        private Supplier<ByTypeInputMappingSettings[]> m_array;
 
         @Override
         public void init(final StateProviderInitializer initializer) {
+            initializer.computeOnValueChange(RefreshRef.class);
+            this.m_dbType = initializer.getValueSupplier(DBTypeRef.class);
+            this.m_array = initializer.computeFromValueSupplier(ByTypeRef.class);
             super.init(initializer);
-            this.m_fromType = initializer.getValueSupplier(ByTypeInputMappingSettings.FromColTypeRef.class);
-            this.m_byTypeInputSettings = initializer.computeFromValueSupplier(ByTypeRef.class);
         }
 
         @Override
-        protected Stream<SQLType> getSQLTypes(final DBTypeMappingService<?, ?> mappingService) {
-            final var existingTypes = Arrays.stream(this.m_byTypeInputSettings.get()).map(setting -> setting.m_fromType)
-                .filter(type -> !type.equals(this.m_fromType.get())).collect(Collectors.toSet());
-            return mappingService.getExternalSourceTypes().stream()
-                .filter(type -> !existingTypes.contains(type.getName()));
-        }
-    }
-
-    static final class ToKnimeTypeByNameChoicesProvider
-        extends ToKnimeTypeChoicesProvider<ByNameInputMappingSettings.FromColTypeRef> {
-
-        ToKnimeTypeByNameChoicesProvider() {
-            super(ByNameInputMappingSettings.FromColTypeRef.class, RefreshRef.class);
+        protected ByTypeInputMappingSettings[] getByTypeInputSettings() {
+            return this.m_array.get();
         }
 
-    }
-
-    static final class ToKnimeTypeByTypeChoicesProvider
-        extends ToKnimeTypeChoicesProvider<ByTypeInputMappingSettings.FromColTypeRef> {
-
-        ToKnimeTypeByTypeChoicesProvider() {
-            super(ByTypeInputMappingSettings.FromColTypeRef.class, RefreshRef.class);
+        @Override
+        protected Optional<DBType> getDBType(final DefaultNodeSettingsContext context) {
+            return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
 
     }

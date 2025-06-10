@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="test">
+    <config key="byNameSettings">
+        <config key="0">
+            <entry key="filterType" type="xstring" value="REGEX"/>
+            <entry key="fromColName" type="xstring" value="c"/>
+            <entry key="fromColType" type="xstring" value="ARRAY"/>
+            <entry key="production_path_producer" type="xstring" value="ARRAY-&gt;java.lang.String"/>
+            <entry key="production_path_converter" type="xstring" value="org.knime.core.data.vector.bitvector.SparseBitVectorCell$Factory.createCell(class java.lang.String)"/>
+        </config>
+    </config>
+    <config key="byTypeSettings">
+        <config key="0">
+            <entry key="fromType" type="xstring" value="BIGINT"/>
+            <entry key="production_path_producer" type="xstring" value="BIGINT-&gt;java.lang.Long"/>
+            <entry key="production_path_converter" type="xstring" value="org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Long)"/>
+        </config>
+    </config>
+</config>

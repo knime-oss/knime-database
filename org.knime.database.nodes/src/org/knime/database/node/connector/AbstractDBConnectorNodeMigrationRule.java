@@ -77,12 +77,11 @@ import org.knime.database.attribute.EditableAttribute;
 import org.knime.database.connection.DBConnectionManagerAttributes;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.component.typemapping.DBTypeMappingPersistorUtils;
+import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
-import org.knime.database.node.connector.component.DBConnectorNodeInputMapping.ByNameInputMappingSettings;
-import org.knime.database.node.connector.component.DBConnectorNodeInputMapping.ByTypeInputMappingSettings;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter.PropertyType;
-import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.FilterType;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByNameOutputMappingSettings;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping.ByTypeOutputMappingSettings;
@@ -412,23 +411,8 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
      */
     protected static DBConnectorNodeInputMapping getInputMapping(final NodeSettingsRO origModelSettings,
         final DBTypeMappingService<?, ?> mappingService) throws InvalidSettingsException {
-        final var inputMapping =
-            new SettingsModelDatabaseDataTypeMapping(EXTERNAL_MAPPING_KEY, DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        inputMapping.loadSettingsFrom(origModelSettings);
-        final var inputMappingConfig = inputMapping.getDataTypeMappingConfiguration(mappingService);
-        final var inputNameRules = inputMappingConfig
-            .getNameRules().stream().map(rule -> new ByNameInputMappingSettings( //
-                rule.isRegex() ? FilterType.REGEX : FilterType.MANUAL, rule.getColumnName(), //
-                mappingService.convertExternalTypeToString(rule.getExternalType()), //
-                String.format("%s;%s", rule.getProductionPath().getProducerFactory().getIdentifier(),
-                    rule.getProductionPath().getConverterFactory().getIdentifier())))
-            .toArray(ByNameInputMappingSettings[]::new);
-        final var inputTypeRules = inputMappingConfig.getTypeRules().stream()
-            .map(rule -> new ByTypeInputMappingSettings(
-                mappingService.convertExternalTypeToString(rule.getExternalType()),
-                String.format("%s;%s", rule.getProductionPath().getProducerFactory().getIdentifier(),
-                    rule.getProductionPath().getConverterFactory().getIdentifier())))
-            .toArray(ByTypeInputMappingSettings[]::new);
+        final var inputNameRules = DBTypeMappingPersistorUtils.loadByNameSettings(origModelSettings);
+        final var inputTypeRules = DBTypeMappingPersistorUtils.loadByTypeSettings(origModelSettings);
         return new DBConnectorNodeInputMapping(inputNameRules, inputTypeRules);
     }
 

@@ -1,0 +1,233 @@
+{
+  "data" : {
+    "model" : {
+      "byNameSettings" : [ {
+        "filterType" : "REGEX",
+        "fromColName" : "c",
+        "fromColType" : "ARRAY",
+        "toColType" : "ARRAY->java.lang.String;org.knime.core.data.vector.bitvector.SparseBitVectorCell$Factory.createCell(class java.lang.String)"
+      } ],
+      "byTypeSettings" : [ {
+        "fromType" : "BIGINT",
+        "toType" : "BIGINT->java.lang.Long;org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Long)"
+      } ]
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "byNameSettings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "filterType" : {
+                  "oneOf" : [ {
+                    "const" : "MANUAL",
+                    "title" : "Manual"
+                  }, {
+                    "const" : "REGEX",
+                    "title" : "Regex"
+                  } ],
+                  "title" : "Column selection type",
+                  "default" : "MANUAL"
+                },
+                "fromColName" : {
+                  "type" : "string",
+                  "title" : "Column name",
+                  "default" : ""
+                },
+                "fromColType" : {
+                  "type" : "string",
+                  "title" : "Database type"
+                },
+                "toColType" : {
+                  "type" : "string",
+                  "title" : "Mapping to"
+                }
+              }
+            },
+            "title" : "Name",
+            "description" : "Columns that match the given name (or regular expression) and database type will be mapped to the specified KNIME type.\n",
+            "default" : [ ]
+          },
+          "byTypeSettings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "fromType" : {
+                  "type" : "string",
+                  "title" : "From type"
+                },
+                "toType" : {
+                  "type" : "string",
+                  "title" : "To type"
+                }
+              }
+            },
+            "title" : "Type",
+            "description" : "Columns that match the given database type will be mapped to the specified KNIME type.",
+            "default" : [ ]
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "label" : "Input mapping by name (Excluding Defaults)",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/byNameSettings",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/filterType",
+            "options" : {
+              "format" : "valueSwitch"
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/fromColName"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/fromColType",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/toColType",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          } ],
+          "addButtonText" : "Add name",
+          "arrayElementTitle" : "Overriden column name"
+        }
+      } ]
+    }, {
+      "label" : "Input mapping by type (Excluding Defaults)",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/byTypeSettings",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/fromType",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/toType",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          } ],
+          "addButtonText" : "Add type",
+          "arrayElementTitle" : "Overriden DB type"
+        }
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "byNameSettings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "filterType" : { },
+                "fromColName" : { },
+                "fromColType" : { },
+                "toColType" : {
+                  "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                }
+              }
+            }
+          },
+          "byTypeSettings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "fromType" : { },
+                "toType" : {
+                  "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                }
+              }
+            }
+          }
+        },
+        "propertiesDeprecatedConfigKeys" : [ {
+          "deprecated" : [ [ "external_to_knime_mapping" ] ]
+        } ]
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/byNameSettings/items/properties/fromColType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/byNameSettings/items/properties/toColType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/byTypeSettings/items/properties/fromType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/byTypeSettings/items/properties/toType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ 0 ],
+      "value" : [ ]
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/byNameSettings/items/properties/fromColName"
+    },
+    "dependencies" : [ "#/properties/model/properties/byNameSettings/items/properties/fromColName", "#/properties/model/properties/byNameSettings/items/properties/fromColType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/byNameSettings/items/properties/fromColType"
+    },
+    "dependencies" : [ "#/properties/model/properties/byNameSettings/items/properties/fromColName", "#/properties/model/properties/byNameSettings/items/properties/fromColType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/byTypeSettings"
+    },
+    "dependencies" : [ "#/properties/model/properties/byTypeSettings", "#/properties/model/properties/byTypeSettings/items/properties/fromType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/byTypeSettings/items/properties/fromType"
+    },
+    "dependencies" : [ "#/properties/model/properties/byTypeSettings/items/properties/fromType" ]
+  } ]
+}

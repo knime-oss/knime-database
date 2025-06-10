@@ -75,7 +75,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import org.knime.core.data.DataType;
 import org.knime.core.data.convert.map.ConsumptionPath;
-import org.knime.core.data.convert.map.ProductionPath;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
@@ -105,9 +104,9 @@ import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DeprecatedDriverInfo;
+import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
-import org.knime.database.node.connector.component.DBConnectorNodeMappingUtils.FilterType;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
@@ -190,25 +189,6 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
     }
 
     /**
-     * Converts the string representation of a production path to the actual {@link ProductionPath}.
-     *
-     * @param mappingService
-     * @param dataType
-     * @param path
-     * @return the production path
-     * @throws InvalidSettingsException if production path is not found
-     */
-    protected static ProductionPath getProductionPath(
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, final SQLType dataType,
-        final String path) throws InvalidSettingsException {
-        return mappingService.getProductionPathsFor(dataType).stream()
-            .filter(cpath -> String.format("%s;%s", cpath.getProducerFactory().getIdentifier(),
-                cpath.getConverterFactory().getIdentifier()).equals(path))
-            .findFirst()
-            .orElseThrow(() -> new InvalidSettingsException(String.format("No production path found for %s", path)));
-    }
-
-    /**
      * Generate the dataType configuration from the out mapping settings.
      *
      * @param mappingService
@@ -249,14 +229,12 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
         final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
         final var nameSettings = inputMapping.getByNameSettings();
         for (int i = 0; i < nameSettings.length; i++) {
-            final var dataType = mappingService.convertStringToExternalType(nameSettings[i].getFromColType());
             mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
-                getProductionPath(mappingService, dataType, nameSettings[i].getToColType()));
+                nameSettings[i].getProductionPath(mappingService));
         }
         final var typeSettings = inputMapping.getByTypeSettings();
         for (int i = 0; i < typeSettings.length; i++) {
-            final var dataType = mappingService.convertStringToExternalType(typeSettings[i].getFromType());
-            mapping.addRule(getProductionPath(mappingService, dataType, typeSettings[i].getToType()));
+            mapping.addRule(typeSettings[i].getProductionPath(mappingService));
         }
         return mapping;
     }

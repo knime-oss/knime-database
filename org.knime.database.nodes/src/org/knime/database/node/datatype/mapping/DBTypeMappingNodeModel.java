@@ -42,27 +42,29 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jun 5, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.datatype.mapping;
 
 import java.sql.SQLType;
 
+import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeModel;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.metadata.DBMetaDataHelper;
 import org.knime.database.datatype.mapping.DBDestination;
 import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.DBNodeModel;
+import org.knime.database.node.component.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.node.util.DBNodeModelHelper;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
@@ -73,25 +75,43 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
 
 /**
- * Node model class for the database type mapping node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-public class DBTypeMappingNodeModel extends DBNodeModel {
+@SuppressWarnings("restriction")
+final class DBTypeMappingNodeModel extends WebUINodeModel<DBTypeMappingNodeSettings> {
 
-    /**
-     * Constructs a {@link DBTypeMappingNodeModel} object.
-     */
-    protected DBTypeMappingNodeModel() {
-        super(new PortType[]{DBDataPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
+    DBTypeMappingNodeModel(final WebUINodeConfiguration configuration) {
+        super(configuration, DBTypeMappingNodeSettings.class);
     }
 
-    private final SettingsModelDatabaseDataTypeMapping m_config = new SettingsModelDatabaseDataTypeMapping(
-        "external_to_knime_mapping", DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+    @Override
+    protected void validateSettings(final DBTypeMappingNodeSettings settings) throws InvalidSettingsException {
+        final var nameSettings = settings.m_byNameSettings;
+        for (int i = 0; i < nameSettings.length; i++) {
+            final var nameSetting = nameSettings[i];
+            if (StringUtils.isBlank(nameSetting.getFromType())) {
+                throw new InvalidSettingsException("Database type cannot be empty");
+            }
+            if (StringUtils.isBlank(nameSetting.getToType())) {
+                throw new InvalidSettingsException("Mapping to cannot be empty");
+            }
+        }
+        final var typeSettings = settings.m_byTypeSettings;
+        for (int i = 0; i < typeSettings.length; i++) {
+            final var typeSetting = typeSettings[i];
+            if (StringUtils.isBlank(typeSetting.getFromType())) {
+                throw new InvalidSettingsException("From type cannot be empty");
+            }
+            if (StringUtils.isBlank(typeSetting.getToType())) {
+                throw new InvalidSettingsException("To type cannot be empty");
+            }
+        }
+    }
 
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
+    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs, final DBTypeMappingNodeSettings modelSettings)
+        throws InvalidSettingsException {
         final DBDataPortObjectSpec dbPortSpec = DBNodeModelHelper.asDBDataPortObjectSpec(inSpecs[0]);
 
         final DBSession session = dbPortSpec.getDBSession();
@@ -101,7 +121,7 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration = dbPortSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_config.getDataTypeMappingConfiguration(mappingService));
+            .with(createInputMapping(mappingService, modelSettings));
 
         if (!outputConfiguration.isValid()) {
             throw new InvalidSettingsException("The data type mapping configuration is not valid.");
@@ -115,7 +135,8 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
     }
 
     @Override
-    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
+    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec,
+        final DBTypeMappingNodeSettings modelSettings) throws Exception {
         final DBDataPortObject dbPortObject = (DBDataPortObject)inObjects[0];
 
         final DBSessionInformation dbSessionInfo = dbPortObject.getDBSession().getSessionInformation();
@@ -123,13 +144,28 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSessionInfo.getDBType());
         final DataTypeMappingConfiguration<SQLType> outputConfiguration = dbPortObject.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_config.getDataTypeMappingConfiguration(mappingService));
+            .with(createInputMapping(mappingService, modelSettings));
 
         final DBDataObject newDBDataObject = applyMappingToInputData(dbPortObject.getSpec(), outputConfiguration);
 
-        return new PortObject[]{
-            new DBDataPortObject(dbSessionInfo, dbPortObject.getKnimeToExternalTypeMapping(),
-                DataTypeMappingConfigurationData.from(outputConfiguration), newDBDataObject)};
+        return new PortObject[]{new DBDataPortObject(dbSessionInfo, dbPortObject.getKnimeToExternalTypeMapping(),
+            DataTypeMappingConfigurationData.from(outputConfiguration), newDBDataObject)};
+    }
+
+    private DataTypeMappingConfiguration<SQLType> createInputMapping(
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
+        final DBTypeMappingNodeSettings modelSettings) throws InvalidSettingsException {
+        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        final var nameSettings = modelSettings.m_byNameSettings;
+        for (int i = 0; i < nameSettings.length; i++) {
+            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
+                    nameSettings[i].getProductionPath(mappingService));
+        }
+        final var typeSettings = modelSettings.m_byTypeSettings;
+        for (int i = 0; i < typeSettings.length; i++) {
+            mapping.addRule(typeSettings[i].getProductionPath(mappingService));
+        }
+        return mapping;
     }
 
     private static DBDataObject applyMappingToInputData(final DBDataPortObjectSpec dbPortSpec,
@@ -140,20 +176,4 @@ public class DBTypeMappingNodeModel extends DBNodeModel {
 
         return new DBDataObject(dataObject.getQuery(), newKnimeSpec, dataObject.getDBTableSpec());
     }
-
-    @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_config.saveSettingsTo(settings);
-    }
-
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.validateSettings(settings);
-    }
-
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_config.loadSettingsFrom(settings);
-    }
-
 }

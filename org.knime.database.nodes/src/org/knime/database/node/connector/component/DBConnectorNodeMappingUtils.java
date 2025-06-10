@@ -54,12 +54,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
-import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.webui.node.dialog.defaultdialog.DefaultNodeSettings.DefaultNodeSettingsContext;
-import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.NodeSettingsPersistor;
-import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoice;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.StringChoicesProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.updates.Reference;
@@ -80,22 +75,7 @@ public final class DBConnectorNodeMappingUtils {
         //Utility class
     }
 
-    /**
-     *
-     * @author Martin Sillye, TNG Technology Consulting GmbH
-     */
-    public enum FilterType {
-            /**
-             * Manual filter.
-             */
-            @Label(value = "Manual", description = "Use the exact name of the column")
-            MANUAL, //
-            /**
-             * Regex filter.
-             */
-            @Label(value = "Regex", description = "Allow regex expressions to select multiple columns")
-            REGEX
-    }
+
 
     abstract static class ToTypeChoicesProvider<T1, T2 extends Reference<T1>> implements StringChoicesProvider {
         ToTypeChoicesProvider(final Class<T2> ref, final Class<? extends Reference<Void>> refreshRef) {
@@ -189,60 +169,5 @@ public final class DBConnectorNodeMappingUtils {
         default String computeState(final DefaultNodeSettingsContext context) {
             return null;
         }
-    }
-
-    abstract static class PathPersistor implements NodeSettingsPersistor<String> {
-
-        PathPersistor(final String fromKey, final String toKey) {
-            this.m_fromKey = fromKey;
-            this.m_toKey = toKey;
-        }
-
-        final String m_fromKey;
-
-        final String m_toKey;
-
-        @Override
-        public String load(final NodeSettingsRO settings) throws InvalidSettingsException {
-            final var from = settings.getString(m_fromKey);
-            final var to = settings.getString(m_toKey);
-            return String.format("%s;%s", from, to);
-        }
-
-        @Override
-        public void save(final String obj, final NodeSettingsWO settings) {
-            if (obj != null && obj.contains(";")) {
-                final var split = obj.split(";");
-                settings.addString(m_fromKey, split[0]);
-                settings.addString(m_toKey, split[1]);
-            }
-        }
-
-        @Override
-        public String[][] getConfigPaths() {
-            return new String[][]{new String[]{m_fromKey}, new String[]{m_toKey}};
-        }
-    }
-
-    static final class ProductionPathPersistor extends PathPersistor {
-
-        ProductionPathPersistor() {
-            super(PRODUCER_FACTORY, CONVERTER_FACTORY);
-        }
-
-        static final String PRODUCER_FACTORY = "production_path_producer";
-
-        static final String CONVERTER_FACTORY = "production_path_converter";
-    }
-
-    static final class ConsumptionPathPersistor extends PathPersistor {
-
-        ConsumptionPathPersistor() {
-            super(CONVERTER_FACTORY, CONSUMER_FACTORY);
-        }
-
-        static final String CONSUMER_FACTORY = "consumption_path_consumer";
-
-        static final String CONVERTER_FACTORY = "consumption_path_converter";
     }
 }

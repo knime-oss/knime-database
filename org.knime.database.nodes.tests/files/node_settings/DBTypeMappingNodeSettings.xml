@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="settings.xml">
+    <entry key="node_file" type="xstring" value="settings.xml"/>
+    <config key="flow_stack"/>
+    <config key="internal_node_subsettings">
+        <entry key="memory_policy" type="xstring" value="CacheSmallInMemory"/>
+    </config>
+    <config key="model">
+        <config key="external_to_knime_mapping_Internals">
+            <entry key="SettingsModelID" type="xstring" value="SMID_dataTypeMapping"/>
+            <entry key="EnabledStatus" type="xboolean" value="true"/>
+        </config>
+        <config key="external_to_knime_mapping">
+            <config key="name_to_type_mapping_rules">
+                <config key="name_to_type_mapping_rule_0">
+                    <entry key="name" type="xstring" value="c"/>
+                    <entry key="regex" type="xboolean" value="true"/>
+                    <entry key="external_type" type="xstring" value="ARRAY"/>
+                    <entry key="intermediate_type" type="xstring" value="java.lang.String"/>
+                    <config key="type">
+                        <entry key="cell_class" type="xstring" value="org.knime.core.data.vector.bitvector.SparseBitVectorCell"/>
+                    </config>
+                    <entry key="production_path_converter" type="xstring" value="org.knime.core.data.vector.bitvector.SparseBitVectorCell$Factory.createCell(class java.lang.String)"/>
+                    <entry key="production_path_converter_src" type="xstring" value="java.lang.String"/>
+                    <entry key="production_path_converter_dst" type="xstring" value="Bit vector (sparse)"/>
+                    <entry key="production_path_converter_name" type="xstring" value="String (Binary→Sparse)"/>
+                    <config key="production_path_converter_config"/>
+                    <entry key="production_path_producer" type="xstring" value="ARRAY-&gt;java.lang.String"/>
+                    <entry key="production_path_producer_src" type="xstring" value="ARRAY"/>
+                    <entry key="production_path_producer_dst" type="xstring" value="java.lang.String"/>
+                    <entry key="production_path_producer_name" type="xstring" value="java.lang.String"/>
+                    <config key="production_path_producer_config"/>
+                </config>
+            </config>
+            <config key="type_to_type_mapping_rules">
+                <config key="type_to_type_mapping_rule_0">
+                    <entry key="external_type" type="xstring" value="BIGINT"/>
+                    <entry key="intermediate_type" type="xstring" value="java.lang.Long"/>
+                    <config key="type">
+                        <entry key="cell_class" type="xstring" value="org.knime.core.data.def.DoubleCell"/>
+                    </config>
+                    <entry key="production_path_converter" type="xstring" value="org.knime.core.data.def.DoubleCell$DoubleCellFactory.create(class java.lang.Long)"/>
+                    <entry key="production_path_converter_src" type="xstring" value="java.lang.Long"/>
+                    <entry key="production_path_converter_dst" type="xstring" value="Number (double)"/>
+                    <entry key="production_path_converter_name" type="xstring" value="Long"/>
+                    <config key="production_path_converter_config"/>
+                    <entry key="production_path_producer" type="xstring" value="BIGINT-&gt;java.lang.Long"/>
+                    <entry key="production_path_producer_src" type="xstring" value="BIGINT"/>
+                    <entry key="production_path_producer_dst" type="xstring" value="java.lang.Long"/>
+                    <entry key="production_path_producer_name" type="xstring" value="java.lang.Long"/>
+                    <config key="production_path_producer_config"/>
+                </config>
+            </config>
+        </config>
+    </config>
+    <entry key="customDescription" type="xstring" isnull="true" value=""/>
+    <entry key="state" type="xstring" value="CONFIGURED"/>
+    <entry key="factory" type="xstring" value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeFactory"/>
+    <entry key="node-name" type="xstring" value="DB Type Mapper"/>
+    <entry key="node-bundle-name" type="xstring" value="KNIME database nodes"/>
+    <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.database.nodes"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-version" type="xstring" value="5.4.1.v202501291459"/>
+    <entry key="node-feature-name" type="xstring" value="KNIME Database"/>
+    <entry key="node-feature-symbolic-name" type="xstring" value="org.knime.features.database.feature.group"/>
+    <entry key="node-feature-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-feature-version" type="xstring" value="5.4.1.v202503051052"/>
+    <config key="factory_settings"/>
+    <entry key="name" type="xstring" value="DB Type Mapper"/>
+    <entry key="hasContent" type="xboolean" value="false"/>
+    <entry key="isInactive" type="xboolean" value="false"/>
+    <config key="ports">
+        <config key="port_1">
+            <entry key="index" type="xint" value="1"/>
+            <entry key="port_dir_location" type="xstring" isnull="true" value=""/>
+        </config>
+    </config>
+    <config key="filestores">
+        <entry key="file_store_location" type="xstring" isnull="true" value=""/>
+        <entry key="file_store_id" type="xstring" isnull="true" value=""/>
+    </config>
+</config>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<component id="org.knime.database.nodes" version="2">
+    <resource path="META-INF/MANIFEST.MF" type="org.knime.database.node.datatype.mapping.DBTypeMappingNodeDialog">
+        <filter id="305324134">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeDialog"/>
+                <message_argument value="org.knime.database.nodes_5.5.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/datatype/mapping/DBTypeMappingNodeFactory.java" type="org.knime.database.node.datatype.mapping.DBTypeMappingNodeFactory">
+        <filter id="337768515">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeFactory"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeFactory"/>
+                <message_argument value="createNodeView(int, DBTypeMappingNodeModel)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/datatype/mapping/DBTypeMappingNodeModel.java" type="org.knime.database.node.datatype.mapping.DBTypeMappingNodeModel">
+        <filter id="305365105">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeModel"/>
+                <message_argument value="org.knime.database.nodes_5.5.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+</component>

@@ -42,45 +42,54 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jun 5, 2025 (Martin Sillye, TNG Technology Consulting GmbH): created
  */
-
 package org.knime.database.node.datatype.mapping;
 
-import org.knime.core.node.NodeDialogPane;
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeView;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
 
 /**
- * Factory class for the database type mapping node.
  *
- * @author Mor Kalla
+ * @author Martin Sillye, TNG Technology Consulting GmbH
+ * @since 5.5
  */
-public class DBTypeMappingNodeFactory extends NodeFactory<DBTypeMappingNodeModel> {
+@SuppressWarnings("restriction")
+public final class DBTypeMappingNodeFactory extends WebUINodeFactory<DBTypeMappingNodeModel> {
+
+    /**
+    *
+    */
+    public DBTypeMappingNodeFactory() {
+        super(CONFIGURATION);
+    }
+
+    private static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Type Mapper") //
+        .icon("type-mapper.png") //
+        .shortDescription("Enables you to change the database to KNIME type mapping for subsequent nodes.") //
+        .fullDescription("""
+                Change the database to KNIME type mapping configuration for subsequent nodes based column name and \
+                database type or only database type. The dialog allows you to add new or change existing type mapping \
+                rules. It does not allow you to delete existing mapping rules. All rules from the input DB Data port \
+                that are not changed in the node dialog and forwarded unaltered to subsequent nodes e.g. if one of \
+                these mappings changes in a predecessor node these changes are propagated to all subsequent nodes of \
+                the DB Type Mapper node.
+                """) //
+        .modelSettingsClass(DBTypeMappingNodeSettings.class) //
+        .nodeType(NodeType.Manipulator) //
+        .addInputPort("DB Data", DBDataPortObject.TYPE,
+            "DB Data with the input database to KNIME type mapping configuration.")
+        .addOutputPort("DB Data", DBDataPortObject.TYPE,
+            "Data object with the changed database to KNIME type mapping configuration.") //
+        .keywords("database", "db", "type", "external", "conversion", "map", "mapping") //
+        .build();
 
     @Override
     public DBTypeMappingNodeModel createNodeModel() {
-        return new DBTypeMappingNodeModel();
+        return new DBTypeMappingNodeModel(CONFIGURATION);
     }
-
-    @Override
-    public int getNrNodeViews() {
-        return 0;
-    }
-
-    @Override
-    public NodeView<DBTypeMappingNodeModel> createNodeView(final int viewIndex,
-        final DBTypeMappingNodeModel nodeModel) {
-        return null;
-    }
-
-    @Override
-    public boolean hasDialog() {
-        return true;
-    }
-
-    @Override
-    public NodeDialogPane createNodeDialogPane() {
-        return new DBTypeMappingNodeDialog();
-    }
-
 }

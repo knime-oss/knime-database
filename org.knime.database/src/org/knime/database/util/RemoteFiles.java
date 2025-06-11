@@ -99,7 +99,7 @@ public final class RemoteFiles {
      *            cancellation, and accessing context information.
      * @throws Exception if an error occurs.
      */
-    public static void copyLocalFile(final Path localFile, final RemoteFile<?> remoteFile,
+    public static <C extends Connection> void copyLocalFile(final Path localFile, final RemoteFile<C> remoteFile,
         final ExecutionContext executionContext) throws Exception {
         remoteFile.write(createRemoteFile(localFile.toUri(), null, null), executionContext);
     }

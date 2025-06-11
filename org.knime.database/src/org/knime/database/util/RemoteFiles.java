@@ -92,6 +92,7 @@ public final class RemoteFiles {
      * Writes the content of a local file to a remote file. The remote parent directories are created if needed, and the
      * remote file is overwritten if it exists.
      *
+     * @param <C> the type of the file connection.
      * @param localFile the path to the local file to upload.
      * @param remoteFile the remote file whose parent directories are to be created if needed, and to upload the local
      *            file to.

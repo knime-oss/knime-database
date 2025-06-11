@@ -85,10 +85,10 @@ import org.knime.database.extension.h2.H2;
 import org.knime.database.session.impl.DBSessionFactory;
 import org.knime.database.session.impl.DefaultDBSessionInformation;
 import org.knime.database.testing.framework.AbstractTest;
+import org.knime.database.testing.framework.Database;
 import org.knime.database.util.DerivableProperties;
 import org.osgi.service.prefs.Preferences;
 
-import net.sf.jsqlparser.schema.Database;
 
 /**
  * Database session creation tests.
@@ -133,29 +133,6 @@ public class DBSessionFactoryTest extends AbstractTest {
             // Nothing to do.
         }
     }
-//
-//    @Test
-//    public void shouldThrowIllegalArgumentException_whenDriverIsNotCompatible() throws Exception {
-//        // Given
-//        final Optional<Database<?>> h2 = getFirstAvailableDatabaseOf(H2.DB_TYPE);
-//        assumeTrue(h2.isPresent());
-//        final Optional<Database<?>> sqLite = getFirstAvailableDatabaseOf(SQLite.DB_TYPE);
-//        assumeTrue(sqLite.isPresent());
-//        final Database<?> h2Database = h2.get();
-//        final Database<?> sqLiteDatabase = sqLite.get();
-//        final DBDriverDefinition h2DriverDefinition = h2Database.getDriver().getDriverDefinition();
-//        final DBSessionInformation sessionInformation = createSessionInformation(sqLiteDatabase, h2DriverDefinition);
-//        // Expect
-//        m_expectedException.expect(IllegalArgumentException.class);
-//        m_expectedException
-//            .expectMessage(is("Database driver \"" + h2DriverDefinition.getId()
-//                + "\" is not compatible with the database type \"SQLite\"."));
-//        // When
-//        try (CloseableDBSession session =
-//            DBSessionFactory.create(sessionInformation, EMPTY_VARIABLE_CONTEXT, EXECUTION_MONITOR)) {
-//            // Nothing to do.
-//        }
-//    }
 
     @Test
     public void shouldUseAdditionalDriverAttributeValues() throws Exception {

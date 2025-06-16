@@ -46,52 +46,52 @@
 
 package org.knime.database.node.io.merge;
 
-import java.sql.SQLType;
-
-import org.knime.core.node.ExecutionMonitor;
-import org.knime.database.agent.writer.DBWriter;
-import org.knime.database.agent.writer.InputData;
-import org.knime.database.agent.writer.MergeParameters;
-import org.knime.database.agent.writer.UIParameters;
-import org.knime.database.agent.writer.dml.DMLResult;
-import org.knime.database.agent.writer.dml.DMLStatusListener;
-import org.knime.database.model.DBTable;
+import org.knime.core.node.NodeDialogPane;
+import org.knime.core.node.NodeFactory;
+import org.knime.core.node.NodeView;
 import org.knime.database.node.io.DBManipulationConfig;
-import org.knime.database.node.io.DBManipulationNodeModel;
-import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.database.node.io.DBManipulationNodeDialog;
 
 /**
- * Node model class for Database Merge node.
+ * Factory class for the Database Update node.
  *
  * @author Mor Kalla
  */
-public class DBMergeNodeModel extends DBManipulationNodeModel<MergeParameters> {
+@Deprecated
+public final class DBMergeNodeFactory extends NodeFactory<DBMergeNodeModel> {
 
-    /**
-     * Constructor for DBMergeNodeModel.
-     *
-     * @param config the {@link DBManipulationConfig} validation, save and load logic
-     * @param statusColumnPrefix a prefix for status column's title
-     *
-     */
-    public DBMergeNodeModel(final DBManipulationConfig config, final String statusColumnPrefix) {
-        super(config, statusColumnPrefix);
+    private static final String TYPE = "Merge";
+
+    private static final boolean CONTAINS_SET_COLUMNS = true;
+
+    private static final boolean CONTAINS_WHERE_COLUMNS = true;
+
+    private static DBManipulationConfig createConfig() {
+        return new DBManipulationConfig(CONTAINS_SET_COLUMNS, CONTAINS_WHERE_COLUMNS);
     }
 
     @Override
-    protected MergeParameters createParameters(final UIParameters uiParameters, final InputData inputData,
-        final String[] setColumns, final String[] whereColumns,
-        final DataTypeMappingConfiguration<SQLType> knimeToExternal, final DMLStatusListener statusListener) {
-        return statusListener == null
-            ? new MergeParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal)
-            : new MergeParameters(uiParameters, inputData, setColumns, whereColumns, knimeToExternal, statusListener);
+    public DBMergeNodeModel createNodeModel() {
+        return new DBMergeNodeModel(createConfig(), TYPE);
     }
 
     @Override
-    protected DMLResult executeWriter(final ExecutionMonitor exec, final DBSession session, final DBWriter writer,
-        final MergeParameters params, final DBTable table) throws Exception {
-        return writer.merge(exec, table, params);
+    public int getNrNodeViews() {
+        return 0;
     }
 
+    @Override
+    public NodeView<DBMergeNodeModel> createNodeView(final int viewIndex, final DBMergeNodeModel nodeModel) {
+        return null;
+    }
+
+    @Override
+    public boolean hasDialog() {
+        return true;
+    }
+
+    @Override
+    public NodeDialogPane createNodeDialogPane() {
+        return new DBManipulationNodeDialog(createConfig(), TYPE);
+    }
 }

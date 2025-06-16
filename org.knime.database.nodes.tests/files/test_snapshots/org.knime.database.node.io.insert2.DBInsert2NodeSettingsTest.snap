@@ -308,13 +308,13 @@
               "schemaName" : {
                 "type" : "string",
                 "title" : "Schema name",
-                "description" : "The database schema to read the table from.",
+                "description" : "The optional database schema name.",
                 "default" : ""
               },
               "tableName" : {
                 "type" : "string",
                 "title" : "Table name",
-                "description" : "Name of the database table to read data from. Must match the table name as it appears in the selected schema.\n",
+                "description" : "Name of the database table to insert into.",
                 "default" : ""
               }
             },
@@ -462,18 +462,18 @@
         "options" : {
           "validation" : {
             "min" : {
-              "errorMessage" : "The value must be at least 1.",
               "parameters" : {
                 "min" : 1.0,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must be at least 1."
             },
             "max" : {
-              "errorMessage" : "The value must not exceed 2147483647.",
               "parameters" : {
                 "max" : 2.147483647E9,
                 "isExclusive" : false
-              }
+              },
+              "errorMessage" : "The value must not exceed 2147483647."
             }
           },
           "isAdvanced" : true

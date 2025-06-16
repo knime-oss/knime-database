@@ -48,11 +48,15 @@
  */
 package org.knime.database.node.io.insert2;
 
+import java.util.Optional;
+
 import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
+import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection.DBTableSelectionModification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.node.io.DBManipulation2NodeSettings;
 import org.knime.database.node.io.DBManipulation2NodeSettings.ManipulationDBTableAdapter;
 import org.knime.database.node.io.insert2.DBInsert2NodeSettings.DBInsertModification;
+import org.knime.database.node.io.insert2.DBInsert2NodeSettings.TableSelectionModification;
 import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
 
 /**
@@ -61,7 +65,7 @@ import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
  */
 @SuppressWarnings("restriction")
 @DBTableAdapterProvider(ManipulationDBTableAdapter.class)
-@Modification(DBInsertModification.class)
+@Modification({DBInsertModification.class, TableSelectionModification.class})
 final class DBInsert2NodeSettings extends DBManipulation2NodeSettings {
 
     private static final boolean ALLOW_SET = true;
@@ -79,5 +83,18 @@ final class DBInsert2NodeSettings extends DBManipulation2NodeSettings {
             super(ALLOW_SET, ALLOW_WHERE);
         }
 
+    }
+
+    static final class TableSelectionModification extends DBTableSelectionModification {
+
+        @Override
+        protected Optional<String> getSchemaNameDescription() {
+            return Optional.of("The optional database schema name.");
+        }
+
+        @Override
+        protected Optional<String> getTableNameDescription() {
+            return Optional.of("Name of the database table to insert into.");
+        }
     }
 }

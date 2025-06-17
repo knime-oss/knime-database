@@ -82,8 +82,13 @@
       </node>
       <node
             category-path="/db/io"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.io.delete.DBDeleteNodeFactory">
+      </node>
+      <node
+            category-path="/db/io"
+            deprecated="false"
+            factory-class="org.knime.database.node.io.delete2.DBDelete2NodeFactory">
       </node>
       <node
             category-path="/db/io"
@@ -339,6 +344,7 @@
       <Rule class="org.knime.database.node.io.reader.DBReadNodeMigrationRule"/>
       <Rule class="org.knime.database.node.io.write.DBWriteNodeMigrationRule"/>
       <Rule class="org.knime.database.node.io.delete.DBDeleteNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.io.delete2.DBDelete2NodeMigrationRule"/>
       <Rule class="org.knime.database.node.io.update.DBUpdateNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.filter.column.DBFilterColumnNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.filter.row.DBFilterRowNodeMigrationRule"/>

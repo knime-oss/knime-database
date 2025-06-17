@@ -83,7 +83,6 @@ public final class DBMerge2NodeFactory extends WebUINodeFactory<DBMerge2NodeMode
                 The column order of the KNIME table and the database table do not need to match.
                 """) //
         .modelSettingsClass(DBMerge2NodeSettings.class) //
-        .addExternalResource("https://en.wikipedia.org/wiki/Merge_(SQL)", "Merge") //
         .nodeType(NodeType.Sink) //
         .addInputTable("Data to be merged into the database",
             "KNIME data Table with the data rows to be merged into the database.")

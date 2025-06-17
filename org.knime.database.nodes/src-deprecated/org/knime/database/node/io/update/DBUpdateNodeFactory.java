@@ -57,6 +57,7 @@ import org.knime.database.node.io.DBManipulationNodeDialog;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public final class DBUpdateNodeFactory extends NodeFactory<DBUpdateNodeModel> {
 
     private static final String TYPE = "Update";

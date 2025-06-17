@@ -261,7 +261,7 @@ public abstract class DBManipulation2NodeSettings implements NodeParameters {
             Select all columns used to identify the records in the database that should be updated. Only records in \
             the database that match the values from the input table are updated. The column names in the KNIME input \
             table need to match the column names in corresponding database table. In SQL this is equivalent to the \
-            <a href="https://en.wikipedia.org/wiki/Where_(SQL)">WHERE columns</a>
+            <i>WHERE</i> columns.
             """)
     @Layout(SelectionSection.class)
     @ColumnFilterWidget(choicesProvider = AllColumnsProvider.class)

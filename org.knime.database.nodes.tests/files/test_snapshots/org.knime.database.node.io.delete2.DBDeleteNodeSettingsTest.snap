@@ -412,7 +412,7 @@
               }
             },
             "title" : "Columns for row identification (WHERE in SQL)",
-            "description" : "Select all columns used to identify the records in the database that should be updated. Only records in the database that match the values from the input table are updated. The column names in the KNIME input table need to match the column names in corresponding database table. In SQL this is equivalent to the <a href=\"https://en.wikipedia.org/wiki/Where_(SQL)\">WHERE columns</a>\n",
+            "description" : "Select all columns used to identify the records in the database that should be updated. Only records in the database that match the values from the input table are updated. The column names in the KNIME input table need to match the column names in corresponding database table. In SQL this is equivalent to the <i>WHERE</i> columns.\n",
             "default" : {
               "mode" : "MANUAL",
               "patternFilter" : {

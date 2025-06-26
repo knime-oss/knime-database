@@ -58,6 +58,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.layout.Layout;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.Section;
 import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Advanced;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
@@ -158,7 +159,8 @@ public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSett
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    @Section(title = "Input Type Mapping", advanced = true, sideDrawer = true)
+    @Section(title = "Input Type Mapping", sideDrawer = true)
+    @Advanced
     @After(JDBCSection.class)
     protected interface InputMappingSection {
     }
@@ -168,7 +170,8 @@ public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSett
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    @Section(title = "Output Type Mapping", advanced = true, sideDrawer = true)
+    @Section(title = "Output Type Mapping", sideDrawer = true)
+    @Advanced
     @After(InputMappingSection.class)
     protected interface OutputMappingSection {
     }
@@ -178,7 +181,8 @@ public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSett
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
      */
-    @Section(title = "Additional Settings", advanced = true, sideDrawer = true)
+    @Section(title = "Additional Settings", sideDrawer = true)
+    @Advanced
     @After(OutputMappingSection.class)
     protected interface AdditionalSettingsSection {
     }

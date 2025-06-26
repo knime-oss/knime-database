@@ -60,6 +60,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.layout.WidgetGroup;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAuthenticationSettings.AuthenticationTypeModification;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.Advanced;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Widget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.choices.ChoicesProvider;
@@ -123,17 +124,20 @@ final class DBConnectorNodeSettings implements DefaultNodeSettings {
     interface JDBCSection {
     }
 
-    @Section(title = "Input Type Mapping", advanced = true, sideDrawer = true)
+    @Section(title = "Input Type Mapping", sideDrawer = true)
+    @Advanced
     @After(JDBCSection.class)
     interface InputMappingSection {
     }
 
-    @Section(title = "Output Type Mapping", advanced = true, sideDrawer = true)
+    @Section(title = "Output Type Mapping", sideDrawer = true)
+    @Advanced
     @After(InputMappingSection.class)
     interface OutputMappingSection {
     }
 
-    @Section(title = "Additional Settings", advanced = true, sideDrawer = true)
+    @Section(title = "Additional Settings", sideDrawer = true)
+    @Advanced
     @After(OutputMappingSection.class)
     interface AdditionalSettingsSection {
     }

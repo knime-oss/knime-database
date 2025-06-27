@@ -407,7 +407,8 @@
               "providedOptions" : [ "possibleValues" ]
             } ]
           } ],
-          "addButtonText" : "Add matching criterion"
+          "addButtonText" : "Add matching criterion",
+          "elementLayout" : "HORIZONTAL_SINGLE_LINE"
         }
       } ]
     }, {

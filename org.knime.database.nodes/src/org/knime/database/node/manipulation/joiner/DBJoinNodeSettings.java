@@ -67,6 +67,7 @@ import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.Persist;
 import org.knime.core.webui.node.dialog.defaultdialog.persistence.api.PersistableSettings;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.filter.column.ColumnFilter;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget;
+import org.knime.core.webui.node.dialog.defaultdialog.widget.ArrayWidget.ElementLayout;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Label;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.RadioButtonsWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.ValueSwitchWidget;
@@ -254,7 +255,7 @@ public class DBJoinNodeSettings implements DefaultNodeSettings {
             used for joining. You must make sure, that the type of selected columns matches.
             """)
     @Layout(JoinerSettingsSection.class)
-    @ArrayWidget(addButtonText = "Add matching criterion")
+    @ArrayWidget(elementLayout = ElementLayout.HORIZONTAL_SINGLE_LINE, addButtonText = "Add matching criterion")
     @Migration(MatchingCriteriaMigration.class)
     MatchingCriterion[] m_matchingCriteria = new MatchingCriterion[]{};
 

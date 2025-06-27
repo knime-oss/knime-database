@@ -70,7 +70,8 @@
             }
           } ]
         } ],
-        "addButtonText" : "Add column"
+        "addButtonText" : "Add column",
+        "elementLayout" : "HORIZONTAL_SINGLE_LINE"
       },
       "providedOptions" : [ "elementDefaultValue" ]
     } ]

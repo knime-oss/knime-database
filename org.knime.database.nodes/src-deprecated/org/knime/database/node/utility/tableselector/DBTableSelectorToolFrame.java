@@ -68,7 +68,7 @@ import org.knime.database.node.component.sqleditor.fragment.MetadataBrowserFragm
  *
  * @author Tobias Koetter, KNIME GmbH, Konstanz, Germany
  */
-public class DBTableSelectorToolFrame extends AbstractToolFrame {
+final class DBTableSelectorToolFrame extends AbstractToolFrame {
 
     private final MetadataBrowserFragment m_metadataBrowser;
 

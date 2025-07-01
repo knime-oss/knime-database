@@ -42,6 +42,18 @@
         <filter id="338792546">
             <message_arguments>
                 <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="createInputMapping(DBTypeMappingService&lt;? extends DBSource,? extends DBDestination&gt;, DBConnectorNodeInputMapping)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="createOutputMapping(DBTypeMappingService&lt;? extends DBSource,? extends DBDestination&gt;, DBConnectorNodeOutputMapping)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
                 <message_argument value="getConsumptionPath(DBTypeMappingService&lt;? extends DBSource,? extends DBDestination&gt;, DataType, String)"/>
             </message_arguments>
         </filter>

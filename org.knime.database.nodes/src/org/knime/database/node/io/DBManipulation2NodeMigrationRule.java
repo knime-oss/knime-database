@@ -56,7 +56,7 @@ import org.knime.core.util.Pair;
 import org.knime.core.webui.node.dialog.defaultdialog.NodeParametersUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
 import org.knime.database.node.io.DBManipulation2NodeSettings.ActionOnDatabaseError;
-import org.knime.database.node.io.DBManipulation2NodeSettings.OutputMapping;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
 import org.knime.database.node.webui.typemapping.DBTypeMappingPersistorUtils;
 import org.knime.node.parameters.persistence.legacy.LegacyColumnFilterPersistor;
 import org.knime.workflow.migration.MigrationException;
@@ -168,7 +168,7 @@ public abstract class DBManipulation2NodeMigrationRule<S extends DBManipulation2
             newSettings.m_appendError = origModelSettings.getBoolean(SHOW_STATUS_KEY);
             newSettings.m_errorColumn = m_nodeName + "Error";
 
-            final var mapping = new OutputMapping();
+            final var mapping = new DBOutputTypeMappingParameters();
             mapping.m_byNameSettings = DBTypeMappingPersistorUtils.loadByNameOutputSettings(origModelSettings);
             mapping.m_byTypeSettings = DBTypeMappingPersistorUtils.loadByTypeOutputSettings(origModelSettings);
 

@@ -48,39 +48,19 @@
  */
 package org.knime.database.node.io;
 
-import java.sql.SQLType;
-import java.util.Optional;
 import java.util.function.Supplier;
 
-import org.knime.core.data.DataType;
-import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObjectSpec;
 import org.knime.core.webui.node.dialog.defaultdialog.dataservice.dbtablechooser.DBTableChooserDataService.DBTableAdapterProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.dbtableselection.DBTableSelection;
-import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification.WidgetGroupModifier;
-import org.knime.database.DBType;
-import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.io.DBManipulation2NodeSettings.ManipulationDBTableAdapter;
 import org.knime.database.node.webui.dbbrowser.DefaultDBTableAdapter;
-import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByNameOutputMappingSettings;
-import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByNameOutputMappingSettings.ByNameOutputMappingModification;
-import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings;
-import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings.ByTypeOutputMappingModification;
-import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings.DynamicKnimeTypeChoicesProvider;
-import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.KnimeTypeChoicesProvider;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.ToDBTypeChoicesProvider;
-import org.knime.database.port.DBSessionPortObjectSpec;
-import org.knime.database.session.DBSession;
-import org.knime.datatype.mapping.DataTypeMappingConfiguration;
-import org.knime.datatype.mapping.DataTypeMappingDirection;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMappingParameters;
 import org.knime.node.parameters.Advanced;
 import org.knime.node.parameters.NodeParameters;
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
-import org.knime.node.parameters.array.ArrayWidget;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
@@ -88,13 +68,9 @@ import org.knime.node.parameters.updates.Effect;
 import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicate;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
-import org.knime.node.parameters.updates.ParameterReference;
-import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.updates.util.BooleanReference;
-import org.knime.node.parameters.widget.choices.DataTypeChoicesProvider;
 import org.knime.node.parameters.widget.choices.Label;
-import org.knime.node.parameters.widget.choices.StringChoicesProvider;
 import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 import org.knime.node.parameters.widget.choices.filter.ColumnFilter;
 import org.knime.node.parameters.widget.choices.filter.ColumnFilterWidget;
@@ -350,268 +326,6 @@ public abstract class DBManipulation2NodeSettings implements NodeParameters {
     boolean m_disablePort = false;
 
     @Layout(OutputMappingSection.class)
-    OutputMapping m_outputMapping = new OutputMapping();
-
-    static final class OutputMapping implements NodeParameters {
-
-        OutputMapping() {
-
-        }
-
-        @Section(title = "Output mapping by name (Excluding Defaults)")
-        interface MappingByName {
-        }
-
-        @Section(title = "Output mapping by type (Excluding Defaults)")
-        @After(MappingByName.class)
-        interface MappingByType {
-        }
-
-        static final class DBTypeProvider implements StateProvider<Optional<DBType>> {
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                initializer.computeBeforeOpenDialog();
-            }
-
-            @Override
-            public Optional<DBType> computeState(final NodeParametersInput context)
-                throws StateComputationFailureException {
-                final var spec = context.getInPortSpec(1);
-                if (spec.isPresent() && spec.get() instanceof DBSessionPortObjectSpec dbSpec
-                    && dbSpec.isSessionExists()) {
-                    return Optional.of(dbSpec.getDBSession().getDBType());
-                }
-                return Optional.empty();
-            }
-
-        }
-
-        abstract static class AbstractToDBTypeChoicesProvider<R extends ParameterReference<DataType>>
-            extends ToDBTypeChoicesProvider<R> {
-
-            protected AbstractToDBTypeChoicesProvider(final Class<R> ref) {
-                super(ref);
-            }
-
-            private Supplier<Optional<DBType>> m_dbType;
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
-                super.init(initializer);
-            }
-
-            @Override
-            protected Optional<DBType> getDBType(final NodeParametersInput context) {
-                return m_dbType.get();
-            }
-
-        }
-
-        @Widget(title = "Name", description = """
-                Columns that match the given name (or regular expression) and KNIME type will be mapped to the \
-                specified database type.
-                """)
-        @ArrayWidget(addButtonText = "Add name", elementTitle = "Column name")
-        @Layout(MappingByName.class)
-        @Modification(ByNameModification.class)
-        ByNameOutputMappingSettings[] m_byNameSettings = new ByNameOutputMappingSettings[0];
-
-        static final class ByNameModification extends ByNameOutputMappingModification {
-
-            @Override
-            protected Optional<Class<? extends DataTypeChoicesProvider>> getFromColTypeChoicesProvider() {
-                return Optional.of(ByNameKnimeTypeChoicesProvider.class);
-            }
-
-            @Override
-            protected Optional<Class<? extends StringChoicesProvider>> getToColTypeChoicesProvider() {
-                return Optional.of(ToDBTypeByNameChoicesProvider.class);
-            }
-
-            @Override
-            protected Optional<Class<? extends StateProvider<String>>> getToColTypeValueProvider() {
-                return Optional.of(ToNameProvider.class);
-            }
-
-        }
-
-        static final class ToDBTypeByNameChoicesProvider
-            extends AbstractToDBTypeChoicesProvider<ByNameOutputMappingSettings.FromColTypeRef> {
-
-            ToDBTypeByNameChoicesProvider() {
-                super(ByNameOutputMappingSettings.FromColTypeRef.class);
-            }
-        }
-
-        static final class ByNameKnimeTypeChoicesProvider extends KnimeTypeChoicesProvider {
-
-            private Supplier<Optional<DBType>> m_dbType;
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
-                super.init(initializer);
-            }
-
-            @Override
-            protected Optional<DBType> getDBType(final NodeParametersInput context) {
-                return m_dbType.get();
-            }
-
-        }
-
-        interface ByTypeRef extends ParameterReference<ByTypeOutputMappingSettings[]> {
-        }
-
-        @Widget(title = "Type",
-            description = "Columns that match the given KNIME type will be mapped to the specified database type.")
-        @ArrayWidget(addButtonText = "Add type", elementTitle = "Type")
-        @ValueReference(ByTypeRef.class)
-        @Layout(MappingByType.class)
-        @Modification(ByTypeModification.class)
-        ByTypeOutputMappingSettings[] m_byTypeSettings = new ByTypeOutputMappingSettings[0];
-
-        static final class ByTypeModification extends ByTypeOutputMappingModification {
-
-            @Override
-            protected Optional<Class<? extends DataTypeChoicesProvider>> getFromColTypeChoicesProvider() {
-                return Optional.of(ByTypeDynamicKnimeTypeChoicesProvider.class);
-            }
-
-            @Override
-            protected Optional<Class<? extends StringChoicesProvider>> getToColTypeChoicesProvider() {
-                return Optional.of(ToDBTypeByTypeChoicesProvider.class);
-            }
-
-            @Override
-            protected Optional<Class<? extends StateProvider<String>>> getToColTypeValueProvider() {
-                return Optional.of(ToTypeProvider.class);
-            }
-
-        }
-
-        static final class ToDBTypeByTypeChoicesProvider
-            extends AbstractToDBTypeChoicesProvider<ByTypeOutputMappingSettings.FromColTypeRef> {
-            ToDBTypeByTypeChoicesProvider() {
-                super(ByTypeOutputMappingSettings.FromColTypeRef.class);
-            }
-        }
-
-        static final class ByTypeDynamicKnimeTypeChoicesProvider extends DynamicKnimeTypeChoicesProvider {
-
-            private Supplier<Optional<DBType>> m_dbType;
-
-            private Supplier<ByTypeOutputMappingSettings[]> m_array;
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                m_dbType = initializer.computeFromProvidedState(DBTypeProvider.class);
-                m_array = initializer.computeFromValueSupplier(ByTypeRef.class);
-                super.init(initializer);
-            }
-
-            @Override
-            protected Optional<DBType> getDBType(final NodeParametersInput context) {
-                return m_dbType.get();
-            }
-
-            @Override
-            protected ByTypeOutputMappingSettings[] getByTypeOutputSettings() {
-                return m_array.get();
-            }
-
-        }
-
-        static final class ToNameProvider implements StateProvider<String> {
-
-            private Supplier<String> m_fromColumn;
-
-            private Supplier<DataType> m_fromType;
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                m_fromColumn = initializer.computeFromValueSupplier(ByNameOutputMappingSettings.FromColRef.class);
-                m_fromType = initializer.computeFromValueSupplier(ByNameOutputMappingSettings.FromColTypeRef.class);
-            }
-
-            @Override
-            public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
-                final var spec = context.getInPortSpec(1);
-                if (spec.isPresent() && spec.get() instanceof DBSessionPortObjectSpec dbSpec
-                    && dbSpec.isSessionExists()) {
-                    final DBSession session = dbSpec.getDBSession();
-
-                    final DBTypeMappingService<?, ?> mappingService =
-                        DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-
-                    try {
-                        final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-                            dbSpec.getKnimeToExternalTypeMapping().resolve(mappingService,
-                                DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-                        var matchingRule = outputConfiguration.getNameRules().stream()
-                            .filter(rule -> rule.getColumnName().equals(this.m_fromColumn.get())
-                                && rule.getKnimeType().equals(this.m_fromType.get()))
-                            .findFirst();
-                        if (matchingRule.isEmpty()) {
-                            matchingRule = mappingService
-                                .createDefaultMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-                                .getTypeRules().stream()
-                                .filter(rule -> rule.getKnimeType().equals(this.m_fromType.get())).findFirst();
-                        }
-                        if (matchingRule.isPresent()) {
-                            final var path = matchingRule.get().getConsumptionPath();
-                            return String.format("%s;%s", path.getConverterFactory().getIdentifier(),
-                                path.getConsumerFactory().getIdentifier());
-                        }
-                    } catch (InvalidSettingsException ex) {
-                        return null;
-                    }
-                }
-                return null;
-            }
-
-        }
-
-        static final class ToTypeProvider implements StateProvider<String> {
-
-            private Supplier<DataType> m_fromType;
-
-            @Override
-            public void init(final StateProviderInitializer initializer) {
-                m_fromType = initializer.computeFromValueSupplier(ByTypeOutputMappingSettings.FromColTypeRef.class);
-            }
-
-            @Override
-            public String computeState(final NodeParametersInput context) throws StateComputationFailureException {
-                final var spec = context.getInPortSpec(1);
-                if (spec.isPresent() && spec.get() instanceof DBSessionPortObjectSpec dbSpec
-                    && dbSpec.isSessionExists()) {
-                    final DBSession session = dbSpec.getDBSession();
-
-                    final DBTypeMappingService<?, ?> mappingService =
-                        DBTypeMappingRegistry.getInstance().getDBTypeMappingService(session.getDBType());
-
-                    try {
-                        final DataTypeMappingConfiguration<SQLType> outputConfiguration =
-                            dbSpec.getKnimeToExternalTypeMapping().resolve(mappingService,
-                                DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-                        var matchingRule = outputConfiguration.getTypeRules().stream()
-                            .filter(rule -> rule.getKnimeType().equals(this.m_fromType.get())).findFirst();
-                        if (matchingRule.isPresent()) {
-                            final var path = matchingRule.get().getConsumptionPath();
-                            return String.format("%s;%s", path.getConverterFactory().getIdentifier(),
-                                path.getConsumerFactory().getIdentifier());
-                        }
-                    } catch (InvalidSettingsException ex) {
-                        return null;
-                    }
-                }
-                return null;
-            }
-
-        }
-    }
+    DBOutputTypeMappingParameters m_outputMapping = new DBOutputTypeMappingParameters();
 
 }

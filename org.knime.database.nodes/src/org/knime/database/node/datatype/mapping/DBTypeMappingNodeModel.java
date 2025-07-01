@@ -50,7 +50,6 @@ package org.knime.database.node.datatype.mapping;
 
 import java.sql.SQLType;
 
-import org.apache.commons.lang3.StringUtils;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.InvalidSettingsException;
@@ -65,7 +64,8 @@ import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.node.util.DBNodeModelHelper;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.session.DBSession;
@@ -88,25 +88,10 @@ final class DBTypeMappingNodeModel extends WebUINodeModel<DBTypeMappingNodeSetti
     @Override
     protected void validateSettings(final DBTypeMappingNodeSettings settings) throws InvalidSettingsException {
         final var nameSettings = settings.m_byNameSettings;
-        for (int i = 0; i < nameSettings.length; i++) {
-            final var nameSetting = nameSettings[i];
-            if (StringUtils.isBlank(nameSetting.getFromType())) {
-                throw new InvalidSettingsException("Database type cannot be empty");
-            }
-            if (StringUtils.isBlank(nameSetting.getToType())) {
-                throw new InvalidSettingsException("Mapping to cannot be empty");
-            }
-        }
         final var typeSettings = settings.m_byTypeSettings;
-        for (int i = 0; i < typeSettings.length; i++) {
-            final var typeSetting = typeSettings[i];
-            if (StringUtils.isBlank(typeSetting.getFromType())) {
-                throw new InvalidSettingsException("From type cannot be empty");
-            }
-            if (StringUtils.isBlank(typeSetting.getToType())) {
-                throw new InvalidSettingsException("To type cannot be empty");
-            }
-        }
+
+        DBInputTypeMappingParameters.validateByNameSettings(nameSettings);
+        DBInputTypeMappingParameters.validateByTypeSettings(typeSettings);
     }
 
     @Override
@@ -121,7 +106,11 @@ final class DBTypeMappingNodeModel extends WebUINodeModel<DBTypeMappingNodeSetti
 
         final DataTypeMappingConfiguration<SQLType> outputConfiguration = dbPortSpec.getExternalToKnimeTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(createInputMapping(mappingService, modelSettings));
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                modelSettings.m_byNameSettings, //
+                modelSettings.m_byTypeSettings //
+            ));
 
         if (!outputConfiguration.isValid()) {
             throw new InvalidSettingsException("The data type mapping configuration is not valid.");
@@ -142,30 +131,18 @@ final class DBTypeMappingNodeModel extends WebUINodeModel<DBTypeMappingNodeSetti
         final DBSessionInformation dbSessionInfo = dbPortObject.getDBSession().getSessionInformation();
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(dbSessionInfo.getDBType());
-        final DataTypeMappingConfiguration<SQLType> outputConfiguration = dbPortObject.getExternalToKnimeTypeMapping()
-            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(createInputMapping(mappingService, modelSettings));
+        var outputConfiguration = dbPortObject.getExternalToKnimeTypeMapping() //
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME) //
+            .with(DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                modelSettings.m_byNameSettings, //
+                modelSettings.m_byTypeSettings //
+            ));
 
         final DBDataObject newDBDataObject = applyMappingToInputData(dbPortObject.getSpec(), outputConfiguration);
 
         return new PortObject[]{new DBDataPortObject(dbSessionInfo, dbPortObject.getKnimeToExternalTypeMapping(),
             DataTypeMappingConfigurationData.from(outputConfiguration), newDBDataObject)};
-    }
-
-    private DataTypeMappingConfiguration<SQLType> createInputMapping(
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
-        final DBTypeMappingNodeSettings modelSettings) throws InvalidSettingsException {
-        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        final var nameSettings = modelSettings.m_byNameSettings;
-        for (int i = 0; i < nameSettings.length; i++) {
-            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
-                    nameSettings[i].getProductionPath(mappingService));
-        }
-        final var typeSettings = modelSettings.m_byTypeSettings;
-        for (int i = 0; i < typeSettings.length; i++) {
-            mapping.addRule(typeSettings[i].getProductionPath(mappingService));
-        }
-        return mapping;
     }
 
     private static DBDataObject applyMappingToInputData(final DBDataPortObjectSpec dbPortSpec,

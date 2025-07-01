@@ -42,55 +42,52 @@
  *  may freely choose the license terms applicable to such Node, including
  *  when such Node is propagated with or for interoperation with KNIME.
  * ---------------------------------------------------------------------
+ *
+ * History
+ *   Jul 1, 2025 (david): created
  */
-
 package org.knime.database.node.utility.tableselector;
 
-import org.knime.core.node.NodeFactory;
-import org.knime.core.node.NodeSettingsWO;
-import org.knime.workflow.migration.MigrationException;
-import org.knime.workflow.migration.MigrationNodeMatchResult;
-import org.knime.workflow.migration.NodeMigrationAction;
-import org.knime.workflow.migration.NodeMigrationRule;
-import org.knime.workflow.migration.NodeSettingsMigrationManager;
-import org.knime.workflow.migration.model.MigrationNode;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
+import org.knime.core.webui.node.impl.WebUINodeFactory;
+import org.knime.database.port.DBDataPortObject;
+import org.knime.database.port.DBSessionPortObject;
 
 /**
- * Node migration rule for the <em>Database Table Selector</em> node.
+ * Web UI factory for the DB table selector node.
  *
- * @author Kevin Kress, Knime GmbH, Konstanz, Germany
+ * @author David Hickey, TNG Technology Consulting GmbH
  */
-public class DBTableSelectNodeMigrationRule extends NodeMigrationRule {
+@SuppressWarnings("restriction")
+public class DBTableSelectNodeFactory2 extends WebUINodeFactory<DBTableSelectNodeModel2> {
 
-    @Override
-    protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
-        final MigrationNodeMatchResult matchResult) {
-        return DBTableSelectNodeFactory.class;
+    /**
+     * Default constructor.
+     */
+    public DBTableSelectNodeFactory2() {
+        super(CONFIGURATION);
     }
 
     @Override
-    protected MigrationNodeMatchResult match(final MigrationNode migrationNode) {
-        return MigrationNodeMatchResult.of(migrationNode,
-            "org.knime.base.node.io.database.connection.DBTableSelectorNodeFactory"
-                .equals(migrationNode.getOriginalNodeFactoryClassName()) ? NodeMigrationAction.REPLACE : null);
+    public DBTableSelectNodeModel2 createNodeModel() {
+        return new DBTableSelectNodeModel2(CONFIGURATION);
     }
 
-    @Override
-    protected void migrate(final MigrationNode migrationNode, final MigrationNodeMatchResult matchResult)
-        throws MigrationException {
-        // Ports
-        associateEveryOriginalPortWithNew(migrationNode);
-
-        // Settings
-        final NodeSettingsMigrationManager settingsManager = createSettingsManager(migrationNode);
-
-        // Model and variable settings
-        final NodeSettingsWO newModelSettings = getNewNodeModelSettings(migrationNode);
-        newModelSettings.addBoolean("custom_query", true);
-        settingsManager.copyModelAndOptionalVariableSettings("statement").to("sql_statement");
-
-        // Miscellaneous settings
-        settingsManager.copyAllMiscellaneousSettings().toIdentical();
-    }
-
+    static final WebUINodeConfiguration CONFIGURATION = WebUINodeConfiguration.builder() //
+        .name("DB Table Selector") //
+        .icon("db_table_selector.png") //
+        .shortDescription("Selects a table from a database connection") //
+        .fullDescription("""
+                This node takes a DB Connection as input and allows to select a table or view from within the connected
+                database. The node outputs a DB Data object which contains the database connection information as well
+                as a database query that defines the data in the database.
+                <br />
+                In addition, this node allows to enter a customized SELECT statement which is then propagated to all
+                connected nodes.
+                """) //
+        .modelSettingsClass(DBTableSelectNodeSettings.class) //
+        .addInputPort("DB session", DBSessionPortObject.TYPE, "DB connection to connect to the database.") //
+        .addOutputPort("DB table", DBDataPortObject.TYPE, "DB Data referencing the data in the database.") //
+        .nodeType(NodeType.Source) //
+        .build();
 }

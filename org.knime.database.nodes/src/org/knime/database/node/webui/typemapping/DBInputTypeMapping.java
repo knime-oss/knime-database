@@ -101,7 +101,7 @@ public final class DBInputTypeMapping {
 
         @Override
         public List<StringChoice> computeState(final NodeParametersInput context) {
-            final var dbType = getDBType(context);
+            final var dbType = getDBType();
             if (dbType.isEmpty()) {
                 return List.of();
             }
@@ -112,10 +112,9 @@ public final class DBInputTypeMapping {
         }
 
         /**
-         * @param context
          * @return the DB type optionally.
          */
-        protected abstract Optional<DBType> getDBType(NodeParametersInput context);
+        protected abstract Optional<DBType> getDBType();
 
         /**
          * @param mappingService

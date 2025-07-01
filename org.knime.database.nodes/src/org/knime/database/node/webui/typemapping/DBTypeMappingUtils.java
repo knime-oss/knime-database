@@ -54,9 +54,18 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.knime.core.data.DataType;
+import org.knime.core.node.InvalidSettingsException;
 import org.knime.database.DBType;
+import org.knime.database.datatype.mapping.DBDestination;
+import org.knime.database.datatype.mapping.DBSource;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByNameInputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBInputTypeMapping.ByTypeInputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByNameOutputMappingSettings;
+import org.knime.database.node.webui.typemapping.DBOutputTypeMapping.ByTypeOutputMappingSettings;
+import org.knime.datatype.mapping.DataTypeMappingConfiguration;
+import org.knime.datatype.mapping.DataTypeMappingDirection;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.updates.ParameterReference;
 import org.knime.node.parameters.widget.choices.Label;
@@ -175,5 +184,60 @@ public final class DBTypeMappingUtils {
                         + path.getConsumerFactory().getDestinationType()))
                 .toList();
         }
+    }
+
+    /**
+     * Generate the dataType configuration from the out mapping settings.
+     *
+     * @param mappingService the database type mapping service
+     * @param nameSettings type mapping rules sorted by column name
+     * @param typeSettings type mapping rules sorted by data type
+     * @return the type mapping configuration
+     * @throws InvalidSettingsException if the mapping service can't be used create the ConsumptionPath
+     * @since 5.7
+     */
+    public static DataTypeMappingConfiguration<SQLType> createOutputMapping( //
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, //
+        final ByNameOutputMappingSettings[] nameSettings, //
+        final ByTypeOutputMappingSettings[] typeSettings //
+    ) throws InvalidSettingsException {
+        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
+        for (int i = 0; i < nameSettings.length; i++) {
+            final var dataType = nameSettings[i].getFromType();
+            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
+                dataType, nameSettings[i].getConsumptionPath(mappingService));
+        }
+        for (int i = 0; i < typeSettings.length; i++) {
+            final var dataType = typeSettings[i].getFromType();
+            mapping.addRule(dataType, typeSettings[i].getConsumptionPath(mappingService));
+        }
+    
+        return mapping;
+    }
+
+    /**
+     * Generate the dataType configuration from the input mapping settings.
+     *
+     * @param mappingService the database type mapping service
+     * @param nameSettings type mapping rules sorted by column name
+     * @param typeSettings type mapping rules sorted by data type
+     * @return the type mapping configuration
+     * @throws InvalidSettingsException if the mapping service can't be used create the ProductionPath
+     * @since 5.7
+     */
+    public static DataTypeMappingConfiguration<SQLType> createInputMapping( //
+        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, //
+        final ByNameInputMappingSettings[] nameSettings, //
+        final ByTypeInputMappingSettings[] typeSettings //
+    ) throws InvalidSettingsException {
+        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+        for (int i = 0; i < nameSettings.length; i++) {
+            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
+                nameSettings[i].getProductionPath(mappingService));
+        }
+        for (int i = 0; i < typeSettings.length; i++) {
+            mapping.addRule(typeSettings[i].getProductionPath(mappingService));
+        }
+        return mapping;
     }
 }

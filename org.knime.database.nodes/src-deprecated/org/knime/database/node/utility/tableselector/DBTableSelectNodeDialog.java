@@ -95,7 +95,7 @@ import org.knime.node.datatype.mapping.DialogComponentDataTypeMapping;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVariableProvider {
+final class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVariableProvider {
 
     private static final String TAB_SETTINGS = "Settings";
 
@@ -283,7 +283,6 @@ public class DBTableSelectNodeDialog extends NodeDialogPane implements FlowVaria
                 setEnabled(false, TAB_EXTERNAL_TO_KNIME);
                 setToolTip(DBNodeDialogHelper.getNoSessionTypeMappingMsg(), TAB_EXTERNAL_TO_KNIME);
                 m_externalToKnimeComponent.setDisabled(true);
-
 
                 m_sqlEditor.initialize(null, null);
 

@@ -72,6 +72,7 @@ import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 import org.knime.datatype.mapping.DataTypeMappingDirection;
 
@@ -180,9 +181,17 @@ public abstract class SpecificDBConnectorNodeModel<T extends SpecificDBConnector
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(
                 DBTypeRegistry.getInstance().getRegisteredDBType(modelSettings.m_dbType).get());
         if (direction == DataTypeMappingDirection.EXTERNAL_TO_KNIME) {
-            return createInputMapping(mappingService, modelSettings.m_inputMapping);
+            return DBTypeMappingUtils.createInputMapping( //
+                mappingService, //
+                modelSettings.m_inputMapping.getByNameSettings(), //
+                modelSettings.m_inputMapping.getByTypeSettings() //
+            );
         } else {
-            return createOutputMapping(mappingService, modelSettings.m_outputMapping);
+            return DBTypeMappingUtils.createOutputMapping( //
+                mappingService, //
+                modelSettings.m_outputMapping.getByNameSettings(), //
+                modelSettings.m_outputMapping.getByTypeSettings() //
+            );
         }
     }
 }

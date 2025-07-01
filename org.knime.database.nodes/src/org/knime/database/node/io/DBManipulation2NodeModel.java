@@ -99,7 +99,7 @@ import org.knime.database.model.impl.DefaultDBTable;
 import org.knime.database.node.io.DBManipulation2NodeSettings.ActionOnDatabaseError;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.node.util.DBNodeModelHelper;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBSessionPortObject;
@@ -180,7 +180,11 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = sessionSpec.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(createOutputMapping(mappingService, modelSettings));
+            .with(DBTypeMappingUtils.createOutputMapping(//
+                mappingService, //
+                modelSettings.m_outputMapping.m_byNameSettings, //
+                modelSettings.m_outputMapping.m_byTypeSettings//
+            ));
 
         if (!knimeToExternal.isValid()) {
             throw new InvalidSettingsException("The data type mapping configuration is not valid.");
@@ -221,23 +225,6 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
         } else {
             return tableSpec;
         }
-    }
-
-    private DataTypeMappingConfiguration<SQLType> createOutputMapping(
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, final S settings)
-        throws InvalidSettingsException {
-        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        final var nameSettings = settings.m_outputMapping.m_byNameSettings;
-        for (int i = 0; i < nameSettings.length; i++) {
-            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
-                nameSettings[i].getFromType(), nameSettings[i].getConsumptionPath(mappingService));
-        }
-        final var typeSettings = settings.m_outputMapping.m_byTypeSettings;
-        for (int i = 0; i < typeSettings.length; i++) {
-            mapping.addRule(typeSettings[i].getFromType(), typeSettings[i].getConsumptionPath(mappingService));
-        }
-
-        return mapping;
     }
 
     static ConsumptionPath getConsumptionPath(
@@ -332,7 +319,11 @@ public abstract class DBManipulation2NodeModel<S extends DBManipulation2NodeSett
 
         final DataTypeMappingConfiguration<SQLType> knimeToExternal = sessionPortObject.getKnimeToExternalTypeMapping()
             .resolve(mappingService, DataTypeMappingDirection.KNIME_TO_EXTERNAL)
-            .with(createOutputMapping(mappingService, modelSettings));
+            .with(DBTypeMappingUtils.createOutputMapping(//
+                mappingService, //
+                modelSettings.m_outputMapping.m_byNameSettings, //
+                modelSettings.m_outputMapping.m_byTypeSettings //
+            ));
 
         final DMLStatusListener statusListener = getDMLStatusListener(modelSettings, dataOutput, outputOnly);
 

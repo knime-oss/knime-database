@@ -58,22 +58,20 @@ import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionContext;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
-import org.knime.core.node.NodeSettingsRO;
-import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
-import org.knime.core.node.port.PortType;
+import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBDataObject;
 import org.knime.database.SQLQuery;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.datatype.mapping.DBTypeMappingRegistry;
 import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.model.DBColumnContainer;
-import org.knime.database.node.DBNodeModel;
-import org.knime.database.node.component.dbrowser.SettingsModelDBMetadata;
-import org.knime.database.node.datatype.mapping.SettingsModelDatabaseDataTypeMapping;
+import org.knime.database.model.impl.DefaultDBTable;
+import org.knime.database.node.hiddentestnode.DBSessionWebUiNodeModel;
 import org.knime.database.node.util.ConfigureExecutionMonitor;
-import org.knime.database.node.util.DBNodeModelHelper;
+import org.knime.database.node.webui.typemapping.DBInputTypeMappingParameters;
+import org.knime.database.node.webui.typemapping.DBTypeMappingUtils;
 import org.knime.database.port.DBDataPortObject;
 import org.knime.database.port.DBDataPortObjectSpec;
 import org.knime.database.port.DBPortObject;
@@ -89,9 +87,8 @@ import org.knime.node.datatype.mapping.DataTypeMappingConfigurationData;
  *
  * @author Tobias Koetter, KNIME
  */
-public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableProvider {
-
-    private static final String MESSAGE_NO_TABLE = "No table or view defined";
+final class DBTableSelectNodeModel2 extends DBSessionWebUiNodeModel<DBTableSelectNodeSettings>
+    implements FlowVariableProvider {
 
     private static final String MESSAGE_CANNOT_REPLACE_TABLE_PLACEHOLDER =
         "Cannot replace the " + TABLE_PLACEHOLDER + " placeholder. Please select a database table above or remove the "
@@ -100,21 +97,9 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
     private static final String MESSAGE_QUERY_MUST_BE_ENTERED = "If Custom Query is enabled a query must be entered.";
 
     /**
-     * A node settings key for the custom SQL query.
-     */
-    public static final String CFG_SQL_STATEMENT = "sql_statement";
-
-    /**
-     * A node settings key for the output enabling custom query.
-     */
-    public static final String CFG_CUSTOM_QUERY_ENABLE = "custom_query";
-
-    /**
      * Default SQL editor's text.
      */
     public static final String DEFAULT_SQL_STATEMENT = "SELECT * FROM " + TABLE_PLACEHOLDER;
-
-    private DBDataPortObjectSpec m_dataSpec;
 
     /**
      * Creates a {@code SELECT [...] FROM }<em>{@code table}</em> SQL query.
@@ -128,9 +113,9 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
      * @return an {@link SQLQuery} object.
      * @throws InvalidSettingsException if {@code table} is blank.
      */
-    protected static SQLQuery createSelectFromTableStatement(final boolean custom, final DBColumnContainer container,
-        final String query, final DBSession session,
-        final FlowVariableProvider flowVariableProvider) throws InvalidSettingsException {
+    private static SQLQuery createSelectFromTableStatement(final boolean custom, final DBColumnContainer container,
+        final String query, final DBSession session, final FlowVariableProvider flowVariableProvider)
+        throws InvalidSettingsException {
         return custom ? generateCustomQuery(container, query, session, flowVariableProvider)
             : session.getDialect().dataManipulation().createSelectStatement(container);
     }
@@ -150,137 +135,131 @@ public class DBTableSelectNodeModel extends DBNodeModel implements FlowVariableP
             customQuery.endsWith(";") ? customQuery.substring(0, customQuery.length() - 1) : customQuery);
     }
 
-    /**
-     * Returns the external to KNIME {@link SettingsModelDatabaseDataTypeMapping}.
-     *
-     * @return the {@link SettingsModelDatabaseDataTypeMapping}
-     */
-    static SettingsModelDatabaseDataTypeMapping createExternalToKnimeMappingModel() {
-        return new SettingsModelDatabaseDataTypeMapping("external_to_knime_mapping",
-            DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+    DBTableSelectNodeModel2(final WebUINodeConfiguration config) {
+        super(config, DBTableSelectNodeSettings.class);
     }
 
-    /**
-     * Creates settings model for a database schema and a table name.
-     *
-     * @return the {@link SettingsModelDBMetadata}
-     */
-    static SettingsModelDBMetadata createModel() {
-        return new SettingsModelDBMetadata("dbTable", true);
-    }
+    private static DBDataPortObjectSpec createOutSpec( //
+        final DBSessionPortObjectSpec sessionSpec, //
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, //
+        final ConfigureExecutionMonitor exec, //
+        final DBTableSelectNodeSettings settings, //
+        final FlowVariableProvider flowVariableProvider) throws InvalidSettingsException {
 
-    private final SettingsModelDBMetadata m_model = createModel();
-
-    private String m_query = DEFAULT_SQL_STATEMENT;
-
-    private boolean m_enableCustomQuery = false;
-
-    private final SettingsModelDatabaseDataTypeMapping m_externalToKnime = createExternalToKnimeMappingModel();
-
-    /**
-     * Constructs a {@link DBTableSelectNodeModel}.
-     */
-    public DBTableSelectNodeModel() {
-        super(new PortType[]{DBSessionPortObject.TYPE}, new PortType[]{DBDataPortObject.TYPE});
+        return DBDataPortObjectSpec.create( //
+            exec, //
+            sessionSpec.getSessionID(), //
+            sessionSpec.getKnimeToExternalTypeMapping(), //
+            DataTypeMappingConfigurationData.from(externalToKnime), //
+            () -> createDBDataObject( //
+                exec, //
+                sessionSpec.getDBSession(), //
+                externalToKnime, //
+                settings, //
+                flowVariableProvider //
+            ) //
+        );
     }
 
     @Override
-    protected PortObjectSpec[] configure(final PortObjectSpec[] inSpecs) throws InvalidSettingsException {
-
-        final DBSessionPortObjectSpec sessionSpec = DBNodeModelHelper.asDBSessionPortObjectSpec(inSpecs[0]);
-        if (!m_enableCustomQuery && StringUtils.isBlank(m_model.getTable())) {
-            throw new InvalidSettingsException(MESSAGE_NO_TABLE);
-        }
+    public PortObjectSpec[] configure(final DBSessionPortObjectSpec[] inSpecs, final DBTableSelectNodeSettings settings)
+        throws InvalidSettingsException {
+        final DBSessionPortObjectSpec sessionSpec = inSpecs[0];
 
         final DBSession session = sessionSpec.getDBSession();
         final ConfigureExecutionMonitor exec = new ConfigureExecutionMonitor(session);
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = createExternalToKnimeTypeMapping(sessionSpec);
+        var externalToKnime = createExternalToKnimeTypeMapping(sessionSpec, settings);
 
         if (!externalToKnime.isValid()) {
             throw new InvalidSettingsException("The data type mapping configuration is not valid.");
         }
 
-        m_dataSpec = DBDataPortObjectSpec.create(exec, sessionSpec.getSessionID(),
-            sessionSpec.getKnimeToExternalTypeMapping(), DataTypeMappingConfigurationData.from(externalToKnime),
-            () -> createDBDataObject(exec, sessionSpec.getDBSession(), externalToKnime));
-
-        return new PortObjectSpec[]{m_dataSpec};
+        return new PortObjectSpec[]{ //
+            createOutSpec( //
+                sessionSpec, //
+                externalToKnime, //
+                exec, //
+                settings, //
+                this //
+            ) //
+        };
     }
 
     @Override
-    protected PortObject[] execute(final PortObject[] inObjects, final ExecutionContext exec) throws Exception {
-        final DBSessionPortObject portObject = (DBSessionPortObject)inObjects[0];
+    public PortObject[] execute(final DBSessionPortObject[] inObjects, final DBTableSelectNodeSettings settings,
+        final ExecutionContext exec) throws Exception {
+        final DBSessionPortObject portObject = inObjects[0];
         final DBSession session = portObject.getDBSession();
-        final DataTypeMappingConfiguration<SQLType> externalToKnime = createExternalToKnimeTypeMapping(portObject);
+        var externalToKnime = createExternalToKnimeTypeMapping(portObject, settings);
 
-        final DBDataObject data = m_dataSpec == null ? createDBDataObject(exec, session, externalToKnime)
-            : m_dataSpec.getData();
+        final DBDataObject data = createDBDataObject(exec, session, externalToKnime, settings, this);
 
-        return new PortObject[]{new DBDataPortObject(session.getSessionInformation(),
-            portObject.getKnimeToExternalTypeMapping(), DataTypeMappingConfigurationData.from(externalToKnime), data)};
+        return new PortObject[]{ //
+            new DBDataPortObject( //
+                session.getSessionInformation(), //
+                portObject.getKnimeToExternalTypeMapping(), //
+                DataTypeMappingConfigurationData.from(externalToKnime), //
+                data //
+            ) //
+        };
     }
 
     @Override
-    protected void saveSettingsToInternal(final NodeSettingsWO settings) {
-        m_model.saveSettingsTo(settings);
-        if (m_enableCustomQuery) {
-            settings.addString(CFG_SQL_STATEMENT, m_query);
-            settings.addBoolean(CFG_CUSTOM_QUERY_ENABLE, m_enableCustomQuery);
-        }
-        m_externalToKnime.saveSettingsTo(settings);
-    }
-
-    @Override
-    protected void validateSettingsInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_model.validateSettings(settings);
-        final boolean enableCustomQuery = settings.getBoolean(CFG_CUSTOM_QUERY_ENABLE, false);
-        if (enableCustomQuery) {
-            final String query = settings.getString(CFG_SQL_STATEMENT);
+    protected void validateSettings(final DBTableSelectNodeSettings settings) throws InvalidSettingsException {
+        if (settings.m_customQuery.isPresent()) {
+            var query = settings.m_customQuery.get();
             if (StringUtils.isBlank(query)) {
                 throw new InvalidSettingsException(MESSAGE_QUERY_MUST_BE_ENTERED);
             }
         } else {
-            final SettingsModelDBMetadata tableModel = m_model.createCloneWithValidatedValue(settings);
-            if (StringUtils.isBlank(tableModel.getTable())) {
-                throw new InvalidSettingsException(SettingsModelDBMetadata.MSG_NO_TABLE_NAME);
-            }
+            settings.m_dbTableSelection.validateSchemaAndTable();
         }
-        m_externalToKnime.validateSettings(settings);
+
+        DBInputTypeMappingParameters.validateByNameSettings(settings.m_typeMappingSettings.m_byNameSettings);
+        DBInputTypeMappingParameters.validateByTypeSettings(settings.m_typeMappingSettings.m_byTypeSettings);
     }
 
-    @Override
-    protected void loadValidatedSettingsFromInternal(final NodeSettingsRO settings) throws InvalidSettingsException {
-        m_model.loadSettingsFrom(settings);
-        m_enableCustomQuery = settings.getBoolean(CFG_CUSTOM_QUERY_ENABLE, false);
-        if (m_enableCustomQuery) {
-            m_query = settings.getString(CFG_SQL_STATEMENT);
-        }
-        m_externalToKnime.loadSettingsFrom(settings);
-    }
-
-    private DataTypeMappingConfiguration<SQLType> createExternalToKnimeTypeMapping(final DBPortObject portObject)
-        throws InvalidSettingsException {
+    private static DataTypeMappingConfiguration<SQLType> createExternalToKnimeTypeMapping( //
+        final DBPortObject portObject, //
+        final DBTableSelectNodeSettings settings //
+    ) throws InvalidSettingsException {
 
         final DBTypeMappingService<?, ?> mappingService =
             DBTypeMappingRegistry.getInstance().getDBTypeMappingService(portObject.getDBSession().getDBType());
 
-        return portObject.getExternalToKnimeTypeMapping()
-            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME)
-            .with(m_externalToKnime.getDataTypeMappingConfiguration(mappingService));
+        var typeMappingConfiguration = DBTypeMappingUtils.createInputMapping( //
+            mappingService, //
+            settings.m_typeMappingSettings.m_byNameSettings, //
+            settings.m_typeMappingSettings.m_byTypeSettings //
+        );
+
+        return portObject.getExternalToKnimeTypeMapping() //
+            .resolve(mappingService, DataTypeMappingDirection.EXTERNAL_TO_KNIME) //
+            .with(typeMappingConfiguration);
     }
 
-    private DBDataObject createDBDataObject(final ExecutionMonitor exec, final DBSession session,
-        final DataTypeMappingConfiguration<SQLType> externalToKnime)
+    private static DBDataObject createDBDataObject( //
+        final ExecutionMonitor exec, //
+        final DBSession session, //
+        final DataTypeMappingConfiguration<SQLType> externalToKnime, //
+        final DBTableSelectNodeSettings settings, //
+        final FlowVariableProvider flowVariableProvider)
         throws CanceledExecutionException, InvalidSettingsException, SQLException {
 
-        final SQLQuery selectTableStatement = createSelectFromTableStatement(m_enableCustomQuery, m_model.toDBTable(),
-            m_query, session, this);
+        var dbTable = new DefaultDBTable( //
+            settings.m_dbTableSelection.getTableName(), //
+            settings.m_dbTableSelection.getSchemaName(), //
+            settings.m_dbTableSelection.getCatalogName()//
+        );
+
+        final SQLQuery selectTableStatement = createSelectFromTableStatement( //
+            settings.m_customQuery.isPresent(), //
+            dbTable, //
+            settings.m_customQuery.orElse(""), //
+            session, //
+            flowVariableProvider //
+        );
 
         return session.getAgent(DBMetadataReader.class).getDBDataObject(exec, selectTableStatement, externalToKnime);
-    }
-
-    @Override
-    protected void resetInternal() {
-        m_dataSpec = null;
     }
 }

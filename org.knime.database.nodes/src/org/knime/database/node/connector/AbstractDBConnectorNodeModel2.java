@@ -92,19 +92,13 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.VariableContext;
 import org.knime.database.connection.DBConnectionController;
-import org.knime.database.datatype.mapping.DBDestination;
-import org.knime.database.datatype.mapping.DBSource;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
 import org.knime.database.dialect.DBSQLDialectFactory;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverDefinition;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.driver.DBDriverWrapper;
 import org.knime.database.driver.DeprecatedDriverInfo;
-import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
-import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
-import org.knime.database.node.webui.typemapping.DBTypeMappingUtils.FilterType;
 import org.knime.database.port.DBSessionPortObject;
 import org.knime.database.session.DBSession;
 import org.knime.database.session.DBSessionCache;
@@ -166,59 +160,6 @@ public abstract class AbstractDBConnectorNodeModel2<S extends NodeParameters> ex
         Arrays.stream(parameters)
             .forEach(param -> prop.setDerivableProperty(param.getName(), ValueType.LITERAL, param.getValue()));
         return prop;
-    }
-
-    /**
-     * Generate the dataType configuration from the out mapping settings.
-     *
-     * @param mappingService
-     * @param outputMapping
-     * @return the type mapping configuration
-     * @throws InvalidSettingsException
-     * @since 5.6
-     */
-    protected static DataTypeMappingConfiguration<SQLType> createOutputMapping(
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
-        final DBConnectorNodeOutputMapping outputMapping) throws InvalidSettingsException {
-        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.KNIME_TO_EXTERNAL);
-        final var nameSettings = outputMapping.getByNameSettings();
-        for (int i = 0; i < nameSettings.length; i++) {
-            final var dataType = nameSettings[i].getFromType();
-            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
-                dataType, nameSettings[i].getConsumptionPath(mappingService));
-        }
-        final var typeSettings = outputMapping.getByTypeSettings();
-        for (int i = 0; i < typeSettings.length; i++) {
-            final var dataType = typeSettings[i].getFromType();
-            mapping.addRule(dataType, typeSettings[i].getConsumptionPath(mappingService));
-        }
-
-        return mapping;
-    }
-
-    /**
-     * Generate the dataType configuration from the input mapping settings.
-     *
-     * @param mappingService
-     * @param inputMapping
-     * @return the type mapping configuration
-     * @throws InvalidSettingsException
-     * @since 5.6
-     */
-    protected static DataTypeMappingConfiguration<SQLType> createInputMapping(
-        final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
-        final DBConnectorNodeInputMapping inputMapping) throws InvalidSettingsException {
-        final var mapping = mappingService.createMappingConfiguration(DataTypeMappingDirection.EXTERNAL_TO_KNIME);
-        final var nameSettings = inputMapping.getByNameSettings();
-        for (int i = 0; i < nameSettings.length; i++) {
-            mapping.addRule(nameSettings[i].getFromColName(), nameSettings[i].getFilterType() == FilterType.REGEX,
-                nameSettings[i].getProductionPath(mappingService));
-        }
-        final var typeSettings = inputMapping.getByTypeSettings();
-        for (int i = 0; i < typeSettings.length; i++) {
-            mapping.addRule(typeSettings[i].getProductionPath(mappingService));
-        }
-        return mapping;
     }
 
     private static List<PortObject> asUnmodifiableList(final PortObject... portObjects) {

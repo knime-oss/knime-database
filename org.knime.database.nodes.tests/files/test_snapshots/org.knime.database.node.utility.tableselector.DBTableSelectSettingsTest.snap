@@ -1,0 +1,423 @@
+{
+  "data" : {
+    "model" : {
+      "dbTableSelection" : {
+        "catalogName" : "",
+        "tableName" : ""
+      },
+      "customQuery" : null,
+      "typeMappingSettings" : {
+        "byNameSettings" : [ ],
+        "byTypeSettings" : [ ]
+      }
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "customQuery" : {
+            "type" : [ "string", "null" ],
+            "title" : "Custom query",
+            "description" : "An input field to enter the <i>SELECT</i> statement that should be propagated to all connected nodes. Optionally, the <i>#table#</i> placeholder can be used to refer to the table or view selected above.\n",
+            "default" : null
+          },
+          "dbTableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : {
+                "type" : "string",
+                "title" : "Database name",
+                "description" : "The name of the database (or catalogue) to use.",
+                "default" : ""
+              },
+              "schemaName" : {
+                "type" : "string",
+                "title" : "Schema name",
+                "description" : "The database schema to read the table from. If not provided, the default schema of the database will be used.\n"
+              },
+              "tableName" : {
+                "type" : "string",
+                "title" : "Table name",
+                "description" : "Name of the database table to read data from. Must match the table name as it appears in the selected schema.\n",
+                "default" : ""
+              }
+            },
+            "default" : {
+              "catalogName" : "",
+              "tableName" : ""
+            }
+          },
+          "typeMappingSettings" : {
+            "type" : "object",
+            "properties" : {
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : {
+                      "oneOf" : [ {
+                        "const" : "MANUAL",
+                        "title" : "Manual"
+                      }, {
+                        "const" : "REGEX",
+                        "title" : "Regex"
+                      } ],
+                      "title" : "Column selection type",
+                      "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
+                      "default" : "MANUAL"
+                    },
+                    "fromColName" : {
+                      "type" : "string",
+                      "title" : "Column name",
+                      "description" : "The name or regex expression.",
+                      "default" : ""
+                    },
+                    "fromColType" : {
+                      "type" : "string",
+                      "title" : "Database type",
+                      "description" : "SQL type to map from."
+                    },
+                    "toColType" : {
+                      "type" : "string",
+                      "title" : "Mapping to",
+                      "description" : "Datatype to map to."
+                    }
+                  }
+                },
+                "title" : "Name",
+                "description" : "Columns that match the given name (or regular expression) and database type will be mapped to the specified KNIME type.\n",
+                "default" : [ ]
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : {
+                      "type" : "string",
+                      "title" : "From type",
+                      "description" : "SQL type to map from."
+                    },
+                    "toType" : {
+                      "type" : "string",
+                      "title" : "To type",
+                      "description" : "Datatype to map to."
+                    }
+                  }
+                },
+                "title" : "Type",
+                "description" : "Columns that match the given database type will be mapped to the specified KNIME type.",
+                "default" : [ ]
+              }
+            },
+            "default" : {
+              "byNameSettings" : [ ],
+              "byTypeSettings" : [ ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/dbTableSelection",
+      "options" : {
+        "format" : "dbTableChooser",
+        "catalogsSupported" : false,
+        "validateSchema" : true,
+        "validateTable" : true
+      }
+    }, {
+      "type" : "Control",
+      "scope" : "#/properties/model/properties/customQuery",
+      "options" : {
+        "rows" : 4,
+        "format" : "textArea",
+        "hideOnNull" : true
+      },
+      "providedOptions" : [ "default" ]
+    }, {
+      "label" : "Input Type Mapping",
+      "type" : "SettingsSubPanelLayout",
+      "options" : {
+        "isAdvanced" : true
+      },
+      "elements" : [ {
+        "label" : "Input mapping by name (Excluding Defaults)",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/typeMappingSettings/properties/byNameSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/filterType",
+              "options" : {
+                "format" : "valueSwitch"
+              }
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColName"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/fromColType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toColType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            } ],
+            "addButtonText" : "Add name",
+            "arrayElementTitle" : "Overriden column name"
+          }
+        } ]
+      }, {
+        "label" : "Input mapping by type (Excluding Defaults)",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/typeMappingSettings/properties/byTypeSettings",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/fromType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/toType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            } ],
+            "addButtonText" : "Add type",
+            "arrayElementTitle" : "Overriden DB type"
+          }
+        } ]
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "dbTableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : { },
+              "schemaName" : { },
+              "tableName" : { }
+            },
+            "deprecatedConfigKeys" : [ {
+              "deprecated" : [ [ "dbTable" ] ]
+            } ]
+          },
+          "customQuery" : {
+            "configPaths" : [ [ "customQuery_is_present" ], [ "customQuery" ] ]
+          },
+          "typeMappingSettings" : {
+            "type" : "object",
+            "properties" : {
+              "byNameSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : { },
+                    "fromColName" : { },
+                    "fromColType" : { },
+                    "toColType" : {
+                      "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                    }
+                  }
+                }
+              },
+              "byTypeSettings" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "fromType" : { },
+                    "toType" : {
+                      "configPaths" : [ [ "production_path_producer" ], [ "production_path_converter" ] ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/customQuery",
+    "providedOptionName" : "default",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : "SELECT * FROM #table#"
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/typeMappingSettings/properties/byNameSettings/items/properties/fromColType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "ARRAY",
+        "text" : "ARRAY"
+      }, {
+        "id" : "BIGINT",
+        "text" : "BIGINT"
+      }, {
+        "id" : "BINARY",
+        "text" : "BINARY"
+      }, {
+        "id" : "BIT",
+        "text" : "BIT"
+      }, {
+        "id" : "BLOB",
+        "text" : "BLOB"
+      }, {
+        "id" : "BOOLEAN",
+        "text" : "BOOLEAN"
+      }, {
+        "id" : "CHAR",
+        "text" : "CHAR"
+      }, {
+        "id" : "CLOB",
+        "text" : "CLOB"
+      }, {
+        "id" : "DATALINK",
+        "text" : "DATALINK"
+      }, {
+        "id" : "DATE",
+        "text" : "DATE"
+      }, {
+        "id" : "DECIMAL",
+        "text" : "DECIMAL"
+      }, {
+        "id" : "DISTINCT",
+        "text" : "DISTINCT"
+      }, {
+        "id" : "DOUBLE",
+        "text" : "DOUBLE"
+      }, {
+        "id" : "FLOAT",
+        "text" : "FLOAT"
+      }, {
+        "id" : "INTEGER",
+        "text" : "INTEGER"
+      }, {
+        "id" : "JAVA_OBJECT",
+        "text" : "JAVA_OBJECT"
+      }, {
+        "id" : "LONGNVARCHAR",
+        "text" : "LONGNVARCHAR"
+      }, {
+        "id" : "LONGVARBINARY",
+        "text" : "LONGVARBINARY"
+      }, {
+        "id" : "LONGVARCHAR",
+        "text" : "LONGVARCHAR"
+      }, {
+        "id" : "NCHAR",
+        "text" : "NCHAR"
+      }, {
+        "id" : "NCLOB",
+        "text" : "NCLOB"
+      }, {
+        "id" : "NULL",
+        "text" : "NULL"
+      }, {
+        "id" : "NUMERIC",
+        "text" : "NUMERIC"
+      }, {
+        "id" : "NVARCHAR",
+        "text" : "NVARCHAR"
+      }, {
+        "id" : "OTHER",
+        "text" : "OTHER"
+      }, {
+        "id" : "REAL",
+        "text" : "REAL"
+      }, {
+        "id" : "REF",
+        "text" : "REF"
+      }, {
+        "id" : "REF_CURSOR",
+        "text" : "REF_CURSOR"
+      }, {
+        "id" : "ROWID",
+        "text" : "ROWID"
+      }, {
+        "id" : "SMALLINT",
+        "text" : "SMALLINT"
+      }, {
+        "id" : "SQLXML",
+        "text" : "SQLXML"
+      }, {
+        "id" : "STRUCT",
+        "text" : "STRUCT"
+      }, {
+        "id" : "TIME",
+        "text" : "TIME"
+      }, {
+        "id" : "TIMESTAMP",
+        "text" : "TIMESTAMP"
+      }, {
+        "id" : "TIMESTAMP_WITH_TIMEZONE",
+        "text" : "TIMESTAMP_WITH_TIMEZONE"
+      }, {
+        "id" : "TIME_WITH_TIMEZONE",
+        "text" : "TIME_WITH_TIMEZONE"
+      }, {
+        "id" : "TINYINT",
+        "text" : "TINYINT"
+      }, {
+        "id" : "VARBINARY",
+        "text" : "VARBINARY"
+      }, {
+        "id" : "VARCHAR",
+        "text" : "VARCHAR"
+      } ]
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/typeMappingSettings/properties/byNameSettings/items/properties/fromColName"
+    },
+    "dependencies" : [ "#/properties/model/properties/typeMappingSettings/properties/byNameSettings/items/properties/fromColName", "#/properties/model/properties/typeMappingSettings/properties/byNameSettings/items/properties/fromColType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/typeMappingSettings/properties/byNameSettings/items/properties/fromColType"
+    },
+    "dependencies" : [ "#/properties/model/properties/typeMappingSettings/properties/byNameSettings/items/properties/fromColName", "#/properties/model/properties/typeMappingSettings/properties/byNameSettings/items/properties/fromColType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/typeMappingSettings/properties/byTypeSettings"
+    },
+    "dependencies" : [ "#/properties/model/properties/typeMappingSettings/properties/byTypeSettings", "#/properties/model/properties/typeMappingSettings/properties/byTypeSettings/items/properties/fromType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/typeMappingSettings/properties/byTypeSettings/items/properties/fromType"
+    },
+    "dependencies" : [ "#/properties/model/properties/typeMappingSettings/properties/byTypeSettings/items/properties/fromType" ]
+  } ]
+}

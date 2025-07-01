@@ -297,7 +297,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         }
 
         @Override
-        protected Optional<DBType> getDBType(final NodeParametersInput context) {
+        protected Optional<DBType> getDBType() {
             return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
     }
@@ -322,7 +322,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
         }
 
         @Override
-        protected Optional<DBType> getDBType(final NodeParametersInput context) {
+        protected Optional<DBType> getDBType() {
             return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
         }
 

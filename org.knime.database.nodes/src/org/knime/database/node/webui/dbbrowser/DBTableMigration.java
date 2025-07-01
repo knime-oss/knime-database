@@ -64,25 +64,68 @@ import org.knime.node.parameters.migration.NodeParametersMigration;
 @SuppressWarnings("restriction")
 public class DBTableMigration implements NodeParametersMigration<DBTableSelection> {
 
-    private static final String PARENT_KEY = "dbTable";
+    private static final String DEFAULT_PARENT_KEY = "dbTable";
 
-    private static final String TABLE_KEY = "table";
+    private static final String DEFAULT_TABLE_KEY = "table";
 
-    private static final String SCHEMA_KEY = "schema";
+    private static final String DEFAULT_SCHEMA_KEY = "schema";
 
-    private static final String DATABASE_KEY = "database";
+    private static final String DEFAULT_DATABASE_KEY = "database";
+
+    private final String m_usedParentKey;
+
+    private final String m_usedTableKey;
+
+    private final String m_usedSchemaKey;
+
+    private final String m_usedDatabaseKey;
+
+    /**
+     * Default constructor for the DB table migration, using default parameters for all keys and subkeys.
+     */
+    public DBTableMigration() {
+        this(DEFAULT_PARENT_KEY);
+    }
+
+    /**
+     * Constructor for the DB table migration, using default parameters for all subkeys, but allows to set a parent key.
+     *
+     * @param parentKey the parent key to use for the DB table selection.
+     */
+    public DBTableMigration(final String parentKey) {
+        this(parentKey, DEFAULT_TABLE_KEY, DEFAULT_SCHEMA_KEY, DEFAULT_DATABASE_KEY);
+    }
+
+    /**
+     * Constructor for the DB table migration, allowing to set all keys and subkeys.
+     *
+     * @param parentKey the key for the section that contains the DB table selection.
+     * @param tableKey the key for the table selection within the parent section.
+     * @param schemaKey the key for the schema selection within the parent section.
+     * @param databaseKey the key for the database selection within the parent section.
+     */
+    public DBTableMigration(final String parentKey, final String tableKey, final String schemaKey,
+        final String databaseKey) {
+        m_usedParentKey = parentKey;
+        m_usedTableKey = tableKey;
+        m_usedSchemaKey = schemaKey;
+        m_usedDatabaseKey = databaseKey;
+    }
 
     private DBTableSelection load(final NodeSettingsRO settings) throws InvalidSettingsException {
-        final var config = settings.getConfig(PARENT_KEY);
-        return new DBTableSelection(config.getString(DATABASE_KEY, ""), config.getString(SCHEMA_KEY),
-            config.getString(TABLE_KEY));
+        final var config = settings.getConfig(m_usedParentKey);
+        return new DBTableSelection( //
+            config.getString(m_usedDatabaseKey, ""), //
+            config.getString(m_usedSchemaKey), //
+            config.getString(m_usedTableKey) //
+        );
     }
 
     @Override
     public List<ConfigMigration<DBTableSelection>> getConfigMigrations() {
         return List.of(//
             ConfigMigration.builder(this::load) //
-                .withDeprecatedConfigPath(PARENT_KEY) //
+                .withDeprecatedConfigPath(m_usedParentKey) //
                 .build());
     }
 }

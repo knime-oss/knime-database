@@ -118,7 +118,7 @@ public abstract class DBSessionWebUiNodeModel<S extends NodeParameters> extends 
             .map(DBSessionPortObject.class::cast) //
             .toArray(DBSessionPortObject[]::new);
 
-        return execute(castInObjects, modelSettings);
+        return execute(castInObjects, modelSettings, exec);
     }
 
     /**
@@ -127,10 +127,12 @@ public abstract class DBSessionWebUiNodeModel<S extends NodeParameters> extends 
      *
      * @param inData the input data to process
      * @param settings the settings for the node
+     * @param exec the execution context
      * @return the output
      * @throws Exception
      */
-    public abstract PortObject[] execute(DBSessionPortObject[] inData, S settings) throws Exception;
+    public abstract PortObject[] execute(DBSessionPortObject[] inData, S settings, ExecutionContext exec)
+        throws Exception;
 
     /**
      * Configure the node model. See {@link DBDataNodeModel#configure(PortObjectSpec[], NodeParameters)} for more

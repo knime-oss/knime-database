@@ -60,6 +60,11 @@ import java.util.Optional;
 import org.apache.commons.io.FilenameUtils;
 import org.knime.core.util.FileUtil;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.FileSelection;
+import org.knime.core.webui.node.dialog.defaultdialog.util.updates.StateComputationFailureException;
+import org.knime.database.DBType;
+import org.knime.database.driver.DBDriverRegistry;
+import org.knime.database.driver.DBDriverWrapper;
+import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.util.DerivableProperties;
 import org.knime.database.util.DerivableProperties.ValueType;
 import org.knime.filehandling.core.connections.FSConnection;
@@ -71,15 +76,17 @@ import org.knime.filehandling.core.connections.uriexport.URIExporter;
 import org.knime.filehandling.core.connections.uriexport.URIExporterFactory;
 import org.knime.filehandling.core.connections.uriexport.URIExporterIDs;
 import org.knime.filehandling.core.connections.uriexport.noconfig.NoConfigURIExporterFactory;
+import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.WidgetGroup;
 import org.knime.node.parameters.persistence.Persistable;
 import org.knime.node.parameters.updates.Effect;
+import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicate;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.StateProvider;
 import org.knime.node.parameters.updates.ValueReference;
-import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.widget.choices.Label;
 import org.knime.node.parameters.widget.credentials.Credentials;
 import org.knime.node.parameters.widget.credentials.PasswordWidget;
@@ -92,6 +99,40 @@ import org.knime.node.parameters.widget.credentials.UsernameWidget;
  */
 @SuppressWarnings("restriction")
 public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persistable {
+
+    /**
+     * Creates the initial array of JDBC parameters.
+     *
+     * @author Martin Sillye, TNG Technology Consulting GmbH
+     */
+    public abstract static class AbstractJDBCProvider implements StateProvider<DBConnectorNodeJDBCParameter[]> {
+
+        protected abstract Optional<DBType> getDBType();
+
+        protected abstract String getDriver();
+
+        protected abstract boolean getUseLatestDriver();
+
+        @Override
+        public DBConnectorNodeJDBCParameter[] computeState(final NodeParametersInput context)
+            throws StateComputationFailureException {
+            Optional<DBDriverWrapper> driver;
+            if (!getUseLatestDriver()) {
+                driver = DBDriverRegistry.getInstance().getDriver(getDriver());
+            } else {
+                final var dbType = getDBType();
+                driver = dbType.isPresent()
+                    ? Optional.ofNullable(DBDriverRegistry.getInstance().getLatestDriver(dbType.get()))
+                    : Optional.empty();
+            }
+            if (driver.isPresent()) {
+                return DBConnectorNodeSettingsUtils.getDefaultJDBCParameters(driver.get());
+            } else {
+                return new DBConnectorNodeJDBCParameter[0];
+            }
+        }
+
+    }
 
     /**
      * JDBC property type.
@@ -242,7 +283,6 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
         return this.m_propertyName;
     }
 
-
     /**
      * @return the value
      */
@@ -285,13 +325,11 @@ public final class DBConnectorNodeJDBCParameter implements WidgetGroup, Persista
                     this.m_propertyType == PropertyType.FILE_PATH ? ValueType.LOCAL_URL : ValueType.LOCAL_URL_AS_URL);
                 return file;
             } else {
-                throw new IOException(
-                    "Unsupported file system: \"" + fsLocation.toString() + '"');
+                throw new IOException("Unsupported file system: \"" + fsLocation.toString() + '"');
             }
         } catch (IllegalArgumentException ex) {
             //thrown in the FSPathProviderFactory for connected file systems
-            throw new IOException(
-                "Connected file system not supported: \"" + fsLocation.toString() + '"');
+            throw new IOException("Connected file system not supported: \"" + fsLocation.toString() + '"');
         } catch (URISyntaxException ex) {
             throw new IOException(ex);
         }

@@ -14,40 +14,16 @@
         "byNameSettings" : [ ],
         "byTypeSettings" : [ ]
       },
+      "additionalSettings" : {
+        "attributes" : {
+          "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
+          "knime-db-connection-metadata-query-flatten" : false,
+          "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
+        }
+      },
       "locationType" : "IN_MEMORY",
       "dbPath" : "",
-      "inMemoryName" : "temporary",
-      "additionalSettings" : {
-        "connections" : {
-          "idleTimeout" : 0,
-          "autoReconnect" : false,
-          "reconnectTimeout" : 0,
-          "restoreConnection" : false,
-          "validationQuery" : ""
-        },
-        "dialectSyntax" : {
-          "delimitOnlySpaces" : false,
-          "delemiterClosing" : "\"",
-          "delemiterOpening" : "\""
-        },
-        "jdbcLogger" : {
-          "enabled" : false
-        },
-        "jdbcStatement" : {
-          "enabled" : true,
-          "pollingPeriod" : 1000
-        },
-        "metadata" : {
-          "flattenSubQueries" : false,
-          "tabletypes" : "TABLE, VIEW",
-          "retrieveInConfigure" : false,
-          "retrieveTimeout" : 3
-        },
-        "other" : {
-          "failOnMissing" : true,
-          "fetchSize" : 10000
-        }
-      }
+      "inMemoryName" : "temporary"
     }
   },
   "schema" : {
@@ -59,185 +35,16 @@
           "additionalSettings" : {
             "type" : "object",
             "properties" : {
-              "connections" : {
+              "attributes" : {
                 "type" : "object",
-                "properties" : {
-                  "autoReconnect" : {
-                    "type" : "boolean",
-                    "title" : "Automatically reconnect to database",
-                    "default" : false
-                  },
-                  "idleTimeout" : {
-                    "type" : "integer",
-                    "format" : "int32",
-                    "title" : "Automatically close idle connection timeout (seconds)",
-                    "default" : 0
-                  },
-                  "reconnectTimeout" : {
-                    "type" : "integer",
-                    "format" : "int32",
-                    "title" : "Reconnect to database timeout (seconds)",
-                    "default" : 0
-                  },
-                  "restoreConnection" : {
-                    "type" : "boolean",
-                    "title" : "Restore database connection",
-                    "default" : false
-                  },
-                  "validationQuery" : {
-                    "type" : "string",
-                    "title" : "Validation query",
-                    "default" : ""
-                  }
-                },
-                "default" : {
-                  "idleTimeout" : 0,
-                  "autoReconnect" : false,
-                  "reconnectTimeout" : 0,
-                  "restoreConnection" : false,
-                  "validationQuery" : ""
-                }
-              },
-              "dialectSyntax" : {
-                "type" : "object",
-                "properties" : {
-                  "delemiterClosing" : {
-                    "type" : "string",
-                    "title" : "Identifier delimiter (closing)",
-                    "default" : "\""
-                  },
-                  "delemiterOpening" : {
-                    "type" : "string",
-                    "title" : "Identifier delimiter (opening)",
-                    "default" : "\""
-                  },
-                  "delimitOnlySpaces" : {
-                    "type" : "boolean",
-                    "title" : "Delimit only identifier with spaces",
-                    "default" : false
-                  }
-                },
-                "default" : {
-                  "delimitOnlySpaces" : false,
-                  "delemiterClosing" : "\"",
-                  "delemiterOpening" : "\""
-                }
-              },
-              "jdbcLogger" : {
-                "type" : "object",
-                "properties" : {
-                  "enabled" : {
-                    "type" : "boolean",
-                    "title" : "Enable",
-                    "default" : false
-                  }
-                },
-                "default" : {
-                  "enabled" : false
-                }
-              },
-              "jdbcStatement" : {
-                "type" : "object",
-                "properties" : {
-                  "enabled" : {
-                    "type" : "boolean",
-                    "title" : "Enabled",
-                    "default" : true
-                  },
-                  "pollingPeriod" : {
-                    "type" : "integer",
-                    "format" : "int32",
-                    "title" : "Node cancellation polling interval (milliseconds)  1000",
-                    "default" : 1000
-                  }
-                },
-                "default" : {
-                  "enabled" : true,
-                  "pollingPeriod" : 1000
-                }
-              },
-              "metadata" : {
-                "type" : "object",
-                "properties" : {
-                  "flattenSubQueries" : {
-                    "type" : "boolean",
-                    "title" : "Flatten sub-queries where possible",
-                    "default" : false
-                  },
-                  "retrieveInConfigure" : {
-                    "type" : "boolean",
-                    "title" : "Retrieve in configure",
-                    "default" : false
-                  },
-                  "retrieveTimeout" : {
-                    "type" : "integer",
-                    "format" : "int32",
-                    "title" : "Retrieve in configure timeout (seconds)",
-                    "default" : 3
-                  },
-                  "tabletypes" : {
-                    "type" : "string",
-                    "title" : "List of table types to show in metadata browser",
-                    "default" : "TABLE, VIEW"
-                  }
-                },
-                "default" : {
-                  "flattenSubQueries" : false,
-                  "tabletypes" : "TABLE, VIEW",
-                  "retrieveInConfigure" : false,
-                  "retrieveTimeout" : 3
-                }
-              },
-              "other" : {
-                "type" : "object",
-                "properties" : {
-                  "failOnMissing" : {
-                    "type" : "boolean",
-                    "title" : "Fail if WHERE clause contains any missing value",
-                    "default" : true
-                  },
-                  "fetchSize" : {
-                    "type" : "integer",
-                    "format" : "int32",
-                    "title" : "Fetch size",
-                    "default" : 10000
-                  }
-                },
-                "default" : {
-                  "failOnMissing" : true,
-                  "fetchSize" : 10000
-                }
+                "default" : { }
               }
             },
             "default" : {
-              "connections" : {
-                "idleTimeout" : 0,
-                "autoReconnect" : false,
-                "reconnectTimeout" : 0,
-                "restoreConnection" : false,
-                "validationQuery" : ""
-              },
-              "dialectSyntax" : {
-                "delimitOnlySpaces" : false,
-                "delemiterClosing" : "\"",
-                "delemiterOpening" : "\""
-              },
-              "jdbcLogger" : {
-                "enabled" : false
-              },
-              "jdbcStatement" : {
-                "enabled" : true,
-                "pollingPeriod" : 1000
-              },
-              "metadata" : {
-                "flattenSubQueries" : false,
-                "tabletypes" : "TABLE, VIEW",
-                "retrieveInConfigure" : false,
-                "retrieveTimeout" : 3
-              },
-              "other" : {
-                "failOnMissing" : true,
-                "fetchSize" : 10000
+              "attributes" : {
+                "knime-db-connection-metadata-table-types" : "TABLE, VIEW",
+                "knime-db-connection-metadata-query-flatten" : false,
+                "knime-db-agent-writer-fail_on_missing_in_where_clause" : true
               }
             }
           },
@@ -303,7 +110,7 @@
                     }
                   }
                 },
-                "title" : "Name",
+                "title" : "Input mapping by name",
                 "description" : "Columns that match the given name (or regular expression) and database type will be mapped to the specified KNIME type.\n",
                 "default" : [ ]
               },
@@ -322,7 +129,7 @@
                     }
                   }
                 },
-                "title" : "Type",
+                "title" : "Input mapping by type",
                 "description" : "Columns that match the given database type will be mapped to the specified KNIME type.",
                 "default" : [ ]
               },
@@ -482,7 +289,7 @@
                     }
                   }
                 },
-                "title" : "Name",
+                "title" : "Output mapping by name",
                 "description" : "Columns that match the given name (or regular expression) and KNIME type will be mapped to the specified database type.\n",
                 "default" : [ ]
               },
@@ -501,7 +308,7 @@
                     }
                   }
                 },
-                "title" : "Name",
+                "title" : "Output mapping by type",
                 "description" : "Columns that match the given KNIME type will be mapped to the specified database type.",
                 "default" : [ ]
               },
@@ -651,8 +458,8 @@
             "type" : "Control",
             "scope" : "#/properties/password",
             "options" : {
-              "passwordLabel" : "Password",
               "hasUsername" : false,
+              "passwordLabel" : "Password",
               "format" : "credentials"
             },
             "rule" : {
@@ -835,194 +642,12 @@
         "isAdvanced" : true
       },
       "elements" : [ {
-        "label" : "Connection",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/idleTimeout",
-          "options" : {
-            "validation" : {
-              "min" : {
-                "parameters" : {
-                  "min" : -2.147483648E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must be at least -2147483648."
-              },
-              "max" : {
-                "parameters" : {
-                  "max" : 2.147483647E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must not exceed 2147483647."
-              }
-            }
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/autoReconnect",
-          "options" : {
-            "format" : "checkbox"
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/reconnectTimeout",
-          "options" : {
-            "validation" : {
-              "min" : {
-                "parameters" : {
-                  "min" : -2.147483648E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must be at least -2147483648."
-              },
-              "max" : {
-                "parameters" : {
-                  "max" : 2.147483647E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must not exceed 2147483647."
-              }
-            }
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/restoreConnection",
-          "options" : {
-            "format" : "checkbox"
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/connections/properties/validationQuery"
-        } ]
-      }, {
-        "label" : "Dialect syntax",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delimitOnlySpaces",
-          "options" : {
-            "format" : "checkbox"
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delemiterClosing"
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/dialectSyntax/properties/delemiterOpening"
-        } ]
-      }, {
-        "label" : "JDBC logger",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcLogger/properties/enabled",
-          "options" : {
-            "format" : "checkbox"
-          }
-        } ]
-      }, {
-        "label" : "JDBC statement cancellation",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcStatement/properties/enabled",
-          "options" : {
-            "format" : "checkbox"
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/jdbcStatement/properties/pollingPeriod",
-          "options" : {
-            "validation" : {
-              "min" : {
-                "parameters" : {
-                  "min" : -2.147483648E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must be at least -2147483648."
-              },
-              "max" : {
-                "parameters" : {
-                  "max" : 2.147483647E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must not exceed 2147483647."
-              }
-            }
-          }
-        } ]
-      }, {
-        "label" : "Metadata",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/flattenSubQueries",
-          "options" : {
-            "format" : "checkbox"
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/tabletypes"
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/retrieveInConfigure",
-          "options" : {
-            "format" : "checkbox"
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/metadata/properties/retrieveTimeout",
-          "options" : {
-            "validation" : {
-              "min" : {
-                "parameters" : {
-                  "min" : -2.147483648E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must be at least -2147483648."
-              },
-              "max" : {
-                "parameters" : {
-                  "max" : 2.147483647E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must not exceed 2147483647."
-              }
-            }
-          }
-        } ]
-      }, {
-        "label" : "Other",
-        "type" : "Section",
-        "elements" : [ {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/failOnMissing",
-          "options" : {
-            "format" : "checkbox"
-          }
-        }, {
-          "type" : "Control",
-          "scope" : "#/properties/model/properties/additionalSettings/properties/other/properties/fetchSize",
-          "options" : {
-            "validation" : {
-              "min" : {
-                "parameters" : {
-                  "min" : -2.147483648E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must be at least -2147483648."
-              },
-              "max" : {
-                "parameters" : {
-                  "max" : 2.147483647E9,
-                  "isExclusive" : false
-                },
-                "errorMessage" : "The value must not exceed 2147483647."
-              }
-            }
-          }
-        } ]
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/additionalSettings/properties/attributes",
+        "options" : {
+          "format" : "dynamicInput"
+        },
+        "providedOptions" : [ "dynamicSettings" ]
       } ]
     } ]
   },
@@ -1123,66 +748,33 @@
               }
             }
           },
-          "locationType" : { },
-          "dbPath" : { },
-          "inMemoryName" : { },
           "additionalSettings" : {
             "type" : "object",
             "properties" : {
-              "connections" : {
-                "type" : "object",
-                "properties" : {
-                  "idleTimeout" : { },
-                  "autoReconnect" : { },
-                  "reconnectTimeout" : { },
-                  "restoreConnection" : { },
-                  "validationQuery" : { }
-                }
-              },
-              "dialectSyntax" : {
-                "type" : "object",
-                "properties" : {
-                  "delimitOnlySpaces" : { },
-                  "delemiterClosing" : { },
-                  "delemiterOpening" : { }
-                }
-              },
-              "jdbcLogger" : {
-                "type" : "object",
-                "properties" : {
-                  "enabled" : { }
-                }
-              },
-              "jdbcStatement" : {
-                "type" : "object",
-                "properties" : {
-                  "enabled" : { },
-                  "pollingPeriod" : { }
-                }
-              },
-              "metadata" : {
-                "type" : "object",
-                "properties" : {
-                  "flattenSubQueries" : { },
-                  "tabletypes" : { },
-                  "retrieveInConfigure" : { },
-                  "retrieveTimeout" : { }
-                }
-              },
-              "other" : {
-                "type" : "object",
-                "properties" : {
-                  "failOnMissing" : { },
-                  "fetchSize" : { }
-                }
+              "attributes" : {
+                "configPaths" : [ ]
               }
             }
-          }
+          },
+          "locationType" : { },
+          "dbPath" : { },
+          "inMemoryName" : { }
         }
       }
     }
   },
   "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/additionalSettings/properties/attributes",
+    "providedOptionName" : "dynamicSettings",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "data" : null,
+        "schema" : "{\"properties\":{\"knime-db-connection-metadata-query-flatten\":{\"type\":\"boolean\",\"title\":\"Flatten sub-queries where possible\",\"description\":\"Enables or disables sub-query flattening where possible.\"},\"knime-db-connection-metadata-table-types\":{\"type\":\"string\",\"title\":\"List of table types to show in metadata browser\",\"description\":\"Comma separated list of table types to show in metadata browser.\"},\"knime-db-agent-writer-fail_on_missing_in_where_clause\":{\"type\":\"boolean\",\"title\":\"Fail if WHERE clause contains any missing value\",\"description\":\"Check every value of a WHERE clause (e.g., update, delete or merge) and fail if one is missing.\"}}}",
+        "uiSchema" : "{\"type\":\"VerticalLayout\",\"elements\":[{\"type\":\"Section\",\"label\":\"Metadata\",\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-connection-metadata-query-flatten\",\"options\":{\"format\":\"checkbox\"}},{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-connection-metadata-table-types\"}]},{\"type\":\"Section\",\"label\":\"Other\",\"elements\":[{\"type\":\"Control\",\"scope\":\"#/properties/knime-db-agent-writer-fail_on_missing_in_where_clause\",\"options\":{\"format\":\"checkbox\"}}]}]}"
+      }
+    } ]
+  }, {
     "scope" : "#/properties/model/properties/dbDialect",
     "providedOptionName" : "possibleValues",
     "values" : [ {
@@ -1221,7 +813,12 @@
     "trigger" : {
       "scope" : "#/properties/model/properties/dbDialect"
     },
-    "dependencies" : [ "#/properties/model/properties/dbDialect", "#/properties/model/properties/dbDriver", "#/properties/model/properties/useLatestDriver" ]
+    "dependencies" : [ "#/properties/model/properties/dbDialect", "#/properties/model/properties/dbDriver", "#/properties/model/properties/dbType", "#/properties/model/properties/useLatestDriver" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/dbDriver"
+    },
+    "dependencies" : [ "#/properties/model/properties/dbDialect", "#/properties/model/properties/dbDriver", "#/properties/model/properties/dbType", "#/properties/model/properties/useLatestDriver" ]
   }, {
     "trigger" : {
       "scope" : "#/properties/model/properties/inputMapping/properties/byNameSettings/items/properties/fromColType"

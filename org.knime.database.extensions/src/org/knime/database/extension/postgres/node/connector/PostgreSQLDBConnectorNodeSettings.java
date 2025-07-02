@@ -49,7 +49,6 @@
 package org.knime.database.extension.postgres.node.connector;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
@@ -59,15 +58,11 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.postgres.Postgres;
 import org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.extension.postgres.node.connector.PostgreSQLDBConnectorNodeSettings.DescriptionModification;
-import org.knime.database.node.connector.DBConnectorAdditionalSettings;
-import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
 import org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.layout.Layout;
-import org.knime.node.parameters.updates.StateProvider;
-import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
 import org.knime.node.parameters.widget.credentials.Credentials;
 
@@ -84,13 +79,6 @@ public class PostgreSQLDBConnectorNodeSettings extends UnauthenticatedServerDBCo
 
     PostgreSQLDBConnectorNodeSettings() {
         super(Postgres.DB_TYPE, DEFAULT_PORT);
-        this.m_additionalSettings.setAttributes(
-            DBConnectorNodeSettingsUtils.loadAttributes(Postgres.DB_TYPE, m_dbDialect, m_dbDriver, m_useLatestDriver));
-    }
-
-    @Override
-    protected DBConnectorAdditionalSettings getAdditionalSettings() {
-        return this.m_additionalSettings;
     }
 
     static final class ConnectorModification extends ChoicesProviderModification {
@@ -165,36 +153,5 @@ public class PostgreSQLDBConnectorNodeSettings extends UnauthenticatedServerDBCo
         final var authType = m_authentication.getType();
         final var validTypes = AvailableAuthenticationTypesProvider.TYPES;
         validateAuthType(authType, validTypes);
-    }
-
-    @Layout(AdditionalSettingsSection.class)
-    @ValueProvider(DBConnectorAdditionalDBSettingsStateProvider.class)
-    PostgresSQLDBConnectorNodeAdditionalSettings m_additionalSettings =
-        new PostgresSQLDBConnectorNodeAdditionalSettings();
-
-    static final class DBConnectorAdditionalDBSettingsStateProvider
-        implements StateProvider<PostgresSQLDBConnectorNodeAdditionalSettings> {
-
-        private Supplier<String> m_dbDialect;
-
-        private Supplier<String> m_dbDriver;
-
-        private Supplier<Boolean> m_useLatestDriver;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            this.m_dbDialect = initializer.computeFromValueSupplier(DBDialectRef.class);
-            this.m_dbDriver = initializer.getValueSupplier(DBDriverRef.class);
-            this.m_useLatestDriver = initializer.getValueSupplier(DBLatestDriverRef.class);
-        }
-
-        @Override
-        public PostgresSQLDBConnectorNodeAdditionalSettings computeState(final NodeParametersInput context) {
-            final var settings = new PostgresSQLDBConnectorNodeAdditionalSettings();
-            settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(Postgres.DB_TYPE, this.m_dbDialect.get(),
-                this.m_dbDriver.get(), this.m_useLatestDriver.get()));
-            return settings;
-        }
-
     }
 }

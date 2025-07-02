@@ -156,14 +156,8 @@ public final class DBConnectorNodeMigrationRule2
     }
 
     @Override
-    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree)
-        throws InvalidSettingsException {
-        NodeSettingsRO tree;
-        if (origVariableSettings.containsKey(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY)) {
-            tree = origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
-        } else {
-            tree = origVariableSettings;
-        }
+    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree,
+        final NodeSettingsRO tree) throws InvalidSettingsException {
         if (tree.containsKey(SESSION_INFO_KEY)) {
             final var session = tree.getNodeSettings(SESSION_INFO_KEY);
             if (session.containsKey(DB_TYPE_OLD_KEY)) {
@@ -202,8 +196,9 @@ public final class DBConnectorNodeMigrationRule2
     @Override
     protected void migrateAdditionalSettings(final DBConnectorNodeSettings newSettings,
         final DBConnectorSettings settings, final DBType dbType, final Map<String, ? extends Serializable> attributes) {
-        newSettings.m_additionalSettings.setAttributes(getAttributes(DBConnectorNodeSettingsUtils.loadAttributes(dbType,
-            newSettings.m_dbDialect, newSettings.m_dbDriver, newSettings.m_useLatestDriver), attributes));
+        newSettings.m_additionalSettings.m_attributes =
+            getAttributes(DBConnectorNodeSettingsUtils.loadAttributes(dbType, newSettings.m_dbDialect,
+                newSettings.m_dbDriver, newSettings.m_useLatestDriver), attributes);
 
     }
 }

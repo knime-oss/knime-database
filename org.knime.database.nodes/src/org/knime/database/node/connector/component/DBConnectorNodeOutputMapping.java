@@ -132,7 +132,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
     interface RefreshRef extends ParameterReference<Void> {
     }
 
-    @Widget(title = "Name", description = """
+    @Widget(title = "Output mapping by name", description = """
             Columns that match the given name (or regular expression) and KNIME type will be mapped to the specified \
             database type.
             """)
@@ -140,7 +140,7 @@ public final class DBConnectorNodeOutputMapping implements WidgetGroup, Persista
     @Layout(MappingByName.class)
     ByNameOutputMappingSettings[] m_byNameSettings = new ByNameOutputMappingSettings[0];
 
-    @Widget(title = "Name",
+    @Widget(title = "Output mapping by type",
         description = "Columns that match the given KNIME type will be mapped to the specified database type.")
     @ArrayWidget(addButtonText = "Add type", elementTitle = "Type")
     @ValueReference(ByTypeRef.class)

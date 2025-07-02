@@ -63,7 +63,6 @@ import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
  */
-@SuppressWarnings("restriction")
 public class DBConcatenateNodeSettings implements NodeParameters {
 
     enum ColumnSetOperation {

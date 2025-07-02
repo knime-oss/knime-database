@@ -306,6 +306,34 @@
             </config>
         </config>
     </config>
+    <config key="additionalSettings">
+        <config key="attributes">
+            <entry key="knime.db.connection.jdbc.fetch_size" type="xint" value="10000"/>
+            <entry key="knime.db.connection.parameter.append.separator" type="xstring" value="&amp;"/>
+            <entry key="knime.db.dialect.sql.delimiter.identifier.closing" type="xstring" value="&quot;"/>
+            <entry key="knime.db.dialect.sql.delimiter.identifier.opening" type="xstring" value="&quot;"/>
+            <entry key="knime.db.dialect.sql.identifier.replace.character.non_word.replacement" type="xstring" value=""/>
+            <entry key="knime.db.connection.reconnect" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.parameter.append" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.statement.cancellation.polling_period" type="xint" value="1000"/>
+            <entry key="knime.db.connection.parameter.append.initial.separator" type="xstring" value="?"/>
+            <entry key="knime.db.connection.transaction.enabled" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.idle.timeout" type="xint" value="0"/>
+            <entry key="knime.db.connection.metadata.table.types" type="xstring" value="TABLE, VIEW"/>
+            <entry key="knime.db.connection.metadata.configure.enabled" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.statement.cancellation.enabled" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.metadata.configure.timeout" type="xint" value="3"/>
+            <entry key="knime.db.connection.validation_query" type="xstring" value=""/>
+            <entry key="knime.db.dialect.sql.identifier.delimiting.onlyspaces" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.metadata.query.flatten" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.restore" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.logger.enabled" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.parameter.append.user_and_password" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.reconnect.timeout" type="xint" value="0"/>
+            <entry key="knime.db.agent.writer.fail_on_missing_in_where_clause" type="xboolean" value="true"/>
+            <entry key="knime.db.dialect.sql.identifier.replace.character.non_word.enabled" type="xboolean" value="false"/>
+        </config>
+    </config>
     <entry key="host" type="xstring" isnull="true" value=""/>
     <entry key="port" type="xint" value="5433"/>
     <entry key="databaseName" type="xstring" isnull="true" value=""/>
@@ -315,22 +343,6 @@
             <entry key="isCredentials_Internals" type="xboolean" value="true"/>
             <entry key="name" type="xstring" value=""/>
             <entry key="login" type="xstring" value=""/>
-        </config>
-    </config>
-    <config key="additionalSettings">
-        <config key="dialectSyntax">
-            <entry key="delimitOnlySpaces" type="xboolean" value="false"/>
-            <entry key="delemiterClosing" type="xstring" value="&quot;"/>
-            <entry key="delemiterOpening" type="xstring" value="&quot;"/>
-            <entry key="nonWordReplacement" type="xstring" value=""/>
-            <entry key="replaceNonWord" type="xboolean" value="false"/>
-        </config>
-        <config key="metadata">
-            <entry key="flattenSubQueries" type="xboolean" value="false"/>
-            <entry key="tabletypes" type="xstring" value="TABLE, VIEW"/>
-        </config>
-        <config key="other">
-            <entry key="failOnMissing" type="xboolean" value="true"/>
         </config>
     </config>
 </config>

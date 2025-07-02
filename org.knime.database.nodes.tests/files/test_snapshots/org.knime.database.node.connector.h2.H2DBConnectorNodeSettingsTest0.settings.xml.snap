@@ -3,7 +3,7 @@
     <entry key="dbType" type="xstring" value="h2"/>
     <entry key="dbDialect" type="xstring" value="h2"/>
     <entry key="useLatestDriver" type="xboolean" value="true"/>
-    <entry key="dbDriver" type="xstring" value="h2driver"/>
+    <entry key="dbDriver" type="xstring" value="H2"/>
     <config key="jdbcParameters"/>
     <config key="inputMapping">
         <config key="byNameSettings"/>
@@ -81,7 +81,7 @@
             <config key="14">
                 <entry key="fromType" type="xstring" value="INTEGER"/>
                 <entry key="production_path_producer" type="xstring" value="INTEGER-&gt;java.lang.Integer"/>
-                <entry key="production_path_converter" type="xstring" value="org.knime.core.data.def.LongCell$LongCellFactory.create(class java.lang.Integer)"/>
+                <entry key="production_path_converter" type="xstring" value="org.knime.core.data.def.IntCell$IntCellFactory.create(class java.lang.Integer)"/>
             </config>
             <config key="15">
                 <entry key="fromType" type="xstring" value="JAVA_OBJECT"/>
@@ -213,18 +213,26 @@
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
                 </config>
-                <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(BooleanValue,class java.lang.Boolean,Boolean)"/>
-                <entry key="consumption_path_consumer" type="xstring" value="java.lang.Boolean-&gt;BIT"/>
+                <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(BinaryObjectDataValue,class java.io.InputStream,InputStream)"/>
+                <entry key="consumption_path_consumer" type="xstring" value="java.io.InputStream-&gt;VARBINARY"/>
             </config>
             <config key="1">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
                 </config>
-                <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DoubleValue,class java.lang.Double,Double)"/>
-                <entry key="consumption_path_consumer" type="xstring" value="java.lang.Double-&gt;FLOAT"/>
+                <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(BooleanValue,class java.lang.Boolean,Boolean)"/>
+                <entry key="consumption_path_consumer" type="xstring" value="java.lang.Boolean-&gt;BOOLEAN"/>
             </config>
             <config key="2">
+                <config key="fromType">
+                    <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
+                    <entry key="is_null" type="xboolean" value="false"/>
+                </config>
+                <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DoubleValue,class java.lang.Double,Double)"/>
+                <entry key="consumption_path_consumer" type="xstring" value="java.lang.Double-&gt;DOUBLE"/>
+            </config>
+            <config key="3">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -232,7 +240,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(IntValue,class java.lang.Integer,Integer)"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.lang.Integer-&gt;INTEGER"/>
             </config>
-            <config key="3">
+            <config key="4">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -240,7 +248,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LongValue,class java.lang.Long,Long)"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.lang.Long-&gt;BIGINT"/>
             </config>
-            <config key="4">
+            <config key="5">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -248,7 +256,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(StringValue,class java.lang.String,String)"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.lang.String-&gt;VARCHAR"/>
             </config>
-            <config key="5">
+            <config key="6">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -256,7 +264,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DataValue,class java.lang.String,String (toString()))"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.lang.String-&gt;VARCHAR"/>
             </config>
-            <config key="6">
+            <config key="7">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -264,7 +272,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalDateValue,class java.time.LocalDate,LocalDate)"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.time.LocalDate-&gt;DATE"/>
             </config>
-            <config key="7">
+            <config key="8">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -272,7 +280,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalDateTimeValue,class java.time.LocalDateTime,LocalDateTime)"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.time.LocalDateTime-&gt;TIMESTAMP"/>
             </config>
-            <config key="8">
+            <config key="9">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -280,7 +288,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(LocalTimeValue,class java.time.LocalTime,LocalTime)"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.time.LocalTime-&gt;TIME"/>
             </config>
-            <config key="9">
+            <config key="10">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -288,7 +296,7 @@
                 <entry key="consumption_path_converter" type="xstring" value="org.knime.core.data.convert.java.SimpleDataCellToJavaConverterFactory(DataValue,class java.lang.String,String (toString()))"/>
                 <entry key="consumption_path_consumer" type="xstring" value="java.lang.String-&gt;VARCHAR"/>
             </config>
-            <config key="10">
+            <config key="11">
                 <config key="fromType">
                     <entry key="cell_class" type="xstring" value="org.knime.core.data.def.StringCell"/>
                     <entry key="is_null" type="xboolean" value="false"/>
@@ -298,38 +306,33 @@
             </config>
         </config>
     </config>
-    <entry key="locationType" type="xstring" value="IN_MEMORY"/>
-    <entry key="dbPath" type="xstring" value=""/>
-    <entry key="inMemoryName" type="xstring" value="temporaryDB"/>
     <config key="additionalSettings">
-        <config key="connections">
-            <entry key="idleTimeout" type="xint" value="0"/>
-            <entry key="autoReconnect" type="xboolean" value="false"/>
-            <entry key="reconnectTimeout" type="xint" value="0"/>
-            <entry key="restoreConnection" type="xboolean" value="false"/>
-            <entry key="validationQuery" type="xstring" value=""/>
-        </config>
-        <config key="dialectSyntax">
-            <entry key="delimitOnlySpaces" type="xboolean" value="false"/>
-            <entry key="delemiterClosing" type="xstring" value="&quot;"/>
-            <entry key="delemiterOpening" type="xstring" value="&quot;"/>
-        </config>
-        <config key="jdbcLogger">
-            <entry key="enabled" type="xboolean" value="false"/>
-        </config>
-        <config key="jdbcStatement">
-            <entry key="enabled" type="xboolean" value="true"/>
-            <entry key="pollingPeriod" type="xint" value="1000"/>
-        </config>
-        <config key="metadata">
-            <entry key="flattenSubQueries" type="xboolean" value="false"/>
-            <entry key="tabletypes" type="xstring" value="TABLE, VIEW"/>
-            <entry key="retrieveInConfigure" type="xboolean" value="false"/>
-            <entry key="retrieveTimeout" type="xint" value="3"/>
-        </config>
-        <config key="other">
-            <entry key="failOnMissing" type="xboolean" value="true"/>
-            <entry key="fetchSize" type="xint" value="10000"/>
+        <config key="attributes">
+            <entry key="knime.db.connection.jdbc.fetch_size" type="xint" value="10000"/>
+            <entry key="knime.db.connection.parameter.append.separator" type="xstring" value="&amp;"/>
+            <entry key="knime.db.dialect.sql.delimiter.identifier.closing" type="xstring" value="&quot;"/>
+            <entry key="knime.db.dialect.sql.delimiter.identifier.opening" type="xstring" value="&quot;"/>
+            <entry key="knime.db.connection.reconnect" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.parameter.append" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.parameter.append.initial.separator" type="xstring" value="?"/>
+            <entry key="knime.db.connection.transaction.enabled" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.statement.cancellation.polling_period" type="xint" value="1000"/>
+            <entry key="knime.db.connection.idle.timeout" type="xint" value="0"/>
+            <entry key="knime.db.connection.metadata.table.types" type="xstring" value="TABLE, VIEW"/>
+            <entry key="knime.db.connection.metadata.configure.enabled" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.metadata.configure.timeout" type="xint" value="3"/>
+            <entry key="knime.db.connection.statement.cancellation.enabled" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.validation_query" type="xstring" value=""/>
+            <entry key="knime.db.dialect.sql.identifier.delimiting.onlyspaces" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.metadata.query.flatten" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.restore" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.parameter.append.user_and_password" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.logger.enabled" type="xboolean" value="false"/>
+            <entry key="knime.db.agent.writer.fail_on_missing_in_where_clause" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.reconnect.timeout" type="xint" value="0"/>
         </config>
     </config>
+    <entry key="locationType" type="xstring" value="IN_MEMORY"/>
+    <entry key="dbPath" type="xstring" value=""/>
+    <entry key="inMemoryName" type="xstring" value="temporary"/>
 </config>

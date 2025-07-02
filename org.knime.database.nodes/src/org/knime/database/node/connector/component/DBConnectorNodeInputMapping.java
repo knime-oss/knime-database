@@ -130,7 +130,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
     interface RefreshRef extends ParameterReference<Void> {
     }
 
-    @Widget(title = "Name", description = """
+    @Widget(title = "Input mapping by name", description = """
             Columns that match the given name (or regular expression) and database type will be mapped to the \
             specified KNIME type.
             """)
@@ -180,7 +180,7 @@ public final class DBConnectorNodeInputMapping implements WidgetGroup, Persistab
 
     }
 
-    @Widget(title = "Type",
+    @Widget(title = "Input mapping by type",
         description = "Columns that match the given database type will be mapped to the specified KNIME type.")
     @ArrayWidget(addButtonText = "Add type", elementTitle = "Type")
     @Layout(DBConnectorNodeInputMapping.MappingByType.class)

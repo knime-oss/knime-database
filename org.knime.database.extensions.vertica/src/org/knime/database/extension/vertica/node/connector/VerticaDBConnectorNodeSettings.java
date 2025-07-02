@@ -49,7 +49,6 @@
 package org.knime.database.extension.vertica.node.connector;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
@@ -59,15 +58,11 @@ import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.vertica.Vertica;
 import org.knime.database.extension.vertica.node.connector.VerticaDBConnectorNodeSettings.ConnectorModification;
 import org.knime.database.extension.vertica.node.connector.VerticaDBConnectorNodeSettings.DescriptionModification;
-import org.knime.database.node.connector.DBConnectorAdditionalSettings;
-import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
 import org.knime.database.node.connector.server.UnauthenticatedServerDBConnectorNodeSettings;
 import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.layout.Layout;
-import org.knime.node.parameters.updates.StateProvider;
-import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.widget.choices.EnumChoicesProvider;
 import org.knime.node.parameters.widget.credentials.Credentials;
 
@@ -84,8 +79,6 @@ public final class VerticaDBConnectorNodeSettings extends UnauthenticatedServerD
 
     VerticaDBConnectorNodeSettings() {
         super(Vertica.DB_TYPE, DEFAULT_PORT);
-        this.m_additionalSettings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(Vertica.DB_TYPE,
-            this.m_dbDialect, this.m_dbDriver, this.m_useLatestDriver));
     }
 
     static final class ConnectorModification extends ChoicesProviderModification {
@@ -158,40 +151,5 @@ public final class VerticaDBConnectorNodeSettings extends UnauthenticatedServerD
         public List<AuthenticationType> choices(final NodeParametersInput context) {
             return TYPES;
         }
-    }
-
-    @Layout(AdditionalSettingsSection.class)
-    @ValueProvider(DBConnectorAdditionalDBSettingsStateProvider.class)
-    VerticaDBConnectorNodeAdditionalSettings m_additionalSettings = new VerticaDBConnectorNodeAdditionalSettings();
-
-    static final class DBConnectorAdditionalDBSettingsStateProvider
-        implements StateProvider<VerticaDBConnectorNodeAdditionalSettings> {
-
-        private Supplier<String> m_dbDialect;
-
-        private Supplier<String> m_dbDriver;
-
-        private Supplier<Boolean> m_useLatestDriver;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            this.m_dbDialect = initializer.computeFromValueSupplier(DBDialectRef.class);
-            this.m_dbDriver = initializer.getValueSupplier(DBDriverRef.class);
-            this.m_useLatestDriver = initializer.getValueSupplier(DBLatestDriverRef.class);
-        }
-
-        @Override
-        public VerticaDBConnectorNodeAdditionalSettings computeState(final NodeParametersInput context) {
-            final var settings = new VerticaDBConnectorNodeAdditionalSettings();
-            settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(Vertica.DB_TYPE, this.m_dbDialect.get(),
-                this.m_dbDriver.get(), this.m_useLatestDriver.get()));
-            return settings;
-        }
-
-    }
-
-    @Override
-    protected DBConnectorAdditionalSettings getAdditionalSettings() {
-        return this.m_additionalSettings;
     }
 }

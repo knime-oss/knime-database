@@ -48,10 +48,6 @@
  */
 package org.knime.database.extension.msaccess.node.connector;
 
-import java.io.Serializable;
-import java.net.MalformedURLException;
-import java.util.Map;
-
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
@@ -59,11 +55,7 @@ import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
 import org.knime.core.node.defaultnodesettings.SettingsModelAuthentication.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings;
-import org.knime.database.DBType;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.extension.msaccess.MSAccess;
-import org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule;
-import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
+import org.knime.database.node.connector.SpecificDBConnectorNodeMigrationRule;
 import org.knime.node.parameters.widget.credentials.Credentials;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
@@ -78,7 +70,7 @@ import org.knime.workflow.migration.util.NodeSettingsMigrationVariablesUtilities
  */
 @SuppressWarnings("restriction")
 public class MSAccessConnectorNodeMigrationRule
-    extends AbstractDBConnectorNodeMigrationRule<MSAccessConnectorNodeSettings, MSAccessConnectorSettings> {
+    extends SpecificDBConnectorNodeMigrationRule<MSAccessConnectorNodeSettings, MSAccessConnectorSettings> {
 
     private static final String CONNECTION_KEY = "msaccess-connection";
 
@@ -99,11 +91,7 @@ public class MSAccessConnectorNodeMigrationRule
     @Override
     protected void migrateConnectionInfo(final MSAccessConnectorNodeSettings newSettings,
         final MSAccessConnectorSettings settings) throws InvalidSettingsException {
-        newSettings.m_dbType = settings.getDBType();
-        newSettings.m_dbDialect = settings.getDialect();
-        newSettings.m_dbDriver = settings.getDriver();
-        newSettings.m_useLatestDriver = settings.useLatestDriver();
-
+        super.migrateConnectionInfo(newSettings, settings);
         if (StringUtils.isNotBlank(settings.getPath())) {
             newSettings.m_dbPath = settings.getPath();
         }
@@ -133,46 +121,9 @@ public class MSAccessConnectorNodeMigrationRule
     }
 
     @Override
-    protected void migrateJDBCParameters(final MSAccessConnectorNodeSettings newSettings,
-        final MSAccessConnectorSettings settings, final NodeSettingsWO variablesTree,
-        final Map<String, ? extends Serializable> attributes) throws MalformedURLException, MigrationException {
-        final var defaultValue = DBConnectorNodeSettingsUtils.loadDefaultJDBCParameters(MSAccess.DB_TYPE,
-            newSettings.m_dbDialect, newSettings.m_dbDriver, newSettings.m_useLatestDriver);
-        newSettings.m_jdbcParameters = getJDBCParameters(variablesTree, attributes, defaultValue.orElse(null));
-    }
-
-    @Override
-    protected void migrateAdditionalSettings(final MSAccessConnectorNodeSettings newSettings,
-        final MSAccessConnectorSettings settings, final DBType dbType,
-        final Map<String, ? extends Serializable> attributes) {
-        newSettings.m_additionalSettings.setAttributes(getAttributes(DBConnectorNodeSettingsUtils.loadAttributes(dbType,
-            newSettings.m_dbDialect, newSettings.m_dbDriver, newSettings.m_useLatestDriver), attributes));
-    }
-
-    @Override
-    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree)
-        throws InvalidSettingsException {
-        NodeSettingsRO tree;
-        if (origVariableSettings.containsKey(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY)) {
-            tree = origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
-        } else {
-            tree = origVariableSettings;
-        }
-        if (tree.containsKey(SESSION_INFO_KEY)) {
-            final var session = tree.getNodeSettings(SESSION_INFO_KEY);
-            if (session.containsKey(DB_DIALECT_OLD_KEY)) {
-                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DIALECT_NEW_KEY,
-                    session.getConfig(DB_DIALECT_OLD_KEY));
-            }
-            if (session.containsKey(DB_DRIVER_OLD_KEY)) {
-                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_NEW_KEY,
-                    session.getConfig(DB_DRIVER_OLD_KEY));
-            }
-            if (session.containsKey(DB_DRIVER_LATEST_OLD_KEY)) {
-                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_LATEST_NEW_KEY,
-                    session.getConfig(DB_DRIVER_LATEST_OLD_KEY));
-            }
-        }
+    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree,
+        final NodeSettingsRO tree) throws InvalidSettingsException {
+        super.migrateFlowVariables(origVariableSettings, variablesTree, tree);
         if (tree.containsKey(CONNECTION_KEY)) {
             final var connection = tree.getNodeSettings(CONNECTION_KEY);
             if (connection.containsKey(CONNECTION_PATH_OLD_KEY)) {
@@ -180,20 +131,6 @@ public class MSAccessConnectorNodeMigrationRule
                     connection.getConfig(CONNECTION_PATH_OLD_KEY));
             }
         }
-    }
-
-    @Override
-    protected void migrateOutputMapping(final MSAccessConnectorNodeSettings newSettings,
-        final NodeSettingsRO origModelSettings, final DBTypeMappingService<?, ?> mappingService)
-        throws InvalidSettingsException {
-        newSettings.m_outputMapping = getOutputMapping(origModelSettings, mappingService);
-    }
-
-    @Override
-    protected void migrateInputMapping(final MSAccessConnectorNodeSettings newSettings,
-        final NodeSettingsRO origModelSettings, final DBTypeMappingService<?, ?> mappingService)
-        throws InvalidSettingsException {
-        newSettings.m_inputMapping = getInputMapping(origModelSettings, mappingService);
     }
 
     @Override

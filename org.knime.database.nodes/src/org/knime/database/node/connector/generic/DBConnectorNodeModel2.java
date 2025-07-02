@@ -67,6 +67,8 @@ import org.knime.database.DBType;
 import org.knime.database.DBTypeRegistry;
 import org.knime.database.DBTypes;
 import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.Attribute.InvalidValueAction;
+import org.knime.database.attribute.EditableAttribute;
 import org.knime.database.connection.DBConnectionController;
 import org.knime.database.connection.UserDBConnectionController;
 import org.knime.database.datatype.mapping.DBDestination;
@@ -100,13 +102,26 @@ final class DBConnectorNodeModel2 extends AbstractDBConnectorNodeModel2<DBConnec
                 modelSettings.m_dbDialect, modelSettings.m_dbDriver, modelSettings.m_useLatestDriver)
             .stream().collect(Collectors.toMap(Attribute::getId, Function.identity(),
                 (oldValue, newValue) -> oldValue == null ? newValue : oldValue));
-        modelSettings.m_additionalSettings.updateAttributesFromSettings(attributes);
+        updateAttributesFromSettings(attributes, modelSettings);
         attributes.entrySet().stream().map(entry -> entry.getValue())
             .forEach(attr -> values.put(attr.getId(), attr.getValue()));
 
         values.put(DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE,
             getJDBCProperties(modelSettings.m_jdbcParameters));
         return values;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void updateAttributesFromSettings(final Map<String, Attribute<? extends Serializable>> attributes,
+        final DBConnectorNodeSettings modelSettings) {
+        final var values = modelSettings.m_additionalSettings.m_attributes.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, entry -> (Serializable)entry.getValue()));
+        attributes.entrySet().forEach(entry -> {
+            if (entry.getValue().isEditable() && values.containsKey(entry.getKey())) {
+                ((EditableAttribute<Serializable>)entry.getValue()).setValue(values.get(entry.getKey()),
+                    InvalidValueAction.THROW_EXCEPTION);
+            }
+        });
     }
 
     @Override

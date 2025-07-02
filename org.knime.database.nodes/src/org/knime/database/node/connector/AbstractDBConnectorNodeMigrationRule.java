@@ -52,7 +52,6 @@ import java.io.Serializable;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -272,8 +271,26 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
      * @param variablesTree
      * @throws InvalidSettingsException
      */
-    protected abstract void migrateFlowVariables(NodeSettingsRO origVariableSettings, NodeSettingsWO variablesTree)
-        throws InvalidSettingsException;
+    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree)
+        throws InvalidSettingsException {
+        NodeSettingsRO tree;
+        if (origVariableSettings.containsKey(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY)) {
+            tree = origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
+        } else {
+            tree = origVariableSettings;
+        }
+        migrateFlowVariables(origVariableSettings, variablesTree, tree);
+    }
+
+    /**
+     * @param origVariableSettings
+     * @param variablesTree
+     * @param origVariableTree
+     * @throws InvalidSettingsException
+     * @since 5.6
+     */
+    protected abstract void migrateFlowVariables(NodeSettingsRO origVariableSettings, NodeSettingsWO variablesTree,
+        NodeSettingsRO origVariableTree) throws InvalidSettingsException;
 
     /**
      * @param newSettings
@@ -310,7 +327,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
      * @since 5.6
      */
     @SuppressWarnings("unchecked")
-    protected Collection<Attribute<?>> getAttributes(final List<Attribute<? extends Serializable>> attributes,
+    protected Map<String, Object> getAttributes(final List<Attribute<? extends Serializable>> attributes,
         final Map<String, ? extends Serializable> attributeValues) {
         attributes.stream().forEach(att -> {
             if (att.isEditable() && attributeValues.containsKey(att.getId())) {
@@ -321,7 +338,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends NodeParame
         return attributes.stream()
             .filter(attribute -> attribute != null
                 && !DBConnectorNodeSettingsUtils.ID_JDBC_PROPERTIES_ATTRIBUTE.equals(attribute.getId()))
-            .collect(Collectors.toList());
+            .collect(Collectors.toMap(Attribute::getId, Attribute::getValue));
     }
 
     /**

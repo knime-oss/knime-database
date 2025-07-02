@@ -49,7 +49,6 @@
 package org.knime.database.extension.msaccess.node.connector;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.LocalFileReaderWidget;
@@ -59,8 +58,6 @@ import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.BaseAu
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.msaccess.MSAccess;
 import org.knime.database.extension.msaccess.node.connector.MSAccessConnectorNodeSettings.ConnectorModification;
-import org.knime.database.node.connector.DBConnectorAdditionalSettings;
-import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
 import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
@@ -83,13 +80,6 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
 
     MSAccessConnectorNodeSettings() {
         super(MSAccess.DB_TYPE);
-        this.m_additionalSettings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(MSAccess.DB_TYPE,
-            this.m_dbDialect, this.m_dbDriver, this.m_useLatestDriver));
-    }
-
-    @Override
-    protected DBConnectorAdditionalSettings getAdditionalSettings() {
-        return this.m_additionalSettings;
     }
 
     static final class ConnectorModification extends ChoicesProviderModification {
@@ -153,35 +143,5 @@ public class MSAccessConnectorNodeSettings extends SpecificDBConnectorNodeSettin
         final var authType = this.m_authentication.getType();
         final var validTypes = AvailableAuthenticationTypesProvider.TYPES;
         validateAuthType(authType, validTypes);
-    }
-
-    @Layout(AdditionalSettingsSection.class)
-    @ValueProvider(DBConnectorAdditionalDBSettingsStateProvider.class)
-    MSAccessConnectorNodeAdditionalSettings m_additionalSettings = new MSAccessConnectorNodeAdditionalSettings();
-
-    static final class DBConnectorAdditionalDBSettingsStateProvider
-        implements StateProvider<MSAccessConnectorNodeAdditionalSettings> {
-
-        private Supplier<String> m_dbDialect;
-
-        private Supplier<String> m_dbDriver;
-
-        private Supplier<Boolean> m_useLatestDriver;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            this.m_dbDialect = initializer.computeFromValueSupplier(DBDialectRef.class);
-            this.m_dbDriver = initializer.getValueSupplier(DBDriverRef.class);
-            this.m_useLatestDriver = initializer.getValueSupplier(DBLatestDriverRef.class);
-        }
-
-        @Override
-        public MSAccessConnectorNodeAdditionalSettings computeState(final NodeParametersInput context) {
-            final var settings = new MSAccessConnectorNodeAdditionalSettings();
-            settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(MSAccess.DB_TYPE, this.m_dbDialect.get(),
-                this.m_dbDriver.get(), this.m_useLatestDriver.get()));
-            return settings;
-        }
-
     }
 }

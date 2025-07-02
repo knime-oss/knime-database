@@ -48,20 +48,15 @@
  */
 package org.knime.database.extension.sqlite.node.connector;
 
-import java.util.function.Supplier;
-
 import org.knime.core.webui.node.dialog.defaultdialog.internal.file.LocalFileReaderWidget;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.extension.sqlite.SQLite;
 import org.knime.database.extension.sqlite.node.connector.SQLiteDBConnectorNodeSettings.ConnectorModification;
-import org.knime.database.node.connector.DBConnectorAdditionalSettings;
-import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
 import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
 import org.knime.database.node.connector.file.FileDBConnectorHelper;
 import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType;
-import org.knime.node.parameters.NodeParametersInput;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.updates.Effect;
@@ -69,8 +64,6 @@ import org.knime.node.parameters.updates.Effect.EffectType;
 import org.knime.node.parameters.updates.EffectPredicate;
 import org.knime.node.parameters.updates.EffectPredicateProvider;
 import org.knime.node.parameters.updates.ParameterReference;
-import org.knime.node.parameters.updates.StateProvider;
-import org.knime.node.parameters.updates.ValueProvider;
 import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.widget.choices.ValueSwitchWidget;
 
@@ -85,13 +78,6 @@ public class SQLiteDBConnectorNodeSettings extends SpecificDBConnectorNodeSettin
 
     SQLiteDBConnectorNodeSettings() {
         super(SQLite.DB_TYPE);
-        this.m_additionalSettings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(SQLite.DB_TYPE,
-            this.m_dbDialect, this.m_dbDriver, this.m_useLatestDriver));
-    }
-
-    @Override
-    protected DBConnectorAdditionalSettings getAdditionalSettings() {
-        return m_additionalSettings;
     }
 
     static final class ConnectorModification extends ChoicesProviderModification {
@@ -155,33 +141,4 @@ public class SQLiteDBConnectorNodeSettings extends SpecificDBConnectorNodeSettin
     @Effect(predicate = IsInMemoryLocation.class, type = EffectType.SHOW)
     @Layout(LocationSection.class)
     String m_inMemoryName = "temporary";
-
-    @Layout(AdditionalSettingsSection.class)
-    @ValueProvider(DBConnectorAdditionalDBSettingsStateProvider.class)
-    SQLiteDBConnectorNodeAdditionalSettings m_additionalSettings = new SQLiteDBConnectorNodeAdditionalSettings();
-
-    static final class DBConnectorAdditionalDBSettingsStateProvider
-        implements StateProvider<SQLiteDBConnectorNodeAdditionalSettings> {
-
-        private Supplier<String> m_dbDialect;
-
-        private Supplier<String> m_dbDriver;
-
-        private Supplier<Boolean> m_useLatestDriver;
-
-        @Override
-        public void init(final StateProviderInitializer initializer) {
-            this.m_dbDialect = initializer.computeFromValueSupplier(DBDialectRef.class);
-            this.m_dbDriver = initializer.getValueSupplier(DBDriverRef.class);
-            this.m_useLatestDriver = initializer.getValueSupplier(DBLatestDriverRef.class);
-        }
-
-        @Override
-        public SQLiteDBConnectorNodeAdditionalSettings computeState(final NodeParametersInput context) {
-            final var settings = new SQLiteDBConnectorNodeAdditionalSettings();
-            settings.setAttributes(DBConnectorNodeSettingsUtils.loadAttributes(SQLite.DB_TYPE, this.m_dbDialect.get(),
-                this.m_dbDriver.get(), this.m_useLatestDriver.get()));
-            return settings;
-        }
-    }
 }

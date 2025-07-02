@@ -9,7 +9,7 @@
         <entry key="dbType" type="xstring" value="mysql"/>
         <entry key="dbDialect" type="xstring" value="mysql"/>
         <entry key="useLatestDriver" type="xboolean" value="true"/>
-        <entry key="dbDriver" type="xstring" value="MySQL 8"/>
+        <entry key="dbDriver" type="xstring" value="built-in-mysql-8.0.29"/>
         <config key="jdbcParameters">
             <config key="0">
                 <entry key="propertyName" type="xstring" value="useCursorFetch"/>
@@ -357,6 +357,27 @@
                 </config>
             </config>
         </config>
+        <config key="additionalSettings">
+            <config key="attributes">
+                <entry key="knime.db.connection.jdbc.fetch_size" type="xint" value="10000"/>
+                <entry key="knime.db.dialect.sql.delimiter.identifier.closing" type="xstring" value="`"/>
+                <entry key="knime.db.dialect.sql.delimiter.identifier.opening" type="xstring" value="`"/>
+                <entry key="knime.db.connection.reconnect" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.statement.cancellation.polling_period" type="xint" value="1000"/>
+                <entry key="knime.db.connection.idle.timeout" type="xint" value="0"/>
+                <entry key="knime.db.connection.metadata.table.types" type="xstring" value="TABLE, VIEW"/>
+                <entry key="knime.db.connection.metadata.configure.timeout" type="xint" value="3"/>
+                <entry key="knime.db.connection.metadata.configure.enabled" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.statement.cancellation.enabled" type="xboolean" value="true"/>
+                <entry key="knime.db.connection.validation_query" type="xstring" value="SELECT 0"/>
+                <entry key="knime.db.connection.metadata.query.flatten" type="xboolean" value="false"/>
+                <entry key="knime.db.dialect.sql.identifier.delimiting.onlyspaces" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.restore" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.logger.enabled" type="xboolean" value="false"/>
+                <entry key="knime.db.agent.writer.fail_on_missing_in_where_clause" type="xboolean" value="true"/>
+                <entry key="knime.db.connection.reconnect.timeout" type="xint" value="0"/>
+            </config>
+        </config>
         <entry key="host" type="xstring" isnull="true" value=""/>
         <entry key="port" type="xint" value="3306"/>
         <entry key="databaseName" type="xstring" isnull="true" value=""/>
@@ -365,54 +386,14 @@
             <entry key="name" type="xstring" value=""/>
             <entry key="login" type="xstring" value=""/>
         </config>
-        <config key="additionalSettings">
-            <config key="connections">
-                <entry key="idleTimeout" type="xint" value="0"/>
-                <entry key="autoReconnect" type="xboolean" value="false"/>
-                <entry key="reconnectTimeout" type="xint" value="0"/>
-                <entry key="restoreConnection" type="xboolean" value="false"/>
-                <entry key="validationQuery" type="xstring" value="SELECT 0"/>
-            </config>
-            <config key="dialectSyntax">
-                <entry key="delimitOnlySpaces" type="xboolean" value="false"/>
-                <entry key="delemiterClosing" type="xstring" value="`"/>
-                <entry key="delemiterOpening" type="xstring" value="`"/>
-            </config>
-            <config key="jdbcLogger">
-                <entry key="enabled" type="xboolean" value="false"/>
-            </config>
-            <config key="jdbcStatement">
-                <entry key="enabled" type="xboolean" value="true"/>
-                <entry key="pollingPeriod" type="xint" value="1000"/>
-            </config>
-            <config key="metadata">
-                <entry key="flattenSubQueries" type="xboolean" value="false"/>
-                <entry key="tabletypes" type="xstring" value="TABLE, VIEW"/>
-                <entry key="retrieveInConfigure" type="xboolean" value="false"/>
-                <entry key="retrieveTimeout" type="xint" value="3"/>
-            </config>
-            <config key="other">
-                <entry key="failOnMissing" type="xboolean" value="true"/>
-                <entry key="fetchSize" type="xint" value="10000"/>
-            </config>
-        </config>
     </config>
     <entry key="customDescription" type="xstring" isnull="true" value=""/>
     <entry key="state" type="xstring" value="CONFIGURED"/>
-    <config key="nodecontainer_message">
-        <entry key="type" type="xstring" value="WARNING"/>
-        <entry key="message" type="xstring" value="Selected database driver is deprecated."/>
-        <entry key="issue" type="xstring" value="The selected database driver is outdated and might contain security vulnerabilities. It will be moved to a separate extension that requires manual installation with one of the next releases."/>
-        <config key="resolutions">
-            <entry key="array-size" type="xint" value="1"/>
-            <entry key="0" type="xstring" value="Select a new version of the driver in the node dialog."/>
-        </config>
-    </config>
     <entry key="factory" type="xstring" value="org.knime.database.extension.mysql.node.connector.MySQLDBConnectorNodeFactory2"/>
     <entry key="node-name" type="xstring" value="MySQL Connector (labs)"/>
     <entry key="node-bundle-name" type="xstring" value="KNIME database extensions"/>
     <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.database.extensions"/>
-    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG"/>
     <entry key="node-bundle-version" type="xstring" value="5.5.0.qualifier"/>
     <entry key="node-feature-name" type="xstring" isnull="true" value=""/>
     <entry key="node-feature-symbolic-name" type="xstring" isnull="true" value=""/>

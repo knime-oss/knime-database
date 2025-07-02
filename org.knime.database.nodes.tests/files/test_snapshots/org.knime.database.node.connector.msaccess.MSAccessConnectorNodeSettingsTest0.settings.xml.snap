@@ -3,8 +3,53 @@
     <entry key="dbType" type="xstring" value="msaccess"/>
     <entry key="dbDialect" type="xstring" value="msaccess"/>
     <entry key="useLatestDriver" type="xboolean" value="true"/>
-    <entry key="dbDriver" type="xstring" value=""/>
-    <config key="jdbcParameters"/>
+    <entry key="dbDriver" type="xstring" value="built-in-msaccess-5.0.1"/>
+    <config key="jdbcParameters">
+        <config key="0">
+            <entry key="propertyName" type="xstring" value="memory"/>
+            <entry key="propertyType" type="xstring" value="STRING_OR_NUMBER"/>
+            <entry key="value" type="xstring" value="true"/>
+            <config key="username">
+                <entry key="isCredentials_Internals" type="xboolean" value="true"/>
+                <entry key="name" type="xstring" value=""/>
+                <entry key="login" type="xstring" value=""/>
+            </config>
+            <config key="password">
+                <entry key="isCredentials_Internals" type="xboolean" value="true"/>
+                <entry key="name" type="xstring" value=""/>
+                <entry key="login" type="xstring" value=""/>
+            </config>
+            <config key="file">
+                <config key="path">
+                    <entry key="location_present" type="xboolean" value="true"/>
+                    <entry key="file_system_type" type="xstring" value="LOCAL"/>
+                    <entry key="path" type="xstring" value=""/>
+                </config>
+            </config>
+        </config>
+        <config key="1">
+            <entry key="propertyName" type="xstring" value="newDatabaseVersion"/>
+            <entry key="propertyType" type="xstring" value="STRING_OR_NUMBER"/>
+            <entry key="value" type="xstring" value="V2016"/>
+            <config key="username">
+                <entry key="isCredentials_Internals" type="xboolean" value="true"/>
+                <entry key="name" type="xstring" value=""/>
+                <entry key="login" type="xstring" value=""/>
+            </config>
+            <config key="password">
+                <entry key="isCredentials_Internals" type="xboolean" value="true"/>
+                <entry key="name" type="xstring" value=""/>
+                <entry key="login" type="xstring" value=""/>
+            </config>
+            <config key="file">
+                <config key="path">
+                    <entry key="location_present" type="xboolean" value="true"/>
+                    <entry key="file_system_type" type="xstring" value="LOCAL"/>
+                    <entry key="path" type="xstring" value=""/>
+                </config>
+            </config>
+        </config>
+    </config>
     <config key="inputMapping">
         <config key="byNameSettings"/>
         <config key="byTypeSettings">
@@ -306,6 +351,26 @@
             </config>
         </config>
     </config>
+    <config key="additionalSettings">
+        <config key="attributes">
+            <entry key="knime.db.connection.jdbc.fetch_size" type="xint" value="10000"/>
+            <entry key="knime.db.dialect.sql.delimiter.identifier.closing" type="xstring" value="`"/>
+            <entry key="knime.db.dialect.sql.delimiter.identifier.opening" type="xstring" value="`"/>
+            <entry key="knime.db.connection.reconnect" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.statement.cancellation.polling_period" type="xint" value="1000"/>
+            <entry key="knime.db.connection.idle.timeout" type="xint" value="0"/>
+            <entry key="knime.db.connection.metadata.configure.enabled" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.metadata.configure.timeout" type="xint" value="3"/>
+            <entry key="knime.db.connection.statement.cancellation.enabled" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.validation_query" type="xstring" value="SELECT 0 FROM DUAL"/>
+            <entry key="knime.db.connection.metadata.query.flatten" type="xboolean" value="false"/>
+            <entry key="knime.db.dialect.sql.identifier.delimiting.onlyspaces" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.restore" type="xboolean" value="false"/>
+            <entry key="knime.db.connection.logger.enabled" type="xboolean" value="false"/>
+            <entry key="knime.db.agent.writer.fail_on_missing_in_where_clause" type="xboolean" value="true"/>
+            <entry key="knime.db.connection.reconnect.timeout" type="xint" value="0"/>
+        </config>
+    </config>
     <entry key="dbPath" type="xstring" value=""/>
     <config key="authentication">
         <entry key="type" type="xstring" value="NONE"/>
@@ -313,36 +378,6 @@
             <entry key="isCredentials_Internals" type="xboolean" value="true"/>
             <entry key="name" type="xstring" value=""/>
             <entry key="login" type="xstring" value=""/>
-        </config>
-    </config>
-    <config key="additionalSettings">
-        <config key="connections">
-            <entry key="idleTimeout" type="xint" value="0"/>
-            <entry key="autoReconnect" type="xboolean" value="false"/>
-            <entry key="reconnectTimeout" type="xint" value="0"/>
-            <entry key="restoreConnection" type="xboolean" value="false"/>
-            <entry key="validationQuery" type="xstring" value=""/>
-        </config>
-        <config key="dialectSyntax">
-            <entry key="delimitOnlySpaces" type="xboolean" value="false"/>
-            <entry key="delemiterClosing" type="xstring" value="&quot;"/>
-            <entry key="delemiterOpening" type="xstring" value="&quot;"/>
-        </config>
-        <config key="jdbcLogger">
-            <entry key="enabled" type="xboolean" value="false"/>
-        </config>
-        <config key="jdbcStatement">
-            <entry key="enabled" type="xboolean" value="true"/>
-            <entry key="pollingPeriod" type="xint" value="1000"/>
-        </config>
-        <config key="metadata">
-            <entry key="flattenSubQueries" type="xboolean" value="false"/>
-            <entry key="retrieveInConfigure" type="xboolean" value="false"/>
-            <entry key="retrieveTimeout" type="xint" value="3"/>
-        </config>
-        <config key="other">
-            <entry key="failOnMissing" type="xboolean" value="true"/>
-            <entry key="fetchSize" type="xint" value="10000"/>
         </config>
     </config>
 </config>

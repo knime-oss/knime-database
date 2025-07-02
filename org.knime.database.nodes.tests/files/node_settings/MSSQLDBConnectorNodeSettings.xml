@@ -335,59 +335,48 @@
                 </config>
             </config>
         </config>
-        <entry key="host" type="xstring" value="127.0.0.1"/>
+        <config key="additionalSettings">
+            <config key="attributes">
+                <entry key="knime.db.connection.jdbc.fetch_size" type="xint" value="10000"/>
+                <entry key="knime.db.dialect.sql.delimiter.identifier.closing" type="xstring" value="&quot;"/>
+                <entry key="knime.db.dialect.sql.delimiter.identifier.opening" type="xstring" value="&quot;"/>
+                <entry key="knime.db.capability.multi.dbs" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.reconnect" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.transaction.enabled" type="xboolean" value="true"/>
+                <entry key="knime.db.connection.statement.cancellation.polling_period" type="xint" value="1000"/>
+                <entry key="knime.db.connection.idle.timeout" type="xint" value="0"/>
+                <entry key="knime.db.connection.metadata.table.types" type="xstring" value="TABLE, VIEW"/>
+                <entry key="knime.db.connection.metadata.configure.enabled" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.statement.cancellation.enabled" type="xboolean" value="true"/>
+                <entry key="knime.db.connection.metadata.configure.timeout" type="xint" value="3"/>
+                <entry key="knime.db.connection.validation_query" type="xstring" value="SELECT 0"/>
+                <entry key="knime.db.dialect.sql.identifier.delimiting.onlyspaces" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.metadata.query.flatten" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.restore" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.logger.enabled" type="xboolean" value="false"/>
+                <entry key="knime.db.connection.reconnect.timeout" type="xint" value="0"/>
+                <entry key="knime.db.agent.writer.fail_on_missing_in_where_clause" type="xboolean" value="true"/>
+            </config>
+        </config>
+        <entry key="host" type="xstring" isnull="true" value=""/>
         <entry key="port" type="xint" value="1433"/>
-        <entry key="databaseName" type="xstring" value="tempdb"/>
+        <entry key="databaseName" type="xstring" isnull="true" value=""/>
         <config key="authentication">
-            <entry key="type" type="xstring" value="USER_PWD"/>
+            <entry key="type" type="xstring" value="NONE"/>
             <config key="credentials">
                 <entry key="isCredentials_Internals" type="xboolean" value="true"/>
                 <entry key="name" type="xstring" value=""/>
-                <entry key="login" type="xstring" value="SA"/>
-                <entry key="weaklyEncryptedPassword" type="xpassword" value="02CwAAAGMq_QxveL1vZ0EBjwNccqSk4YluFFsiwQgh2A=="/>
-            </config>
-        </config>
-        <config key="additionalSettings">
-            <config key="connections">
-                <entry key="idleTimeout" type="xint" value="0"/>
-                <entry key="autoReconnect" type="xboolean" value="false"/>
-                <entry key="reconnectTimeout" type="xint" value="0"/>
-                <entry key="restoreConnection" type="xboolean" value="false"/>
-                <entry key="validationQuery" type="xstring" value=""/>
-            </config>
-            <config key="dialectSyntax">
-                <entry key="delimitOnlySpaces" type="xboolean" value="false"/>
-                <entry key="delemiterClosing" type="xstring" value="&quot;"/>
-                <entry key="delemiterOpening" type="xstring" value="&quot;"/>
-            </config>
-            <config key="jdbcLogger">
-                <entry key="enabled" type="xboolean" value="false"/>
-            </config>
-            <config key="jdbcStatement">
-                <entry key="enabled" type="xboolean" value="true"/>
-                <entry key="pollingPeriod" type="xint" value="1000"/>
-            </config>
-            <config key="metadata">
-                <entry key="flattenSubQueries" type="xboolean" value="false"/>
-                <entry key="tabletypes" type="xstring" value="TABLE, VIEW"/>
-                <entry key="retrieveInConfigure" type="xboolean" value="false"/>
-                <entry key="retrieveTimeout" type="xint" value="3"/>
-            </config>
-            <config key="other">
-                <entry key="failOnMissing" type="xboolean" value="true"/>
-                <entry key="fetchSize" type="xint" value="10000"/>
-                <entry key="multipleDB" type="xboolean" value="false"/>
+                <entry key="login" type="xstring" value=""/>
             </config>
         </config>
     </config>
-    <config key="variables"/>
     <entry key="customDescription" type="xstring" isnull="true" value=""/>
-    <entry key="state" type="xstring" value="EXECUTED"/>
+    <entry key="state" type="xstring" value="CONFIGURED"/>
     <entry key="factory" type="xstring" value="org.knime.database.extension.mssql.node.connector.MSSQLDBConnectorNodeFactory2"/>
     <entry key="node-name" type="xstring" value="Microsoft SQL Server Connector (labs)"/>
     <entry key="node-bundle-name" type="xstring" value="KNIME database extensions"/>
     <entry key="node-bundle-symbolic-name" type="xstring" value="org.knime.database.extensions"/>
-    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG, Zurich, Switzerland"/>
+    <entry key="node-bundle-vendor" type="xstring" value="KNIME AG"/>
     <entry key="node-bundle-version" type="xstring" value="5.5.0.qualifier"/>
     <entry key="node-feature-name" type="xstring" isnull="true" value=""/>
     <entry key="node-feature-symbolic-name" type="xstring" isnull="true" value=""/>
@@ -399,21 +388,16 @@
         <config key="Credential (JWT)"/>
     </config>
     <entry key="name" type="xstring" value="Microsoft SQL Server Connector (labs)"/>
-    <entry key="hasContent" type="xboolean" value="true"/>
+    <entry key="hasContent" type="xboolean" value="false"/>
     <entry key="isInactive" type="xboolean" value="false"/>
     <config key="ports">
         <config key="port_1">
             <entry key="index" type="xint" value="1"/>
-            <entry key="port_spec_class" type="xstring" value="org.knime.database.port.DBSessionPortObjectSpec"/>
-            <entry key="port_object_class" type="xstring" value="org.knime.database.port.DBSessionPortObject"/>
-            <entry key="port_object_summary" type="xstring" value="Microsoft SQL Server a6f7fb55-d91d-4251-9005-58d50869e8fd"/>
-            <entry key="port_spec_location" type="xstring" value="spec/spec.zip"/>
-            <entry key="port_object_location" type="xstring" value="object/portobject.zip"/>
-            <entry key="port_dir_location" type="xstring" value="port_1"/>
+            <entry key="port_dir_location" type="xstring" isnull="true" value=""/>
         </config>
     </config>
     <config key="filestores">
         <entry key="file_store_location" type="xstring" isnull="true" value=""/>
-        <entry key="file_store_id" type="xstring" value="b749ac0b-7322-403e-92a2-061a7a0fb659"/>
+        <entry key="file_store_id" type="xstring" isnull="true" value=""/>
     </config>
 </config>

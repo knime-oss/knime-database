@@ -48,32 +48,46 @@
  */
 package org.knime.database.node.connector;
 
+import java.io.Serializable;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.util.CheckUtils;
-import org.knime.node.parameters.NodeParameters;
+import org.knime.core.webui.node.dialog.defaultdialog.internal.dynamic.DynamicSettingsWidget.ImperativeDialogProvider;
 import org.knime.core.webui.node.dialog.defaultdialog.setting.credentials.AuthenticationSettings.AuthenticationType;
 import org.knime.core.webui.node.dialog.defaultdialog.widget.Modification;
 import org.knime.database.DBType;
+import org.knime.database.DBTypeRegistry;
+import org.knime.database.attribute.Attribute;
 import org.knime.database.dialect.DBSQLDialectRegistry;
 import org.knime.database.driver.DBDriverRegistry;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDialectChoicesProvider;
 import org.knime.database.node.connector.DBConnectorNodeSettingsUtils.DBDriverChoicesProvider;
+import org.knime.database.node.connector.component.DBConnectorNodeAdditionalSettingsUtils.AbstractAttributesProvider;
+import org.knime.database.node.connector.component.DBConnectorNodeAdditionalSettingsUtils.AbstractDBConnectorAdditionalSettingsValueProvider;
+import org.knime.database.node.connector.component.DBConnectorNodeAdditionalSettingsUtils.AbstractDBConnectorDynamicAdditionalSettingsDialogProvider;
+import org.knime.database.node.connector.component.DBConnectorNodeAdditionalSettingsUtils.AdditionalSettings;
+import org.knime.database.node.connector.component.DBConnectorNodeAdditionalSettingsUtils.AdditionalSettings.AdditionalSettingsModification;
 import org.knime.database.node.connector.component.DBConnectorNodeInputMapping;
 import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter;
+import org.knime.database.node.connector.component.DBConnectorNodeJDBCParameter.AbstractJDBCProvider;
 import org.knime.database.node.connector.component.DBConnectorNodeOutputMapping;
 import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 import org.knime.node.parameters.Advanced;
+import org.knime.node.parameters.NodeParameters;
 import org.knime.node.parameters.Widget;
 import org.knime.node.parameters.array.ArrayWidget;
 import org.knime.node.parameters.layout.After;
 import org.knime.node.parameters.layout.Layout;
 import org.knime.node.parameters.layout.Section;
 import org.knime.node.parameters.updates.Effect;
-import org.knime.node.parameters.updates.ParameterReference;
-import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.updates.Effect.EffectType;
+import org.knime.node.parameters.updates.ParameterReference;
+import org.knime.node.parameters.updates.ValueProvider;
+import org.knime.node.parameters.updates.ValueReference;
 import org.knime.node.parameters.updates.util.BooleanReference;
 import org.knime.node.parameters.widget.choices.ChoicesProvider;
 
@@ -84,11 +98,6 @@ import org.knime.node.parameters.widget.choices.ChoicesProvider;
  */
 @SuppressWarnings("restriction")
 public abstract class SpecificDBConnectorNodeSettings implements NodeParameters {
-
-    /**
-     * @return the additional settings for the specific database connector node
-     */
-    protected abstract DBConnectorAdditionalSettings getAdditionalSettings();
 
     /**
      * @param dbType
@@ -103,6 +112,9 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
         }
         this.m_inputMapping = new DBConnectorNodeInputMapping(dbType);
         this.m_outputMapping = new DBConnectorNodeOutputMapping(dbType);
+        this.m_additionalSettings.m_attributes = DBConnectorNodeSettingsUtils
+            .loadAttributes(dbType, this.m_dbDialect, this.m_dbDriver, this.m_useLatestDriver).stream()
+            .collect(Collectors.toMap(Attribute::getId, Attribute::getDefaultValue));
     }
 
     /**
@@ -215,7 +227,6 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
      * DB type.
      */
     @ValueReference(DBTypeRef.class)
-    @Layout(DBSettingsSection.class)
     public String m_dbType;
 
     /**
@@ -260,6 +271,7 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
     @Layout(JDBCSection.class)
     @Widget(title = "JDBC parameters", description = "")
     @ArrayWidget(addButtonText = "Add parameter", elementTitle = "Parameter")
+    @ValueProvider(SpecificJDBCProvider.class)
     public DBConnectorNodeJDBCParameter[] m_jdbcParameters = new DBConnectorNodeJDBCParameter[0];
 
     /**
@@ -273,6 +285,129 @@ public abstract class SpecificDBConnectorNodeSettings implements NodeParameters 
      */
     @Layout(OutputMappingSection.class)
     public DBConnectorNodeOutputMapping m_outputMapping = new DBConnectorNodeOutputMapping();
+
+    /**
+     * Additional attributes.
+     */
+    @Layout(AdditionalSettingsSection.class)
+    @ValueProvider(DBConnectorAdditionalDBSettingsValueProvider.class)
+    @Modification(DBConnectorAdditionalSettingsModification.class)
+    public AdditionalSettings m_additionalSettings = new AdditionalSettings();
+
+    static final class SpecificJDBCProvider extends AbstractJDBCProvider  {
+
+        private Supplier<String> m_dbType;
+
+        private Supplier<String> m_dbDriver;
+
+        private Supplier<Boolean> m_useLatestDriver;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            this.m_dbType = initializer.getValueSupplier(DBTypeRef.class);
+            this.m_dbDriver = initializer.computeFromValueSupplier(DBDriverRef.class);
+            this.m_useLatestDriver = initializer.getValueSupplier(DBLatestDriverRef.class);
+        }
+
+        @Override
+        protected Optional<DBType> getDBType() {
+            return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
+        }
+
+        @Override
+        protected String getDriver() {
+            return this.m_dbDriver.get();
+        }
+
+        @Override
+        protected boolean getUseLatestDriver() {
+            return this.m_useLatestDriver.get();
+        }
+
+    }
+
+    static final class AttributesProvider extends AbstractAttributesProvider {
+
+        private Supplier<String> m_dbType;
+
+        private Supplier<String> m_dbDialect;
+
+        private Supplier<String> m_dbDriver;
+
+        private Supplier<Boolean> m_useLatestDriver;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            this.m_dbType = initializer.getValueSupplier(DBTypeRef.class);
+            this.m_dbDialect = initializer.computeFromValueSupplier(DBDialectRef.class);
+            this.m_dbDriver = initializer.computeFromValueSupplier(DBDriverRef.class);
+            this.m_useLatestDriver = initializer.getValueSupplier(DBLatestDriverRef.class);
+        }
+
+        @Override
+        protected Optional<DBType> getDBType() {
+            return DBTypeRegistry.getInstance().getRegisteredDBType(this.m_dbType.get());
+        }
+
+        @Override
+        protected String getDialect() {
+            return this.m_dbDialect.get();
+        }
+
+        @Override
+        protected String getDriver() {
+            return this.m_dbDriver.get();
+        }
+
+        @Override
+        protected boolean getUseLatestDriver() {
+            return this.m_useLatestDriver.get();
+        }
+
+    }
+
+    static final class SpecificDBConnectorNodeDynamicAdditionalDBSettingsDialogProvider
+        extends AbstractDBConnectorDynamicAdditionalSettingsDialogProvider {
+
+        private Supplier<List<Attribute<? extends Serializable>>> m_attributes;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            this.m_attributes = initializer.computeFromProvidedState(AttributesProvider.class);
+            super.init(initializer);
+        }
+
+        @Override
+        protected List<Attribute<? extends Serializable>> getAttributes() {
+            return this.m_attributes.get();
+        }
+
+    }
+
+    static final class DBConnectorAdditionalSettingsModification extends AdditionalSettingsModification {
+
+        @Override
+        protected Class<? extends ImperativeDialogProvider> getDialogProvider() {
+            return SpecificDBConnectorNodeDynamicAdditionalDBSettingsDialogProvider.class;
+        }
+    }
+
+    static final class DBConnectorAdditionalDBSettingsValueProvider
+        extends AbstractDBConnectorAdditionalSettingsValueProvider {
+
+        private Supplier<List<Attribute<? extends Serializable>>> m_attributes;
+
+        @Override
+        public void init(final StateProviderInitializer initializer) {
+            this.m_attributes = initializer.computeFromProvidedState(AttributesProvider.class);
+        }
+
+        @Override
+        protected List<Attribute<? extends Serializable>> getAttributes() {
+            return this.m_attributes.get();
+        }
+
+    }
 
     /**
      * Use this modification to add DB type specific choices provides to the dialect and driver fields.

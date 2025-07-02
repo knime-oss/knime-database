@@ -56,7 +56,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.knime.node.parameters.NodeParametersInput;
@@ -243,7 +242,7 @@ public final class DBConnectorNodeSettingsUtils {
             .map(entry -> (DerivableProperties)entry.getValue()).findFirst();
     }
 
-    private static Set<Attribute<?>> loadDefaultAttributes(final DBType dbType, final String dbDialectStr,
+    private static List<Attribute<?>> loadDefaultAttributes(final DBType dbType, final String dbDialectStr,
         final String dbDriverStr, final boolean useLatestDriver) {
         final var dbFactories = DBAgentRegistry.getInstance().getFactories(dbType);
         final var dbDialect = DBSQLDialectRegistry.getInstance().getFactory(dbType, dbDialectStr);
@@ -262,8 +261,7 @@ public final class DBConnectorNodeSettingsUtils {
             attributeRepository.bind(() -> dbDriver.get(), driver -> Collections.singleton(driver.getAttributes()));
         }
 
-        final var attributes = attributeRepository.getAllAttributes().stream().collect(Collectors.toSet());
-        return attributes;
+        return attributeRepository.getAllAttributes().stream().toList();
     }
 
     private DBConnectorNodeSettingsUtils() {

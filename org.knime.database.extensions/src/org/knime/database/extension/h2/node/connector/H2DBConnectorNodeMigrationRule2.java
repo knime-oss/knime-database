@@ -48,20 +48,13 @@
  */
 package org.knime.database.extension.h2.node.connector;
 
-import java.io.Serializable;
-import java.net.MalformedURLException;
-import java.util.Map;
-
 import org.apache.commons.lang3.StringUtils;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.NodeFactory;
 import org.knime.core.node.NodeSettingsRO;
 import org.knime.core.node.NodeSettingsWO;
-import org.knime.database.DBType;
-import org.knime.database.datatype.mapping.DBTypeMappingService;
-import org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule;
-import org.knime.database.node.connector.DBConnectorNodeSettingsUtils;
 import org.knime.database.node.connector.DBLocationType;
+import org.knime.database.node.connector.SpecificDBConnectorNodeMigrationRule;
 import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType;
 import org.knime.workflow.migration.MigrationException;
 import org.knime.workflow.migration.MigrationNodeMatchResult;
@@ -75,9 +68,8 @@ import org.knime.workflow.migration.util.NodeSettingsMigrationVariablesUtilities
  * @author Martin Sillye, TNG Technology Consulting GmbH
  * @since 5.6
  */
-@SuppressWarnings("restriction")
 public class H2DBConnectorNodeMigrationRule2
-    extends AbstractDBConnectorNodeMigrationRule<H2DBConnectorNodeSettings, H2DBConnectorSettings> {
+    extends SpecificDBConnectorNodeMigrationRule<H2DBConnectorNodeSettings, H2DBConnectorSettings> {
 
     private static final String CONNECTION_KEY = "h2-connection";
 
@@ -104,10 +96,7 @@ public class H2DBConnectorNodeMigrationRule2
     @Override
     protected void migrateConnectionInfo(final H2DBConnectorNodeSettings newSettings,
         final H2DBConnectorSettings settings) throws InvalidSettingsException {
-        newSettings.m_dbType = settings.getDBType();
-        newSettings.m_dbDialect = settings.getDialect();
-        newSettings.m_dbDriver = settings.getDriver();
-        newSettings.m_useLatestDriver = settings.useLatestDriver();
+        super.migrateConnectionInfo(newSettings, settings);
 
         newSettings.m_inMemoryName = settings.getInMemoryDatabase();
         if (StringUtils.isNotBlank(settings.getPath())) {
@@ -125,36 +114,9 @@ public class H2DBConnectorNodeMigrationRule2
     }
 
     @Override
-    protected void migrateJDBCParameters(final H2DBConnectorNodeSettings newSettings,
-        final H2DBConnectorSettings settings, final NodeSettingsWO variablesTree,
-        final Map<String, ? extends Serializable> attributes) throws MalformedURLException, MigrationException {
-        newSettings.m_jdbcParameters = getJDBCParameters(variablesTree, attributes);
-    }
-
-    @Override
-    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree)
-        throws InvalidSettingsException {
-        NodeSettingsRO tree;
-        if (origVariableSettings.containsKey(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY)) {
-            tree = origVariableSettings.getNodeSettings(NodeSettingsMigrationVariablesUtilities.VARIABLE_TREE_KEY);
-        } else {
-            tree = origVariableSettings;
-        }
-        if (tree.containsKey(SESSION_INFO_KEY)) {
-            final var session = tree.getNodeSettings(SESSION_INFO_KEY);
-            if (session.containsKey(DB_DIALECT_OLD_KEY)) {
-                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DIALECT_NEW_KEY,
-                    session.getConfig(DB_DIALECT_OLD_KEY));
-            }
-            if (session.containsKey(DB_DRIVER_OLD_KEY)) {
-                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_NEW_KEY,
-                    session.getConfig(DB_DRIVER_OLD_KEY));
-            }
-            if (session.containsKey(DB_DRIVER_LATEST_OLD_KEY)) {
-                NodeSettingsMigrationVariablesUtilities.copyFlowVariable(variablesTree, DB_DRIVER_LATEST_NEW_KEY,
-                    session.getConfig(DB_DRIVER_LATEST_OLD_KEY));
-            }
-        }
+    protected void migrateFlowVariables(final NodeSettingsRO origVariableSettings, final NodeSettingsWO variablesTree,
+        final NodeSettingsRO tree) throws InvalidSettingsException {
+        super.migrateFlowVariables(origVariableSettings, variablesTree, tree);
         if (tree.containsKey(CONNECTION_KEY)) {
             final var connection = tree.getNodeSettings(CONNECTION_KEY);
             if (connection.containsKey(CONNECTION_LOCATION_KEY)) {
@@ -173,20 +135,6 @@ public class H2DBConnectorNodeMigrationRule2
     }
 
     @Override
-    protected void migrateOutputMapping(final H2DBConnectorNodeSettings newSettings,
-        final NodeSettingsRO origModelSettings, final DBTypeMappingService<?, ?> mappingService)
-        throws InvalidSettingsException {
-        newSettings.m_outputMapping = getOutputMapping(origModelSettings, mappingService);
-    }
-
-    @Override
-    protected void migrateInputMapping(final H2DBConnectorNodeSettings newSettings,
-        final NodeSettingsRO origModelSettings, final DBTypeMappingService<?, ?> mappingService)
-        throws InvalidSettingsException {
-        newSettings.m_inputMapping = getInputMapping(origModelSettings, mappingService);
-    }
-
-    @Override
     protected Class<? extends NodeFactory<?>> getReplacementNodeFactoryClass(final MigrationNode migrationNode,
         final MigrationNodeMatchResult matchResult) {
         return H2DBConnectorNodeFactory2.class;
@@ -198,13 +146,4 @@ public class H2DBConnectorNodeMigrationRule2
             "org.knime.database.extension.h2.node.connector.H2DBConnectorNodeFactory"
                 .equals(migrationNode.getOriginalNodeFactoryClassName()) ? NodeMigrationAction.REPLACE : null);
     }
-
-    @Override
-    protected void migrateAdditionalSettings(final H2DBConnectorNodeSettings newSettings,
-        final H2DBConnectorSettings settings, final DBType dbType,
-        final Map<String, ? extends Serializable> attributes) {
-        newSettings.m_additionalSettings.setAttributes(getAttributes(DBConnectorNodeSettingsUtils.loadAttributes(dbType,
-            newSettings.m_dbDialect, newSettings.m_dbDriver, newSettings.m_useLatestDriver), attributes));
-    }
-
 }

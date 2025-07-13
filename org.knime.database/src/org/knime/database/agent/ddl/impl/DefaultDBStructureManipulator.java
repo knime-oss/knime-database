@@ -50,6 +50,7 @@ import static java.util.Objects.requireNonNull;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -58,8 +59,13 @@ import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.NodeLogger;
 import org.knime.database.SQLCommand;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgentFactory;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
+import org.knime.database.agent.sampling.DBSampling;
+import org.knime.database.attribute.Attribute;
+import org.knime.database.attribute.AttributeCollection;
+import org.knime.database.attribute.AttributeCollection.Accessibility;
 import org.knime.database.dialect.CreateTableParameters;
 import org.knime.database.dialect.DBSQLDialect;
 import org.knime.database.dialect.impl.SQL92DBSQLDialect;
@@ -75,6 +81,30 @@ import org.knime.database.session.DBSessionReference;
 public class DefaultDBStructureManipulator implements DBStructureManipulator {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DefaultDBStructureManipulator.class);
+
+    /**
+     * Attribute that indicates the capability of database random function with seed option.
+     * @since 5.6
+     */
+    public static final Attribute<Boolean> ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT;
+
+    /**
+     * The {@link AttributeCollection} of this {@link DBSampling}.
+     *
+     * @see DBAgentFactory#getAttributes(Class)
+     * @since 5.6
+     */
+    public static final AttributeCollection ATTRIBUTES;
+
+    static {
+        final AttributeCollection.Builder builder = AttributeCollection.builder();
+        ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT = builder.add(Accessibility.EDITABLE,
+            "knime.db.dialect.sql.capability.ddl.fetch.result", false, "Fetch result of DB SQL Executor as debug log",
+            "If selected DB SQL Executor reads the result of a statement as debug message into the KNIME log.");
+        ATTRIBUTES = builder.build();
+
+    }
+
 
     private final DBSessionReference m_sessionReference;
 
@@ -163,11 +193,57 @@ public class DefaultDBStructureManipulator implements DBStructureManipulator {
     public void executeStatements(final ExecutionMonitor executionMonitor, final SQLCommand... statements)
         throws CanceledExecutionException, SQLException {
         executionMonitor.checkCanceled();
-        try (Connection connection = m_sessionReference.get().getConnectionProvider().getConnection(executionMonitor);
+        final var session = m_sessionReference.get();
+        try (Connection connection = session.getConnectionProvider().getConnection(executionMonitor);
                 Statement statement = connection.createStatement()) {
             for (final SQLCommand command : statements) {
                 executionMonitor.checkCanceled();
-                statement.execute(command.getSQL());
+                boolean hasResultSet = statement.execute(command.getSQL());
+                final var fetchResult = session.getAttributeValues().get(ATTRIBUTE_CAPABILITY_FETCH_STATEMENT_RESULT);
+                if (fetchResult) {
+                    final StringBuilder resultBuffer = new StringBuilder();
+                    while (true) {
+                        if (hasResultSet) {
+                            try (ResultSet rs = statement.getResultSet()) {
+                                final ResultSetMetaData metaData = rs.getMetaData();
+                                final int columnCount = metaData.getColumnCount();
+
+                                // Append column names
+                                for (int i = 1; i <= columnCount; i++) {
+                                    resultBuffer.append(metaData.getColumnName(i)).append("\t");
+                                }
+                                resultBuffer.append("\n");
+                                // Append row data
+                                while (rs.next()) {
+                                    for (int i = 1; i <= columnCount; i++) {
+                                        final var value = rs.getObject(i);
+                                        if (value == null) {
+                                            resultBuffer.append("NULL");
+                                        } else {
+                                            resultBuffer.append(value.toString()
+                                                .replace("\n", "\\n")  //escape new line
+                                                .replace("\t", "\\t")  //escape tab
+                                                .replace("\r", "\\r"))  //escape carriage return
+                                                .append("\t");
+                                        }
+                                    }
+                                    resultBuffer.append("\n");
+                                }
+                            }
+                            resultBuffer.append("\n\n");
+                        } else {
+                            int updateCount = statement.getUpdateCount();
+                            if (updateCount == -1) {
+                                // No more results
+                                break;
+                            }
+                            resultBuffer.append("Update count: " + updateCount);
+                            resultBuffer.append("\n\n");
+                        }
+                        hasResultSet = statement.getMoreResults();
+                    }
+                    LOGGER.debug("Statement results:\n" + resultBuffer);
+                }
             }
         }
     }

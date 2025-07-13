@@ -63,6 +63,7 @@ import org.junit.Test;
 import org.knime.core.node.CanceledExecutionException;
 import org.knime.core.node.ExecutionMonitor;
 import org.knime.database.SQLQuery;
+import org.knime.database.agent.DBAgentRegistry;
 import org.knime.database.agent.ddl.DBStructureManipulator;
 import org.knime.database.agent.ddl.DropTableParameters;
 import org.knime.database.agent.ddl.impl.DefaultDBStructureManipulator;
@@ -109,7 +110,11 @@ public class DefaultDBStructureManipulatorDBTest extends AbstractDBTest {
     public void setUp() {
         final DBSQLDialectFactory dialectFactory = DBSQLDialectRegistry.getInstance().getDefaultFactoryFor(H2.DB_TYPE);
         final DBSession session = Mockito.mock(DBSession.class);
-        final AttributeValueRepository attributeValues = AttributeValueRepository.builder().withAttributeCollection(dialectFactory.getAttributes()).build();
+        final var factory = DBAgentRegistry.getInstance().getFactory(H2.DB_TYPE, DBStructureManipulator.class);
+        final var attributeValueRepositoryBuilder = AttributeValueRepository.builder();
+        attributeValueRepositoryBuilder.withAttributeCollection(factory.getAttributes(DBStructureManipulator.class));
+        final AttributeValueRepository attributeValues =
+                attributeValueRepositoryBuilder.withAttributeCollection(dialectFactory.getAttributes()).build();
         Mockito.when(session.getAttributeValues()).thenReturn(attributeValues);
         final DBSessionReference sessionReference = new DBSessionReference() {
             @Override

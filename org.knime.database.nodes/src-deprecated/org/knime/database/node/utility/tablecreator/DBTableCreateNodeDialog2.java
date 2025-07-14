@@ -100,6 +100,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Mor Kalla
  */
+@Deprecated
 class DBTableCreateNodeDialog2 extends NodeDialogPane {
 
     private static final NodeLogger LOGGER = NodeLogger.getLogger(DBTableCreateNodeDialog2.class);

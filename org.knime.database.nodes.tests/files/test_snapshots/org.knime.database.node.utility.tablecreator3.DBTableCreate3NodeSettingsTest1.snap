@@ -1,0 +1,1621 @@
+{
+  "data" : {
+    "model" : {
+      "tableSelection" : {
+        "catalogName" : "",
+        "schemaName" : "",
+        "tableName" : "test"
+      },
+      "tempTable" : false,
+      "actionOnTableExists" : "REPLACE",
+      "columns" : [ {
+        "columnName" : "Column1",
+        "columnType" : "varchar(255)",
+        "notNull" : false
+      } ],
+      "disabledColumns" : [ {
+        "columnName" : "Universe_0_0",
+        "columnType" : "double",
+        "notNull" : false
+      }, {
+        "columnName" : "Universe_0_1",
+        "columnType" : "double",
+        "notNull" : false
+      }, {
+        "columnName" : "Universe_1_0",
+        "columnType" : "double",
+        "notNull" : false
+      }, {
+        "columnName" : "Universe_1_1",
+        "columnType" : "double",
+        "notNull" : false
+      } ],
+      "keys" : [ ],
+      "disabledKeys" : [ {
+        "keyName" : "Key1",
+        "keyColumn" : [ "Column1" ],
+        "primaryKey" : true
+      } ],
+      "additionalSQL" : "",
+      "canUseDynamic" : false,
+      "dynamicTypeSettings" : {
+        "nameBasedMapping" : [ ],
+        "knimeBasedMapping" : [ ]
+      },
+      "dynamicKeysSettings" : [ {
+        "namePattern" : ".*",
+        "filterType" : "REGEX",
+        "keyName" : "Key1",
+        "primaryKey" : true
+      } ]
+    }
+  },
+  "schema" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "actionOnTableExists" : {
+            "oneOf" : [ {
+              "const" : "REPLACE",
+              "title" : "Replace existing table"
+            }, {
+              "const" : "IGNORE",
+              "title" : "Execute without changing existsting table"
+            }, {
+              "const" : "FAIL",
+              "title" : "Fail during execution"
+            } ],
+            "title" : "If the database table exists",
+            "description" : "If no table with the given name exists in the database a new table will be created. However if a table with the entered name already exists in the database one of the following operations is performed depending on the selected option:\n\n<ul>\n<li><b>Replace existing table</b>: Overwrites an existing database table. All previous data will be deleted.</li>\n<li><b>Execute without changing existsting table</b>: The node will not change the table.</li>\n<li><b>Fail during execution</b>: The node will fail if a table with the same name already exists in the database.</li>\n</ul>",
+            "default" : "IGNORE"
+          },
+          "additionalSQL" : {
+            "type" : "string",
+            "title" : "SQL statement",
+            "description" : "The SQL statement to append after the regular create table statement e.g., DB specific storage information. The statement gets simply appended at the end of the automatically generated create table statement and executed as a single statement.\n",
+            "default" : ""
+          },
+          "canUseDynamic" : {
+            "type" : "boolean",
+            "default" : false
+          },
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "columnName" : {
+                  "type" : "string",
+                  "title" : "Column name",
+                  "description" : "The name of the column.",
+                  "default" : ""
+                },
+                "columnType" : {
+                  "type" : "string",
+                  "title" : "Column type",
+                  "description" : "The type of the column.",
+                  "default" : ""
+                },
+                "notNull" : {
+                  "type" : "boolean",
+                  "title" : "Not null",
+                  "description" : "If checked, the column cannot be null.",
+                  "default" : false
+                }
+              }
+            },
+            "title" : "Columns",
+            "default" : [ ]
+          },
+          "disabledColumns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "columnName" : {
+                  "type" : "string",
+                  "title" : "Column name",
+                  "description" : "The name of the column.",
+                  "default" : ""
+                },
+                "columnType" : {
+                  "type" : "string",
+                  "title" : "Column type",
+                  "description" : "The type of the column.",
+                  "default" : ""
+                },
+                "notNull" : {
+                  "type" : "boolean",
+                  "title" : "Not null",
+                  "description" : "If checked, the column cannot be null.",
+                  "default" : false
+                }
+              }
+            },
+            "title" : "Columns preview",
+            "default" : [ ]
+          },
+          "disabledKeys" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "keyColumn" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  },
+                  "title" : "Key column",
+                  "description" : "The columns used to define the key.",
+                  "default" : [ ]
+                },
+                "keyName" : {
+                  "type" : "string",
+                  "title" : "Key name",
+                  "description" : "The name of the key.",
+                  "default" : ""
+                },
+                "primaryKey" : {
+                  "type" : "boolean",
+                  "title" : "Primary key",
+                  "description" : "If checked, the key is a primary key. Otherwise, it is a unique key.",
+                  "default" : false
+                }
+              }
+            },
+            "title" : "Keys preview",
+            "default" : [ ]
+          },
+          "dynamicKeysSettings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "filterType" : {
+                  "oneOf" : [ {
+                    "const" : "MANUAL",
+                    "title" : "Manual"
+                  }, {
+                    "const" : "REGEX",
+                    "title" : "Regex"
+                  } ],
+                  "title" : "Column selection type",
+                  "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
+                  "default" : "REGEX"
+                },
+                "keyName" : {
+                  "type" : "string",
+                  "title" : "Key name",
+                  "description" : "The name of the key.",
+                  "default" : ""
+                },
+                "namePattern" : {
+                  "type" : "string",
+                  "title" : "Name pattern",
+                  "description" : "The name pattern of the columns.",
+                  "default" : ".*"
+                },
+                "primaryKey" : {
+                  "type" : "boolean",
+                  "title" : "Primary key",
+                  "description" : "If checked, the key is a primary key. Otherwise, it is a unique key.",
+                  "default" : false
+                }
+              }
+            },
+            "title" : "Dynamic keys",
+            "description" : "The Dynamic Keys Settings can be used to dynamically define the key definitions based on the column names.\nThe name pattern can either be a string with wildcard or a regular expression. Take a look at the description of \"Name-Based SQL Type Mapping\" for examples of supported wildcards.\n",
+            "default" : [ ]
+          },
+          "dynamicMessage" : {
+            "type" : "object"
+          },
+          "dynamicTypeSettings" : {
+            "type" : "object",
+            "properties" : {
+              "knimeBasedMapping" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "knimeType" : {
+                      "type" : "string",
+                      "title" : "KNIME type",
+                      "description" : "KNIME type the columns should be mapped from."
+                    },
+                    "notNull" : {
+                      "type" : "boolean",
+                      "title" : "Not null",
+                      "description" : "If checked, the column cannot be null.",
+                      "default" : true
+                    },
+                    "sqlType" : {
+                      "type" : "string",
+                      "title" : "SQL type",
+                      "description" : "The SQL type that should be mapped to the columns.",
+                      "default" : "varchar(255)"
+                    }
+                  }
+                },
+                "title" : "KNIME-based SQL type mapping",
+                "description" : "In the KNIME-based SQL Type Mapping, a user can define the default SQL type mapping based on KNIME data type.\n",
+                "default" : [ ]
+              },
+              "nameBasedMapping" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "filterType" : {
+                      "oneOf" : [ {
+                        "const" : "MANUAL",
+                        "title" : "Manual"
+                      }, {
+                        "const" : "REGEX",
+                        "title" : "Regex"
+                      } ],
+                      "title" : "Column selection type",
+                      "description" : "The option allows you to select how the column is matched.\n<ul>\n<li><b>Manual</b>: Use the exact name of the column</li>\n<li><b>Regex</b>: Allow regex expressions to select multiple columns</li>\n</ul>",
+                      "default" : "REGEX"
+                    },
+                    "namePattern" : {
+                      "type" : "string",
+                      "title" : "Name pattern",
+                      "description" : "The name pattern of the columns.",
+                      "default" : ".*"
+                    },
+                    "notNull" : {
+                      "type" : "boolean",
+                      "title" : "Not null",
+                      "description" : "If checked, the column cannot be null.",
+                      "default" : true
+                    },
+                    "sqlType" : {
+                      "type" : "string",
+                      "title" : "SQL type",
+                      "description" : "The SQL type that should be mapped to the columns.",
+                      "default" : "varchar(255)"
+                    }
+                  }
+                },
+                "title" : "Name-based SQL type mapping",
+                "description" : "<p>\n    In the Name-Based SQL Type Mapping, a user can define the default SQL type mapping for a set of     columns based on the column names. Use the \"Add\" button to add a new row containing the name     pattern of the columns that should be mapped. The name pattern can either be a string with     wildcard or a regular expression. The mappings defined in the <b>Name-Based SQL Type Mapping</b>     have a <b>higher priority</b> than the mappings defined in the KNIME-Based SQL Type Mapping.\n</p>\n<p>\n    Supported wildcards are * (matches any number of characters) and ? (matches one character) e.g.,     KNI* would match all strings that start with KNI such as KNIME whereas KNI? would match only     strings that start with KNI followed by a fourth character.\n</p>\n",
+                "default" : [ ]
+              }
+            },
+            "default" : {
+              "nameBasedMapping" : [ ],
+              "knimeBasedMapping" : [ ]
+            }
+          },
+          "keys" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "keyColumn" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  },
+                  "title" : "Key column",
+                  "description" : "The columns used to define the key.",
+                  "default" : [ ]
+                },
+                "keyName" : {
+                  "type" : "string",
+                  "title" : "Key name",
+                  "description" : "The name of the key.",
+                  "default" : ""
+                },
+                "primaryKey" : {
+                  "type" : "boolean",
+                  "title" : "Primary key",
+                  "description" : "If checked, the key is a primary key. Otherwise, it is a unique key.",
+                  "default" : false
+                }
+              }
+            },
+            "title" : "Keys",
+            "default" : [ ]
+          },
+          "tableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : {
+                "type" : "string",
+                "title" : "Database name",
+                "description" : "The name of the database (or catalogue) to use.",
+                "default" : ""
+              },
+              "schemaName" : {
+                "type" : "string",
+                "title" : "Schema name",
+                "description" : "The database schema to read the table from.",
+                "default" : ""
+              },
+              "tableName" : {
+                "type" : "string",
+                "title" : "Table name",
+                "description" : "Name of the database table to read data from. Must match the table name as it appears in the selected schema.\n",
+                "default" : ""
+              }
+            },
+            "default" : {
+              "schemaName" : "",
+              "tableName" : ""
+            }
+          },
+          "tempTable" : {
+            "type" : "boolean",
+            "title" : "Create temporary table",
+            "description" : "If checked, a temporary table is created.\nThe scope of the created table and time it exists depends on the database specific handling of temporary tables.\n",
+            "default" : false
+          }
+        }
+      }
+    }
+  },
+  "ui_schema" : {
+    "elements" : [ {
+      "label" : "Settings",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/tableSelection",
+        "options" : {
+          "format" : "dbTableChooser",
+          "dbConnected" : true,
+          "catalogsSupported" : false,
+          "validateSchema" : false,
+          "validateTable" : false
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/tempTable",
+        "options" : {
+          "format" : "checkbox"
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/actionOnTableExists",
+        "options" : {
+          "format" : "radio",
+          "radioLayout" : "vertical"
+        }
+      } ]
+    }, {
+      "label" : "Columns",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/columns",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/columnName"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/columnType",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/notNull",
+            "options" : {
+              "format" : "checkbox"
+            }
+          } ],
+          "arrayElementTitle" : "Column"
+        },
+        "providedOptions" : [ "elementDefaultValue" ],
+        "rule" : {
+          "effect" : "HIDE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/canUseDynamic",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/disabledColumns",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/columnName",
+            "rule" : {
+              "effect" : "DISABLE",
+              "condition" : {
+                "schema" : { }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/columnType",
+            "options" : {
+              "format" : "dropDown"
+            },
+            "providedOptions" : [ "possibleValues" ],
+            "rule" : {
+              "effect" : "DISABLE",
+              "condition" : {
+                "schema" : { }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/notNull",
+            "options" : {
+              "format" : "checkbox"
+            },
+            "rule" : {
+              "effect" : "DISABLE",
+              "condition" : {
+                "schema" : { }
+              }
+            }
+          } ],
+          "arrayElementTitle" : "Dynamic column",
+          "hasFixedSize" : true
+        },
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/canUseDynamic",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "Keys",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/keys",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/keyName"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/keyColumn",
+            "options" : {
+              "format" : "multiSelectDropdown"
+            },
+            "providedOptions" : [ "possibleValues" ]
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/primaryKey",
+            "options" : {
+              "format" : "checkbox"
+            }
+          } ],
+          "arrayElementTitle" : "Key"
+        },
+        "providedOptions" : [ "elementDefaultValue" ],
+        "rule" : {
+          "effect" : "HIDE",
+          "condition" : {
+            "scope" : "#/properties/model/properties/canUseDynamic",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      }, {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/disabledKeys",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/keyName",
+            "rule" : {
+              "effect" : "DISABLE",
+              "condition" : {
+                "schema" : { }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/keyColumn",
+            "options" : {
+              "format" : "multiSelectDropdown"
+            },
+            "providedOptions" : [ "possibleValues" ],
+            "rule" : {
+              "effect" : "DISABLE",
+              "condition" : {
+                "schema" : { }
+              }
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/primaryKey",
+            "options" : {
+              "format" : "checkbox"
+            },
+            "rule" : {
+              "effect" : "DISABLE",
+              "condition" : {
+                "schema" : { }
+              }
+            }
+          } ],
+          "arrayElementTitle" : "Dynamic key",
+          "hasFixedSize" : true
+        },
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/canUseDynamic",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    }, {
+      "label" : "Additional Options",
+      "type" : "Section",
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/additionalSQL",
+        "options" : {
+          "rows" : 4,
+          "format" : "textArea"
+        }
+      }, {
+        "type" : "Control",
+        "id" : "#/properties/model/properties/dynamicMessage",
+        "options" : {
+          "format" : "textMessage"
+        },
+        "providedOptions" : [ "message" ]
+      } ]
+    }, {
+      "label" : "Dynamic Type Settings",
+      "type" : "SettingsSubPanelLayout",
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/canUseDynamic",
+          "schema" : {
+            "const" : true
+          }
+        }
+      },
+      "elements" : [ {
+        "label" : "Name-Based SQL Type Mapping",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/dynamicTypeSettings/properties/nameBasedMapping",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/namePattern"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/filterType"
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/sqlType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/notNull",
+              "options" : {
+                "format" : "checkbox"
+              }
+            } ],
+            "arrayElementTitle" : "Name Based Mapping"
+          },
+          "rule" : {
+            "effect" : "SHOW",
+            "condition" : {
+              "scope" : "#/properties/model/properties/canUseDynamic",
+              "schema" : {
+                "const" : true
+              }
+            }
+          }
+        } ]
+      }, {
+        "label" : "KNIME-Based SQL Type Mapping",
+        "type" : "Section",
+        "elements" : [ {
+          "type" : "Control",
+          "scope" : "#/properties/model/properties/dynamicTypeSettings/properties/knimeBasedMapping",
+          "options" : {
+            "detail" : [ {
+              "type" : "Control",
+              "scope" : "#/properties/knimeType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues", "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/sqlType",
+              "options" : {
+                "format" : "dropDown"
+              },
+              "providedOptions" : [ "possibleValues" ]
+            }, {
+              "type" : "Control",
+              "scope" : "#/properties/notNull",
+              "options" : {
+                "format" : "checkbox"
+              }
+            } ],
+            "arrayElementTitle" : "Knime Based Mapping"
+          },
+          "rule" : {
+            "effect" : "SHOW",
+            "condition" : {
+              "scope" : "#/properties/model/properties/canUseDynamic",
+              "schema" : {
+                "const" : true
+              }
+            }
+          }
+        } ]
+      } ]
+    }, {
+      "label" : "Dynamic Keys Settings",
+      "type" : "SettingsSubPanelLayout",
+      "rule" : {
+        "effect" : "SHOW",
+        "condition" : {
+          "scope" : "#/properties/model/properties/canUseDynamic",
+          "schema" : {
+            "const" : true
+          }
+        }
+      },
+      "elements" : [ {
+        "type" : "Control",
+        "scope" : "#/properties/model/properties/dynamicKeysSettings",
+        "options" : {
+          "detail" : [ {
+            "type" : "Control",
+            "scope" : "#/properties/namePattern"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/filterType",
+            "options" : {
+              "format" : "valueSwitch"
+            }
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/keyName"
+          }, {
+            "type" : "Control",
+            "scope" : "#/properties/primaryKey",
+            "options" : {
+              "format" : "checkbox"
+            }
+          } ],
+          "arrayElementTitle" : "Dynamic Keys Setting"
+        },
+        "providedOptions" : [ "elementDefaultValue" ],
+        "rule" : {
+          "effect" : "SHOW",
+          "condition" : {
+            "scope" : "#/properties/model/properties/canUseDynamic",
+            "schema" : {
+              "const" : true
+            }
+          }
+        }
+      } ]
+    } ]
+  },
+  "persist" : {
+    "type" : "object",
+    "properties" : {
+      "model" : {
+        "type" : "object",
+        "properties" : {
+          "tableSelection" : {
+            "type" : "object",
+            "properties" : {
+              "catalogName" : { },
+              "schemaName" : { },
+              "tableName" : { }
+            }
+          },
+          "tempTable" : { },
+          "actionOnTableExists" : { },
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "columnName" : { },
+                "columnType" : { },
+                "notNull" : { }
+              }
+            }
+          },
+          "disabledColumns" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "columnName" : { },
+                "columnType" : { },
+                "notNull" : { }
+              }
+            }
+          },
+          "keys" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "keyName" : { },
+                "keyColumn" : { },
+                "primaryKey" : { }
+              }
+            }
+          },
+          "disabledKeys" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "keyName" : { },
+                "keyColumn" : { },
+                "primaryKey" : { }
+              }
+            }
+          },
+          "additionalSQL" : { },
+          "dynamicMessage" : { },
+          "canUseDynamic" : {
+            "configPaths" : [ ]
+          },
+          "dynamicTypeSettings" : {
+            "type" : "object",
+            "properties" : {
+              "nameBasedMapping" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "namePattern" : { },
+                    "filterType" : { },
+                    "sqlType" : { },
+                    "notNull" : { }
+                  }
+                }
+              },
+              "knimeBasedMapping" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "properties" : {
+                    "knimeType" : {
+                      "configPaths" : [ [ "knimeType", "cell_class" ] ]
+                    },
+                    "sqlType" : { },
+                    "notNull" : { }
+                  }
+                }
+              }
+            }
+          },
+          "dynamicKeysSettings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "namePattern" : { },
+                "filterType" : { },
+                "keyName" : { },
+                "primaryKey" : { }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "initialUpdates" : [ {
+    "scope" : "#/properties/model/properties/canUseDynamic",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : false
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/columns/items/properties/columnType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "bit",
+        "text" : "bit"
+      }, {
+        "id" : "tinyint",
+        "text" : "tinyint"
+      }, {
+        "id" : "smallint",
+        "text" : "smallint"
+      }, {
+        "id" : "integer",
+        "text" : "integer"
+      }, {
+        "id" : "bigint",
+        "text" : "bigint"
+      }, {
+        "id" : "float",
+        "text" : "float"
+      }, {
+        "id" : "real",
+        "text" : "real"
+      }, {
+        "id" : "double",
+        "text" : "double"
+      }, {
+        "id" : "numeric",
+        "text" : "numeric"
+      }, {
+        "id" : "decimal",
+        "text" : "decimal"
+      }, {
+        "id" : "char",
+        "text" : "char"
+      }, {
+        "id" : "varchar(255)",
+        "text" : "varchar(255)"
+      }, {
+        "id" : "longvarchar",
+        "text" : "longvarchar"
+      }, {
+        "id" : "date",
+        "text" : "date"
+      }, {
+        "id" : "time",
+        "text" : "time"
+      }, {
+        "id" : "timestamp",
+        "text" : "timestamp"
+      }, {
+        "id" : "binary",
+        "text" : "binary"
+      }, {
+        "id" : "varbinary",
+        "text" : "varbinary"
+      }, {
+        "id" : "longvarbinary",
+        "text" : "longvarbinary"
+      }, {
+        "id" : "null",
+        "text" : "null"
+      }, {
+        "id" : "other",
+        "text" : "other"
+      }, {
+        "id" : "java_object",
+        "text" : "java_object"
+      }, {
+        "id" : "distinct",
+        "text" : "distinct"
+      }, {
+        "id" : "struct",
+        "text" : "struct"
+      }, {
+        "id" : "array",
+        "text" : "array"
+      }, {
+        "id" : "blob",
+        "text" : "blob"
+      }, {
+        "id" : "clob",
+        "text" : "clob"
+      }, {
+        "id" : "ref",
+        "text" : "ref"
+      }, {
+        "id" : "datalink",
+        "text" : "datalink"
+      }, {
+        "id" : "boolean",
+        "text" : "boolean"
+      }, {
+        "id" : "rowid",
+        "text" : "rowid"
+      }, {
+        "id" : "nchar",
+        "text" : "nchar"
+      }, {
+        "id" : "nvarchar",
+        "text" : "nvarchar"
+      }, {
+        "id" : "longnvarchar",
+        "text" : "longnvarchar"
+      }, {
+        "id" : "nclob",
+        "text" : "nclob"
+      }, {
+        "id" : "sqlxml",
+        "text" : "sqlxml"
+      }, {
+        "id" : "ref_cursor",
+        "text" : "ref_cursor"
+      }, {
+        "id" : "time_with_timezone",
+        "text" : "time_with_timezone"
+      }, {
+        "id" : "timestamp with time zone",
+        "text" : "timestamp with time zone"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/columns",
+    "providedOptionName" : "elementDefaultValue",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "columnName" : "Column2",
+        "columnType" : "varchar(255)",
+        "notNull" : false
+      }
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/disabledColumns",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/disabledColumns/items/properties/columnType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "bit",
+        "text" : "bit"
+      }, {
+        "id" : "tinyint",
+        "text" : "tinyint"
+      }, {
+        "id" : "smallint",
+        "text" : "smallint"
+      }, {
+        "id" : "integer",
+        "text" : "integer"
+      }, {
+        "id" : "bigint",
+        "text" : "bigint"
+      }, {
+        "id" : "float",
+        "text" : "float"
+      }, {
+        "id" : "real",
+        "text" : "real"
+      }, {
+        "id" : "double",
+        "text" : "double"
+      }, {
+        "id" : "numeric",
+        "text" : "numeric"
+      }, {
+        "id" : "decimal",
+        "text" : "decimal"
+      }, {
+        "id" : "char",
+        "text" : "char"
+      }, {
+        "id" : "varchar(255)",
+        "text" : "varchar(255)"
+      }, {
+        "id" : "longvarchar",
+        "text" : "longvarchar"
+      }, {
+        "id" : "date",
+        "text" : "date"
+      }, {
+        "id" : "time",
+        "text" : "time"
+      }, {
+        "id" : "timestamp",
+        "text" : "timestamp"
+      }, {
+        "id" : "binary",
+        "text" : "binary"
+      }, {
+        "id" : "varbinary",
+        "text" : "varbinary"
+      }, {
+        "id" : "longvarbinary",
+        "text" : "longvarbinary"
+      }, {
+        "id" : "null",
+        "text" : "null"
+      }, {
+        "id" : "other",
+        "text" : "other"
+      }, {
+        "id" : "java_object",
+        "text" : "java_object"
+      }, {
+        "id" : "distinct",
+        "text" : "distinct"
+      }, {
+        "id" : "struct",
+        "text" : "struct"
+      }, {
+        "id" : "array",
+        "text" : "array"
+      }, {
+        "id" : "blob",
+        "text" : "blob"
+      }, {
+        "id" : "clob",
+        "text" : "clob"
+      }, {
+        "id" : "ref",
+        "text" : "ref"
+      }, {
+        "id" : "datalink",
+        "text" : "datalink"
+      }, {
+        "id" : "boolean",
+        "text" : "boolean"
+      }, {
+        "id" : "rowid",
+        "text" : "rowid"
+      }, {
+        "id" : "nchar",
+        "text" : "nchar"
+      }, {
+        "id" : "nvarchar",
+        "text" : "nvarchar"
+      }, {
+        "id" : "longnvarchar",
+        "text" : "longnvarchar"
+      }, {
+        "id" : "nclob",
+        "text" : "nclob"
+      }, {
+        "id" : "sqlxml",
+        "text" : "sqlxml"
+      }, {
+        "id" : "ref_cursor",
+        "text" : "ref_cursor"
+      }, {
+        "id" : "time_with_timezone",
+        "text" : "time_with_timezone"
+      }, {
+        "id" : "timestamp with time zone",
+        "text" : "timestamp with time zone"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/disabledKeys/items/properties/keyColumn",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "Column1",
+        "text" : "Column1"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/dynamicKeysSettings",
+    "providedOptionName" : "elementDefaultValue",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "namePattern" : ".*",
+        "filterType" : "REGEX",
+        "keyName" : "Key2",
+        "primaryKey" : false
+      }
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/dynamicTypeSettings/properties/knimeBasedMapping/items/properties/knimeType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.blob.BinaryObjectDataCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Binary Object"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.vector.bitvector.DenseBitVectorCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Bit Vector"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.vector.bitvector.SparseBitVectorCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Bit Vector (Sparse)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.BooleanCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Boolean"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.blob.BinaryObjectDataCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.vector.bitvector.SparseBitVectorCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.vector.bitvector.DenseBitVectorCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.BooleanCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdatetime.LocalDateTimeCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdate.LocalDateCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.period.PeriodCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.duration.DurationCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoCollectionCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoLineCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiLineCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiPointCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiPolygonCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoPointCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoPolygonCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.html.HTMLCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.image.png.PNGImageCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.base.data.xml.SvgCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.json.JSONCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.xml.PMMLCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.MolCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.DoubleCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.IntCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.LongCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.bio.types.PdbCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.SdfCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.SmilesCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localtime.LocalTimeCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.uri.URIDataCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.xml.XMLCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.ListCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (List)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.blob.BinaryObjectDataCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.vector.bitvector.SparseBitVectorCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.vector.bitvector.DenseBitVectorCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.BooleanCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdatetime.LocalDateTimeCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdate.LocalDateCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.period.PeriodCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.duration.DurationCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoCollectionCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoLineCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiLineCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiPointCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiPolygonCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoPointCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoPolygonCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.html.HTMLCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.image.png.PNGImageCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.base.data.xml.SvgCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.json.JSONCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.xml.PMMLCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.MolCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.DoubleCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.IntCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.LongCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.bio.types.PdbCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.SdfCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.SmilesCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localtime.LocalTimeCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.uri.URIDataCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"collection_element_type\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.xml.XMLCell\"}}},\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.collection.SetCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Collection (Set)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdate.LocalDateCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Date"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localdatetime.LocalDateTimeCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Date&time (Local)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.zoneddatetime.ZonedDateTimeCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Date&time (Zoned)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.period.PeriodCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Duration (Date-based)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.duration.DurationCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Duration (Time-based)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoCollectionCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo (collection)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoLineCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo (line)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiLineCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo (multi line)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiPointCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo (multi point)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoMultiPolygonCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo (multi polygon)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoPointCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo (point)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.geospatial.core.data.cell.GeoPolygonCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Geo (polygon)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.html.HTMLCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "HTML"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.image.png.PNGImageCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Image (PNG)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.base.data.xml.SvgCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Image (SVG)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.json.JSONCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "JSON"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.xml.PMMLCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Model (PMML)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.MolCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Molfile"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.DoubleCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Number (Float)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.IntCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Number (Integer)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.LongCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Number (Long Integer)"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.bio.types.PdbCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "PDB"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.SdfCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "SDF"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.chem.types.SmilesCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "SMILES"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.def.StringCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "String"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.time.localtime.LocalTimeCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "Time"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.uri.URIDataCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "URI"
+      }, {
+        "id" : "{\"name\":\"serialized_data_type_settings\",\"value\":{\"dataType\":{\"type\":\"tree\",\"value\":{\"cell_class\":{\"type\":\"string\",\"value\":\"org.knime.core.data.xml.XMLCell\"},\"is_null\":{\"type\":\"boolean\",\"value\":false}}}}}",
+        "text" : "XML"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/dynamicTypeSettings/properties/nameBasedMapping/items/properties/sqlType",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "bit",
+        "text" : "bit"
+      }, {
+        "id" : "tinyint",
+        "text" : "tinyint"
+      }, {
+        "id" : "smallint",
+        "text" : "smallint"
+      }, {
+        "id" : "integer",
+        "text" : "integer"
+      }, {
+        "id" : "bigint",
+        "text" : "bigint"
+      }, {
+        "id" : "float",
+        "text" : "float"
+      }, {
+        "id" : "real",
+        "text" : "real"
+      }, {
+        "id" : "double",
+        "text" : "double"
+      }, {
+        "id" : "numeric",
+        "text" : "numeric"
+      }, {
+        "id" : "decimal",
+        "text" : "decimal"
+      }, {
+        "id" : "char",
+        "text" : "char"
+      }, {
+        "id" : "varchar(255)",
+        "text" : "varchar(255)"
+      }, {
+        "id" : "longvarchar",
+        "text" : "longvarchar"
+      }, {
+        "id" : "date",
+        "text" : "date"
+      }, {
+        "id" : "time",
+        "text" : "time"
+      }, {
+        "id" : "timestamp",
+        "text" : "timestamp"
+      }, {
+        "id" : "binary",
+        "text" : "binary"
+      }, {
+        "id" : "varbinary",
+        "text" : "varbinary"
+      }, {
+        "id" : "longvarbinary",
+        "text" : "longvarbinary"
+      }, {
+        "id" : "null",
+        "text" : "null"
+      }, {
+        "id" : "other",
+        "text" : "other"
+      }, {
+        "id" : "java_object",
+        "text" : "java_object"
+      }, {
+        "id" : "distinct",
+        "text" : "distinct"
+      }, {
+        "id" : "struct",
+        "text" : "struct"
+      }, {
+        "id" : "array",
+        "text" : "array"
+      }, {
+        "id" : "blob",
+        "text" : "blob"
+      }, {
+        "id" : "clob",
+        "text" : "clob"
+      }, {
+        "id" : "ref",
+        "text" : "ref"
+      }, {
+        "id" : "datalink",
+        "text" : "datalink"
+      }, {
+        "id" : "boolean",
+        "text" : "boolean"
+      }, {
+        "id" : "rowid",
+        "text" : "rowid"
+      }, {
+        "id" : "nchar",
+        "text" : "nchar"
+      }, {
+        "id" : "nvarchar",
+        "text" : "nvarchar"
+      }, {
+        "id" : "longnvarchar",
+        "text" : "longnvarchar"
+      }, {
+        "id" : "nclob",
+        "text" : "nclob"
+      }, {
+        "id" : "sqlxml",
+        "text" : "sqlxml"
+      }, {
+        "id" : "ref_cursor",
+        "text" : "ref_cursor"
+      }, {
+        "id" : "time_with_timezone",
+        "text" : "time_with_timezone"
+      }, {
+        "id" : "timestamp with time zone",
+        "text" : "timestamp with time zone"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/keys/items/properties/keyColumn",
+    "providedOptionName" : "possibleValues",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : [ {
+        "id" : "Column1",
+        "text" : "Column1"
+      } ]
+    } ]
+  }, {
+    "scope" : "#/properties/model/properties/keys",
+    "providedOptionName" : "elementDefaultValue",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "keyName" : "Key1",
+        "keyColumn" : [ "Column1" ],
+        "primaryKey" : false
+      }
+    } ]
+  }, {
+    "id" : "#/properties/model/properties/dynamicMessage",
+    "providedOptionName" : "message",
+    "values" : [ {
+      "indices" : [ ],
+      "value" : {
+        "title" : "Enable Dynamic Settings with input port",
+        "description" : "Use dynamic settings to create the database table based on the input table structure",
+        "type" : "INFO"
+      }
+    } ]
+  } ],
+  "globalUpdates" : [ {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/canUseDynamic"
+    },
+    "dependencies" : [ "#/properties/model/properties/canUseDynamic", "#/properties/model/properties/columns", "#/properties/model/properties/dynamicTypeSettings" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/columns"
+    },
+    "dependencies" : [ "#/properties/model/properties/columns", "#/properties/model/properties/keys" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/dynamicKeysSettings"
+    },
+    "dependencies" : [ "#/properties/model/properties/canUseDynamic", "#/properties/model/properties/columns", "#/properties/model/properties/dynamicKeysSettings", "#/properties/model/properties/keys" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/dynamicTypeSettings"
+    },
+    "dependencies" : [ "#/properties/model/properties/canUseDynamic", "#/properties/model/properties/columns", "#/properties/model/properties/dynamicTypeSettings" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/dynamicTypeSettings/properties/knimeBasedMapping/items/properties/knimeType"
+    },
+    "dependencies" : [ "#/properties/model/properties/dynamicTypeSettings/properties/knimeBasedMapping/items/properties/knimeType" ]
+  }, {
+    "trigger" : {
+      "scope" : "#/properties/model/properties/keys"
+    },
+    "dependencies" : [ "#/properties/model/properties/columns", "#/properties/model/properties/keys" ]
+  } ]
+}

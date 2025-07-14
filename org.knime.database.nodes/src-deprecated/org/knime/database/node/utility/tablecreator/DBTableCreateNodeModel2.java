@@ -88,6 +88,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public class DBTableCreateNodeModel2 extends DBNodeModel {
 
     /**No column specified error message.*/

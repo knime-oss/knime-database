@@ -56,7 +56,7 @@ import org.knime.base.util.WildcardMatcher;
  *
  * @author Mor Kalla
  */
-final class PatternUtil {
+public final class PatternUtil {
 
     private PatternUtil() {
         throw new UnsupportedOperationException();
@@ -70,7 +70,7 @@ final class PatternUtil {
      * @param flags the flags for the pattern
      * @return the compiled {@link Pattern} object
      */
-    static Pattern compile(final String stringPattern, final boolean isRegex, final int flags) {
+    public static Pattern compile(final String stringPattern, final boolean isRegex, final int flags) {
         Pattern pattern = null;
         if (isRegex) {
             try {

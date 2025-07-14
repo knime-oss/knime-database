@@ -52,8 +52,13 @@
       </node>
       <node
             category-path="/db/utility"
-            deprecated="false"
+            deprecated="true"
             factory-class="org.knime.database.node.utility.tablecreator.DBTableCreateNodeFactory2">
+      </node>
+      <node
+            category-path="/db/utility"
+            deprecated="false"
+            factory-class="org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeFactory">
       </node>
       <node
             category-path="/db/utility"
@@ -338,6 +343,7 @@
       <!-- <Rule class="org.knime.database.node.connector.generic.DBConnectorNodeMigrationRule2"/> -->
       <Rule class="org.knime.database.node.utility.droptable.DBTableDropNodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.tablecreator.DBTableCreateNodeMigrationRule"/>
+      <Rule class="org.knime.database.node.utility.tablecreator3.DBTableCreate3NodeMigrationRule"/>
       <Rule class="org.knime.database.node.utility.tableselector.DBTableSelectNodeMigrationRule"/>
       <Rule class="org.knime.database.node.io.reader.query.DBQueryReaderNodeMigrationRule"/>
       <Rule class="org.knime.database.node.manipulation.binning.apply.DBBinnerApplyNodeMigrationRule"/>

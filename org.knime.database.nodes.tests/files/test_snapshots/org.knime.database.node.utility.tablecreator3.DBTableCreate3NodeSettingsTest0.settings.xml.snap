@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.knime.org/2008/09/XMLConfig" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.knime.org/2008/09/XMLConfig http://www.knime.org/XMLConfig_2008_09.xsd" key="test">
+    <config key="tableSelection">
+        <entry key="catalogName" type="xstring" value=""/>
+        <entry key="schemaName" type="xstring" value=""/>
+        <entry key="tableName" type="xstring" value="test"/>
+    </config>
+    <entry key="tempTable" type="xboolean" value="false"/>
+    <entry key="actionOnTableExists" type="xstring" value="REPLACE"/>
+    <config key="columns">
+        <config key="0">
+            <entry key="columnName" type="xstring" value="Column1"/>
+            <entry key="columnType" type="xstring" value="varchar(255)"/>
+            <entry key="notNull" type="xboolean" value="false"/>
+        </config>
+    </config>
+    <config key="disabledColumns">
+        <config key="0">
+            <entry key="columnName" type="xstring" value="Universe_0_0"/>
+            <entry key="columnType" type="xstring" value="double"/>
+            <entry key="notNull" type="xboolean" value="false"/>
+        </config>
+        <config key="1">
+            <entry key="columnName" type="xstring" value="Universe_0_1"/>
+            <entry key="columnType" type="xstring" value="double"/>
+            <entry key="notNull" type="xboolean" value="false"/>
+        </config>
+        <config key="2">
+            <entry key="columnName" type="xstring" value="Universe_1_0"/>
+            <entry key="columnType" type="xstring" value="double"/>
+            <entry key="notNull" type="xboolean" value="false"/>
+        </config>
+        <config key="3">
+            <entry key="columnName" type="xstring" value="Universe_1_1"/>
+            <entry key="columnType" type="xstring" value="double"/>
+            <entry key="notNull" type="xboolean" value="false"/>
+        </config>
+    </config>
+    <config key="keys"/>
+    <config key="disabledKeys">
+        <config key="0">
+            <entry key="keyName" type="xstring" value="Key1"/>
+            <config key="keyColumn">
+                <entry key="array-size" type="xint" value="1"/>
+                <entry key="0" type="xstring" value="Column1"/>
+            </config>
+            <entry key="primaryKey" type="xboolean" value="true"/>
+        </config>
+    </config>
+    <entry key="additionalSQL" type="xstring" value=""/>
+    <config key="dynamicTypeSettings">
+        <config key="nameBasedMapping"/>
+        <config key="knimeBasedMapping"/>
+    </config>
+    <config key="dynamicKeysSettings">
+        <config key="0">
+            <entry key="namePattern" type="xstring" value=".*"/>
+            <entry key="filterType" type="xstring" value="REGEX"/>
+            <entry key="keyName" type="xstring" value="Key1"/>
+            <entry key="primaryKey" type="xboolean" value="true"/>
+        </config>
+    </config>
+</config>

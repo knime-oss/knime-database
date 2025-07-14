@@ -62,6 +62,7 @@ import org.knime.database.port.DBSessionPortObject;
  *
  * @author Mor Kalla
  */
+@Deprecated
 public class DBTableCreateNodeFactory2 extends ConfigurableNodeFactory<DBTableCreateNodeModel2> {
 
     @Override

@@ -8,6 +8,32 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="src/org/knime/database/node/DBDataWebUINodeModel.java" type="org.knime.database.node.DBDataWebUINodeModel">
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="createDataObject(ExecutionMonitor, DBSession, DBDataObject, DataTypeMappingConfiguration&lt;SQLType&gt;, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="createDataObject(ConfigureExecutionMonitor, DBSession, DBDataObject, DataTypeMappingConfiguration&lt;SQLType&gt;, S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="338792546">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="execute(DBDataPortObject[], S)"/>
+            </message_arguments>
+        </filter>
+        <filter id="421572723">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.DBDataWebUINodeModel"/>
+                <message_argument value="configure(DBDataPortObjectSpec[], S)"/>
+            </message_arguments>
+        </filter>
+    </resource>
     <resource path="src/org/knime/database/node/connector/AbstractDBConnectorNodeMigrationRule.java" type="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule">
         <filter id="336695337">
             <message_arguments>

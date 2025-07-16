@@ -79,7 +79,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  * @param <S> the settings class
  * @since 5.5
  */
-@SuppressWarnings("restriction")
+@SuppressWarnings({"restriction", "deprecation"})
 public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extends WebUINodeModel<S> {
 
     private DBDataObject m_dataObject;
@@ -147,6 +147,7 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
      * @param settings the settings for the node
      * @return the output
      * @throws Exception
+     * @since 5.6
      */
     protected DBDataPortObject[] execute(final DBDataPortObject[] inData, final ExecutionContext exec,
         final S settings) throws Exception {
@@ -176,7 +177,7 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
      * @return the output specs
      * @throws InvalidSettingsException
      */
-    public DBDataPortObjectSpec[] configure(final DBDataPortObjectSpec[] inSpecs, final S settings)
+    protected DBDataPortObjectSpec[] configure(final DBDataPortObjectSpec[] inSpecs, final S settings)
         throws InvalidSettingsException {
 
         var portSpec = inSpecs[0];
@@ -205,8 +206,9 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
      * @param settings the model settings
      * @return a new data object
      * @throws Exception
+     * @since 5.6
      */
-    public abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data,
+    protected abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data,
         DataTypeMappingConfiguration<SQLType> externalToKnime, S settings) throws Exception;
 
     private static DBTypeMappingService<?, ?> makeMappingService(final DBSession session) {

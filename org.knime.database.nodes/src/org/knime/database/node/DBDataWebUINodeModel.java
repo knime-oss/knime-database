@@ -82,6 +82,8 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
 @SuppressWarnings("restriction")
 public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extends WebUINodeModel<S> {
 
+    private DBDataObject m_dataObject;
+
     /**
      * Constructor for the DBDataWebUINodeModel..
      *
@@ -155,7 +157,9 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
         DataTypeMappingConfiguration<SQLType> mapping =
             getExternalToKnimeTypeMapping(portObject.getSpec(), mappingService);
 
-        final DBDataObject data = createDataObject(exec, session, portObject.getData(), mapping, settings);
+        final DBDataObject data = m_dataObject == null
+                ? createDataObject(exec, session, portObject.getData(), mapping, settings)
+                : m_dataObject;
 
         return new DBDataPortObject[]{ //
             new DBDataPortObject(portObject, data) //
@@ -163,8 +167,9 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
     }
 
     /**
-     * Configure the node model. See {@link DBDataNodeModel#configure(PortObjectSpec[], DefaultNodeSettings)} for more
-     * details. Note that while child classes may override this method, in most cases it should not be necessary.
+     * Configure the node model. See {@link DBDataWebUINodeModel#configure(PortObjectSpec[], DefaultNodeSettings)}
+     * for more details. Note that while child classes may override this method, in most cases it should not
+     * be necessary.
      *
      * @param inSpecs the input specs
      * @param settings the settings for the node
@@ -184,6 +189,8 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
 
         var newPortSpec = DBDataPortObjectSpec.create(exec, portSpec,
             () -> createDataObject(exec, session, portSpec.getData(), mapping, settings));
+
+        m_dataObject = newPortSpec == null ? null : newPortSpec.getData();
 
         return new DBDataPortObjectSpec[]{newPortSpec};
     }
@@ -211,5 +218,10 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
         throws InvalidSettingsException {
         return portSpec.getExternalToKnimeTypeMapping().resolve(mappingService,
             DataTypeMappingDirection.EXTERNAL_TO_KNIME);
+    }
+
+    @Override
+    protected void reset() {
+        m_dataObject = null;
     }
 }

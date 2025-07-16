@@ -57,7 +57,7 @@ import org.knime.database.attribute.Attribute;
  *
  * Common interface for additional settings of a specific database connector that can be translated to attributes.
  *
- * @since 5.5
+ * @since 5.6
  */
 public interface DBConnectorAdditionalSettings {
 

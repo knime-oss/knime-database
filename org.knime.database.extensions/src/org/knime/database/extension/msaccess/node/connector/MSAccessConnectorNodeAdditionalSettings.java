@@ -75,7 +75,7 @@ import org.knime.database.node.connector.DBConnectorAdditionalSettings;
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 //TODO Should be replaced by Dynamic Settings (UIEXT-2592)
 @SuppressWarnings({"restriction", "javadoc"})
@@ -404,6 +404,7 @@ public class MSAccessConnectorNodeAdditionalSettings implements DefaultNodeSetti
                     Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(Attribute::getLabel))))));
     }
 
+    @Override
     @SuppressWarnings("unchecked")
     public void updateAttributesFromSettings(final Map<String, Attribute<? extends Serializable>> attributes) {
         final var attributeValues = getAttributeValues();

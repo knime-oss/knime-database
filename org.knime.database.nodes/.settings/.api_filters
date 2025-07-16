@@ -4,7 +4,23 @@
         <filter id="305324134">
             <message_arguments>
                 <message_argument value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeDialog"/>
-                <message_argument value="org.knime.database.nodes_5.5.0"/>
+                <message_argument value="org.knime.database.nodes_5.6.0"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/AbstractDBConnectorNodeMigrationRule.java" type="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule">
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeMigrationRule"/>
+                <message_argument value="migrateAdditionalSettings(T1, T2, DBType, Map&lt;String,? extends Serializable&gt;)"/>
+            </message_arguments>
+        </filter>
+    </resource>
+    <resource path="src/org/knime/database/node/connector/AbstractDBConnectorNodeModel2.java" type="org.knime.database.node.connector.AbstractDBConnectorNodeModel2">
+        <filter id="336695337">
+            <message_arguments>
+                <message_argument value="org.knime.database.node.connector.AbstractDBConnectorNodeModel2"/>
+                <message_argument value="getJDBCParameters(S)"/>
             </message_arguments>
         </filter>
     </resource>
@@ -25,7 +41,7 @@
         <filter id="305365105">
             <message_arguments>
                 <message_argument value="org.knime.database.node.datatype.mapping.DBTypeMappingNodeModel"/>
-                <message_argument value="org.knime.database.nodes_5.5.0"/>
+                <message_argument value="org.knime.database.nodes_5.6.0"/>
             </message_arguments>
         </filter>
     </resource>

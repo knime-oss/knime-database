@@ -74,7 +74,7 @@ public final class FileDBConnectorHelper {
      * The label for the location type setting.
      *
      * @see LocationType
-     * @since 5.5
+     * @since 5.6
      */
     public static final String LOCATION_TYPE_TITLE = "Location type";
 
@@ -82,7 +82,7 @@ public final class FileDBConnectorHelper {
      * The description for the location type setting.
      *
      * @see LocationType
-     * @since 5.5
+     * @since 5.6
      */
     public static final String LOCATION_TYPE_DESCRIPTION = "Specify the location type of the database.";
 
@@ -90,7 +90,7 @@ public final class FileDBConnectorHelper {
      * Location types for file-based connectors.
      *
      * @author Martin Sillye, TNG Technology Consulting GmbH
-     * @since 5.5
+     * @since 5.6
      */
     @SuppressWarnings("restriction")
     public enum LocationType {

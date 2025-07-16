@@ -62,7 +62,7 @@ import org.knime.database.node.connector.SpecificDBConnectorNodeSettings;
  * Base settings for a server based DB Connector node.
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public abstract class UnauthenticatedServerDBConnectorNodeSettings extends SpecificDBConnectorNodeSettings {

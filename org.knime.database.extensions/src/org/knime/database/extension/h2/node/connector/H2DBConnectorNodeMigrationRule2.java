@@ -73,7 +73,7 @@ import org.knime.workflow.migration.util.NodeSettingsMigrationVariablesUtilities
  * Migration rule for the H2 Connector.
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public class H2DBConnectorNodeMigrationRule2

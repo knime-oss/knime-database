@@ -55,7 +55,7 @@ import org.knime.database.port.DBSessionPortObject;
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public class SQLiteDBConnectorNodeFactory2 extends WebUINodeFactory<SQLiteDBConnectorNodeModel2> {

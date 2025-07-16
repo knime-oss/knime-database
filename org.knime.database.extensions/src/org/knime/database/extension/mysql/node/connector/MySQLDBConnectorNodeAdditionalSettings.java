@@ -75,7 +75,7 @@ import org.knime.database.node.connector.DBConnectorAdditionalSettings;
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 //TODO Should be replaced by Dynamic Settings (UIEXT-2592)
 @SuppressWarnings("restriction")

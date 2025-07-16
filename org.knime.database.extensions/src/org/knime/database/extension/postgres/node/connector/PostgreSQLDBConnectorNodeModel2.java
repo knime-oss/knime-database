@@ -60,7 +60,7 @@ import org.knime.database.node.connector.server.UnauthenticatedServerDBConnector
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public class PostgreSQLDBConnectorNodeModel2

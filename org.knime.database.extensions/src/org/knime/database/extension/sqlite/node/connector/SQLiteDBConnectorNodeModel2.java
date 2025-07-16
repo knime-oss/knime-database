@@ -68,7 +68,7 @@ import org.knime.database.node.connector.file.FileDBConnectorNodeModel2;
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public class SQLiteDBConnectorNodeModel2 extends FileDBConnectorNodeModel2<SQLiteDBConnectorNodeSettings> {

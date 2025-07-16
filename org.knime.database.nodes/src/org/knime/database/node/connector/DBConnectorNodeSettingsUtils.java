@@ -78,7 +78,7 @@ import org.knime.database.util.DerivableProperties;
  * Utility class for creating DB Connector settings.
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public final class DBConnectorNodeSettingsUtils {

@@ -76,7 +76,7 @@ import org.knime.database.node.connector.file.FileDBConnectorHelper.LocationType
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 @Modification(ConnectorModification.class)

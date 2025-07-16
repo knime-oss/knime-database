@@ -77,7 +77,7 @@ import org.knime.datatype.mapping.DataTypeMappingDirection;
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
  * @param <T>
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public abstract class SpecificDBConnectorNodeModel<T extends SpecificDBConnectorNodeSettings>

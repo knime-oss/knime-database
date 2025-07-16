@@ -161,6 +161,7 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
      *
      * @param parameters
      * @return the DerivableProperties
+     * @since 5.6
      */
     protected static DerivableProperties getJDBCProperties(final DBConnectorNodeJDBCParameter[] parameters) {
         final var prop = new DerivableProperties();
@@ -177,6 +178,7 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
      * @param path
      * @return the consumption path
      * @throws InvalidSettingsException if consumption path is not found
+     * @since 5.6
      */
     protected static ConsumptionPath getConsumptionPath(
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService, final DataType dataType,
@@ -195,6 +197,7 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
      * @param outputMapping
      * @return the type mapping configuration
      * @throws InvalidSettingsException
+     * @since 5.6
      */
     protected static DataTypeMappingConfiguration<SQLType> createOutputMapping(
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
@@ -222,6 +225,7 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
      * @param inputMapping
      * @return the type mapping configuration
      * @throws InvalidSettingsException
+     * @since 5.6
      */
     protected static DataTypeMappingConfiguration<SQLType> createInputMapping(
         final DBTypeMappingService<? extends DBSource, ? extends DBDestination> mappingService,
@@ -352,6 +356,7 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
      *
      * @param configuration
      * @param modelSettingsClass
+     * @since 5.6
      */
     protected AbstractDBConnectorNodeModel2(final PortsConfiguration configuration, final Class<S> modelSettingsClass) {
         super(configuration.getInputPorts(), configuration.getOutputPorts(), modelSettingsClass);
@@ -551,6 +556,7 @@ public abstract class AbstractDBConnectorNodeModel2<S extends DefaultNodeSetting
     /**
      * @param modelSettings
      * @return the JDBC parameters
+     * @since 5.6
      */
     protected abstract DBConnectorNodeJDBCParameter[] getJDBCParameters(S modelSettings);
 }

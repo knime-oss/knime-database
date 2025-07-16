@@ -80,7 +80,7 @@ import org.knime.database.node.connector.component.DBTypeUtils.DBTypeRef;
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public abstract class SpecificDBConnectorNodeSettings implements DefaultNodeSettings {

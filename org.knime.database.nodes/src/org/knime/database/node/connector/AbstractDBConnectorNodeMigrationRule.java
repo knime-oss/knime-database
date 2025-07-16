@@ -261,6 +261,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
      * @param settings
      * @param dbType
      * @param attributes
+     * @since 5.6
      */
     protected abstract void migrateAdditionalSettings(T1 newSettings, T2 settings, DBType dbType,
         Map<String, ? extends Serializable> attributes);
@@ -305,6 +306,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
      * @param attributes
      * @param attributeValues
      * @return the attributes collection
+     * @since 5.6
      */
     @SuppressWarnings("unchecked")
     protected Collection<Attribute<?>> getAttributes(final List<Attribute<? extends Serializable>> attributes,
@@ -340,6 +342,7 @@ public abstract class AbstractDBConnectorNodeMigrationRule<T1 extends DefaultNod
      * @return the migrated JDBC parameters
      * @throws MalformedURLException
      * @throws MigrationException
+     * @since 5.6
      */
     protected DBConnectorNodeJDBCParameter[] getJDBCParameters(final NodeSettingsWO variablesTree,
         final Map<String, ? extends Serializable> attributes, final DerivableProperties defaultValue)

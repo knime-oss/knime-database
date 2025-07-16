@@ -75,7 +75,7 @@ import org.knime.database.node.connector.DBConnectorAdditionalSettings;
 /**
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public class MSSQLDBConnectorNodeAdditionalSettings implements DefaultNodeSettings, DBConnectorAdditionalSettings {
@@ -417,6 +417,7 @@ public class MSSQLDBConnectorNodeAdditionalSettings implements DefaultNodeSettin
                     Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(Attribute::getLabel))))));
     }
 
+    @Override
     @SuppressWarnings("unchecked")
     public void updateAttributesFromSettings(final Map<String, Attribute<? extends Serializable>> attributes) {
         final var attributeValues = getAttributeValues();

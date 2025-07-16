@@ -80,7 +80,7 @@ import org.knime.database.util.StringTokenException;
  *
  * @author Martin Sillye, TNG Technology Consulting GmbH
  * @param <S>
- * @since 5.5
+ * @since 5.6
  */
 @SuppressWarnings("restriction")
 public abstract class UnauthenticatedServerDBConnectorNodeModel2<S extends UnauthenticatedServerDBConnectorNodeSettings>

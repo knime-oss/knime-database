@@ -53,13 +53,13 @@ import java.sql.SQLType;
 import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerNodeSettings;
 import org.knime.base.node.preproc.columnrenameregex.ColumnNameReplacerUtils;
 import org.knime.base.node.util.regex.RegexReplaceUtils.IllegalSearchPatternException;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.webui.node.impl.WebUINodeConfiguration;
 import org.knime.database.DBDataObject;
 import org.knime.database.agent.columnrename.DBColumnRename;
 import org.knime.database.agent.metadata.DBMetadataReader;
 import org.knime.database.node.DBDataWebUINodeModel;
-import org.knime.database.node.util.ConfigureExecutionMonitor;
 import org.knime.database.session.DBSession;
 import org.knime.datatype.mapping.DataTypeMappingConfiguration;
 
@@ -76,7 +76,7 @@ final class DBColumnNameReplacerNodeModel extends DBDataWebUINodeModel<ColumnNam
     }
 
     @Override
-    public DBDataObject createDataObject(final ConfigureExecutionMonitor exec, final DBSession session,
+    public DBDataObject createDataObject(final ExecutionMonitor exec, final DBSession session,
         final DBDataObject data, final DataTypeMappingConfiguration<SQLType> externalToKnime,
         final ColumnNameReplacerNodeSettings settings) throws Exception {
 

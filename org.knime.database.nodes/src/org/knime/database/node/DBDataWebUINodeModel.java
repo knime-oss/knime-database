@@ -54,6 +54,7 @@ import java.util.Arrays;
 import org.knime.core.data.DataTableSpec;
 import org.knime.core.node.BufferedDataTable;
 import org.knime.core.node.ExecutionContext;
+import org.knime.core.node.ExecutionMonitor;
 import org.knime.core.node.InvalidSettingsException;
 import org.knime.core.node.port.PortObject;
 import org.knime.core.node.port.PortObjectSpec;
@@ -132,7 +133,7 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
             .map(DBDataPortObject.class::cast) //
             .toArray(DBDataPortObject[]::new);
 
-        return execute(castInObjects, modelSettings);
+        return execute(castInObjects, exec, modelSettings);
     }
 
     /**
@@ -140,19 +141,19 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
      * Note that while child classes may override this method, in most cases it should not be necessary.
      *
      * @param inData the input data to process
+     * @param exec Execution context for the execution
      * @param settings the settings for the node
      * @return the output
      * @throws Exception
      */
-    public DBDataPortObject[] execute(final DBDataPortObject[] inData, final S settings) throws Exception {
+    protected DBDataPortObject[] execute(final DBDataPortObject[] inData, final ExecutionContext exec,
+        final S settings) throws Exception {
         var portObject = inData[0];
         final DBSession session = portObject.getDBSession();
 
         final DBTypeMappingService<?, ?> mappingService = makeMappingService(session);
         DataTypeMappingConfiguration<SQLType> mapping =
             getExternalToKnimeTypeMapping(portObject.getSpec(), mappingService);
-
-        var exec = new ConfigureExecutionMonitor(session);
 
         final DBDataObject data = createDataObject(exec, session, portObject.getData(), mapping, settings);
 
@@ -198,7 +199,7 @@ public abstract class DBDataWebUINodeModel<S extends DefaultNodeSettings> extend
      * @return a new data object
      * @throws Exception
      */
-    public abstract DBDataObject createDataObject(ConfigureExecutionMonitor exec, DBSession session, DBDataObject data,
+    public abstract DBDataObject createDataObject(ExecutionMonitor exec, DBSession session, DBDataObject data,
         DataTypeMappingConfiguration<SQLType> externalToKnime, S settings) throws Exception;
 
     private static DBTypeMappingService<?, ?> makeMappingService(final DBSession session) {
